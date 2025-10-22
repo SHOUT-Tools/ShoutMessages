@@ -5,7 +5,7 @@ import androidx.room.Entity
 import androidx.room.ColumnInfo
 import androidx.room.PrimaryKey
 import org.fossify.messages.models.Message
-import org.fossify.messages.models.shout.ShoutMeta
+import org.fossify.messages.models.shout.ShoutTransportMeta
 import org.fossify.messages.models.shout.ShoutOngoingStatus
 import org.gisa.shout.Constants
 import org.gisa.shout.Util
@@ -61,9 +61,9 @@ data class ShoutMessagePart(
         )
     }
 
-    fun toMeta(): ShoutMeta {
+    fun toMeta(): ShoutTransportMeta {
         val status = getStatus()
-        return ShoutMeta(
+        return ShoutTransportMeta(
             ongoingStatus = status,
             bufferId = bufferId,
             index = index,

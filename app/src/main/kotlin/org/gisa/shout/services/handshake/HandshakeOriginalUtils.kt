@@ -47,7 +47,7 @@ class HandshakeOriginalUtils(val context: Context) {
         ka.doPhase(remoteKey, true)
 
         val secret = ka.generateSecret()
-        val secretChars = String(secret).toCharArray()  // TODO: Find safer way of doing this.
+        val secretChars = keyUtils.bytesToBase64String(secret).toCharArray()
 
         // Derive AES key from secret via PBKDF2 (with HMAC SHA256)
         val skf = SecretKeyFactory.getInstance(KeyUtils.AlgorithmEnum.PBKDF2withHmacSHA256.asString)

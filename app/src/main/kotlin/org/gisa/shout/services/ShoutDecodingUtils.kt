@@ -12,7 +12,7 @@ import org.fossify.messages.extensions.shoutRelationshipsDB
 import org.fossify.messages.extensions.shoutsDB
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.shout.Shout
-import org.fossify.messages.models.shout.ShoutMeta
+import org.fossify.messages.models.shout.ShoutTransportMeta
 import org.gisa.shout.Constants
 import org.gisa.shout.Util
 import org.gisa.shout.models.ShoutMessageCompletionState
@@ -40,17 +40,18 @@ private const val POS_BODY_STARTS = 6
 private const val MAX_CONTENT_LENGTH_PER_PART = 100 // TODO: Let's see how much we need for encryption keys
 
 /**
- * Shout Utils for common Shout tasks like encoding/decoding, annotating, checking
- * completion status and annotating with metadata the individual chunks of longer messages.
+ * Shout Utils for common Shout decoding tasks like checking
+ * completion status
  *
  *  @property context Application context providing access to DBs.
  *
  * TODO: See if we can do retries with Work tasks rather than intents/alarmManger. SDK level OK for this?
  * TODO: Move byte parsing into a utils helper class.
+ * TODO: Move encoding into a separate ShoutEncodingUtils.
  *
  */
 
-class ShoutUtils(val context: Context) {
+class ShoutDecodingUtils(val context: Context) {
     private var messagePartsDb = context.shoutMessagePartsDB
     private var shoutsDb = context.shoutsDB
     private var reassemblyUtils = context.reassemblyUtils
@@ -64,14 +65,32 @@ class ShoutUtils(val context: Context) {
 
     fun decode(message: Message, threadId: ThreadId) {
         try {
-            val meta = getShoutMetaFromBody(message.body)     // TODO: Use ShoutMeta in MessagePart for typesafety in parsing.
+            // Breaking this down into clear stages...
+
+            // 1. Interpret transport meta.
+            // - Check if valid
+            // - If so, fashion a new Message Part.
+            // - Check if message part potentially completes Shout message.
+            // - Placeholder. TODO.
+            //
+            // 2. Deal with completed messages.
+            // - Interpret purpose of message (content vs. meta)
+            // - If content, create a new Shout from it that will get scooped up by the DB.
+            // - If meta, deal with it as handshake, ratchet, or error.
+            //
+            // 3. Deal with incomplete messages.
+            // - Activate retry protocol.
+
+
+            val transportMeta = getTransportMetaFromBody(message.body)     // TODO: Use ShoutMeta in MessagePart for typesafety in parsing.
+
             val newMessagePart = ShoutMessagePart.Companion.fromMessage(message)
             val messageId = message.id.toInt()
             newMessagePart?.let {
                 messagePartsDb.insertOrUpdate(it)
                 if (newMessagePart.potentiallyCompletesShoutMessage()) {
                     when (getCompletionStatus(messageId)) {
-                        ShoutMessageCompletionState.COMPLETE -> handleCompleteMessage(meta, threadId)
+                        ShoutMessageCompletionState.COMPLETE -> handleCompleteMessage(transportMeta, threadId)
                         is ShoutMessageCompletionState.INCOMPLETE_FINISHED_WITH_MISSING_PARTS -> handleIncompleteMessage(messageId)
                         is ShoutMessageCompletionState.INCOMPLETE_NO_TERMINAL_YET -> return // Still waiting for remaining parts
                     }
@@ -85,48 +104,11 @@ class ShoutUtils(val context: Context) {
     // TODO: Shout 2.0 features.
     // TODO: Are we still using the prepended number for image vs. text?
 
-    fun encode(plaintext: String, threadId: ThreadId, mediaType: ShoutMediaType): List<SendableShoutString> {
-        val prependPlaintextWithMediaDigit = indicateImageOrNotWithPrependedNumber(plaintext, mediaType)
-        val chunks = encryptionUtils.encryptIntoChunks(prependPlaintextWithMediaDigit, threadId)
-        val phoneTextsReadyToSend = annotateChunksWithMetadata(chunks)
-        return phoneTextsReadyToSend
-    }
-
-    private fun annotateChunksWithMetadata(encryptedChunks: List<EncryptedStringChunk>): List<String> {
-        // TODO: Use AnnotatedShout class to make all of this super typesafe...
-
-        val mockPhoneNumber = "6440275" // TODO: Do we need a phone number?
-        val bufferId = -1 // TODO: Generate genuine messsage IDs in hex
-
-        return encryptedChunks.mapIndexed { i, encryptedChunk ->
-            val isLastOne = (i == encryptedChunks.lastIndex)
-            annotateSingleChunk(bufferId, i, isLastOne, encryptedChunk, mockPhoneNumber)
-        }
-    }
-
-    private fun annotateSingleChunk(messageId: BufferId, index: Int, isLastOne: Boolean, ciphertext: String, phoneNumber: String): String {
-        val annotated = ShoutMessagePart(
-            messageId.toLong(),
-            bufferId = 0, // TODO: Generate incrementing buffer IDs
-            concludesMessage = false,
-            timestamp = Util.timestamp(),
-            index = 0,
-            content = ciphertext,
-            direction = Constants.MESSAGE_DIRECTION_OUTGOING,
-            phone = phoneNumber,        // TODO: Needed?
-            isResend = false            // TODO: Implement.
-        )
-        return annotated.toReadyToSendString
-    }
-
 
     private fun indicateImageOrNotWithPrependedNumber(plaintext: String, mediaType: ShoutMediaType): String {
         return "${mediaType.number}${plaintext}"
     }
 
-    fun getNumShoutParts(plaintext: String): Int {
-        return (plaintext.length / MAX_CONTENT_LENGTH_PER_PART)
-    }
 
     private fun getCompletionStatus(messageId: BufferId): ShoutMessageCompletionState {
         return reassemblyUtils.checkForCompletion(messageId)
@@ -137,24 +119,12 @@ class ShoutUtils(val context: Context) {
         TODO("Have not yet implemented Shout resend protocol. How is this implemented in the original?!")
     }
 
-    private fun getShoutMetaFromBody(body: String): ShoutMeta {
-        return ShoutMeta.fromString(body.substring(0, POS_METADATA_FINISHES))
+    private fun getTransportMetaFromBody(body: String): ShoutTransportMeta {
+        return ShoutTransportMeta.fromString(body.substring(0, POS_METADATA_FINISHES))
     }
 
     private fun getCiphertextFromBody(body: String): Ciphertext {
         return body.substring(POS_BODY_STARTS, body.length)
-    }
-
-    fun isPartnerKeyImported(id: ThreadId): Boolean {
-        return getShoutRelationshipForConversation(id)?.weHaveImportedTheirPublicKey != null
-    }
-
-    fun isOurKeySharedWithPartner(id: ThreadId): Boolean {
-        return getShoutRelationshipForConversation(id)?.weHaveSharedOurPublicKey == true
-    }
-
-    fun getShoutRelationshipForConversation(threadId: ThreadId): ShoutRelationship? {
-        return context.shoutRelationshipsDB.getShoutRelationshipForConversation(threadId)
     }
 
     private fun getMediaType(reassembledString: String): ShoutMediaType {
@@ -168,7 +138,7 @@ class ShoutUtils(val context: Context) {
         }
     }
 
-    private fun handleCompleteMessage(meta: ShoutMeta, threadId: ThreadId) {
+    private fun handleCompleteMessage(meta: ShoutTransportMeta, threadId: ThreadId) {
         try {
             val reassembledString = reassemblyUtils.reassembleMessageContentFromParts(meta.bufferId)
             if (reassembledString == null) {
@@ -214,7 +184,7 @@ class ShoutUtils(val context: Context) {
 
 
 
-    private fun buildAndInsertNewShout(meta: ShoutMeta, reassembledContent: String, mediaType: ShoutMediaType): Shout? {
+    private fun buildAndInsertNewShout(meta: ShoutTransportMeta, reassembledContent: String, mediaType: ShoutMediaType): Shout? {
         val newShout = Shout(
             id = TODO(),
             body = TODO(),
@@ -237,6 +207,9 @@ class ShoutUtils(val context: Context) {
         )
         return newShout
     }
+
+
+    // TODO: Move this to retry utilities
 
     fun recheckIntent(checksStartTs: Long): PendingIntent? {
         var checksStartTs = checksStartTs
@@ -286,6 +259,8 @@ class ShoutUtils(val context: Context) {
 //        )
     }
 
+    // TODO: Move this to retry utils
+
     fun scheduleRechecks() {
         // TODO: Make this a pref, etc. eventually #lowpriority
         val checkStyle = Constants.CompletionCheckStyle.WINDOWS
@@ -314,11 +289,6 @@ class ShoutUtils(val context: Context) {
 //            workManager.setInexactRepeating(AlarmManager.ELAPSED_REALTIME_WAKEUP, delayMs, intervalMs, this.recheckIntent(0)!!)
         }
     }
-
-//    fun getWorkManager(): WorkManager {
-//        return WorkManager.Companion.getInstance(context)
-//    }
-
 
 
 }

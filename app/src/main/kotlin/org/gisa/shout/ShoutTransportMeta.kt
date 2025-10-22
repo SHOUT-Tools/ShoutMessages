@@ -21,7 +21,7 @@ enum class ShoutOngoingStatus(val value: Char) {
 
 typealias BufferId = Int
 
-data class ShoutMeta(
+data class ShoutTransportMeta(
     val ongoingStatus: ShoutOngoingStatus,
     val bufferId: BufferId,
     val index: Int,
@@ -42,12 +42,12 @@ data class ShoutMeta(
 
 
     companion object {
-        fun fromString(body: String): ShoutMeta {
+        fun fromString(body: String): ShoutTransportMeta {
             val isResend = getResendStatusFromBody(body)
             val ongoingStatus = getOngoingStatusFromBody(body)
             val messageId = getMessageIdFromBody(body)
             val segmentId = getSegmentIdFromBody(body)
-            return ShoutMeta(ongoingStatus, messageId, segmentId, isResend)
+            return ShoutTransportMeta(ongoingStatus, messageId, segmentId, isResend)
         }
 
         private fun getResendStatusFromBody(body: String): Boolean {

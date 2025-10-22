@@ -67,7 +67,7 @@ import org.fossify.messages.interfaces.MessageAttachmentsDao
 import org.fossify.messages.interfaces.MessagesDao
 import org.fossify.messages.messaging.MessagingUtils
 import org.fossify.messages.messaging.MessagingUtils.Companion.ADDRESS_SEPARATOR
-import org.gisa.shout.services.ShoutUtils
+import org.gisa.shout.services.ShoutDecodingUtils
 import org.fossify.messages.messaging.SmsSender
 import org.fossify.messages.models.Attachment
 import org.fossify.messages.models.Conversation
@@ -124,7 +124,7 @@ val Context.messagingUtils
     get() = MessagingUtils(this)
 
 val Context.shoutUtils
-    get() = ShoutUtils(this)
+    get() = ShoutDecodingUtils(this)
 
 val Context.keyUtils
     get() = KeyUtils(this)
