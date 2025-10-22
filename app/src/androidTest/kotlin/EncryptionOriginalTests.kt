@@ -2,11 +2,11 @@ import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import org.gisa.shout.encryption.AesGcmCipher
-import org.gisa.shout.services.ShoutDecodingUtils
-import org.gisa.shout.services.ThreadId
-import org.gisa.shout.services.handshake.HandshakeOriginalUtils
-import org.gisa.shout.services.SecureStorageUtilsOriginal
-import org.gisa.shout.services.EncryptionOriginalUtils
+import org.gisa.shout.services.codec.ShoutDecodingUtils
+import org.gisa.shout.services.codec.ThreadId
+import org.gisa.shout.services.session.HandshakeOriginalUtils
+import org.gisa.shout.services.encryption.SecureStorageUtilsOriginal
+import org.gisa.shout.services.encryption.EncryptionOriginalUtils
 import org.junit.After
 import org.junit.Assert
 import org.junit.Before

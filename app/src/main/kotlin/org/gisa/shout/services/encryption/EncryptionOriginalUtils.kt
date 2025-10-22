@@ -1,10 +1,11 @@
-package org.gisa.shout.services
+package org.gisa.shout.services.encryption
 
 import android.content.Context
 import org.fossify.messages.extensions.shoutRelationshipsDB
 import org.fossify.messages.interfaces.ShoutRelationshipsDao
 import org.gisa.shout.Constants
 import org.gisa.shout.encryption.AesGcmCipher
+import org.gisa.shout.services.codec.ThreadId
 import java.security.KeyPair
 import kotlin.io.encoding.Base64
 

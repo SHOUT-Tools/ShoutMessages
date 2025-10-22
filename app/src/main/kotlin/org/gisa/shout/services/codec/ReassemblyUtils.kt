@@ -1,4 +1,4 @@
-package org.gisa.shout.services
+package org.gisa.shout.services.codec
 
 import android.content.Context
 import org.fossify.messages.extensions.shoutMessagePartsDB

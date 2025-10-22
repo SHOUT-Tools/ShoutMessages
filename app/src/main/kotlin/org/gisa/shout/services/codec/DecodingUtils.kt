@@ -1,14 +1,11 @@
-package org.gisa.shout.services
+package org.gisa.shout.services.codec
 
-import android.app.PendingIntent
 import android.content.Context
-import android.util.Log
 import org.fossify.commons.extensions.toInt
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.plaintextMetadataUtils
 import org.fossify.messages.extensions.reassemblyUtils
 import org.fossify.messages.extensions.shoutMessagePartsDB
-import org.fossify.messages.extensions.shoutRelationshipsDB
 import org.fossify.messages.extensions.shoutsDB
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.shout.Shout
@@ -17,8 +14,7 @@ import org.gisa.shout.Constants
 import org.gisa.shout.Util
 import org.gisa.shout.models.ShoutMessageCompletionState
 import org.gisa.shout.models.ShoutMessagePart
-import org.gisa.shout.models.ShoutRelationship
-import java.text.MessageFormat
+import org.gisa.shout.services.content.ShoutSMSCategory
 
 typealias BufferId = Int
 typealias Ciphertext = String
@@ -37,7 +33,6 @@ enum class ShoutMediaType(val number: Int) {
 private val SHOUT_METADATA_REGEX = Regex("[||\\]][0-9A-F]{5}")
 private const val POS_METADATA_FINISHES = 5
 private const val POS_BODY_STARTS = 6
-private const val MAX_CONTENT_LENGTH_PER_PART = 100 // TODO: Let's see how much we need for encryption keys
 
 /**
  * Shout Utils for common Shout decoding tasks like checking
@@ -105,9 +100,7 @@ class ShoutDecodingUtils(val context: Context) {
     // TODO: Are we still using the prepended number for image vs. text?
 
 
-    private fun indicateImageOrNotWithPrependedNumber(plaintext: String, mediaType: ShoutMediaType): String {
-        return "${mediaType.number}${plaintext}"
-    }
+
 
 
     private fun getCompletionStatus(messageId: BufferId): ShoutMessageCompletionState {
@@ -182,8 +175,6 @@ class ShoutDecodingUtils(val context: Context) {
         }
     }
 
-
-
     private fun buildAndInsertNewShout(meta: ShoutTransportMeta, reassembledContent: String, mediaType: ShoutMediaType): Shout? {
         val newShout = Shout(
             id = TODO(),
@@ -209,19 +200,6 @@ class ShoutDecodingUtils(val context: Context) {
     }
 
 
-    // TODO: Move this to retry utilities
-
-    fun recheckIntent(checksStartTs: Long): PendingIntent? {
-        var checksStartTs = checksStartTs
-        if (checksStartTs == 0L) checksStartTs = Util.timestamp()
-        val requestCode = 100 // TODO Confirm OK to not regenerate
-        return null
-        TODO("Check if we want to do this this way")
-
-//        val broadcastReceiverIntent: Intent = Intent(this.context, CompletionRecheckBroadcastReceiver::class.java)
-//        broadcastReceiverIntent.putExtra("checksStartTs", checksStartTs)
-//        return PendingIntent.getBroadcast(context, requestCode, broadcastReceiverIntent, PendingIntent.FLAG_UPDATE_CURRENT)
-    }
 
     // Creates blank initial message. Used in testing and message completion checks.
     private fun createPlaceholder(phone: String, numParts: Int): Message {
@@ -248,46 +226,6 @@ class ShoutDecodingUtils(val context: Context) {
             bufferId = TODO()
         )
         shoutsDb.insertOrUpdate(newPlaceholderShout)
-
-//        return tools.shout.mobile.db.MessageModel(
-//            tools.shout.mobile.db.MessageModel.MessageKey(fromContact.cleanPhone(), ts),
-//            message_id,
-//            fromContact.cleanPhone(), fromContact.contactId, ts,
-//            TYPE_UNKNOWN, DIRECTION_IN, Constants.MSG_STATUS_FIRST,
-//            "", "",
-//            0, 0, n_parts
-//        )
-    }
-
-    // TODO: Move this to retry utils
-
-    fun scheduleRechecks() {
-        // TODO: Make this a pref, etc. eventually #lowpriority
-        val checkStyle = Constants.CompletionCheckStyle.WINDOWS
-
-        // Schedule broadcast receiver run via AlarmManager
-//        val workManager = getWorkManager()
-        if (checkStyle === Constants.CompletionCheckStyle.WINDOWS) {
-            Log.d(
-                Constants.TAG, MessageFormat.format(
-                    "[COMPLETION CHECKS] Scheduling first recheck window to run in {0} within a {1} seconds window",
-                    Constants.WINDOW_RECHECK_INTERVAL_SEC, Constants.WINDOW_RECHECK_INTERVAL_SEC
-                )
-            )
-            val delayMs = 1000L * Constants.WINDOW_RECHECK_INTERVAL_SEC
-            val lengthMs = 1000L * Constants.WINDOW_RECHECK_INTERVAL_SEC
-//            workManager.setWindow(AlarmManager.ELAPSED_REALTIME_WAKEUP, delayMs, lengthMs, this.recheckIntent(0)!!)
-        } else if (checkStyle === Constants.CompletionCheckStyle.REPEATING) {
-            Log.d(
-                Constants.TAG, MessageFormat.format(
-                    "[COMPLETION CHECKS] Scheduling rechecks to run at intervals of {0} after {1} seconds from now",
-                    Constants.RECHECK_INTERVAL_SEC, Constants.RECHECK_INTERVAL_SEC
-                )
-            )
-            val delayMs = 1000L * Constants.RECHECK_INTERVAL_SEC
-            val intervalMs = 1000L * Constants.RECHECK_INTERVAL_SEC
-//            workManager.setInexactRepeating(AlarmManager.ELAPSED_REALTIME_WAKEUP, delayMs, intervalMs, this.recheckIntent(0)!!)
-        }
     }
 
 

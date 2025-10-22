@@ -1,10 +1,9 @@
-package org.gisa.shout.services.handshake
+package org.gisa.shout.services.session
 
 import android.content.Context
-import android.util.Base64
 import org.fossify.messages.extensions.keyUtils
 import org.gisa.shout.Constants
-import org.gisa.shout.services.KeyUtils
+import org.gisa.shout.services.encryption.KeyUtils
 import java.nio.charset.StandardCharsets
 import java.security.KeyPair
 import java.security.KeyPairGenerator

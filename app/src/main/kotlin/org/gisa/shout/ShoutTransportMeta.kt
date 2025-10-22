@@ -1,7 +1,7 @@
 package org.fossify.messages.models.shout
 
-import org.gisa.shout.services.BufferId
-import org.gisa.shout.services.ShoutMediaType
+import org.gisa.shout.services.codec.BufferId
+import org.gisa.shout.services.codec.ShoutMediaType
 import org.gisa.shout.Constants
 import org.gisa.shout.Util.toHexStringWith
 

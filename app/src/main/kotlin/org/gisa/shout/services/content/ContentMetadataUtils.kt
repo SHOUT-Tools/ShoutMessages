@@ -1,4 +1,4 @@
-package org.gisa.shout.services
+package org.gisa.shout.services.content
 
 import android.content.Context
 
@@ -18,7 +18,7 @@ enum class ShoutSMSCategory(byteValue: Byte) {
  * @property context Application context
  */
 
-class PlaintextMetaUtils(context: Context) {
+class ContentMetadataUtils(context: Context) {
 
     fun getLengthFromPlaintext(plaintext: String): Int {
         // First byte, per Operator Spec tells us how many bytes to grab for length.

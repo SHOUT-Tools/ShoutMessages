@@ -67,7 +67,7 @@ import org.fossify.messages.interfaces.MessageAttachmentsDao
 import org.fossify.messages.interfaces.MessagesDao
 import org.fossify.messages.messaging.MessagingUtils
 import org.fossify.messages.messaging.MessagingUtils.Companion.ADDRESS_SEPARATOR
-import org.gisa.shout.services.ShoutDecodingUtils
+import org.gisa.shout.services.codec.ShoutDecodingUtils
 import org.fossify.messages.messaging.SmsSender
 import org.fossify.messages.models.Attachment
 import org.fossify.messages.models.Conversation
@@ -81,12 +81,12 @@ import java.io.FileNotFoundException
 import org.fossify.messages.interfaces.ShoutsDao
 import org.fossify.messages.interfaces.ShoutRelationshipsDao
 import org.fossify.messages.interfaces.ShoutMessagePartsDao
-import org.gisa.shout.services.ReassemblyUtils
-import org.gisa.shout.services.SecureStorageUtilsOriginal
-import org.gisa.shout.services.EncryptionOriginalUtils
-import org.gisa.shout.services.handshake.HandshakeOriginalUtils
-import org.gisa.shout.services.KeyUtils
-import org.gisa.shout.services.PlaintextMetaUtils
+import org.gisa.shout.services.codec.ReassemblyUtils
+import org.gisa.shout.services.encryption.SecureStorageUtilsOriginal
+import org.gisa.shout.services.encryption.EncryptionOriginalUtils
+import org.gisa.shout.services.session.HandshakeOriginalUtils
+import org.gisa.shout.services.encryption.KeyUtils
+import org.gisa.shout.services.content.ContentMetadataUtils
 
 val Context.config: Config
     get() = Config.newInstance(applicationContext)
@@ -148,7 +148,7 @@ val Context.encryptedPrefs
     get() = SecureStorageUtilsOriginal(this)
 
 val Context.plaintextMetadataUtils
-    get() = PlaintextMetaUtils(this)
+    get() = ContentMetadataUtils(this)
 
 val Context.shortcutHelper get() = ShortcutHelper(this)
 

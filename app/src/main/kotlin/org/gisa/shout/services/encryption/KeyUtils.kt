@@ -1,12 +1,10 @@
-package org.gisa.shout.services
+package org.gisa.shout.services.encryption
 
 import android.content.Context
 import org.gisa.shout.Constants
 import java.math.BigInteger
 import java.security.KeyFactory
 import kotlin.io.encoding.Base64
-
-// TODO: Big integer decoding is OK?
 
 class KeyUtils(val context: Context) {
 
@@ -26,11 +24,11 @@ class KeyUtils(val context: Context) {
     }
 
     fun decodeKeyIntegerFromString(string: String): BigInteger {
-        return BigInteger(Base64.decode(string))
+        return BigInteger(Base64.Default.decode(string))
     }
 
     fun decode(base64string: String): ByteArray {
-        return Base64.decode(base64string)
+        return Base64.Default.decode(base64string)
     }
 
     fun getKeyFactory(algorithm: AlgorithmEnum): KeyFactory {

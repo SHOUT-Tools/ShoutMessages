@@ -1,19 +1,18 @@
-package org.gisa.shout.services
+package org.gisa.shout.services.encryption
 
 import android.content.Context
 import android.content.SharedPreferences
 //import dev.spght.encryptedprefs.EncryptedSharedPreferences
 //import dev.spght.encryptedprefs.MasterKey
-import java.security.Key
 import androidx.core.content.edit
 import org.fossify.commons.extensions.getSharedPrefs
+import org.gisa.shout.services.codec.ThreadId
 import java.security.KeyFactory
 import java.security.KeyPair
 import java.security.PrivateKey
 import java.security.PublicKey
 import java.security.spec.PKCS8EncodedKeySpec
 import java.security.spec.X509EncodedKeySpec
-import java.util.Base64
 import javax.crypto.SecretKey
 import javax.crypto.interfaces.DHPrivateKey
 import javax.crypto.interfaces.DHPublicKey

@@ -15,6 +15,8 @@ public class Constants {
     public static String WEB_BASE = "https://shout.tools";
     public static int WARN_MESSAGES = 10;
     public static int MAX_MESSAGES = 500;
+    public static int MAX_CONTENT_LENGTH_PER_PART = 100; // TODO: Let's see how much we need for encryption keys
+
     public static int PASTE_MESSAGE_LIMIT = 265;
 
     // Other packages

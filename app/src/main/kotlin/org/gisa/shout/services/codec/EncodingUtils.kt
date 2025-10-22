@@ -1,9 +1,12 @@
-package org.gisa.shout.services
+package org.gisa.shout.services.codec
 
 import android.content.Context
+import org.fossify.messages.extensions.encryptionUtils
 import org.gisa.shout.Constants
+import org.gisa.shout.Constants.MAX_CONTENT_LENGTH_PER_PART
 import org.gisa.shout.Util
 import org.gisa.shout.models.ShoutMessagePart
+import org.gisa.shout.services.encryption.EncryptedStringChunk
 
 /**
  * Shout utilities class for encoding tasks, like splitting outgoing messages
@@ -11,7 +14,8 @@ import org.gisa.shout.models.ShoutMessagePart
  *
  */
 
-class ShoutEncodingUtils(context: Context) {
+class EncodingUtils(context: Context) {
+    private var encryptionUtils = context.encryptionUtils
 
     fun encode(plaintext: String, threadId: ThreadId, mediaType: ShoutMediaType): List<SendableShoutString> {
         val prependPlaintextWithMediaDigit = indicateImageOrNotWithPrependedNumber(plaintext, mediaType)
@@ -24,7 +28,7 @@ class ShoutEncodingUtils(context: Context) {
         // TODO: Use AnnotatedShout class to make all of this super typesafe...
 
         val mockPhoneNumber = "6440275" // TODO: Do we need a phone number?
-        val bufferId = -1 // TODO: Generate genuine messsage IDs in hex
+        val bufferId = -1 // TODO: Generate genuine message IDs in hex
 
         return encryptedChunks.mapIndexed { i, encryptedChunk ->
             val isLastOne = (i == encryptedChunks.lastIndex)
@@ -47,8 +51,13 @@ class ShoutEncodingUtils(context: Context) {
         return annotated.toReadyToSendString
     }
 
-
+    // TODO: Wire this back up to UI activity.
     fun getNumShoutParts(plaintext: String): Int {
         return (plaintext.length / MAX_CONTENT_LENGTH_PER_PART)
     }
+
+    private fun indicateImageOrNotWithPrependedNumber(plaintext: String, mediaType: ShoutMediaType): String {
+        return "${mediaType.number}${plaintext}"
+    }
+
 }

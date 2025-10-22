@@ -94,4 +94,47 @@
 //            }
 //        }
 //    }
+
+//
+//fun recheckIntent(checksStartTs: Long): PendingIntent? {
+//    var checksStartTs = checksStartTs
+//    if (checksStartTs == 0L) checksStartTs = Util.timestamp()
+//    val requestCode = 100 // TODO Confirm OK to not regenerate
+//    return null
+//    TODO("Check if we want to do this this way")
+//
+////        val broadcastReceiverIntent: Intent = Intent(this.context, CompletionRecheckBroadcastReceiver::class.java)
+////        broadcastReceiverIntent.putExtra("checksStartTs", checksStartTs)
+////        return PendingIntent.getBroadcast(context, requestCode, broadcastReceiverIntent, PendingIntent.FLAG_UPDATE_CURRENT)
+//}
+//
+//fun scheduleRechecks() {
+//    // TODO: Make this a pref, etc. eventually #lowpriority
+//    val checkStyle = Constants.CompletionCheckStyle.WINDOWS
+//
+//    // Schedule broadcast receiver run via AlarmManager
+////        val workManager = getWorkManager()
+//    if (checkStyle === Constants.CompletionCheckStyle.WINDOWS) {
+//        Log.d(
+//            Constants.TAG, MessageFormat.format(
+//                "[COMPLETION CHECKS] Scheduling first recheck window to run in {0} within a {1} seconds window",
+//                Constants.WINDOW_RECHECK_INTERVAL_SEC, Constants.WINDOW_RECHECK_INTERVAL_SEC
+//            )
+//        )
+//        val delayMs = 1000L * Constants.WINDOW_RECHECK_INTERVAL_SEC
+//        val lengthMs = 1000L * Constants.WINDOW_RECHECK_INTERVAL_SEC
+////            workManager.setWindow(AlarmManager.ELAPSED_REALTIME_WAKEUP, delayMs, lengthMs, this.recheckIntent(0)!!)
+//    } else if (checkStyle === Constants.CompletionCheckStyle.REPEATING) {
+//        Log.d(
+//            Constants.TAG, MessageFormat.format(
+//                "[COMPLETION CHECKS] Scheduling rechecks to run at intervals of {0} after {1} seconds from now",
+//                Constants.RECHECK_INTERVAL_SEC, Constants.RECHECK_INTERVAL_SEC
+//            )
+//        )
+//        val delayMs = 1000L * Constants.RECHECK_INTERVAL_SEC
+//        val intervalMs = 1000L * Constants.RECHECK_INTERVAL_SEC
+////            workManager.setInexactRepeating(AlarmManager.ELAPSED_REALTIME_WAKEUP, delayMs, intervalMs, this.recheckIntent(0)!!)
+//    }
+//}
+
 //}

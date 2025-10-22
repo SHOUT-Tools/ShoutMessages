@@ -4,7 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import org.gisa.shout.services.BufferId
+import org.gisa.shout.services.codec.BufferId
 import org.gisa.shout.models.ShoutMessagePart
 
 

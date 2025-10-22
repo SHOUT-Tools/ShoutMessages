@@ -3,7 +3,7 @@ package org.gisa.shout.models
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import org.gisa.shout.services.ThreadId
+import org.gisa.shout.services.codec.ThreadId
 
 /**
  * PublicKey

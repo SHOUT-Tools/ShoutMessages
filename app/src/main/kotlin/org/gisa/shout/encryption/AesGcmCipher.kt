@@ -1,7 +1,7 @@
 package org.gisa.shout.encryption
 
 import android.content.Context
-import org.gisa.shout.services.SecureStorageUtilsOriginal
+import org.gisa.shout.services.encryption.SecureStorageUtilsOriginal
 import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec
 
