@@ -13,6 +13,7 @@ import java.security.PrivateKey
 import java.security.PublicKey
 import java.security.spec.PKCS8EncodedKeySpec
 import java.security.spec.X509EncodedKeySpec
+import java.util.Base64
 import javax.crypto.interfaces.DHPrivateKey
 import javax.crypto.interfaces.DHPublicKey
 
@@ -98,7 +99,8 @@ class SecureStorageUtils(val context: Context) {
         if (publicEncodedBase64 == null) {
             throw Error("Could not retrieve base64 public key, it was blank.")
         }
-        val spec = X509EncodedKeySpec(publicEncodedBase64.toByteArray())
+        val decoded = Base64.getDecoder().decode(publicEncodedBase64)
+        val spec = X509EncodedKeySpec(decoded)
         return KeyFactory.getInstance("DH").generatePublic(spec)
 
     }
@@ -108,7 +110,8 @@ class SecureStorageUtils(val context: Context) {
         if (privateEncodedBase64 == null) {
             throw Error("Could not retrieve base64 private key, it was blank.")
         }
-        val spec = PKCS8EncodedKeySpec(privateEncodedBase64.toByteArray())
+        val decoded = Base64.getDecoder().decode(privateEncodedBase64)
+        val spec = PKCS8EncodedKeySpec(decoded)
         return KeyFactory.getInstance("DH").generatePrivate(spec)
     }
 
