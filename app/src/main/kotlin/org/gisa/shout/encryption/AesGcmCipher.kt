@@ -1,7 +1,7 @@
 package org.gisa.shout.encryption
 
 import android.content.Context
-import org.gisa.shout.services.SecureStorageUtils
+import org.gisa.shout.services.SecureStorageUtilsOriginal
 import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec
 
@@ -13,7 +13,7 @@ import javax.crypto.spec.GCMParameterSpec
  */
 
 class AesGcmCipher(private val threadId: Long, context: Context) {
-    private val prefs: SecureStorageUtils = SecureStorageUtils(context)
+    private val prefs: SecureStorageUtilsOriginal = SecureStorageUtilsOriginal(context)
 
     fun doEncrypt(plaintext: ByteArray): ByteArray {
         try {
@@ -21,10 +21,10 @@ class AesGcmCipher(private val threadId: Long, context: Context) {
 
             val cipher = Cipher.getInstance(CIPHER_ALG)
             cipher.init(Cipher.ENCRYPT_MODE, messageKey)
-            val iv = cipher.getIV()
+            val iv = cipher.getIV() // Initialization vector.
             val ciphertext = ByteArray(IV_SIZE + cipher.getOutputSize(plaintext.size))
 
-            // TODO: Surely there is a safer way to do this
+            // TODO: Is there a safer way to do this in java.security?
             System.arraycopy(iv, 0, ciphertext, 0, IV_SIZE)
 
             cipher.doFinal(plaintext, 0, plaintext.size, ciphertext, IV_SIZE)
@@ -37,7 +37,6 @@ class AesGcmCipher(private val threadId: Long, context: Context) {
     fun doDecrypt(ciphertext: ByteArray): ByteArray {
         try {
             val messageKey = prefs.getLatestMessageKey(threadId)
-            if (messageKey == null) { throw Exception("Could not retrieve AES key for encryption") }
 
             val cipher = Cipher.getInstance(CIPHER_ALG)
             val gcmParameterSpec =

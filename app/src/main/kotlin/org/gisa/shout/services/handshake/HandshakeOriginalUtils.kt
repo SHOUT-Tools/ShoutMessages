@@ -13,7 +13,9 @@ import javax.crypto.KeyAgreement
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.DHParameterSpec
 import javax.crypto.spec.PBEKeySpec
-import java.security.Key
+import java.security.PrivateKey
+import java.security.PublicKey
+import javax.crypto.SecretKey
 
 
 class HandshakeOriginalUtils(val context: Context) {
@@ -35,29 +37,29 @@ class HandshakeOriginalUtils(val context: Context) {
         return newKeyPair
     }
 
-    fun combineKeysIntoSharedSecret(yourPrivateKey: Key, theirPublicKey: Key): String? {
+    fun combineKeysIntoSharedSecret(localkey: PrivateKey, remoteKey: PublicKey): SecretKey? {
         // Complete exchange, derive AES secret via PBKDF2, and return a DH message key we can store
 
         val ka = KeyAgreement.getInstance(KeyUtils.AlgorithmEnum.DH.asString)
-
-        ka.init(yourPrivateKey)
+        ka.init(localkey)
 
         //calculate DH secret from my private and received public
-        ka.doPhase(theirPublicKey, true)
+        ka.doPhase(remoteKey, true)
 
         val secret = ka.generateSecret()
+        val secretChars = String(secret).toCharArray()  // TODO: Find safer way of doing this.
 
         // Derive AES key from secret via PBKDF2 (with HMAC SHA256)
         val skf = SecretKeyFactory.getInstance(KeyUtils.AlgorithmEnum.PBKDF2withHmacSHA256.asString)
+
         //input params are password(the diffie-hellman key), salt, #ofIterations, outputSize
         val ks = PBEKeySpec(
-            String(secret).toCharArray(), Constants.PBKDF2_SALT.toByteArray(
+            secretChars, Constants.PBKDF2_SALT.toByteArray(
                 StandardCharsets.UTF_8
             ), 1024, 256
         )
-        val aesSecret = skf.generateSecret(ks)
-        val sharedMessageKey = aesSecret.encoded
-        return Base64.encodeToString(sharedMessageKey, Base64.DEFAULT)
+
+        return skf.generateSecret(ks)
     }
 
 

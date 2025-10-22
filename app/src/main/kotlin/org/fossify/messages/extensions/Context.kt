@@ -82,7 +82,7 @@ import org.fossify.messages.interfaces.ShoutsDao
 import org.fossify.messages.interfaces.ShoutRelationshipsDao
 import org.fossify.messages.interfaces.ShoutMessagePartsDao
 import org.gisa.shout.services.ReassemblyUtils
-import org.gisa.shout.services.SecureStorageUtils
+import org.gisa.shout.services.SecureStorageUtilsOriginal
 import org.gisa.shout.services.EncryptionOriginalUtils
 import org.gisa.shout.services.handshake.HandshakeOriginalUtils
 import org.gisa.shout.services.KeyUtils
@@ -145,7 +145,7 @@ val Context.smsSender
     get() = SmsSender.getInstance(applicationContext as Application)
 
 val Context.encryptedPrefs
-    get() = SecureStorageUtils(this)
+    get() = SecureStorageUtilsOriginal(this)
 
 val Context.plaintextMetadataUtils
     get() = PlaintextMetaUtils(this)

@@ -29,6 +29,10 @@ class KeyUtils(val context: Context) {
         return BigInteger(Base64.decode(string))
     }
 
+    fun decode(base64string: String): ByteArray {
+        return Base64.decode(base64string)
+    }
+
     fun getKeyFactory(algorithm: AlgorithmEnum): KeyFactory {
         return KeyFactory.getInstance(algorithm.asString)
     }

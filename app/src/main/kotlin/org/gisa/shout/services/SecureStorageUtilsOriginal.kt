@@ -14,10 +14,12 @@ import java.security.PublicKey
 import java.security.spec.PKCS8EncodedKeySpec
 import java.security.spec.X509EncodedKeySpec
 import java.util.Base64
+import javax.crypto.SecretKey
 import javax.crypto.interfaces.DHPrivateKey
 import javax.crypto.interfaces.DHPublicKey
+import javax.crypto.spec.SecretKeySpec
 
-class SecureStorageUtils(val context: Context) {
+class SecureStorageUtilsOriginal(val context: Context) {
     private val TEST_WITH_TRADITIONAL_UNENCRYPTED_SHARED_PREFERENCES = true
 //    private var masterKey: MasterKey? = null
     private var prefs: SharedPreferences? = null
@@ -99,7 +101,7 @@ class SecureStorageUtils(val context: Context) {
         if (publicEncodedBase64 == null) {
             throw Error("Could not retrieve base64 public key, it was blank.")
         }
-        val decoded = Base64.getDecoder().decode(publicEncodedBase64)
+        val decoded = keyUtils.decode(publicEncodedBase64)
         val spec = X509EncodedKeySpec(decoded)
         return KeyFactory.getInstance("DH").generatePublic(spec)
 
@@ -110,14 +112,24 @@ class SecureStorageUtils(val context: Context) {
         if (privateEncodedBase64 == null) {
             throw Error("Could not retrieve base64 private key, it was blank.")
         }
-        val decoded = Base64.getDecoder().decode(privateEncodedBase64)
+        val decoded = keyUtils.decode(privateEncodedBase64)
         val spec = PKCS8EncodedKeySpec(decoded)
         return KeyFactory.getInstance("DH").generatePrivate(spec)
     }
 
-    fun getLatestMessageKey(threadId: ThreadId): Key {
+    fun putLatestMessageKey(messageKey: SecretKey, threadId: ThreadId) {
+        val encoded = messageKey.encoded
+        val asBase64 = keyUtils.bytesToBase64String(encoded)
+        putKeyString(ShoutKeyType.MESSAGE_KEY, asBase64, threadId)
+    }
+
+    fun getLatestMessageKey(threadId: ThreadId): SecretKey {
         val messageKeyEncodedBase64 = getKeyString(ShoutKeyType.MESSAGE_KEY, threadId)
-        TODO("Reconstitute key like in the original Shout 1.0")
+        if (messageKeyEncodedBase64 == null) {
+            throw Error("Could not get latest message key")
+        }
+        val decoded = keyUtils.decode(messageKeyEncodedBase64)
+        return SecretKeySpec(decoded, "AES")
     }
 
     // This is for testing.
