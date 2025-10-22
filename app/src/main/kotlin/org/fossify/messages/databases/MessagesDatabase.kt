@@ -12,13 +12,23 @@ import org.fossify.messages.interfaces.AttachmentsDao
 import org.fossify.messages.interfaces.ConversationsDao
 import org.fossify.messages.interfaces.DraftsDao
 import org.fossify.messages.interfaces.MessageAttachmentsDao
+import org.fossify.messages.interfaces.ShoutMessagePartsDao
 import org.fossify.messages.interfaces.MessagesDao
+import org.fossify.messages.interfaces.ShoutRelationshipsDao
+import org.fossify.messages.interfaces.ShoutsDao
 import org.fossify.messages.models.Attachment
 import org.fossify.messages.models.Conversation
 import org.fossify.messages.models.Draft
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.MessageAttachment
 import org.fossify.messages.models.RecycleBinMessage
+import org.fossify.messages.models.shout.Shout
+import org.gisa.shout.models.ShoutMessagePart
+import org.gisa.shout.models.ShoutRelationship
+import org.gisa.shout.models.Secret
+
+// TODO: Think about using dependency injection or another way to make our Shout migrations optional extensions of Fossify.
+// TODO: Change fallback for production.
 
 @Database(
     entities = [
@@ -26,21 +36,31 @@ import org.fossify.messages.models.RecycleBinMessage
         Attachment::class,
         MessageAttachment::class,
         Message::class,
+        ShoutMessagePart::class,
+        Shout::class,
+        ShoutRelationship::class,
         RecycleBinMessage::class,
+        Secret::class,
         Draft::class
     ],
-    version = 9
+    version = 12
 )
 @TypeConverters(Converters::class)
 abstract class MessagesDatabase : RoomDatabase() {
 
     abstract fun ConversationsDao(): ConversationsDao
 
+    abstract fun ShoutRelationshipsDao(): ShoutRelationshipsDao
+
+    abstract fun ShoutMessagePartsDao(): ShoutMessagePartsDao
+
     abstract fun AttachmentsDao(): AttachmentsDao
 
     abstract fun MessageAttachmentsDao(): MessageAttachmentsDao
 
     abstract fun MessagesDao(): MessagesDao
+
+    abstract fun ShoutsDao(): ShoutsDao
 
     abstract fun DraftsDao(): DraftsDao
 
@@ -56,7 +76,7 @@ abstract class MessagesDatabase : RoomDatabase() {
                             klass = MessagesDatabase::class.java,
                             name = "conversations.db"
                         )
-                            .fallbackToDestructiveMigration()
+                            .fallbackToDestructiveMigration(true)
                             .addMigrations(MIGRATION_1_2)
                             .addMigrations(MIGRATION_2_3)
                             .addMigrations(MIGRATION_3_4)
@@ -92,7 +112,7 @@ abstract class MessagesDatabase : RoomDatabase() {
 
                     execSQL(
                         "INSERT OR IGNORE INTO conversations_new (thread_id, snippet, date, read, title, photo_uri, is_group_conversation, phone_number) " +
-                                "SELECT thread_id, snippet, date, read, title, photo_uri, is_group_conversation, phone_number FROM conversations"
+                            "SELECT thread_id, snippet, date, read, title, photo_uri, is_group_conversation, phone_number FROM conversations"
                     )
 
                     execSQL("DROP TABLE conversations")
@@ -154,5 +174,8 @@ abstract class MessagesDatabase : RoomDatabase() {
                 }
             }
         }
+
+
+
     }
 }

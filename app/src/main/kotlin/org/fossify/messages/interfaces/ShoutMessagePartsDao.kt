@@ -1,0 +1,22 @@
+package org.fossify.messages.interfaces
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import org.gisa.shout.services.BufferId
+import org.gisa.shout.models.ShoutMessagePart
+
+
+@Dao
+interface ShoutMessagePartsDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun insertOrUpdate(messagePart: ShoutMessagePart)
+
+    @Query("SELECT * FROM message_parts WHERE buffer_id =:bufferId ORDER BY part_index ASC")
+    fun getMessageParts(bufferId: BufferId): List<ShoutMessagePart>
+
+    @Query("DELETE FROM message_parts WHERE buffer_id = :bufferId")
+    fun deleteMessageParts(bufferId: BufferId)
+
+}
