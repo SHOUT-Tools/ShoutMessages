@@ -5,7 +5,7 @@ import org.fossify.messages.extensions.shoutMessagePartsDB
 import org.fossify.messages.interfaces.ShoutMessagePartsDao
 import org.gisa.shout.Constants
 import org.gisa.shout.Util
-import org.gisa.shout.models.ShoutMessageCompletionState
+import org.gisa.shout.models.ShoutMessageCompletionStatus
 import org.gisa.shout.models.ShoutMessagePart
 
 /**
@@ -18,22 +18,22 @@ class ReassemblyUtils(val context: Context) {
     var messagePartsDb: ShoutMessagePartsDao = context.shoutMessagePartsDB
 
     // Reassembly
-    fun checkForCompletion(messageId: BufferId): ShoutMessageCompletionState {
+    fun checkForCompletion(messageId: BufferId): ShoutMessageCompletionStatus {
         val recentParts = queryRecentPartsOfIncomingMessage(messageId)
         val mostRecentPartTimestamp = recentParts.last().timestamp
         val hasTerminal = recentParts.last().isTerminal()
 
         if (!hasTerminal) {
-            return ShoutMessageCompletionState.INCOMPLETE_NO_TERMINAL_YET(recentParts.size, mostRecentPartTimestamp)
+            return ShoutMessageCompletionStatus.INCOMPLETE_NO_TERMINAL_YET(recentParts.size, mostRecentPartTimestamp)
         }
 
         val missingPartIndices = getMissingPartsIndices(recentParts)
 
         if (missingPartIndices == null) {
-            return ShoutMessageCompletionState.COMPLETE
+            return ShoutMessageCompletionStatus.COMPLETE
         }
 
-        return ShoutMessageCompletionState.INCOMPLETE_FINISHED_WITH_MISSING_PARTS(
+        return ShoutMessageCompletionStatus.INCOMPLETE_FINISHED_WITH_MISSING_PARTS(
             numParts = recentParts.size,
             lastPartReceived = mostRecentPartTimestamp,
             missingPartsIndices = missingPartIndices

@@ -112,47 +112,5 @@ data class ShoutMessagePart(
         return this.concludesMessage
     }
 
-    companion object {
 
-        // TODO: Make this functional programming and reduce amount of state?
-        // TODO: Use ShoutUtils for simpler meta
-
-        fun fromMessage(message: Message):ShoutMessagePart? {
-            try {
-                var smsBodyText = message.body   // This is potentially about to mutate
-                val isResend = isResend(smsBodyText)
-                if (isResend) {
-                    smsBodyText = smsBodyText.substring(1) // Slice off first
-                }
-
-                val bufferId = Util.hexToInt(smsBodyText.substring(1, 3))
-                val index = Util.hexToInt(smsBodyText.substring(3, 6))
-
-                val cleanEncoded = smsBodyText.replace(Constants.METADATA_REGEX.toRegex(), "")
-                val concludesMessage = smsBodyText.contains(Constants.END_SYMBOL)
-                val ts = Util.timestamp()
-
-                // TODO: Add type safety, using ShoutMeta?
-
-                val newPart = ShoutMessagePart(
-                    bufferId = bufferId,
-                    index = index,
-                    concludesMessage = concludesMessage,
-                    timestamp=ts,
-                    content=cleanEncoded,
-                    direction= Constants.MESSAGE_DIRECTION_INCOMING,
-                    phone=message.senderPhoneNumber, // TODO: Correct format or should it be cleaned up?
-                    isResend = isResend
-                )
-                return newPart
-            } catch (e: Exception) {
-                Log.d(Constants.TAG, "Parse error: $e")
-                return null
-            }
-        }
-
-        private fun isResend(body: String): Boolean {
-            return body.startsWith(Constants.THIS_IS_A_RESEND_SYMBOL)
-        }
-    }
 }

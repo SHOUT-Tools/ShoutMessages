@@ -1,6 +1,7 @@
 package org.gisa.shout.services.codec
 
 import android.content.Context
+import android.util.Log
 import org.fossify.commons.extensions.toInt
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.plaintextMetadataUtils
@@ -12,7 +13,7 @@ import org.fossify.messages.models.shout.Shout
 import org.fossify.messages.models.shout.ShoutTransportMeta
 import org.gisa.shout.Constants
 import org.gisa.shout.Util
-import org.gisa.shout.models.ShoutMessageCompletionState
+import org.gisa.shout.models.ShoutMessageCompletionStatus
 import org.gisa.shout.models.ShoutMessagePart
 import org.gisa.shout.services.content.ShoutSMSCategory
 
@@ -42,84 +43,89 @@ private const val POS_BODY_STARTS = 6
  *
  * TODO: See if we can do retries with Work tasks rather than intents/alarmManger. SDK level OK for this?
  * TODO: Move byte parsing into a utils helper class.
- * TODO: Move encoding into a separate ShoutEncodingUtils.
- *
+ * TODO: Are we still using, in Shout 2.0, the prepended number for image vs. text?
+ * TODO: Any other questions about whether the Shout protocol is changing.
+ * TODO: Image content becomes Shout attachment
+ * TODO: Use a new utils class to handle the decoded Content or decoded Meta Message.
  */
 
 class ShoutDecodingUtils(val context: Context) {
-    private var messagePartsDb = context.shoutMessagePartsDB
-    private var shoutsDb = context.shoutsDB
-    private var reassemblyUtils = context.reassemblyUtils
-    private var encryptionUtils = context.encryptionUtils
-    private var plaintextMetadataUtils = context.plaintextMetadataUtils
+    private val messagePartsDb = context.shoutMessagePartsDB
+    private val shoutsDb = context.shoutsDB
+    private val reassemblyUtils = context.reassemblyUtils
+    private val encryptionUtils = context.encryptionUtils
+    private val plaintextMetadataUtils = context.plaintextMetadataUtils
 
-
-    fun isShoutMessage(body: String): Boolean {
-        return SHOUT_METADATA_REGEX.containsMatchIn(body)
+    fun Message.seemsLikeShoutMessage(): Boolean {
+        return SHOUT_METADATA_REGEX.containsMatchIn(this.body)
     }
+
+    fun Message.getShoutTransportMeta(): ShoutTransportMeta? {
+        // TODO: Use ShoutMeta in MessagePart for typesafety in parsing.
+        return getTransportMetaFromBody(body)
+    }
+
+    // TODO: Placeholder stuff
 
     fun decode(message: Message, threadId: ThreadId) {
         try {
-            // Breaking this down into clear stages...
-
-            // 1. Interpret transport meta.
-            // - Check if valid
-            // - If so, fashion a new Message Part.
-            // - Check if message part potentially completes Shout message.
-            // - Placeholder. TODO.
-            //
-            // 2. Deal with completed messages.
-            // - Interpret purpose of message (content vs. meta)
-            // - If content, create a new Shout from it that will get scooped up by the DB.
-            // - If meta, deal with it as handshake, ratchet, or error.
-            //
-            // 3. Deal with incomplete messages.
-            // - Activate retry protocol.
-
-
-            val transportMeta = getTransportMetaFromBody(message.body)     // TODO: Use ShoutMeta in MessagePart for typesafety in parsing.
-
-            val newMessagePart = ShoutMessagePart.Companion.fromMessage(message)
-            val messageId = message.id.toInt()
-            newMessagePart?.let {
-                messagePartsDb.insertOrUpdate(it)
-                if (newMessagePart.potentiallyCompletesShoutMessage()) {
-                    when (getCompletionStatus(messageId)) {
-                        ShoutMessageCompletionState.COMPLETE -> handleCompleteMessage(transportMeta, threadId)
-                        is ShoutMessageCompletionState.INCOMPLETE_FINISHED_WITH_MISSING_PARTS -> handleIncompleteMessage(messageId)
-                        is ShoutMessageCompletionState.INCOMPLETE_NO_TERMINAL_YET -> return // Still waiting for remaining parts
-                    }
-                }
+            // 1.
+            if (!message.seemsLikeShoutMessage()) {
+                throw Exception("Did not find valid Shout transport metadata")
             }
-        } catch (e: Error) {
+
+            val transportMeta = message.getShoutTransportMeta()
+            if (transportMeta == null) {
+                throw Exception("Trouble decoding transport metadata")
+            }
+
+            val newMessagePart = message.toMessagePart()
+            if (newMessagePart == null) {
+                throw Exception("Trouble creating a message part")
+            }
+            messagePartsDb.insertOrUpdate(newMessagePart)
+
+            var completionState: ShoutMessageCompletionStatus
+
+            if (newMessagePart.potentiallyCompletesShoutMessage()) {
+                completionState = getCompletionStatus(newMessagePart.bufferId)
+            }
+
+            when (getCompletionStatus(newMessagePart.bufferId)) {
+                ShoutMessageCompletionStatus.COMPLETE -> handleCompleteMessage(transportMeta, threadId)
+                is ShoutMessageCompletionStatus.INCOMPLETE_FINISHED_WITH_MISSING_PARTS -> handleIncompleteMessage(messageId)
+                is ShoutMessageCompletionStatus.INCOMPLETE_NO_TERMINAL_YET -> return // Still waiting for remaining parts
+            }
+
+        } catch (e: Exception) {
             print(e.message)
         }
     }
 
-    // TODO: Shout 2.0 features.
-    // TODO: Are we still using the prepended number for image vs. text?
+    private fun handleIncompleteMessage(bufferId: BufferId) {
+        // TODO: Any other steps here
+        requestAnyMissingMessageParts(bufferId)
+    }
 
+    private fun requestAnyMissingMessageParts(bufferId: BufferId) {
+        TODO("Retry protocol not yet implemented")
+    }
 
-
-
-
-    private fun getCompletionStatus(messageId: BufferId): ShoutMessageCompletionState {
+    private fun getCompletionStatus(messageId: BufferId): ShoutMessageCompletionStatus {
         return reassemblyUtils.checkForCompletion(messageId)
     }
 
-
-    private fun handleIncompleteMessage(messageId: BufferId) {
-        TODO("Have not yet implemented Shout resend protocol. How is this implemented in the original?!")
-    }
-
+    // TODO: Move implementation details into ShoutTransportMeta
     private fun getTransportMetaFromBody(body: String): ShoutTransportMeta {
         return ShoutTransportMeta.fromString(body.substring(0, POS_METADATA_FINISHES))
     }
 
+    // TODO: Clarify if this is just one block of ciphertext or reassembled.
     private fun getCiphertextFromBody(body: String): Ciphertext {
         return body.substring(POS_BODY_STARTS, body.length)
     }
 
+    // TODO: Move to content processing layer
     private fun getMediaType(reassembledString: String): ShoutMediaType {
         val mediaTypeInt = reassembledString.substring(0, 1).toInt()
         return when (mediaTypeInt) {
@@ -133,30 +139,21 @@ class ShoutDecodingUtils(val context: Context) {
 
     private fun handleCompleteMessage(meta: ShoutTransportMeta, threadId: ThreadId) {
         try {
+            // At this point we are reassembling something that is still encrypted.
             val reassembledString = reassemblyUtils.reassembleMessageContentFromParts(meta.bufferId)
             if (reassembledString == null) {
                 throw Error("Could not reassemble string")
             }
 
+            // TODO: Do we know if this is still happening.
             val mediaType = getMediaType(reassembledString)
             val completeEncryptedMessageContent =
                 reassembledString.substring(1)    // To pop off the first character, which is not content but rather a media type flag.
 
-
             // TODO: For Shout 2.0 messages, strip out 12-byte nonce at the beginning of the string.
             val decryptedString = encryptionUtils.decryptWithSecret(completeEncryptedMessageContent.toByteArray(), threadId)
 
-            // TODO: For Shout 2.0.
-//          val length = metadataUtils.getLength(decryptedString)
-
-            // TODO: We can build this into our Shout 1.5 test so that we can handle, at minimum, handshakes.
-            val category: ShoutSMSCategory = plaintextMetadataUtils.discernMessageCategory(decryptedString)
-            handleMessageBasedOnCategory(decryptedString,category)
-
-            // TODO: Media type switch
-            // TODO: Metadata vs. content switch.
-
-            buildAndInsertNewShout(meta, decryptedString, mediaType)
+            contentUtils.handleDecryptedMessage(decryptedString)
 
         } catch (e: Exception) {
 
@@ -165,7 +162,7 @@ class ShoutDecodingUtils(val context: Context) {
 
 
     private fun handleMessageBasedOnCategory(plaintext: String, purpose: ShoutSMSCategory) {
-        when(purpose) {
+        when (purpose) {
             ShoutSMSCategory.HANDSHAKE -> TODO()
             ShoutSMSCategory.RATCHET -> TODO()
             ShoutSMSCategory.ERROR -> TODO()
@@ -174,31 +171,6 @@ class ShoutDecodingUtils(val context: Context) {
             ShoutSMSCategory.DATA -> TODO()
         }
     }
-
-    private fun buildAndInsertNewShout(meta: ShoutTransportMeta, reassembledContent: String, mediaType: ShoutMediaType): Shout? {
-        val newShout = Shout(
-            id = TODO(),
-            body = TODO(),
-            type = TODO(),
-            status = TODO(),
-            participants = TODO(),
-            date = TODO(),
-            read = TODO(),
-            threadId = TODO(),
-            isMMS = TODO(),
-            attachment = TODO(),
-            senderPhoneNumber = TODO(),
-            senderName = TODO(),
-            senderPhotoUri = TODO(),
-            subscriptionId = TODO(),
-            isScheduled = false,
-            bufferId = TODO(),
-            isPlaceholder = TODO(),
-            numParts = TODO()
-        )
-        return newShout
-    }
-
 
 
     // Creates blank initial message. Used in testing and message completion checks.
@@ -227,6 +199,42 @@ class ShoutDecodingUtils(val context: Context) {
         )
         shoutsDb.insertOrUpdate(newPlaceholderShout)
     }
-
-
 }
+
+    // TODO: Any other placeholder-related duties
+
+fun Message.toMessagePart(): ShoutMessagePart? {
+    try {
+        var smsBodyText = this.body   // This is potentially about to mutate
+        val isResend = body.startsWith(Constants.THIS_IS_A_RESEND_SYMBOL)
+        if (isResend) {
+            smsBodyText = smsBodyText.substring(1) // Slice off first
+        }
+
+        val bufferId = Util.hexToInt(smsBodyText.substring(1, 3))
+        val index = Util.hexToInt(smsBodyText.substring(3, 6))
+
+        val cleanEncoded = smsBodyText.replace(Constants.METADATA_REGEX.toRegex(), "")
+        val concludesMessage = smsBodyText.contains(Constants.END_SYMBOL)
+        val ts = Util.timestamp()
+
+        // TODO: Add type safety, using ShoutMeta?
+
+        val newPart = ShoutMessagePart(
+            bufferId = bufferId,
+            index = index,
+            concludesMessage = concludesMessage,
+            timestamp = ts,
+            content = cleanEncoded,
+            direction = Constants.MESSAGE_DIRECTION_INCOMING,
+            phone = this.senderPhoneNumber, // TODO: Correct format or should it be cleaned up?
+            isResend = isResend
+        )
+        return newPart
+    } catch (e: Exception) {
+        Log.d(Constants.TAG, "Parse error: $e")
+        return null
+    }
+}
+
+
