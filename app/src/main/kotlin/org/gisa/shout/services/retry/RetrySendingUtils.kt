@@ -15,7 +15,8 @@
 //
 //// Resend request is formatted as "R|[bufferId][part_id_0][part_id_1]..."
 //
-//// TODO: Make sure we handle a situation where the terminal message never arrived
+// TODO: See if we can do retries with Work tasks rather than intents/alarmManger. SDK level OK for this?
+// TODO: Make sure we handle a situation where the terminal message never arrived
 //
 //class RetrySendingUtils(val context: Context) {
 //

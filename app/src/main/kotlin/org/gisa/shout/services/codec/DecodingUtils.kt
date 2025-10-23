@@ -41,12 +41,8 @@ private const val POS_BODY_STARTS = 6
  *
  *  @property context Application context providing access to DBs.
  *
- * TODO: See if we can do retries with Work tasks rather than intents/alarmManger. SDK level OK for this?
- * TODO: Move byte parsing into a utils helper class.
  * TODO: Are we still using, in Shout 2.0, the prepended number for image vs. text?
  * TODO: Any other questions about whether the Shout protocol is changing.
- * TODO: Image content becomes Shout attachment
- * TODO: Use a new utils class to handle the decoded Content or decoded Meta Message.
  */
 
 class ShoutDecodingUtils(val context: Context) {
@@ -87,13 +83,15 @@ class ShoutDecodingUtils(val context: Context) {
 
             var completionState: ShoutMessageCompletionStatus
 
+            val bufferId = newMessagePart.bufferId // Parent ID for the set of all parts we are trying to reassemble
+
             if (newMessagePart.potentiallyCompletesShoutMessage()) {
-                completionState = getCompletionStatus(newMessagePart.bufferId)
+                completionState = getCompletionStatus(bufferId)
             }
 
-            when (getCompletionStatus(newMessagePart.bufferId)) {
+            when (getCompletionStatus(bufferId)) {
                 ShoutMessageCompletionStatus.COMPLETE -> handleCompleteMessage(transportMeta, threadId)
-                is ShoutMessageCompletionStatus.INCOMPLETE_FINISHED_WITH_MISSING_PARTS -> handleIncompleteMessage(messageId)
+                is ShoutMessageCompletionStatus.INCOMPLETE_FINISHED_WITH_MISSING_PARTS -> handleIncompleteMessage(bufferId)
                 is ShoutMessageCompletionStatus.INCOMPLETE_NO_TERMINAL_YET -> return // Still waiting for remaining parts
             }
 
@@ -111,8 +109,8 @@ class ShoutDecodingUtils(val context: Context) {
         TODO("Retry protocol not yet implemented")
     }
 
-    private fun getCompletionStatus(messageId: BufferId): ShoutMessageCompletionStatus {
-        return reassemblyUtils.checkForCompletion(messageId)
+    private fun getCompletionStatus(bufferId: BufferId): ShoutMessageCompletionStatus {
+        return reassemblyUtils.checkForCompletion(bufferId)
     }
 
     // TODO: Move implementation details into ShoutTransportMeta
@@ -236,5 +234,3 @@ fun Message.toMessagePart(): ShoutMessagePart? {
         return null
     }
 }
-
-
