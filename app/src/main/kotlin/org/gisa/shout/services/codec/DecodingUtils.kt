@@ -50,7 +50,10 @@ class ShoutDecodingUtils(val context: Context) {
     private val shoutsDb = context.shoutsDB
     private val reassemblyUtils = context.reassemblyUtils
     private val encryptionUtils = context.encryptionUtils
-    private val plaintextMetadataUtils = context.plaintextMetadataUtils
+    private val contentMessageUtils = context.contentMessageUtils
+    private val dataMessageUtils = context.dataMessageUtils
+    private val handshakeMessageUtils = context.handshakeUtils
+    private val errorMessageUtils = context.errorMessageUtils
 
     fun Message.seemsLikeShoutMessage(): Boolean {
         return SHOUT_METADATA_REGEX.containsMatchIn(this.body)
@@ -151,7 +154,7 @@ class ShoutDecodingUtils(val context: Context) {
             // TODO: For Shout 2.0 messages, strip out 12-byte nonce at the beginning of the string.
             val decryptedString = encryptionUtils.decryptWithSecret(completeEncryptedMessageContent.toByteArray(), threadId)
 
-            contentUtils.handleDecryptedMessage(decryptedString)
+            contentMessageUtils.handleDecryptedMessage(decryptedString)
 
         } catch (e: Exception) {
 

@@ -1,10 +1,8 @@
-package org.gisa.shout.services.content
+package org.gisa.shout.services.content.handlers
 
 import android.content.Context
 
-// Handshake, ratchet, error
-
-class MetadataMessagesUtils(context: Context) {
+class MetadataMessagesUtils(context: Context): IShoutMessageHandler {
 
     fun handleDecryptedMetadataMessage() {
 
