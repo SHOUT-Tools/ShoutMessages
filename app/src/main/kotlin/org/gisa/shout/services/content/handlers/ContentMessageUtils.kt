@@ -1,10 +1,16 @@
 package org.gisa.shout.services.content.handlers
 
 import android.content.Context
+import android.provider.Telephony.TextBasedSmsColumns.MESSAGE_TYPE_INBOX
+import org.fossify.commons.models.PhoneNumber
+import org.fossify.commons.models.SimpleContact
+import org.fossify.messages.extensions.getNameAndPhotoFromPhoneNumber
+import org.fossify.messages.messaging.MessagingUtils.Companion.ADDRESS_SEPARATOR
 import org.fossify.messages.models.shout.Shout
-import org.fossify.messages.models.shout.ShoutTransportMeta
-import org.gisa.shout.services.codec.ShoutMediaType
+import org.gisa.shout.Constants
+import org.gisa.shout.UtilMisc
 import org.gisa.shout.services.codec.ThreadId
+import org.gisa.shout.services.content.Plaintext
 
 /**
  * ContentMessageUtils
@@ -14,37 +20,57 @@ import org.gisa.shout.services.codec.ThreadId
  * uncompressed messages.
  */
 
-class ContentMessageUtils(context: Context): IShoutMessageHandler {
+class ContentMessageUtils(val context: Context): IShoutMessageHandler {
 
     override fun handleDecryptedMessage(plaintext: String, threadId: ThreadId) {
+        // TODO: Get any needed params from thread and then pass them here.
+        val newShout = createNewShout(plaintext, threadId)
 
     }
 
-    fun handleDecryptedMessage() {
+    // TODO: Somehow Don't Repeat Yourself this for the other Shout handler
+    private fun createNewShout(plaintext: Plaintext, threadId: ThreadId): Shout? {
+        val MESSAGE_TYPE_INBOX = 1
+        val STATUS_COMPLETE = 0
+        val senderNumber =
+        val participants = getParticipants()
 
-    }
-
-    private fun buildAndInsertNewShout(meta: ShoutTransportMeta, reassembledContent: String, mediaType: ShoutMediaType): Shout? {
         val newShout = Shout(
-            id = TODO(),
-            body = TODO(),
-            type = TODO(),
-            status = TODO(),
-            participants = TODO(),
-            date = TODO(),
-            read = TODO(),
-            threadId = TODO(),
-            isMMS = TODO(),
-            attachment = TODO(),
-            senderPhoneNumber = TODO(),
+            body = plaintext,
+            type = MESSAGE_TYPE_INBOX,
+            status = STATUS_COMPLETE,
+            participants = participants,
+            date = UtilMisc.timestamp().toInt(),
+            read = false,
+            threadId = threadId,
+            isMMS = false,
+            attachment = null,
+            senderPhoneNumber = senderNumber,
             senderName = TODO(),
-            senderPhotoUri = TODO(),
-            subscriptionId = TODO(),
+            senderPhotoUri = "#",
             isScheduled = false,
-            bufferId = TODO(),
-            isPlaceholder = TODO(),
-            numParts = TODO()
+            isPlaceholder = false,
+            subscriptionId = TODO(),
+            bufferId = 0,
+            numParts = 0
         )
         return newShout
+    }
+
+    // Borrowed like many things here from an Android telephony routine
+    private fun getParticipants(senderNumber: String): List<SimpleContact> {
+        return senderNumber.split(ADDRESS_SEPARATOR).map { number ->
+            val phoneNumber = PhoneNumber(number, 0, "", number)
+            val participantPhoto = context.getNameAndPhotoFromPhoneNumber(number)
+            SimpleContact(
+                rawId = 0,
+                contactId = 0,
+                name = participantPhoto.name,
+                photoUri = "",
+                phoneNumbers = arrayListOf(phoneNumber),
+                birthdays = ArrayList(),
+                anniversaries = ArrayList()
+            )
+        }
     }
 }

@@ -1,15 +1,13 @@
 package org.gisa.shout.models
 
-import android.util.Log
 import androidx.room.Entity
 import androidx.room.ColumnInfo
 import androidx.room.PrimaryKey
-import org.fossify.messages.models.Message
 import org.fossify.messages.models.shout.ShoutTransportMeta
 import org.fossify.messages.models.shout.ShoutOngoingStatus
 import org.gisa.shout.Constants
-import org.gisa.shout.Util
-import org.gisa.shout.Util.toHexStringWith
+import org.gisa.shout.UtilMisc
+import org.gisa.shout.UtilMisc.toHexStringWith
 import java.text.MessageFormat
 
 /*
@@ -85,7 +83,7 @@ data class ShoutMessagePart(
     }
 
     fun printDate(): String {
-        return Util.printDateTime(this.timestamp)
+        return UtilMisc.printDateTime(this.timestamp)
     }
 
     fun shouldCreatePlaceholder(): Boolean {

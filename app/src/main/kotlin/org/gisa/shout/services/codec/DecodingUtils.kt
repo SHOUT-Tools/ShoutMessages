@@ -4,7 +4,6 @@ import android.content.Context
 import android.util.Log
 import org.fossify.commons.extensions.toInt
 import org.fossify.messages.extensions.encryptionUtils
-import org.fossify.messages.extensions.plaintextMetadataUtils
 import org.fossify.messages.extensions.reassemblyUtils
 import org.fossify.messages.extensions.shoutMessagePartsDB
 import org.fossify.messages.extensions.shoutsDB
@@ -12,7 +11,7 @@ import org.fossify.messages.models.Message
 import org.fossify.messages.models.shout.Shout
 import org.fossify.messages.models.shout.ShoutTransportMeta
 import org.gisa.shout.Constants
-import org.gisa.shout.Util
+import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutMessageCompletionStatus
 import org.gisa.shout.models.ShoutMessagePart
 import org.gisa.shout.services.content.ShoutSMSCategory
@@ -184,7 +183,7 @@ class ShoutDecodingUtils(val context: Context) {
             type = TODO(),
             status = TODO(),
             participants = TODO(),
-            date = Util.timestamp().toInt(),
+            date = UtilMisc.timestamp().toInt(),
             read = TODO(),
             threadId = TODO(),
             isMMS = TODO(),
@@ -212,12 +211,12 @@ fun Message.toMessagePart(): ShoutMessagePart? {
             smsBodyText = smsBodyText.substring(1) // Slice off first
         }
 
-        val bufferId = Util.hexToInt(smsBodyText.substring(1, 3))
-        val index = Util.hexToInt(smsBodyText.substring(3, 6))
+        val bufferId = UtilMisc.hexToInt(smsBodyText.substring(1, 3))
+        val index = UtilMisc.hexToInt(smsBodyText.substring(3, 6))
 
         val cleanEncoded = smsBodyText.replace(Constants.METADATA_REGEX.toRegex(), "")
         val concludesMessage = smsBodyText.contains(Constants.END_SYMBOL)
-        val ts = Util.timestamp()
+        val ts = UtilMisc.timestamp()
 
         // TODO: Add type safety, using ShoutMeta?
 

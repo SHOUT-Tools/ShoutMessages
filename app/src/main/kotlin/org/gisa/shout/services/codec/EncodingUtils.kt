@@ -4,7 +4,7 @@ import android.content.Context
 import org.fossify.messages.extensions.encryptionUtils
 import org.gisa.shout.Constants
 import org.gisa.shout.Constants.MAX_CONTENT_LENGTH_PER_PART
-import org.gisa.shout.Util
+import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutMessagePart
 import org.gisa.shout.services.encryption.EncryptedStringChunk
 
@@ -41,7 +41,7 @@ class EncodingUtils(context: Context) {
             messageId.toLong(),
             bufferId = 0, // TODO: Generate incrementing buffer IDs
             concludesMessage = false,
-            timestamp = Util.timestamp(),
+            timestamp = UtilMisc.timestamp(),
             index = 0,
             content = ciphertext,
             direction = Constants.MESSAGE_DIRECTION_OUTGOING,

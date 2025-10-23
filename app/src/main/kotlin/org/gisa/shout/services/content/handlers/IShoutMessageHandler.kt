@@ -4,10 +4,11 @@ import org.gisa.shout.services.codec.ThreadId
 
 interface IShoutMessageHandler {
 
-    // TODO: Add fields as needed. What else that can't be derived from threadId?
+    // TODO: Add fields as needed. Anything else that can't be derived from threadId?
     fun handleDecryptedMessage(plaintext: String, threadId: ThreadId) {
 
     }
 
+    // TODO: Get phone number, participants, anything else? from thread
 
 }

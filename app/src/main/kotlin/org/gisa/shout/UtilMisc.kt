@@ -19,7 +19,8 @@ import java.util.Locale
 import java.util.Random
 
 
-object Util {
+object UtilMisc {
+
     fun timestamp(): Long {
         // Return: time in seconds
         return System.currentTimeMillis() / 1000L
