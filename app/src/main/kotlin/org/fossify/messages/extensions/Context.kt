@@ -67,7 +67,7 @@ import org.fossify.messages.interfaces.MessageAttachmentsDao
 import org.fossify.messages.interfaces.MessagesDao
 import org.fossify.messages.messaging.MessagingUtils
 import org.fossify.messages.messaging.MessagingUtils.Companion.ADDRESS_SEPARATOR
-import org.gisa.shout.services.codec.ShoutDecodingUtils
+import org.gisa.shout.services.codec.DecodingUtils
 import org.fossify.messages.messaging.SmsSender
 import org.fossify.messages.models.Attachment
 import org.fossify.messages.models.Conversation
@@ -81,12 +81,18 @@ import java.io.FileNotFoundException
 import org.fossify.messages.interfaces.ShoutsDao
 import org.fossify.messages.interfaces.ShoutRelationshipsDao
 import org.fossify.messages.interfaces.ShoutMessagePartsDao
+import org.gisa.shout.services.codec.EncodingUtils
 import org.gisa.shout.services.codec.ReassemblyUtils
+import org.gisa.shout.services.content.DecryptedMessageUtils
 import org.gisa.shout.services.encryption.SecureStorageUtilsOriginal
 import org.gisa.shout.services.encryption.EncryptionOriginalUtils
 import org.gisa.shout.services.session.HandshakeOriginalUtils
 import org.gisa.shout.services.encryption.KeyUtils
-import org.gisa.shout.services.content.ContentMetadataUtils
+import org.gisa.shout.services.content.handlers.ContentMessageUtils
+import org.gisa.shout.services.content.handlers.DataMessageUtils
+import org.gisa.shout.services.content.handlers.ErrorMessageUtils
+import org.gisa.shout.services.content.handlers.HandshakeMessageUtils
+import org.gisa.shout.services.content.handlers.MetadataMessagesUtils
 
 val Context.config: Config
     get() = Config.newInstance(applicationContext)
@@ -123,15 +129,36 @@ val Context.notificationHelper
 val Context.messagingUtils
     get() = MessagingUtils(this)
 
-val Context.shoutUtils
-    get() = ShoutDecodingUtils(this)
+val Context.shoutDecodingUtils
+    get() = DecodingUtils(this)
+
+val Context.shoutEncodingUtils
+    get() = EncodingUtils(this)
+
+val Context.contentMessageUtils
+    get() = ContentMessageUtils(this)
+
+val Context.dataMessageUtils
+    get() = DataMessageUtils(this)
+
+val Context.handshakeMessageUtils
+    get() = HandshakeMessageUtils(this)
+
+val Context.metadataMessageUtils
+    get() = MetadataMessagesUtils(this)
+
+val Context.errorMessageUtils
+    get() = ErrorMessageUtils(this)
 
 val Context.keyUtils
     get() = KeyUtils(this)
 
 val Context.handshakeUtils
     get() = HandshakeOriginalUtils(this)
-//
+
+val Context.decryptedMessageUtils
+    get() = DecryptedMessageUtils(this)
+
 //val Context.resendUtils
 //    get() = RetrySendingUtils(this)
 
@@ -147,8 +174,6 @@ val Context.smsSender
 val Context.encryptedPrefs
     get() = SecureStorageUtilsOriginal(this)
 
-val Context.plaintextMetadataUtils
-    get() = ContentMetadataUtils(this)
 
 val Context.shortcutHelper get() = ShortcutHelper(this)
 

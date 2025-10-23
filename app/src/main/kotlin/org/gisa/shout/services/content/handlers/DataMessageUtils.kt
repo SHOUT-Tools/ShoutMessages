@@ -13,6 +13,6 @@ import org.gisa.shout.services.codec.ThreadId
 class DataMessageUtils(context: Context): IShoutMessageHandler {
 
     override fun handleDecryptedMessage(plaintext: String, threadId: ThreadId) {
-
+        TODO("Data message yet implemented")
     }
 }

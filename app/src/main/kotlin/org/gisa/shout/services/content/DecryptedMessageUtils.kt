@@ -1,7 +1,12 @@
 package org.gisa.shout.services.content
 
 import android.content.Context
+import org.fossify.messages.extensions.contentMessageUtils
+import org.fossify.messages.extensions.dataMessageUtils
+import org.fossify.messages.extensions.errorMessageUtils
+import org.fossify.messages.extensions.handshakeMessageUtils
 import org.fossify.messages.extensions.handshakeUtils
+import org.gisa.shout.services.codec.ThreadId
 
 // TODO: Image content becomes Shout attachment
 
@@ -20,26 +25,59 @@ typealias Plaintext = String
 
 // TODO: Metadata vs. content switch.
 
-
+enum class ShoutSMSCategory(byteValue: Byte) {
+    HANDSHAKE(0x48),
+    RATCHET(0x52),
+    ERROR(0x45),
+    CONTENT_COMPRESSED(0x43),
+    CONTENT_UNCOMPRESSED(0x55),
+    DATA(0x44)
+}
 
 class DecryptedMessageUtils(context: Context) {
 
-    val handshakeUtils = context.handshakeUtils
+    val handshakeMessageUtils = context.handshakeMessageUtils
+    val errorMessageUtils = context.errorMessageUtils
+    val dataMessageUtils = context.dataMessageUtils
+    val contentMessageUtils = context.contentMessageUtils
 
-    enum class ShoutSMSCategory(byteValue: Byte) {
-        HANDSHAKE(0x48),
-        RATCHET(0x52),
-        ERROR(0x45),
-        CONTENT_COMPRESSED(0x43),
-        CONTENT_UNCOMPRESSED(0x55),
-        DATA(0x44)
+    fun handleFreshlyDecryptedMessage(decryptedString: Plaintext, threadId: ThreadId) {
+        val contentMeta = ContentMeta(decryptedString)
+        val length = contentMeta.length
+        val category = contentMeta.category
+
+        // TODO: Use "length" to handle multiple messages encoded in one string. Then loop.
+
+        assignMessageToAppropriateHandler(decryptedString, category, threadId)
     }
 
-    fun handleFreshlyDecryptedMessage(decryptedString: Plaintext) {
-        // TODO: We can build this into our Shout 1.5 test so that we can handle, at minimum, handshakes.
-        val category: ShoutSMSCategory = categorizeDecryptedMessage(decryptedString)
 
-        assignMessageToAppropriateHandler(decryptedString, category)
+    private fun assignMessageToAppropriateHandler(decryptedString: Plaintext, category: ShoutSMSCategory, threadId: ThreadId) {
+        when(category) {
+            ShoutSMSCategory.HANDSHAKE -> handshakeMessageUtils.handleDecryptedMessage(decryptedString, threadId)
+            ShoutSMSCategory.RATCHET -> TODO("Double ratchet not yet implemented")
+            ShoutSMSCategory.ERROR -> errorMessageUtils.handleDecryptedMessage(decryptedString, threadId)
+            ShoutSMSCategory.CONTENT_COMPRESSED, ShoutSMSCategory.CONTENT_UNCOMPRESSED-> contentMessageUtils.handleDecryptedMessage(decryptedString, threadId)
+            ShoutSMSCategory.DATA -> dataMessageUtils.handleDecryptedMessage(decryptedString, threadId)
+        }
+    }
+
+    // TODO: This will not be hard-coded but dynamically detected from leading purpose byte
+
+
+
+}
+
+
+class ContentMeta(val plaintext: String) {
+    val length = extractEncodedLength(plaintext)
+    val category = categorizeDecryptedMessage(plaintext)
+
+    // TODO: Multiple length??
+    fun extractEncodedLength(plaintext: String): Int {
+        // TODO: Get first byte, it tells us how many bytes to count for length
+        // TODO: Count those bytes
+        // TODO: Handle multiple messages in one SMS?
     }
 
     fun categorizeDecryptedMessage(plaintext: String): ShoutSMSCategory {
@@ -48,31 +86,6 @@ class DecryptedMessageUtils(context: Context) {
 //        return getCategoryFromPurposeByte(plaintext)
 //        TODO("Not implemented yet")
     }
-
-    private fun assignMessageToAppropriateHandler(decryptedString: Plaintext, category: ShoutSMSCategory) {
-        when(category) {
-            ShoutSMSCategory.HANDSHAKE -> handshakeMessageUtils.handleHandshakeMessage()
-            ShoutSMSCategory.RATCHET -> TODO("Double ratchet not yet implemented")
-            ShoutSMSCategory.ERROR -> errorUtils.handleErrorMessage()
-            ShoutSMSCategory.CONTENT_COMPRESSED, ShoutSMSCategory.CONTENT_UNCOMPRESSED-> contentMessageUtils.handleMessage(decryptedString, category)
-            ShoutSMSCategory.DATA -> dataMessageUtils.handleMessage(decryptedString)
-        }
-    }
-
-    fun getLengthFromPlaintext(plaintext: String): Int {
-        // First byte, per Operator Spec tells us how many bytes to grab for length.
-
-        // val numBytes = getNumberOfLengthBytes(plaintext)
-        // val allLengthBytes = getLengthBytesFromPlaintext(plaintext, numBytes)
-        // val length = parseLengthBytes(allLengthBytes)
-        TODO("Implement length bytes detection")
-    }
-
-    private fun getNumberOfLengthBytes(plaintext: String): Int {
-        TODO("Not implemented yet")
-    }
-
-    // TODO: This will not be hard-coded but dynamically detected from leading purpose byte
 
     private fun getCategoryFromPurposeByte(plaintext: String): ShoutSMSCategory {
         TODO("Not implemented yet")

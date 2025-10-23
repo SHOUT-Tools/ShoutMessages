@@ -6,6 +6,7 @@ import org.fossify.commons.models.PhoneNumber
 import org.fossify.commons.models.SimpleContact
 import org.fossify.messages.extensions.conversationsDB
 import org.fossify.messages.extensions.getNameAndPhotoFromPhoneNumber
+import org.fossify.messages.extensions.shoutsDB
 import org.fossify.messages.messaging.MessagingUtils.Companion.ADDRESS_SEPARATOR
 import org.fossify.messages.models.shout.Shout
 import org.gisa.shout.Constants
@@ -23,6 +24,8 @@ import org.gisa.shout.services.content.Plaintext
 
 class ContentMessageUtils(val context: Context): IShoutMessageHandler {
     val conversationsDb = context.conversationsDB
+    val shoutsDb = context.shoutsDB
+
 
     override fun handleDecryptedMessage(plaintext: String, threadId: ThreadId) {
         val conversation = conversationsDb.getConversationWithThreadId(threadId)
@@ -33,7 +36,10 @@ class ContentMessageUtils(val context: Context): IShoutMessageHandler {
         val photoUri = conversation.photoUri
 
         val newShout = createNewShout(plaintext, threadId, phoneNumber, photoUri)
-
+        if (newShout == null) {
+            throw Error("Trouble creating a new Shout to insert into the database")
+        }
+        shoutsDb.insertOrUpdate(newShout)
     }
 
     // TODO: Somehow Don't Repeat Yourself this for the other Shout handler
@@ -81,5 +87,21 @@ class ContentMessageUtils(val context: Context): IShoutMessageHandler {
                 anniversaries = ArrayList()
             )
         }
+    }
+
+
+    // TODO: Move to a content utils function.
+
+    fun getLengthFromPlaintext(plaintext: String): Int {
+        // First byte, per Operator Spec tells us how many bytes to grab for length.
+
+        // val numBytes = getNumberOfLengthBytes(plaintext)
+        // val allLengthBytes = getLengthBytesFromPlaintext(plaintext, numBytes)
+        // val length = parseLengthBytes(allLengthBytes)
+        TODO("Implement length bytes detection")
+    }
+
+    private fun getNumberOfLengthBytes(plaintext: String): Int {
+        TODO("Not implemented yet")
     }
 }

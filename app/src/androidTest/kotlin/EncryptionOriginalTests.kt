@@ -2,7 +2,7 @@ import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import org.gisa.shout.encryption.AesGcmCipher
-import org.gisa.shout.services.codec.ShoutDecodingUtils
+import org.gisa.shout.services.codec.DecodingUtils
 import org.gisa.shout.services.codec.ThreadId
 import org.gisa.shout.services.session.HandshakeOriginalUtils
 import org.gisa.shout.services.encryption.SecureStorageUtilsOriginal
@@ -18,7 +18,7 @@ class EncryptionOriginalTests {
     lateinit var context: Context
     lateinit var encryptionUtils: EncryptionOriginalUtils
     lateinit var handshakeUtils: HandshakeOriginalUtils
-    lateinit var shoutUtils: ShoutDecodingUtils
+    lateinit var shoutUtils: DecodingUtils
     lateinit var prefs: SecureStorageUtilsOriginal
 
     private val MOCK_SHORT_TEXT = "Hello. I'm Joe Pera."
@@ -30,7 +30,7 @@ class EncryptionOriginalTests {
         context = getInstrumentation().targetContext
         encryptionUtils = EncryptionOriginalUtils(context)
         handshakeUtils = HandshakeOriginalUtils(context)
-        shoutUtils = ShoutDecodingUtils(context)
+        shoutUtils = DecodingUtils(context)
         prefs = SecureStorageUtilsOriginal(context)
         prefs.reset()
     }

@@ -3,7 +3,12 @@ package org.gisa.shout.services.codec
 import android.content.Context
 import android.util.Log
 import org.fossify.commons.extensions.toInt
+import org.fossify.messages.extensions.contentMessageUtils
+import org.fossify.messages.extensions.dataMessageUtils
+import org.fossify.messages.extensions.decryptedMessageUtils
 import org.fossify.messages.extensions.encryptionUtils
+import org.fossify.messages.extensions.errorMessageUtils
+import org.fossify.messages.extensions.handshakeMessageUtils
 import org.fossify.messages.extensions.reassemblyUtils
 import org.fossify.messages.extensions.shoutMessagePartsDB
 import org.fossify.messages.extensions.shoutsDB
@@ -14,7 +19,6 @@ import org.gisa.shout.Constants
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutMessageCompletionStatus
 import org.gisa.shout.models.ShoutMessagePart
-import org.gisa.shout.services.content.ShoutSMSCategory
 
 typealias BufferId = Int
 typealias Ciphertext = String
@@ -44,14 +48,15 @@ private const val POS_BODY_STARTS = 6
  * TODO: Any other questions about whether the Shout protocol is changing.
  */
 
-class ShoutDecodingUtils(val context: Context) {
+class DecodingUtils(val context: Context) {
     private val messagePartsDb = context.shoutMessagePartsDB
     private val shoutsDb = context.shoutsDB
     private val reassemblyUtils = context.reassemblyUtils
     private val encryptionUtils = context.encryptionUtils
+    private val decryptedMessageUtils = context.decryptedMessageUtils
     private val contentMessageUtils = context.contentMessageUtils
     private val dataMessageUtils = context.dataMessageUtils
-    private val handshakeMessageUtils = context.handshakeUtils
+    private val handshakeMessageUtils = context.handshakeMessageUtils
     private val errorMessageUtils = context.errorMessageUtils
 
     fun Message.seemsLikeShoutMessage(): Boolean {
@@ -147,30 +152,21 @@ class ShoutDecodingUtils(val context: Context) {
 
             // TODO: Do we know if this is still happening.
             val mediaType = getMediaType(reassembledString)
+
+
             val completeEncryptedMessageContent =
                 reassembledString.substring(1)    // To pop off the first character, which is not content but rather a media type flag.
 
             // TODO: For Shout 2.0 messages, strip out 12-byte nonce at the beginning of the string.
             val decryptedString = encryptionUtils.decryptWithSecret(completeEncryptedMessageContent.toByteArray(), threadId)
 
-            contentMessageUtils.handleDecryptedMessage(decryptedString)
+            decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedMessageUtils, threadId)
 
         } catch (e: Exception) {
 
         }
     }
 
-
-    private fun handleMessageBasedOnCategory(plaintext: String, purpose: ShoutSMSCategory) {
-        when (purpose) {
-            ShoutSMSCategory.HANDSHAKE -> TODO()
-            ShoutSMSCategory.RATCHET -> TODO()
-            ShoutSMSCategory.ERROR -> TODO()
-            ShoutSMSCategory.CONTENT_COMPRESSED -> TODO()
-            ShoutSMSCategory.CONTENT_UNCOMPRESSED -> TODO()
-            ShoutSMSCategory.DATA -> TODO()
-        }
-    }
 
 
     // Creates blank initial message. Used in testing and message completion checks.
