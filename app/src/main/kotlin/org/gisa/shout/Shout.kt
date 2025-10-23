@@ -14,7 +14,7 @@ import org.fossify.messages.models.MessageAttachment
 @Entity(tableName = "shouts")
 
 data class Shout(
-    @PrimaryKey override val id: Long,
+    @PrimaryKey(autoGenerate = true) override val id: Long,
     @ColumnInfo(name = "body") override val body: String,
     @ColumnInfo(name = "type") override val type: Int,
     @ColumnInfo(name = "status") override val status: Int,
@@ -31,7 +31,7 @@ data class Shout(
     @ColumnInfo(name = "is_scheduled") override var isScheduled: Boolean = false,
     @ColumnInfo(name= "buffer_id") var bufferId: Int?,
     @ColumnInfo(name= "is_placeholder") var isPlaceholder: Boolean = false,
-    @ColumnInfo(name= "num_parts") var numParts: Int,
+    @ColumnInfo(name= "num_parts") var numParts: Int?,
 
     ) : IChatMessage {
 

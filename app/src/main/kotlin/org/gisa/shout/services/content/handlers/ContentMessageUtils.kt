@@ -4,6 +4,7 @@ import android.content.Context
 import android.provider.Telephony.TextBasedSmsColumns.MESSAGE_TYPE_INBOX
 import org.fossify.commons.models.PhoneNumber
 import org.fossify.commons.models.SimpleContact
+import org.fossify.messages.extensions.conversationsDB
 import org.fossify.messages.extensions.getNameAndPhotoFromPhoneNumber
 import org.fossify.messages.messaging.MessagingUtils.Companion.ADDRESS_SEPARATOR
 import org.fossify.messages.models.shout.Shout
@@ -21,21 +22,29 @@ import org.gisa.shout.services.content.Plaintext
  */
 
 class ContentMessageUtils(val context: Context): IShoutMessageHandler {
+    val conversationsDb = context.conversationsDB
 
     override fun handleDecryptedMessage(plaintext: String, threadId: ThreadId) {
-        // TODO: Get any needed params from thread and then pass them here.
-        val newShout = createNewShout(plaintext, threadId)
+        val conversation = conversationsDb.getConversationWithThreadId(threadId)
+        if (conversation == null) {
+            throw Error("Couldn't find conversation for handling decrypted message in thread ${threadId}")
+        }
+        val phoneNumber = conversation.phoneNumber
+        val photoUri = conversation.photoUri
+
+        val newShout = createNewShout(plaintext, threadId, phoneNumber, photoUri)
 
     }
 
     // TODO: Somehow Don't Repeat Yourself this for the other Shout handler
-    private fun createNewShout(plaintext: Plaintext, threadId: ThreadId): Shout? {
+    private fun createNewShout(plaintext: Plaintext, threadId: ThreadId, phoneNumber: String, photoUri: String): Shout? {
         val MESSAGE_TYPE_INBOX = 1
         val STATUS_COMPLETE = 0
-        val senderNumber =
-        val participants = getParticipants()
+        val participants = getParticipants(phoneNumber) as ArrayList<SimpleContact>
+        val senderNumber = phoneNumber
 
         val newShout = Shout(
+            id = 0, // In other words, autogenerate
             body = plaintext,
             type = MESSAGE_TYPE_INBOX,
             status = STATUS_COMPLETE,
@@ -46,13 +55,13 @@ class ContentMessageUtils(val context: Context): IShoutMessageHandler {
             isMMS = false,
             attachment = null,
             senderPhoneNumber = senderNumber,
-            senderName = TODO(),
+            senderName = senderNumber,
             senderPhotoUri = "#",
             isScheduled = false,
             isPlaceholder = false,
-            subscriptionId = TODO(),
+            subscriptionId = 0, // TODO: Figure out what to do with this
             bufferId = 0,
-            numParts = 0
+            numParts = 0,
         )
         return newShout
     }
