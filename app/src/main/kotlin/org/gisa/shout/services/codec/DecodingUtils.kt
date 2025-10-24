@@ -3,7 +3,7 @@ package org.gisa.shout.services.codec
 import android.content.Context
 import android.util.Log
 import org.fossify.commons.extensions.toInt
-import org.fossify.messages.extensions.contentMessageUtils
+import org.fossify.messages.extensions.textMessageUtils
 import org.fossify.messages.extensions.dataMessageUtils
 import org.fossify.messages.extensions.decryptedMessageUtils
 import org.fossify.messages.extensions.encryptionUtils
@@ -44,7 +44,6 @@ private const val POS_BODY_STARTS = 6
  *
  *  @property context Application context providing access to DBs.
  *
- * TODO: Are we still using, in Shout 2.0, the prepended number for image vs. text?
  * TODO: Any other questions about whether the Shout protocol is changing.
  */
 
@@ -54,7 +53,7 @@ class DecodingUtils(val context: Context) {
     private val reassemblyUtils = context.reassemblyUtils
     private val encryptionUtils = context.encryptionUtils
     private val decryptedMessageUtils = context.decryptedMessageUtils
-    private val contentMessageUtils = context.contentMessageUtils
+    private val contentMessageUtils = context.textMessageUtils
     private val dataMessageUtils = context.dataMessageUtils
     private val handshakeMessageUtils = context.handshakeMessageUtils
     private val errorMessageUtils = context.errorMessageUtils
@@ -150,17 +149,12 @@ class DecodingUtils(val context: Context) {
                 throw Error("Could not reassemble string")
             }
 
-            // TODO: Do we know if this is still happening.
-            val mediaType = getMediaType(reassembledString)
-
-
             val completeEncryptedMessageContent =
                 reassembledString.substring(1)    // To pop off the first character, which is not content but rather a media type flag.
 
             // TODO: For Shout 2.0 messages, strip out 12-byte nonce at the beginning of the string.
             val decryptedString = encryptionUtils.decryptWithSecret(completeEncryptedMessageContent.toByteArray(), threadId)
-
-            decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedMessageUtils, threadId)
+            decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedString, threadId)
 
         } catch (e: Exception) {
 

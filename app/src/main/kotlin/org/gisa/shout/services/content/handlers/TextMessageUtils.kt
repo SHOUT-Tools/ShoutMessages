@@ -1,7 +1,6 @@
 package org.gisa.shout.services.content.handlers
 
 import android.content.Context
-import android.provider.Telephony.TextBasedSmsColumns.MESSAGE_TYPE_INBOX
 import org.fossify.commons.models.PhoneNumber
 import org.fossify.commons.models.SimpleContact
 import org.fossify.messages.extensions.conversationsDB
@@ -9,7 +8,6 @@ import org.fossify.messages.extensions.getNameAndPhotoFromPhoneNumber
 import org.fossify.messages.extensions.shoutsDB
 import org.fossify.messages.messaging.MessagingUtils.Companion.ADDRESS_SEPARATOR
 import org.fossify.messages.models.shout.Shout
-import org.gisa.shout.Constants
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.services.codec.ThreadId
 import org.gisa.shout.services.content.Plaintext
@@ -22,7 +20,7 @@ import org.gisa.shout.services.content.Plaintext
  * uncompressed messages.
  */
 
-class ContentMessageUtils(val context: Context): IShoutMessageHandler {
+class TextMessageUtils(val context: Context): IShoutDecryptHandler {
     val conversationsDb = context.conversationsDB
     val shoutsDb = context.shoutsDB
 

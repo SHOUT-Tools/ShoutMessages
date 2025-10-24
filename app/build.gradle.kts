@@ -34,6 +34,7 @@ android {
         versionName = project.property("VERSION_NAME").toString()
         versionCode = project.property("VERSION_CODE").toString().toInt()
         setProperty("archivesBaseName", "messages-$versionCode")
+        //noinspection WrongGradleMethod
         ksp {
             arg("room.schemaLocation", "$projectDir/schemas")
         }
@@ -153,6 +154,10 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.androidx.core)
+    androidTestCompileOnly(libs.mockito.core)
+    androidTestImplementation(libs.mockk)
+    androidTestImplementation(libs.mockk.android)
+
     androidTestImplementation(libs.androidx.runner)
     androidTestImplementation(libs.androidx.junit)
 }

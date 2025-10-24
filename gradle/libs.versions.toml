@@ -18,7 +18,7 @@ testRules = "1.7.0"
 #Eventbus
 eventbus = "3.3.1"
 #Room
-room = "2.8.2"
+room = "2.8.3"
 #Fossify
 commons = "4.1.0"
 android-smsmms = "c3e678befd"
@@ -29,9 +29,8 @@ mockito-kotlin = "5.4"
 #EncryptedPreferences
 encrypted-prefs="1.1.0"
 work = "2.10.5"
-
-bouncycastle="1.68"
-
+mockk = "1.14"
+mockk-android = "1.14.6"
 
 
 #Gradle
@@ -54,9 +53,10 @@ androidx-junit = { module = "androidx.test.ext:junit", version.ref = "junit" }
 androidx-lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", version.ref = "androidx-lifecycleprocess" }
 androidx-swiperefreshlayout = { module = "androidx.swiperefreshlayout:swiperefreshlayout", version.ref = "androidx-swiperefreshlayout" }
 androidx-runner = { module = "androidx.test:runner", version.ref = "androidx-runner" }
-#mockito-core = { module = "org.mockito:mockito-core", version.ref = "mockito-core" }
-#mockito-kotlin = { module = "org.mockito:mockito-kotlin", version.ref = "mockito-kotlin" }
-
+mockito-core = { module = "org.mockito:mockito-core", version.ref = "mockito-core" }
+mockito-kotlin = { module = "org.mockito:mockito-kotlin", version.ref = "mockito-kotlin" }
+mockk = { module = "io.mock:mockk", version.ref = "mockk"}
+mockk-android = { module = "io.mockk:mockk-android", version.ref = "mockk-android" }
 
 
 #Room
@@ -76,6 +76,8 @@ shortcut-badger = { module = "me.leolin:ShortcutBadger", version.ref = "shortcut
 #Kotlin
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
 androidx-monitor = { group = "androidx.test", name = "monitor", version.ref = "monitor" }
+
+
 #EncryptedSharedPreferences
 #encryptedPrefs = { module = "dev.spght:encryptedprefs-core", version.ref = "encrypted-prefs"}
 #encryptedPrefs-ktx = { module = "dev.spght:encryptedprefs-ktx", version.ref = "encrypted-prefs" }
@@ -85,8 +87,7 @@ androidx-monitor = { group = "androidx.test", name = "monitor", version.ref = "m
 #work-gcm = { module = "androidx.work:work-gcm", version.ref = "work" }
 #work-testing = { module = "androidx.work:work-testing", version.ref = "work" }
 #work-multiprocess = { module = "androidx.work:work-multiprocess", version.ref = "work" }
-bouncycastle-bcpkix = { module = "org.bouncycastle:bcpkix-jdk15to18", version.ref = "bouncycastle" }
-bouncycastle-bcprov = { module= "org.bouncycastle:bcprov-jdk15to18", version.ref = "bouncycastle" }
+
 
 [bundles]
 room = [

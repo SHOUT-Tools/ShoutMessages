@@ -1,11 +1,10 @@
 package org.gisa.shout.services.content
 
 import android.content.Context
-import org.fossify.messages.extensions.contentMessageUtils
+import org.fossify.messages.extensions.textMessageUtils
 import org.fossify.messages.extensions.dataMessageUtils
 import org.fossify.messages.extensions.errorMessageUtils
 import org.fossify.messages.extensions.handshakeMessageUtils
-import org.fossify.messages.extensions.handshakeUtils
 import org.gisa.shout.services.codec.ThreadId
 
 // TODO: Image content becomes Shout attachment
@@ -39,7 +38,7 @@ class DecryptedMessageUtils(context: Context) {
     val handshakeMessageUtils = context.handshakeMessageUtils
     val errorMessageUtils = context.errorMessageUtils
     val dataMessageUtils = context.dataMessageUtils
-    val contentMessageUtils = context.contentMessageUtils
+    val contentMessageUtils = context.textMessageUtils
 
     fun handleFreshlyDecryptedMessage(decryptedString: Plaintext, threadId: ThreadId) {
         val contentMeta = ContentMeta(decryptedString)
@@ -78,6 +77,7 @@ class ContentMeta(val plaintext: String) {
         // TODO: Get first byte, it tells us how many bytes to count for length
         // TODO: Count those bytes
         // TODO: Handle multiple messages in one SMS?
+        TODO("Have not yet implemented length")
     }
 
     fun categorizeDecryptedMessage(plaintext: String): ShoutSMSCategory {

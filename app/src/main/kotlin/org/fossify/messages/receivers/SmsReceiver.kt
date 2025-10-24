@@ -54,7 +54,7 @@ class SmsReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun handleMessage(
+    fun handleMessage(
         context: Context,
         address: String,
         subject: String,

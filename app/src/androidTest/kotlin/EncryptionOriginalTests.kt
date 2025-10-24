@@ -46,7 +46,6 @@ class EncryptionOriginalTests {
         Assert.assertEquals(testKey, output)
     }
 
-
     @Test
     fun getAndRetrieveKeypairFromSecureStorage() {
         val threadId = 0L

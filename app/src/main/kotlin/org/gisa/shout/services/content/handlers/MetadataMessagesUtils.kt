@@ -2,7 +2,7 @@ package org.gisa.shout.services.content.handlers
 
 import android.content.Context
 
-class MetadataMessagesUtils(context: Context): IShoutMessageHandler {
+class MetadataMessagesUtils(context: Context): IShoutDecryptHandler {
 
     fun handleDecryptedMetadataMessage() {
 

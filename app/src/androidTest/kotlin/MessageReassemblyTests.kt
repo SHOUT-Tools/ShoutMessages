@@ -18,6 +18,8 @@ import org.junit.runner.RunWith
 import java.io.ByteArrayOutputStream
 
 
+// TODO: Get resource
+
 @RunWith(AndroidJUnit4::class)
 class MessageReassemblyTests {
     lateinit var context: Context
@@ -26,6 +28,7 @@ class MessageReassemblyTests {
     val TEST_BUFFER_ID = 999
     val TEST_PHONE = "8056440275"   // TODO: Standardize phone when used as primary key in Shout funcs
     val TEST_SHORT_STRING = "Hello. I'm Joe Pera."
+    val TEST_RES_NAME = "shout_concept"
 
     @Before
     fun setup() {
@@ -76,7 +79,7 @@ class MessageReassemblyTests {
     }
 
     private fun getLongString():String {
-        val resId = context.resources.getIdentifier("shout_concept", "drawable", context.packageName)
+        val resId = context.resources.getIdentifier(TEST_RES_NAME, "drawable", context.packageName)
         val bitmap: Bitmap = BitmapFactory.decodeResource(context.resources, resId)
         val stream = ByteArrayOutputStream()
         bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
