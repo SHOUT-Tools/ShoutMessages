@@ -63,15 +63,7 @@ data class ShoutTransportMeta(
         }
 
         private fun getMediaTypeFromBody(body: String): ShoutMediaType {
-            val mediaInt = body.substring(5, 5).toInt()
-            return when(mediaInt) {
-                0 -> ShoutMediaType.TEXT
-                1 -> ShoutMediaType.IMAGE
-                2 -> ShoutMediaType.AUDIO
-                else -> {
-                    throw Error("Invalid media type or could not find decimal in Shout SMS signifying media type")
-                }
-            }
+            TODO("Implement byte-based message type detection")
         }
 
         private fun getOngoingStatusFromBody(body: String): ShoutOngoingStatus {

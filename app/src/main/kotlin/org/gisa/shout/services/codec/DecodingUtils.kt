@@ -27,10 +27,10 @@ typealias ThreadId = Long
 
 typealias SendableShoutString = String
 
-enum class ShoutMediaType(val number: Int) {
-    TEXT(0),
-    IMAGE(1),
-    AUDIO(2)        // TODO: Experimental
+enum class ShoutMediaType {
+    TEXT_COMPRESSED,
+    TEXT_UNCOMPRESSED,
+    DATA
 }
 
 
@@ -127,18 +127,6 @@ class DecodingUtils(val context: Context) {
     // TODO: Clarify if this is just one block of ciphertext or reassembled.
     private fun getCiphertextFromBody(body: String): Ciphertext {
         return body.substring(POS_BODY_STARTS, body.length)
-    }
-
-    // TODO: Move to content processing layer
-    private fun getMediaType(reassembledString: String): ShoutMediaType {
-        val mediaTypeInt = reassembledString.substring(0, 1).toInt()
-        return when (mediaTypeInt) {
-            Constants.TYPE_TEXT_MSG -> ShoutMediaType.TEXT
-            Constants.TYPE_IMAGE_MSG -> ShoutMediaType.IMAGE
-            else -> {
-                throw Error("Could not determine a valid Shout media type from the string ${reassembledString}")
-            }
-        }
     }
 
     private fun handleCompleteMessage(meta: ShoutTransportMeta, threadId: ThreadId) {

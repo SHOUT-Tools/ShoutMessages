@@ -17,14 +17,15 @@ import org.gisa.shout.services.encryption.EncryptedStringChunk
 class EncodingUtils(context: Context) {
     private var encryptionUtils = context.encryptionUtils
 
-    fun encode(plaintext: String, threadId: ThreadId, mediaType: ShoutMediaType): List<SendableShoutString> {
-        val prependPlaintextWithMediaDigit = indicateImageOrNotWithPrependedNumber(plaintext, mediaType)
+    fun encode(plaintext: String, mediaType: ShoutMediaType, threadId: ThreadId, ): List<SendableShoutString> {
+        // TODO: Add content type byte, HMAC, length
+        val prependPlaintextWithMediaDigit = plaintext
         val chunks = encryptionUtils.encryptIntoChunks(prependPlaintextWithMediaDigit, threadId)
-        val phoneTextsReadyToSend = annotateChunksWithMetadata(chunks)
+        val phoneTextsReadyToSend = annotateChunksWithTransportMetadata(chunks)
         return phoneTextsReadyToSend
     }
 
-    private fun annotateChunksWithMetadata(encryptedChunks: List<EncryptedStringChunk>): List<String> {
+    private fun annotateChunksWithTransportMetadata(encryptedChunks: List<EncryptedStringChunk>): List<String> {
         // TODO: Use AnnotatedShout class to make all of this super typesafe...
 
         val mockPhoneNumber = "6440275" // TODO: Do we need a phone number?
@@ -56,8 +57,10 @@ class EncodingUtils(context: Context) {
         return (plaintext.length / MAX_CONTENT_LENGTH_PER_PART)
     }
 
-    private fun indicateImageOrNotWithPrependedNumber(plaintext: String, mediaType: ShoutMediaType): String {
-        return "${mediaType.number}${plaintext}"
+    private fun indicateImageOrNotWithPrependedByte(plaintext: String, mediaType: ShoutMediaType): String {
+        return plaintext
+        TODO("Not yet implemeneted")
+//        return "${mediaType.number}${plaintext}"
     }
 
 }

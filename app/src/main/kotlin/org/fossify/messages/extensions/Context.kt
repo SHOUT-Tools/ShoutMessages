@@ -132,7 +132,7 @@ val Context.messagingUtils
 val Context.decodingUtils
     get() = DecodingUtils(this)
 
-val Context.shoutEncodingUtils
+val Context.encodingUtils
     get() = EncodingUtils(this)
 
 val Context.textMessageUtils

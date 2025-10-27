@@ -140,7 +140,7 @@ class SecureStorageUtilsOriginal(val context: Context) {
         putKeyString(ShoutKeyType.TEST, text, threadId)
     }
 
-    fun reset() {
+    fun clear() {
         getEncryptedSharedPrefs(context).edit().clear().commit()
     }
 

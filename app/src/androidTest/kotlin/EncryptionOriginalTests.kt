@@ -22,8 +22,8 @@ class EncryptionOriginalTests {
     lateinit var prefs: SecureStorageUtilsOriginal
 
     private val MOCK_SHORT_TEXT = "Hello. I'm Joe Pera."
-    private val THREAD_ID_ON_ALICES_PHONE: ThreadId = 9999
-    private val THREAD_ID_ON_BOBS_PHONE: ThreadId = 10000
+    val THREAD_ID_ON_ALICES_PHONE: ThreadId = 9999
+    val THREAD_ID_ON_BOBS_PHONE: ThreadId = 10000
 
     @Before
     fun initialize() {
@@ -32,7 +32,7 @@ class EncryptionOriginalTests {
         handshakeUtils = HandshakeOriginalUtils(context)
         shoutUtils = DecodingUtils(context)
         prefs = SecureStorageUtilsOriginal(context)
-        prefs.reset()
+        prefs.clear()
     }
 
     // TODO: Consistent key vs. text scheme for this
@@ -114,7 +114,7 @@ class EncryptionOriginalTests {
 
     @After
     fun tearDown() {
-        prefs.reset()
+        prefs.clear()
     }
 
 }
