@@ -20,9 +20,9 @@ typealias ShoutRelationshipId = Int
 @Entity(tableName = "shout_relationships")
 data class ShoutRelationship (
     @PrimaryKey(autoGenerate = true) val id: ShoutRelationshipId = 0,
+    @ColumnInfo(name="session_uuid") val sessionUuid: String,
+    @ColumnInfo(name="initial_hash") val initialHash: String,
     @ColumnInfo(name="thread_id") val threadId: ThreadId,
-    @ColumnInfo(name="have_shared_ours") val weHaveSharedOurPublicKey: Boolean,
-    @ColumnInfo(name="have_imported_theirs") val weHaveImportedTheirPublicKey: Boolean,
     @ColumnInfo(name="created_at") val createdAt: Int
     ) {
 
@@ -34,7 +34,6 @@ data class ShoutRelationship (
 
         if (id != other.id) return false
         if (threadId != other.threadId) return false
-        if (weHaveSharedOurPublicKey != other.weHaveSharedOurPublicKey) return false
         if (createdAt != other.createdAt) return false
 
         return true
@@ -43,7 +42,6 @@ data class ShoutRelationship (
     override fun hashCode(): Int {
         var result = id
         result = 31 * result + threadId.hashCode()
-        result = 31 * result + weHaveSharedOurPublicKey.hashCode()
         result = 31 * result + createdAt
         return result
     }

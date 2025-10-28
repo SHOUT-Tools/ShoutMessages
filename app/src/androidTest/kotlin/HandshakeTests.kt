@@ -18,11 +18,15 @@ class HandshakeTests {
         /**
          * TODO: Besides the 'Handshake' byte, how do we indicate which of these we are lookin at?
          * Is it "i have this but not this, she must be sending me _this_"
+         **
+         * TODO: Should we use our session ID as a database key?
          *
-         * TODO: Could we do a simpler Shout 1.5 version with simpler key exchange?
+         * TODO: Should the handshake work if you are away from the app?
          *
          * How does this all look in the database as far as status goes?
          * Maybe the Shout Relationship changes to keep track of these.
+         *
+         * They say we don't need to keep track of them in the DB? Maybe we do?
          */
 
         // 1. Alice generates a keypair and session ID. So does Bob.
@@ -30,8 +34,8 @@ class HandshakeTests {
         // 2. For verification/to request: Alice sends a Hash of her (first) public key.
         // "Here's my 32 byte a.k.a. 64 character hash. Keep this handy. And please send me your own public key."
 
-        // 3. Bob replies with his actual public key and ID. (same) TODO: Why? Do they match?
-        // "Here's my 16-byte key."
+        // 3. Bob replies with his actual public key and ID. (same)
+        // "Here's my 16-byte key and a session ID."
 
         // 4. Alice then sends her actual public key.
         // "Thanks, here's MY 16-byte key."
