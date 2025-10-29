@@ -20,30 +20,10 @@ typealias ShoutRelationshipId = Int
 @Entity(tableName = "shout_relationships")
 data class ShoutRelationship (
     @PrimaryKey(autoGenerate = true) val id: ShoutRelationshipId = 0,
-    @ColumnInfo(name="session_uuid") val sessionUuid: String,
-    @ColumnInfo(name="initial_hash") val initialHash: String,
     @ColumnInfo(name="thread_id") val threadId: ThreadId,
-    @ColumnInfo(name="created_at") val createdAt: Int
+    @ColumnInfo(name="created_at") val createdAt: Int,
+    @ColumnInfo(name="local_user_initiated_handshake") val weInitiatedHandshake: Boolean,
+    @ColumnInfo(name="remote_invitation_hash") val invitationHash: String?,
+    @ColumnInfo(name="session_uuid") val sessionUuid: String?
     ) {
-
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (javaClass != other?.javaClass) return false
-
-        other as ShoutRelationship
-
-        if (id != other.id) return false
-        if (threadId != other.threadId) return false
-        if (createdAt != other.createdAt) return false
-
-        return true
-    }
-
-    override fun hashCode(): Int {
-        var result = id
-        result = 31 * result + threadId.hashCode()
-        result = 31 * result + createdAt
-        return result
-    }
-
 }

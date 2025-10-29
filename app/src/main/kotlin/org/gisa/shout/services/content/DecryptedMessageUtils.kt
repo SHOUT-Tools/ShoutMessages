@@ -54,7 +54,7 @@ class DecryptedMessageUtils(context: Context) {
     private fun assignMessageToAppropriateHandler(decryptedString: Plaintext, category: ShoutSMSCategory, threadId: ThreadId) {
         when(category) {
             ShoutSMSCategory.HANDSHAKE -> handshakeMessageUtils.handleDecryptedMessage(decryptedString, threadId)
-            ShoutSMSCategory.RATCHET -> TODO("Double ratchet not yet implemented")
+            ShoutSMSCategory.RATCHET -> TODO("Ratchet not yet implemented")
             ShoutSMSCategory.ERROR -> errorMessageUtils.handleDecryptedMessage(decryptedString, threadId)
             ShoutSMSCategory.CONTENT_COMPRESSED, ShoutSMSCategory.CONTENT_UNCOMPRESSED-> contentMessageUtils.handleDecryptedMessage(decryptedString, threadId)
             ShoutSMSCategory.DATA -> dataMessageUtils.handleDecryptedMessage(decryptedString, threadId)
