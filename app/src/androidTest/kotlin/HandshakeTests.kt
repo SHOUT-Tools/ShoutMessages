@@ -3,6 +3,8 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Test
 
+// TODO: What about away from app handling of handshake?
+
 class HandshakeTests {
     private lateinit var context: Context
     private lateinit var testUtils: TestUtils
@@ -15,20 +17,6 @@ class HandshakeTests {
 
     @Test
     fun aliceAndBobShakeHands() {
-        /**
-         * TODO: Besides the 'Handshake' byte, how do we indicate which of these we are lookin at?
-         * Is it "i have this but not this, she must be sending me _this_"
-         **
-         * TODO: Should we use our session ID as a database key?
-         *
-         * TODO: Should the handshake work if you are away from the app?
-         *
-         * How does this all look in the database as far as status goes?
-         * Maybe the Shout Relationship changes to keep track of these.
-         *
-         * They say we don't need to keep track of them in the DB? Maybe we do?
-         */
-
         // 1. Alice generates a keypair and session ID. So does Bob.
 
         // 2. For verification/to request: Alice sends a Hash of her (first) public key.

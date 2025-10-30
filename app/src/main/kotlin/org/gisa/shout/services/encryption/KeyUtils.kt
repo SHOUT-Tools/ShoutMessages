@@ -3,6 +3,7 @@ package org.gisa.shout.services.encryption
 import android.content.Context
 import org.gisa.shout.Constants
 import java.math.BigInteger
+import java.security.Key
 import java.security.KeyFactory
 import kotlin.io.encoding.Base64
 
@@ -12,6 +13,17 @@ class KeyUtils(val context: Context) {
         DH("DH"),
         PBKDF2withHmacSHA256("PBKDF2withHmacSHA256"),
         AES("AES")
+    }
+
+    fun validateByteLength(identifier: ShoutKeyType, actualLength: Int) {
+        if (identifier.byteLengthRequirement != actualLength) {
+            throw Error("Expected key ${identifier} to be ${identifier.byteLengthRequirement} bytes but it was $actualLength")
+        }
+    }
+
+
+    fun tobase64(key: Key): String {
+        return bytesToBase64String(key.encoded)
     }
 
     fun bytesToBase64String(bytes: ByteArray): String {

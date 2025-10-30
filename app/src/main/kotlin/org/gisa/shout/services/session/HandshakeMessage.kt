@@ -4,7 +4,7 @@ import java.security.PublicKey
 import java.util.UUID
 
 sealed class HandshakeMessage {
-    class InitiatingSession(val publicKeyHash: String)
+    class InvitationToSession(val publicKeyHash: String)
     class BeginningPublicKeyExchange(val publicKey: PublicKey, val sessionId: UUID)
     class ReciprocatingWithOwnPublicKey(val publicKey: PublicKey)
 }

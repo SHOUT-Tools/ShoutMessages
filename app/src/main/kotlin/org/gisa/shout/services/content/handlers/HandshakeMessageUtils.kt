@@ -11,11 +11,6 @@ import java.util.UUID
 // TODO: Allow user to respond in UI to handshake invitation.
 // TODO: Allow resync
 
-/**
- * TODO: Handle flawed situations:
- *
- * 1. What if the handshake invitation was bad the first time, can we retry? Resync.
- */
 
 class HandshakeMessageUtils(context: Context): IShoutDecryptHandler {
 
@@ -32,7 +27,7 @@ class HandshakeMessageUtils(context: Context): IShoutDecryptHandler {
             invitingPartyStashesRemotePublicKeyAndSessionId(plaintext, shoutRelationship)
         }
         else {
-            stashReciprocalPublicKey(plaintext, threadId)
+            invitedPartyStashesReciprocalPublicKey(plaintext, shoutRelationship)
         }
 
     }
@@ -47,6 +42,7 @@ class HandshakeMessageUtils(context: Context): IShoutDecryptHandler {
             sessionUuid = newSessionId.toString()
         )
         shoutRelationshipsDb.insertOrUpdate(newRelationship)
+        return newRelationship
     }
 
     private fun invitingPartyStashesRemotePublicKeyAndSessionId(plaintext: Plaintext, shoutRelationship: ShoutRelationship) {
@@ -68,9 +64,8 @@ class HandshakeMessageUtils(context: Context): IShoutDecryptHandler {
 
     private fun invitedPartyStashesReciprocalPublicKey(plaintext: Plaintext, shoutRelationship: ShoutRelationship) {
         TODO("Not yet implemented")
+        // TODO: Have a handy function for reconstituting EC keys.
     }
-
-
 
     // MARK: Build messages to send
 
@@ -84,7 +79,7 @@ class HandshakeMessageUtils(context: Context): IShoutDecryptHandler {
 
     // TODO: Don't forget to build Shout Relationship too.
     private fun buildHandshakeInvitationMessage(): String {
-
+        TODO("Not yet implemented")
     }
 
     private fun buildHandshakeAcceptanceMessage(): String {
@@ -93,6 +88,11 @@ class HandshakeMessageUtils(context: Context): IShoutDecryptHandler {
 
     private fun buildReciprocatingPublicKeyMessage(): String {
         TODO("Not yet implemented")
+    }
+
+    fun resyncHandshake() {
+        // TODO: Somehow dump everything and restart.
+        // TODO: Note that this is separate from syncing ratchet.
     }
 
 

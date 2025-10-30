@@ -8,7 +8,7 @@ import java.util.List;
 public class Constants {
     // DEBUG FLAGS
     public static float DEBUG_DROP_SMS_PCT = 0.0f; // CONFIRM 0.0f for production!
-
+    public static String STORAGE_VERSION_PREFIX = "Shout1_5_";
     public static String TAG = "SHOUT";
     public static String EMAIL_ADDRESS = "connect@shout.tools";
     public static String APP_NAME = "Shout";

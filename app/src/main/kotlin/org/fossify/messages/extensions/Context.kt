@@ -84,7 +84,6 @@ import org.fossify.messages.interfaces.ShoutMessagePartsDao
 import org.gisa.shout.services.codec.EncodingUtils
 import org.gisa.shout.services.codec.ReassemblyUtils
 import org.gisa.shout.services.content.DecryptedMessageUtils
-import org.gisa.shout.services.encryption.SecureStorageUtilsOriginal
 import org.gisa.shout.services.encryption.EncryptionOriginalUtils
 import org.gisa.shout.services.session.HandshakeOriginalUtils
 import org.gisa.shout.services.encryption.KeyUtils
@@ -93,6 +92,7 @@ import org.gisa.shout.services.content.handlers.DataMessageUtils
 import org.gisa.shout.services.content.handlers.ErrorMessageUtils
 import org.gisa.shout.services.content.handlers.HandshakeMessageUtils
 import org.gisa.shout.services.content.handlers.MetadataMessagesUtils
+import org.gisa.shout.services.encryption.SecureStorageUtils1_5
 
 val Context.config: Config
     get() = Config.newInstance(applicationContext)
@@ -171,8 +171,8 @@ val Context.reassemblyUtils
 val Context.smsSender
     get() = SmsSender.getInstance(applicationContext as Application)
 
-val Context.encryptedPrefs
-    get() = SecureStorageUtilsOriginal(this)
+val Context.securePrefs
+    get() = SecureStorageUtils1_5(this)
 
 
 val Context.shortcutHelper get() = ShortcutHelper(this)
