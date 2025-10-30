@@ -8,6 +8,7 @@ import org.gisa.shout.Constants.STORAGE_VERSION_PREFIX
 import org.gisa.shout.services.codec.ThreadId
 import java.security.KeyFactory
 import java.security.KeyPair
+import java.security.PrivateKey
 import java.security.PublicKey
 import java.security.interfaces.ECPrivateKey
 import java.security.interfaces.ECPublicKey
@@ -21,13 +22,13 @@ import javax.crypto.spec.SecretKeySpec
 // TODO: Add encryption
 // TODO: Byte checks of incoming key material in the message handler
 
-enum class ShoutKeyType(val root: String, val byteLengthRequirement: Int? = null) {
-    PRIVATE_KEY_LONGTERM("privateKey", 32),
+enum class ShoutKeyType(val root: String) {
+    PRIVATE_KEY_LONGTERM("privateKey"),
     PRIVATE_KEY_EPHEMERAL("privateKeyEphemeral"),
-    PUBLIC_KEY_LOCAL_LONGTERM("publicKeyLocalLongterm", 32),    // Not needed for Shout 2.0?
-    PUBLIC_KEY_REMOTE_LONGTERM("publicKeyRemoteLongterm", 32),
-    PUBLIC_KEY_REMOTE_EPHEMERAL("publicKeyRemoteEphemeral", 32),
-    MESSAGE_KEY("messageKey", 32),
+    PUBLIC_KEY_LOCAL_LONGTERM("publicKeyLocalLongterm"),    // Not needed for Shout 2.0?
+    PUBLIC_KEY_REMOTE_LONGTERM("publicKeyRemoteLongterm"),
+    PUBLIC_KEY_REMOTE_EPHEMERAL("publicKeyRemoteEphemeral"),
+    MESSAGE_KEY("messageKey"),
     ROOT_KEY("rootKey"),
     CHAIN_KEY("chainKey"),
     TEST("test")
@@ -61,9 +62,9 @@ class SecureStorageUtils1_5(val context: Context) {
     }
 
     private fun putKeyBytes(identifier: ShoutKeyType, keyMaterial: ByteArray, threadId: ThreadId) {
-        identifier.byteLengthRequirement?.let {
-            keyUtils.validateByteLength(identifier, keyMaterial.size)
-        }
+//        identifier.byteLengthRequirement?.let {
+//            keyUtils.validateByteLength(identifier, keyMaterial.size)
+//        }
         val base64string = keyUtils.bytesToBase64String(keyMaterial)
         putKeyString(identifier, base64string, threadId)
     }
@@ -86,18 +87,17 @@ class SecureStorageUtils1_5(val context: Context) {
         }
         val decoded = keyUtils.decode(publicEncodedBase64)
         val spec = X509EncodedKeySpec(decoded)
-        return KeyFactory.getInstance("EC").generatePublic(spec) as PublicKey
-
+        return KeyFactory.getInstance("X25519").generatePublic(spec) as PublicKey
     }
 
-    fun getLongtermPrivatekeyForConvo(threadId: ThreadId): ECPrivateKey {
+    fun getLongtermPrivatekeyForConvo(threadId: ThreadId): PrivateKey {
         val privateEncodedBase64 = getKeyString(ShoutKeyType.PRIVATE_KEY_LONGTERM, threadId)
         if (privateEncodedBase64 == null) {
             throw Error("Could not retrieve base64 private key, it was blank.")
         }
         val decoded = keyUtils.decode(privateEncodedBase64)
         val spec = PKCS8EncodedKeySpec(decoded)
-        return KeyFactory.getInstance("EC").generatePrivate(spec) as ECPrivateKey
+        return KeyFactory.getInstance("X25519").generatePrivate(spec) as PrivateKey
     }
 
     fun putLatestMessageKey(messageKey: SecretKey, threadId: ThreadId) {
