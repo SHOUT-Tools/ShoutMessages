@@ -7,11 +7,11 @@ import org.junit.Test
 
 class HandshakeTests {
     private lateinit var context: Context
-    private lateinit var testUtils: TestUtils
+    private lateinit var testUtils: Handshake1_5Tests
 
     @Before
     fun initialize() {
-        testUtils = TestUtils(context)
+        testUtils = Handshake1_5Tests(context)
         testUtils.setupAliceAndBobKeys()
     }
 

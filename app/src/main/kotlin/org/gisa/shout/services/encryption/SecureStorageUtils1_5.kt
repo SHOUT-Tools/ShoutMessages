@@ -147,7 +147,6 @@ class SecureStorageUtils1_5(val context: Context) {
 }
 
 
-
 fun ShoutKeyType.toName(threadId: ThreadId): String {
     return "${STORAGE_VERSION_PREFIX}${this.root}_${threadId.toString()}"
 }

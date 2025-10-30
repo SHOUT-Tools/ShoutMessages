@@ -1,23 +1,16 @@
 import android.content.Context
 import org.fossify.messages.extensions.handshakeUtils
-import org.gisa.shout.services.codec.DecodingUtils
+import org.fossify.messages.extensions.securePrefs
 import org.gisa.shout.services.codec.ThreadId
-import org.gisa.shout.services.encryption.EncryptionOriginalUtils
-import org.gisa.shout.services.encryption.SecureStorageUtilsOriginal
 import org.gisa.shout.services.session.HandshakeOriginalUtils
 
-class TestUtils(val context: Context) {
+class Handshake1_5Tests(val context: Context) {
 
-    lateinit var handshakeUtils: HandshakeOriginalUtils
-    lateinit var prefs: SecureStorageUtilsOriginal
+    val handshakeUtils = context.handshakeUtils
+    val prefs = context.securePrefs
 
     val THREAD_ID_ON_ALICES_PHONE: ThreadId = 9999
     val THREAD_ID_ON_BOBS_PHONE: ThreadId = 10000
-
-    init {
-        handshakeUtils = context.handshakeUtils
-        prefs = SecureStorageUtilsOriginal(context)
-    }
 
     // Shout 1.0 technique
     fun setupAliceAndBobKeys() {

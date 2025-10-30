@@ -20,7 +20,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class DecodingTests {
     lateinit var context: Context
-    lateinit var testUtils: TestUtils
+    lateinit var testUtils: Handshake1_5Tests
     lateinit var decodingUtils: DecodingUtils
     lateinit var encodingUtils: EncodingUtils
 
