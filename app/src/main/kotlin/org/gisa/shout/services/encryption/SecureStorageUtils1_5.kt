@@ -8,8 +8,11 @@ import org.gisa.shout.Constants.STORAGE_VERSION_PREFIX
 import org.gisa.shout.services.codec.ThreadId
 import java.security.KeyFactory
 import java.security.KeyPair
+import java.security.PublicKey
 import java.security.interfaces.ECPrivateKey
 import java.security.interfaces.ECPublicKey
+import java.security.interfaces.XECPrivateKey
+import java.security.interfaces.XECPublicKey
 import java.security.spec.PKCS8EncodedKeySpec
 import java.security.spec.X509EncodedKeySpec
 import javax.crypto.SecretKey
@@ -45,64 +48,45 @@ class SecureStorageUtils1_5(val context: Context) {
 
 
     private fun putKeyString(identifier: ShoutKeyType, keyMaterial:String, threadId: ThreadId) {
-        try {
-            val lookupKey = identifier.toName(threadId)
-            getEncryptedSharedPrefs(context).edit(commit = true) { putString(lookupKey, keyMaterial ) }
+        if (keyMaterial.isEmpty()) {
+            throw Error("Tried to store key material for $identifier but it was blank")
         }
-        catch(e: Exception) {
-            print(e.stackTrace)
-        }
+        val lookupKey = identifier.toName(threadId)
+        getEncryptedSharedPrefs(context).edit(commit = true) { putString(lookupKey, keyMaterial ) }
     }
 
     private fun getKeyString(identifier: ShoutKeyType, threadId: ThreadId): String? {
-        try {
-            val lookupKey = identifier.toName(threadId)
-            return getEncryptedSharedPrefs(context).getString(lookupKey, null)
-        }
-        catch(e: Exception) {
-            print(e.stackTrace)
-            return null
-        }
+        val lookupKey = identifier.toName(threadId)
+        return getEncryptedSharedPrefs(context).getString(lookupKey, null)
     }
 
     private fun putKeyBytes(identifier: ShoutKeyType, keyMaterial: ByteArray, threadId: ThreadId) {
         identifier.byteLengthRequirement?.let {
             keyUtils.validateByteLength(identifier, keyMaterial.size)
         }
-        try {
-            val base64string = keyUtils.bytesToBase64String(keyMaterial)
-            putKeyString(identifier, base64string, threadId)
-        }
-        catch(e: Exception) {
-            print(e.stackTrace)
-        }
+        val base64string = keyUtils.bytesToBase64String(keyMaterial)
+        putKeyString(identifier, base64string, threadId)
     }
-
 
 
     // Public functions.
 
     fun putLongtermKeypairForConvo(keyPair: KeyPair, threadId: ThreadId) {
-        try {
-            val private = keyPair.private as ECPrivateKey
-            val public = keyPair.public as ECPublicKey
+        val private = keyPair.private.encoded
+        val public = keyPair.public.encoded
 
-            putKeyBytes(ShoutKeyType.PUBLIC_KEY_LOCAL_LONGTERM, public.encoded, threadId)
-            putKeyBytes(ShoutKeyType.PRIVATE_KEY_LONGTERM, private.encoded, threadId)
-        }
-        catch(e: Exception) {
-            print(e.stackTrace)
-        }
+        putKeyBytes(ShoutKeyType.PUBLIC_KEY_LOCAL_LONGTERM, public, threadId)
+        putKeyBytes(ShoutKeyType.PRIVATE_KEY_LONGTERM, private, threadId)
     }
 
-    fun getLongtermPublicKeyForConvo(threadId: ThreadId): ECPublicKey {
+    fun getLongtermPublicKeyForConvo(threadId: ThreadId): PublicKey {
         val publicEncodedBase64 = getKeyString(ShoutKeyType.PUBLIC_KEY_LOCAL_LONGTERM, threadId)
         if (publicEncodedBase64 == null) {
             throw Error("Could not retrieve base64 public key, it was blank.")
         }
         val decoded = keyUtils.decode(publicEncodedBase64)
         val spec = X509EncodedKeySpec(decoded)
-        return KeyFactory.getInstance("EC").generatePublic(spec) as ECPublicKey
+        return KeyFactory.getInstance("EC").generatePublic(spec) as PublicKey
 
     }
 
@@ -148,5 +132,5 @@ class SecureStorageUtils1_5(val context: Context) {
 
 
 fun ShoutKeyType.toName(threadId: ThreadId): String {
-    return "${STORAGE_VERSION_PREFIX}${this.root}_${threadId.toString()}"
+    return "${this.root}_${threadId.toString()}"
 }

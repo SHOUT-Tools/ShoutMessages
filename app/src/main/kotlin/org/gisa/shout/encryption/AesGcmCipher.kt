@@ -1,7 +1,7 @@
 package org.gisa.shout.encryption
 
 import android.content.Context
-import org.gisa.shout.services.encryption.SecureStorageUtilsOriginal
+import org.fossify.messages.extensions.securePrefs
 import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec
 
@@ -13,7 +13,7 @@ import javax.crypto.spec.GCMParameterSpec
  */
 
 class AesGcmCipher(private val threadId: Long, context: Context) {
-    private val prefs: SecureStorageUtilsOriginal = SecureStorageUtilsOriginal(context)
+    private val prefs = context.securePrefs
 
     fun doEncrypt(plaintext: ByteArray): ByteArray {
         try {

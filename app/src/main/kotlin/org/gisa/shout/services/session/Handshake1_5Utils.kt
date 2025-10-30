@@ -5,8 +5,8 @@ import java.nio.charset.StandardCharsets
 import java.security.KeyPair
 import java.security.KeyPairGenerator
 import java.security.MessageDigest
-import java.security.interfaces.ECPrivateKey
-import java.security.interfaces.ECPublicKey
+import java.security.PrivateKey
+import java.security.PublicKey
 import java.util.UUID
 import javax.crypto.KeyAgreement
 import javax.crypto.SecretKey
@@ -37,7 +37,7 @@ class Handshake1_5Utils(val context: Context) {
         return UUID.randomUUID()
     }
 
-    fun combineKeysIntoSharedSecret(localPrivateKey: ECPrivateKey, remotePublicKey: ECPublicKey): SecretKey? {
+    fun combineKeysIntoSharedSecret(localPrivateKey: PrivateKey, remotePublicKey: PublicKey): SecretKey? {
         val ka = KeyAgreement.getInstance(ELLIPTIC_CURVE_DIFFIE_HELLMAN)
         ka.init(localPrivateKey)
 
@@ -45,19 +45,22 @@ class Handshake1_5Utils(val context: Context) {
         ka.doPhase(remotePublicKey, true)
 
         val secret = ka.generateSecret()
+
+        val messageKey = deriveKeyFromSecret(secret)
+        return messageKey
+    }
+
+    // TODO: Use the digest described in the design specs
+    fun deriveKeyFromSecret(secret: ByteArray): SecretKey {
+        val keyFactory = SecretKeyFactory.getInstance(SECRET_KEY_FACTORY_ALGORITHM)
         val secretChars = keyUtils.bytesToBase64String(secret).toCharArray()
 
-        // Derive AES key from secret via PBKDF2 (with HMAC SHA256)
-        val skf = SecretKeyFactory.getInstance(SECRET_KEY_FACTORY_ALGORITHM)
-
-        //input params are password(the diffie-hellman key), salt, #ofIterations, outputSize
         val ks = PBEKeySpec(
             secretChars, Constants.PBKDF2_SALT.toByteArray(
                 StandardCharsets.UTF_8
             ), 1024, 256
         )
-
-        return skf.generateSecret(ks)
+        return keyFactory.generateSecret(ks)
     }
 
     fun verifyHashFromInvitationMatches(): Boolean {

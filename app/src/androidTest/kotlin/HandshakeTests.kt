@@ -11,8 +11,7 @@ class HandshakeTests {
 
     @Before
     fun initialize() {
-        testUtils = Handshake1_5Tests(context)
-        testUtils.setupAliceAndBobKeys()
+//        testUtils.setupAliceAndBobKeys()
     }
 
     @Test

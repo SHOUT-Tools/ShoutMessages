@@ -39,7 +39,8 @@ class HandshakeMessageUtils(context: Context): IShoutDecryptHandler {
             createdAt = UtilMisc.timestamp().toInt(),
             weInitiatedHandshake = false,
             invitationHash = invitationHash,
-            sessionUuid = newSessionId.toString()
+            sessionUuid = newSessionId.toString(),
+            messageNumber = 0
         )
         shoutRelationshipsDb.insertOrUpdate(newRelationship)
         return newRelationship

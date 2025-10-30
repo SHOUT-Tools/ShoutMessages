@@ -1,10 +1,12 @@
 import android.content.Context
+import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import org.fossify.messages.extensions.handshakeUtils
 import org.fossify.messages.extensions.securePrefs
 import org.gisa.shout.services.codec.ThreadId
-import org.gisa.shout.services.session.HandshakeOriginalUtils
+import org.junit.Test
 
-class Handshake1_5Tests(val context: Context) {
+class Handshake1_5Tests() {
+    val context = getInstrumentation().targetContext
 
     val handshakeUtils = context.handshakeUtils
     val prefs = context.securePrefs
@@ -12,8 +14,10 @@ class Handshake1_5Tests(val context: Context) {
     val THREAD_ID_ON_ALICES_PHONE: ThreadId = 9999
     val THREAD_ID_ON_BOBS_PHONE: ThreadId = 10000
 
-    // Shout 1.0 technique
-    fun setupAliceAndBobKeys() {
+    // Shout 1.5 technique
+
+    @Test
+    fun setupAliceAndBobKeysOK() {
         val aliceKeyPair = handshakeUtils.issuePublicAndPrivateKeysForHandshake()
 
         prefs.putLongtermKeypairForConvo(aliceKeyPair!!, THREAD_ID_ON_ALICES_PHONE)
