@@ -5,6 +5,8 @@ import org.gisa.shout.Constants
 import java.math.BigInteger
 import java.security.Key
 import java.security.KeyFactory
+import java.security.PublicKey
+import java.security.spec.X509EncodedKeySpec
 import kotlin.io.encoding.Base64
 
 class KeyUtils(val context: Context) {
@@ -13,6 +15,11 @@ class KeyUtils(val context: Context) {
         DH("DH"),
         PBKDF2withHmacSHA256("PBKDF2withHmacSHA256"),
         AES("AES")
+    }
+
+    fun recreatePublicKeyFromEncoding(encodedKey: ByteArray): PublicKey {
+        val spec = X509EncodedKeySpec(encodedKey)
+        return KeyFactory.getInstance("X25519").generatePublic(spec) as PublicKey
     }
 
     fun tobase64(key: Key): String {

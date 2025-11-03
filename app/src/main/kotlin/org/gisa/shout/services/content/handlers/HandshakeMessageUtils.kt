@@ -4,11 +4,13 @@ import android.content.Context
 import android.util.Base64
 import android.util.Base64.NO_WRAP
 import org.fossify.messages.extensions.handshakeUtils
+import org.fossify.messages.extensions.keyUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.shoutRelationshipsDB
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutRelationship
 import org.gisa.shout.services.codec.ThreadId
+import java.security.PublicKey
 import java.util.UUID
 
 // TODO: Allow user to respond in UI to handshake invitation.
@@ -18,6 +20,7 @@ import java.util.UUID
 class HandshakeMessageUtils(context: Context): IShoutDecryptHandler {
 
     val handshakeUtils = context.handshakeUtils
+    val keyUtils = context.keyUtils
     val shoutRelationshipsDb = context.shoutRelationshipsDB
     val securePrefs = context.securePrefs
 
@@ -32,11 +35,11 @@ class HandshakeMessageUtils(context: Context): IShoutDecryptHandler {
 
         if (shoutRelationship.weInitiatedHandshake) {
             // Situation 2: User receives response to invitation in form of a public key and session UUID.
-            invitingPartyStashesRemotePublicKeyAndAgreesOnSecret(handshakeBytes, shoutRelationship)
+            invitingPartyStashesRemotePublicKeyAndAgreesOnSecret(handshakeBytes, shoutRelationship, threadId)
         }
         else {
             // Situation 3: User, having sent public key already, now receives the invited party's public key
-            invitedPartyStashesReciprocalPublicKeyAndAgreesOnSecret(handshakeBytes, shoutRelationship)
+            invitedPartyStashesReciprocalPublicKeyAndAgreesOnSecret(handshakeBytes, shoutRelationship, threadId)
         }
 
     }
@@ -57,11 +60,11 @@ class HandshakeMessageUtils(context: Context): IShoutDecryptHandler {
         return newRelationship
     }
 
-    private fun invitingPartyStashesRemotePublicKeyAndAgreesOnSecret(keyAndSessionBytes: ByteArray, shoutRelationship: ShoutRelationship) {
+    private fun invitingPartyStashesRemotePublicKeyAndAgreesOnSecret(keyAndSessionBytes: ByteArray, shoutRelationship: ShoutRelationship, threadId: ThreadId) {
         val uuidBytes = keyAndSessionBytes.takeLast(32).toByteArray()
         val uuid = Base64.encodeToString(uuidBytes, NO_WRAP)
 
-        val publicKeyBytes = keyAndSessionBytes.dropLast(32)
+        val publicKeyBytes = keyAndSessionBytes.dropLast(32).toByteArray()
 
         if (shoutRelationship.sessionUuid != null) {
             if (shoutRelationship.sessionUuid != uuid) {
@@ -69,14 +72,14 @@ class HandshakeMessageUtils(context: Context): IShoutDecryptHandler {
             }
             print("Warning: The session ID was somehow assigned already but a repeated ID came in.")
         }
+        val remotePublicKey = keyUtils.recreatePublicKeyFromEncoding(publicKeyBytes)
 
-        combineRemoteAndLocalKeysIntoSharedSecret(publicKeyBytes)
+        combineRemoteAndLocalKeysIntoSharedSecret(remotePublicKey, threadId)
     }
 
-    private fun invitedPartyStashesReciprocalPublicKeyAndAgreesOnSecret(publicKeyBytes: ByteArray, shoutRelationship: ShoutRelationship) {
-        TODO("Not yet implemented")
-        // TODO: Have a handy function for reconstituting EC keys.
-        combineRemoteAndLocalKeysIntoSharedSecret(publicKeyBytes)
+    private fun invitedPartyStashesReciprocalPublicKeyAndAgreesOnSecret(publicKeyBytes: ByteArray, shoutRelationship: ShoutRelationship, threadId: ThreadId) {
+        val remotePublicKey = keyUtils.recreatePublicKeyFromEncoding(publicKeyBytes)
+        combineRemoteAndLocalKeysIntoSharedSecret(remotePublicKey, threadId)
 
     }
 
@@ -108,11 +111,13 @@ class HandshakeMessageUtils(context: Context): IShoutDecryptHandler {
         // TODO: Note that this is separate from syncing ratchet.
     }
 
-    private fun combineRemoteAndLocalKeysIntoSharedSecret(remotePublicKeyBytes: ByteArray, threadId: ThreadId) {
-        val remotePublicKey = getRemotePublicKey(remotePublicKeyBytes)
+    private fun combineRemoteAndLocalKeysIntoSharedSecret(remotePublicKey: PublicKey, threadId: ThreadId) {
         val localPrivateKey = securePrefs.getLongtermPrivatekeyForConvo(threadId)
-        val messageKey = handshakeUtils.combineKeysIntoSharedSecret(localPrivateKey, remotePublicKeyBytes)
-        securePrefs.putLatestMessageKey(messageKey, threadId)
+        val messageKey = handshakeUtils.combineKeysIntoSharedSecret(localPrivateKey, remotePublicKey)
+        if (messageKey == null) { throw Error("Trouble combining keys into shared secret") }
+        else {
+            securePrefs.putLatestMessageKey(messageKey, threadId)
+        }
     }
 
 }
