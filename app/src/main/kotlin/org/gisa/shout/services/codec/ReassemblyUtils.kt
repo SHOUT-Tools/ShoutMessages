@@ -64,7 +64,7 @@ class ReassemblyUtils(val context: Context) {
         return UtilMisc.timestamp() - 60 * Constants.INCOMING_SMS_RECENT_MINS // Received in last 10 minutes
     }
 
-    fun reassembleMessageContentFromParts(bufferId: BufferId): String? {
+    fun reassembleEncryptedStringFromParts(bufferId: BufferId): String? {
         val chunks = queryRecentPartsOfIncomingMessage(bufferId).map {
             it.content
         }

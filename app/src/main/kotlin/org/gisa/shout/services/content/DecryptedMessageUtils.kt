@@ -40,6 +40,8 @@ class DecryptedMessageUtils(context: Context) {
     val dataMessageUtils = context.dataMessageUtils
     val contentMessageUtils = context.textMessageUtils
 
+    // By this point we have shed byte-level things like the 12-byte nonce and 16-byte auth tag
+    // TODO: Encode and decode these things.
     fun handleFreshlyDecryptedMessage(decryptedString: Plaintext, threadId: ThreadId) {
         val contentMeta = ContentMeta(decryptedString)
         val length = contentMeta.length

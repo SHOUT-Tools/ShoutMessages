@@ -15,13 +15,6 @@ class KeyUtils(val context: Context) {
         AES("AES")
     }
 
-//    fun validateByteLength(identifier: ShoutKeyType, actualLength: Int) {
-//        if (identifier.byteLengthRequirement != actualLength) {
-//            throw Error("Expected key ${identifier} to be ${identifier.byteLengthRequirement} bytes but it was $actualLength")
-//        }
-//    }
-
-
     fun tobase64(key: Key): String {
         return bytesToBase64String(key.encoded)
     }

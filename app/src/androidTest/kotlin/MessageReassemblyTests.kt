@@ -56,7 +56,7 @@ class MessageReassemblyTests {
 
         Assert.assertEquals(fetchedParts.size, parts.size)
 
-        val reassembledText = reassemblyUtils.reassembleMessageContentFromParts(TEST_BUFFER_ID)
+        val reassembledText = reassemblyUtils.reassembleEncryptedStringFromParts(TEST_BUFFER_ID)
 
         Assert.assertEquals(reassembledText, originalString)
     }

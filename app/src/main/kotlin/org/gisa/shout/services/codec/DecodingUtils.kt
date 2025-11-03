@@ -1,8 +1,9 @@
 package org.gisa.shout.services.codec
 
 import android.content.Context
+import android.util.Base64
+import android.util.Base64.NO_WRAP
 import android.util.Log
-import org.fossify.commons.extensions.toInt
 import org.fossify.messages.extensions.textMessageUtils
 import org.fossify.messages.extensions.dataMessageUtils
 import org.fossify.messages.extensions.decryptedMessageUtils
@@ -19,6 +20,7 @@ import org.gisa.shout.Constants
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutMessageCompletionStatus
 import org.gisa.shout.models.ShoutMessagePart
+import org.gisa.shout.services.encryption.KeyUtils
 
 typealias BufferId = Int
 typealias Ciphertext = String
@@ -70,39 +72,35 @@ class DecodingUtils(val context: Context) {
     // TODO: Placeholder stuff
 
     fun decode(message: Message, threadId: ThreadId) {
-        try {
-            // 1.
-            if (!message.seemsLikeShoutMessage()) {
-                throw Exception("Did not find valid Shout transport metadata")
-            }
+        // 1.
+        if (!message.seemsLikeShoutMessage()) {
+            throw Exception("Did not find valid Shout transport metadata")
+        }
 
-            val transportMeta = message.getShoutTransportMeta()
-            if (transportMeta == null) {
-                throw Exception("Trouble decoding transport metadata")
-            }
+        val transportMeta = message.getShoutTransportMeta()
+        if (transportMeta == null) {
+            throw Exception("Trouble decoding transport metadata")
+        }
 
-            val newMessagePart = message.toMessagePart()
-            if (newMessagePart == null) {
-                throw Exception("Trouble creating a message part")
-            }
-            messagePartsDb.insertOrUpdate(newMessagePart)
+        val newMessagePart = message.toMessagePart()
+        if (newMessagePart == null) {
+            throw Exception("Trouble creating a message part")
+        }
+        messagePartsDb.insertOrUpdate(newMessagePart)
 
-            var completionState: ShoutMessageCompletionStatus
 
-            val bufferId = newMessagePart.bufferId // Parent ID for the set of all parts we are trying to reassemble
+        val bufferId = newMessagePart.bufferId // Parent ID for the set of all parts we are trying to reassemble
+        var completionState: ShoutMessageCompletionStatus? = null
 
-            if (newMessagePart.potentiallyCompletesShoutMessage()) {
-                completionState = getCompletionStatus(bufferId)
-            }
+        if (newMessagePart.potentiallyCompletesShoutMessage()) {
+            completionState = getCompletionStatus(bufferId)
+        }
 
-            when (getCompletionStatus(bufferId)) {
-                ShoutMessageCompletionStatus.COMPLETE -> handleCompleteMessage(transportMeta, threadId)
-                is ShoutMessageCompletionStatus.INCOMPLETE_FINISHED_WITH_MISSING_PARTS -> handleIncompleteMessage(bufferId)
-                is ShoutMessageCompletionStatus.INCOMPLETE_NO_TERMINAL_YET -> return // Still waiting for remaining parts
-            }
-
-        } catch (e: Exception) {
-            print(e.message)
+        when (completionState) {
+            ShoutMessageCompletionStatus.COMPLETE -> handleCompleteMessage(transportMeta, threadId)
+            is ShoutMessageCompletionStatus.INCOMPLETE_FINISHED_WITH_MISSING_PARTS -> handleIncompleteMessage(bufferId)
+            is ShoutMessageCompletionStatus.INCOMPLETE_NO_TERMINAL_YET -> return // Still waiting for remaining parts
+            else -> { return }
         }
     }
 
@@ -129,19 +127,21 @@ class DecodingUtils(val context: Context) {
         return body.substring(POS_BODY_STARTS, body.length)
     }
 
+    // TODO: Implement the same encoding on the other end.
+
     private fun handleCompleteMessage(meta: ShoutTransportMeta, threadId: ThreadId) {
         try {
-            // At this point we are reassembling something that is still encrypted.
-            val reassembledString = reassemblyUtils.reassembleMessageContentFromParts(meta.bufferId)
-            if (reassembledString == null) {
-                throw Error("Could not reassemble string")
-            }
+            // At this point we are reassembling something that is still encrypted and sandwiched between nonce, auth tag.
 
-            val completeEncryptedMessageContent =
-                reassembledString.substring(1)    // To pop off the first character, which is not content but rather a media type flag.
+            val completeEncryptedString = reassemblyUtils.reassembleEncryptedStringFromParts(meta.bufferId) ?: throw Error("Could not reassemble string")
+            val allEncryptedBytes: ByteArray = Base64.decode(completeEncryptedString, NO_WRAP)
+            val bytesMinusNonce = allEncryptedBytes.drop(12)
+            val messageAuth = bytesMinusNonce.takeLast(16)  // TODO: Feed this into the double ratchet?
+            val remainingBytes = bytesMinusNonce.dropLast(16)
+            val ciphertext = remainingBytes.toByteArray()
+            val decryptedString = encryptionUtils.decryptWithSecret(ciphertext, threadId)
 
-            // TODO: For Shout 2.0 messages, strip out 12-byte nonce at the beginning of the string.
-            val decryptedString = encryptionUtils.decryptWithSecret(completeEncryptedMessageContent.toByteArray(), threadId)
+
             decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedString, threadId)
 
         } catch (e: Exception) {

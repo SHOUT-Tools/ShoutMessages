@@ -3,7 +3,9 @@ import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import org.fossify.messages.extensions.handshakeUtils
 import org.fossify.messages.extensions.securePrefs
 import org.gisa.shout.services.codec.ThreadId
+import org.junit.Assert
 import org.junit.Test
+import javax.crypto.interfaces.PBEKey
 
 class Handshake1_5Tests() {
     val context = getInstrumentation().targetContext
@@ -34,15 +36,32 @@ class Handshake1_5Tests() {
 
         val bobPrivateKey = prefs.getLongtermPrivatekeyForConvo(THREAD_ID_ON_BOBS_PHONE)
 
-        val aliceMessageKey = handshakeUtils.combineKeysIntoSharedSecret(alicePrivateKey, bobPublicKey)
-        val bobMessageKey = handshakeUtils.combineKeysIntoSharedSecret(bobPrivateKey, alicePublicKey)
+        val aliceMessageKey = handshakeUtils.combineKeysIntoSharedSecret(alicePrivateKey, bobPublicKey) as PBEKey
+        val bobMessageKey = handshakeUtils.combineKeysIntoSharedSecret(bobPrivateKey, alicePublicKey) as PBEKey
 
-//            Assert.assertTrue(aliceMessageKey!!.equals(bobMessageKey))
+        val aliceMessageKeyPassword = String(aliceMessageKey.password)
+        val bobMessageKeyPassword = String(bobMessageKey.password)
 
-        prefs.putLatestMessageKey(aliceMessageKey!!, THREAD_ID_ON_ALICES_PHONE)
-        prefs.putLatestMessageKey(bobMessageKey!!, THREAD_ID_ON_BOBS_PHONE)
+        Assert.assertTrue(aliceMessageKeyPassword == bobMessageKeyPassword)
 
-        // TODO: Set up Alice and Bob's Shout relationships too.
+        prefs.putLatestMessageKey(aliceMessageKey, THREAD_ID_ON_ALICES_PHONE)
+        prefs.putLatestMessageKey(bobMessageKey, THREAD_ID_ON_BOBS_PHONE)
+
+        val aliceKeyRetrieval = prefs.getLatestMessageKey(THREAD_ID_ON_ALICES_PHONE)
+        val bobKeyRetrieval = prefs.getLatestMessageKey(THREAD_ID_ON_BOBS_PHONE)
+
+        Assert.assertNotNull(aliceKeyRetrieval)
+        Assert.assertNotNull(bobKeyRetrieval)
+    }
+
+    @Test
+    fun setupAliceAndBobShoutRelationship() {
+
+    }
+
+    @Test
+    fun setupAliceAndBobHandshakeMessages() {
+
     }
 
     fun clearKeys() {
