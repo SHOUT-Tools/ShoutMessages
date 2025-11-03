@@ -17,6 +17,7 @@ import org.fossify.messages.models.Message
 import org.fossify.messages.models.shout.Shout
 import org.fossify.messages.models.shout.ShoutTransportMeta
 import org.gisa.shout.Constants
+import org.gisa.shout.Constants.NONCE_LENGTH
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutMessageCompletionStatus
 import org.gisa.shout.models.ShoutMessagePart
@@ -47,6 +48,7 @@ private const val POS_BODY_STARTS = 6
  *  @property context Application context providing access to DBs.
  *
  * TODO: Any other questions about whether the Shout protocol is changing.
+ * TODO: Make sure content type byte is handled at the correct level.
  */
 
 class DecodingUtils(val context: Context) {
@@ -130,23 +132,16 @@ class DecodingUtils(val context: Context) {
     // TODO: Implement the same encoding on the other end.
 
     private fun handleCompleteMessage(meta: ShoutTransportMeta, threadId: ThreadId) {
-        try {
-            // At this point we are reassembling something that is still encrypted and sandwiched between nonce, auth tag.
-
             val completeEncryptedString = reassemblyUtils.reassembleEncryptedStringFromParts(meta.bufferId) ?: throw Error("Could not reassemble string")
             val allEncryptedBytes: ByteArray = Base64.decode(completeEncryptedString, NO_WRAP)
-            val bytesMinusNonce = allEncryptedBytes.drop(12)
+            val bytesMinusNonce = allEncryptedBytes.drop(NONCE_LENGTH)
             val messageAuth = bytesMinusNonce.takeLast(16)  // TODO: Feed this into the double ratchet?
             val remainingBytes = bytesMinusNonce.dropLast(16)
             val ciphertext = remainingBytes.toByteArray()
             val decryptedString = encryptionUtils.decryptWithSecret(ciphertext, threadId)
 
-
             decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedString, threadId)
 
-        } catch (e: Exception) {
-
-        }
     }
 
 

@@ -85,8 +85,7 @@ import org.fossify.messages.interfaces.ShoutMessagePartsDao
 import org.gisa.shout.services.codec.EncodingUtils
 import org.gisa.shout.services.codec.ReassemblyUtils
 import org.gisa.shout.services.content.DecryptedMessageUtils
-import org.gisa.shout.services.encryption.EncryptionOriginalUtils
-import org.gisa.shout.services.session.HandshakeOriginalUtils
+import org.gisa.shout.services.encryption.EncryptionUtils
 import org.gisa.shout.services.encryption.KeyUtils
 import org.gisa.shout.services.content.handlers.TextMessageUtils
 import org.gisa.shout.services.content.handlers.DataMessageUtils
@@ -164,7 +163,7 @@ val Context.decryptedMessageUtils
 //    get() = RetrySendingUtils(this)
 
 val Context.encryptionUtils
-    get() = EncryptionOriginalUtils(this)
+    get() = EncryptionUtils(this)
 
 val Context.reassemblyUtils
     get() = ReassemblyUtils(this)

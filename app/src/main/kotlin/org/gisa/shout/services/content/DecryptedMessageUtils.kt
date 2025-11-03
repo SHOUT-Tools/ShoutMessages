@@ -63,9 +63,6 @@ class DecryptedMessageUtils(context: Context) {
         }
     }
 
-    // TODO: This will not be hard-coded but dynamically detected from leading purpose byte
-
-
 
 }
 

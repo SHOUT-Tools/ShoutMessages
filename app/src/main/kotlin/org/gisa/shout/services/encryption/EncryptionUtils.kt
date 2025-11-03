@@ -4,9 +4,12 @@ import android.content.Context
 import org.fossify.messages.extensions.shoutRelationshipsDB
 import org.fossify.messages.interfaces.ShoutRelationshipsDao
 import org.gisa.shout.Constants
+import org.gisa.shout.Constants.MESSAGE_AUTH_LENGTH
+import org.gisa.shout.Constants.NONCE_LENGTH
 import org.gisa.shout.encryption.AesGcmCipher
 import org.gisa.shout.services.codec.ThreadId
 import java.security.KeyPair
+import java.security.SecureRandom
 import kotlin.io.encoding.Base64
 
 
@@ -21,23 +24,16 @@ enum class PublicOrPrivate {
 
 typealias EncryptedStringChunk = String
 
-class EncryptionOriginalUtils(val context: Context) {
+class EncryptionUtils(val context: Context) {
 
     private val MAX_CONTENT_LENGTH_PER_PART = Constants.ENCODED_SMS_SPLIT_LEN
     private var shoutRelationshipDb: ShoutRelationshipsDao = context.shoutRelationshipsDB
 
     private val VALID_MESSAGE_TYPES = listOf<Int>(0, 1, 2)
 
-    fun encryptIntoChunks(plaintext: String, threadId: ThreadId): List<EncryptedStringChunk> {
+    fun splitIntoChunks(plaintext: String, threadId: ThreadId): List<EncryptedStringChunk> {
         try {
-            val mediaTypeFlag = plaintext.first().toInt()
-
-            if (!VALID_MESSAGE_TYPES.contains(mediaTypeFlag)) {
-                throw Error("Tried to encrypt Shout plaintext, but it was missing that digit at the beginning. You know, the one that says if it's a text or picture")
-            }
-
-            val encrypted = encryptWithCipher(plaintext, threadId)
-            return encrypted.chunked(MAX_CONTENT_LENGTH_PER_PART)
+            return plaintext.chunked(MAX_CONTENT_LENGTH_PER_PART)
 
         } catch(e: Exception) {
             print(e.stackTrace)
@@ -45,13 +41,28 @@ class EncryptionOriginalUtils(val context: Context) {
         }
     }
 
-
-    fun encryptWithCipher(plaintext: String, threadId: ThreadId): String {
+    fun encryptWithCipher(plaintext: String, threadId: ThreadId): ByteArray {
         val newCipher = AesGcmCipher(threadId, context)
-        val encrypted = newCipher.doEncrypt(plaintext.toByteArray())
-        return Base64.encode(encrypted)
+        return newCipher.doEncrypt(plaintext.toByteArray())
     }
 
+    fun secureCiphertextWithEntropyAndAuth(basicCipherBytes: ByteArray): ByteArray {
+        val nonce = getNonce()
+        val auth = getAuth()
+        return nonce + basicCipherBytes + auth
+    }
+
+    fun getNonce(): ByteArray {
+        val bytes = ByteArray(NONCE_LENGTH)
+        SecureRandom.getInstanceStrong().nextBytes(bytes)
+        return bytes
+    }
+
+    fun getAuth(): ByteArray {
+        val bytes = ByteArray(MESSAGE_AUTH_LENGTH)
+        // TODO: Populate this with Operator's message auth key.
+        return bytes
+    }
     fun decryptWithSecret(ciphertext: ByteArray, threadId: ThreadId): String {
         val newCipher = AesGcmCipher(threadId, context)
         val decrypted = newCipher.doDecrypt(ciphertext)

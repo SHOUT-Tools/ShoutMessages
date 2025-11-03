@@ -19,14 +19,17 @@ class HandshakeMessageUtils(context: Context): IShoutDecryptHandler {
     override fun handleDecryptedMessage(plaintext: String, threadId: ThreadId) {
         val shoutRelationship = shoutRelationshipsDb.getShoutRelationshipForConversation(threadId)
         if (shoutRelationship == null) {
+            // Situation 1: User receives invitation, sets up a Shout Relationship on their phone.
             val newRelationship = invitedPartyEstablishesNewShoutRelationship(plaintext, threadId)
             return
         }
 
         if (shoutRelationship.weInitiatedHandshake) {
+            // Situation 2: User receives response to invitation in form of a public key and session UUID.
             invitingPartyStashesRemotePublicKeyAndSessionId(plaintext, shoutRelationship)
         }
         else {
+            // Situation 3: User, having sent public key already, now receives the invited party's public key
             invitedPartyStashesReciprocalPublicKey(plaintext, shoutRelationship)
         }
 

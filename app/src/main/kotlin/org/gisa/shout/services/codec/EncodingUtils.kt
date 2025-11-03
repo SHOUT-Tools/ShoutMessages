@@ -18,11 +18,32 @@ class EncodingUtils(context: Context) {
     private var encryptionUtils = context.encryptionUtils
 
     fun encode(plaintext: String, mediaType: ShoutMediaType, threadId: ThreadId, ): List<SendableShoutString> {
-        // TODO: Add content type byte, HMAC, length
-        val prependPlaintextWithMediaDigit = plaintext
-        val chunks = encryptionUtils.encryptIntoChunks(prependPlaintextWithMediaDigit, threadId)
+        val plaintextWithContentMetadata = annotatePlaintextWithContentMetadata(plaintext, mediaType)
+        val ciphertext = encryptionUtils.encryptWithCipher(plaintextWithContentMetadata, threadId)
+        val completeEncryptedString = encryptionUtils.secureCiphertextWithEntropyAndAuth(ciphertext)
+        val chunks = splitIntoChunks(encrypted, threadId)
         val phoneTextsReadyToSend = annotateChunksWithTransportMetadata(chunks)
         return phoneTextsReadyToSend
+    }
+
+    fun annotatePlaintextWithContentMetadata(plaintext: String, mediaType: ShoutMediaType): String {
+        // TODO: Prepend length bytes
+        // TODO: Prepend metadata header starting with 1-byte type field.
+        return plaintext
+    }
+
+    fun splitIntoChunks(plaintext: String, threadId: ThreadId): List<EncryptedStringChunk> {
+        try {
+            if (!VALID_MESSAGE_TYPES.contains(mediaTypeFlag)) {
+                throw Error("Tried to encrypt Shout plaintext, but it was missing that digit at the beginning. You know, the one that says if it's a text or picture")
+            }
+
+            return encrypted.chunked(MAX_CONTENT_LENGTH_PER_PART)
+
+        } catch(e: Exception) {
+            print(e.stackTrace)
+            return emptyList()
+        }
     }
 
     private fun annotateChunksWithTransportMetadata(encryptedChunks: List<EncryptedStringChunk>): List<String> {
@@ -57,10 +78,5 @@ class EncodingUtils(context: Context) {
         return (plaintext.length / MAX_CONTENT_LENGTH_PER_PART)
     }
 
-    private fun indicateImageOrNotWithPrependedByte(plaintext: String, mediaType: ShoutMediaType): String {
-        return plaintext
-        TODO("Not yet implemeneted")
-//        return "${mediaType.number}${plaintext}"
-    }
 
 }
