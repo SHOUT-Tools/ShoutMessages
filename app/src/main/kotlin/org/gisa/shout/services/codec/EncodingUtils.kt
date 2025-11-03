@@ -27,33 +27,19 @@ class EncodingUtils(context: Context) {
         val plaintextWithContentMetadata = annotatePlaintextWithContentMetadata(plaintext, mediaType)
         val ciphertext = encryptionUtils.encryptWithCipher(plaintextWithContentMetadata, threadId)
         val completeEncryptedBytes = encryptionUtils.secureCiphertextWithEntropyAndAuth(ciphertext)
-        val chunks = mapCompleteEncryptedBytesIntoTextChunks(completeEncryptedBytes, threadId)
+        val chunks = mapCompleteEncryptedBytesIntoTextChunks(completeEncryptedBytes)
         val phoneTextsReadyToSend = annotateChunksWithTransportMetadata(chunks)
         return phoneTextsReadyToSend
     }
 
     fun annotatePlaintextWithContentMetadata(plaintext: String, mediaType: ShoutSMSCategory): String {
         val contentMetadata = ContentMeta(plaintext.length, mediaType)
-
-        val encodedLength = encodeMessageLength(plaintext.length)
-        val encodedMetadataHeader = encodeContentMetadataHeader(mediaType)
-        // TODO: Prepend the above.
-        return plaintext
+        return "${contentMetadata}${plaintext}"
     }
 
-
-
-
-
-    fun mapCompleteEncryptedBytesIntoTextChunks(encryptedBytes: ByteArray, threadId: ThreadId): List<EncryptedStringChunk> {
-        try {
-            val encryptedBase64 = Base64.encodeToString(encryptedBytes, NO_WRAP)
-            return encryptedBase64.chunked(MAX_CONTENT_LENGTH_PER_PART)
-
-        } catch(e: Exception) {
-            print(e.stackTrace)
-            return emptyList()
-        }
+    fun mapCompleteEncryptedBytesIntoTextChunks(encryptedBytes: ByteArray): List<EncryptedStringChunk> {
+        val completeEncryptedStringInBase64 = Base64.encodeToString(encryptedBytes, NO_WRAP)
+        return completeEncryptedStringInBase64.chunked(MAX_CONTENT_LENGTH_PER_PART)
     }
 
 

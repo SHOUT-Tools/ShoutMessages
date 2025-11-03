@@ -34,6 +34,13 @@ enum class ShoutSMSCategory(val byteValue: Byte) {
     DATA(0x44)
 }
 
+fun ShoutSMSCategory.getCategory(byte: Byte): ShoutSMSCategory? {
+    return ShoutSMSCategory.entries.firstOrNull {
+        it.byteValue == byte
+    }
+}
+
+
 class DecryptedMessageUtils(context: Context) {
 
     val handshakeMessageUtils = context.handshakeMessageUtils
@@ -41,23 +48,22 @@ class DecryptedMessageUtils(context: Context) {
     val dataMessageUtils = context.dataMessageUtils
     val contentMessageUtils = context.textMessageUtils
 
-    // By this point we have shed byte-level things like the 12-byte nonce and 16-byte auth tag
-    // TODO: Encode and decode these things.
-    fun handleFreshlyDecryptedMessage(decryptedString: Plaintext, threadId: ThreadId) {
-        val contentMeta = ContentMeta.decode(decryptedString)
+    fun handleFreshlyDecryptedMessage(decryptedBytes: ByteArray, threadId: ThreadId) {
+        val contentMeta = ContentMeta.decode(decryptedBytes)
         val length = contentMeta.length // TODO: Use for looping through multiple short messages
         val category = contentMeta.category
-        assignMessageToAppropriateHandler(decryptedString, category, threadId)
+
+        assignMessageToAppropriateHandler(decryptedBytes, category, threadId)
     }
 
 
-    private fun assignMessageToAppropriateHandler(decryptedString: Plaintext, category: ShoutSMSCategory, threadId: ThreadId) {
+    private fun assignMessageToAppropriateHandler(decryptedBytes: ByteArray, category: ShoutSMSCategory, threadId: ThreadId) {
         when(category) {
-            ShoutSMSCategory.HANDSHAKE -> handshakeMessageUtils.handleDecryptedMessage(decryptedString, threadId)
+            ShoutSMSCategory.HANDSHAKE -> handshakeMessageUtils.handleDecryptedMessage(decryptedBytes, threadId)
             ShoutSMSCategory.RATCHET -> TODO("Ratchet not yet implemented")
-            ShoutSMSCategory.ERROR -> errorMessageUtils.handleDecryptedMessage(decryptedString, threadId)
+            ShoutSMSCategory.ERROR -> errorMessageUtils.handleDecryptedMessage(decryptedBytes, threadId)
             ShoutSMSCategory.CONTENT_COMPRESSED, ShoutSMSCategory.CONTENT_UNCOMPRESSED-> contentMessageUtils.handleDecryptedMessage(decryptedString, threadId)
-            ShoutSMSCategory.DATA -> dataMessageUtils.handleDecryptedMessage(decryptedString, threadId)
+            ShoutSMSCategory.DATA -> dataMessageUtils.handleDecryptedMessage(decryptedBytes, threadId)
         }
     }
 

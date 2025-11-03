@@ -21,7 +21,6 @@ import org.gisa.shout.Constants.NONCE_LENGTH
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutMessageCompletionStatus
 import org.gisa.shout.models.ShoutMessagePart
-import org.gisa.shout.services.encryption.KeyUtils
 
 typealias BufferId = Int
 typealias Ciphertext = String
@@ -127,13 +126,13 @@ class DecodingUtils(val context: Context) {
         doStuffWithMessageAuth(messageAuth)
         val remainingBytes = bytesMinusNonce.dropLast(16)
         val ciphertext = remainingBytes.toByteArray()
-        val decryptedString = encryptionUtils.decryptWithSecret(ciphertext, threadId)
+        val decryptedBytes = encryptionUtils.decryptWithSecret(ciphertext, threadId)
 
-        decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedString, threadId)
+        decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedBytes, threadId)
     }
 
     private fun doStuffWithMessageAuth(auth: ByteArray) {
-        // TODO: Feed this into the double ratchet or whatever other needd authentication.
+        // TODO: Feed this into the double ratchet or perform whatever other needed authentication.
     }
 
     // Creates blank initial message. Used in testing and message completion checks.

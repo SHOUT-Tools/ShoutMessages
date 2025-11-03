@@ -40,8 +40,17 @@ class ContentMeta(val length: Int, val category: ShoutSMSCategory)
 
     companion object {
 
-        fun decode(plaintext: String): ContentMeta {
-            val metadata = plaintext.takeLast()
+        // TODO: In Shout 2.0 these will be variable bytes
+
+        fun decode(byteArray: ByteArray): ContentMeta {
+            val lengthByte = byteArray[0]
+            val categoryByte = byteArray[1]
+
+            val length = lengthByte.toInt()
+            val category = ShoutSMSCategory.getCategoryFromByte(categoryByte)
+
+            return ContentMeta(lengthByte, categoryByte)
+
         }
 
     }

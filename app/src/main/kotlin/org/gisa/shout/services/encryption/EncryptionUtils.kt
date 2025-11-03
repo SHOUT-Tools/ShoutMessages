@@ -63,10 +63,9 @@ class EncryptionUtils(val context: Context) {
         // TODO: Populate this with Operator's message auth key.
         return bytes
     }
-    fun decryptWithSecret(ciphertext: ByteArray, threadId: ThreadId): String {
+    fun decryptWithSecret(ciphertext: ByteArray, threadId: ThreadId): ByteArray {
         val newCipher = AesGcmCipher(threadId, context)
-        val decrypted = newCipher.doDecrypt(ciphertext)
-        return Base64.encode(decrypted)
+        return newCipher.doDecrypt(ciphertext)
     }
     
 }
