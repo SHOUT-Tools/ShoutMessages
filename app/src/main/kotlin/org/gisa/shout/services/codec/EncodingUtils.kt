@@ -1,6 +1,8 @@
 package org.gisa.shout.services.codec
 
 import android.content.Context
+import android.util.Base64
+import android.util.Base64.NO_WRAP
 import org.fossify.messages.extensions.encryptionUtils
 import org.gisa.shout.Constants
 import org.gisa.shout.Constants.MAX_CONTENT_LENGTH_PER_PART
@@ -12,6 +14,9 @@ import org.gisa.shout.services.encryption.EncryptedStringChunk
  * Shout utilities class for encoding tasks, like splitting outgoing messages
  * into encrypted chunks and annotating them with metadata.
  *
+ * TODO: Typesafety for content metadata
+ * TODO: Typesafety for Shout metadata
+ *
  */
 
 class EncodingUtils(context: Context) {
@@ -20,31 +25,43 @@ class EncodingUtils(context: Context) {
     fun encode(plaintext: String, mediaType: ShoutMediaType, threadId: ThreadId, ): List<SendableShoutString> {
         val plaintextWithContentMetadata = annotatePlaintextWithContentMetadata(plaintext, mediaType)
         val ciphertext = encryptionUtils.encryptWithCipher(plaintextWithContentMetadata, threadId)
-        val completeEncryptedString = encryptionUtils.secureCiphertextWithEntropyAndAuth(ciphertext)
-        val chunks = splitIntoChunks(encrypted, threadId)
+        val completeEncryptedBytes = encryptionUtils.secureCiphertextWithEntropyAndAuth(ciphertext)
+        val chunks = mapCompleteEncryptedBytesIntoTextChunks(completeEncryptedBytes, threadId)
         val phoneTextsReadyToSend = annotateChunksWithTransportMetadata(chunks)
         return phoneTextsReadyToSend
     }
 
     fun annotatePlaintextWithContentMetadata(plaintext: String, mediaType: ShoutMediaType): String {
-        // TODO: Prepend length bytes
-        // TODO: Prepend metadata header starting with 1-byte type field.
+        val lengthBytes = encodeMessageLength(plaintext.length)
+        val contentMetadataHeader = getContentMetadataHeader(mediaType)
+        // TODO: Prepend the above.
         return plaintext
     }
 
-    fun splitIntoChunks(plaintext: String, threadId: ThreadId): List<EncryptedStringChunk> {
-        try {
-            if (!VALID_MESSAGE_TYPES.contains(mediaTypeFlag)) {
-                throw Error("Tried to encrypt Shout plaintext, but it was missing that digit at the beginning. You know, the one that says if it's a text or picture")
-            }
+    fun encodeMessageLength(length: Int): ByteArray {
+        // TODO: Let's assume that Operator Foundation will give us the real implementation of this
+        // TODO: Better understand why we need this if two bytes can describe up to an int of 65,535
+        val lengthAsBytes = length.toByte()
+        return byteArrayOf(lengthAsBytes)
+    }
 
-            return encrypted.chunked(MAX_CONTENT_LENGTH_PER_PART)
+    fun getContentMetadataHeader(mediaType: ShoutMediaType): ByteArray {
+        return mediaType.value
+    }
+
+    fun mapCompleteEncryptedBytesIntoTextChunks(encryptedBytes: ByteArray, threadId: ThreadId): List<EncryptedStringChunk> {
+        try {
+            val encryptedBase64 = Base64.encodeToString(encryptedBytes, NO_WRAP)
+            return encryptedBase64.chunked(MAX_CONTENT_LENGTH_PER_PART)
 
         } catch(e: Exception) {
             print(e.stackTrace)
             return emptyList()
         }
     }
+
+
+    // TODO: Break out transport metadata into a separate utils class
 
     private fun annotateChunksWithTransportMetadata(encryptedChunks: List<EncryptedStringChunk>): List<String> {
         // TODO: Use AnnotatedShout class to make all of this super typesafe...
@@ -54,11 +71,11 @@ class EncodingUtils(context: Context) {
 
         return encryptedChunks.mapIndexed { i, encryptedChunk ->
             val isLastOne = (i == encryptedChunks.lastIndex)
-            annotateSingleChunk(bufferId, i, isLastOne, encryptedChunk, mockPhoneNumber)
+            annotateSingleChunkWithTransportMetadata(bufferId, i, isLastOne, encryptedChunk, mockPhoneNumber)
         }
     }
 
-    private fun annotateSingleChunk(messageId: BufferId, index: Int, isLastOne: Boolean, ciphertext: String, phoneNumber: String): String {
+    private fun annotateSingleChunkWithTransportMetadata(messageId: BufferId, index: Int, isLastOne: Boolean, ciphertext: String, phoneNumber: String): String {
         val annotated = ShoutMessagePart(
             messageId.toLong(),
             bufferId = 0, // TODO: Generate incrementing buffer IDs
