@@ -30,11 +30,7 @@ typealias ThreadId = Long
 
 typealias SendableShoutString = String
 
-enum class ShoutMediaType {
-    TEXT_COMPRESSED,
-    TEXT_UNCOMPRESSED,
-    DATA
-}
+
 
 
 private val SHOUT_METADATA_REGEX = Regex("[||\\]][0-9A-F]{5}")
@@ -48,7 +44,6 @@ private const val POS_BODY_STARTS = 6
  *  @property context Application context providing access to DBs.
  *
  * TODO: Any other questions about whether the Shout protocol is changing.
- * TODO: Make sure content type byte is handled at the correct level.
  */
 
 class DecodingUtils(val context: Context) {
@@ -74,35 +69,33 @@ class DecodingUtils(val context: Context) {
     // TODO: Placeholder stuff
 
     fun decode(message: Message, threadId: ThreadId) {
-        // 1.
-        if (!message.seemsLikeShoutMessage()) {
-            throw Exception("Did not find valid Shout transport metadata")
+        try {
+            if (!message.seemsLikeShoutMessage()) {
+                throw Exception("Did not find valid Shout transport metadata")
+            }
+
+            val transportMeta = message.getShoutTransportMeta() ?: throw Exception("Trouble decoding transport metadata")
+
+            val newMessagePart = message.toMessagePart() ?: throw Exception("Trouble creating a message part")
+            messagePartsDb.insertOrUpdate(newMessagePart)
+
+            val bufferId = newMessagePart.bufferId // Parent ID for the set of all parts we are trying to reassemble
+            var completionState: ShoutMessageCompletionStatus? = null
+
+            if (newMessagePart.potentiallyCompletesShoutMessage()) {
+                completionState = getCompletionStatus(bufferId)
+            }
+
+            when (completionState) {
+                ShoutMessageCompletionStatus.COMPLETE -> handleCompleteMessage(transportMeta, threadId)
+                is ShoutMessageCompletionStatus.INCOMPLETE_FINISHED_WITH_MISSING_PARTS -> handleIncompleteMessage(bufferId)
+                is ShoutMessageCompletionStatus.INCOMPLETE_NO_TERMINAL_YET -> return // Still waiting for remaining parts
+                else -> { return }
+            }
         }
 
-        val transportMeta = message.getShoutTransportMeta()
-        if (transportMeta == null) {
-            throw Exception("Trouble decoding transport metadata")
-        }
-
-        val newMessagePart = message.toMessagePart()
-        if (newMessagePart == null) {
-            throw Exception("Trouble creating a message part")
-        }
-        messagePartsDb.insertOrUpdate(newMessagePart)
-
-
-        val bufferId = newMessagePart.bufferId // Parent ID for the set of all parts we are trying to reassemble
-        var completionState: ShoutMessageCompletionStatus? = null
-
-        if (newMessagePart.potentiallyCompletesShoutMessage()) {
-            completionState = getCompletionStatus(bufferId)
-        }
-
-        when (completionState) {
-            ShoutMessageCompletionStatus.COMPLETE -> handleCompleteMessage(transportMeta, threadId)
-            is ShoutMessageCompletionStatus.INCOMPLETE_FINISHED_WITH_MISSING_PARTS -> handleIncompleteMessage(bufferId)
-            is ShoutMessageCompletionStatus.INCOMPLETE_NO_TERMINAL_YET -> return // Still waiting for remaining parts
-            else -> { return }
+        catch(e: Exception) {
+            print(e.message)
         }
     }
 
@@ -124,27 +117,24 @@ class DecodingUtils(val context: Context) {
         return ShoutTransportMeta.fromString(body.substring(0, POS_METADATA_FINISHES))
     }
 
-    // TODO: Clarify if this is just one block of ciphertext or reassembled.
-    private fun getCiphertextFromBody(body: String): Ciphertext {
-        return body.substring(POS_BODY_STARTS, body.length)
-    }
-
     // TODO: Implement the same encoding on the other end.
 
     private fun handleCompleteMessage(meta: ShoutTransportMeta, threadId: ThreadId) {
-            val completeEncryptedString = reassemblyUtils.reassembleEncryptedStringFromParts(meta.bufferId) ?: throw Error("Could not reassemble string")
-            val allEncryptedBytes: ByteArray = Base64.decode(completeEncryptedString, NO_WRAP)
-            val bytesMinusNonce = allEncryptedBytes.drop(NONCE_LENGTH)
-            val messageAuth = bytesMinusNonce.takeLast(16)  // TODO: Feed this into the double ratchet?
-            val remainingBytes = bytesMinusNonce.dropLast(16)
-            val ciphertext = remainingBytes.toByteArray()
-            val decryptedString = encryptionUtils.decryptWithSecret(ciphertext, threadId)
+        val completeEncryptedString = reassemblyUtils.reassembleEncryptedStringFromParts(meta.bufferId) ?: throw Error("Could not reassemble string")
+        val allEncryptedBytes: ByteArray = Base64.decode(completeEncryptedString, NO_WRAP)
+        val bytesMinusNonce = allEncryptedBytes.drop(NONCE_LENGTH)
+        val messageAuth = bytesMinusNonce.takeLast(16).toByteArray()
+        doStuffWithMessageAuth(messageAuth)
+        val remainingBytes = bytesMinusNonce.dropLast(16)
+        val ciphertext = remainingBytes.toByteArray()
+        val decryptedString = encryptionUtils.decryptWithSecret(ciphertext, threadId)
 
-            decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedString, threadId)
-
+        decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedString, threadId)
     }
 
-
+    private fun doStuffWithMessageAuth(auth: ByteArray) {
+        // TODO: Feed this into the double ratchet or whatever other needd authentication.
+    }
 
     // Creates blank initial message. Used in testing and message completion checks.
     private fun createPlaceholder(phone: String, numParts: Int): Message {

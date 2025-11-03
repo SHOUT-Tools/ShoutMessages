@@ -6,6 +6,7 @@ import org.fossify.messages.extensions.dataMessageUtils
 import org.fossify.messages.extensions.errorMessageUtils
 import org.fossify.messages.extensions.handshakeMessageUtils
 import org.gisa.shout.services.codec.ThreadId
+import org.gisa.shout.services.codec.models.ContentMeta
 
 // TODO: Image content becomes Shout attachment
 
@@ -24,7 +25,7 @@ typealias Plaintext = String
 
 // TODO: Metadata vs. content switch.
 
-enum class ShoutSMSCategory(byteValue: Byte) {
+enum class ShoutSMSCategory(val byteValue: Byte) {
     HANDSHAKE(0x48),
     RATCHET(0x52),
     ERROR(0x45),
@@ -43,12 +44,9 @@ class DecryptedMessageUtils(context: Context) {
     // By this point we have shed byte-level things like the 12-byte nonce and 16-byte auth tag
     // TODO: Encode and decode these things.
     fun handleFreshlyDecryptedMessage(decryptedString: Plaintext, threadId: ThreadId) {
-        val contentMeta = ContentMeta(decryptedString)
-        val length = contentMeta.length
+        val contentMeta = ContentMeta.decode(decryptedString)
+        val length = contentMeta.length // TODO: Use for looping through multiple short messages
         val category = contentMeta.category
-
-        // TODO: Use "length" to handle multiple messages encoded in one string. Then loop.
-
         assignMessageToAppropriateHandler(decryptedString, category, threadId)
     }
 
@@ -66,32 +64,3 @@ class DecryptedMessageUtils(context: Context) {
 
 }
 
-
-class ContentMeta(val plaintext: String) {
-    val length = extractEncodedLength(plaintext)
-    val category = categorizeDecryptedMessage(plaintext)
-
-    // TODO: Multiple length??
-    fun extractEncodedLength(plaintext: String): Int {
-        // TODO: Get first byte, it tells us how many bytes to count for length
-        // TODO: Count those bytes
-        // TODO: Handle multiple messages in one SMS?
-        TODO("Have not yet implemented length")
-    }
-
-    fun categorizeDecryptedMessage(plaintext: String): ShoutSMSCategory {
-        return ShoutSMSCategory.CONTENT_COMPRESSED
-//        val getPurposeByte = getPurposeByte(plaintext)
-//        return getCategoryFromPurposeByte(plaintext)
-//        TODO("Not implemented yet")
-    }
-
-    private fun getCategoryFromPurposeByte(plaintext: String): ShoutSMSCategory {
-        TODO("Not implemented yet")
-    }
-
-    private fun getPurposeByte(plaintext: String): Byte {
-        TODO("Not implemented yet")
-    }
-
-}

@@ -8,21 +8,22 @@ import org.gisa.shout.Constants
 import org.gisa.shout.Constants.MAX_CONTENT_LENGTH_PER_PART
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutMessagePart
+import org.gisa.shout.services.codec.models.ContentMeta
+import org.gisa.shout.services.content.ShoutSMSCategory
 import org.gisa.shout.services.encryption.EncryptedStringChunk
 
 /**
  * Shout utilities class for encoding tasks, like splitting outgoing messages
  * into encrypted chunks and annotating them with metadata.
  *
- * TODO: Typesafety for content metadata
- * TODO: Typesafety for Shout metadata
+ * TODO: Answer questions about how many bytes we will need for the content header.
  *
  */
 
 class EncodingUtils(context: Context) {
     private var encryptionUtils = context.encryptionUtils
 
-    fun encode(plaintext: String, mediaType: ShoutMediaType, threadId: ThreadId, ): List<SendableShoutString> {
+    fun encode(plaintext: String, mediaType: ShoutSMSCategory, threadId: ThreadId, ): List<SendableShoutString> {
         val plaintextWithContentMetadata = annotatePlaintextWithContentMetadata(plaintext, mediaType)
         val ciphertext = encryptionUtils.encryptWithCipher(plaintextWithContentMetadata, threadId)
         val completeEncryptedBytes = encryptionUtils.secureCiphertextWithEntropyAndAuth(ciphertext)
@@ -31,23 +32,18 @@ class EncodingUtils(context: Context) {
         return phoneTextsReadyToSend
     }
 
-    fun annotatePlaintextWithContentMetadata(plaintext: String, mediaType: ShoutMediaType): String {
-        val lengthBytes = encodeMessageLength(plaintext.length)
-        val contentMetadataHeader = getContentMetadataHeader(mediaType)
+    fun annotatePlaintextWithContentMetadata(plaintext: String, mediaType: ShoutSMSCategory): String {
+        val contentMetadata = ContentMeta(plaintext.length, mediaType)
+
+        val encodedLength = encodeMessageLength(plaintext.length)
+        val encodedMetadataHeader = encodeContentMetadataHeader(mediaType)
         // TODO: Prepend the above.
         return plaintext
     }
 
-    fun encodeMessageLength(length: Int): ByteArray {
-        // TODO: Let's assume that Operator Foundation will give us the real implementation of this
-        // TODO: Better understand why we need this if two bytes can describe up to an int of 65,535
-        val lengthAsBytes = length.toByte()
-        return byteArrayOf(lengthAsBytes)
-    }
 
-    fun getContentMetadataHeader(mediaType: ShoutMediaType): ByteArray {
-        return mediaType.value
-    }
+
+
 
     fun mapCompleteEncryptedBytesIntoTextChunks(encryptedBytes: ByteArray, threadId: ThreadId): List<EncryptedStringChunk> {
         try {
