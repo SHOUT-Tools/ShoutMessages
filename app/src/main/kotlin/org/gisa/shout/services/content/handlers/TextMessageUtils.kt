@@ -10,7 +10,7 @@ import org.fossify.messages.messaging.MessagingUtils.Companion.ADDRESS_SEPARATOR
 import org.fossify.messages.models.shout.Shout
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.services.codec.ThreadId
-import org.gisa.shout.services.content.Plaintext
+import org.gisa.shout.services.content.ByteArray
 
 /**
  * ContentMessageUtils
@@ -41,7 +41,7 @@ class TextMessageUtils(val context: Context): IShoutDecryptHandler {
     }
 
     // TODO: Somehow Don't Repeat Yourself this for the other Shout handler
-    private fun createNewShout(plaintext: Plaintext, threadId: ThreadId, phoneNumber: String, photoUri: String): Shout? {
+    private fun createNewShout(plaintext: ByteArray, threadId: ThreadId, phoneNumber: String, photoUri: String): Shout? {
         val MESSAGE_TYPE_INBOX = 1
         val STATUS_COMPLETE = 0
         val participants = getParticipants(phoneNumber) as ArrayList<SimpleContact>

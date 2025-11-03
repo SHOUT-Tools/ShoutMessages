@@ -10,7 +10,6 @@ import org.gisa.shout.encryption.AesGcmCipher
 import org.gisa.shout.services.codec.ThreadId
 import java.security.KeyPair
 import java.security.SecureRandom
-import kotlin.io.encoding.Base64
 
 
 interface ShoutEncryptionUtils {

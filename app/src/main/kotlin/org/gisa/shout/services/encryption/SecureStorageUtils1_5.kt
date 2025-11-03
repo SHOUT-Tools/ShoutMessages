@@ -4,16 +4,11 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import org.fossify.commons.extensions.getSharedPrefs
-import org.gisa.shout.Constants.STORAGE_VERSION_PREFIX
 import org.gisa.shout.services.codec.ThreadId
 import java.security.KeyFactory
 import java.security.KeyPair
 import java.security.PrivateKey
 import java.security.PublicKey
-import java.security.interfaces.ECPrivateKey
-import java.security.interfaces.ECPublicKey
-import java.security.interfaces.XECPrivateKey
-import java.security.interfaces.XECPublicKey
 import java.security.spec.PKCS8EncodedKeySpec
 import java.security.spec.X509EncodedKeySpec
 import javax.crypto.SecretKey

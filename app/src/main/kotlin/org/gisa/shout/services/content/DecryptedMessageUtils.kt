@@ -7,6 +7,7 @@ import org.fossify.messages.extensions.errorMessageUtils
 import org.fossify.messages.extensions.handshakeMessageUtils
 import org.gisa.shout.services.codec.ThreadId
 import org.gisa.shout.services.codec.models.ContentMeta
+import kotlin.ByteArray
 
 // TODO: Image content becomes Shout attachment
 
@@ -21,7 +22,6 @@ import org.gisa.shout.services.codec.models.ContentMeta
  * handler.
  */
 
-typealias Plaintext = String
 
 // TODO: Metadata vs. content switch.
 
@@ -48,7 +48,7 @@ class DecryptedMessageUtils(context: Context) {
     val dataMessageUtils = context.dataMessageUtils
     val contentMessageUtils = context.textMessageUtils
 
-    fun handleFreshlyDecryptedMessage(decryptedBytes: ByteArray, threadId: ThreadId) {
+    fun handleFreshlyDecryptedMessage(decryptedBytes: kotlin.ByteArray, threadId: ThreadId) {
         val contentMeta = ContentMeta.decode(decryptedBytes)
         val length = contentMeta.length // TODO: Use for looping through multiple short messages
         val category = contentMeta.category
@@ -62,11 +62,10 @@ class DecryptedMessageUtils(context: Context) {
             ShoutSMSCategory.HANDSHAKE -> handshakeMessageUtils.handleDecryptedMessage(decryptedBytes, threadId)
             ShoutSMSCategory.RATCHET -> TODO("Ratchet not yet implemented")
             ShoutSMSCategory.ERROR -> errorMessageUtils.handleDecryptedMessage(decryptedBytes, threadId)
-            ShoutSMSCategory.CONTENT_COMPRESSED, ShoutSMSCategory.CONTENT_UNCOMPRESSED-> contentMessageUtils.handleDecryptedMessage(decryptedString, threadId)
+            ShoutSMSCategory.CONTENT_COMPRESSED, ShoutSMSCategory.CONTENT_UNCOMPRESSED-> contentMessageUtils.handleDecryptedMessage(decryptedBytes, threadId)
             ShoutSMSCategory.DATA -> dataMessageUtils.handleDecryptedMessage(decryptedBytes, threadId)
         }
     }
 
 
 }
-

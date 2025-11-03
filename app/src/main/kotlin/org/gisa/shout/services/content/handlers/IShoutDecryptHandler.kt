@@ -5,7 +5,7 @@ import org.gisa.shout.services.codec.ThreadId
 interface IShoutDecryptHandler {
 
     // TODO: Add fields as needed. Anything else that can't be derived from threadId?
-    fun handleDecryptedMessage(plaintext: String, threadId: ThreadId) {
+    fun handleDecryptedMessage(bytes: ByteArray, threadId: ThreadId) {
 
     }
 
