@@ -7,44 +7,39 @@ import org.fossify.messages.extensions.handshakeUtils
 import org.fossify.messages.extensions.keyUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.shoutRelationshipsDB
+import org.fossify.messages.models.Events
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutRelationship
 import org.gisa.shout.services.codec.ThreadId
 import org.gisa.shout.services.content.ShoutSMSCategory
+import org.greenrobot.eventbus.EventBus
 import java.security.PublicKey
 import java.util.UUID
 
 // TODO: Allow user to respond in UI to handshake invitation.
 // TODO: Allow resync
 
-enum class ShoutHandshakeAction(val byteValue: Byte) {
+
+// TODO: Dedicate this class to just decryption handling, not sending. We need a higher-order Handshake Utils that manges responses
+// TODO: Handle this with an event based system? Is Task Manager too late an API?
+
+enum class ShoutHandshakeCode(val byteValue: Byte) {
     INVITE_TO_SHOUT(0x49),
     ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY(0x41),
     RECIPROCATE_WITH_PUBLIC_KEY(0x52)
 }
 
-// TODO: Dedicate this class to just decryption handling, not sending. We need a higher-order Handshake Utils that manges responses
-// TODO: Handle this with an event based system? Is Task Manager too late an API?
+class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
 
-class HandshakeMessageUtils(context: Context): IShoutDecryptHandler {
-
-    val handshakeUtils = context.handshakeUtils
+    val handshakeKeyUtils = context.handshakeUtils
     val keyUtils = context.keyUtils
     val shoutRelationshipsDb = context.shoutRelationshipsDB
     val securePrefs = context.securePrefs
 
-    fun queueResponse(localResponseNeeded: ShoutHandshakeAction) {
-        // TODO: Queue this in a message bus that another class can act on.
-        when(localResponseNeeded) {
-            ShoutHandshakeAction.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY -> TODO()
-            ShoutHandshakeAction.RECIPROCATE_WITH_PUBLIC_KEY -> TODO()
-            else -> throw Error("Invalid response called for")
-        }
-    }
 
-    private fun getHandshakeStepFromBytes(completeHandshakeBytes: ByteArray): ShoutHandshakeAction? {
+    private fun getHandshakeStepFromBytes(completeHandshakeBytes: ByteArray): ShoutHandshakeCode? {
         val handshakeStepIndicatorByte = completeHandshakeBytes.first()
-        return ShoutHandshakeAction.entries.firstOrNull {
+        return ShoutHandshakeCode.entries.firstOrNull {
             it.byteValue == handshakeStepIndicatorByte
         }
     }
@@ -53,9 +48,9 @@ class HandshakeMessageUtils(context: Context): IShoutDecryptHandler {
         val shoutRelationship = shoutRelationshipsDb.getShoutRelationshipForConversation(threadId)
         val handshakeStep = getHandshakeStepFromBytes(bytes) ?: throw Exception("Could not identify what kind of handshake arrived")
         when (handshakeStep) {
-            ShoutHandshakeAction.INVITE_TO_SHOUT -> handleInvitationToShout(bytes, shoutRelationship, threadId)
-            ShoutHandshakeAction.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY -> handleAcceptanceOfInvitation(bytes, shoutRelationship, threadId)
-            ShoutHandshakeAction.RECIPROCATE_WITH_PUBLIC_KEY -> handleReciprocalPublicKey(bytes, shoutRelationship, threadId)
+            ShoutHandshakeCode.INVITE_TO_SHOUT -> handleInvitationToShout(bytes, shoutRelationship, threadId)
+            ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY -> handleAcceptanceOfInvitation(bytes, shoutRelationship, threadId)
+            ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY -> handleReciprocalPublicKey(bytes, shoutRelationship, threadId)
         }
     }
 
@@ -72,7 +67,7 @@ class HandshakeMessageUtils(context: Context): IShoutDecryptHandler {
         val newRelationship = invitedPartyEstablishesNewShoutRelationship(bytes, threadId)
         shoutRelationshipsDb.insertOrUpdate(newRelationship)
 
-        queueResponse(ShoutHandshakeAction.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY)
+        queueResponse(ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY)
     }
 
     // They have sent us their public key and their session ID.
@@ -140,47 +135,10 @@ class HandshakeMessageUtils(context: Context): IShoutDecryptHandler {
 
     }
 
-    // MARK: Build messages to send
-
-    // TODO: Don't forget to build Shout Relationship too. This should be called outside of this util.
-
-    fun buildHandshakeInvitationMessage(threadId: ThreadId): ByteArray {
-        // 1. Here's a hash of my public key. // TODO: Issue this in a sending class.
-        val localPublicKey = securePrefs.getLongtermPublicKeyForConvo(threadId) // TODO: Issue it before this is called.
-        val hashOfLocalPublicKey = handshakeUtils.hashPublicKeyForSessionInvitation(localPublicKey.encoded)
-        val completeMessage = handshakeMessagePrependingCategoryByte(hashOfLocalPublicKey)
-        // TODO: And length too.
-        // TODO: And send.
-    }
-
-    // MARK: Encode outgoing
-    fun acceptInvitation(newRelationship: ShoutRelationship) {
-        // "Thanks for the invite, here's my public key and session ID."
-        val newMessage = buildHandshakeAcceptanceMessage()
-        val completeMessage = handshakeMessagePrependingCategoryByte(newMessage)
-    //        newMessage.send()
-    }
-
-
-    private fun buildHandshakeAcceptanceMessage(): String {
-        // TODO: We now need to issue keys even though this seems out of scope of this?
-        val keypair = handshakeUtils.issuePublicAndPrivateKeysForHandshake()
-        val localPublicKey = securePrefs.getLongtermPublicKeyForConvo(threadId) // TODO: Issue it before this is called.
-
-    }
-
-    private fun buildReciprocatingPublicKeyMessage(): String {
-        TODO("Not yet implemented")
-    }
-
-    fun resyncHandshake() {
-        // TODO: Somehow dump everything and restart.
-        // TODO: Note that this is separate from syncing ratchet.
-    }
 
     private fun combineRemoteAndLocalKeysIntoSharedSecret(remotePublicKey: PublicKey, threadId: ThreadId) {
         val localPrivateKey = securePrefs.getLongtermPrivatekeyForConvo(threadId)
-        val messageKey = handshakeUtils.combineKeysIntoSharedSecret(localPrivateKey, remotePublicKey)
+        val messageKey = handshakeKeyUtils.combineKeysIntoSharedSecret(localPrivateKey, remotePublicKey)
         if (messageKey == null) { throw Error("Trouble combining keys into shared secret") }
         else {
             securePrefs.putLatestMessageKey(messageKey, threadId)
@@ -194,9 +152,28 @@ class HandshakeMessageUtils(context: Context): IShoutDecryptHandler {
         return byteArrayOf(handshakeIndicatorByte) + message
     }
 
+    fun queueResponse(action: ShoutHandshakeCode, data: ByteArray) {
+
+        print("Queuing handshake response: $action")
+
+        EventBus.getDefault().post(Events.handshake(action, data))
+
+
+        // TODO: Queue this in a message bus that another class can act on.
+        //  fun sendHandshakeInvitation(threadId: ThreadId): ByteArray {
+//        when(localResponseNeeded) {
+//            // 1. Here's a hash of my public key. // TODO: Issue this in a sending class.
+//            ShoutHandshakeAction.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY -> TODO()
+////                    val localPublicKey = securePrefs.getLongtermPublicKeyForConvo(threadId) // TODO: Issue it before this is called.
+//            ShoutHandshakeAction.RECIPROCATE_WITH_PUBLIC_KEY -> TODO()
+////                    val hashOfLocalPublicKey = handshakeUtils.hashPublicKeyForSessionInvitation(localPublicKey.encoded)
+//            else -> throw Error("Invalid response called for")
+////                    val completeMessage = encodeHandshakeMessage(hashOfLocalPublicKey, ShoutHandshakeAction.INVITE_TO_SHOUT)
+//        }
+
+
+    }
 
 
 
 }
-
-

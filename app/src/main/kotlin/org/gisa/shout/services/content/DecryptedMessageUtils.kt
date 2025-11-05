@@ -4,7 +4,7 @@ import android.content.Context
 import org.fossify.messages.extensions.textMessageUtils
 import org.fossify.messages.extensions.dataMessageUtils
 import org.fossify.messages.extensions.errorMessageUtils
-import org.fossify.messages.extensions.handshakeMessageUtils
+import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.gisa.shout.services.codec.ThreadId
 import org.gisa.shout.services.codec.models.ContentMeta
 import kotlin.ByteArray
@@ -43,7 +43,7 @@ fun ShoutSMSCategory.getCategory(byte: Byte): ShoutSMSCategory? {
 
 class DecryptedMessageUtils(context: Context) {
 
-    val handshakeMessageUtils = context.handshakeMessageUtils
+    val handshakeMessageUtils = context.incomingHandshakeMessagesUtils
     val errorMessageUtils = context.errorMessageUtils
     val dataMessageUtils = context.dataMessageUtils
     val contentMessageUtils = context.textMessageUtils

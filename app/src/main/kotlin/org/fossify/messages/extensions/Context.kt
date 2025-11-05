@@ -90,7 +90,7 @@ import org.gisa.shout.services.encryption.KeyUtils
 import org.gisa.shout.services.content.handlers.TextMessageUtils
 import org.gisa.shout.services.content.handlers.DataMessageUtils
 import org.gisa.shout.services.content.handlers.ErrorMessageUtils
-import org.gisa.shout.services.content.handlers.HandshakeMessageUtils
+import org.gisa.shout.services.content.handlers.IncomingHandshakeMessagesUtils
 import org.gisa.shout.services.content.handlers.MetadataMessagesUtils
 import org.gisa.shout.services.encryption.SecureStorageUtils1_5
 
@@ -141,8 +141,8 @@ val Context.textMessageUtils
 val Context.dataMessageUtils
     get() = DataMessageUtils(this)
 
-val Context.handshakeMessageUtils
-    get() = HandshakeMessageUtils(this)
+val Context.incomingHandshakeMessagesUtils
+    get() = IncomingHandshakeMessagesUtils(this)
 
 val Context.metadataMessageUtils
     get() = MetadataMessagesUtils(this)

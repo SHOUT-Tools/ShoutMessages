@@ -9,7 +9,7 @@ import org.fossify.messages.extensions.dataMessageUtils
 import org.fossify.messages.extensions.decryptedMessageUtils
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.errorMessageUtils
-import org.fossify.messages.extensions.handshakeMessageUtils
+import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.reassemblyUtils
 import org.fossify.messages.extensions.shoutMessagePartsDB
 import org.fossify.messages.extensions.shoutsDB
@@ -53,7 +53,7 @@ class DecodingUtils(val context: Context) {
     private val decryptedMessageUtils = context.decryptedMessageUtils
     private val contentMessageUtils = context.textMessageUtils
     private val dataMessageUtils = context.dataMessageUtils
-    private val handshakeMessageUtils = context.handshakeMessageUtils
+    private val handshakeMessageUtils = context.incomingHandshakeMessagesUtils
     private val errorMessageUtils = context.errorMessageUtils
 
     fun Message.seemsLikeShoutMessage(): Boolean {
