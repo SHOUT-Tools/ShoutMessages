@@ -27,7 +27,8 @@ class HandshakeKeyAgreementUtils(val context: Context) {
         return pair
     }
 
-    fun hashPublicKeyForSessionInvitation(publicKeyBytes: ByteArray): ByteArray {
+    fun hashPublicKeyForSessionInvitation(publicKey: PublicKey): ByteArray {
+        val publicKeyBytes = publicKey.encoded
         val md = MessageDigest.getInstance(MESSAGE_DIGEST_ALGORITHM)
         return md.digest(publicKeyBytes)
     }
