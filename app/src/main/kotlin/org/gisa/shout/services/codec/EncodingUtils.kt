@@ -42,9 +42,6 @@ class EncodingUtils(context: Context) {
         return completeEncryptedStringInBase64.chunked(MAX_CONTENT_LENGTH_PER_PART)
     }
 
-
-    // TODO: Break out transport metadata into a separate utils class
-
     private fun annotateChunksWithTransportMetadata(encryptedChunks: List<EncryptedStringChunk>): List<String> {
         // TODO: Use AnnotatedShout class to make all of this super typesafe...
 

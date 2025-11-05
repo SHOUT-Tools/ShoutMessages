@@ -13,7 +13,7 @@ import javax.crypto.SecretKey
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
-class Handshake1_5Utils(val context: Context) {
+class HandshakeKeyAgreementUtils(val context: Context) {
     val ELLIPTIC_CURVE_DIFFIE_HELLMAN = "x25519"
     val MESSAGE_DIGEST_ALGORITHM = "SHA-256"
     val SECRET_KEY_FACTORY_ALGORITHM = "PBKDF2withHmacSHA256"
@@ -27,10 +27,9 @@ class Handshake1_5Utils(val context: Context) {
         return pair
     }
 
-    fun hashPublicKeyForSessionInvitation(publicKeyBytes: ByteArray): String {
+    fun hashPublicKeyForSessionInvitation(publicKeyBytes: ByteArray): ByteArray {
         val md = MessageDigest.getInstance(MESSAGE_DIGEST_ALGORITHM)
-        val digest = md.digest(publicKeyBytes)
-        return digest.fold("", { str, it -> str + "%02x".format(it) })
+        return md.digest(publicKeyBytes)
     }
 
     fun issueUniqueSessionIdentifier(): UUID {

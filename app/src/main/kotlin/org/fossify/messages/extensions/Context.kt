@@ -1,6 +1,6 @@
 package org.fossify.messages.extensions
 
-import Handshake1_5Utils
+import HandshakeKeyAgreementUtils
 import android.annotation.SuppressLint
 import android.app.Application
 import android.content.ContentResolver
@@ -154,7 +154,7 @@ val Context.keyUtils
     get() = KeyUtils(this)
 
 val Context.handshakeUtils
-    get() = Handshake1_5Utils(this)
+    get() = HandshakeKeyAgreementUtils(this)
 
 val Context.decryptedMessageUtils
     get() = DecryptedMessageUtils(this)
