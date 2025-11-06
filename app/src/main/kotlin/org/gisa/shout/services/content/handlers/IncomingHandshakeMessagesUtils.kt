@@ -10,16 +10,12 @@ import org.fossify.messages.extensions.shoutRelationshipsDB
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutRelationship
 import org.gisa.shout.services.codec.ThreadId
+import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
 import java.security.PublicKey
 import java.util.UUID
 
 // TODO: Allow user to respond in UI to handshake invitation.
 // TODO: Allow resync
-
-// TODO: Question of whether we pass in all the stuff from here
-// or wait until the dispatcher to fetch them all up. I think it makes more sense
-// for the dispatcher to be responsible for gathering needed data and not
-// passing from here.
 
 
 enum class ShoutHandshakeCode(val byteValue: Byte) {
@@ -35,62 +31,56 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
     val shoutRelationshipsDb = context.shoutRelationshipsDB
     val securePrefs = context.securePrefs
 
-
-    private fun getHandshakeStepFromBytes(completeHandshakeBytes: ByteArray): ShoutHandshakeCode? {
-        val handshakeStepIndicatorByte = completeHandshakeBytes.first()
-        return ShoutHandshakeCode.entries.firstOrNull {
-            it.byteValue == handshakeStepIndicatorByte
-        }
-    }
-
     override fun handleDecryptedMessage(bytes: ByteArray, threadId: ThreadId) {
         val shoutRelationship = shoutRelationshipsDb.getShoutRelationshipForConversation(threadId)
-        val handshakeStep = getHandshakeStepFromBytes(bytes) ?: throw Exception("Could not identify what kind of handshake arrived")
-        when (handshakeStep) {
-            ShoutHandshakeCode.INVITE_TO_SHOUT -> handleInvitationToShout(bytes, shoutRelationship, threadId)
-            ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY -> handleAcceptanceOfInvitation(bytes, shoutRelationship, threadId)
-            ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY -> handleReciprocalPublicKey(bytes, shoutRelationship, threadId)
+        when(val message: ShoutEncodableHandshakeMessage? = ShoutEncodableHandshakeMessage.decode(bytes)) {
+            is ShoutEncodableHandshakeMessage.InvitationToShout -> handleInvitationToShout(message, shoutRelationship, threadId)
+            is ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey -> handleAcceptanceOfInvitation(message, shoutRelationship)
+            is ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey -> handleReciprocalPublicKey(message, shoutRelationship)
+            null -> throw Exception("Could not categorize incoming encoded handshake step")
         }
     }
 
     // They have sent us a hash of their public key that we will use later to authenticate the whole public key.
-    private fun handleInvitationToShout(bytes: ByteArray, shoutRelationship: ShoutRelationship?, threadId: ThreadId) {
-        if (shoutRelationship != null) {
+    private fun handleInvitationToShout(message: ShoutEncodableHandshakeMessage.InvitationToShout, relationship: ShoutRelationship?, threadId: ThreadId) {
+        if (relationship != null) {
             print("Warning: We received an invite to start a Shout relationship, but we already had one. It might be a repeat.")
-            if (shoutRelationship.weInitiatedHandshake) {
+            if (relationship.weInitiatedHandshake) {
                 print("Warning: We initiated a handshake but now the other party is trying to initiate.")
                 // TODO: Work out situation with both parties trying to be Alice. Do we defer to the other user? I think so
                 return
             }
         }
-        val newRelationship = invitedPartyEstablishesNewShoutRelationship(bytes, threadId)
+        val invitationHash = message.invitationHash ?: throw Exception("We got a handshake invitation but received no handshake hash for verification")
+
+        val newRelationship = invitedPartyEstablishesNewShoutRelationship(invitationHash, threadId)
         shoutRelationshipsDb.insertOrUpdate(newRelationship)
 
-        queueAcceptanceSendingInitialKey(publicKey, uuid, threadId)
+        queueAcceptanceSendingInitialKey(newRelationship.threadId)
     }
 
     // They have sent us their public key and their session ID.
-    private fun handleAcceptanceOfInvitation(bytes: ByteArray, shoutRelationship: ShoutRelationship?, threadId: ThreadId) {
+    private fun handleAcceptanceOfInvitation(message: ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey, shoutRelationship: ShoutRelationship?) {
         if (shoutRelationship == null) {
             throw Exception("The other party accepted our invitation, but no Shout relationship was ready to manage this.")
         }
         if (shoutRelationship.weInitiatedHandshake) {
-            stashRemoteKeyAndAgreeOnSecret(bytes, shoutRelationship, threadId)
+            stashRemoteKeyAndAgreeOnSecret(message.key, shoutRelationship, shoutRelationship.threadId)
         }
         else {
             throw Exception("The handshake is out of order. The Shout Relationship was not in a valid handshake state when the first public key came in.")
         }
 
-        queueReciprocatingWithOwnKey(threadId)
+        queueReciprocatingWithOwnKey(shoutRelationship.threadId)
 
     }
 
-    private fun handleReciprocalPublicKey(bytes: ByteArray, shoutRelationship: ShoutRelationship?, threadId: ThreadId) {
+    private fun handleReciprocalPublicKey(message: ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey, shoutRelationship: ShoutRelationship?) {
         if (shoutRelationship == null) {
             throw Exception("No Shout relationship was ready when the other party reciprocated with a public key.")
         }
         if (!shoutRelationship.weInitiatedHandshake) {
-            stashReciprocalKeyAndAgreeOnSecret(bytes, shoutRelationship, threadId)
+            stashReciprocalKeyAndAgreeOnSecret(message.key, shoutRelationship.threadId)
         }
         else {
             throw Exception("The handshake is out of order. A reciprocating public key message came in, but we as the inviters are supposed to be the ones sending that.")
@@ -130,12 +120,11 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
         combineRemoteAndLocalKeysIntoSharedSecret(remotePublicKey, threadId)
     }
 
-    private fun stashReciprocalKeyAndAgreeOnSecret(publicKeyBytes: ByteArray, shoutRelationship: ShoutRelationship, threadId: ThreadId) {
+    private fun stashReciprocalKeyAndAgreeOnSecret(publicKeyBytes: ByteArray, threadId: ThreadId) {
         val remotePublicKey = keyUtils.recreatePublicKeyFromEncoding(publicKeyBytes)
         combineRemoteAndLocalKeysIntoSharedSecret(remotePublicKey, threadId)
 
     }
-
 
     private fun combineRemoteAndLocalKeysIntoSharedSecret(remotePublicKey: PublicKey, threadId: ThreadId) {
         val localPrivateKey = securePrefs.getLongtermPrivatekeyForConvo(threadId)
@@ -158,6 +147,5 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
         handshakeBus.post(newEvent)
 
     }
-
 
 }

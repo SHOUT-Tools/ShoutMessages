@@ -21,37 +21,6 @@ interface EncodableShoutMessage {
 }
 
 
-sealed class ShoutEncodableHandshakeMessage(): EncodableShoutMessage {
-
-    class INVITE_TO_SHOUT(var invitationHash: ByteArray?): EncodableShoutMessage, ShoutEncodableHandshakeMessage() {
-
-        override fun encode(): ByteArray {
-            val categoryByte = ShoutHandshakeCode.INVITE_TO_SHOUT.byteValue
-            val data = invitationHash ?: throw Exception("Tried to encode a Shout invitation but it was missing the hash payload.")
-            return byteArrayOf(categoryByte) + data
-        }
-
-    }
-
-    class ACCEPT_INVITATION_WITH_INITIAL_PUBLIC_KEY(val key: PublicKey, val sessionId: UUID): EncodableShoutMessage, ShoutEncodableHandshakeMessage() {
-
-        override fun encode(): ByteArray {
-            val categoryByte = ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY.byteValue
-            val encodedKeyBytes = key.encoded
-            val sessionIdBytes = sessionId.toString().encodeToByteArray()   // TODO: Correct?
-            return byteArrayOf(categoryByte) + encodedKeyBytes + sessionIdBytes
-        }
-    }
-
-    class RECIPROCATE_WITH_OTHER_PUBLIC_KEY(val key: PublicKey): EncodableShoutMessage, ShoutEncodableHandshakeMessage() {
-
-        override fun encode(): ByteArray {
-            val categoryByte = ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY.byteValue
-            val encodedKeyBytes = key.encoded
-            return byteArrayOf(categoryByte) + encodedKeyBytes
-        }
-    }
-}
 
 class OutgoingHandshakeEvent(val action: ShoutHandshakeCode, val threadId: ThreadId)
 
