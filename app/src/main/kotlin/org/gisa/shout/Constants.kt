@@ -75,6 +75,8 @@ object Constants {
     // Encryption
     val NONCE_LENGTH = 12
     val MESSAGE_AUTH_LENGTH = 16
+
+    val UUID_BYTE_LENGTH = 16   // TODO: Right?
     var DH_l: Int = 8192
     var DH_g: Long = 2
     var DH_p: String =

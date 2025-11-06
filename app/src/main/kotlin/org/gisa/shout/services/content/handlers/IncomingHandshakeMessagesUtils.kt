@@ -65,7 +65,7 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
             throw Exception("The other party accepted our invitation, but no Shout relationship was ready to manage this.")
         }
         if (shoutRelationship.weInitiatedHandshake) {
-            stashRemoteKeyAndAgreeOnSecret(message.key, shoutRelationship, shoutRelationship.threadId)
+            stashRemoteKeyAndAgreeOnSecret(message.keyBytes, shoutRelationship, shoutRelationship.threadId)
         }
         else {
             throw Exception("The handshake is out of order. The Shout Relationship was not in a valid handshake state when the first public key came in.")

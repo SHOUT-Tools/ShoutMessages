@@ -1,8 +1,11 @@
 package org.gisa.shout.services.codec.models
 
+import org.gisa.shout.Constants.UUID_BYTE_LENGTH
 import org.gisa.shout.services.content.handlers.EncodableShoutMessage
 import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
+import java.security.KeyFactory
 import java.security.PublicKey
+import java.security.spec.X509EncodedKeySpec
 import java.util.UUID
 
 
@@ -45,7 +48,7 @@ sealed class ShoutEncodableHandshakeMessage(): EncodableShoutMessage {
         companion object {
 
             fun decode(byteArray: ByteArray): ShoutEncodableHandshakeMessage {
-
+                return ShoutEncodableHandshakeMessage.InvitationToShout(byteArray)
             }
 
         }
@@ -64,7 +67,12 @@ sealed class ShoutEncodableHandshakeMessage(): EncodableShoutMessage {
         companion object {
 
             fun decode(byteArray: ByteArray): ShoutEncodableHandshakeMessage {
-
+                val uuidBytes = byteArray.takeLast(UUID_BYTE_LENGTH).toByteArray()
+                val keyBytes = byteArray.dropLast(UUID_BYTE_LENGTH).toByteArray()
+                val spec = X509EncodedKeySpec(keyBytes)
+                val key = KeyFactory.getInstance("X25519").generatePublic(spec) as PublicKey
+                val uuid = UUID.nameUUIDFromBytes(uuidBytes)
+                return ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey(key, uuid)
             }
 
         }
@@ -81,7 +89,9 @@ sealed class ShoutEncodableHandshakeMessage(): EncodableShoutMessage {
         companion object {
 
             fun decode(byteArray: ByteArray): ShoutEncodableHandshakeMessage {
-
+                val spec = X509EncodedKeySpec(byteArray)
+                val key = KeyFactory.getInstance("X25519").generatePublic(spec) as PublicKey
+                return ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey(key)
             }
 
         }
