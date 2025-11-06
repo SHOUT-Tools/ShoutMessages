@@ -2,7 +2,6 @@ package org.gisa.shout.services.content.handlers
 
 import android.content.Context
 import org.fossify.messages.extensions.handshakeUtils
-import org.fossify.messages.extensions.keyUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.shoutRelationshipsDB
 import org.gisa.shout.UtilMisc
@@ -21,8 +20,10 @@ interface EncodableShoutMessage {
     fun encode(): ByteArray
 }
 
-sealed class ShoutOutgoingHandshakeAction(): EncodableShoutMessage {
-    class INVITE_TO_SHOUT(var invitationHash: ByteArray?): EncodableShoutMessage, ShoutOutgoingHandshakeAction() {
+
+sealed class ShoutEncodableHandshakeMessage(): EncodableShoutMessage {
+
+    class INVITE_TO_SHOUT(var invitationHash: ByteArray?): EncodableShoutMessage, ShoutEncodableHandshakeMessage() {
 
         override fun encode(): ByteArray {
             val categoryByte = ShoutHandshakeCode.INVITE_TO_SHOUT.byteValue
@@ -32,7 +33,7 @@ sealed class ShoutOutgoingHandshakeAction(): EncodableShoutMessage {
 
     }
 
-    class ACCEPT_INVITATION_WITH_INITIAL_PUBLIC_KEY(val key: PublicKey, val sessionId: UUID): EncodableShoutMessage, ShoutOutgoingHandshakeAction() {
+    class ACCEPT_INVITATION_WITH_INITIAL_PUBLIC_KEY(val key: PublicKey, val sessionId: UUID): EncodableShoutMessage, ShoutEncodableHandshakeMessage() {
 
         override fun encode(): ByteArray {
             val categoryByte = ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY.byteValue
@@ -42,7 +43,7 @@ sealed class ShoutOutgoingHandshakeAction(): EncodableShoutMessage {
         }
     }
 
-    class RECIPROCATE_WITH_SECOND_PUBLIC_KEY(val key: PublicKey): EncodableShoutMessage, ShoutOutgoingHandshakeAction() {
+    class RECIPROCATE_WITH_OTHER_PUBLIC_KEY(val key: PublicKey): EncodableShoutMessage, ShoutEncodableHandshakeMessage() {
 
         override fun encode(): ByteArray {
             val categoryByte = ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY.byteValue
@@ -52,11 +53,10 @@ sealed class ShoutOutgoingHandshakeAction(): EncodableShoutMessage {
     }
 }
 
-class OutgoingHandshakeEvent(val action: ShoutOutgoingHandshakeAction, val threadId: ThreadId)
+class OutgoingHandshakeEvent(val action: ShoutHandshakeCode, val threadId: ThreadId)
 
 class OutgoingHandshakeUtils(val context: Context) {
     val handshakeUtils = context.handshakeUtils
-    val keyUtils = context.keyUtils
     val shoutRelationshipsDb = context.shoutRelationshipsDB
     val securePrefs = context.securePrefs
 
@@ -64,17 +64,18 @@ class OutgoingHandshakeUtils(val context: Context) {
 
     @Subscribe(threadMode = ThreadMode.BACKGROUND)
     fun handshakeActionDispatcher(event: OutgoingHandshakeEvent) {
-        when(val action = event.action) {
-            is ShoutOutgoingHandshakeAction.INVITE_TO_SHOUT -> {
-                val newKeyPair = setupRelationshipAndKeys(event.threadId)
-                val invitationHash = handshakeUtils.hashPublicKeyForSessionInvitation(newKeyPair.public)
-                action.invitationHash = invitationHash
+        val action = event.action
+        when(action) {
+            ShoutHandshakeCode.INVITE_TO_SHOUT -> {
+                setupRelationshipAndKeys(event.threadId)
             }
-            else -> { // Any prep needed for the others.
+            else -> { // Any prep needed for the other actions.
             }
         }
-        dispatchHandshakeMessage(event.action, threadId)
+        dispatchHandshakeMessage(action, event.threadId)
     }
+
+    // Setup
 
     private fun setupRelationshipAndKeys(threadId: ThreadId): KeyPair {
         val newKeyPair = handshakeUtils.issuePublicAndPrivateKeysForHandshake()
@@ -97,12 +98,38 @@ class OutgoingHandshakeUtils(val context: Context) {
         return newKeyPair!!
     }
 
-    fun dispatchHandshakeMessage(action: ShoutOutgoingHandshakeAction, threadId: ThreadId) {
+    // Setting up and dispatching typesafe encoded handshake messages.
+
+    fun dispatchHandshakeMessage(action: ShoutHandshakeCode, threadId: ThreadId) {
+        val handshakeMessage = when(action) {
+            ShoutHandshakeCode.INVITE_TO_SHOUT -> getInvitationMessage()
+            ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY -> getInitialPublicKeyMessage()
+            ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY -> getReciprocatingPublicKeyMessage()
+        }
 
         val encodedHandshakeMessage = action.encode()
         // TODO: Content-level encoding. We need a flexible Shout-wide dispatcher for all kinds of messages.
         // TODO: Route to encryption
         // TODO: Send with transport-level encoding
     }
+
+    fun getInvitationMessage(threadId: ThreadId): ShoutEncodableHandshakeMessage {
+        val publicKey = securePrefs.getLongtermPublicKeyForConvo(threadId)
+        val invitationHash = handshakeUtils.hashPublicKeyForSessionInvitation(publicKey)
+        return ShoutEncodableHandshakeMessage.INVITE_TO_SHOUT(invitationHash)
+    }
+
+    fun getInitialPublicKeyMessage(threadId: ThreadId): ShoutEncodableHandshakeMessage {
+        val publicKey = securePrefs.getLongtermPublicKeyForConvo(threadId)
+        val newSessionId = UUID.randomUUID()
+        return ShoutEncodableHandshakeMessage.ACCEPT_INVITATION_WITH_INITIAL_PUBLIC_KEY(publicKey, newSessionId)
+    }
+
+    fun getReciprocatingPublicKeyMessage(threadId: ThreadId): ShoutEncodableHandshakeMessage {
+        val publicKey = securePrefs.getLongtermPublicKeyForConvo(threadId)
+        return ShoutEncodableHandshakeMessage.RECIPROCATE_WITH_OTHER_PUBLIC_KEY(publicKey)
+    }
+
+
 
 }

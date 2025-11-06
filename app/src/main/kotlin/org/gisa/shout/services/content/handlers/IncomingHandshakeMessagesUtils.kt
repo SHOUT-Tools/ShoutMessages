@@ -7,21 +7,20 @@ import org.fossify.messages.extensions.handshakeUtils
 import org.fossify.messages.extensions.keyUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.shoutRelationshipsDB
-import org.fossify.messages.models.Events
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutRelationship
 import org.gisa.shout.services.codec.ThreadId
-import org.gisa.shout.services.content.ShoutSMSCategory
-import org.greenrobot.eventbus.EventBus
 import java.security.PublicKey
 import java.util.UUID
 
 // TODO: Allow user to respond in UI to handshake invitation.
 // TODO: Allow resync
 
+// TODO: Question of whether we pass in all the stuff from here
+// or wait until the dispatcher to fetch them all up. I think it makes more sense
+// for the dispatcher to be responsible for gathering needed data and not
+// passing from here.
 
-// TODO: Dedicate this class to just decryption handling, not sending. We need a higher-order Handshake Utils that manges responses
-// TODO: Handle this with an event based system? Is Task Manager too late an API?
 
 enum class ShoutHandshakeCode(val byteValue: Byte) {
     INVITE_TO_SHOUT(0x49),
@@ -67,7 +66,7 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
         val newRelationship = invitedPartyEstablishesNewShoutRelationship(bytes, threadId)
         shoutRelationshipsDb.insertOrUpdate(newRelationship)
 
-        queueResponse(ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY)
+        queueAcceptanceSendingInitialKey(publicKey, uuid, threadId)
     }
 
     // They have sent us their public key and their session ID.
@@ -81,6 +80,8 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
         else {
             throw Exception("The handshake is out of order. The Shout Relationship was not in a valid handshake state when the first public key came in.")
         }
+
+        queueReciprocatingWithOwnKey(threadId)
 
     }
 
@@ -145,35 +146,18 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
         }
     }
 
-    // TODO: Append length too
-    // TODO: In shout 2.0 i think this would have another byte identifying what type of handshake. Do we need that too?
-    private fun handshakeMessagePrependingCategoryByte(message: ByteArray): ByteArray {
-        val handshakeIndicatorByte = ShoutSMSCategory.HANDSHAKE.byteValue
-        return byteArrayOf(handshakeIndicatorByte) + message
+    fun queueAcceptanceSendingInitialKey(threadId: ThreadId) {
+        val action = ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY
+        val newEvent = OutgoingHandshakeEvent(action, threadId)
+        handshakeBus.post(newEvent)
     }
 
-    fun queueResponse(action: ShoutHandshakeCode, data: ByteArray) {
-
-        print("Queuing handshake response: $action")
-
-        EventBus.getDefault().post(Events.handshake(action, data))
-
-
-        // TODO: Queue this in a message bus that another class can act on.
-        //  fun sendHandshakeInvitation(threadId: ThreadId): ByteArray {
-//        when(localResponseNeeded) {
-//            // 1. Here's a hash of my public key. // TODO: Issue this in a sending class.
-//            ShoutHandshakeAction.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY -> TODO()
-////                    val localPublicKey = securePrefs.getLongtermPublicKeyForConvo(threadId) // TODO: Issue it before this is called.
-//            ShoutHandshakeAction.RECIPROCATE_WITH_PUBLIC_KEY -> TODO()
-////                    val hashOfLocalPublicKey = handshakeUtils.hashPublicKeyForSessionInvitation(localPublicKey.encoded)
-//            else -> throw Error("Invalid response called for")
-////                    val completeMessage = encodeHandshakeMessage(hashOfLocalPublicKey, ShoutHandshakeAction.INVITE_TO_SHOUT)
-//        }
-
+    fun queueReciprocatingWithOwnKey(threadId: ThreadId) {
+        val action = ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY
+        val newEvent = OutgoingHandshakeEvent(action, threadId)
+        handshakeBus.post(newEvent)
 
     }
-
 
 
 }
