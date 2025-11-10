@@ -27,7 +27,7 @@ class EncodingUtils(context: Context) {
     // TODO: Support data messages too.
 
     fun encodeAndEncrypt(plaintext: String, mediaType: ShoutSMSCategory, threadId: ThreadId, ): List<SendableShoutString> {
-        val plaintextWithContentMetadata = annotatePlaintextWithContentMetadata(plaintext, mediaType)
+        val plaintextWithContentMetadata = annotatePlaintextWithContentMetadata(plaintext, mediaType).toByteArray(Charsets.UTF_8)
         val ciphertext = encryptionUtils.encryptWithCipher(plaintextWithContentMetadata, threadId)
         val completeEncryptedBytes = encryptionUtils.secureCiphertextWithEntropyAndAuth(ciphertext)
         val chunks = mapCompleteEncryptedBytesIntoTextChunks(completeEncryptedBytes)

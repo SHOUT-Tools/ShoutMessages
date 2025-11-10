@@ -87,7 +87,7 @@ import org.gisa.shout.services.codec.ReassemblyUtils
 import org.gisa.shout.services.content.DecryptedMessageUtils
 import org.gisa.shout.services.encryption.EncryptionUtils
 import org.gisa.shout.services.encryption.KeyUtils
-import org.gisa.shout.services.content.handlers.TextMessageUtils
+import org.gisa.shout.services.content.handlers.ChatMessageUtils
 import org.gisa.shout.services.content.handlers.DataMessageUtils
 import org.gisa.shout.services.content.handlers.ErrorMessageUtils
 import org.gisa.shout.services.content.handlers.IncomingHandshakeMessagesUtils
@@ -137,8 +137,8 @@ val Context.encodingUtils
 
 val Context.sendingUtils
     get() = SendingUtils(this)
-val Context.textMessageUtils
-    get() = TextMessageUtils(this)
+val Context.chatMessageUtils
+    get() = ChatMessageUtils(this)
 
 val Context.dataMessageUtils
     get() = DataMessageUtils(this)

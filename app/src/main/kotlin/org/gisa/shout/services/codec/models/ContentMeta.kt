@@ -43,11 +43,10 @@ class ContentMeta(val length: Int, val category: ShoutSMSCategory)
             return metaBytes + plaintextBytes
         }
 
-        fun wrapBytes(plainbytes: ByteArray, category: ShoutSMSCategory): ByteArray {
-            val length = plainbytes.size
+        fun wrapBytes(plaintextBytes: ByteArray, category: ShoutSMSCategory): ByteArray {
+            val length = plaintextBytes.size
 
             val metaBytes = ContentMeta(length, category).encode()
-            val plaintextBytes = plaintext.toByteArray(Charsets.UTF_8)
             return metaBytes + plaintextBytes
         }
 

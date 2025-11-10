@@ -40,9 +40,9 @@ class EncryptionUtils(val context: Context) {
         }
     }
 
-    fun encryptWithCipher(plaintext: String, threadId: ThreadId): ByteArray {
+    fun encryptWithCipher(plainBytes: ByteArray, threadId: ThreadId): ByteArray {
         val newCipher = AesGcmCipher(threadId, context)
-        return newCipher.doEncrypt(plaintext.toByteArray())
+        return newCipher.doEncrypt(plainBytes)
     }
 
     fun secureCiphertextWithEntropyAndAuth(basicCipherBytes: ByteArray): ByteArray {

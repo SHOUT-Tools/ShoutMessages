@@ -28,7 +28,7 @@ interface ShoutsDao {
     fun getOldRecycleBinMessages(timestamp: Long): List<Shout>
 
     @Query("SELECT * FROM shouts WHERE thread_id = :threadId")
-    fun getThreadShouts(threadId: Long): List<Shout>
+    fun getAllShoutsForThread(threadId: Long): List<Shout>
 
     @Query("SELECT shouts.* FROM shouts LEFT OUTER JOIN recycle_bin_messages ON shouts.id = recycle_bin_messages.id WHERE recycle_bin_messages.id IS NULL AND thread_id = :threadId")
     fun getNonRecycledThreadMessages(threadId: Long): List<Shout>

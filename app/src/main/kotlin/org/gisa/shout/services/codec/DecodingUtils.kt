@@ -4,7 +4,7 @@ import android.content.Context
 import android.util.Base64
 import android.util.Base64.NO_WRAP
 import android.util.Log
-import org.fossify.messages.extensions.textMessageUtils
+import org.fossify.messages.extensions.chatMessageUtils
 import org.fossify.messages.extensions.dataMessageUtils
 import org.fossify.messages.extensions.decryptedMessageUtils
 import org.fossify.messages.extensions.encryptionUtils
@@ -51,7 +51,7 @@ class DecodingUtils(val context: Context) {
     private val reassemblyUtils = context.reassemblyUtils
     private val encryptionUtils = context.encryptionUtils
     private val decryptedMessageUtils = context.decryptedMessageUtils
-    private val contentMessageUtils = context.textMessageUtils
+    private val contentMessageUtils = context.chatMessageUtils
     private val dataMessageUtils = context.dataMessageUtils
     private val handshakeMessageUtils = context.incomingHandshakeMessagesUtils
     private val errorMessageUtils = context.errorMessageUtils

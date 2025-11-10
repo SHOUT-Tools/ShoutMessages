@@ -200,8 +200,6 @@ import java.io.OutputStream
 import kotlin.getValue
 import org.fossify.messages.models.shout.Shout
 import org.fossify.messages.helpers.IS_SHOUT_CONVERSATION
-import org.gisa.shout.services.codec.EncodingUtils
-import org.gisa.shout.services.sending.SendingUtils
 
 
 class ThreadActivity : SimpleActivity() {
@@ -489,7 +487,7 @@ class ThreadActivity : SimpleActivity() {
     private fun setupCachedMessages(callback: () -> Unit) {
         ensureBackgroundThread {
             shouts = try {
-                shoutsDB.getThreadShouts(threadId).toMutableList() as ArrayList<Shout>
+                shoutsDB.getAllShoutsForThread(threadId).toMutableList() as ArrayList<Shout>
             } catch (e: Exception) {
                 ArrayList()
             }

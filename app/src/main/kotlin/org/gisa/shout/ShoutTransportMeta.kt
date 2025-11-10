@@ -1,12 +1,11 @@
 package org.fossify.messages.models.shout
 
 import org.gisa.shout.services.codec.BufferId
-import org.gisa.shout.services.codec.ShoutMediaType
 import org.gisa.shout.Constants
 import org.gisa.shout.UtilMisc.toHexStringWith
 
 /**
- * Shout Metadata
+ * Shout Transport-Level Metadata
  *
  * Represents what knowledge about a Shout message we can derive from the first five characters.
  *
@@ -18,8 +17,6 @@ import org.gisa.shout.UtilMisc.toHexStringWith
 enum class ShoutOngoingStatus(val value: Char) {
     CONCLUDING_SEGMENT(']'), MESSAGE_CONTINUES('|')
 }
-
-typealias BufferId = Int
 
 data class ShoutTransportMeta(
     val ongoingStatus: ShoutOngoingStatus,
@@ -60,10 +57,6 @@ data class ShoutTransportMeta(
 
         private fun getSegmentIdFromBody(body: String):Int {
             return (body.substring(3, 4)).toInt(16)
-        }
-
-        private fun getMediaTypeFromBody(body: String): ShoutMediaType {
-            TODO("Implement byte-based message type detection")
         }
 
         private fun getOngoingStatusFromBody(body: String): ShoutOngoingStatus {

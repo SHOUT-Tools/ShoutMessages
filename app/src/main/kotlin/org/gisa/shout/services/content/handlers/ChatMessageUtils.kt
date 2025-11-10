@@ -10,7 +10,6 @@ import org.fossify.messages.messaging.MessagingUtils.Companion.ADDRESS_SEPARATOR
 import org.fossify.messages.models.shout.Shout
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.services.codec.ThreadId
-import org.gisa.shout.services.content.ByteArray
 
 /**
  * ContentMessageUtils
@@ -20,12 +19,12 @@ import org.gisa.shout.services.content.ByteArray
  * uncompressed messages.
  */
 
-class TextMessageUtils(val context: Context): IShoutDecryptHandler {
+class ChatMessageUtils(val context: Context): IShoutDecryptHandler {
     val conversationsDb = context.conversationsDB
     val shoutsDb = context.shoutsDB
 
 
-    override fun handleDecryptedMessage(plaintext: String, threadId: ThreadId) {
+    override fun handleDecryptedMessage(plainBytes: ByteArray, threadId: ThreadId) {
         val conversation = conversationsDb.getConversationWithThreadId(threadId)
         if (conversation == null) {
             throw Error("Couldn't find conversation for handling decrypted message in thread ${threadId}")
@@ -33,15 +32,14 @@ class TextMessageUtils(val context: Context): IShoutDecryptHandler {
         val phoneNumber = conversation.phoneNumber
         val photoUri = conversation.photoUri
 
-        val newShout = createNewShout(plaintext, threadId, phoneNumber, photoUri)
-        if (newShout == null) {
-            throw Error("Trouble creating a new Shout to insert into the database")
-        }
+        val plaintext = String(plainBytes, Charsets.UTF_8)
+
+        val newShout = createNewShout(plaintext, threadId, phoneNumber, photoUri) ?: throw Error("Trouble creating a new Shout to insert into the database")
         shoutsDb.insertOrUpdate(newShout)
     }
 
     // TODO: Somehow Don't Repeat Yourself this for the other Shout handler
-    private fun createNewShout(plaintext: ByteArray, threadId: ThreadId, phoneNumber: String, photoUri: String): Shout? {
+    private fun createNewShout(plaintext: String, threadId: ThreadId, phoneNumber: String, photoUri: String): Shout? {
         val MESSAGE_TYPE_INBOX = 1
         val STATUS_COMPLETE = 0
         val participants = getParticipants(phoneNumber) as ArrayList<SimpleContact>

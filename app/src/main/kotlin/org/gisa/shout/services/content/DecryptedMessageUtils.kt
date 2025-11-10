@@ -1,7 +1,7 @@
 package org.gisa.shout.services.content
 
 import android.content.Context
-import org.fossify.messages.extensions.textMessageUtils
+import org.fossify.messages.extensions.chatMessageUtils
 import org.fossify.messages.extensions.dataMessageUtils
 import org.fossify.messages.extensions.errorMessageUtils
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
@@ -46,7 +46,7 @@ class DecryptedMessageUtils(context: Context) {
     val handshakeMessageUtils = context.incomingHandshakeMessagesUtils
     val errorMessageUtils = context.errorMessageUtils
     val dataMessageUtils = context.dataMessageUtils
-    val contentMessageUtils = context.textMessageUtils
+    val contentMessageUtils = context.chatMessageUtils
 
     fun handleFreshlyDecryptedMessage(decryptedBytes: kotlin.ByteArray, threadId: ThreadId) {
         val contentMeta = ContentMeta.decode(decryptedBytes)
