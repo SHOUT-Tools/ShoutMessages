@@ -4,7 +4,6 @@ import android.content.Context
 import android.util.Base64
 import android.util.Base64.NO_WRAP
 import org.fossify.messages.extensions.handshakeUtils
-import org.fossify.messages.extensions.keyUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.shoutRelationshipsDB
 import org.gisa.shout.UtilMisc
@@ -27,7 +26,6 @@ enum class ShoutHandshakeCode(val byteValue: Byte) {
 class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
 
     val handshakeKeyUtils = context.handshakeUtils
-    val keyUtils = context.keyUtils
     val shoutRelationshipsDb = context.shoutRelationshipsDB
     val securePrefs = context.securePrefs
 
@@ -65,7 +63,7 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
             throw Exception("The other party accepted our invitation, but no Shout relationship was ready to manage this.")
         }
         if (shoutRelationship.weInitiatedHandshake) {
-            stashRemoteKeyAndAgreeOnSecret(message.keyBytes, shoutRelationship, shoutRelationship.threadId)
+            stashRemoteKeyAndAgreeOnSecret(message.key, message.sessionId, shoutRelationship)
         }
         else {
             throw Exception("The handshake is out of order. The Shout Relationship was not in a valid handshake state when the first public key came in.")
@@ -103,27 +101,18 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
         return newRelationship
     }
 
-    private fun stashRemoteKeyAndAgreeOnSecret(keyAndSessionBytes: ByteArray, shoutRelationship: ShoutRelationship, threadId: ThreadId) {
-        val incomingUuidBytes = keyAndSessionBytes.takeLast(32).toByteArray()
-        val incomingSessionId = Base64.encodeToString(incomingUuidBytes, NO_WRAP)
-
-        val publicKeyBytes = keyAndSessionBytes.dropLast(32).toByteArray()
-
+    private fun stashRemoteKeyAndAgreeOnSecret(key: PublicKey, incomingSessionId: UUID, shoutRelationship: ShoutRelationship) {
         if (shoutRelationship.remoteSessionId != null) {
-            if (shoutRelationship.remoteSessionId != incomingSessionId) {
+            if (shoutRelationship.remoteSessionId != incomingSessionId.toString()) {
                 throw Error("Tried to assign a session ID but there was a different one already")
             }
             print("Warning: The session ID was somehow assigned already but a repeated ID came in.")
         }
-        val remotePublicKey = keyUtils.recreatePublicKeyFromEncoding(publicKeyBytes)
-
-        combineRemoteAndLocalKeysIntoSharedSecret(remotePublicKey, threadId)
+        combineRemoteAndLocalKeysIntoSharedSecret(key, shoutRelationship.threadId)
     }
 
-    private fun stashReciprocalKeyAndAgreeOnSecret(publicKeyBytes: ByteArray, threadId: ThreadId) {
-        val remotePublicKey = keyUtils.recreatePublicKeyFromEncoding(publicKeyBytes)
+    private fun stashReciprocalKeyAndAgreeOnSecret(remotePublicKey: PublicKey, threadId: ThreadId) {
         combineRemoteAndLocalKeysIntoSharedSecret(remotePublicKey, threadId)
-
     }
 
     private fun combineRemoteAndLocalKeysIntoSharedSecret(remotePublicKey: PublicKey, threadId: ThreadId) {
@@ -145,7 +134,6 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
         val action = ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY
         val newEvent = OutgoingHandshakeEvent(action, threadId)
         handshakeBus.post(newEvent)
-
     }
 
 }

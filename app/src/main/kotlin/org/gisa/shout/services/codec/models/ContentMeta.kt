@@ -16,29 +16,40 @@ import org.gisa.shout.services.content.ShoutSMSCategory
 class ContentMeta(val length: Int, val category: ShoutSMSCategory)
 {
 
-    private fun encodeMessageLength(): String {
+    private fun encodeMessageLength(): ByteArray {
         // TODO: Let's assume that Operator Foundation will give us the real implementation of this
         // TODO: Better understand why we need this if two bytes can describe up to an int of 65,535. Is the idea we might want just a byte and a half
 
         val lengthAsBytes = length.toByte()
         val lengthArray = byteArrayOf(lengthAsBytes)
-        return Base64.encodeToString(lengthArray, NO_WRAP)
+        return lengthArray
     }
 
-    private fun encodeMediaType(): String {
-       val categoryByte = byteArrayOf(category.byteValue)
-       return Base64.encodeToString(categoryByte, NO_WRAP)
-    }
-
-    fun encode(): String {
+    fun encode(): ByteArray {
         val encodedMessageLength = encodeMessageLength()
-        val encodedMediaType = encodeMediaType()
+        val encodedMediaType = category.byteValue
 
         val complete = encodedMessageLength + encodedMediaType
         return complete
     }
 
     companion object {
+
+        fun wrapText(plaintext: String, category: ShoutSMSCategory): ByteArray {
+            val plaintextBytes = plaintext.toByteArray(Charsets.UTF_8)
+
+            val length = plaintextBytes.size
+            val metaBytes = ContentMeta(length, category).encode()
+            return metaBytes + plaintextBytes
+        }
+
+        fun wrapBytes(plainbytes: ByteArray, category: ShoutSMSCategory): ByteArray {
+            val length = plainbytes.size
+
+            val metaBytes = ContentMeta(length, category).encode()
+            val plaintextBytes = plaintext.toByteArray(Charsets.UTF_8)
+            return metaBytes + plaintextBytes
+        }
 
         // TODO: In Shout 2.0 these will be variable bytes
 
@@ -47,9 +58,14 @@ class ContentMeta(val length: Int, val category: ShoutSMSCategory)
             val categoryByte = byteArray[1]
 
             val length = lengthByte.toInt()
-            val category = ShoutSMSCategory.getCategoryFromByte(categoryByte)
+            val category = ShoutSMSCategory.entries.firstOrNull {
+                it.byteValue == categoryByte
+            }
+            if (category == null) {
+                throw Exception("Could not decode the category byte from this content meta so we couldn't figure out if it was fish or fowl")
+            }
 
-            return ContentMeta(lengthByte, categoryByte)
+            return ContentMeta(lengthByte.toInt(), category)
 
         }
 

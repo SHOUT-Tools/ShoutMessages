@@ -23,7 +23,9 @@ import org.gisa.shout.services.encryption.EncryptedStringChunk
 class EncodingUtils(context: Context) {
     private var encryptionUtils = context.encryptionUtils
 
-    fun encode(plaintext: String, mediaType: ShoutSMSCategory, threadId: ThreadId, ): List<SendableShoutString> {
+    // The starting point for encoding and encrypting.
+
+    fun encodeAndEncrypt(plaintext: String, mediaType: ShoutSMSCategory, threadId: ThreadId, ): List<SendableShoutString> {
         val plaintextWithContentMetadata = annotatePlaintextWithContentMetadata(plaintext, mediaType)
         val ciphertext = encryptionUtils.encryptWithCipher(plaintextWithContentMetadata, threadId)
         val completeEncryptedBytes = encryptionUtils.secureCiphertextWithEntropyAndAuth(ciphertext)

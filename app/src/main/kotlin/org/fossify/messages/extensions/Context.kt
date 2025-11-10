@@ -91,7 +91,6 @@ import org.gisa.shout.services.content.handlers.TextMessageUtils
 import org.gisa.shout.services.content.handlers.DataMessageUtils
 import org.gisa.shout.services.content.handlers.ErrorMessageUtils
 import org.gisa.shout.services.content.handlers.IncomingHandshakeMessagesUtils
-import org.gisa.shout.services.content.handlers.MetadataMessagesUtils
 import org.gisa.shout.services.encryption.SecureStorageUtils1_5
 
 val Context.config: Config
