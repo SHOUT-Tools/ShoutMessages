@@ -144,6 +144,7 @@ import org.fossify.messages.extensions.restoreAllMessagesFromRecycleBinForConver
 import org.fossify.messages.extensions.restoreMessageFromRecycleBin
 import org.fossify.messages.extensions.saveSmsDraft
 import org.fossify.messages.extensions.sendingUtils
+import org.fossify.messages.extensions.shoutRelationshipsDB
 import org.fossify.messages.extensions.showWithAnimation
 import org.fossify.messages.extensions.subscriptionManagerCompat
 import org.fossify.messages.extensions.toArrayList
@@ -448,13 +449,8 @@ class ThreadActivity : SimpleActivity() {
     }
 
     fun setupHandshakeStatusAlert() {
-        val shoutRelationship = shoutUtils.getShoutRelationshipForConversation(threadId)
-        shoutRelationship?.let {
-            val haveSharedOurCode = it.weHaveSharedOurPublicKey
-            val haveImportedTheirCode = it.weHaveImportedTheirPublicKey
-            // TODO: If we still need to share or import, reflect that in the alert
-
-        }
+        val shoutRelationship = shoutRelationshipsDB.getShoutRelationshipForConversation(threadId)
+    // TODO: If the handshake is unfinished, reflect that in an alert
         // TODO: Click handle for taking us to the Handshake Activity Screen
 
     }
@@ -1385,6 +1381,7 @@ class ThreadActivity : SimpleActivity() {
             // or if the message is sent from a different SIM
             val isSentFromDifferentKnownSIM =
                 prevSIMId != -1 && message.subscriptionId != -1 && prevSIMId != message.subscriptionId
+
             if (message.date - prevDateTime > MIN_DATE_TIME_DIFF_SECS || isSentFromDifferentKnownSIM) {
                 val simCardID = subscriptionIdToSimId[message.subscriptionId] ?: "?"
                 items.add(ThreadDateTime(message.date, simCardID, isChatMessageAShout(message)))

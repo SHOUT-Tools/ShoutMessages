@@ -15,7 +15,7 @@
         android:layout_marginEnd="@dimen/medium_margin"
         android:background="@drawable/section_holder_stroke"
         android:orientation="horizontal"
-        android:visibility="gone"
+        android:visibility="visible"
         app:layout_constraintBottom_toTopOf="@id/thread_attachments_recyclerview"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -33,6 +33,7 @@
             android:paddingTop="@dimen/medium_margin"
             android:paddingEnd="@dimen/small_margin"
             android:paddingBottom="@dimen/medium_margin"
+            android:visibility="invisible"
             android:src="@drawable/ic_clock_vector" />
 
         <org.fossify.commons.views.MyTextView
@@ -51,18 +52,25 @@
             android:paddingEnd="@dimen/activity_margin"
             android:textSize="@dimen/middle_text_size"
             tools:ignore="HardcodedText"
-            tools:text="Tomorrow at 6PM GMT +05:30" />
+            tools:text="Send as Private Shout SMS" />
 
-        <ImageView
-            android:id="@+id/discard_scheduled_message"
-            android:layout_width="@dimen/normal_icon_size"
-            android:layout_height="@dimen/normal_icon_size"
-            android:layout_alignParentEnd="true"
-            android:layout_gravity="end"
-            android:background="?selectableItemBackgroundBorderless"
-            android:contentDescription="@string/cancel_schedule_send"
-            android:padding="@dimen/normal_margin"
-            android:src="@drawable/ic_cross_vector" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:orientation="horizontal"
+            android:gravity="end"
+            >
+
+            <CheckBox
+                android:id="@+id/checkboxSendAsShout"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:checked="true"
+                android:text="Private Shout SMS"
+                android:paddingEnd="10dp"
+                />
+
+        </LinearLayout>
 
     </RelativeLayout>
 
@@ -209,5 +217,6 @@
             layout="@layout/layout_attachment_picker"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
+
     </ScrollView>
 </androidx.constraintlayout.widget.ConstraintLayout>

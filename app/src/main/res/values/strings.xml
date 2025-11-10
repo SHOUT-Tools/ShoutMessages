@@ -8,7 +8,8 @@
     <string name="add_person">Add Person</string>
     <string name="attachment">Attachment</string>
     <string name="no_conversations_found">No stored conversations have been found</string>
-    <string name="start_conversation">Start a conversation</string>
+    <string name="start_conversation">Start an unencrypted conversation</string>
+    <string name="start_conversation_shout">Start a Shout conversation</string>
     <string name="reply">Reply</string>
     <string name="show_character_counter">Show a character counter at writing messages</string>
     <string name="loading_messages">Loading messages…</string>
@@ -28,6 +29,7 @@
     </plurals>
     <!-- New conversation -->
     <string name="new_conversation">New conversation</string>
+    <string name="new_shout_relationship">New Shout contact</string>
     <string name="add_contact_or_number">Add Contact or Number…</string>
     <string name="suggestions">Suggestions</string>
     <!-- Group conversation -->
@@ -77,6 +79,11 @@
     <string name="archive_confirmation">Are you sure you want to archive %s?</string>
     <string name="restore_whole_conversation_confirmation">Are you sure you want to restore all messages of this conversation?</string>
     <string name="restore_confirmation">Are you sure you want to restore %s?</string>
+    <plurals name="messages_required">
+        <item quantity="one">%d message required</item>
+        <item quantity="other">%d messages required</item>
+    </plurals>
+
     <!-- Are you sure you want to delete 5 conversations? -->
     <plurals name="delete_conversations">
         <item quantity="one">%d conversation</item>
@@ -136,6 +143,7 @@
     <string name="faq_2_text">MMS size is limited by carriers, you can try setting a smaller limit in the app settings.</string>
     <string name="faq_3_title">Does the app support scheduled messages?</string>
     <string name="faq_3_text">Yes, you can schedule messages to be sent in the future by long pressing the Send button and picking the desired date and time.</string>
+
     <!--
         Haven't found some strings? There's more at
         https://github.com/FossifyOrg/Commons/tree/master/commons/src/main/res
