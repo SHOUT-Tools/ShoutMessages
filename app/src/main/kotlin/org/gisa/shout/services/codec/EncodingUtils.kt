@@ -45,7 +45,7 @@ class EncodingUtils(context: Context) {
         return completeEncryptedStringInBase64.chunked(MAX_CONTENT_LENGTH_PER_PART)
     }
 
-    private fun annotateChunksWithTransportMetadata(encryptedChunks: List<EncryptedStringChunk>): List<String> {
+    fun annotateChunksWithTransportMetadata(encryptedChunks: List<EncryptedStringChunk>): List<String> {
         // TODO: Use AnnotatedShout class to make all of this super typesafe...
 
         val mockPhoneNumber = "6440275" // TODO: Do we need a phone number?
@@ -57,7 +57,7 @@ class EncodingUtils(context: Context) {
         }
     }
 
-    private fun annotateSingleChunkWithTransportMetadata(messageId: BufferId, index: Int, isLastOne: Boolean, ciphertext: String, phoneNumber: String): String {
+    fun annotateSingleChunkWithTransportMetadata(messageId: BufferId, index: Int, isLastOne: Boolean, ciphertext: String, phoneNumber: String): String {
         val annotated = ShoutMessagePart(
             messageId.toLong(),
             bufferId = 0, // TODO: Generate incrementing buffer IDs
@@ -72,7 +72,6 @@ class EncodingUtils(context: Context) {
         return annotated.toReadyToSendString
     }
 
-    // TODO: Wire this back up to UI activity.
     fun getNumShoutParts(plaintext: String): Int {
         return (plaintext.length / MAX_CONTENT_LENGTH_PER_PART)
     }

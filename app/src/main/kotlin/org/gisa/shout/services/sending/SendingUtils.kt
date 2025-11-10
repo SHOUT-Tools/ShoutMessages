@@ -5,6 +5,8 @@ import org.fossify.messages.extensions.encodingUtils
 import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.messagingUtils
 import org.fossify.messages.messaging.getSendMessageSettings
+import org.fossify.messages.messaging.sendMessageCompat
+import org.fossify.messages.models.Attachment
 import org.gisa.shout.services.content.ShoutSMSCategory
 
 /**
@@ -20,7 +22,25 @@ class SendingUtils(val context: Context) {
     val messagingUtils = context.messagingUtils
     val settings = context.getSendMessageSettings()
 
-    fun sendMessageAsShout(
+    fun sendMessageNormallyOrViaShout(
+                                      text: String,
+                                      addresses: Set<String>,
+                                      subscriptionId: Int,
+                                      attachments: List<Attachment>,
+                                      messageId: Long? = null,
+                                      isShout: Boolean
+                                      ) {
+
+        if (isShout) {
+            sendMessageAsShout(text, addresses, subscriptionId, attachments, messageToResend, isSendingShoutMessages)
+        }
+        else {
+            context.sendMessageCompat(text, addresses.toList(), subscriptionId, attachments, messageToResend, isSendingShoutMessages)
+        }
+
+    }
+
+    private fun sendMessageAsShout(
         text: String,
         addresses: Set<String>,
         subId: Int,

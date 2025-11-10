@@ -1680,7 +1680,15 @@ class ThreadActivity : SimpleActivity() {
 
         try {
             refreshedSinceSent = false
-            sendMessageCompat(text, addresses, subscriptionId, attachments, messageToResend, isSendingShoutMessages)
+
+            // Begin Shout hook. This is where we hook in and offer a switch between normal and Shout sending.
+
+            sendingUtils.sendMessageNormallyOrViaShout(
+                text, addresses.toSet(), subscriptionId, attachments, messageToResend, isSendingShoutMessages
+            )
+
+            // End Shout hook
+
             ensureBackgroundThread {
                 val messageIds = messages.map { it.id }
                 val messages = getMessages(
