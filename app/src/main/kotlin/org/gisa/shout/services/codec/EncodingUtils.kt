@@ -23,7 +23,8 @@ import org.gisa.shout.services.encryption.EncryptedStringChunk
 class EncodingUtils(context: Context) {
     private var encryptionUtils = context.encryptionUtils
 
-    // The starting point for encoding and encrypting.
+    // The starting point for all Shout encoding and encrypting of messages (see SendingUtils for handshakes, ratchets, error messages, etc.)
+    // TODO: Support data messages too.
 
     fun encodeAndEncrypt(plaintext: String, mediaType: ShoutSMSCategory, threadId: ThreadId, ): List<SendableShoutString> {
         val plaintextWithContentMetadata = annotatePlaintextWithContentMetadata(plaintext, mediaType)

@@ -92,6 +92,7 @@ import org.gisa.shout.services.content.handlers.DataMessageUtils
 import org.gisa.shout.services.content.handlers.ErrorMessageUtils
 import org.gisa.shout.services.content.handlers.IncomingHandshakeMessagesUtils
 import org.gisa.shout.services.encryption.SecureStorageUtils1_5
+import org.gisa.shout.services.sending.SendingUtils
 
 val Context.config: Config
     get() = Config.newInstance(applicationContext)
@@ -134,6 +135,8 @@ val Context.decodingUtils
 val Context.encodingUtils
     get() = EncodingUtils(this)
 
+val Context.sendingUtils
+    get() = SendingUtils(this)
 val Context.textMessageUtils
     get() = TextMessageUtils(this)
 
@@ -142,9 +145,6 @@ val Context.dataMessageUtils
 
 val Context.incomingHandshakeMessagesUtils
     get() = IncomingHandshakeMessagesUtils(this)
-
-val Context.metadataMessageUtils
-    get() = MetadataMessagesUtils(this)
 
 val Context.errorMessageUtils
     get() = ErrorMessageUtils(this)

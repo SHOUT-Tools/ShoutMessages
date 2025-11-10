@@ -113,6 +113,7 @@ import org.fossify.messages.dialogs.ScheduleMessageDialog
 import org.fossify.messages.extensions.clearExpiredScheduledMessages
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.conversationsDB
+import org.fossify.messages.extensions.shoutsDB
 import org.fossify.messages.extensions.createTemporaryThread
 import org.fossify.messages.extensions.deleteConversation
 import org.fossify.messages.extensions.deleteMessage
@@ -120,6 +121,7 @@ import org.fossify.messages.extensions.deleteScheduledMessage
 import org.fossify.messages.extensions.deleteSmsDraft
 import org.fossify.messages.extensions.dialNumber
 import org.fossify.messages.extensions.emptyMessagesRecycleBinForConversation
+import org.fossify.messages.extensions.encodingUtils
 import org.fossify.messages.extensions.getAddresses
 import org.fossify.messages.extensions.getDefaultKeyboardHeight
 import org.fossify.messages.extensions.getFileSizeFromUri
@@ -141,6 +143,7 @@ import org.fossify.messages.extensions.renameConversation
 import org.fossify.messages.extensions.restoreAllMessagesFromRecycleBinForConversation
 import org.fossify.messages.extensions.restoreMessageFromRecycleBin
 import org.fossify.messages.extensions.saveSmsDraft
+import org.fossify.messages.extensions.sendingUtils
 import org.fossify.messages.extensions.showWithAnimation
 import org.fossify.messages.extensions.subscriptionManagerCompat
 import org.fossify.messages.extensions.toArrayList
@@ -193,6 +196,12 @@ import org.joda.time.DateTime
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
+import kotlin.getValue
+import org.fossify.messages.models.shout.Shout
+import org.fossify.messages.helpers.IS_SHOUT_CONVERSATION
+import org.gisa.shout.services.codec.EncodingUtils
+import org.gisa.shout.services.sending.SendingUtils
+
 
 class ThreadActivity : SimpleActivity() {
     private val MIN_DATE_TIME_DIFF_SECS = 300
@@ -213,6 +222,7 @@ class ThreadActivity : SimpleActivity() {
     private var participants = ArrayList<SimpleContact>()
     private var privateContacts = ArrayList<SimpleContact>()
     private var messages = ArrayList<Message>()
+    private var shouts = ArrayList<Shout>()
     private val availableSIMCards = ArrayList<SIMCard>()
     private var lastAttachmentUri: String? = null
     private var capturedImageUri: Uri? = null
@@ -227,10 +237,16 @@ class ThreadActivity : SimpleActivity() {
     private var scheduledMessage: Message? = null
     private lateinit var scheduledDateTime: DateTime
 
+    private var isShowingShoutMessages: Boolean = true           // from the user
+    private var isSendingShoutMessages: Boolean = true
+
     private var isAttachmentPickerVisible = false
 
-    private val binding by viewBinding(ActivityThreadBinding::inflate)
+    private val shoutEncodingUtils = applicationContext.encodingUtils
+    private val shoutSendingUtils = applicationContext.sendingUtils
 
+
+    private val binding by viewBinding(ActivityThreadBinding::inflate)
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         finish()
@@ -242,6 +258,7 @@ class ThreadActivity : SimpleActivity() {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
         setupOptionsMenu()
+        setupShoutFeatures()
         refreshMenuItems()
 
         updateMaterialActivityViews(
@@ -402,6 +419,54 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
+    fun setupShoutFeatures() {
+        val shoutRelationshipExistsForThisContact = intent.getBooleanExtra(IS_SHOUT_CONVERSATION, false)
+        if (shoutRelationshipExistsForThisContact) {
+            setupShoutSwitches()
+            setupHandshakeStatusAlert()
+        } else {
+            hideShoutFeatures()
+        }
+    }
+
+    fun setupShoutSwitches() {
+        binding.allMessagesToggle.setOnCheckedChangeListener { _, isChecked ->
+            isShowingShoutMessages = isChecked
+            setupAdapter() //
+        }
+
+
+        binding.messageHolder.checkboxSendAsShout.setOnCheckedChangeListener { _, isChecked ->
+            isSendingShoutMessages = isChecked
+            showOrHideAdvancedMessageOptions(isChecked)
+        }
+    }
+
+    fun hideShoutFeatures() {
+        binding.switchContainer.visibility = View.GONE
+        isShowingShoutMessages = false
+    }
+
+    fun setupHandshakeStatusAlert() {
+        val shoutRelationship = shoutUtils.getShoutRelationshipForConversation(threadId)
+        shoutRelationship?.let {
+            val haveSharedOurCode = it.weHaveSharedOurPublicKey
+            val haveImportedTheirCode = it.weHaveImportedTheirPublicKey
+            // TODO: If we still need to share or import, reflect that in the alert
+
+        }
+        // TODO: Click handle for taking us to the Handshake Activity Screen
+
+    }
+
+    fun showOrHideAdvancedMessageOptions(isChecked: Boolean) {
+        binding.messageHolder.attachmentPicker.chooseVideo.beVisibleIf(!isChecked)
+        binding.messageHolder.attachmentPicker.recordVideo.beVisibleIf(!isChecked)
+//        binding.messageHolder.scheduledMessageHolder.beVisibleIf(!isChecked)
+        binding.messageHolder.attachmentPicker.scheduleMessage.beVisibleIf(!isChecked)
+    }
+
+
     override fun onActivityResult(requestCode: Int, resultCode: Int, resultData: Intent?) {
         super.onActivityResult(requestCode, resultCode, resultData)
         if (resultCode != Activity.RESULT_OK) return
@@ -424,13 +489,22 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
+
     private fun setupCachedMessages(callback: () -> Unit) {
         ensureBackgroundThread {
+            shouts = try {
+                shoutsDB.getThreadShouts(threadId).toMutableList() as ArrayList<Shout>
+            } catch (e: Exception) {
+                ArrayList()
+            }
+            shouts.sortBy { it.date }
+
             messages = try {
                 if (isRecycleBin) {
                     messagesDB.getThreadMessagesFromRecycleBin(threadId)
                 } else {
                     if (config.useRecycleBin) {
+                        // Note this is an alternative mode we don't support yet in Shout
                         messagesDB.getNonRecycledThreadMessages(threadId)
                     } else {
                         messagesDB.getThreadMessages(threadId)
@@ -441,6 +515,7 @@ class ThreadActivity : SimpleActivity() {
             }
             clearExpiredScheduledMessages(threadId, messages)
             messages.removeAll { it.isScheduled && it.millis() < System.currentTimeMillis() }
+
 
             messages.sortBy { it.date }
             if (messages.size > MESSAGES_LIMIT) {
@@ -839,7 +914,16 @@ class ThreadActivity : SimpleActivity() {
                 }
                 val messageLength = SmsMessage.calculateLength(messageString, false)
                 @SuppressLint("SetTextI18n")
-                threadCharacterCounter.text = "${messageLength[2]}/${messageLength[0]}"
+
+                if (isSendingShoutMessages) {
+                    val numMessages = shoutEncodingUtils.getNumShoutParts(messageString)
+
+                    val textNumberRequired = resources.getQuantityString(R.plurals.messages_required, numMessages, numMessages)
+                    threadCharacterCounter.text = "${numMessages}${textNumberRequired}"
+                }
+                else {
+                    threadCharacterCounter.text = "${messageLength[2]}/${messageLength[0]}"
+                }
             }
 
             if (config.sendOnEnter) {
@@ -892,6 +976,7 @@ class ThreadActivity : SimpleActivity() {
                         .show(WindowInsetsCompat.Type.ime())
                 } else {
                     isAttachmentPickerVisible = true
+                    showOrHideAdvancedMessageOptions(isSendingShoutMessages)
                     showOrHideAttachmentPicker()
                     WindowCompat.getInsetsController(window, threadTypeMessage)
                         .hide(WindowInsetsCompat.Type.ime())
@@ -1278,8 +1363,8 @@ class ThreadActivity : SimpleActivity() {
         if (isFinishing) {
             return items
         }
-
         messages.sortBy { it.date }
+        shouts.sortBy { it.date }
 
         val subscriptionIdToSimId = HashMap<Int, String>()
         subscriptionIdToSimId[-1] = "?"
@@ -1290,18 +1375,22 @@ class ThreadActivity : SimpleActivity() {
         var prevDateTime = 0
         var prevSIMId = -2
         var hadUnreadItems = false
-        val cnt = messages.size
+
+        val chatMessages = if (isShowingShoutMessages) shouts.map { it.toMessage() } else messages
+        val cnt = chatMessages.size
+
         for (i in 0 until cnt) {
-            val message = messages.getOrNull(i) ?: continue
+            val message = chatMessages.getOrNull(i) ?: continue
             // do not show the date/time above every message, only if the difference between the 2 messages is at least MIN_DATE_TIME_DIFF_SECS,
             // or if the message is sent from a different SIM
             val isSentFromDifferentKnownSIM =
                 prevSIMId != -1 && message.subscriptionId != -1 && prevSIMId != message.subscriptionId
             if (message.date - prevDateTime > MIN_DATE_TIME_DIFF_SECS || isSentFromDifferentKnownSIM) {
                 val simCardID = subscriptionIdToSimId[message.subscriptionId] ?: "?"
-                items.add(ThreadDateTime(message.date, simCardID))
+                items.add(ThreadDateTime(message.date, simCardID, isChatMessageAShout(message)))
                 prevDateTime = message.date
             }
+
             items.add(message)
 
             if (message.type == Telephony.Sms.MESSAGE_TYPE_FAILED) {
@@ -1314,8 +1403,10 @@ class ThreadActivity : SimpleActivity() {
 
             if (!message.read) {
                 hadUnreadItems = true
-                markMessageRead(message.id, message.isMMS)
-                conversationsDB.markRead(threadId)
+                ensureBackgroundThread {
+                    markMessageRead(message.id, message.isMMS)
+                    conversationsDB.markRead(threadId)
+                }
             }
 
             if (i == cnt - 1 && (message.type == Telephony.Sms.MESSAGE_TYPE_SENT)) {
@@ -1594,7 +1685,7 @@ class ThreadActivity : SimpleActivity() {
 
         try {
             refreshedSinceSent = false
-            sendMessageCompat(text, addresses, subscriptionId, attachments, messageToResend)
+            sendMessageCompat(text, addresses, subscriptionId, attachments, messageToResend, isSendingShoutMessages)
             ensureBackgroundThread {
                 val messageIds = messages.map { it.id }
                 val messages = getMessages(
@@ -1890,20 +1981,20 @@ class ThreadActivity : SimpleActivity() {
         scheduledMessageButton.apply {
             setTextColor(textColor)
             setOnClickListener {
-                launchScheduleSendDialog(scheduledDateTime)
+//                launchScheduleSendDialog(scheduledDateTime)
             }
         }
 
-        discardScheduledMessage.apply {
-            applyColorFilter(textColor)
-            setOnClickListener {
-                hideScheduleSendUi()
-                if (scheduledMessage != null) {
-                    cancelScheduledMessageAndRefresh(scheduledMessage!!.id)
-                    scheduledMessage = null
-                }
-            }
-        }
+//        discardScheduledMessage.apply {
+//            applyColorFilter(textColor)
+//            setOnClickListener {
+//                hideScheduleSendUi()
+//                if (scheduledMessage != null) {
+//                    cancelScheduledMessageAndRefresh(scheduledMessage!!.id)
+//                    scheduledMessage = null
+//                }
+//            }
+//        }
     }
 
     private fun showScheduleMessageDialog() {
@@ -2112,5 +2203,14 @@ class ThreadActivity : SimpleActivity() {
         resources.getColor(org.fossify.commons.R.color.you_bottom_bar_color)
     } else {
         getBottomNavigationBackgroundColor()
+    }
+
+    private fun isChatMessageAShout(message: Message): Boolean {
+        for (shout in shouts) {
+            if (shout.id == message.id) {
+                return true
+            }
+        }
+        return false
     }
 }

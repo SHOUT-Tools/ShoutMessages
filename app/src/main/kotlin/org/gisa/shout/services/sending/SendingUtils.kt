@@ -11,6 +11,7 @@ import org.gisa.shout.services.content.ShoutSMSCategory
  * These functions add Shoutified encrypted text and data and control messages to the default sending functions in Messaging.
  *
  * TODO: Support all kinds of message.
+ * TODO: Compression y/n
  */
 
 class SendingUtils(val context: Context) {
@@ -19,7 +20,7 @@ class SendingUtils(val context: Context) {
     val messagingUtils = context.messagingUtils
     val settings = context.getSendMessageSettings()
 
-    fun sendAsShout(
+    fun sendMessageAsShout(
         text: String,
         addresses: Set<String>,
         subId: Int,
@@ -27,9 +28,9 @@ class SendingUtils(val context: Context) {
         messageId: Long? = null,
         shoutSmsCategory: ShoutSMSCategory
     ) {
-        if (messageId == null) { return } // TODO: Make sure message ID is available.
-
-        // TODO: Support image attachments here.
+        if (messageId == null) {
+            throw Exception("No message ID available for sending.")
+        }
 
         val threadId = context.getThreadId(addresses.toSet()) // Does this get our threadId?
 
@@ -44,6 +45,23 @@ class SendingUtils(val context: Context) {
                 messageId = messageId
             )
         }
+    }
+
+    // TODO: Determine needs for attachment
+    fun sendDataMessage() {
+
+    }
+
+    fun sendHandshakeMessage() {
+
+    }
+
+    fun sendRatchetMessage() {
+
+    }
+
+    fun sendErrorMessage() {
+
     }
 
 }

@@ -95,6 +95,9 @@ const val PICK_CONTACT_INTENT = 48
 const val BLOCKED_KEYWORDS_EXPORT_DELIMITER = ","
 const val BLOCKED_KEYWORDS_EXPORT_EXTENSION = ".txt"
 
+const val IS_SHOUT_CONVERSATION = "IS_SHOUT_CONVERSATION"
+
+
 fun refreshMessages() {
     EventBus.getDefault().post(Events.RefreshMessages())
 }

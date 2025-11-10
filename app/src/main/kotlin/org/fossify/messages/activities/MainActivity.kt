@@ -33,6 +33,7 @@ import org.fossify.commons.extensions.getProperPrimaryColor
 import org.fossify.commons.extensions.getProperTextColor
 import org.fossify.commons.extensions.hideKeyboard
 import org.fossify.commons.extensions.navigationBarHeight
+import org.fossify.commons.extensions.onTabSelectionChanged
 import org.fossify.commons.extensions.openNotificationSettings
 import org.fossify.commons.extensions.toast
 import org.fossify.commons.extensions.underlineText
@@ -43,6 +44,7 @@ import org.fossify.commons.helpers.LICENSE_INDICATOR_FAST_SCROLL
 import org.fossify.commons.helpers.LICENSE_SMS_MMS
 import org.fossify.commons.helpers.LOWER_ALPHA
 import org.fossify.commons.helpers.MyContactsContentProvider
+import org.fossify.commons.helpers.NavigationIcon
 import org.fossify.commons.helpers.PERMISSION_READ_CONTACTS
 import org.fossify.commons.helpers.PERMISSION_READ_SMS
 import org.fossify.commons.helpers.PERMISSION_SEND_SMS
@@ -62,6 +64,7 @@ import org.fossify.messages.extensions.clearExpiredScheduledMessages
 import org.fossify.messages.extensions.clearSystemDrafts
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.conversationsDB
+import org.fossify.messages.extensions.shoutRelationshipsDB
 import org.fossify.messages.extensions.getConversations
 import org.fossify.messages.extensions.getMessages
 import org.fossify.messages.extensions.insertOrUpdateConversation
@@ -77,6 +80,11 @@ import org.fossify.messages.models.SearchResult
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
+import org.gisa.shout.models.ShoutRelationship
+import org.fossify.messages.helpers.IS_SHOUT_CONVERSATION
+
+
+// TODO: Remember switch setting for switchIsSetToShoutConvos.
 
 class MainActivity : SimpleActivity() {
     private val MAKE_DEFAULT_APP_REQUEST = 1
@@ -85,6 +93,8 @@ class MainActivity : SimpleActivity() {
     private var storedFontSize = 0
     private var lastSearchedText = ""
     private var bus: EventBus? = null
+    private var shoutRelationships: List<ShoutRelationship> = emptyList()
+    private var isShoutModeOn: Boolean = true
 
     private val binding by viewBinding(ActivityMainBinding::inflate)
 
@@ -118,6 +128,15 @@ class MainActivity : SimpleActivity() {
         super.onResume()
         updateMenuColors()
         refreshMenuItems()
+
+        // TODO: Determine what here is still helpful
+        setupToolbar(
+            toolbar = binding.toolbar,
+            toolbarNavigationIcon = NavigationIcon.Arrow,
+            statusBarColor = getProperBackgroundColor()
+        )
+
+        setupTabSwitching()
 
         getOrCreateConversationsAdapter().apply {
             if (storedTextColor != getProperTextColor()) {
@@ -162,6 +181,14 @@ class MainActivity : SimpleActivity() {
         } else {
             appLockManager.lock()
             super.onBackPressed()
+        }
+    }
+
+    private fun setupTabSwitching() {
+        binding.tabLayout.onTabSelectionChanged { selectedTab ->
+            isShoutModeOn = (selectedTab.position == 0)
+            initMessenger()
+            setupNoConversationsPlaceholder(selectedTab.position)
         }
     }
 
@@ -314,6 +341,7 @@ class MainActivity : SimpleActivity() {
 
             updateUnreadCountBadge(conversations)
             runOnUiThread {
+                setupShoutRelationships()
                 setupConversations(conversations, cached = true)
                 getNewConversations(
                     (conversations + archived).toMutableList() as ArrayList<Conversation>
@@ -420,7 +448,9 @@ class MainActivity : SimpleActivity() {
         conversations: ArrayList<Conversation>,
         cached: Boolean = false,
     ) {
-        val sortedConversations = conversations
+        val conversationsFilteredForShout = filterConversationsForShoutSwitch(conversations)
+
+        val sortedConversations = conversationsFilteredForShout
             .sortedWith(
                 compareByDescending<Conversation> {
                     config.pinnedConversations.contains(it.threadId.toString())
@@ -466,6 +496,15 @@ class MainActivity : SimpleActivity() {
         binding.noConversationsPlaceholder2.beVisibleIf(show)
     }
 
+    private fun setupNoConversationsPlaceholder(position: Int) {
+        if (position == 0) {
+            binding.noConversationsPlaceholder2.setText(R.string.start_conversation_shout)
+        }
+        else {
+            binding.noConversationsPlaceholder2.setText(R.string.start_conversation)
+        }
+    }
+
     private fun fadeOutSearch() {
         binding.searchHolder.animate()
             .alpha(0f)
@@ -486,6 +525,9 @@ class MainActivity : SimpleActivity() {
             val conversation = any as Conversation
             putExtra(THREAD_ID, conversation.threadId)
             putExtra(THREAD_TITLE, conversation.title)
+            if (isShoutModeOn) {
+                putExtra(IS_SHOUT_CONVERSATION, true)
+            }
             startActivity(this)
         }
     }
@@ -695,4 +737,30 @@ class MainActivity : SimpleActivity() {
             checkWhatsNew(this, BuildConfig.VERSION_CODE)
         }
     }
+
+    // MARK: Shout features
+
+    private fun filterConversationsForShoutSwitch(conversations: ArrayList<Conversation>): List<Conversation> {
+        if (isShoutModeOn) {
+            val shoutThreadIds = getShoutThreadIds()
+            return conversations.filter { shoutThreadIds.contains(it.threadId) } as ArrayList<Conversation>
+        }
+        else {
+            return conversations
+        }
+    }
+
+    private fun getShoutThreadIds(): List<Long> {
+        return shoutRelationships.map { relationship ->
+            relationship.threadId
+        }
+    }
+
+    private fun setupShoutRelationships() {
+        ensureBackgroundThread {
+            shoutRelationships = shoutRelationshipsDB.getAll()
+        }
+    }
+
 }
+
