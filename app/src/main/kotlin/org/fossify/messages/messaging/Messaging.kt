@@ -19,10 +19,6 @@ import org.fossify.messages.messaging.SmsException.Companion.ERROR_PERSISTING_ME
 import org.fossify.messages.messaging.SmsException.Companion.ERROR_SENDING_MESSAGE
 import org.fossify.messages.models.Attachment
 
-// TODO: Figure out whether Shout encryption will need more bookkeeping parameters.
-// TODO: Allow various kinds of Shout control and data messages to be sent, probably from another extension class
-// TODO: Determine whether we want to break out a lot of that stuff into a different class anyway and keep this one untouched. Then the Thread Activity would make the decision whether to use the send class here or the Shout one.
-
 
 @Deprecated("TODO: Move/rewrite messaging config code into the app.")
 fun Context.getSendMessageSettings(): Settings {
@@ -48,7 +44,6 @@ fun Context.sendMessageCompat(
     subId: Int?,
     attachments: List<Attachment>,
     messageId: Long? = null,
-    isShout: Boolean = false
 ) {
     val settings = getSendMessageSettings()
     if (subId != null) {
@@ -56,10 +51,9 @@ fun Context.sendMessageCompat(
     }
 
     val messagingUtils = messagingUtils
-    val shoutEncodingUtils = encodingUtils
 
     val isMms = attachments.isNotEmpty() || isLongMmsMessage(text, settings)
-        || addresses.size > 1 && settings.group || !isShout
+        || addresses.size > 1 && settings.group
     if (isMms) {
         // we send all MMS attachments separately to reduces the chances of hitting provider MMS limit.
         if (attachments.isNotEmpty()) {
