@@ -1,7 +1,5 @@
 package org.gisa.shout.services.codec.models
 
-import android.util.Base64
-import android.util.Base64.NO_WRAP
 import org.gisa.shout.services.content.ShoutSMSCategory
 
 /**
@@ -35,15 +33,7 @@ class ContentMeta(val length: Int, val category: ShoutSMSCategory)
 
     companion object {
 
-        fun wrapText(plaintext: String, category: ShoutSMSCategory): ByteArray {
-            val plaintextBytes = plaintext.toByteArray(Charsets.UTF_8)
-
-            val length = plaintextBytes.size
-            val metaBytes = ContentMeta(length, category).encode()
-            return metaBytes + plaintextBytes
-        }
-
-        fun wrapBytes(plaintextBytes: ByteArray, category: ShoutSMSCategory): ByteArray {
+        fun hitchUpToPlainbytes(plaintextBytes: ByteArray, category: ShoutSMSCategory): ByteArray {
             val length = plaintextBytes.size
 
             val metaBytes = ContentMeta(length, category).encode()
@@ -56,7 +46,6 @@ class ContentMeta(val length: Int, val category: ShoutSMSCategory)
             val lengthByte = byteArray[0]
             val categoryByte = byteArray[1]
 
-            val length = lengthByte.toInt()
             val category = ShoutSMSCategory.entries.firstOrNull {
                 it.byteValue == categoryByte
             }

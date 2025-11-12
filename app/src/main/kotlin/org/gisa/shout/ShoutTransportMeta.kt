@@ -21,8 +21,8 @@ enum class ShoutOngoingStatus(val value: Char) {
 data class ShoutTransportMeta(
     val ongoingStatus: ShoutOngoingStatus,
     val bufferId: BufferId,
-    val index: Int,
-    val isResend: Boolean
+    val index: Int = 0,
+    val isResend: Boolean = false
 ) {
     init {
         require (bufferId in 0..255)
@@ -31,6 +31,10 @@ data class ShoutTransportMeta(
 
     fun concludesMessage(): Boolean {
         return ongoingStatus == ShoutOngoingStatus.CONCLUDING_SEGMENT
+    }
+
+    fun hitchToEncryptedString(completeEncryptedString: String): String {
+        return "${toString()}${completeEncryptedString}"
     }
 
     override fun toString(): String {

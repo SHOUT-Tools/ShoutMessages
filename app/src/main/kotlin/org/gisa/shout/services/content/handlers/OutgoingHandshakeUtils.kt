@@ -4,19 +4,23 @@ import android.content.Context
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.handshakeUtils
 import org.fossify.messages.extensions.securePrefs
+import org.fossify.messages.extensions.sendingUtils
 import org.fossify.messages.extensions.shoutRelationshipsDB
+import org.fossify.messages.extensions.transportEncodingUtils
+import org.fossify.messages.models.shout.ShoutOngoingStatus
+import org.fossify.messages.models.shout.ShoutTransportMeta
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutRelationship
 import org.gisa.shout.services.codec.ThreadId
 import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
 import org.gisa.shout.services.content.ShoutSMSCategory
-import org.gisa.shout.services.encryption.EncryptionUtils
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import java.security.KeyPair
 import java.util.UUID
+import kotlin.random.Random
 
 val handshakeBus = EventBus()
 
@@ -29,9 +33,11 @@ interface EncodableShoutMessage {
 class OutgoingHandshakeEvent(val action: ShoutHandshakeCode, val threadId: ThreadId)
 
 class OutgoingHandshakeUtils(val context: Context) {
-    val handshakeUtils = context.handshakeUtils
-    val shoutRelationshipsDb = context.shoutRelationshipsDB
-    val securePrefs = context.securePrefs
+    private val handshakeUtils = context.handshakeUtils
+    private val sendingUtils = context.sendingUtils
+    private val shoutRelationshipsDb = context.shoutRelationshipsDB
+    private val transportEncodingUtils = context.transportEncodingUtils
+    private val securePrefs = context.securePrefs
 
     val encryptionUtils = context.encryptionUtils
 
@@ -75,7 +81,7 @@ class OutgoingHandshakeUtils(val context: Context) {
 
     // Setting up and dispatching typesafe encoded handshake messages.
 
-    fun dispatchHandshakeMessage(action: ShoutHandshakeCode, threadId: ThreadId) {
+    fun dispatchHandshakeMessage(action: ShoutHandshakeCode, threadId: ThreadId, address: String, subId: Int) {
         val handshakeMessage = when(action) {
             ShoutHandshakeCode.INVITE_TO_SHOUT -> buildInvitationMessage(threadId)
             ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY -> buildInitialPublicKeyMessage(threadId)
@@ -83,13 +89,24 @@ class OutgoingHandshakeUtils(val context: Context) {
         }
 
         val encodedHandshakeMessage = handshakeMessage.encode()
-        val encodedWithContentMetadata = ContentMeta.wrapBytes(encodedHandshakeMessage, ShoutSMSCategory.HANDSHAKE)
+        val handshakeHitchedToContentMetadata = ContentMeta.hitchUpToPlainbytes(encodedHandshakeMessage, ShoutSMSCategory.HANDSHAKE)
 
-        val encrypted = encryptionUtils.encryptWithCipher(encodedWithContentMetadata, threadId)
+        val encrypted = encryptionUtils.encryptWithCipher(handshakeHitchedToContentMetadata, threadId)
+        val completeEncryptedString = encrypted.toString(Charsets.UTF_8)
 
-        // TODO: Content-level encoding. We need a flexible Shout-wide dispatcher for all kinds of messages.
-        // TODO: Route to encryption
-        // TODO: Send with transport-level encoding
+        val withTransportMeta = ShoutTransportMeta(
+            ShoutOngoingStatus.CONCLUDING_SEGMENT,
+            Random.nextInt(),
+        ).hitchToEncryptedString(completeEncryptedString)
+
+        val messageId = transportEncodingUtils.generateNewBufferId().toLong()
+
+        sendingUtils.sendHandshakeMessage(
+            withTransportMeta,
+            address = address,
+            subId = subId,
+            messageId = messageId
+        )
     }
 
     fun buildInvitationMessage(threadId: ThreadId): ShoutEncodableHandshakeMessage {

@@ -1,26 +1,27 @@
 package org.gisa.shout.services.sending
 
 import android.content.Context
+import org.fossify.commons.R
 import org.fossify.commons.extensions.showErrorToast
-import org.fossify.messages.extensions.encodingUtils
+import org.fossify.messages.extensions.transportEncodingUtils
 import org.fossify.messages.extensions.getThreadId
-import org.fossify.messages.extensions.isPlainTextMimeType
 import org.fossify.messages.extensions.messagingUtils
 import org.fossify.messages.messaging.getSendMessageSettings
 import org.fossify.messages.messaging.sendMessageCompat
 import org.fossify.messages.models.Attachment
+import org.gisa.shout.services.codec.Ciphertext
 import org.gisa.shout.services.content.ShoutSMSCategory
+import org.gisa.shout.services.session.HandshakeMessage
 
 /**
  * These functions add Shoutified encrypted text and data and control messages to the default sending functions in Messaging.
  *
- * TODO: Support all kinds of message.
  * TODO: Compression
  */
 
 class SendingUtils(val context: Context) {
 
-    val encodingUtils = context.encodingUtils
+    val encodingUtils = context.transportEncodingUtils
     val messagingUtils = context.messagingUtils
     val settings = context.getSendMessageSettings()
 
@@ -89,30 +90,40 @@ class SendingUtils(val context: Context) {
             val uri = attachment.getUri()
             context.contentResolver.openInputStream(uri)?.use {
                 val bytes = it.readBytes()
-                val mimeType = if (attachment.mimetype.isPlainTextMimeType()) {
-                    "application/txt"
-                } else {
-                    attachment.mimetype
-                }
-                val name = attachment.filename
 
                 val threadId = context.getThreadId(addresses.toSet()) // Does this get our threadId?
+                val shoutTextsEncodingAttachment = encodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, threadId)
 
-                val shoutTextsEncodingAttachment = encodingUtils.encodeAndEncryptData(bytes)
+                for (text in shoutTextsEncodingAttachment) {
+                    messagingUtils.sendSmsMessage(
+                        text = text,
+                        addresses = addresses.toSet(),
+                        subId = settings.subscriptionId,
+                        requireDeliveryReport = settings.deliveryReports,
+                        messageId = messageId
+                    )
+                }
 
-                // TODO: And just send that stuff as if it were texts!
             }
         } catch (e: Exception) {
             context.showErrorToast(e)
         } catch (e: Error) {
-            context.showErrorToast(e.localizedMessage ?: context.getString(org.fossify.commons.R.string.unknown_error_occurred))
+            context.showErrorToast(e.localizedMessage ?: context.getString(R.string.unknown_error_occurred))
         }
-
 
     }
 
-    fun sendHandshakeMessage() {
+    // TODO: Determine if message ID even matters here
+    fun sendHandshakeMessage(encryptedHandshakeMessage: Ciphertext,
+             address: String, subId: Int, messageId: Long) {
 
+        messagingUtils.sendSmsMessage(
+            text = encryptedHandshakeMessage,
+            addresses = setOf(address),
+            subId = subId,
+            requireDeliveryReport = false,
+            messageId = messageId
+        )
     }
 
     fun sendRatchetMessage() {

@@ -82,7 +82,7 @@ import java.io.FileNotFoundException
 import org.fossify.messages.interfaces.ShoutsDao
 import org.fossify.messages.interfaces.ShoutRelationshipsDao
 import org.fossify.messages.interfaces.ShoutMessagePartsDao
-import org.gisa.shout.services.codec.EncodingUtils
+import org.gisa.shout.services.codec.TransportEncodingUtils
 import org.gisa.shout.services.codec.ReassemblyUtils
 import org.gisa.shout.services.content.DecryptedMessageUtils
 import org.gisa.shout.services.encryption.EncryptionUtils
@@ -132,8 +132,8 @@ val Context.messagingUtils
 val Context.decodingUtils
     get() = DecodingUtils(this)
 
-val Context.encodingUtils
-    get() = EncodingUtils(this)
+val Context.transportEncodingUtils
+    get() = TransportEncodingUtils(this)
 
 val Context.sendingUtils
     get() = SendingUtils(this)
