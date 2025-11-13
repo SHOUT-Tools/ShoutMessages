@@ -16,7 +16,6 @@ class ContentMeta(val length: Int, val category: ShoutSMSCategory)
 
     private fun encodeMessageLength(): ByteArray {
         // TODO: Let's assume that Operator Foundation will give us the real implementation of this
-        // TODO: Better understand why we need this if two bytes can describe up to an int of 65,535. Is the idea we might want just a byte and a half
 
         val lengthAsBytes = length.toByte()
         val lengthArray = byteArrayOf(lengthAsBytes)
@@ -33,18 +32,20 @@ class ContentMeta(val length: Int, val category: ShoutSMSCategory)
 
     companion object {
 
-        fun hitchUpToPlainbytes(plaintextBytes: ByteArray, category: ShoutSMSCategory): ByteArray {
-            val length = plaintextBytes.size
+        const val LENGTH_BYTE_POSITION = 0 // Note that in Shout 2.0 the length bytes will be variable length.
+        const val PURPOSE_BYTE_POSITION = 1
 
-            val metaBytes = ContentMeta(length, category).encode()
+        fun hitchUpToPlainbytes(plaintextBytes: ByteArray, category: ShoutSMSCategory): ByteArray {
+            val lengthOfPlaintextBytes = plaintextBytes.size
+            val metaBytes = ContentMeta(lengthOfPlaintextBytes, category).encode()
             return metaBytes + plaintextBytes
         }
 
         // TODO: In Shout 2.0 these will be variable bytes
 
         fun decode(byteArray: ByteArray): ContentMeta {
-            val lengthByte = byteArray[0]
-            val categoryByte = byteArray[1]
+            val lengthByte = byteArray[LENGTH_BYTE_POSITION]
+            val categoryByte = byteArray[PURPOSE_BYTE_POSITION]
 
             val category = ShoutSMSCategory.entries.firstOrNull {
                 it.byteValue == categoryByte

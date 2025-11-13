@@ -3,7 +3,6 @@ package org.gisa.shout.services.codec
 import android.content.Context
 import android.util.Base64
 import android.util.Base64.NO_WRAP
-import android.util.Log
 import org.fossify.messages.extensions.chatMessageUtils
 import org.fossify.messages.extensions.dataMessageUtils
 import org.fossify.messages.extensions.decryptedMessageUtils
@@ -18,7 +17,8 @@ import org.fossify.messages.models.shout.Shout
 import org.fossify.messages.models.shout.ShoutOngoingStatus
 import org.fossify.messages.models.shout.ShoutTransportMeta
 import org.gisa.shout.Constants
-import org.gisa.shout.Constants.NONCE_LENGTH
+import org.gisa.shout.Constants.MESSAGE_AUTH_LENGTH
+import org.gisa.shout.Constants.MESSAGE_NONCE_LENGTH
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutMessageCompletionStatus
 import org.gisa.shout.models.ShoutMessagePart
@@ -121,10 +121,10 @@ class TransportDecodingUtils(val context: Context) {
     private fun handleCompleteMessage(meta: ShoutTransportMeta, threadId: ThreadId) {
         val completeEncryptedString = reassemblyUtils.reassembleEncryptedStringFromParts(meta.bufferId) ?: throw Error("Could not reassemble string")
         val allEncryptedBytes: ByteArray = Base64.decode(completeEncryptedString, NO_WRAP)
-        val bytesMinusNonce = allEncryptedBytes.drop(NONCE_LENGTH)
-        val messageAuth = bytesMinusNonce.takeLast(16).toByteArray()
+        val bytesMinusNonce = allEncryptedBytes.drop(MESSAGE_NONCE_LENGTH)
+        val messageAuth = bytesMinusNonce.takeLast(MESSAGE_AUTH_LENGTH).toByteArray()
         doStuffWithMessageAuth(messageAuth)
-        val remainingBytes = bytesMinusNonce.dropLast(16)
+        val remainingBytes = bytesMinusNonce.dropLast(MESSAGE_AUTH_LENGTH)
         val ciphertext = remainingBytes.toByteArray()
         val decryptedBytes = encryptionUtils.decryptWithSecret(ciphertext, threadId)
 

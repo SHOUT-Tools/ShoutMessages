@@ -5,7 +5,7 @@ import org.fossify.messages.extensions.shoutRelationshipsDB
 import org.fossify.messages.interfaces.ShoutRelationshipsDao
 import org.gisa.shout.Constants
 import org.gisa.shout.Constants.MESSAGE_AUTH_LENGTH
-import org.gisa.shout.Constants.NONCE_LENGTH
+import org.gisa.shout.Constants.MESSAGE_NONCE_LENGTH
 import org.gisa.shout.encryption.AesGcmCipher
 import org.gisa.shout.services.codec.ThreadId
 import java.security.KeyPair
@@ -30,15 +30,7 @@ class EncryptionUtils(val context: Context) {
 
     private val VALID_MESSAGE_TYPES = listOf<Int>(0, 1, 2)
 
-    fun splitIntoChunks(plaintext: String, threadId: ThreadId): List<EncryptedStringChunk> {
-        try {
-            return plaintext.chunked(MAX_CONTENT_LENGTH_PER_PART)
 
-        } catch(e: Exception) {
-            print(e.stackTrace)
-            return emptyList()
-        }
-    }
 
     fun encryptWithCipher(plainBytes: ByteArray, threadId: ThreadId): ByteArray {
         val newCipher = AesGcmCipher(threadId, context)
@@ -52,7 +44,7 @@ class EncryptionUtils(val context: Context) {
     }
 
     fun getNonce(): ByteArray {
-        val bytes = ByteArray(NONCE_LENGTH)
+        val bytes = ByteArray(MESSAGE_NONCE_LENGTH)
         SecureRandom.getInstanceStrong().nextBytes(bytes)
         return bytes
     }
@@ -66,5 +58,5 @@ class EncryptionUtils(val context: Context) {
         val newCipher = AesGcmCipher(threadId, context)
         return newCipher.doDecrypt(ciphertext)
     }
-    
+
 }

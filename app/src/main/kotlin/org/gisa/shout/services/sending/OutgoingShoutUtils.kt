@@ -72,6 +72,8 @@ class OutgoingShoutUtils(val context: Context) {
 
         for (text in shoutTexts) {
 
+            validateOutgoingMessage(text, addresses.first())
+
             messagingUtils.sendSmsMessage(
                 text = text,
                 addresses = addresses.toSet(),
@@ -118,8 +120,7 @@ class OutgoingShoutUtils(val context: Context) {
     }
 
     // TODO: Determine if message ID even matters here
-    fun sendHandshakeMessage(encryptedHandshakeMessage: Ciphertext,
-             address: String, subId: Int, messageId: Long) {
+    fun sendHandshakeMessage(encryptedHandshakeMessage: Ciphertext, address: String, subId: Int, messageId: Long) {
 
         validateOutgoingMessage(encryptedHandshakeMessage, phoneNumber = address)
 
@@ -143,8 +144,14 @@ class OutgoingShoutUtils(val context: Context) {
     // MARK: Validation
 
     private fun validateOutgoingMessage(outgoingString: String, phoneNumber: String) {
-        hasValidTransportMetadata(outgoingString)
-        canFormValidMessagePart(outgoingString, phoneNumber)
+        val validTransportMetadata = hasValidTransportMetadata(outgoingString) == true
+        if (!validTransportMetadata) {
+            throw Exception("Outgoing message lacked valid transport metadata")
+        }
+        val canFormValidMessagePart = canFormValidMessagePart(outgoingString, phoneNumber)
+        if (!canFormValidMessagePart) {
+            throw Exception("Could not form valid message part.")
+        }
     }
 
     private fun hasValidTransportMetadata(outgoingString: String): Boolean {

@@ -73,7 +73,7 @@ object Constants {
 
 
     // Encryption
-    val NONCE_LENGTH = 12
+    val MESSAGE_NONCE_LENGTH = 12
     val MESSAGE_AUTH_LENGTH = 16
 
     val UUID_BYTE_LENGTH = 16   // TODO: Right? Or should it be 32

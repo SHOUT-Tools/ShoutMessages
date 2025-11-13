@@ -4,6 +4,8 @@ import android.content.Context
 import android.util.Base64
 import android.util.Base64.NO_WRAP
 import org.fossify.messages.extensions.encryptionUtils
+import org.fossify.messages.models.shout.ShoutOngoingStatus
+import org.fossify.messages.models.shout.ShoutTransportMeta
 import org.gisa.shout.Constants
 import org.gisa.shout.Constants.MAX_CONTENT_LENGTH_PER_PART
 import org.gisa.shout.UtilMisc
@@ -17,9 +19,8 @@ import kotlin.random.Random
  * Shout utilities class for encoding tasks, like splitting outgoing messages
  * into encrypted chunks and annotating them with metadata.
  *
- * TODO: Answer questions about how many bytes we will need for the content header.
+ * TODO: Implement resend
  * TODO: Make sure we do not repeat random numbers
- * TODO: Can we split into chunks based on bytes allowed and not chars allowed?
  *
  */
 
@@ -36,11 +37,25 @@ class TransportEncodingUtils(context: Context) {
 
     fun encodeAndEncryptData(plainBytes: ByteArray, category: ShoutSMSCategory, threadId: ThreadId): List<SendableShoutString> {
         val plainBytesWithContentMetadata = ContentMeta.hitchUpToPlainbytes(plainBytes, category)
+
+        validatePlainBytesWithContentMetadata(plainBytesWithContentMetadata)
+
         val ciphertext = encryptionUtils.encryptWithCipher(plainBytesWithContentMetadata, threadId)
         val completeEncryptedBytes = encryptionUtils.secureCiphertextWithEntropyAndAuth(ciphertext)
+
+        // TODO: Validate byte array size here?
+
         val chunks = breakCompleteEncryptedBytesIntoTextChunks(completeEncryptedBytes)
         val phoneTextsReadyToSend = annotateTextChunksWithTransportMetadata(chunks)
         return phoneTextsReadyToSend
+    }
+
+    private fun validatePlainBytesWithContentMetadata(bytes: ByteArray) {
+        val contentMetadata = ContentMeta.decode(bytes)
+        val length = contentMetadata.length
+        val category = contentMetadata.category
+
+        assert(length > 0)
     }
 
     fun breakCompleteEncryptedBytesIntoTextChunks(encryptedBytes: ByteArray): List<EncryptedStringChunk> {
@@ -49,15 +64,30 @@ class TransportEncodingUtils(context: Context) {
     }
 
     fun annotateTextChunksWithTransportMetadata(encryptedChunks: List<EncryptedStringChunk>): List<String> {
-        // TODO: Use AnnotatedShout class to make all of this super typesafe...
-
-        val mockPhoneNumber = "6440275" // TODO: Do we need a phone number at all?
-        val bufferId = generateNewBufferId()
+        val bufferId = generateNewBufferId() // TODO: Avoid repeats/collisions
 
         return encryptedChunks.mapIndexed { i, encryptedChunk ->
-            val isLastOne = (i == encryptedChunks.lastIndex)
-            annotateSingleChunkWithTransportMetadata(bufferId, i, isLastOne, encryptedChunk, mockPhoneNumber)
+            val ongoingStatus = getOngoingStatusBasedOnLastOneOrNot(i, encryptedChunks.lastIndex)
+
+            val newTransportMetadata = ShoutTransportMeta(
+                bufferId = bufferId,
+                segmentIndex = i,
+                ongoingStatus = ongoingStatus
+            )
+
+            val annotated = newTransportMetadata.hitchToEncryptedString(encryptedChunk)
+            annotated
         }
+    }
+
+    fun getOngoingStatusBasedOnLastOneOrNot(i: Int, lastIndex: Int): ShoutOngoingStatus {
+        val isLastOne = (i == lastIndex)
+        return if (isLastOne) {
+            ShoutOngoingStatus.CONCLUDING_SEGMENT
+        } else {
+            ShoutOngoingStatus.MESSAGE_CONTINUES
+        }
+
     }
 
 
@@ -75,7 +105,7 @@ class TransportEncodingUtils(context: Context) {
             index = 0,
             content = ciphertext,
             direction = Constants.MESSAGE_DIRECTION_OUTGOING,
-            phone = phoneNumber,        // TODO: Needed?
+            phone = phoneNumber,        // TODO: Needed? It's the sender.
             isResend = false            // TODO: Implement.
         )
         return annotated.toReadyToSendString
@@ -84,6 +114,5 @@ class TransportEncodingUtils(context: Context) {
     fun getNumShoutParts(plaintext: String): Int {
         return (plaintext.length / MAX_CONTENT_LENGTH_PER_PART)
     }
-
 
 }
