@@ -1,4 +1,4 @@
-package org.gisa.shout.services.content
+package org.gisa.shout.services.content.handlers
 
 import android.content.Context
 import org.fossify.messages.extensions.chatMessageUtils
@@ -48,7 +48,7 @@ class DecryptedMessageUtils(context: Context) {
     val dataMessageUtils = context.dataMessageUtils
     val contentMessageUtils = context.chatMessageUtils
 
-    fun handleFreshlyDecryptedMessage(decryptedBytes: kotlin.ByteArray, threadId: ThreadId) {
+    fun handleFreshlyDecryptedMessage(decryptedBytes: ByteArray, threadId: ThreadId) {
         val contentMeta = ContentMeta.decode(decryptedBytes)
         val length = contentMeta.length // TODO: Use for looping through multiple short messages
         val category = contentMeta.category

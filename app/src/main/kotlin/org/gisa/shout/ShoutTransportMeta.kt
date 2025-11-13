@@ -21,12 +21,12 @@ enum class ShoutOngoingStatus(val value: Char) {
 data class ShoutTransportMeta(
     val ongoingStatus: ShoutOngoingStatus,
     val bufferId: BufferId,
-    val index: Int = 0,
+    val segmentIndex: Int = 0,
     val isResend: Boolean = false
 ) {
     init {
         require (bufferId in 0..255)
-        require (index in 0..4095)
+        require (segmentIndex in 0..4095)
     }
 
     fun concludesMessage(): Boolean {
@@ -38,33 +38,53 @@ data class ShoutTransportMeta(
     }
 
     override fun toString(): String {
-        return "${ongoingStatus.value}${bufferId.toHexStringWith(2)}${index.toHexStringWith(3)}"
+        return "${ongoingStatus.value}${bufferId.toHexStringWith(2)}${segmentIndex.toHexStringWith(3)}"
     }
 
 
     companion object {
-        fun fromString(body: String): ShoutTransportMeta {
-            val isResend = getResendStatusFromBody(body)
-            val ongoingStatus = getOngoingStatusFromBody(body)
-            val messageId = getMessageIdFromBody(body)
-            val segmentId = getSegmentIdFromBody(body)
-            return ShoutTransportMeta(ongoingStatus, messageId, segmentId, isResend)
+        const val ONGOING_STATUS_POS = 0
+        const val BEGINNING_BUFFER_ID_POS = 1
+        const val END_BUFFER_ID_POS = 2
+        const val BEGINNING_SEGMENT_ID_POS = 3
+        const val END_SEGMENT_ID_POS = 5
+
+        fun fromString(body: String): ShoutTransportMeta? {
+            try {
+                val isResend = getResendStatusFromBody(body)
+                val parseableString = if (isResend) { body.drop(0) } else { body }
+
+                val ongoingStatus = getOngoingStatusFromBody(parseableString)
+                val messageId = getBufferIdFromBody(parseableString)
+                val segmentId = getSegmentIdFromBody(parseableString)
+
+                if (ongoingStatus == null || messageId == null || segmentId == null) {
+                    return null
+                }
+
+                return ShoutTransportMeta(ongoingStatus, messageId, segmentId, isResend)
+            }
+            catch(e: Exception) {
+                throw Exception("Invalid transport metadata")
+            }
         }
 
         private fun getResendStatusFromBody(body: String): Boolean {
             return (body[0].toString() == Constants.THIS_IS_A_RESEND_SYMBOL)
         }
 
-        private fun getMessageIdFromBody(body: String):Int {
-            return (body.substring(1, 2)).toInt(16)
+        private fun getBufferIdFromBody(body: String):Int? {
+            val bufferIdString = body.substring(BEGINNING_BUFFER_ID_POS, END_BUFFER_ID_POS)
+            return bufferIdString.toInt(16)
         }
 
-        private fun getSegmentIdFromBody(body: String):Int {
-            return (body.substring(3, 4)).toInt(16)
+        private fun getSegmentIdFromBody(body: String):Int? {
+            val segmentIdString = body.substring(BEGINNING_SEGMENT_ID_POS, END_SEGMENT_ID_POS)
+            return segmentIdString.toInt(16)
         }
 
-        private fun getOngoingStatusFromBody(body: String): ShoutOngoingStatus {
-            val char = body[0]
+        private fun getOngoingStatusFromBody(body: String): ShoutOngoingStatus? {
+            val char = body[ONGOING_STATUS_POS]
             return when(char) {
                 ShoutOngoingStatus.CONCLUDING_SEGMENT.value -> ShoutOngoingStatus.CONCLUDING_SEGMENT
                 ShoutOngoingStatus.MESSAGE_CONTINUES.value -> ShoutOngoingStatus.MESSAGE_CONTINUES

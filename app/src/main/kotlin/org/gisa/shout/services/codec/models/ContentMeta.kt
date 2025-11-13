@@ -1,6 +1,6 @@
 package org.gisa.shout.services.codec.models
 
-import org.gisa.shout.services.content.ShoutSMSCategory
+import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 
 /**
  * Content metadata format

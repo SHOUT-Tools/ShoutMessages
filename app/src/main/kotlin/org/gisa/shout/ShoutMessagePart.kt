@@ -64,7 +64,7 @@ data class ShoutMessagePart(
         return ShoutTransportMeta(
             ongoingStatus = status,
             bufferId = bufferId,
-            index = index,
+            segmentIndex = index,
             isResend = isResend
         )
     }

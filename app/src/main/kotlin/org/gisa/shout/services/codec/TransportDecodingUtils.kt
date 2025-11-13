@@ -15,6 +15,7 @@ import org.fossify.messages.extensions.shoutMessagePartsDB
 import org.fossify.messages.extensions.shoutsDB
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.shout.Shout
+import org.fossify.messages.models.shout.ShoutOngoingStatus
 import org.fossify.messages.models.shout.ShoutTransportMeta
 import org.gisa.shout.Constants
 import org.gisa.shout.Constants.NONCE_LENGTH
@@ -42,16 +43,15 @@ private const val POS_BODY_STARTS = 6
  *
  *  @property context Application context providing access to DBs.
  *
- * TODO: Any other questions about whether the Shout protocol is changing.
  */
 
-class DecodingUtils(val context: Context) {
+class TransportDecodingUtils(val context: Context) {
     private val messagePartsDb = context.shoutMessagePartsDB
     private val shoutsDb = context.shoutsDB
     private val reassemblyUtils = context.reassemblyUtils
     private val encryptionUtils = context.encryptionUtils
     private val decryptedMessageUtils = context.decryptedMessageUtils
-    private val contentMessageUtils = context.chatMessageUtils
+    private val chatMessageUtils = context.chatMessageUtils
     private val dataMessageUtils = context.dataMessageUtils
     private val handshakeMessageUtils = context.incomingHandshakeMessagesUtils
     private val errorMessageUtils = context.errorMessageUtils
@@ -75,7 +75,7 @@ class DecodingUtils(val context: Context) {
 
             val transportMeta = message.getShoutTransportMeta() ?: throw Exception("Trouble decoding transport metadata")
 
-            val newMessagePart = message.toMessagePart() ?: throw Exception("Trouble creating a message part")
+            val newMessagePart = messageToMessagePart(message) ?: throw Exception("Trouble creating a message part")
             messagePartsDb.insertOrUpdate(newMessagePart)
 
             val bufferId = newMessagePart.bufferId // Parent ID for the set of all parts we are trying to reassemble
@@ -112,7 +112,7 @@ class DecodingUtils(val context: Context) {
     }
 
     // TODO: Move implementation details into ShoutTransportMeta
-    private fun getTransportMetaFromBody(body: String): ShoutTransportMeta {
+    private fun getTransportMetaFromBody(body: String): ShoutTransportMeta? {
         return ShoutTransportMeta.fromString(body.substring(0, POS_METADATA_FINISHES))
     }
 
@@ -161,40 +161,42 @@ class DecodingUtils(val context: Context) {
         )
         shoutsDb.insertOrUpdate(newPlaceholderShout)
     }
-}
 
-    // TODO: Any other placeholder-related duties
+    fun messageToMessagePart(message: Message): ShoutMessagePart? {
+        val smsBodyText = message.body
+        return bodyTextToMessagePart(smsBodyText, message)
+    }
 
-fun Message.toMessagePart(): ShoutMessagePart? {
-    try {
-        var smsBodyText = this.body   // This is potentially about to mutate
-        val isResend = body.startsWith(Constants.THIS_IS_A_RESEND_SYMBOL)
-        if (isResend) {
-            smsBodyText = smsBodyText.substring(1) // Slice off first
-        }
+    fun bodyTextToMessagePart(body: String, message: Message?, phoneNumber: String? = null): ShoutMessagePart? {
+        val shoutTransportMeta = ShoutTransportMeta.fromString(body) ?: return null
 
-        val bufferId = UtilMisc.hexToInt(smsBodyText.substring(1, 3))
-        val index = UtilMisc.hexToInt(smsBodyText.substring(3, 6))
+        val bufferId = shoutTransportMeta.bufferId
+        val index = shoutTransportMeta.segmentIndex
+        val concludesMessage = shoutTransportMeta.ongoingStatus == ShoutOngoingStatus.CONCLUDING_SEGMENT
+        val isResend = shoutTransportMeta.isResend
 
-        val cleanEncoded = smsBodyText.replace(Constants.METADATA_REGEX.toRegex(), "")
-        val concludesMessage = smsBodyText.contains(Constants.END_SYMBOL)
+        // TODO: Make sure this completely strips the body of transport-level metadata
+        val remainingSmsText = body.replace(Constants.METADATA_REGEX.toRegex(), "")
+
         val ts = UtilMisc.timestamp()
 
-        // TODO: Add type safety, using ShoutMeta?
+        val senderPhoneNumber = message?.let {
+            it.senderPhoneNumber
+        } ?: {
+            phoneNumber
+        }
 
         val newPart = ShoutMessagePart(
             bufferId = bufferId,
             index = index,
             concludesMessage = concludesMessage,
             timestamp = ts,
-            content = cleanEncoded,
+            content = remainingSmsText,
             direction = Constants.MESSAGE_DIRECTION_INCOMING,
-            phone = this.senderPhoneNumber, // TODO: Correct format or should it be cleaned up?
+            phone = phoneNumber,
             isResend = isResend
         )
         return newPart
-    } catch (e: Exception) {
-        Log.d(Constants.TAG, "Parse error: $e")
-        return null
     }
+
 }

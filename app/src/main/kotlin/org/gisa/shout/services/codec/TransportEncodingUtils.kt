@@ -9,7 +9,7 @@ import org.gisa.shout.Constants.MAX_CONTENT_LENGTH_PER_PART
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutMessagePart
 import org.gisa.shout.services.codec.models.ContentMeta
-import org.gisa.shout.services.content.ShoutSMSCategory
+import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 import org.gisa.shout.services.encryption.EncryptedStringChunk
 import kotlin.random.Random
 

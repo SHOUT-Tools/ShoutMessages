@@ -68,7 +68,7 @@ import org.fossify.messages.interfaces.MessageAttachmentsDao
 import org.fossify.messages.interfaces.MessagesDao
 import org.fossify.messages.messaging.MessagingUtils
 import org.fossify.messages.messaging.MessagingUtils.Companion.ADDRESS_SEPARATOR
-import org.gisa.shout.services.codec.DecodingUtils
+import org.gisa.shout.services.codec.TransportDecodingUtils
 import org.fossify.messages.messaging.SmsSender
 import org.fossify.messages.models.Attachment
 import org.fossify.messages.models.Conversation
@@ -84,7 +84,7 @@ import org.fossify.messages.interfaces.ShoutRelationshipsDao
 import org.fossify.messages.interfaces.ShoutMessagePartsDao
 import org.gisa.shout.services.codec.TransportEncodingUtils
 import org.gisa.shout.services.codec.ReassemblyUtils
-import org.gisa.shout.services.content.DecryptedMessageUtils
+import org.gisa.shout.services.content.handlers.DecryptedMessageUtils
 import org.gisa.shout.services.encryption.EncryptionUtils
 import org.gisa.shout.services.encryption.KeyUtils
 import org.gisa.shout.services.content.handlers.ChatMessageUtils
@@ -92,7 +92,7 @@ import org.gisa.shout.services.content.handlers.DataMessageUtils
 import org.gisa.shout.services.content.handlers.ErrorMessageUtils
 import org.gisa.shout.services.content.handlers.IncomingHandshakeMessagesUtils
 import org.gisa.shout.services.encryption.SecureStorageUtils1_5
-import org.gisa.shout.services.sending.SendingUtils
+import org.gisa.shout.services.sending.OutgoingShoutUtils
 
 val Context.config: Config
     get() = Config.newInstance(applicationContext)
@@ -129,14 +129,14 @@ val Context.notificationHelper
 val Context.messagingUtils
     get() = MessagingUtils(this)
 
-val Context.decodingUtils
-    get() = DecodingUtils(this)
+val Context.transportDecodingUtils
+    get() = TransportDecodingUtils(this)
 
 val Context.transportEncodingUtils
     get() = TransportEncodingUtils(this)
 
-val Context.sendingUtils
-    get() = SendingUtils(this)
+val Context.outgoingShoutUtils
+    get() = OutgoingShoutUtils(this)
 val Context.chatMessageUtils
     get() = ChatMessageUtils(this)
 

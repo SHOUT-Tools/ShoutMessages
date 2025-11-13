@@ -143,7 +143,7 @@ import org.fossify.messages.extensions.renameConversation
 import org.fossify.messages.extensions.restoreAllMessagesFromRecycleBinForConversation
 import org.fossify.messages.extensions.restoreMessageFromRecycleBin
 import org.fossify.messages.extensions.saveSmsDraft
-import org.fossify.messages.extensions.sendingUtils
+import org.fossify.messages.extensions.outgoingShoutUtils
 import org.fossify.messages.extensions.shoutRelationshipsDB
 import org.fossify.messages.extensions.showWithAnimation
 import org.fossify.messages.extensions.subscriptionManagerCompat
@@ -241,7 +241,7 @@ class ThreadActivity : SimpleActivity() {
     private var isAttachmentPickerVisible = false
 
     private val shoutEncodingUtils = applicationContext.transportEncodingUtils
-    private val shoutSendingUtils = applicationContext.sendingUtils
+    private val shoutSendingUtils = applicationContext.outgoingShoutUtils
 
 
     private val binding by viewBinding(ActivityThreadBinding::inflate)
@@ -1682,7 +1682,7 @@ class ThreadActivity : SimpleActivity() {
 
             // Begin Shout hook. This is where we hook in and offer a switch between normal and Shout sending.
 
-            sendingUtils.sendMessageNormallyOrViaShout(
+            outgoingShoutUtils.sendMessageNormallyOrViaShout(
                 text, addresses.toSet(), subscriptionId, attachments, messageToResend, isSendingShoutMessages
             )
 
