@@ -1,6 +1,7 @@
 package org.gisa.shout.services.sending
 
 import android.content.Context
+import com.klinker.android.send_message.Settings
 import org.fossify.commons.R
 import org.fossify.commons.extensions.showErrorToast
 import org.fossify.messages.extensions.transportDecodingUtils
@@ -120,7 +121,8 @@ class OutgoingShoutUtils(val context: Context) {
     }
 
     // TODO: Determine if message ID even matters here
-    fun sendHandshakeMessage(encryptedHandshakeMessage: Ciphertext, address: String, subId: Int, messageId: Long) {
+    fun sendHandshakeMessage(encryptedHandshakeMessage: Ciphertext, address: String, messageId: Long) {
+        val subId = Settings.DEFAULT_SUBSCRIPTION_ID
 
         validateOutgoingMessage(encryptedHandshakeMessage, phoneNumber = address)
 
@@ -128,8 +130,7 @@ class OutgoingShoutUtils(val context: Context) {
             text = encryptedHandshakeMessage,
             addresses = setOf(address),
             subId = subId,
-            requireDeliveryReport = false,
-            messageId = messageId
+            requireDeliveryReport = false
         )
     }
 

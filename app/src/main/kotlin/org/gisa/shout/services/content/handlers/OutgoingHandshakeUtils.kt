@@ -1,7 +1,7 @@
 package org.gisa.shout.services.content.handlers
 
 import android.content.Context
-import org.fossify.commons.models.contacts.Address
+import org.fossify.messages.extensions.conversationsDB
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.handshakeUtils
 import org.fossify.messages.extensions.securePrefs
@@ -29,13 +29,13 @@ interface EncodableShoutMessage {
 }
 
 
-
-class OutgoingHandshakeEvent(val action: ShoutHandshakeCode, val threadId: ThreadId, val address: String, val subInt: Int = 0)
+class OutgoingHandshakeEvent(val action: ShoutHandshakeCode, val threadId: ThreadId)
 
 class OutgoingHandshakeUtils(val context: Context) {
     private val handshakeUtils = context.handshakeUtils
     private val outgoingShoutUtils = context.outgoingShoutUtils
     private val shoutRelationshipsDb = context.shoutRelationshipsDB
+    private val conversationsDb = context.conversationsDB
     private val transportEncodingUtils = context.transportEncodingUtils
     private val securePrefs = context.securePrefs
 
@@ -53,7 +53,7 @@ class OutgoingHandshakeUtils(val context: Context) {
             else -> { // Any prep needed for the other actions.
             }
         }
-        dispatchHandshakeMessage(action, event.threadId, event.address, event.subInt)
+        dispatchHandshakeMessage(action, event.threadId)
     }
 
     // Setup
@@ -81,7 +81,11 @@ class OutgoingHandshakeUtils(val context: Context) {
 
     // Setting up and dispatching typesafe encoded handshake messages.
 
-    fun dispatchHandshakeMessage(action: ShoutHandshakeCode, threadId: ThreadId, address: String, subId: Int) {
+    fun dispatchHandshakeMessage(action: ShoutHandshakeCode, threadId: ThreadId) {
+        val destinationAddress = conversationsDb.getConversationWithThreadId(threadId)?.phoneNumber ?: throw Exception("Could not get destination phone number")
+
+        val messageId = transportEncodingUtils.generateNewBufferId().toLong()
+
         val handshakeMessage = when(action) {
             ShoutHandshakeCode.INVITE_TO_SHOUT -> buildInvitationMessage(threadId)
             ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY -> buildInitialPublicKeyMessage(threadId)
@@ -99,16 +103,12 @@ class OutgoingHandshakeUtils(val context: Context) {
             Random.nextInt(),
         ).hitchToEncryptedString(completeEncryptedString)
 
-        val messageId = transportEncodingUtils.generateNewBufferId().toLong()
-
         outgoingShoutUtils.sendHandshakeMessage(
             completeEncryptedStringWithTransportMetadata,
-            address = address,
-            subId = subId,
+            address = destinationAddress,
             messageId = messageId
         )
     }
-
 
     fun buildInvitationMessage(threadId: ThreadId): ShoutEncodableHandshakeMessage {
         val publicKey = securePrefs.getLongtermPublicKeyForConvo(threadId)

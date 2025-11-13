@@ -16,7 +16,6 @@ import java.util.UUID
 // TODO: Allow user to respond in UI to handshake invitation.
 // TODO: Allow resync
 
-
 enum class ShoutHandshakeCode(val byteValue: Byte) {
     INVITE_TO_SHOUT(0x49),
     ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY(0x41),
