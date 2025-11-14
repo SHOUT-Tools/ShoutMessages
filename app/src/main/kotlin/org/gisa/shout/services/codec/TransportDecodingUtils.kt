@@ -172,7 +172,7 @@ class TransportDecodingUtils(val context: Context) {
 
         val bufferId = shoutTransportMeta.bufferId
         val index = shoutTransportMeta.segmentIndex
-        val concludesMessage = shoutTransportMeta.ongoingStatus == ShoutOngoingStatus.CONCLUDING_SEGMENT
+        val concludesMessage = shoutTransportMeta.ongoingStatus == ShoutOngoingStatus.MESSAGE_CONCLUDES
         val isResend = shoutTransportMeta.isResend
 
         // TODO: Make sure this completely strips the body of transport-level metadata

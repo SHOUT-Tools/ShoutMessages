@@ -70,7 +70,7 @@ data class ShoutMessagePart(
     }
 
     private fun getStatus(): ShoutOngoingStatus {
-        if ( concludesMessage ) { return ShoutOngoingStatus.CONCLUDING_SEGMENT }
+        if ( concludesMessage ) { return ShoutOngoingStatus.MESSAGE_CONCLUDES }
         return ShoutOngoingStatus.MESSAGE_CONTINUES
     }
 

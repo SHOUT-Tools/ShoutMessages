@@ -8,14 +8,11 @@ import org.gisa.shout.UtilMisc.toHexStringWith
  * Shout Transport-Level Metadata
  *
  * Represents what knowledge about a Shout message we can derive from the first five characters.
- *
  */
 
-// TODO: Double check these, esp. regards Resend. Handle termination status in situations where it's resending and thus in another character slot
-// TODO: Be ready to handle new Shout message types from Operator design that are not message content types: ratchet updates, error, etc.
 
 enum class ShoutOngoingStatus(val value: Char) {
-    CONCLUDING_SEGMENT(']'), MESSAGE_CONTINUES('|')
+    MESSAGE_CONCLUDES(']'), MESSAGE_CONTINUES('|')
 }
 
 data class ShoutTransportMeta(
@@ -25,7 +22,7 @@ data class ShoutTransportMeta(
     val isResend: Boolean = false
 ) {
     val BASE_METADATA_LENGTH = 6
-    val RESEND_CHARACTER = ">"  // TODO: Is that correct?
+    val RESEND_FLAG = ">"  // TODO: Is that correct?
 
     init {
         require (bufferId in 0..255)
@@ -33,7 +30,7 @@ data class ShoutTransportMeta(
     }
 
     fun concludesMessage(): Boolean {
-        return ongoingStatus == ShoutOngoingStatus.CONCLUDING_SEGMENT
+        return ongoingStatus == ShoutOngoingStatus.MESSAGE_CONCLUDES
     }
 
     fun hitchToEncryptedString(completeEncryptedString: String): String {
@@ -48,12 +45,15 @@ data class ShoutTransportMeta(
         if (baseMetadata.length != BASE_METADATA_LENGTH) {
             throw Exception("Content metadata was supposed to be $BASE_METADATA_LENGTH but instead it was ${baseMetadata.length}")
         }
-        if (isResend) {
-            return "${RESEND_CHARACTER}${baseMetadata}"
+        return if (isResend) {
+            "${RESEND_FLAG}${baseMetadata}"
+        } else {
+            baseMetadata
         }
-        else {
-            return baseMetadata
-        }
+    }
+
+    override fun equals(other: Any?): Boolean {
+        return this.toString() == other.toString()
     }
 
 
@@ -101,7 +101,7 @@ data class ShoutTransportMeta(
         fun getOngoingStatusFromBody(body: String): ShoutOngoingStatus? {
             val char = body[ONGOING_STATUS_POS]
             return when(char) {
-                ShoutOngoingStatus.CONCLUDING_SEGMENT.value -> ShoutOngoingStatus.CONCLUDING_SEGMENT
+                ShoutOngoingStatus.MESSAGE_CONCLUDES.value -> ShoutOngoingStatus.MESSAGE_CONCLUDES
                 ShoutOngoingStatus.MESSAGE_CONTINUES.value -> ShoutOngoingStatus.MESSAGE_CONTINUES
                 else -> throw Exception("Invalid Shout preamble")
             }

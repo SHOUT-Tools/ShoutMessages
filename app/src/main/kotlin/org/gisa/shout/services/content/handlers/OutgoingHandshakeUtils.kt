@@ -99,7 +99,7 @@ class OutgoingHandshakeUtils(val context: Context) {
         val completeEncryptedString = encrypted.toString(Charsets.UTF_8)
 
         val completeEncryptedStringWithTransportMetadata = ShoutTransportMeta(
-            ShoutOngoingStatus.CONCLUDING_SEGMENT,
+            ShoutOngoingStatus.MESSAGE_CONCLUDES,
             Random.nextInt(),
         ).hitchToEncryptedString(completeEncryptedString)
 

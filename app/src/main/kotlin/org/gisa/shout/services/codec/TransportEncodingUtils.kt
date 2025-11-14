@@ -46,7 +46,11 @@ class TransportEncodingUtils(context: Context) {
         // TODO: Validate byte array size here?
 
         val chunks = breakCompleteEncryptedBytesIntoTextChunks(completeEncryptedBytes)
-        val phoneTextsReadyToSend = annotateTextChunksWithTransportMetadata(chunks)
+
+        // A buffer ID represents a single message that can be broken up on this phone, sent and then recombined on the other phone. Might rename it to something like parentMessageID.
+        val bufferId = generateNewBufferId() // TODO: Avoid repeats/collisions.
+
+        val phoneTextsReadyToSend = annotateTextChunksWithTransportMetadata(chunks, bufferId)
         return phoneTextsReadyToSend
     }
 
@@ -63,9 +67,7 @@ class TransportEncodingUtils(context: Context) {
         return completeEncryptedStringInBase64.chunked(MAX_CONTENT_LENGTH_PER_PART)
     }
 
-    fun annotateTextChunksWithTransportMetadata(encryptedChunks: List<EncryptedStringChunk>): List<String> {
-        val bufferId = generateNewBufferId() // TODO: Avoid repeats/collisions
-
+    fun annotateTextChunksWithTransportMetadata(encryptedChunks: List<EncryptedStringChunk>, bufferId: Int): List<String> {
         return encryptedChunks.mapIndexed { i, encryptedChunk ->
             val ongoingStatus = getOngoingStatusBasedOnLastOneOrNot(i, encryptedChunks.lastIndex)
 
@@ -83,7 +85,7 @@ class TransportEncodingUtils(context: Context) {
     fun getOngoingStatusBasedOnLastOneOrNot(i: Int, lastIndex: Int): ShoutOngoingStatus {
         val isLastOne = (i == lastIndex)
         return if (isLastOne) {
-            ShoutOngoingStatus.CONCLUDING_SEGMENT
+            ShoutOngoingStatus.MESSAGE_CONCLUDES
         } else {
             ShoutOngoingStatus.MESSAGE_CONTINUES
         }

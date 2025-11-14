@@ -1,5 +1,6 @@
 import android.content.Context
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
+import org.fossify.messages.models.shout.ShoutOngoingStatus
 import org.fossify.messages.models.shout.ShoutTransportMeta
 import org.gisa.shout.services.codec.TransportDecodingUtils
 import org.gisa.shout.services.codec.TransportEncodingUtils
@@ -29,11 +30,26 @@ class TransportCodecTests {
 //        val encoded = transportEncodingUtils.encodeAndEncrypt(
 //            simpleMessage, ShoutSMSCategory.CONTENT_UNCOMPRESSED, 0)
 
-        val annotated = transportEncodingUtils.annotateTextChunksWithTransportMetadata(simpleMessages)
+        val testTransportMeta1 = ShoutTransportMeta(
+            ShoutOngoingStatus.MESSAGE_CONTINUES,
+            bufferId = messageId,
+            segmentIndex = 0
+        )
+
+        val testTransportMeta2 = ShoutTransportMeta(
+            ongoingStatus = ShoutOngoingStatus.MESSAGE_CONCLUDES,
+            bufferId = messageId,
+            segmentIndex = 1
+        )
+
+        val annotated = transportEncodingUtils.annotateTextChunksWithTransportMetadata(simpleMessages, messageId)
         assert(annotated.size == 2)
 
         val shoutMeta1 = ShoutTransportMeta.fromString(annotated[0])
         val shoutMeta2 = ShoutTransportMeta.fromString(annotated[1])
+
+        assert(testTransportMeta1 == shoutMeta1)
+        assert(testTransportMeta2 == shoutMeta2)
 
         assert(!shoutMeta1!!.concludesMessage())
         assert(shoutMeta2!!.concludesMessage())
