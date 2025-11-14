@@ -20,6 +20,7 @@ import org.gisa.shout.services.content.handlers.ShoutSMSCategory
  *
  * TODO: For resending we should be able to save as Message Parts, right? Or is that not recreated until the resend request?
  * TODO: Compression
+ * TODO: Request resends.
  */
 
 class OutgoingShoutUtils(val context: Context) {

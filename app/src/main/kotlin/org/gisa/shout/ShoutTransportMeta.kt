@@ -24,6 +24,9 @@ data class ShoutTransportMeta(
     val segmentIndex: Int = 0,
     val isResend: Boolean = false
 ) {
+    val BASE_METADATA_LENGTH = 6
+    val RESEND_CHARACTER = ">"  // TODO: Is that correct?
+
     init {
         require (bufferId in 0..255)
         require (segmentIndex in 0..4095)
@@ -38,16 +41,28 @@ data class ShoutTransportMeta(
     }
 
     override fun toString(): String {
-        return "${ongoingStatus.value}${bufferId.toHexStringWith(2)}${segmentIndex.toHexStringWith(3)}"
+        val ongoingStatusChar = ongoingStatus.value
+        val bufferIdHexified = bufferId.toHexStringWith(2)
+        val segmentIdHexified = segmentIndex.toHexStringWith(3)
+        val baseMetadata = "${ongoingStatusChar}${bufferIdHexified}${segmentIdHexified}"
+        if (baseMetadata.length != BASE_METADATA_LENGTH) {
+            throw Exception("Content metadata was supposed to be $BASE_METADATA_LENGTH but instead it was ${baseMetadata.length}")
+        }
+        if (isResend) {
+            return "${RESEND_CHARACTER}${baseMetadata}"
+        }
+        else {
+            return baseMetadata
+        }
     }
 
 
     companion object {
         const val ONGOING_STATUS_POS = 0
         const val BEGINNING_BUFFER_ID_POS = 1
-        const val END_BUFFER_ID_POS = 2
+        const val END_BUFFER_ID_POS = 3     // Remember this is exclusive!
         const val BEGINNING_SEGMENT_ID_POS = 3
-        const val END_SEGMENT_ID_POS = 5
+        const val END_SEGMENT_ID_POS = 6
 
         fun fromString(body: String): ShoutTransportMeta? {
             try {
@@ -69,21 +84,21 @@ data class ShoutTransportMeta(
             }
         }
 
-        private fun getResendStatusFromBody(body: String): Boolean {
+        fun getResendStatusFromBody(body: String): Boolean {
             return (body[0].toString() == Constants.THIS_IS_A_RESEND_SYMBOL)
         }
 
-        private fun getBufferIdFromBody(body: String):Int? {
+        fun getBufferIdFromBody(body: String):Int? {
             val bufferIdString = body.substring(BEGINNING_BUFFER_ID_POS, END_BUFFER_ID_POS)
             return bufferIdString.toInt(16)
         }
 
-        private fun getSegmentIdFromBody(body: String):Int? {
+        fun getSegmentIdFromBody(body: String):Int? {
             val segmentIdString = body.substring(BEGINNING_SEGMENT_ID_POS, END_SEGMENT_ID_POS)
             return segmentIdString.toInt(16)
         }
 
-        private fun getOngoingStatusFromBody(body: String): ShoutOngoingStatus? {
+        fun getOngoingStatusFromBody(body: String): ShoutOngoingStatus? {
             val char = body[ONGOING_STATUS_POS]
             return when(char) {
                 ShoutOngoingStatus.CONCLUDING_SEGMENT.value -> ShoutOngoingStatus.CONCLUDING_SEGMENT
