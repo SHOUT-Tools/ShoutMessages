@@ -20,4 +20,8 @@ interface ShoutRelationshipsDao {
 
     @Query("DELETE FROM shout_relationships WHERE id=:id")
     fun deleteShoutRelationship(id: ShoutRelationshipId)
+
+    @Query("DELETE FROM shout_relationships WHERE thread_id=:threadId")
+    fun deleteShoutRelationshipByThreadId(threadId: ThreadId)
+
 }

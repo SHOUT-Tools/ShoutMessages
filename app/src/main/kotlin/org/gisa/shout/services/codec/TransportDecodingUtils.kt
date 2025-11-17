@@ -3,12 +3,8 @@ package org.gisa.shout.services.codec
 import android.content.Context
 import android.util.Base64
 import android.util.Base64.NO_WRAP
-import org.fossify.messages.extensions.chatMessageUtils
-import org.fossify.messages.extensions.dataMessageUtils
 import org.fossify.messages.extensions.decryptedMessageUtils
 import org.fossify.messages.extensions.encryptionUtils
-import org.fossify.messages.extensions.errorMessageUtils
-import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.reassemblyUtils
 import org.fossify.messages.extensions.shoutMessagePartsDB
 import org.fossify.messages.extensions.shoutsDB
@@ -51,19 +47,12 @@ class TransportDecodingUtils(val context: Context) {
     private val reassemblyUtils = context.reassemblyUtils
     private val encryptionUtils = context.encryptionUtils
     private val decryptedMessageUtils = context.decryptedMessageUtils
-    private val chatMessageUtils = context.chatMessageUtils
-    private val dataMessageUtils = context.dataMessageUtils
-    private val handshakeMessageUtils = context.incomingHandshakeMessagesUtils
-    private val errorMessageUtils = context.errorMessageUtils
 
     fun Message.seemsLikeShoutMessage(): Boolean {
         return SHOUT_METADATA_REGEX.containsMatchIn(this.body)
     }
 
-    fun Message.getShoutTransportMeta(): ShoutTransportMeta? {
-        // TODO: Use ShoutMeta in MessagePart for typesafety in parsing.
-        return getTransportMetaFromBody(body)
-    }
+
 
     // TODO: Placeholder stuff
 
@@ -73,7 +62,7 @@ class TransportDecodingUtils(val context: Context) {
                 throw Exception("Did not find valid Shout transport metadata")
             }
 
-            val transportMeta = message.getShoutTransportMeta() ?: throw Exception("Trouble decoding transport metadata")
+            val transportMeta = getTransportMetaFromBody(message.body) ?: throw Exception("Could not retrieve transport meta from SMS message body.")
 
             val newMessagePart = messageToMessagePart(message) ?: throw Exception("Trouble creating a message part")
             messagePartsDb.insertOrUpdate(newMessagePart)
@@ -86,7 +75,7 @@ class TransportDecodingUtils(val context: Context) {
             }
 
             when (completionState) {
-                ShoutMessageCompletionStatus.COMPLETE -> handleCompleteMessage(transportMeta, threadId)
+                ShoutMessageCompletionStatus.COMPLETE -> decodeMessageUsingShoutTransportMeta(transportMeta, threadId)
                 is ShoutMessageCompletionStatus.INCOMPLETE_FINISHED_WITH_MISSING_PARTS -> handleIncompleteMessage(bufferId)
                 is ShoutMessageCompletionStatus.INCOMPLETE_NO_TERMINAL_YET -> return // Still waiting for remaining parts
                 else -> { return }
@@ -112,23 +101,31 @@ class TransportDecodingUtils(val context: Context) {
     }
 
     // TODO: Move implementation details into ShoutTransportMeta
-    private fun getTransportMetaFromBody(body: String): ShoutTransportMeta? {
+    fun getTransportMetaFromBody(body: String): ShoutTransportMeta? {
         return ShoutTransportMeta.fromString(body.substring(0, POS_METADATA_FINISHES))
     }
 
     // TODO: Implement the same encoding on the other end.
 
-    private fun handleCompleteMessage(meta: ShoutTransportMeta, threadId: ThreadId) {
+    private fun decodeMessageUsingShoutTransportMeta(meta: ShoutTransportMeta, threadId: ThreadId) {
         val completeEncryptedString = reassemblyUtils.reassembleEncryptedStringFromParts(meta.bufferId) ?: throw Error("Could not reassemble string")
-        val allEncryptedBytes: ByteArray = Base64.decode(completeEncryptedString, NO_WRAP)
+        val decryptedBytes = decodeReassembledString(completeEncryptedString, threadId)
+        decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedBytes, threadId)
+    }
+
+    fun decodeReassembledString(completeEncryptedString: String, threadId: ThreadId): ByteArray {
+        val allEncryptedBytes = Base64.decode(completeEncryptedString, NO_WRAP)
+
         val bytesMinusNonce = allEncryptedBytes.drop(MESSAGE_NONCE_LENGTH)
         val messageAuth = bytesMinusNonce.takeLast(MESSAGE_AUTH_LENGTH).toByteArray()
         doStuffWithMessageAuth(messageAuth)
-        val remainingBytes = bytesMinusNonce.dropLast(MESSAGE_AUTH_LENGTH)
-        val ciphertext = remainingBytes.toByteArray()
-        val decryptedBytes = encryptionUtils.decryptWithSecret(ciphertext, threadId)
 
-        decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedBytes, threadId)
+        val remainingBytes = bytesMinusNonce.dropLast(MESSAGE_AUTH_LENGTH)
+
+        val ciphertext = remainingBytes.toByteArray()
+
+        val decryptedBytes = encryptionUtils.decryptWithSecret(ciphertext, threadId)
+        return decryptedBytes
     }
 
     private fun doStuffWithMessageAuth(auth: ByteArray) {
@@ -136,7 +133,7 @@ class TransportDecodingUtils(val context: Context) {
     }
 
     // Creates blank initial message. Used in testing and message completion checks.
-    private fun createPlaceholder(phone: String, numParts: Int): Message {
+    private fun createPlaceholder(phone: String, numParts: Int) {
         // TODO: Fill this in based on below old placeholder
 
         val newPlaceholderShout = Shout(

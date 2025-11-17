@@ -1,39 +1,70 @@
-import android.content.Context
-import org.junit.After
-import org.junit.Before
+import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
+import org.fossify.messages.extensions.handshakeUtils
+import org.fossify.messages.extensions.securePrefs
+import org.gisa.shout.services.codec.ThreadId
+import org.junit.Assert
 import org.junit.Test
+import javax.crypto.interfaces.PBEKey
 
-// TODO: What about away from app handling of handshake?
+class HandshakeTests() {
+    val context = getInstrumentation().targetContext
 
-class HandshakeTests {
-    private lateinit var context: Context
-    private lateinit var testUtils: Handshake1_5Tests
+    val handshakeUtils = context.handshakeUtils
+    val prefs = context.securePrefs
 
-    @Before
-    fun initialize() {
-//        testUtils.setupAliceAndBobKeys()
+    val THREAD_ID_ON_ALICES_PHONE: ThreadId = 9999
+    val THREAD_ID_ON_BOBS_PHONE: ThreadId = 10000
+
+    // Shout 1.5 technique
+
+    @Test
+    fun setupAliceAndBobKeysOK() {
+
+        val aliceKeyPair = handshakeUtils.issuePublicAndPrivateKeysForHandshake()
+
+        prefs.putLongtermKeypairForConvo(aliceKeyPair!!, THREAD_ID_ON_ALICES_PHONE)
+
+        val bobKeyPair = handshakeUtils.issuePublicAndPrivateKeysForHandshake()
+
+        prefs.putLongtermKeypairForConvo(bobKeyPair!!, THREAD_ID_ON_BOBS_PHONE)
+
+        val alicePublicKey = prefs.getLongtermPublicKeyForConvo(THREAD_ID_ON_ALICES_PHONE)
+
+        val alicePrivateKey = prefs.getLongtermPrivatekeyForConvo(THREAD_ID_ON_ALICES_PHONE)
+
+        val bobPublicKey = prefs.getLongtermPublicKeyForConvo(THREAD_ID_ON_BOBS_PHONE)
+
+        val bobPrivateKey = prefs.getLongtermPrivatekeyForConvo(THREAD_ID_ON_BOBS_PHONE)
+
+        val aliceMessageKey = handshakeUtils.combineKeysIntoSharedSecret(alicePrivateKey, bobPublicKey) as PBEKey
+        val bobMessageKey = handshakeUtils.combineKeysIntoSharedSecret(bobPrivateKey, alicePublicKey) as PBEKey
+
+        val aliceMessageKeyPassword = String(aliceMessageKey.password)
+        val bobMessageKeyPassword = String(bobMessageKey.password)
+
+        Assert.assertTrue(aliceMessageKeyPassword == bobMessageKeyPassword)
+
+        prefs.putLatestMessageKey(aliceMessageKey, THREAD_ID_ON_ALICES_PHONE)
+        prefs.putLatestMessageKey(bobMessageKey, THREAD_ID_ON_BOBS_PHONE)
+
+        val aliceKeyRetrieval = prefs.getLatestMessageKey(THREAD_ID_ON_ALICES_PHONE)
+        val bobKeyRetrieval = prefs.getLatestMessageKey(THREAD_ID_ON_BOBS_PHONE)
+
+        Assert.assertNotNull(aliceKeyRetrieval)
+        Assert.assertNotNull(bobKeyRetrieval)
     }
 
     @Test
-    fun aliceAndBobShakeHands() {
-        // 1. Alice generates a keypair and session ID. So does Bob.
-
-        // 2. For verification/to request: Alice sends a Hash of her (first) public key.
-        // "Here's my 32 byte a.k.a. 64 character hash. Keep this handy. And please send me your own public key."
-
-        // 3. Bob replies with his actual public key and ID. (same)
-        // "Here's my 16-byte key and a session ID."
-
-        // 4. Alice then sends her actual public key.
-        // "Thanks, here's MY 16-byte key."
-
-        // 5. V: Bob checks if his own hash of her key matches. (to authenticate it right)
+    fun setupAliceAndBobShoutRelationship() {
 
     }
 
-    @After
-    fun teardown() {
-        testUtils.clearKeys()
-//        testUtils.clearShoutRelationships()
+    @Test
+    fun setupAliceAndBobHandshakeMessages() {
+
+    }
+
+    fun clearKeys() {
+        prefs.clear()
     }
 }

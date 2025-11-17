@@ -108,4 +108,14 @@ data class ShoutTransportMeta(
         }
 
     }
+
+    override fun hashCode(): Int {
+        var result = bufferId
+        result = 31 * result + segmentIndex
+        result = 31 * result + bufferId
+        result = 31 * result + BASE_METADATA_LENGTH
+        result = 31 * result + ongoingStatus.hashCode()
+        result = 31 * result + RESEND_FLAG.hashCode()
+        return result
+    }
 }

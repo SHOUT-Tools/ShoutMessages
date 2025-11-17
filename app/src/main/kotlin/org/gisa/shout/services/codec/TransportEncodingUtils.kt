@@ -20,7 +20,7 @@ import kotlin.random.Random
  * into encrypted chunks and annotating them with metadata.
  *
  * TODO: Implement resend
- * TODO: Make sure we do not repeat random numbers
+ * TODO: Make sure we do not repeat random numbers for buffer ID
  *
  */
 
@@ -28,10 +28,10 @@ class TransportEncodingUtils(context: Context) {
     private var encryptionUtils = context.encryptionUtils
     private val randomNumberGenerator = Random
 
-    // The starting point for all Shout encoding and encrypting of messages (see SendingUtils for handshakes, ratchets, error messages, etc.)
+    // EncodeAndEncrypt() is the starting point for all Shout encoding and encrypting of chat messages (see SendingUtils for handshakes, ratchets, error messages, etc.)
 
-    fun encodeAndEncrypt(plaintext: String, category: ShoutSMSCategory, threadId: ThreadId): List<SendableShoutString> {
-        val plainBytes = plaintext.toByteArray(Charsets.UTF_8)
+    fun encodeAndEncrypt(untouchedPlaintext: String, category: ShoutSMSCategory, threadId: ThreadId): List<SendableShoutString> {
+        val plainBytes = untouchedPlaintext.toByteArray(Charsets.UTF_8)
         return encodeAndEncryptData(plainBytes, category, threadId)
     }
 

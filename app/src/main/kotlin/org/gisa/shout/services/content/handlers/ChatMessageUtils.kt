@@ -24,15 +24,13 @@ class ChatMessageUtils(val context: Context): IShoutDecryptHandler {
     val shoutsDb = context.shoutsDB
 
 
-    override fun handleDecryptedMessage(plainBytes: ByteArray, threadId: ThreadId) {
+    override fun handleDecryptedMessage(bytes: ByteArray, threadId: ThreadId) {
         val conversation = conversationsDb.getConversationWithThreadId(threadId)
-        if (conversation == null) {
-            throw Error("Couldn't find conversation for handling decrypted message in thread ${threadId}")
-        }
+            ?: throw Error("Couldn't find conversation for handling decrypted message in thread ${threadId}")
         val phoneNumber = conversation.phoneNumber
         val photoUri = conversation.photoUri
 
-        val plaintext = String(plainBytes, Charsets.UTF_8)
+        val plaintext = String(bytes, Charsets.UTF_8)
 
         val newShout = createNewShout(plaintext, threadId, phoneNumber, photoUri) ?: throw Error("Trouble creating a new Shout to insert into the database")
         shoutsDb.insertOrUpdate(newShout)
