@@ -43,7 +43,7 @@ class TransportEncodingUtils(context: Context) {
         val ciphertext = encryptionUtils.encryptWithCipher(plainBytesWithContentMetadata, threadId)
         val completeEncryptedBytes = encryptionUtils.secureCiphertextWithEntropyAndAuth(ciphertext)
 
-        // TODO: Validate byte array size here?
+        // TODO: Validate byte array size here? Is it supposed to be padded or what?
 
         val chunks = breakCompleteEncryptedBytesIntoTextChunks(completeEncryptedBytes)
 

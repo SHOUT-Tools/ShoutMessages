@@ -16,6 +16,8 @@ class TestUtils(context: Context) {
 
     val handshakeUtils = context.handshakeUtils
     val prefs = context.securePrefs
+    var aliceMessageKeyPassword: String? = null
+    var bobMessageKeyPassword: String? = null
 
     fun setupAliceAndBobKeysOK(aliceThreadId: ThreadId, bobThreadId: ThreadId) {
 
@@ -38,8 +40,8 @@ class TestUtils(context: Context) {
         val aliceMessageKey = handshakeUtils.combineKeysIntoSharedSecret(alicePrivateKey, bobPublicKey) as PBEKey
         val bobMessageKey = handshakeUtils.combineKeysIntoSharedSecret(bobPrivateKey, alicePublicKey) as PBEKey
 
-        val aliceMessageKeyPassword = String(aliceMessageKey.password)
-        val bobMessageKeyPassword = String(bobMessageKey.password)
+        aliceMessageKeyPassword = String(aliceMessageKey.password)
+        bobMessageKeyPassword = String(bobMessageKey.password)
 
         Assert.assertTrue(aliceMessageKeyPassword == bobMessageKeyPassword)
 

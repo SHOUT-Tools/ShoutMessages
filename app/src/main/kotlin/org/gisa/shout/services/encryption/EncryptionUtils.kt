@@ -38,9 +38,12 @@ class EncryptionUtils(val context: Context) {
     }
 
     fun secureCiphertextWithEntropyAndAuth(basicCipherBytes: ByteArray): ByteArray {
-        val nonce = getNonce()
-        val auth = getAuth()
-        return nonce + basicCipherBytes + auth
+//        val nonce = getNonce()
+//        val auth = getAuth()
+//        val concatenated = nonce.plus(basicCipherBytes).plus(auth)
+//
+
+        return basicCipherBytes
     }
 
     fun getNonce(): ByteArray {

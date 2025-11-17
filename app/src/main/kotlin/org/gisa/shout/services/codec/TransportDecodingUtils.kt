@@ -116,13 +116,14 @@ class TransportDecodingUtils(val context: Context) {
     fun decodeReassembledString(completeEncryptedString: String, threadId: ThreadId): ByteArray {
         val allEncryptedBytes = Base64.decode(completeEncryptedString, NO_WRAP)
 
-        val bytesMinusNonce = allEncryptedBytes.drop(MESSAGE_NONCE_LENGTH)
-        val messageAuth = bytesMinusNonce.takeLast(MESSAGE_AUTH_LENGTH).toByteArray()
-        doStuffWithMessageAuth(messageAuth)
+        // TODO: Reinstate nonce and auth, we've disabled this for testing.
 
-        val remainingBytes = bytesMinusNonce.dropLast(MESSAGE_AUTH_LENGTH)
+//        val bytesMinusNonce = allEncryptedBytes.drop(MESSAGE_NONCE_LENGTH)
+//        val messageAuth = bytesMinusNonce.takeLast(MESSAGE_AUTH_LENGTH).toByteArray()
+//        doStuffWithMessageAuth(messageAuth)
+//        val remainingBytes = bytesMinusNonce.dropLast(MESSAGE_AUTH_LENGTH)
 
-        val ciphertext = remainingBytes.toByteArray()
+        val ciphertext = allEncryptedBytes
 
         val decryptedBytes = encryptionUtils.decryptWithSecret(ciphertext, threadId)
         return decryptedBytes

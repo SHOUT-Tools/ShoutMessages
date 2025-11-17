@@ -7,9 +7,11 @@ import org.gisa.shout.services.codec.TransportDecodingUtils
 import org.gisa.shout.services.codec.TransportEncodingUtils
 import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 import org.junit.After
+import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
 import setup.TestUtils
+
 
 
 class EncryptedMessagingTests {
@@ -31,6 +33,8 @@ class EncryptedMessagingTests {
 
     @Test
     fun sendEncryptedMessage() {
+        Assert.assertEquals(testUtils.aliceMessageKeyPassword, testUtils.bobMessageKeyPassword)
+
         val simpleTextAliceIsSending = "Hello. I'm Joe Pera."
 
         val readyToSend = transportEncodingUtils.encodeAndEncrypt(simpleTextAliceIsSending, ShoutSMSCategory.CONTENT_UNCOMPRESSED, aliceThreadId)

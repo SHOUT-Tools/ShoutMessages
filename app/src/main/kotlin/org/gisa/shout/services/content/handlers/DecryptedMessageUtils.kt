@@ -26,12 +26,12 @@ import kotlin.ByteArray
 // TODO: Metadata vs. content switch.
 
 enum class ShoutSMSCategory(val byteValue: Byte) {
-    HANDSHAKE(0x48),
-    RATCHET(0x52),
-    ERROR(0x45),
-    CONTENT_COMPRESSED(0x43),
-    CONTENT_UNCOMPRESSED(0x55),
-    DATA(0x44)
+    HANDSHAKE(0x48),                    // "H"
+    RATCHET(0x52),                      // "R"
+    ERROR(0x45),                        // "E"
+    CONTENT_COMPRESSED(0x43),           // "C"
+    CONTENT_UNCOMPRESSED(0x55),         //  "U"
+    DATA(0x44)                          // "D"
 }
 
 fun ShoutSMSCategory.getCategory(byte: Byte): ShoutSMSCategory? {
@@ -59,10 +59,10 @@ class DecryptedMessageUtils(context: Context) {
 
     private fun assignMessageToAppropriateHandler(decryptedBytes: ByteArray, category: ShoutSMSCategory, threadId: ThreadId) {
         when(category) {
+            ShoutSMSCategory.CONTENT_COMPRESSED, ShoutSMSCategory.CONTENT_UNCOMPRESSED-> contentMessageUtils.handleDecryptedMessage(decryptedBytes, threadId)
             ShoutSMSCategory.HANDSHAKE -> handshakeMessageUtils.handleDecryptedMessage(decryptedBytes, threadId)
             ShoutSMSCategory.RATCHET -> TODO("Ratchet not yet implemented")
             ShoutSMSCategory.ERROR -> errorMessageUtils.handleDecryptedMessage(decryptedBytes, threadId)
-            ShoutSMSCategory.CONTENT_COMPRESSED, ShoutSMSCategory.CONTENT_UNCOMPRESSED-> contentMessageUtils.handleDecryptedMessage(decryptedBytes, threadId)
             ShoutSMSCategory.DATA -> dataMessageUtils.handleDecryptedMessage(decryptedBytes, threadId)
         }
     }
