@@ -15,7 +15,7 @@ class ContentMeta(val length: Int, val category: ShoutSMSCategory)
 {
 
     private fun encodeMessageLength(): ByteArray {
-        // TODO: Let's assume that Operator Foundation will give us the real implementation of this
+        // TODO: Operator Foundation will give us the real implementation of this. This is a simplified take on this
 
         val lengthAsBytes = length.toByte()
         val lengthArray = byteArrayOf(lengthAsBytes)
@@ -35,6 +35,7 @@ class ContentMeta(val length: Int, val category: ShoutSMSCategory)
         const val LENGTH_BYTE_POSITION = 0 // Note that in Shout 2.0 the length bytes will be variable length.
         const val PURPOSE_BYTE_POSITION = 1
 
+        // TODO: Add length feature. Disabled right now for demo purposes.
         fun hitchUpToPlainbytes(plaintextBytes: ByteArray, category: ShoutSMSCategory): ByteArray {
             val lengthOfPlaintextBytes = plaintextBytes.size
             val metaBytes = ContentMeta(lengthOfPlaintextBytes, category).encode()

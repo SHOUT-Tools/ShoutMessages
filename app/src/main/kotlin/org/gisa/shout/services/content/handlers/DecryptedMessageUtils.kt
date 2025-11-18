@@ -18,7 +18,7 @@ import kotlin.ByteArray
  * interpreting content-level metadata.
  *
  * It is then classified as one of several kinds of Shout messages: content,
- * handshake, ratchet, error. Finally, it is passed to the appropriate
+ * handshake, ratchet, error. Finally, it is dispatched to the appropriate
  * handler.
  */
 
@@ -30,7 +30,7 @@ enum class ShoutSMSCategory(val byteValue: Byte) {
     RATCHET(0x52),                      // "R"
     ERROR(0x45),                        // "E"
     CONTENT_COMPRESSED(0x43),           // "C"
-    CONTENT_UNCOMPRESSED(0x55),         //  "U"
+    CONTENT_UNCOMPRESSED(0x55),         // "U"
     DATA(0x44)                          // "D"
 }
 
@@ -42,7 +42,6 @@ fun ShoutSMSCategory.getCategory(byte: Byte): ShoutSMSCategory? {
 
 
 class DecryptedMessageUtils(context: Context) {
-
     val handshakeMessageUtils = context.incomingHandshakeMessagesUtils
     val errorMessageUtils = context.errorMessageUtils
     val dataMessageUtils = context.dataMessageUtils

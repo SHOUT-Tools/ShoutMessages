@@ -148,6 +148,7 @@ import org.fossify.messages.extensions.shoutRelationshipsDB
 import org.fossify.messages.extensions.showWithAnimation
 import org.fossify.messages.extensions.subscriptionManagerCompat
 import org.fossify.messages.extensions.toArrayList
+import org.fossify.messages.extensions.transportDecodingUtils
 import org.fossify.messages.extensions.updateConversationArchivedStatus
 import org.fossify.messages.extensions.updateLastConversationMessage
 import org.fossify.messages.extensions.updateScheduledMessagesThreadId
@@ -199,6 +200,8 @@ import java.io.OutputStream
 import kotlin.getValue
 import org.fossify.messages.models.shout.Shout
 import org.fossify.messages.helpers.IS_SHOUT_CONVERSATION
+import org.gisa.shout.services.codec.TransportDecodingUtils
+import org.gisa.shout.services.codec.TransportEncodingUtils
 
 
 class ThreadActivity : SimpleActivity() {
@@ -240,8 +243,8 @@ class ThreadActivity : SimpleActivity() {
 
     private var isAttachmentPickerVisible = false
 
-    private val shoutEncodingUtils = applicationContext.transportEncodingUtils
-    private val shoutSendingUtils = applicationContext.outgoingShoutUtils
+    private lateinit var transportEncodingUtils: TransportEncodingUtils
+    private lateinit var transportDecodingUtils: TransportDecodingUtils
 
 
     private val binding by viewBinding(ActivityThreadBinding::inflate)
@@ -418,6 +421,9 @@ class ThreadActivity : SimpleActivity() {
     }
 
     fun setupShoutFeatures() {
+        transportDecodingUtils = this.applicationContext.transportDecodingUtils
+        transportEncodingUtils = this.applicationContext.transportEncodingUtils
+
         val shoutRelationshipExistsForThisContact = intent.getBooleanExtra(IS_SHOUT_CONVERSATION, false)
         if (shoutRelationshipExistsForThisContact) {
             setupShoutSwitches()
@@ -909,7 +915,7 @@ class ThreadActivity : SimpleActivity() {
                 @SuppressLint("SetTextI18n")
 
                 if (isSendingShoutMessages) {
-                    val numMessages = shoutEncodingUtils.getNumShoutParts(messageString)
+                    val numMessages = transportEncodingUtils.getNumShoutParts(messageString)
 
                     val textNumberRequired = resources.getQuantityString(R.plurals.messages_required, numMessages, numMessages)
                     threadCharacterCounter.text = "${numMessages}${textNumberRequired}"

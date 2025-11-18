@@ -1,5 +1,3 @@
-import android.util.Base64
-import android.util.Base64.NO_WRAP
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.shoutRelationshipsDB
@@ -43,13 +41,18 @@ class EncryptedMessagingTests {
 
         // TODO: Grab meta.
 
-        val payload = readyToSend[0].drop(6)
+        val payload = readyToSend[0].drop(6)        // Shaves off transport meta, hopefully
+
         val decoded = transportDecodingUtils.decodeReassembledString(payload, bobThreadId)
 
         // This test will skip the parts reassembly for now. I am improving the API until this can be done smoothly, in individual steps
-        val text = String(decoded, Charsets.UTF_8)
+        // TODO: Shouldn't we be able to grab length and category from first two? Control character = 20
 
-        assert(text != null)
+        val numBytesInContentMetadata = 2
+        val minusContentMetadata = decoded.drop(numBytesInContentMetadata)
+        val text = String(minusContentMetadata.toByteArray(), Charsets.UTF_8)
+
+        assert(text == simpleTextAliceIsSending)
 
 
     }

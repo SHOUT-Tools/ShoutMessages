@@ -36,16 +36,19 @@ class TransportEncodingUtils(context: Context) {
     }
 
     fun encodeAndEncryptData(plainBytes: ByteArray, category: ShoutSMSCategory, threadId: ThreadId): List<SendableShoutString> {
+
         val plainBytesWithContentMetadata = ContentMeta.hitchUpToPlainbytes(plainBytes, category)
 
         validatePlainBytesWithContentMetadata(plainBytesWithContentMetadata)
 
         val ciphertext = encryptionUtils.encryptWithCipher(plainBytesWithContentMetadata, threadId)
-        val completeEncryptedBytes = encryptionUtils.secureCiphertextWithEntropyAndAuth(ciphertext)
+
+        // Note: For demo purposes we've disabled the nonce + auth that
+//        val completeEncryptedBytes = encryptionUtils.secureCiphertextWithEntropyAndAuth(ciphertext)
 
         // TODO: Validate byte array size here? Is it supposed to be padded or what?
 
-        val chunks = breakCompleteEncryptedBytesIntoTextChunks(completeEncryptedBytes)
+        val chunks = breakCompleteEncryptedBytesIntoTextChunks(ciphertext)
 
         // A buffer ID represents a single message that can be broken up on this phone, sent and then recombined on the other phone. Might rename it to something like parentMessageID.
         val bufferId = generateNewBufferId() // TODO: Avoid repeats/collisions.
