@@ -9,14 +9,10 @@ import com.google.gson.Gson
 import org.fossify.commons.extensions.hideKeyboard
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.commons.helpers.NavigationIcon
-import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.R
 import org.fossify.messages.databinding.ActivityNewShoutRelationshipBinding
-import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.getThreadId
-import org.fossify.messages.extensions.handshakeUtils
 import org.fossify.messages.extensions.outgoingHandshakeUtils
-import org.fossify.messages.extensions.outgoingShoutUtils
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URI
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URIS
 import org.fossify.messages.helpers.THREAD_ID
@@ -25,14 +21,9 @@ import org.fossify.messages.helpers.THREAD_TEXT
 import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.helpers.IS_SHOUT_CONVERSATION
 import org.gisa.shout.models.ShoutRelationship
-import org.fossify.messages.extensions.shoutRelationshipsDB
 import org.gisa.shout.services.codec.ThreadId
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import java.security.KeyPair
-import java.security.PrivateKey
-
-// TODO: Get thread IDs reliably from Conversation entity.
-// TODO: Store private key in keystore.
 
 class NewShoutRelationshipActivity : SimpleActivity() {
 
@@ -60,7 +51,6 @@ class NewShoutRelationshipActivity : SimpleActivity() {
 
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
         stashIncomingExtras()
-        setupKeyPair()
         setupUI()
     }
 
@@ -69,10 +59,6 @@ class NewShoutRelationshipActivity : SimpleActivity() {
         setupToolbar(binding.newShoutRelationshipToolbar, NavigationIcon.Arrow)
     }
 
-    private fun setupKeyPair() {
-        this.newKeyPair = handshakeUtils.issuePublicAndPrivateKeysForHandshake()
-        if (newKeyPair == null) { throw Error("Could not generate a key pair") }
-    }
 
     private fun setupUI() {
         val textOfPublicKey = Base64.encodeToString(newKeyPair!!.public.encoded, 0)
@@ -94,11 +80,12 @@ class NewShoutRelationshipActivity : SimpleActivity() {
     }
 
     private fun onClickBeginConversation() {
-//        insertShoutRelationshipInDB()
+        val newThreadId = issueThreadId(phoneNumber)
+        ShoutRelationship.beginRelationshipWithContact(applicationContext, phoneNumber, newThreadId)
         launchNextActivity(phoneNumber, name)
     }
 
-    private fun getThreadId(): ThreadId {
+    private fun issueThreadId(phoneNumber: String): ThreadId {
         val threadId = getThreadId(phoneNumber.split(";").toSet())  // TODO: Check that we assign thread IDs consistently
         return threadId
     }

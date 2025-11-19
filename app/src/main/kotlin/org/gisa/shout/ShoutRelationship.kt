@@ -7,6 +7,7 @@ import androidx.room.PrimaryKey
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.shoutRelationshipsDB
+import org.gisa.shout.Constants
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.services.codec.ThreadId
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeEvent
@@ -64,7 +65,20 @@ data class ShoutRelationship (
             val handshakeEvent = OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, threadId)
             outgoingHandshakeUtils.dispatchHandshakeAction(handshakeEvent)
 
+            if (Constants.DEMO_MODE) {
+                print("WARNING: Shout is in demo mode.")
 
+                simulateHandshakeResponse()
+            }
+        }
+
+        private fun simulateHandshakeResponse() {
+            // Bob issues his own key pair.
+            //
+            // We could assert here that it all works. We can follow the existing
+            // methods to create a genuine message key.
+
+            
         }
     }
 }

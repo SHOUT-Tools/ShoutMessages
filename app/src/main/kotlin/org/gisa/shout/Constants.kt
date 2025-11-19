@@ -4,6 +4,8 @@ import android.Manifest
 import java.util.Arrays
 
 object Constants {
+    val DEMO_MODE = true
+
     // DEBUG FLAGS
     var DEBUG_DROP_SMS_PCT: Float = 0.0f // CONFIRM 0.0f for production!
     var STORAGE_VERSION_PREFIX: String = "Shout1_5_"
