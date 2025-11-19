@@ -51,11 +51,45 @@
             android:layout_below="@+id/new_conversation_address"
             android:background="@color/divider_grey" />
 
+        <!-- Shout UI begin !-->
+
+        <LinearLayout
+            android:id="@+id/shout_toggle_view"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/activity_margin"
+            android:paddingEnd="@dimen/activity_margin"
+            android:gravity="center_vertical"
+            android:layout_below="@+id/add_contact_divider"
+            >
+
+            <TextView
+                android:id="@+id/shout_toggle_label"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="I want to set up Shout encryption with this person"
+                android:textColor="@android:color/black"
+                android:textSize="16sp"
+                />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/shout_toggle_switch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                />
+
+        </LinearLayout>
+
+        <!-- Shout UI ends !-->
+
         <org.fossify.commons.views.MyTextView
             android:id="@+id/no_contacts_placeholder"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_below="@+id/suggestions_scrollview"
+            android:layout_below="@+id/shout_toggle_view"
             android:layout_centerHorizontal="true"
             android:layout_marginTop="@dimen/bigger_margin"
             android:alpha="0.8"

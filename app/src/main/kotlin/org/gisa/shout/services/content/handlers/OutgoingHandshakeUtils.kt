@@ -3,9 +3,10 @@ package org.gisa.shout.services.content.handlers
 import android.content.Context
 import org.fossify.messages.extensions.conversationsDB
 import org.fossify.messages.extensions.encryptionUtils
-import org.fossify.messages.extensions.handshakeUtils
-import org.fossify.messages.extensions.securePrefs
+import org.fossify.messages.extensions.keyAgreementUtils
+import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.outgoingShoutUtils
+import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.shoutRelationshipsDB
 import org.fossify.messages.extensions.transportEncodingUtils
 import org.fossify.messages.models.shout.ShoutOngoingStatus
@@ -32,11 +33,12 @@ interface EncodableShoutMessage {
 class OutgoingHandshakeEvent(val action: ShoutHandshakeCode, val threadId: ThreadId)
 
 class OutgoingHandshakeUtils(val context: Context) {
-    private val handshakeUtils = context.handshakeUtils
-    private val outgoingShoutUtils = context.outgoingShoutUtils
+    private val handshakeUtils = context.outgoingHandshakeUtils
     private val shoutRelationshipsDb = context.shoutRelationshipsDB
     private val conversationsDb = context.conversationsDB
     private val transportEncodingUtils = context.transportEncodingUtils
+    private val keyAgreementUtils = context.keyAgreementUtils
+    private val outgoingShoutUtils = context.outgoingShoutUtils
     private val securePrefs = context.securePrefs
 
     val encryptionUtils = context.encryptionUtils
@@ -44,40 +46,11 @@ class OutgoingHandshakeUtils(val context: Context) {
     // Starting point for launching handshake
 
     @Subscribe(threadMode = ThreadMode.BACKGROUND)
-    fun handshakeActionDispatcher(event: OutgoingHandshakeEvent) {
+    fun dispatchHandshakeAction(event: OutgoingHandshakeEvent) {
         val action = event.action
-        when(action) {
-            ShoutHandshakeCode.INVITE_TO_SHOUT -> {
-                setupRelationshipAndKeys(event.threadId)
-            }
-            else -> { // Any prep needed for the other actions.
-            }
-        }
         dispatchHandshakeMessage(action, event.threadId)
     }
 
-    // Setup
-
-    private fun setupRelationshipAndKeys(threadId: ThreadId): KeyPair {
-        val newKeyPair = handshakeUtils.issuePublicAndPrivateKeysForHandshake()
-        newKeyPair?.let {
-            securePrefs.putLongtermKeypairForConvo(it, threadId)
-        } ?: {
-            throw Error("Failed to issue a new keypair for thread ${threadId}")
-        }
-
-        val newRelationship = ShoutRelationship(
-            threadId = threadId,
-            createdAt = UtilMisc.timestamp().toInt(),
-            weInitiatedHandshake = true,
-            invitationHash = null,
-            localSessionId = UUID.randomUUID().toString(),
-            remoteSessionId = null,
-            messageNumber = 0
-        )
-        shoutRelationshipsDb.insertOrUpdate(newRelationship)
-        return newKeyPair!!
-    }
 
     // Setting up and dispatching typesafe encoded handshake messages.
 
@@ -112,7 +85,7 @@ class OutgoingHandshakeUtils(val context: Context) {
 
     fun buildInvitationMessage(threadId: ThreadId): ShoutEncodableHandshakeMessage {
         val publicKey = securePrefs.getLongtermPublicKeyForConvo(threadId)
-        val invitationHash = handshakeUtils.hashPublicKeyForSessionInvitation(publicKey)
+        val invitationHash = keyAgreementUtils.hashPublicKeyForSessionInvitation(publicKey)
         return ShoutEncodableHandshakeMessage.InvitationToShout(invitationHash)
     }
 

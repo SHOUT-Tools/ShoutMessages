@@ -1,6 +1,6 @@
 package org.fossify.messages.extensions
 
-import HandshakeKeyAgreementUtils
+import KeyAgreementUtils
 import android.annotation.SuppressLint
 import android.app.Application
 import android.content.ContentResolver
@@ -91,6 +91,7 @@ import org.gisa.shout.services.content.handlers.ChatMessageUtils
 import org.gisa.shout.services.content.handlers.DataMessageUtils
 import org.gisa.shout.services.content.handlers.ErrorMessageUtils
 import org.gisa.shout.services.content.handlers.IncomingHandshakeMessagesUtils
+import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.services.encryption.SecureStorageUtils1_5
 import org.gisa.shout.services.sending.OutgoingShoutUtils
 
@@ -135,8 +136,6 @@ val Context.transportDecodingUtils
 val Context.transportEncodingUtils
     get() = TransportEncodingUtils(this)
 
-val Context.outgoingShoutUtils
-    get() = OutgoingShoutUtils(this)
 val Context.chatMessageUtils
     get() = ChatMessageUtils(this)
 
@@ -146,20 +145,27 @@ val Context.dataMessageUtils
 val Context.incomingHandshakeMessagesUtils
     get() = IncomingHandshakeMessagesUtils(this)
 
+val Context.outgoingHandshakeUtils
+    get() = OutgoingHandshakeUtils(this)
+
 val Context.errorMessageUtils
     get() = ErrorMessageUtils(this)
 
 val Context.keyUtils
     get() = KeyUtils(this)
 
-val Context.handshakeUtils
-    get() = HandshakeKeyAgreementUtils(this)
 
 val Context.decryptedMessageUtils
     get() = DecryptedMessageUtils(this)
 
 //val Context.resendUtils
 //    get() = RetrySendingUtils(this)
+
+val Context.outgoingShoutUtils
+    get() = OutgoingShoutUtils(this)
+
+val Context.keyAgreementUtils
+    get() = KeyAgreementUtils(this)
 
 val Context.encryptionUtils
     get() = EncryptionUtils(this)

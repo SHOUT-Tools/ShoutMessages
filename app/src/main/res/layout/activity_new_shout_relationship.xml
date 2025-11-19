@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/new_shout_relationship_coordinator"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/new_shout_relationship_toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/color_primary"
+        app:title="@string/new_shout_relationship"
+        app:titleTextAppearance="@style/AppTheme.ActionBar.TitleTextStyle" />
+
+    <RelativeLayout
+        android:id="@+id/new_shout_relationship_holder"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginTop="?attr/actionBarSize"
+        android:padding="20dp"
+        >
+
+        <TextView
+            android:id="@+id/text_view_headline"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Share this Shout code to get started."
+            android:textColor="@android:color/black"
+            android:textSize="18sp"
+            />
+
+        <EditText
+            android:id="@+id/text_view_code"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:textColor="@android:color/black"
+            android:textSize="12sp"
+            android:layout_below="@id/text_view_headline"
+            />
+
+        <Button
+            android:id="@+id/button_begin_conversation"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Start encrypted conversation"
+            android:layout_below="@id/text_view_code"
+            android:layout_marginTop="16dp"
+            />
+
+    </RelativeLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

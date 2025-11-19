@@ -3,7 +3,7 @@ package org.gisa.shout.services.content.handlers
 import android.content.Context
 import android.util.Base64
 import android.util.Base64.NO_WRAP
-import org.fossify.messages.extensions.handshakeUtils
+import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.shoutRelationshipsDB
 import org.gisa.shout.UtilMisc
@@ -24,7 +24,7 @@ enum class ShoutHandshakeCode(val byteValue: Byte) {
 
 class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
 
-    val handshakeKeyUtils = context.handshakeUtils
+    val handshakeKeyUtils = context.keyAgreementUtils
     val shoutRelationshipsDb = context.shoutRelationshipsDB
     val securePrefs = context.securePrefs
 

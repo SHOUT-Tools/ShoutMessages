@@ -1,9 +1,17 @@
 package org.gisa.shout.models
 
+import android.content.Context
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import org.fossify.messages.extensions.keyAgreementUtils
+import org.fossify.messages.extensions.outgoingHandshakeUtils
+import org.fossify.messages.extensions.shoutRelationshipsDB
+import org.gisa.shout.UtilMisc
 import org.gisa.shout.services.codec.ThreadId
+import org.gisa.shout.services.content.handlers.OutgoingHandshakeEvent
+import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
+import java.util.UUID
 
 /**
  * PublicKey
@@ -28,4 +36,35 @@ data class ShoutRelationship (
     @ColumnInfo(name="remote_uuid") var remoteSessionId: String?,
     @ColumnInfo(name="message_num") var messageNumber: Int
     ) {
+
+    companion object {
+
+        fun beginRelationshipWithContact(context: Context, phone: String, threadId: ThreadId) {
+            setupRelationshipAndKeys(context, threadId)
+            sendInvitationToShout(context, threadId)
+        }
+
+        private fun setupRelationshipAndKeys(context: Context, threadId: ThreadId) {
+            context.keyAgreementUtils.issueAndStashKeys(threadId)
+
+            val newRelationship = ShoutRelationship(
+                threadId = threadId,
+                createdAt = UtilMisc.timestamp().toInt(),
+                weInitiatedHandshake = true,
+                invitationHash = null,
+                localSessionId = UUID.randomUUID().toString(),
+                remoteSessionId = null,
+                messageNumber = 0
+            )
+            context.shoutRelationshipsDB.insertOrUpdate(newRelationship)
+        }
+
+        private fun sendInvitationToShout(context: Context, threadId: ThreadId) {
+            val outgoingHandshakeUtils = context.outgoingHandshakeUtils
+            val handshakeEvent = OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, threadId)
+            outgoingHandshakeUtils.dispatchHandshakeAction(handshakeEvent)
+
+
+        }
+    }
 }

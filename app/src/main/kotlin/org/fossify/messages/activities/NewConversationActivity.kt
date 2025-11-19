@@ -49,14 +49,18 @@ import org.fossify.messages.helpers.THREAD_NUMBER
 import org.fossify.messages.helpers.THREAD_TEXT
 import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.messaging.isShortCodeWithLetters
+import org.fossify.messages.helpers.IS_SHOUT_CONVERSATION
 import java.net.URLDecoder
 import java.util.Locale
+
 
 class NewConversationActivity : SimpleActivity() {
     private var allContacts = ArrayList<SimpleContact>()
     private var privateContacts = ArrayList<SimpleContact>()
+    private var shouldUseShoutEncryption = true
 
     private val binding by viewBinding(ActivityNewConversationBinding::inflate)
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         isMaterialActivity = true
@@ -82,6 +86,10 @@ class NewConversationActivity : SimpleActivity() {
         // READ_CONTACTS permission is not mandatory, but without it we won't be able to show any suggestions during typing
         handlePermission(PERMISSION_READ_CONTACTS) {
             initContacts()
+        }
+
+        binding.shoutToggleSwitch.setOnCheckedChangeListener { _, isChecked ->
+            shouldUseShoutEncryption = isChecked
         }
     }
 
@@ -124,7 +132,7 @@ class NewConversationActivity : SimpleActivity() {
                 toast(R.string.invalid_short_code, length = Toast.LENGTH_LONG)
                 return@setOnClickListener
             }
-            launchThreadActivity(number, number)
+            launchNextActivity(number, number)
         }
 
         binding.noContactsPlaceholder2.setOnClickListener {
@@ -147,7 +155,7 @@ class NewConversationActivity : SimpleActivity() {
         val result = SmsIntentParser.parse(intent)
         if (result != null) {
             val (body, recipients) = result
-            launchThreadActivity(
+            launchNextActivity(
                 phoneNumber = URLDecoder.decode(recipients.replace("+", "%2b").trim()),
                 name = "",
                 body = body
@@ -204,7 +212,7 @@ class NewConversationActivity : SimpleActivity() {
                 if (phoneNumbers.size > 1) {
                     val primaryNumber = contact.phoneNumbers.find { it.isPrimary }
                     if (primaryNumber != null) {
-                        launchThreadActivity(primaryNumber.value, contact.name)
+                        launchNextActivity(primaryNumber.value, contact.name)
                     } else {
                         val items = ArrayList<RadioItem>()
                         phoneNumbers.forEachIndexed { index, phoneNumber ->
@@ -219,11 +227,11 @@ class NewConversationActivity : SimpleActivity() {
                         }
 
                         RadioGroupDialog(this, items) {
-                            launchThreadActivity(it as String, contact.name)
+                            launchNextActivity(it as String, contact.name)
                         }
                     }
                 } else {
-                    launchThreadActivity(phoneNumbers.first().normalizedNumber, contact.name)
+                    launchNextActivity(phoneNumbers.first().normalizedNumber, contact.name)
                 }
             }.apply {
                 binding.contactsList.adapter = this
@@ -266,7 +274,7 @@ class NewConversationActivity : SimpleActivity() {
                                 )
                                 binding.suggestionsHolder.addView(root)
                                 root.setOnClickListener {
-                                    launchThreadActivity(
+                                    launchNextActivity(
                                         contact.phoneNumbers.first().normalizedNumber,
                                         contact.name
                                     )
@@ -294,15 +302,22 @@ class NewConversationActivity : SimpleActivity() {
         })
     }
 
-    private fun launchThreadActivity(phoneNumber: String, name: String, body: String = "") {
+    private fun launchNextActivity(phoneNumber: String, name: String, body: String = "") {
+        if (shouldUseShoutEncryption) {
+            launchNewShoutRelationshipActivity(phoneNumber, name, body)
+            return
+        }
+
         hideKeyboard()
         val numbers = phoneNumber.split(";").toSet()
         val number = if (numbers.size == 1) phoneNumber else Gson().toJson(numbers)
+
         Intent(this, ThreadActivity::class.java).apply {
             putExtra(THREAD_ID, getThreadId(numbers))
             putExtra(THREAD_TITLE, name)
             putExtra(THREAD_TEXT, body.ifEmpty { intent.getStringExtra(Intent.EXTRA_TEXT) })
             putExtra(THREAD_NUMBER, number)
+            putExtra(IS_SHOUT_CONVERSATION, shouldUseShoutEncryption)
 
             if (intent.action == Intent.ACTION_SEND && intent.extras?.containsKey(Intent.EXTRA_STREAM) == true) {
                 val uri = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
@@ -317,5 +332,24 @@ class NewConversationActivity : SimpleActivity() {
 
             startActivity(this)
         }
+    }
+
+    // Sets up a wizard for Shout public key exchange.
+    // TODO: Figure out if we need any of the non-default intent actions. I think they're just for attachments
+    private fun launchNewShoutRelationshipActivity(phoneNumber: String, name: String, body: String = "") {
+        val numbers = phoneNumber.split(";").toSet()
+        val number = if (numbers.size == 1) phoneNumber else Gson().toJson(numbers)
+
+        Intent(this, NewShoutRelationshipActivity::class.java).apply {
+            putExtra(THREAD_ID, getThreadId(numbers))
+            putExtra(THREAD_TITLE, name)
+            putExtra(THREAD_TEXT, body.ifEmpty { intent.getStringExtra(Intent.EXTRA_TEXT) })
+            putExtra(THREAD_NUMBER, number)
+            putExtra(IS_SHOUT_CONVERSATION, shouldUseShoutEncryption)
+
+            startActivity(this)
+        }
+
+
     }
 }

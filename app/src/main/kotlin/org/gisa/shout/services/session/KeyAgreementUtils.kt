@@ -1,6 +1,8 @@
 import android.content.Context
 import org.fossify.messages.extensions.keyUtils
+import org.fossify.messages.extensions.securePrefs
 import org.gisa.shout.Constants
+import org.gisa.shout.services.codec.ThreadId
 import java.nio.charset.StandardCharsets
 import java.security.KeyPair
 import java.security.KeyPairGenerator
@@ -13,15 +15,26 @@ import javax.crypto.SecretKey
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
-class HandshakeKeyAgreementUtils(val context: Context) {
+class KeyAgreementUtils(val context: Context) {
+
     val ELLIPTIC_CURVE_DIFFIE_HELLMAN = "x25519"
     val MESSAGE_DIGEST_ALGORITHM = "SHA-256"
     val SECRET_KEY_FACTORY_ALGORITHM = "PBKDF2withHmacSHA256"
 
     val keyUtils = context.keyUtils
+    val securePrefs = context.securePrefs
 
+    fun issueAndStashKeys(threadId: ThreadId): KeyPair {
+        val newKeyPair = issuePublicAndPrivateKeysForHandshake()
+        newKeyPair?.let {
+            securePrefs.putLongtermKeypairForConvo(it, threadId)
+        } ?: {
+            throw Error("Failed to issue a new keypair for thread $threadId")
+        }
+        return newKeyPair!!
+    }
 
-    fun issuePublicAndPrivateKeysForHandshake(): KeyPair? {
+    private fun issuePublicAndPrivateKeysForHandshake(): KeyPair? {
         val keyPairGenerator = KeyPairGenerator.getInstance(ELLIPTIC_CURVE_DIFFIE_HELLMAN)
         val pair = keyPairGenerator.generateKeyPair()
         return pair
@@ -70,6 +83,7 @@ class HandshakeKeyAgreementUtils(val context: Context) {
     fun issueVerificationCode(): Int {
         TODO("Not yet implemented")
     }
+
 
 
 }
