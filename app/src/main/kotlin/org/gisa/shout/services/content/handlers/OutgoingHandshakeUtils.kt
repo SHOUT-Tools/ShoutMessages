@@ -4,22 +4,17 @@ import android.content.Context
 import org.fossify.messages.extensions.conversationsDB
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.keyAgreementUtils
-import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.outgoingShoutUtils
 import org.fossify.messages.extensions.securePrefs
-import org.fossify.messages.extensions.shoutRelationshipsDB
 import org.fossify.messages.extensions.transportEncodingUtils
 import org.fossify.messages.models.shout.ShoutOngoingStatus
 import org.fossify.messages.models.shout.ShoutTransportMeta
-import org.gisa.shout.UtilMisc
-import org.gisa.shout.models.ShoutRelationship
 import org.gisa.shout.services.codec.ThreadId
 import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
-import java.security.KeyPair
 import java.util.UUID
 import kotlin.random.Random
 
@@ -29,12 +24,13 @@ interface EncodableShoutMessage {
     fun encode(): ByteArray
 }
 
+sealed class ShoutHandshakeEvent {
+    class IncomingHandshakeEvent(val action: ShoutEncodableHandshakeMessage, val threadId: ThreadId): ShoutHandshakeEvent()
+    class OutgoingHandshakeEvent(val action: ShoutHandshakeCode, val threadId: ThreadId) : ShoutHandshakeEvent()
+}
 
-class OutgoingHandshakeEvent(val action: ShoutHandshakeCode, val threadId: ThreadId)
 
 class OutgoingHandshakeUtils(val context: Context) {
-    private val handshakeUtils = context.outgoingHandshakeUtils
-    private val shoutRelationshipsDb = context.shoutRelationshipsDB
     private val conversationsDb = context.conversationsDB
     private val transportEncodingUtils = context.transportEncodingUtils
     private val keyAgreementUtils = context.keyAgreementUtils
@@ -46,7 +42,7 @@ class OutgoingHandshakeUtils(val context: Context) {
     // Starting point for launching handshake
 
     @Subscribe(threadMode = ThreadMode.BACKGROUND)
-    fun dispatchHandshakeAction(event: OutgoingHandshakeEvent) {
+    fun dispatchHandshakeAction(event: ShoutHandshakeEvent.OutgoingHandshakeEvent) {
         val action = event.action
         dispatchHandshakeMessage(action, event.threadId)
     }

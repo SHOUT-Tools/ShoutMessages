@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.demoUtils
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.outgoingHandshakeUtils
@@ -58,7 +59,9 @@ data class ShoutRelationship (
                 remoteSessionId = null,
                 messageNumber = 0
             )
-            context.shoutRelationshipsDB.insertOrUpdate(newRelationship)
+            ensureBackgroundThread {
+                context.shoutRelationshipsDB.insertOrUpdate(newRelationship)
+            }
         }
 
         private fun sendInvitationToShout(context: Context, threadId: ThreadId) {
@@ -69,7 +72,7 @@ data class ShoutRelationship (
             if (Constants.DEMO_MODE) {
                 print("*** WARNING: Shout is in demo mode. ***")
 
-                context.demoUtils.pretendWeFinishShakingHands()
+                context.demoUtils.pretendWeFinishShakingHands(threadId)
 
             }
         }

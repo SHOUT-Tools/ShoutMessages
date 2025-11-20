@@ -69,6 +69,12 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".activities.NewShoutRelationshipActivity"
+            android:configChanges="orientation"
+            android:exported="false"
+            android:parentActivityName=".activities.MainActivity"/>
+
+        <activity
             android:name=".activities.NewConversationActivity"
             android:configChanges="orientation"
             android:exported="true"

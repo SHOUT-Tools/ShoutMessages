@@ -3,9 +3,11 @@ package org.fossify.messages.activities
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.util.Base64
 import android.view.WindowManager
+import androidx.core.view.isVisible
 import com.google.gson.Gson
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.fossify.commons.extensions.hideKeyboard
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.commons.helpers.NavigationIcon
@@ -23,7 +25,8 @@ import org.fossify.messages.helpers.IS_SHOUT_CONVERSATION
 import org.gisa.shout.models.ShoutRelationship
 import org.gisa.shout.services.codec.ThreadId
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
-import java.security.KeyPair
+import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
+import org.greenrobot.eventbus.Subscribe
 
 class NewShoutRelationshipActivity : SimpleActivity() {
 
@@ -31,8 +34,8 @@ class NewShoutRelationshipActivity : SimpleActivity() {
     private lateinit var phoneNumber:String
     private lateinit var name:String
     private lateinit var outgoingHandshakeUtils: OutgoingHandshakeUtils
-    private var newKeyPair: KeyPair? = null
 
+    private var handshakeHasBegun = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         isMaterialActivity = true
@@ -52,6 +55,7 @@ class NewShoutRelationshipActivity : SimpleActivity() {
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
         stashIncomingExtras()
         setupUI()
+        beginShoutRelationship()
     }
 
     override fun onResume() {
@@ -61,11 +65,12 @@ class NewShoutRelationshipActivity : SimpleActivity() {
 
 
     private fun setupUI() {
-        val textOfPublicKey = Base64.encodeToString(newKeyPair!!.public.encoded, 0)
-        binding.textViewCode.setText(textOfPublicKey)
+        binding.buttonBeginConversation.isVisible = false
+
         binding.buttonBeginConversation.setOnClickListener {
             onClickBeginConversation()
         }
+
     }
 
     private fun stashIncomingExtras() {
@@ -75,13 +80,26 @@ class NewShoutRelationshipActivity : SimpleActivity() {
             phoneNumber = intent.getStringExtra(THREAD_NUMBER).toString()
         }
         catch ( e:Exception) {
-            print("Exception: Did not receive phone number with which to create new Shout encryption relationship")
+            print("Exception: Did not receive phone number needed to create new Shout encryption relationship")
         }
     }
 
-    private fun onClickBeginConversation() {
-        val newThreadId = issueThreadId(phoneNumber)
+    private fun beginShoutRelationship() {
+        if (handshakeHasBegun) {
+            return
+        }
+        handshakeHasBegun = true
+
         ShoutRelationship.beginRelationshipWithContact(applicationContext, phoneNumber, newThreadId)
+    }
+
+    @Subscribe
+    private fun handleIncomingHandshakeStep(event: ShoutHandshakeEvent) {
+        // TODO: For demo purposes this will automatically succeed and set message key.
+
+    }
+
+    private fun onClickBeginConversation() {
         launchNextActivity(phoneNumber, name)
     }
 

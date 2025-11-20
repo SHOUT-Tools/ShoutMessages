@@ -3,6 +3,7 @@ package org.gisa.shout.services.content.handlers
 import android.content.Context
 import android.util.Base64
 import android.util.Base64.NO_WRAP
+import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.shoutRelationshipsDB
@@ -64,8 +65,10 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
     // TODO: Wire this up to the AcceptShoutInvitationActivity
     private fun userAcceptsInvitationToShout(invitationHash: InvitationHash, threadId: ThreadId) {
         val newRelationship = invitedPartyEstablishesNewShoutRelationship(invitationHash, threadId)
-        shoutRelationshipsDb.insertOrUpdate(newRelationship)
-        queueAcceptanceSendingInitialKey(newRelationship.threadId)
+        ensureBackgroundThread {
+            shoutRelationshipsDb.insertOrUpdate(newRelationship)
+            queueAcceptanceSendingInitialKey(newRelationship.threadId)
+        }
     }
 
     // They have sent us their public key and their session ID.
@@ -137,13 +140,13 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
 
     fun queueAcceptanceSendingInitialKey(threadId: ThreadId) {
         val action = ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY
-        val newEvent = OutgoingHandshakeEvent(action, threadId)
+        val newEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(action, threadId)
         handshakeBus.post(newEvent)
     }
 
     fun queueReciprocatingWithOwnKey(threadId: ThreadId) {
         val action = ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY
-        val newEvent = OutgoingHandshakeEvent(action, threadId)
+        val newEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(action, threadId)
         handshakeBus.post(newEvent)
     }
 

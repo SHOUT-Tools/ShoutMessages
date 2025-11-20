@@ -4,6 +4,7 @@ import android.content.Context
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.securePrefs
 import org.gisa.shout.services.codec.ThreadId
+import org.gisa.shout.services.content.handlers.handshakeBus
 import javax.crypto.interfaces.PBEKey
 
 class DemoUtils(context: Context) {
@@ -26,6 +27,9 @@ class DemoUtils(context: Context) {
         assert(aliceMessageKey == bobMessageKey)
 
         print("Demo message key $aliceMessageKey")
+
+        val mockResponseEvent =
+        handshakeBus.post(event)
 
         // TODO: How do we then make the message key available to the incoming message?
         // Do we just make sure incoming messages all use Alice's key? I think so.
