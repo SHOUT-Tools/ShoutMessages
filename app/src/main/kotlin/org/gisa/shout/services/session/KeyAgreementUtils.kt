@@ -34,7 +34,7 @@ class KeyAgreementUtils(val context: Context) {
         return newKeyPair!!
     }
 
-    private fun issuePublicAndPrivateKeysForHandshake(): KeyPair? {
+    fun issuePublicAndPrivateKeysForHandshake(): KeyPair? {
         val keyPairGenerator = KeyPairGenerator.getInstance(ELLIPTIC_CURVE_DIFFIE_HELLMAN)
         val pair = keyPairGenerator.generateKeyPair()
         return pair

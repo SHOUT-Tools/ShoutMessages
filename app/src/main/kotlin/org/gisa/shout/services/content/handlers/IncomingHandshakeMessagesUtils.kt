@@ -16,6 +16,8 @@ import java.util.UUID
 // TODO: Allow user to respond in UI to handshake invitation.
 // TODO: Allow resync
 
+typealias InvitationHash = ByteArray
+
 enum class ShoutHandshakeCode(val byteValue: Byte) {
     INVITE_TO_SHOUT(0x49),
     ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY(0x41),
@@ -23,6 +25,7 @@ enum class ShoutHandshakeCode(val byteValue: Byte) {
 }
 
 class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
+
 
     val handshakeKeyUtils = context.keyAgreementUtils
     val shoutRelationshipsDb = context.shoutRelationshipsDB
@@ -50,9 +53,18 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
         }
         val invitationHash = message.invitationHash ?: throw Exception("We got a handshake invitation but received no handshake hash for verification")
 
+        launchInvitationArrivedActivity(invitationHash)
+
+    }
+
+    private fun launchInvitationArrivedActivity(invitationHash: InvitationHash) {
+        TODO("Launch activity to let the user decide whether to accept the invite.")
+    }
+
+    // TODO: Wire this up to the AcceptShoutInvitationActivity
+    private fun userAcceptsInvitationToShout(invitationHash: InvitationHash, threadId: ThreadId) {
         val newRelationship = invitedPartyEstablishesNewShoutRelationship(invitationHash, threadId)
         shoutRelationshipsDb.insertOrUpdate(newRelationship)
-
         queueAcceptanceSendingInitialKey(newRelationship.threadId)
     }
 

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import org.fossify.messages.extensions.demoUtils
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.shoutRelationshipsDB
@@ -66,19 +67,12 @@ data class ShoutRelationship (
             outgoingHandshakeUtils.dispatchHandshakeAction(handshakeEvent)
 
             if (Constants.DEMO_MODE) {
-                print("WARNING: Shout is in demo mode.")
+                print("*** WARNING: Shout is in demo mode. ***")
 
-                simulateHandshakeResponse()
+                context.demoUtils.pretendWeFinishShakingHands()
+
             }
         }
 
-        private fun simulateHandshakeResponse() {
-            // Bob issues his own key pair.
-            //
-            // We could assert here that it all works. We can follow the existing
-            // methods to create a genuine message key.
-
-            
-        }
     }
 }
