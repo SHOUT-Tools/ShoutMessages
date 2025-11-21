@@ -1,6 +1,7 @@
 package org.gisa.shout.services.content.handlers
 
 import android.content.Context
+import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.conversationsDB
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.keyAgreementUtils
@@ -44,6 +45,7 @@ class OutgoingHandshakeUtils(val context: Context) {
 
     @Subscribe(threadMode = ThreadMode.BACKGROUND)
     fun dispatchHandshakeAction(event: ShoutHandshakeEvent) {
+
         if (event is ShoutHandshakeEvent.OutgoingHandshakeEvent) {
             val action = event.action
             dispatchHandshakeMessage(action, event.threadId)
@@ -58,8 +60,6 @@ class OutgoingHandshakeUtils(val context: Context) {
     // Setting up and dispatching typesafe encoded handshake messages.
 
     fun dispatchHandshakeMessage(action: ShoutHandshakeCode, threadId: ThreadId) {
-        val destinationAddress = conversationsDb.getConversationWithThreadId(threadId)?.phoneNumber ?: throw Exception("Could not get destination phone number")
-
         val messageId = transportEncodingUtils.generateNewBufferId().toLong()
 
         val handshakeMessage = when(action) {
@@ -71,7 +71,9 @@ class OutgoingHandshakeUtils(val context: Context) {
         val encodedHandshakeMessage = handshakeMessage.encode()
         val handshakeHitchedToContentMetadata = ContentMeta.hitchUpToPlainbytes(encodedHandshakeMessage, ShoutSMSCategory.HANDSHAKE)
 
+        
         val encrypted = encryptionUtils.encryptWithCipher(handshakeHitchedToContentMetadata, threadId)
+
         val completeEncryptedString = encrypted.toString(Charsets.UTF_8)
 
         val completeEncryptedStringWithTransportMetadata = ShoutTransportMeta(
@@ -79,11 +81,18 @@ class OutgoingHandshakeUtils(val context: Context) {
             Random.nextInt(),
         ).hitchToEncryptedString(completeEncryptedString)
 
-        outgoingShoutUtils.sendHandshakeMessage(
-            completeEncryptedStringWithTransportMetadata,
-            address = destinationAddress,
-            messageId = messageId
-        )
+        ensureBackgroundThread {
+            val phoneNumber =
+                conversationsDb.getConversationWithThreadId(threadId)?.phoneNumber ?: throw Exception("Could not retrieve phone number from database")
+
+            outgoingShoutUtils.sendHandshakeMessage(
+                completeEncryptedStringWithTransportMetadata,
+                address = phoneNumber,
+                messageId = messageId
+            )
+        }
+
+
     }
 
     fun buildInvitationMessage(threadId: ThreadId): ShoutEncodableHandshakeMessage {
