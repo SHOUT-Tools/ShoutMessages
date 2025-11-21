@@ -42,7 +42,7 @@ fun ShoutSMSCategory.getCategory(byte: Byte): ShoutSMSCategory? {
 
 
 class DecryptedMessageUtils(context: Context) {
-    val handshakeMessageUtils = context.incomingHandshakeMessagesUtils
+    val incomingHandshakeMessageUtils = context.incomingHandshakeMessagesUtils
     val errorMessageUtils = context.errorMessageUtils
     val dataMessageUtils = context.dataMessageUtils
     val contentMessageUtils = context.chatMessageUtils
@@ -59,7 +59,7 @@ class DecryptedMessageUtils(context: Context) {
     private fun assignMessageToAppropriateHandler(decryptedBytes: ByteArray, category: ShoutSMSCategory, threadId: ThreadId) {
         when(category) {
             ShoutSMSCategory.CONTENT_COMPRESSED, ShoutSMSCategory.CONTENT_UNCOMPRESSED-> contentMessageUtils.handleDecryptedMessage(decryptedBytes, threadId)
-            ShoutSMSCategory.HANDSHAKE -> handshakeMessageUtils.handleDecryptedMessage(decryptedBytes, threadId)
+            ShoutSMSCategory.HANDSHAKE -> incomingHandshakeMessageUtils.handleDecryptedMessage(decryptedBytes, threadId)
             ShoutSMSCategory.RATCHET -> TODO("Ratchet not yet implemented")
             ShoutSMSCategory.ERROR -> errorMessageUtils.handleDecryptedMessage(decryptedBytes, threadId)
             ShoutSMSCategory.DATA -> dataMessageUtils.handleDecryptedMessage(decryptedBytes, threadId)

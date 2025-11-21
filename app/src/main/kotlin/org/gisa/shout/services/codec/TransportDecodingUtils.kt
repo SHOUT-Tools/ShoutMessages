@@ -5,6 +5,7 @@ import android.util.Base64
 import android.util.Base64.NO_WRAP
 import org.fossify.messages.extensions.decryptedMessageUtils
 import org.fossify.messages.extensions.encryptionUtils
+import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.reassemblyUtils
 import org.fossify.messages.extensions.shoutMessagePartsDB
 import org.fossify.messages.extensions.shoutsDB
@@ -47,6 +48,7 @@ class TransportDecodingUtils(val context: Context) {
     private val reassemblyUtils = context.reassemblyUtils
     private val encryptionUtils = context.encryptionUtils
     private val decryptedMessageUtils = context.decryptedMessageUtils
+    private val incomingHandshakeMessagesUtils = context.incomingHandshakeMessagesUtils
 
     fun Message.seemsLikeShoutMessage(): Boolean {
         return SHOUT_METADATA_REGEX.containsMatchIn(this.body)
@@ -61,6 +63,11 @@ class TransportDecodingUtils(val context: Context) {
             if (!message.seemsLikeShoutMessage()) {
                 throw Exception("Did not find valid Shout transport metadata")
             }
+
+            if (message.seemsLikeHandshake()) {
+                incomingHandshakeMessagesUtils.handleMessageBody(message.body)
+            }
+
 
             val transportMeta = getTransportMetaFromBody(message.body) ?: throw Exception("Could not retrieve transport meta from SMS message body.")
 

@@ -32,13 +32,18 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
     val shoutRelationshipsDb = context.shoutRelationshipsDB
     val securePrefs = context.securePrefs
 
-    override fun handleDecryptedMessage(bytes: ByteArray, threadId: ThreadId) {
-        val shoutRelationship = shoutRelationshipsDb.getShoutRelationshipForConversation(threadId)
-        when(val message: ShoutEncodableHandshakeMessage? = ShoutEncodableHandshakeMessage.decode(bytes)) {
-            is ShoutEncodableHandshakeMessage.InvitationToShout -> handleInvitationToShout(message, shoutRelationship, threadId)
-            is ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey -> handleAcceptanceOfInvitation(message, shoutRelationship)
-            is ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey -> handleReciprocalPublicKey(message, shoutRelationship)
-            null -> throw Exception("Could not categorize incoming encoded handshake step")
+
+    fun handleMessageBody(body: String, threadId: ThreadId) {
+        val bytes = Base64.decode(body, NO_WRAP)
+
+        ensureBackgroundThread {
+            val shoutRelationship = shoutRelationshipsDb.getShoutRelationshipForConversation(threadId)
+            when(val message: ShoutEncodableHandshakeMessage? = ShoutEncodableHandshakeMessage.decode(bytes)) {
+                is ShoutEncodableHandshakeMessage.InvitationToShout -> handleInvitationToShout(message, shoutRelationship, threadId)
+                is ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey -> handleAcceptanceOfInvitation(message, shoutRelationship)
+                is ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey -> handleReciprocalPublicKey(message, shoutRelationship)
+                null -> throw Exception("Could not categorize incoming encoded handshake step")
+            }
         }
     }
 

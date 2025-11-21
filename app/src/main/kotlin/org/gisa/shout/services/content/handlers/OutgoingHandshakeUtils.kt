@@ -71,24 +71,18 @@ class OutgoingHandshakeUtils(val context: Context) {
         val encodedHandshakeMessage = handshakeMessage.encode()
         val handshakeHitchedToContentMetadata = ContentMeta.hitchUpToPlainbytes(encodedHandshakeMessage, ShoutSMSCategory.HANDSHAKE)
 
-        
-        val encrypted = encryptionUtils.encryptWithCipher(handshakeHitchedToContentMetadata, threadId)
+        val fullHandshakeMessageAsText = handshakeHitchedToContentMetadata.toString(Charsets.UTF_8)
 
-        val completeEncryptedString = encrypted.toString(Charsets.UTF_8)
+//        val encrypted = encryptionUtils.encryptWithCipher(handshakeHitchedToContentMetadata, threadId)
 
-        val completeEncryptedStringWithTransportMetadata = ShoutTransportMeta(
-            ShoutOngoingStatus.MESSAGE_CONCLUDES,
-            Random.nextInt(),
-        ).hitchToEncryptedString(completeEncryptedString)
 
         ensureBackgroundThread {
             val phoneNumber =
                 conversationsDb.getConversationWithThreadId(threadId)?.phoneNumber ?: throw Exception("Could not retrieve phone number from database")
 
             outgoingShoutUtils.sendHandshakeMessage(
-                completeEncryptedStringWithTransportMetadata,
-                address = phoneNumber,
-                messageId = messageId
+                fullHandshakeMessageAsText,
+                address = phoneNumber
             )
         }
 

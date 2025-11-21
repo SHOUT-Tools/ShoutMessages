@@ -121,14 +121,13 @@ class OutgoingShoutUtils(val context: Context) {
 
     }
 
-    // TODO: Determine if message ID even matters here
-    fun sendHandshakeMessage(encryptedHandshakeMessage: Ciphertext, address: String, messageId: Long) {
+    fun sendHandshakeMessage(encodedHandshakeMessage: Ciphertext, address: String) {
         val subId = Settings.DEFAULT_SUBSCRIPTION_ID
 
-        validateOutgoingMessage(encryptedHandshakeMessage, phoneNumber = address)
+        validateOutgoingMessage(encodedHandshakeMessage, phoneNumber = address)
 
         messagingUtils.sendSmsMessage(
-            text = encryptedHandshakeMessage,
+            text = encodedHandshakeMessage,
             addresses = setOf(address),
             subId = subId,
             requireDeliveryReport = false
