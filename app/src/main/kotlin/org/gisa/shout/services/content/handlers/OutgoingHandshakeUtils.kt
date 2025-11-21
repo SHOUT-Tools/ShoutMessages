@@ -12,6 +12,7 @@ import org.fossify.messages.models.shout.ShoutTransportMeta
 import org.gisa.shout.services.codec.ThreadId
 import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
+import org.gisa.shout.services.session.ShoutHandshakeMessage
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
@@ -25,7 +26,7 @@ interface EncodableShoutMessage {
 }
 
 sealed class ShoutHandshakeEvent {
-    class IncomingHandshakeEvent(val action: ShoutEncodableHandshakeMessage, val threadId: ThreadId): ShoutHandshakeEvent()
+    class IncomingHandshakeEvent(val action: ShoutHandshakeMessage, val threadId: ThreadId): ShoutHandshakeEvent()
     class OutgoingHandshakeEvent(val action: ShoutHandshakeCode, val threadId: ThreadId) : ShoutHandshakeEvent()
 }
 
@@ -42,9 +43,15 @@ class OutgoingHandshakeUtils(val context: Context) {
     // Starting point for launching handshake
 
     @Subscribe(threadMode = ThreadMode.BACKGROUND)
-    fun dispatchHandshakeAction(event: ShoutHandshakeEvent.OutgoingHandshakeEvent) {
-        val action = event.action
-        dispatchHandshakeMessage(action, event.threadId)
+    fun dispatchHandshakeAction(event: ShoutHandshakeEvent) {
+        if (event is ShoutHandshakeEvent.OutgoingHandshakeEvent) {
+            val action = event.action
+            dispatchHandshakeMessage(action, event.threadId)
+        }
+        else {
+            // Incoming handshake event, handled elsewhere
+            return
+        }
     }
 
 

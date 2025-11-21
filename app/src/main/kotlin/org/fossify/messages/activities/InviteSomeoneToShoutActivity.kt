@@ -6,8 +6,6 @@ import android.os.Bundle
 import android.view.WindowManager
 import androidx.core.view.isVisible
 import com.google.gson.Gson
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import org.fossify.commons.extensions.hideKeyboard
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.commons.helpers.NavigationIcon
@@ -26,9 +24,12 @@ import org.gisa.shout.models.ShoutRelationship
 import org.gisa.shout.services.codec.ThreadId
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
+import org.gisa.shout.services.session.ShoutHandshakeMessage
 import org.greenrobot.eventbus.Subscribe
+import java.security.PublicKey
+import java.util.UUID
 
-class NewShoutRelationshipActivity : SimpleActivity() {
+class InviteSomeoneToShoutActivity : SimpleActivity() {
 
     private val binding:ActivityNewShoutRelationshipBinding by viewBinding(ActivityNewShoutRelationshipBinding::inflate)
     private lateinit var phoneNumber:String
@@ -90,12 +91,35 @@ class NewShoutRelationshipActivity : SimpleActivity() {
         }
         handshakeHasBegun = true
 
-        ShoutRelationship.beginRelationshipWithContact(applicationContext, phoneNumber, newThreadId)
+        val newThreadId = issueThreadId(phoneNumber)
+
+        ShoutRelationship.beginRelationshipWithContact(applicationContext, newThreadId)
     }
 
     @Subscribe
     private fun handleIncomingHandshakeStep(event: ShoutHandshakeEvent) {
         // TODO: For demo purposes this will automatically succeed and set message key.
+        // TODO: Final logic for a real incoming message
+
+        when(event) {
+            is ShoutHandshakeEvent.IncomingHandshakeEvent -> {
+                val action = event.action
+
+                when(action) {
+                    is ShoutHandshakeMessage.InvitationToSession -> {
+                        // TODO for final logic
+                    }
+                    is ShoutHandshakeMessage.BeginningPublicKeyExchange -> {
+                        // TODO: Handle key agreement
+                    }
+                    is ShoutHandshakeMessage.ReciprocatingWithOwnPublicKey -> {}
+                        // TODO: Handle key completion
+                }
+            }
+            is ShoutHandshakeEvent.OutgoingHandshakeEvent -> {
+                return
+            }
+        }
 
     }
 

@@ -4,7 +4,11 @@ import android.content.Context
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.securePrefs
 import org.gisa.shout.services.codec.ThreadId
+import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
 import org.gisa.shout.services.content.handlers.handshakeBus
+import org.gisa.shout.services.session.ShoutHandshakeMessage
+import java.security.PublicKey
+import java.util.UUID
 import javax.crypto.interfaces.PBEKey
 
 class DemoUtils(context: Context) {
@@ -28,8 +32,11 @@ class DemoUtils(context: Context) {
 
         print("Demo message key $aliceMessageKey")
 
-        val mockResponseEvent =
-        handshakeBus.post(event)
+        val mockResponseEvent = getMockResponseEvent(threadId)
+
+        handshakeBus.post(mockResponseEvent)
+
+        // The handshake activity will then respond to this event it subscribes to.
 
         // TODO: How do we then make the message key available to the incoming message?
         // Do we just make sure incoming messages all use Alice's key? I think so.
@@ -37,6 +44,28 @@ class DemoUtils(context: Context) {
         // We can also keep the message key static.
 
         // How do we send messages from the command line? We could print to the log and then encrypt from that.
+    }
+
+    private fun getMockResponseEvent(threadId: ThreadId): ShoutHandshakeEvent.IncomingHandshakeEvent {
+        val mockResponseEvent = ShoutHandshakeEvent.IncomingHandshakeEvent(
+            ShoutHandshakeMessage.BeginningPublicKeyExchange(getNewBobMockPublicKey(), getNewBobMockSessionId()),
+            threadId = threadId
+        )
+        return mockResponseEvent
+    }
+
+    private fun getNewBobMockPublicKey(): PublicKey {
+        val newPublicKey = keyAgreementUtils.issuePublicAndPrivateKeysForHandshake()?.public
+        if (newPublicKey != null) {
+            return newPublicKey
+        }
+        else {
+            throw Error("Could not generate new mock public key for Bob for the demo")
+        }
+    }
+
+    private fun getNewBobMockSessionId(): UUID {
+        return UUID.randomUUID()
     }
 
 }

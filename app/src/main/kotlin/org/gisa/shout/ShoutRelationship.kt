@@ -6,14 +6,15 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.demoUtils
+import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.shoutRelationshipsDB
 import org.gisa.shout.Constants
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.services.codec.ThreadId
-import org.gisa.shout.services.content.handlers.OutgoingHandshakeEvent
 import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
+import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
 import java.util.UUID
 
 /**
@@ -42,10 +43,11 @@ data class ShoutRelationship (
 
     companion object {
 
-        fun beginRelationshipWithContact(context: Context, phone: String, threadId: ThreadId) {
-            setupRelationshipAndKeys(context, threadId)
-            sendInvitationToShout(context, threadId)
+        fun beginRelationshipWithContact(context: Context, newThreadId: ThreadId) {
+            setupRelationshipAndKeys(context, newThreadId)
+            sendInvitationToShout(context, newThreadId)
         }
+
 
         private fun setupRelationshipAndKeys(context: Context, threadId: ThreadId) {
             context.keyAgreementUtils.issueAndStashKeys(threadId)
@@ -66,7 +68,7 @@ data class ShoutRelationship (
 
         private fun sendInvitationToShout(context: Context, threadId: ThreadId) {
             val outgoingHandshakeUtils = context.outgoingHandshakeUtils
-            val handshakeEvent = OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, threadId)
+            val handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, threadId)
             outgoingHandshakeUtils.dispatchHandshakeAction(handshakeEvent)
 
             if (Constants.DEMO_MODE) {
