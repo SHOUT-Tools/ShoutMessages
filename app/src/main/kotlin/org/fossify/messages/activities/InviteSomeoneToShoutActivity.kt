@@ -9,6 +9,7 @@ import com.google.gson.Gson
 import org.fossify.commons.extensions.hideKeyboard
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.commons.helpers.NavigationIcon
+import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.R
 import org.fossify.messages.databinding.ActivityNewShoutRelationshipBinding
 import org.fossify.messages.extensions.getThreadId
@@ -80,6 +81,8 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
     private fun setupUIForHandshakeIsComplete() {
         binding.buttonBeginConversation.isVisible = true
         binding.viewActivityIndicator.isVisible = false
+
+        binding.textViewSubheadline.text = "The handshake is complete."
     }
 
     private fun stashIncomingExtras() {
@@ -153,14 +156,16 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
     }
 
     private fun stashSessionId(remoteSessionId: String, threadId: ThreadId) {
-        val recentlyCreatedShoutRelationship = shoutRelationshipsDB.getShoutRelationshipForConversation(threadId)
-            ?: throw Exception("Couldn't look up Shout relationship we needed to store remote session ID in")
-        if (recentlyCreatedShoutRelationship.remoteSessionId != null) {
-            print("Warning: There was already a remote session ID in place when we went to stash one. Something's not right")
-        }
+        ensureBackgroundThread {
+            val recentlyCreatedShoutRelationship = shoutRelationshipsDB.getShoutRelationshipForConversation(threadId)
+                ?: throw Exception("Couldn't look up Shout relationship we needed to store remote session ID in")
+            if (recentlyCreatedShoutRelationship.remoteSessionId != null) {
+                print("Warning: There was already a remote session ID in place when we went to stash one. Something's not right")
+            }
 
-        recentlyCreatedShoutRelationship.remoteSessionId == remoteSessionId
-        shoutRelationshipsDB.insertOrUpdate(recentlyCreatedShoutRelationship)
+            recentlyCreatedShoutRelationship.remoteSessionId == remoteSessionId
+            shoutRelationshipsDB.insertOrUpdate(recentlyCreatedShoutRelationship)
+        }
     }
 
     private fun onClickBeginConversation() {
