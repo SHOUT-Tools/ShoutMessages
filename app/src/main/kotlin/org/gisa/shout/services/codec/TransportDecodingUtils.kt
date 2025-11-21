@@ -19,6 +19,8 @@ import org.gisa.shout.Constants.MESSAGE_NONCE_LENGTH
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutMessageCompletionStatus
 import org.gisa.shout.models.ShoutMessagePart
+import org.gisa.shout.services.codec.models.ContentMeta
+import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 
 typealias BufferId = Int
 typealias Ciphertext = String
@@ -52,6 +54,17 @@ class TransportDecodingUtils(val context: Context) {
 
     fun Message.seemsLikeShoutMessage(): Boolean {
         return SHOUT_METADATA_REGEX.containsMatchIn(this.body)
+    }
+
+    fun Message.seemsLikeHandshake(): Boolean {
+        val bytes = Base64.decode(this.body, NO_WRAP)
+        return try {
+            val potentialContentMeta = ContentMeta.decode(bytes)
+            val category = potentialContentMeta.category
+            category == ShoutSMSCategory.HANDSHAKE
+        } catch(e: Exception) {
+            false
+        }
     }
 
 
