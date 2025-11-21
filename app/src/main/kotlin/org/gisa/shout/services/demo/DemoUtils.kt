@@ -47,8 +47,13 @@ class DemoUtils(context: Context) {
     }
 
     private fun getMockResponseEvent(threadId: ThreadId): ShoutHandshakeEvent.IncomingHandshakeEvent {
+        val mockShoutMessage = ShoutHandshakeMessage.AcceptInvitationAndSharePublicKey(
+            getNewBobMockPublicKey(),
+            getNewBobMockSessionId()
+        )
+
         val mockResponseEvent = ShoutHandshakeEvent.IncomingHandshakeEvent(
-            ShoutHandshakeMessage.BeginningPublicKeyExchange(getNewBobMockPublicKey(), getNewBobMockSessionId()),
+            mockShoutMessage,
             threadId = threadId
         )
         return mockResponseEvent

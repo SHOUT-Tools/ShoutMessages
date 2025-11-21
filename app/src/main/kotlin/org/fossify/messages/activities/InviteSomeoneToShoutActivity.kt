@@ -12,7 +12,10 @@ import org.fossify.commons.helpers.NavigationIcon
 import org.fossify.messages.R
 import org.fossify.messages.databinding.ActivityNewShoutRelationshipBinding
 import org.fossify.messages.extensions.getThreadId
+import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.outgoingHandshakeUtils
+import org.fossify.messages.extensions.securePrefs
+import org.fossify.messages.extensions.shoutRelationshipsDB
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URI
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URIS
 import org.fossify.messages.helpers.THREAD_ID
@@ -67,11 +70,16 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
 
     private fun setupUI() {
         binding.buttonBeginConversation.isVisible = false
+        binding.viewActivityIndicator.isVisible = true
 
         binding.buttonBeginConversation.setOnClickListener {
             onClickBeginConversation()
         }
+    }
 
+    private fun setupUIForHandshakeIsComplete() {
+        binding.buttonBeginConversation.isVisible = true
+        binding.viewActivityIndicator.isVisible = false
     }
 
     private fun stashIncomingExtras() {
@@ -103,24 +111,56 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
 
         when(event) {
             is ShoutHandshakeEvent.IncomingHandshakeEvent -> {
-                val action = event.action
+                val threadId = event.threadId
 
-                when(action) {
+                when(val action = event.action) {
                     is ShoutHandshakeMessage.InvitationToSession -> {
-                        // TODO for final logic
+                        TODO("Accepting an incoming invite still needs to be implemented")
                     }
-                    is ShoutHandshakeMessage.BeginningPublicKeyExchange -> {
-                        // TODO: Handle key agreement
+                    is ShoutHandshakeMessage.AcceptInvitationAndSharePublicKey -> {
+                        val remotePublicKey = action.publicKey
+                        val remoteSessionId = action.sessionId
+
+                        takeCareOfKeyAgreement(remotePublicKey, remoteSessionId, threadId)
+
+                        setupUIForHandshakeIsComplete()
+
                     }
-                    is ShoutHandshakeMessage.ReciprocatingWithOwnPublicKey -> {}
-                        // TODO: Handle key completion
+                    is ShoutHandshakeMessage.ReciprocatingWithOwnPublicKey -> {
+                        TODO("Reciprocating in the Bob role is not yet implemented.")
+                    }
                 }
             }
             is ShoutHandshakeEvent.OutgoingHandshakeEvent -> {
                 return
             }
         }
+    }
 
+    private fun takeCareOfKeyAgreement(remotePublicKey: PublicKey, remoteSessionID: UUID, threadId: ThreadId) {
+        val localPrivateKey = securePrefs.getLongtermPrivatekeyForConvo(threadId)
+        val sharedMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(localPrivateKey, remotePublicKey)
+            ?: throw Exception("No shared message key was arrived at.")
+
+        // TODO: This is for demo purposes only
+        print("*** Shared message key: $sharedMessageKey")
+
+        if (sharedMessageKey != null) {
+            securePrefs.putLatestMessageKey(sharedMessageKey, threadId)
+            stashSessionId(remoteSessionID.toString(), threadId)
+        }
+
+    }
+
+    private fun stashSessionId(remoteSessionId: String, threadId: ThreadId) {
+        val recentlyCreatedShoutRelationship = shoutRelationshipsDB.getShoutRelationshipForConversation(threadId)
+            ?: throw Exception("Couldn't look up Shout relationship we needed to store remote session ID in")
+        if (recentlyCreatedShoutRelationship.remoteSessionId != null) {
+            print("Warning: There was already a remote session ID in place when we went to stash one. Something's not right")
+        }
+
+        recentlyCreatedShoutRelationship.remoteSessionId == remoteSessionId
+        shoutRelationshipsDB.insertOrUpdate(recentlyCreatedShoutRelationship)
     }
 
     private fun onClickBeginConversation() {
