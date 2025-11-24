@@ -27,7 +27,6 @@ enum class ShoutHandshakeCode(val byteValue: Byte) {
 
 class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
 
-
     val handshakeKeyUtils = context.keyAgreementUtils
     val shoutRelationshipsDb = context.shoutRelationshipsDB
     val securePrefs = context.securePrefs
@@ -39,7 +38,7 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
         ensureBackgroundThread {
             val shoutRelationship = shoutRelationshipsDb.getShoutRelationshipForConversation(threadId)
             when(val message: ShoutEncodableHandshakeMessage? = ShoutEncodableHandshakeMessage.decode(bytes)) {
-                is ShoutEncodableHandshakeMessage.InvitationToShout -> handleInvitationToShout(message, shoutRelationship, threadId)
+                is ShoutEncodableHandshakeMessage.InvitationToShout -> handleInvitationToShout(message, shoutRelationship)
                 is ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey -> handleAcceptanceOfInvitation(message, shoutRelationship)
                 is ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey -> handleReciprocalPublicKey(message, shoutRelationship)
                 null -> throw Exception("Could not categorize incoming encoded handshake step")
@@ -48,7 +47,7 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
     }
 
     // They have sent us a hash of their public key that we will use later to authenticate the whole public key.
-    private fun handleInvitationToShout(message: ShoutEncodableHandshakeMessage.InvitationToShout, relationship: ShoutRelationship?, threadId: ThreadId) {
+    private fun handleInvitationToShout(message: ShoutEncodableHandshakeMessage.InvitationToShout, relationship: ShoutRelationship?) {
         if (relationship != null) {
             print("Warning: We received an invite to start a Shout relationship, but we already had one. It might be a repeat.")
             if (relationship.weInitiatedHandshake) {
@@ -68,11 +67,11 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
     }
 
     // TODO: Wire this up to the AcceptShoutInvitationActivity
-    private fun userAcceptsInvitationToShout(invitationHash: InvitationHash, threadId: ThreadId) {
-        val newRelationship = invitedPartyEstablishesNewShoutRelationship(invitationHash, threadId)
+    private fun userAcceptsInvitationToShout(invitationHash: InvitationHash, threadId: ThreadId, phoneNumber: String) {
+        val newRelationship = invitedPartyEstablishesNewShoutRelationship(invitationHash, threadId, phoneNumber)
         ensureBackgroundThread {
             shoutRelationshipsDb.insertOrUpdate(newRelationship)
-            queueAcceptanceSendingInitialKey(newRelationship.threadId)
+            queueAcceptanceSendingInitialKey(newRelationship.threadId, phoneNumber)
         }
     }
 
@@ -88,7 +87,7 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
             throw Exception("The handshake is out of order. The Shout Relationship was not in a valid handshake state when the first public key came in.")
         }
 
-        queueReciprocatingWithOwnKey(shoutRelationship.threadId)
+        queueReciprocatingWithOwnKey(shoutRelationship.threadId, shoutRelationship.phoneNumber)
 
     }
 
@@ -104,7 +103,7 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
         }
     }
 
-    private fun invitedPartyEstablishesNewShoutRelationship(invitationHash: ByteArray, threadId: ThreadId): ShoutRelationship {
+    private fun invitedPartyEstablishesNewShoutRelationship(invitationHash: ByteArray, threadId: ThreadId, phoneNumber: String): ShoutRelationship {
         val publicKeyHashForAuthenticationLater = Base64.encodeToString(invitationHash, NO_WRAP)
         val newSessionId = UUID.randomUUID().toString()
 
@@ -115,7 +114,8 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
             invitationHash = publicKeyHashForAuthenticationLater,
             localSessionId = newSessionId,
             remoteSessionId = null,
-            messageNumber = 0
+            messageNumber = 0,
+            phoneNumber = phoneNumber
         )
         return newRelationship
     }
@@ -143,15 +143,15 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
         }
     }
 
-    fun queueAcceptanceSendingInitialKey(threadId: ThreadId) {
+    fun queueAcceptanceSendingInitialKey(threadId: ThreadId, phoneNumber: String) {
         val action = ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY
-        val newEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(action, threadId)
+        val newEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(action, threadId, phoneNumber)
         handshakeBus.post(newEvent)
     }
 
-    fun queueReciprocatingWithOwnKey(threadId: ThreadId) {
+    fun queueReciprocatingWithOwnKey(threadId: ThreadId, phoneNumber: String) {
         val action = ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY
-        val newEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(action, threadId)
+        val newEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(action, threadId, phoneNumber)
         handshakeBus.post(newEvent)
     }
 

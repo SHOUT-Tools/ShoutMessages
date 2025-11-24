@@ -78,7 +78,7 @@ class TransportDecodingUtils(val context: Context) {
             }
 
             if (message.seemsLikeHandshake()) {
-                incomingHandshakeMessagesUtils.handleMessageBody(message.body)
+                incomingHandshakeMessagesUtils.handleMessageBody(message.body, threadId)
             }
 
 

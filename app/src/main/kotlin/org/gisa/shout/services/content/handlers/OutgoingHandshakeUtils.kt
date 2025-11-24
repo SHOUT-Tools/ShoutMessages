@@ -8,8 +8,6 @@ import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.outgoingShoutUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.transportEncodingUtils
-import org.fossify.messages.models.shout.ShoutOngoingStatus
-import org.fossify.messages.models.shout.ShoutTransportMeta
 import org.gisa.shout.services.codec.ThreadId
 import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
@@ -18,7 +16,6 @@ import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import java.util.UUID
-import kotlin.random.Random
 
 val handshakeBus = EventBus()
 
@@ -28,18 +25,16 @@ interface EncodableShoutMessage {
 
 sealed class ShoutHandshakeEvent {
     class IncomingHandshakeEvent(val action: ShoutHandshakeMessage, val threadId: ThreadId): ShoutHandshakeEvent()
-    class OutgoingHandshakeEvent(val action: ShoutHandshakeCode, val threadId: ThreadId) : ShoutHandshakeEvent()
+    class OutgoingHandshakeEvent(val action: ShoutHandshakeCode, val threadId: ThreadId, val phoneNumber: String) : ShoutHandshakeEvent()
 }
 
 
 class OutgoingHandshakeUtils(val context: Context) {
-    private val conversationsDb = context.conversationsDB
     private val transportEncodingUtils = context.transportEncodingUtils
     private val keyAgreementUtils = context.keyAgreementUtils
     private val outgoingShoutUtils = context.outgoingShoutUtils
     private val securePrefs = context.securePrefs
 
-    val encryptionUtils = context.encryptionUtils
 
     // Starting point for launching handshake
 
@@ -47,8 +42,7 @@ class OutgoingHandshakeUtils(val context: Context) {
     fun dispatchHandshakeAction(event: ShoutHandshakeEvent) {
 
         if (event is ShoutHandshakeEvent.OutgoingHandshakeEvent) {
-            val action = event.action
-            dispatchHandshakeMessage(action, event.threadId)
+            dispatchHandshakeMessage(event)
         }
         else {
             // Incoming handshake event, handled elsewhere
@@ -59,13 +53,13 @@ class OutgoingHandshakeUtils(val context: Context) {
 
     // Setting up and dispatching typesafe encoded handshake messages.
 
-    fun dispatchHandshakeMessage(action: ShoutHandshakeCode, threadId: ThreadId) {
+    fun dispatchHandshakeMessage(event: ShoutHandshakeEvent.OutgoingHandshakeEvent) {
         val messageId = transportEncodingUtils.generateNewBufferId().toLong()
 
-        val handshakeMessage = when(action) {
-            ShoutHandshakeCode.INVITE_TO_SHOUT -> buildInvitationMessage(threadId)
-            ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY -> buildInitialPublicKeyMessage(threadId)
-            ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY -> getReciprocatingPublicKeyMessage(threadId)
+        val handshakeMessage = when(event.action) {
+            ShoutHandshakeCode.INVITE_TO_SHOUT -> buildInvitationMessage(event.threadId)
+            ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY -> buildInitialPublicKeyMessage(event.threadId)
+            ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY -> getReciprocatingPublicKeyMessage(event.threadId)
         }
 
         val encodedHandshakeMessage = handshakeMessage.encode()
@@ -77,13 +71,12 @@ class OutgoingHandshakeUtils(val context: Context) {
 
 
         ensureBackgroundThread {
-            val phoneNumber =
-                conversationsDb.getConversationWithThreadId(threadId)?.phoneNumber ?: throw Exception("Could not retrieve phone number from database")
 
             outgoingShoutUtils.sendHandshakeMessage(
                 fullHandshakeMessageAsText,
-                address = phoneNumber
+                address = event.phoneNumber
             )
+
         }
 
 

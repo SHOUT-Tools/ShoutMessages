@@ -22,7 +22,6 @@ import java.util.UUID
  *
  * For each conversation, our user generates a public-private key pair.
  * The corresponding private key can be kept in the Android keystore
- * (implementation TODO).
  *
  * TODO: Make sure foreign keys are set up
  */
@@ -38,46 +37,30 @@ data class ShoutRelationship (
     @ColumnInfo(name="remote_invitation_hash") var invitationHash: String?,
     @ColumnInfo(name="local_uuid") var localSessionId: String?,
     @ColumnInfo(name="remote_uuid") var remoteSessionId: String?,
+    @ColumnInfo(name="phone_number") var phoneNumber: String,
     @ColumnInfo(name="message_num") var messageNumber: Int
     ) {
 
     companion object {
 
-        fun beginRelationshipWithContact(context: Context, newThreadId: ThreadId) {
-            setupRelationshipAndKeys(context, newThreadId)
-            sendInvitationToShout(context, newThreadId)
-        }
-
-
-        private fun setupRelationshipAndKeys(context: Context, threadId: ThreadId) {
-            context.keyAgreementUtils.issueAndStashKeys(threadId)
+        fun beginRelationshipWithContact(context: Context, newThreadId: ThreadId, phoneNumber: String) {
+            context.keyAgreementUtils.issueAndStashKeys(newThreadId)
 
             val newRelationship = ShoutRelationship(
-                threadId = threadId,
+                threadId = newThreadId,
                 createdAt = UtilMisc.timestamp().toInt(),
                 weInitiatedHandshake = true,
                 invitationHash = null,
                 localSessionId = UUID.randomUUID().toString(),
                 remoteSessionId = null,
-                messageNumber = 0
+                messageNumber = 0,
+                phoneNumber = phoneNumber
             )
             ensureBackgroundThread {
                 context.shoutRelationshipsDB.insertOrUpdate(newRelationship)
             }
         }
 
-        private fun sendInvitationToShout(context: Context, threadId: ThreadId) {
-            val outgoingHandshakeUtils = context.outgoingHandshakeUtils
-            val handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, threadId)
-            outgoingHandshakeUtils.dispatchHandshakeAction(handshakeEvent)
-
-            if (Constants.DEMO_MODE) {
-                print("*** WARNING: Shout is in demo mode. ***")
-
-                context.demoUtils.pretendWeFinishShakingHands(threadId)
-
-            }
-        }
 
     }
 }

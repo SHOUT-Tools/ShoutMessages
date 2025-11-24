@@ -1,5 +1,6 @@
 package org.fossify.messages.activities
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -12,6 +13,7 @@ import org.fossify.commons.helpers.NavigationIcon
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.R
 import org.fossify.messages.databinding.ActivityNewShoutRelationshipBinding
+import org.fossify.messages.extensions.demoUtils
 import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.outgoingHandshakeUtils
@@ -24,9 +26,11 @@ import org.fossify.messages.helpers.THREAD_NUMBER
 import org.fossify.messages.helpers.THREAD_TEXT
 import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.helpers.IS_SHOUT_CONVERSATION
+import org.gisa.shout.Constants
 import org.gisa.shout.models.ShoutRelationship
 import org.gisa.shout.services.codec.ThreadId
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
+import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
 import org.gisa.shout.services.session.ShoutHandshakeMessage
 import org.greenrobot.eventbus.Subscribe
@@ -104,7 +108,20 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
 
         val newThreadId = issueThreadId(phoneNumber)
 
-        ShoutRelationship.beginRelationshipWithContact(applicationContext, newThreadId)
+        ShoutRelationship.beginRelationshipWithContact(applicationContext, newThreadId, phoneNumber)
+        sendInvitationToShout(newThreadId)
+    }
+
+    private fun sendInvitationToShout(threadId: ThreadId) {
+        val handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, threadId, phoneNumber)
+        outgoingHandshakeUtils.dispatchHandshakeAction(handshakeEvent)
+
+        if (Constants.DEMO_MODE) {
+            print("*** WARNING: Shout is in demo mode. ***")
+
+            demoUtils.pretendWeFinishShakingHands(threadId)
+
+        }
     }
 
     @Subscribe
