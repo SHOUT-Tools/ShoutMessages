@@ -19,11 +19,12 @@ class DemoUtils(context: Context) {
     fun pretendWeFinishShakingHands(threadId: ThreadId) {
         val bobKeyPair = keyAgreementUtils.issuePublicAndPrivateKeysForHandshake()
         val bobPublicKey = bobKeyPair!!.public
+        val bobPrivateKey = bobKeyPair!!.private
 
         val alicePublicKey = prefs.getLongtermPublicKeyForConvo(threadId)
         val alicePrivateKey = prefs.getLongtermPrivatekeyForConvo(threadId)
 
-        val bobMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(alicePrivateKey, alicePublicKey) as PBEKey
+        val bobMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(bobPrivateKey, alicePublicKey) as PBEKey
 
         val aliceMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(alicePrivateKey, bobPublicKey) as PBEKey
         prefs.putLatestMessageKey(aliceMessageKey, threadId)
