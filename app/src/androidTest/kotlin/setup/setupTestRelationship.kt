@@ -2,9 +2,8 @@ package setup
 
 import android.content.Context
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
-import org.fossify.messages.extensions.handshakeUtils
+import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.securePrefs
-import org.fossify.messages.models.Message
 import org.gisa.shout.services.codec.ThreadId
 import org.junit.Assert
 import javax.crypto.interfaces.PBEKey
@@ -14,7 +13,7 @@ class TestUtils(context: Context) {
 
     val context = getInstrumentation().targetContext
 
-    val handshakeUtils = context.handshakeUtils
+    val handshakeUtils = context.keyAgreementUtils
     val prefs = context.securePrefs
     var aliceMessageKeyPassword: String? = null
     var bobMessageKeyPassword: String? = null

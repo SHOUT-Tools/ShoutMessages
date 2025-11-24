@@ -17,9 +17,10 @@ class DemoUtils(context: Context) {
     val prefs = context.securePrefs
 
     fun pretendWeFinishShakingHands(threadId: ThreadId) {
-        val bobKeyPair = keyAgreementUtils.issuePublicAndPrivateKeysForHandshake()
-        val bobPublicKey = bobKeyPair!!.public
-        val bobPrivateKey = bobKeyPair!!.private
+        val bobKeyPair = keyAgreementUtils.issuePublicAndPrivateKeysForHandshake() ?: throw Exception("Could not issue key pair for demo.")
+
+        val bobPublicKey = bobKeyPair.public
+        val bobPrivateKey = bobKeyPair.private
 
         val alicePublicKey = prefs.getLongtermPublicKeyForConvo(threadId)
         val alicePrivateKey = prefs.getLongtermPrivatekeyForConvo(threadId)
@@ -29,9 +30,9 @@ class DemoUtils(context: Context) {
         val aliceMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(alicePrivateKey, bobPublicKey) as PBEKey
         prefs.putLatestMessageKey(aliceMessageKey, threadId)
 
-        assert(aliceMessageKey == bobMessageKey)
+        assert(aliceMessageKey.password.contentEquals(bobMessageKey.password))
 
-        print("Demo message key $aliceMessageKey")
+        print("Demo message key $aliceMessageKey.password")
 
         val mockResponseEvent = getMockResponseEvent(threadId)
 
