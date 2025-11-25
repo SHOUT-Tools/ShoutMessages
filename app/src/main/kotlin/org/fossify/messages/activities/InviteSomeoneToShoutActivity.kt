@@ -33,6 +33,7 @@ import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
 import org.gisa.shout.services.session.ShoutHandshakeMessage
+import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import java.security.PublicKey
 import java.util.UUID
@@ -67,11 +68,20 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
         beginShoutRelationship()
     }
 
+    override fun onStart() {
+        super.onStart()
+        EventBus.getDefault().register(this);
+    }
+
+    override fun onStop() {
+        super.onStop()
+        EventBus.getDefault().unregister(this)
+    }
+
     override fun onResume() {
         super.onResume()
         setupToolbar(binding.newShoutRelationshipToolbar, NavigationIcon.Arrow)
     }
-
 
     private fun setupUI() {
         binding.buttonBeginConversation.isVisible = false
@@ -85,8 +95,12 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
     private fun setupUIForHandshakeIsComplete() {
         binding.buttonBeginConversation.isVisible = true
         binding.viewActivityIndicator.isVisible = false
+        setProgressText("The handshake is complete.")
+    }
 
-        binding.textViewSubheadline.text = "The handshake is complete."
+    private fun setProgressText(text: String) {
+        binding.textViewSubheadline.text = text
+
     }
 
     private fun stashIncomingExtras() {
@@ -125,8 +139,7 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
     }
 
     @Subscribe
-    private fun handleIncomingHandshakeStep(event: ShoutHandshakeEvent) {
-        // TODO: For demo purposes this will automatically succeed and set message key.
+    fun handleIncomingHandshakeStep(event: ShoutHandshakeEvent) {
         // TODO: Final logic for a real incoming message
 
         when(event) {
@@ -148,6 +161,9 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
                     }
                     is ShoutHandshakeMessage.ReciprocatingWithOwnPublicKey -> {
                         TODO("Reciprocating in the Bob role is not yet implemented.")
+                    }
+                    is ShoutHandshakeMessage.DemoMockProgress -> {
+                        setProgressText(action.text)
                     }
                     is ShoutHandshakeMessage.DemoMockResolution -> {
                         setupUIForHandshakeIsComplete()

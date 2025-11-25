@@ -452,7 +452,8 @@ class ThreadActivity : SimpleActivity() {
     }
 
     fun setupHandshakeStatusAlert() {
-        val shoutRelationship = shoutRelationshipsDB.getShoutRelationshipForConversation(threadId)
+
+//        val shoutRelationship = shoutRelationshipsDB.getShoutRelationshipForConversation(threadId)
     // TODO: If the handshake is unfinished, reflect that in an alert
         // TODO: Click handle for taking us to the Handshake Activity Screen
 

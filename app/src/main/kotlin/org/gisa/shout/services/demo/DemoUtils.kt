@@ -25,6 +25,8 @@ class DemoUtils(context: Context) {
         val alicePublicKey = prefs.getLongtermPublicKeyForConvo(threadId)
         val alicePrivateKey = prefs.getLongtermPrivatekeyForConvo(threadId)
 
+        handshakeBus.post(ShoutHandshakeMessage.DemoMockProgress("Completing handshake..."))
+
         val bobMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(bobPrivateKey, alicePublicKey) as PBEKey
 
         val aliceMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(alicePrivateKey, bobPublicKey) as PBEKey

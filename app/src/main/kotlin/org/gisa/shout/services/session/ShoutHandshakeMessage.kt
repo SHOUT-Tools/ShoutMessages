@@ -8,5 +8,8 @@ sealed class ShoutHandshakeMessage {
     class AcceptInvitationAndSharePublicKey(val publicKey: PublicKey, val sessionId: UUID): ShoutHandshakeMessage()
     class ReciprocatingWithOwnPublicKey(val publicKey: PublicKey): ShoutHandshakeMessage()
 
+    class DemoMockProgress(val text: String): ShoutHandshakeMessage()
+
     class DemoMockResolution(): ShoutHandshakeMessage()
+
 }
