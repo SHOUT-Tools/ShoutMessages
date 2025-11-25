@@ -34,21 +34,19 @@ class DemoUtils(context: Context) {
 
         print("Demo message key $aliceMessageKey.password")
 
-        val mockResponseEvent = getMockResponseEvent(threadId)
+        val mockResponseEvent = getMockOtherPartyRespondsEvent(threadId)
 
         handshakeBus.post(mockResponseEvent)
 
-        // The handshake activity will then respond to this event it subscribes to.
+        // TODO: The handshake activity will then respond to this event it subscribes to.
 
-        // TODO: How do we then make the message key available to the incoming message?
+        // TODO: How do we then make the message key available to the incoming command line message?
+
         // Do we just make sure incoming messages all use Alice's key? I think so.
 
-        // We can also keep the message key static.
-
-        // How do we send messages from the command line? We could print to the log and then encrypt from that.
     }
 
-    private fun getMockResponseEvent(threadId: ThreadId): ShoutHandshakeEvent.IncomingHandshakeEvent {
+    private fun getMockOtherPartyRespondsEvent(threadId: ThreadId): ShoutHandshakeEvent.IncomingHandshakeEvent {
         val mockShoutMessage = ShoutHandshakeMessage.AcceptInvitationAndSharePublicKey(
             getNewBobMockPublicKey(),
             getNewBobMockSessionId()

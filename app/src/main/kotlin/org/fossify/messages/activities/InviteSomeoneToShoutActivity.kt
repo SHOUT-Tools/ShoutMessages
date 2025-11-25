@@ -149,6 +149,9 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
                     is ShoutHandshakeMessage.ReciprocatingWithOwnPublicKey -> {
                         TODO("Reciprocating in the Bob role is not yet implemented.")
                     }
+                    is ShoutHandshakeMessage.DemoMockResolution -> {
+                        setupUIForHandshakeIsComplete()
+                    }
                 }
             }
             is ShoutHandshakeEvent.OutgoingHandshakeEvent -> {
@@ -194,12 +197,20 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
         return threadId
     }
 
+
+    // Now that we have established a handshake...
+    private fun proceedToVerificationActivity() {
+        launchNextActivity(phoneNumber, name)
+    }
+
+    // TODO: This is copied from the NewConversation activity. Shall we just keep the flow going with all the same intent extras?
+
     private fun launchNextActivity(phoneNumber: String, name: String, body: String = "") {
         hideKeyboard()
         val numbers = phoneNumber.split(";").toSet()
         val number = if (numbers.size == 1) phoneNumber else Gson().toJson(numbers)
 
-        Intent(this, ThreadActivity::class.java).apply {
+        Intent(this, OutOfBandVerificationActivity::class.java).apply {
             putExtra(THREAD_ID, getThreadId(numbers))
             putExtra(THREAD_TITLE, name)
             putExtra(THREAD_TEXT, body.ifEmpty { intent.getStringExtra(Intent.EXTRA_TEXT) })
