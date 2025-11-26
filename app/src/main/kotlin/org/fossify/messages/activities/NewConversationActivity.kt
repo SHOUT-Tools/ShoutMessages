@@ -57,7 +57,7 @@ import java.util.Locale
 class NewConversationActivity : SimpleActivity() {
     private var allContacts = ArrayList<SimpleContact>()
     private var privateContacts = ArrayList<SimpleContact>()
-    private var shouldUseShoutEncryption = true
+    private var shouldUseShoutEncryption = true // TODO: Have this set by intent
 
     private val binding by viewBinding(ActivityNewConversationBinding::inflate)
 
@@ -88,9 +88,6 @@ class NewConversationActivity : SimpleActivity() {
             initContacts()
         }
 
-        binding.shoutToggleSwitch.setOnCheckedChangeListener { _, isChecked ->
-            shouldUseShoutEncryption = isChecked
-        }
     }
 
     override fun onResume() {

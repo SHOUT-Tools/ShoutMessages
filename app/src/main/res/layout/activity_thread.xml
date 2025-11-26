@@ -123,6 +123,7 @@
                 android:layout_width="wrap_content"
                 android:text="Handshake not setup yet!"
                 android:padding="10dp"
+                android:visibility="invisible"
                 />
 
             <com.google.android.material.switchmaterial.SwitchMaterial

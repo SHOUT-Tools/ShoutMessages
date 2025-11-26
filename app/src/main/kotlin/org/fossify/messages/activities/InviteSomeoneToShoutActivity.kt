@@ -32,9 +32,11 @@ import org.gisa.shout.services.codec.ThreadId
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
+import org.gisa.shout.services.content.handlers.handshakeBus
 import org.gisa.shout.services.session.ShoutHandshakeMessage
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
+import org.greenrobot.eventbus.ThreadMode
 import java.security.PublicKey
 import java.util.UUID
 
@@ -70,12 +72,13 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
 
     override fun onStart() {
         super.onStart()
-        EventBus.getDefault().register(this);
+        handshakeBus.register(this)
+
     }
 
     override fun onStop() {
         super.onStop()
-        EventBus.getDefault().unregister(this)
+        handshakeBus.unregister(this)
     }
 
     override fun onResume() {
@@ -138,7 +141,7 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
         }
     }
 
-    @Subscribe
+    @Subscribe(threadMode = ThreadMode.MAIN)
     fun handleIncomingHandshakeStep(event: ShoutHandshakeEvent) {
         // TODO: Final logic for a real incoming message
 

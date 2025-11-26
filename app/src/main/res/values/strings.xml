@@ -28,7 +28,7 @@
         <item quantity="other">and %d others</item>
     </plurals>
     <!-- New conversation -->
-    <string name="new_conversation">New conversation</string>
+    <string name="new_conversation">New Shout conversation</string>
     <string name="new_shout_relationship">New Shout contact</string>
     <string name="add_contact_or_number">Add Contact or Number…</string>
     <string name="suggestions">Suggestions</string>
