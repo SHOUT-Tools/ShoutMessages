@@ -3,6 +3,7 @@ package org.fossify.messages.activities
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.view.WindowManager
 import androidx.core.view.isVisible
 import com.google.gson.Gson
@@ -62,6 +63,8 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
             useTopSearchMenu = false
         )
 
+        HandshakeBus.bus.register(this)
+
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
         stashIncomingExtras()
         setupUI()
@@ -70,7 +73,9 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
 
     override fun onStart() {
         super.onStart()
-        HandshakeBus.bus.register(this)
+        Log.d("EVENTBUS_DEBUG", "REGISTERING subscriber: $this")
+        Log.d("EVENTBUS_DEBUG", "Using HandshakeBus instance: ${System.identityHashCode(HandshakeBus.bus)}")
+
     }
 
     override fun onStop() {

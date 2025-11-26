@@ -1,6 +1,7 @@
 package org.gisa.shout.services.demo
 
 import android.content.Context
+import android.util.Log
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.securePrefs
 import org.gisa.shout.services.codec.ThreadId
@@ -17,6 +18,8 @@ class DemoUtils(context: Context) {
     val prefs = context.securePrefs
 
     fun pretendWeFinishShakingHands(threadId: ThreadId) {
+        Log.d("EVENTBUS_DEBUG", "pretendWeFinishShakingHands called. Preparing to post.")
+
         val bobKeyPair = keyAgreementUtils.issuePublicAndPrivateKeysForHandshake() ?: throw Exception("Could not issue key pair for demo.")
 
         val bobPublicKey = bobKeyPair.public
@@ -25,11 +28,14 @@ class DemoUtils(context: Context) {
         val alicePublicKey = prefs.getLongtermPublicKeyForConvo(threadId)
         val alicePrivateKey = prefs.getLongtermPrivatekeyForConvo(threadId)
 
-        HandshakeBus.bus.post(ShoutHandshakeMessage.DemoMockProgress("Completing handshake..."))
+        val newMessage1 = ShoutHandshakeMessage.DemoMockProgress("Completing handshake...")
+        val newEvent1 = ShoutHandshakeEvent.IncomingHandshakeEvent(newMessage1, threadId)
+
+        HandshakeBus.bus.post(newEvent1)
 
         val bobMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(bobPrivateKey, alicePublicKey) as PBEKey
-
         val aliceMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(alicePrivateKey, bobPublicKey) as PBEKey
+
         prefs.putLatestMessageKey(aliceMessageKey, threadId)
 
         assert(aliceMessageKey.password.contentEquals(bobMessageKey.password))
@@ -37,7 +43,6 @@ class DemoUtils(context: Context) {
         print("Demo message key $aliceMessageKey.password")
 
         val mockResponseEvent = getMockOtherPartyRespondsEvent(threadId)
-
         HandshakeBus.bus.post(mockResponseEvent)
 
         // TODO: The handshake activity will then respond to this event it subscribes to.

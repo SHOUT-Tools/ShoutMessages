@@ -146,13 +146,13 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
     fun queueAcceptanceSendingInitialKey(threadId: ThreadId, phoneNumber: String) {
         val action = ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY
         val newEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(action, threadId, phoneNumber)
-        handshakeBus.post(newEvent)
+        HandshakeBus.bus.post(newEvent)
     }
 
     fun queueReciprocatingWithOwnKey(threadId: ThreadId, phoneNumber: String) {
         val action = ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY
         val newEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(action, threadId, phoneNumber)
-        handshakeBus.post(newEvent)
+        HandshakeBus.bus.post(newEvent)
     }
 
 }
