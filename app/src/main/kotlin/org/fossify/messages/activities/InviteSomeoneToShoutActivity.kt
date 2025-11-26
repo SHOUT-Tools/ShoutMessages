@@ -138,7 +138,9 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
         if (Constants.DEMO_MODE) {
             print("*** WARNING: Shout is in demo mode. ***")
 
-            demoUtils.pretendWeFinishShakingHands(threadId)
+            ensureBackgroundThread {
+                demoUtils.pretendWeFinishShakingHands(threadId)
+            }
 
         }
     }

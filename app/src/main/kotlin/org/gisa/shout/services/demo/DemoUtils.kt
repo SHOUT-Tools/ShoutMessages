@@ -10,7 +10,9 @@ import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
 import org.gisa.shout.services.session.ShoutHandshakeMessage
 import java.security.PublicKey
 import java.util.UUID
+import java.util.concurrent.TimeUnit
 import javax.crypto.interfaces.PBEKey
+
 
 class DemoUtils(context: Context) {
 
@@ -31,6 +33,8 @@ class DemoUtils(context: Context) {
         val newMessage1 = ShoutHandshakeMessage.DemoMockProgress("Completing handshake...")
         val newEvent1 = ShoutHandshakeEvent.IncomingHandshakeEvent(newMessage1, threadId)
 
+        TimeUnit.SECONDS.sleep(3)
+
         HandshakeBus.bus.post(newEvent1)
 
         val bobMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(bobPrivateKey, alicePublicKey) as PBEKey
@@ -43,14 +47,10 @@ class DemoUtils(context: Context) {
         print("Demo message key $aliceMessageKey.password")
 
         val mockResponseEvent = getMockOtherPartyRespondsEvent(threadId)
+
+        TimeUnit.SECONDS.sleep(3)
+
         HandshakeBus.bus.post(mockResponseEvent)
-
-        // TODO: The handshake activity will then respond to this event it subscribes to.
-
-        // TODO: How do we then make the message key available to the incoming command line message?
-
-        // Do we just make sure incoming messages all use Alice's key? I think so.
-
     }
 
     private fun getMockOtherPartyRespondsEvent(threadId: ThreadId): ShoutHandshakeEvent.IncomingHandshakeEvent {
