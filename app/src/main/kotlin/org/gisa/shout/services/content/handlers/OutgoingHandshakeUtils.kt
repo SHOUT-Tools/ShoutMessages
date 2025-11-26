@@ -1,6 +1,7 @@
 package org.gisa.shout.services.content.handlers
 
 import android.content.Context
+import kotlinx.coroutines.flow.MutableSharedFlow
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.conversationsDB
 import org.fossify.messages.extensions.encryptionUtils
@@ -17,7 +18,6 @@ import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import java.util.UUID
 
-val handshakeBus = EventBus()
 
 interface EncodableShoutMessage {
     fun encode(): ByteArray

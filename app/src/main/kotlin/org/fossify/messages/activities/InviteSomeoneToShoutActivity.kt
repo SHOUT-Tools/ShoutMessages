@@ -1,6 +1,5 @@
 package org.fossify.messages.activities
 
-import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -29,12 +28,11 @@ import org.fossify.messages.helpers.IS_SHOUT_CONVERSATION
 import org.gisa.shout.Constants
 import org.gisa.shout.models.ShoutRelationship
 import org.gisa.shout.services.codec.ThreadId
+import org.gisa.shout.services.content.handlers.HandshakeBus
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
-import org.gisa.shout.services.content.handlers.handshakeBus
 import org.gisa.shout.services.session.ShoutHandshakeMessage
-import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import java.security.PublicKey
@@ -72,13 +70,12 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
 
     override fun onStart() {
         super.onStart()
-        handshakeBus.register(this)
-
+        HandshakeBus.bus.register(this)
     }
 
     override fun onStop() {
         super.onStop()
-        handshakeBus.unregister(this)
+        HandshakeBus.bus.unregister(this)
     }
 
     override fun onResume() {
@@ -112,7 +109,7 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
             name = intent.getStringExtra(THREAD_TITLE).toString()
             phoneNumber = intent.getStringExtra(THREAD_NUMBER).toString()
         }
-        catch ( e:Exception) {
+        catch (e:Exception) {
             print("Exception: Did not receive phone number needed to create new Shout encryption relationship")
         }
     }

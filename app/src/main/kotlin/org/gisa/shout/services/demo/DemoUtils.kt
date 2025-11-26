@@ -4,8 +4,8 @@ import android.content.Context
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.securePrefs
 import org.gisa.shout.services.codec.ThreadId
+import org.gisa.shout.services.content.handlers.HandshakeBus
 import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
-import org.gisa.shout.services.content.handlers.handshakeBus
 import org.gisa.shout.services.session.ShoutHandshakeMessage
 import java.security.PublicKey
 import java.util.UUID
@@ -25,7 +25,7 @@ class DemoUtils(context: Context) {
         val alicePublicKey = prefs.getLongtermPublicKeyForConvo(threadId)
         val alicePrivateKey = prefs.getLongtermPrivatekeyForConvo(threadId)
 
-        handshakeBus.post(ShoutHandshakeMessage.DemoMockProgress("Completing handshake..."))
+        HandshakeBus.bus.post(ShoutHandshakeMessage.DemoMockProgress("Completing handshake..."))
 
         val bobMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(bobPrivateKey, alicePublicKey) as PBEKey
 
@@ -38,7 +38,7 @@ class DemoUtils(context: Context) {
 
         val mockResponseEvent = getMockOtherPartyRespondsEvent(threadId)
 
-        handshakeBus.post(mockResponseEvent)
+        HandshakeBus.bus.post(mockResponseEvent)
 
         // TODO: The handshake activity will then respond to this event it subscribes to.
 
