@@ -44,6 +44,10 @@ private const val POS_BODY_STARTS = 6
  *
  */
 
+fun Message.seemsLikeShoutMessage(): Boolean {
+    return SHOUT_METADATA_REGEX.containsMatchIn(this.body)
+}
+
 class TransportDecodingUtils(val context: Context) {
     private val messagePartsDb = context.shoutMessagePartsDB
     private val shoutsDb = context.shoutsDB
@@ -52,9 +56,7 @@ class TransportDecodingUtils(val context: Context) {
     private val decryptedMessageUtils = context.decryptedMessageUtils
     private val incomingHandshakeMessagesUtils = context.incomingHandshakeMessagesUtils
 
-    fun Message.seemsLikeShoutMessage(): Boolean {
-        return SHOUT_METADATA_REGEX.containsMatchIn(this.body)
-    }
+
 
     fun Message.seemsLikeHandshake(): Boolean {
         val bytes = Base64.decode(this.body, NO_WRAP)
@@ -66,7 +68,6 @@ class TransportDecodingUtils(val context: Context) {
             false
         }
     }
-
 
 
     // TODO: Placeholder stuff

@@ -17,9 +17,20 @@ import org.fossify.messages.extensions.*
 import org.fossify.messages.helpers.ReceiverUtils.isMessageFilteredOut
 import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.Message
+import org.gisa.shout.services.codec.ThreadId
+import org.gisa.shout.services.codec.TransportDecodingUtils
+import org.gisa.shout.services.codec.seemsLikeShoutMessage
 
 class SmsReceiver : BroadcastReceiver() {
+
+    private lateinit var transportDecodingUtils: TransportDecodingUtils
+
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != "android.provider.Telephony.SMS_RECEIVED") {
+            return
+        }
+        this.transportDecodingUtils = context.transportDecodingUtils
+
         val messages = Telephony.Sms.Intents.getMessagesFromIntent(intent)
         var address = ""
         var body = ""
@@ -41,6 +52,7 @@ class SmsReceiver : BroadcastReceiver() {
                 date = System.currentTimeMillis()
                 threadId = context.getThreadId(address)
             }
+
             if (context.baseConfig.blockUnknownNumbers) {
                 val simpleContactsHelper = SimpleContactsHelper(context)
                 simpleContactsHelper.exists(address, privateCursor) { exists ->
@@ -54,14 +66,14 @@ class SmsReceiver : BroadcastReceiver() {
         }
     }
 
-    fun handleMessage(
+    private fun handleMessage(
         context: Context,
         address: String,
         subject: String,
         body: String,
         date: Long,
         read: Int,
-        threadId: Long,
+        threadId: ThreadId,
         type: Int,
         subscriptionId: Int,
         status: Int
@@ -116,10 +128,22 @@ class SmsReceiver : BroadcastReceiver() {
                     if (context.config.isArchiveAvailable) {
                         context.updateConversationArchivedStatus(threadId, false)
                     }
+                    handlePotentialShoutMessage(message, threadId)
                     refreshMessages()
                     context.showReceivedMessageNotification(newMessageId, address, body, threadId, bitmap)
                 }
             }
         }
     }
+
+    private fun handlePotentialShoutMessage(message: Message, threadId: ThreadId) {
+        if (!message.seemsLikeShoutMessage()) {
+            throw Exception("This might not be a Shout message segment, because we can't find a metadata preamble")
+        }
+        val newShout = transportDecodingUtils.decode(message, threadId)
+        TODO("Implement adding new Shout to the DB.")
+//        shoutUtils.insertNewShout(it)
+    }
+
+
 }

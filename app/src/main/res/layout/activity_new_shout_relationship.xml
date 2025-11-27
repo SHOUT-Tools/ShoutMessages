@@ -27,7 +27,7 @@
             android:layout_height="wrap_content"
             android:text="Inviting them to Shout."
             android:textColor="@android:color/black"
-            android:textSize="22sp"
+            android:textSize="36sp"
             />
 
         <TextView
@@ -36,17 +36,17 @@
             android:layout_height="wrap_content"
             android:text="Sending invite..."
             android:textColor="@android:color/black"
-            android:textSize="16sp"
+            android:textSize="24sp"
             android:layout_below="@id/text_view_headline"
             />
 
-
         <Button
-            android:id="@+id/button_begin_conversation"
+            android:id="@+id/button_begin_verification"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Start encrypted conversation"
+            android:text="Begin verification"
             android:layout_marginTop="16dp"
+            android:textSize="24sp"
             android:layout_below="@id/text_view_subheadline"
         />
 
@@ -57,6 +57,26 @@
             android:indeterminateOnly="true"
             android:keepScreenOn="true"
             android:layout_below="@id/text_view_subheadline"
+        />
+
+        <TextView
+            android:id="@+id/text_view_verification_code"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="48dp"
+            android:layout_below="@id/text_view_subheadline"
+            android:visibility="gone"
+        />
+
+        <Button
+            android:id="@+id/button_proceed_to_conversation"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Yes, the numbers match."
+            android:layout_marginTop="16dp"
+            android:textSize="24sp"
+            android:layout_below="@id/text_view_subheadline"
+            android:visibility="gone"
         />
 
     </RelativeLayout>

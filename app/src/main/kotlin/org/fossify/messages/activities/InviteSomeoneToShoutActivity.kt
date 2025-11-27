@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
+import android.view.View
 import android.view.WindowManager
 import androidx.core.view.isVisible
 import com.google.gson.Gson
@@ -89,21 +90,25 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
     }
 
     private fun setupUI() {
-        binding.buttonBeginConversation.isVisible = false
+        binding.buttonBeginVerification.isVisible = false
         binding.viewActivityIndicator.isVisible = true
 
-        binding.buttonBeginConversation.setOnClickListener {
-            onClickBeginConversation()
+        binding.buttonBeginVerification.setOnClickListener {
+            onClickBeginVerification()
         }
     }
 
     private fun setupUIForHandshakeIsComplete() {
-        binding.buttonBeginConversation.isVisible = true
+        binding.buttonBeginVerification.isVisible = true
         binding.viewActivityIndicator.isVisible = false
-        setProgressText("The handshake is complete.")
+        setStatusText("The handshake is complete. Just one more step to make sure the connection is authentic.")
     }
 
-    private fun setProgressText(text: String) {
+    private fun setHeadline(text: String) {
+        binding.textViewHeadline.text = text
+    }
+
+    private fun setStatusText(text: String) {
         binding.textViewSubheadline.text = text
 
     }
@@ -170,7 +175,7 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
                         TODO("Reciprocating in the Bob role is not yet implemented.")
                     }
                     is ShoutHandshakeMessage.DemoMockProgress -> {
-                        setProgressText(action.text)
+                        setStatusText(action.text)
                     }
                     is ShoutHandshakeMessage.DemoMockResolution -> {
                         setupUIForHandshakeIsComplete()
@@ -211,6 +216,14 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
         }
     }
 
+    private fun onClickBeginVerification() {
+        setHeadline("Verification")
+        setStatusText("One last step. To make sure the connection is authentic, get in touch with your contact and make sure you can both see the same number.")
+        binding.buttonBeginVerification.visibility = View.GONE
+        binding.buttonProceedToConversation.visibility = View.VISIBLE
+
+    }
+
     private fun onClickBeginConversation() {
         launchNextActivity(phoneNumber, name)
     }
@@ -221,19 +234,13 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
     }
 
 
-    // Now that we have established a handshake...
-    private fun proceedToVerificationActivity() {
-        launchNextActivity(phoneNumber, name)
-    }
-
-    // TODO: This is copied from the NewConversation activity. Shall we just keep the flow going with all the same intent extras?
-
+    
     private fun launchNextActivity(phoneNumber: String, name: String, body: String = "") {
         hideKeyboard()
         val numbers = phoneNumber.split(";").toSet()
         val number = if (numbers.size == 1) phoneNumber else Gson().toJson(numbers)
 
-        Intent(this, OutOfBandVerificationActivity::class.java).apply {
+        Intent(this, ThreadActivity::class.java).apply {
             putExtra(THREAD_ID, getThreadId(numbers))
             putExtra(THREAD_TITLE, name)
             putExtra(THREAD_TEXT, body.ifEmpty { intent.getStringExtra(Intent.EXTRA_TEXT) })

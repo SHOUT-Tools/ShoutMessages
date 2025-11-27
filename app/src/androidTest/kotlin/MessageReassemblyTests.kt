@@ -26,7 +26,7 @@ class MessageReassemblyTests {
     lateinit var reassemblyUtils: ReassemblyUtils
     lateinit var messagePartsDb: ShoutMessagePartsDao
     val TEST_BUFFER_ID = 999
-    val TEST_PHONE = "8056440275"   // TODO: Standardize phone when used as primary key in Shout funcs
+    val TEST_PHONE = "8056440275"
     val TEST_RES_NAME = "shout_concept"
 
     @Before

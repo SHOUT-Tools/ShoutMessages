@@ -21,7 +21,7 @@ class AesGcmCipher(private val threadId: Long, context: Context) {
 
             val cipher = Cipher.getInstance(CIPHER_ALG)
             cipher.init(Cipher.ENCRYPT_MODE, messageKey)
-            val iv = cipher.getIV() // Initialization vector.
+            val iv = cipher.iv // Initialization vector.
             val ciphertext = ByteArray(IV_SIZE + cipher.getOutputSize(plaintext.size))
 
             // TODO: Is there a safer way to do this in java.security?

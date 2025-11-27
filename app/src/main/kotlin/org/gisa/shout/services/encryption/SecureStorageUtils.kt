@@ -102,10 +102,7 @@ class SecureStorageUtils1_5(val context: Context) {
     }
 
     fun getLatestMessageKey(threadId: ThreadId): SecretKey {
-        val messageKeyEncodedBase64 = getKeyString(ShoutKeyType.MESSAGE_KEY, threadId)
-        if (messageKeyEncodedBase64 == null) {
-            throw Error("Could not get latest message key")
-        }
+        val messageKeyEncodedBase64 = getKeyString(ShoutKeyType.MESSAGE_KEY, threadId) ?: throw Error("Could not get latest message key")
         val decoded = keyUtils.decode(messageKeyEncodedBase64)
         return SecretKeySpec(decoded, "AES")
     }

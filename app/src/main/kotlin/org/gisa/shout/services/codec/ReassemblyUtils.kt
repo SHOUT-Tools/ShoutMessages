@@ -27,11 +27,7 @@ class ReassemblyUtils(val context: Context) {
             return ShoutMessageCompletionStatus.INCOMPLETE_NO_TERMINAL_YET(recentParts.size, mostRecentPartTimestamp)
         }
 
-        val missingPartIndices = getMissingPartsIndices(recentParts)
-
-        if (missingPartIndices == null) {
-            return ShoutMessageCompletionStatus.COMPLETE
-        }
+        val missingPartIndices = getMissingPartsIndices(recentParts) ?: return ShoutMessageCompletionStatus.COMPLETE
 
         return ShoutMessageCompletionStatus.INCOMPLETE_FINISHED_WITH_MISSING_PARTS(
             numParts = recentParts.size,
