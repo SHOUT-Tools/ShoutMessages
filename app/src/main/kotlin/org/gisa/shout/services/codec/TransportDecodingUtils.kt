@@ -14,8 +14,6 @@ import org.fossify.messages.models.shout.Shout
 import org.fossify.messages.models.shout.ShoutOngoingStatus
 import org.fossify.messages.models.shout.ShoutTransportMeta
 import org.gisa.shout.Constants
-import org.gisa.shout.Constants.MESSAGE_AUTH_LENGTH
-import org.gisa.shout.Constants.MESSAGE_NONCE_LENGTH
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutMessageCompletionStatus
 import org.gisa.shout.models.ShoutMessagePart
@@ -72,39 +70,33 @@ class TransportDecodingUtils(val context: Context) {
 
     // TODO: Placeholder stuff
 
-    fun decode(message: Message, threadId: ThreadId) {
-        try {
-            if (!message.seemsLikeShoutMessage()) {
-                throw Exception("Did not find valid Shout transport metadata")
-            }
-
-            if (message.seemsLikeHandshake()) {
-                incomingHandshakeMessagesUtils.handleMessageBody(message.body, threadId)
-            }
-
-
-            val transportMeta = getTransportMetaFromBody(message.body) ?: throw Exception("Could not retrieve transport meta from SMS message body.")
-
-            val newMessagePart = messageToMessagePart(message) ?: throw Exception("Trouble creating a message part")
-            messagePartsDb.insertOrUpdate(newMessagePart)
-
-            val bufferId = newMessagePart.bufferId // Parent ID for the set of all parts we are trying to reassemble
-            var completionState: ShoutMessageCompletionStatus? = null
-
-            if (newMessagePart.potentiallyCompletesShoutMessage()) {
-                completionState = getCompletionStatus(bufferId)
-            }
-
-            when (completionState) {
-                ShoutMessageCompletionStatus.COMPLETE -> decodeMessageUsingShoutTransportMeta(transportMeta, threadId)
-                is ShoutMessageCompletionStatus.INCOMPLETE_FINISHED_WITH_MISSING_PARTS -> handleIncompleteMessage(bufferId)
-                is ShoutMessageCompletionStatus.INCOMPLETE_NO_TERMINAL_YET -> return // Still waiting for remaining parts
-                else -> { return }
-            }
+    fun decodeIntoShoutParts(message: Message, threadId: ThreadId) {
+        if (!message.seemsLikeShoutMessage()) {
+            throw Exception("Did not find valid Shout transport metadata")
         }
 
-        catch(e: Exception) {
-            print(e.message)
+        if (message.seemsLikeHandshake()) {
+            // Handshakes do not come with transport meta
+            incomingHandshakeMessagesUtils.handleMessageBody(message.body, threadId)
+        }
+
+        val transportMeta = getTransportMetaFromBody(message.body) ?: throw Exception("Could not retrieve transport meta from SMS message body.")
+
+        val newMessagePart = messageToMessagePart(message) ?: throw Exception("Trouble creating a message part")
+        messagePartsDb.insertOrUpdate(newMessagePart)
+
+        val bufferId = newMessagePart.bufferId // Parent ID for the set of all parts we are trying to reassemble
+        var completionState: ShoutMessageCompletionStatus? = null
+
+        if (newMessagePart.potentiallyCompletesShoutMessage()) {
+            completionState = getCompletionStatus(bufferId)
+        }
+
+        when (completionState) {
+            ShoutMessageCompletionStatus.COMPLETE -> decodeMessageUsingShoutTransportMeta(transportMeta, threadId)
+            is ShoutMessageCompletionStatus.INCOMPLETE_FINISHED_WITH_MISSING_PARTS -> handleIncompleteMessage(bufferId)
+            is ShoutMessageCompletionStatus.INCOMPLETE_NO_TERMINAL_YET -> return // Still waiting for remaining parts
+            else -> { return }
         }
     }
 
@@ -137,7 +129,7 @@ class TransportDecodingUtils(val context: Context) {
     fun decodeReassembledString(completeEncryptedString: String, threadId: ThreadId): ByteArray {
         val allEncryptedBytes = Base64.decode(completeEncryptedString, NO_WRAP)
 
-        // TODO: Reinstate nonce and auth, we've disabled this for testing.
+        // TODO: Reinstate nonce and auth, we've disabled those for testing.
 
 //        val bytesMinusNonce = allEncryptedBytes.drop(MESSAGE_NONCE_LENGTH)
 //        val messageAuth = bytesMinusNonce.takeLast(MESSAGE_AUTH_LENGTH).toByteArray()

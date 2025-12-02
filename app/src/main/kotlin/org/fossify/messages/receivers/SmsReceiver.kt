@@ -140,9 +140,12 @@ class SmsReceiver : BroadcastReceiver() {
         if (!message.seemsLikeShoutMessage()) {
             throw Exception("This might not be a Shout message segment, because we can't find a metadata preamble")
         }
-        val newShout = transportDecodingUtils.decode(message, threadId)
-        TODO("Implement adding new Shout to the DB.")
-//        shoutUtils.insertNewShout(it)
+        try {
+            transportDecodingUtils.decodeIntoShoutParts(message, threadId)
+        }
+        catch(e: Exception) {
+            print(e.message)
+        }
     }
 
 
