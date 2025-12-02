@@ -140,12 +140,7 @@ class SmsReceiver : BroadcastReceiver() {
         if (!message.seemsLikeShoutMessage()) {
             throw Exception("This might not be a Shout message segment, because we can't find a metadata preamble")
         }
-        try {
-            transportDecodingUtils.decodeIntoShoutParts(message, threadId)
-        }
-        catch(e: Exception) {
-            print(e.message)
-        }
+        transportDecodingUtils.handleInShoutDecoder(message, threadId)
     }
 
 

@@ -70,33 +70,39 @@ class TransportDecodingUtils(val context: Context) {
 
     // TODO: Placeholder stuff
 
-    fun decodeIntoShoutParts(message: Message, threadId: ThreadId) {
-        if (!message.seemsLikeShoutMessage()) {
-            throw Exception("Did not find valid Shout transport metadata")
-        }
 
-        if (message.seemsLikeHandshake()) {
-            // Handshakes do not come with transport meta
-            incomingHandshakeMessagesUtils.handleMessageBody(message.body, threadId)
-        }
+    // Main handler flow for SMS messages that may constitute Shout message parts
+    fun handleInShoutDecoder(message: Message, threadId: ThreadId) {
+        try {
+            if (!message.seemsLikeShoutMessage()) {
+                throw Exception("Did not find valid Shout transport metadata")
+            }
 
-        val transportMeta = getTransportMetaFromBody(message.body) ?: throw Exception("Could not retrieve transport meta from SMS message body.")
+            if (message.seemsLikeHandshake()) {
+                // Handshakes do not come with transport meta
+                incomingHandshakeMessagesUtils.handleMessageBody(message.body, threadId)
+            }
 
-        val newMessagePart = messageToMessagePart(message) ?: throw Exception("Trouble creating a message part")
-        messagePartsDb.insertOrUpdate(newMessagePart)
+            val transportMeta = getTransportMetaFromBody(message.body) ?: throw Exception("Could not retrieve transport meta from SMS message body.")
 
-        val bufferId = newMessagePart.bufferId // Parent ID for the set of all parts we are trying to reassemble
-        var completionState: ShoutMessageCompletionStatus? = null
+            val newMessagePart = messageToMessagePart(message) ?: throw Exception("Trouble creating a message part")
+            messagePartsDb.insertOrUpdate(newMessagePart)
 
-        if (newMessagePart.potentiallyCompletesShoutMessage()) {
-            completionState = getCompletionStatus(bufferId)
-        }
+            val bufferId = newMessagePart.bufferId // Parent ID for the set of all parts we are trying to reassemble
+            var completionState: ShoutMessageCompletionStatus? = null
 
-        when (completionState) {
-            ShoutMessageCompletionStatus.COMPLETE -> decodeMessageUsingShoutTransportMeta(transportMeta, threadId)
-            is ShoutMessageCompletionStatus.INCOMPLETE_FINISHED_WITH_MISSING_PARTS -> handleIncompleteMessage(bufferId)
-            is ShoutMessageCompletionStatus.INCOMPLETE_NO_TERMINAL_YET -> return // Still waiting for remaining parts
-            else -> { return }
+            if (newMessagePart.potentiallyCompletesShoutMessage()) {
+                completionState = getCompletionStatus(bufferId)
+            }
+
+            when (completionState) {
+                ShoutMessageCompletionStatus.COMPLETE -> decodeMessageUsingShoutTransportMeta(transportMeta, threadId)
+                is ShoutMessageCompletionStatus.INCOMPLETE_FINISHED_WITH_MISSING_PARTS -> handleIncompleteMessage(bufferId)
+                is ShoutMessageCompletionStatus.INCOMPLETE_NO_TERMINAL_YET -> return // Still waiting for remaining parts
+                else -> { return }
+            }
+        } catch(e: Exception) {
+            print(e.message)
         }
     }
 
