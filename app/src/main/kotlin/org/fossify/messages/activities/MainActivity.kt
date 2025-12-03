@@ -751,7 +751,7 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun getShoutThreadIds(): List<Long> {
-        return shoutRelationships.map { relationship ->
+        return shoutRelationships.mapNotNull { relationship ->
             relationship.threadId
         }
     }

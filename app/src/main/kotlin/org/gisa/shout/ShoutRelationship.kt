@@ -31,7 +31,7 @@ typealias ShoutRelationshipId = Int
 @Entity(tableName = "shout_relationships")
 data class ShoutRelationship (
     @PrimaryKey(autoGenerate = true) val id: ShoutRelationshipId = 0,
-    @ColumnInfo(name="thread_id") val threadId: ThreadId? = null,
+    @ColumnInfo(name="thread_id") val threadId: ThreadId,
     @ColumnInfo(name="created_at") val createdAt: Int,
     @ColumnInfo(name="local_user_initiated_handshake") val weInitiatedHandshake: Boolean,
     @ColumnInfo(name="remote_invitation_hash") var invitationHash: String?,
