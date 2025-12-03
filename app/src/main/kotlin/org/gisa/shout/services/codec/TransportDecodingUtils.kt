@@ -3,6 +3,7 @@ package org.gisa.shout.services.codec
 import android.content.Context
 import android.util.Base64
 import android.util.Base64.NO_WRAP
+import android.util.Log
 import org.fossify.messages.extensions.decryptedMessageUtils
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
@@ -54,7 +55,6 @@ class TransportDecodingUtils(val context: Context) {
     private val incomingHandshakeMessagesUtils = context.incomingHandshakeMessagesUtils
 
 
-
     fun Message.seemsLikeHandshake(): Boolean {
         val bytes = Base64.decode(this.body, NO_WRAP)
         return try {
@@ -73,13 +73,11 @@ class TransportDecodingUtils(val context: Context) {
     // Main handler flow for SMS messages that may constitute Shout message parts
     fun handleInShoutDecoder(message: Message, threadId: ThreadId) {
         try {
-            if (!message.seemsLikeShoutMessage()) {
-                throw Exception("Did not find valid Shout transport metadata")
-            }
 
             if (message.seemsLikeHandshake()) {
-                // Handshakes do not come with transport meta
+                // Handshakes do not come with transport meta, so don't bother looking for transport meta
                 incomingHandshakeMessagesUtils.handleMessageBody(message.body, threadId)
+                return
             }
 
             val transportMeta = getTransportMetaFromBody(message.body) ?: throw Exception("Could not retrieve transport meta from SMS message body.")
@@ -101,7 +99,7 @@ class TransportDecodingUtils(val context: Context) {
                 else -> { return }
             }
         } catch(e: Exception) {
-            print(e.message)
+            Log.d("SHOUT", e.message ?: "Something went wrong in decoding this message.")
         }
     }
 

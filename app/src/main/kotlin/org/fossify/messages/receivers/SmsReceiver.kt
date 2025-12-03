@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.Handler
 import android.os.Looper
 import android.provider.Telephony
+import android.util.Log
 import org.fossify.commons.extensions.baseConfig
 import org.fossify.commons.extensions.getMyContactsCursor
 import org.fossify.commons.extensions.isNumberBlocked
@@ -26,10 +27,12 @@ class SmsReceiver : BroadcastReceiver() {
     private lateinit var transportDecodingUtils: TransportDecodingUtils
 
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != "android.provider.Telephony.SMS_RECEIVED") {
-            return
-        }
         this.transportDecodingUtils = context.transportDecodingUtils
+
+        // TODO: Fine-tune this because it was rejecting legit SMS intents
+//        if (intent.action != "android.provider.Telephony.SMS_RECEIVED") {
+//            return
+//        }
 
         val messages = Telephony.Sms.Intents.getMessagesFromIntent(intent)
         var address = ""
@@ -138,10 +141,10 @@ class SmsReceiver : BroadcastReceiver() {
 
     private fun handlePotentialShoutMessage(message: Message, threadId: ThreadId) {
         if (!message.seemsLikeShoutMessage()) {
-            throw Exception("This might not be a Shout message segment, because we can't find a metadata preamble")
+            Log.d("SHOUT", "This doesn't seem to be a Shout segment, because we can't find a metadata preamble")
+            return
         }
         transportDecodingUtils.handleInShoutDecoder(message, threadId)
     }
-
 
 }

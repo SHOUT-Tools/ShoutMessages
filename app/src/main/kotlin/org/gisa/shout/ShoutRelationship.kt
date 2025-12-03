@@ -31,7 +31,7 @@ typealias ShoutRelationshipId = Int
 @Entity(tableName = "shout_relationships")
 data class ShoutRelationship (
     @PrimaryKey(autoGenerate = true) val id: ShoutRelationshipId = 0,
-    @ColumnInfo(name="thread_id") val threadId: ThreadId,
+    @ColumnInfo(name="thread_id") val threadId: ThreadId? = null,
     @ColumnInfo(name="created_at") val createdAt: Int,
     @ColumnInfo(name="local_user_initiated_handshake") val weInitiatedHandshake: Boolean,
     @ColumnInfo(name="remote_invitation_hash") var invitationHash: String?,
@@ -44,6 +44,11 @@ data class ShoutRelationship (
     companion object {
 
         fun beginRelationshipWithContact(context: Context, newThreadId: ThreadId, phoneNumber: String) {
+            if (doesRelationshipExistAlready(newThreadId, context)) {
+                throw Exception("Tried to start a new Shout relationship but there was already an existing relationship for the supposedly new thread ID $newThreadId")
+                // TODO: Check if keys exist too, because if they don't something has gone wrong.
+            }
+
             context.keyAgreementUtils.issueAndStashKeys(newThreadId)
 
             val newRelationship = ShoutRelationship(
@@ -59,6 +64,14 @@ data class ShoutRelationship (
             ensureBackgroundThread {
                 context.shoutRelationshipsDB.insertOrUpdate(newRelationship)
             }
+        }
+
+        private fun doesRelationshipExistAlready(newThreadId: ThreadId, context: Context): Boolean {
+            val existingRelationship = context.shoutRelationshipsDB.getShoutRelationshipForConversation(newThreadId)
+            if (existingRelationship != null) {
+                return true
+            }
+            return false
         }
 
 
