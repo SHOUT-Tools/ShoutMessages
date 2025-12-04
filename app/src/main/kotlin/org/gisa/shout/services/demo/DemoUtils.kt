@@ -3,7 +3,6 @@ package org.gisa.shout.services.demo
 import android.content.Context
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.securePrefs
 import org.gisa.shout.models.ShoutRelationship
@@ -19,7 +18,6 @@ import kotlinx.coroutines.*
 import org.fossify.messages.extensions.shoutRelationshipsDB
 import org.gisa.shout.Constants
 import org.gisa.shout.UtilMisc
-import kotlin.coroutines.coroutineContext
 
 
 class DemoUtils(context: Context) {
@@ -90,21 +88,29 @@ class DemoUtils(context: Context) {
     }
 
     fun setupDemoRelationship() {
+        if (Constants.DEMO_MODE) {
 
-        val demoRelationship = ShoutRelationship(
-            threadId = Constants.DEMO_THREAD_NUM,
-            createdAt = UtilMisc.timestamp().toInt(),
-            weInitiatedHandshake = true,
-            invitationHash = null,
-            localSessionId = null,
-            remoteSessionId = null,
-            phoneNumber = "+18056440275",
-            messageNumber = 0
-        )
+            CoroutineScope(Dispatchers.IO).launch {
+                val threadId = Constants.DEMO_THREAD_ID
+                val existingRelationship = relationshipsDb.getShoutRelationshipForConversation(threadId)
+                if (existingRelationship != null) {
+                    Log.d("SHOUT", "We already have the demo Shout Relationship in place.")
+                }
 
-        CoroutineScope(Dispatchers.IO).launch {
-            relationshipsDb.insertOrUpdate(demoRelationship)
+                val demoRelationship = ShoutRelationship(
+                    threadId = threadId,
+                    createdAt = UtilMisc.timestamp().toInt(),
+                    weInitiatedHandshake = true,
+                    invitationHash = null,
+                    localSessionId = null,
+                    remoteSessionId = null,
+                    phoneNumber = "+18056440275",
+                    messageNumber = 0
+                )
+
+                relationshipsDb.insertOrUpdate(demoRelationship)
+            }
+
         }
-
     }
 }

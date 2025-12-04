@@ -6,7 +6,7 @@ import java.util.Arrays
 object Constants {
     val DEMO_MODE = true
     val DEMO_MESSAGE_KEY = "ky3d2zK6DGomYLZHHWPfNkCaoka1bTYMVsUF6RgXa/g="
-    val DEMO_THREAD_NUM = 5L // May change
+    val DEMO_THREAD_ID = 5L // May change
 
     // DEBUG FLAGS
     var DEBUG_DROP_SMS_PCT: Float = 0.0f // CONFIRM 0.0f for production!
