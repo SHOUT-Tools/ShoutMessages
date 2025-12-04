@@ -52,7 +52,7 @@ class DecryptedMessageUtils(context: Context) {
         val length = contentMeta.length // TODO: Use for looping through multiple short messages
         val category = contentMeta.category
 
-        val payloadBytes = decryptedBytes.drop(1) .toByteArray()
+        val payloadBytes = decryptedBytes.drop(2) .toByteArray()
 
         assignMessageToAppropriateHandler(payloadBytes, category, threadId)
     }
