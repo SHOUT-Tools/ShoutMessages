@@ -1,10 +1,16 @@
 import subprocess
+import random
 
 print("Shout CLI")
 
 sender = "+18056440275"
-hello_world_message = "]2D000VONOlGeoKAm9XWuuMMfkF/Xm/TcOAKuz48JXkHKnnKJPH/E8pfDzLvM="
 
+buffer_id = random.randint(0, 254)
+buffer_id_hex = hex(buffer_id)
+
+print(f"Sending message from buffer ID {buffer_id_hex}")
+
+hello_world_message = f'{buffer_id_hex}000VONOlGeoKAm9XWuuMMfkF/Xm/TcOAKuz48JXkHKnnKJPH/E8pfDzLvM='
 
 subprocess.run(["adb","emu","sms","send", sender, hello_world_message])
 
