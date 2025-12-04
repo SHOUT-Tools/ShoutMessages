@@ -2,8 +2,11 @@ package org.gisa.shout.services.demo
 
 import android.content.Context
 import android.util.Log
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.securePrefs
+import org.gisa.shout.models.ShoutRelationship
 import org.gisa.shout.services.codec.ThreadId
 import org.gisa.shout.services.content.handlers.HandshakeBus
 import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
@@ -12,12 +15,18 @@ import java.security.PublicKey
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 import javax.crypto.interfaces.PBEKey
+import kotlinx.coroutines.*
+import org.fossify.messages.extensions.shoutRelationshipsDB
+import org.gisa.shout.Constants
+import org.gisa.shout.UtilMisc
+import kotlin.coroutines.coroutineContext
 
 
 class DemoUtils(context: Context) {
 
     val keyAgreementUtils = context.keyAgreementUtils
     val prefs = context.securePrefs
+    val relationshipsDb = context.shoutRelationshipsDB
 
     fun pretendWeFinishShakingHands(threadId: ThreadId) {
         Log.d("EVENTBUS_DEBUG", "pretendWeFinishShakingHands called. Preparing to post.")
@@ -80,4 +89,22 @@ class DemoUtils(context: Context) {
         return UUID.randomUUID()
     }
 
+    fun setupDemoRelationship() {
+
+        val demoRelationship = ShoutRelationship(
+            threadId = Constants.DEMO_THREAD_NUM,
+            createdAt = UtilMisc.timestamp().toInt(),
+            weInitiatedHandshake = true,
+            invitationHash = null,
+            localSessionId = null,
+            remoteSessionId = null,
+            phoneNumber = "+18056440275",
+            messageNumber = 0
+        )
+
+        CoroutineScope(Dispatchers.IO).launch {
+            relationshipsDb.insertOrUpdate(demoRelationship)
+        }
+
+    }
 }

@@ -54,7 +54,6 @@ class OutgoingHandshakeUtils(val context: Context) {
     // Setting up and dispatching typesafe encoded handshake messages.
 
     fun dispatchHandshakeMessage(event: ShoutHandshakeEvent.OutgoingHandshakeEvent) {
-        val messageId = transportEncodingUtils.generateNewBufferId().toLong()
 
         val handshakeMessage = when(event.action) {
             ShoutHandshakeCode.INVITE_TO_SHOUT -> buildInvitationMessage(event.threadId)

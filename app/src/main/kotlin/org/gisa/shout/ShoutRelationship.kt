@@ -44,26 +44,24 @@ data class ShoutRelationship (
     companion object {
 
         fun beginRelationshipWithContact(context: Context, newThreadId: ThreadId, phoneNumber: String) {
-            if (doesRelationshipExistAlready(newThreadId, context)) {
-                throw Exception("Tried to start a new Shout relationship but there was already an existing relationship for the supposedly new thread ID $newThreadId")
-                // TODO: Check if keys exist too, because if they don't something has gone wrong.
-            }
 
-            context.keyAgreementUtils.issueAndStashKeys(newThreadId)
+                context.keyAgreementUtils.issueAndStashKeys(newThreadId)
 
-            val newRelationship = ShoutRelationship(
-                threadId = newThreadId,
-                createdAt = UtilMisc.timestamp().toInt(),
-                weInitiatedHandshake = true,
-                invitationHash = null,
-                localSessionId = UUID.randomUUID().toString(),
-                remoteSessionId = null,
-                messageNumber = 0,
-                phoneNumber = phoneNumber
-            )
-            ensureBackgroundThread {
-                context.shoutRelationshipsDB.insertOrUpdate(newRelationship)
-            }
+                val newRelationship = ShoutRelationship(
+                    threadId = newThreadId,
+                    createdAt = UtilMisc.timestamp().toInt(),
+                    weInitiatedHandshake = true,
+                    invitationHash = null,
+                    localSessionId = UUID.randomUUID().toString(),
+                    remoteSessionId = null,
+                    messageNumber = 0,
+                    phoneNumber = phoneNumber
+                )
+
+                ensureBackgroundThread {
+                    context.shoutRelationshipsDB.insertOrUpdate(newRelationship)
+                }
+
         }
 
         private fun doesRelationshipExistAlready(newThreadId: ThreadId, context: Context): Boolean {

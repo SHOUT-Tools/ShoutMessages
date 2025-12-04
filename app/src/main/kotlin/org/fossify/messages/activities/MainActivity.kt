@@ -12,6 +12,8 @@ import android.provider.Telephony
 import android.text.TextUtils
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.coordinatorlayout.widget.CoordinatorLayout
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.fossify.commons.dialogs.PermissionRequiredDialog
 import org.fossify.commons.extensions.adjustAlpha
 import org.fossify.commons.extensions.appLaunched
@@ -64,6 +66,7 @@ import org.fossify.messages.extensions.clearExpiredScheduledMessages
 import org.fossify.messages.extensions.clearSystemDrafts
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.conversationsDB
+import org.fossify.messages.extensions.demoUtils
 import org.fossify.messages.extensions.shoutRelationshipsDB
 import org.fossify.messages.extensions.getConversations
 import org.fossify.messages.extensions.getMessages
@@ -82,9 +85,9 @@ import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import org.gisa.shout.models.ShoutRelationship
 import org.fossify.messages.helpers.IS_SHOUT_CONVERSATION
+import org.gisa.shout.Constants
+import org.gisa.shout.services.demo.DemoUtils
 
-
-// TODO: Remember switch setting for switchIsSetToShoutConvos.
 
 class MainActivity : SimpleActivity() {
     private val MAKE_DEFAULT_APP_REQUEST = 1
@@ -95,6 +98,7 @@ class MainActivity : SimpleActivity() {
     private var bus: EventBus? = null
     private var shoutRelationships: List<ShoutRelationship> = emptyList()
     private var isShoutModeOn: Boolean = true
+    private lateinit var demoUtils: DemoUtils
 
     private val binding by viewBinding(ActivityMainBinding::inflate)
 
@@ -122,6 +126,8 @@ class MainActivity : SimpleActivity() {
         if (checkAppSideloading()) {
             return
         }
+
+        demoUtils = applicationContext.demoUtils
     }
 
     override fun onResume() {
@@ -137,6 +143,8 @@ class MainActivity : SimpleActivity() {
         )
 
         setupTabSwitching()
+
+        demoUtils.setupDemoRelationship()
 
         getOrCreateConversationsAdapter().apply {
             if (storedTextColor != getProperTextColor()) {
@@ -761,6 +769,10 @@ class MainActivity : SimpleActivity() {
             shoutRelationships = shoutRelationshipsDB.getAll()
         }
     }
+
+    // MARK: Demo
+
+
 
 }
 

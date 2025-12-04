@@ -66,6 +66,10 @@ data class ShoutTransportMeta(
 
         fun fromString(body: String): ShoutTransportMeta? {
             try {
+                if (body.length < 5) {
+                    throw Exception("Tried to parse Shout transport meta but at {$body.length} it is the wrong length")
+                }
+
                 val isResend = getResendStatusFromBody(body)
                 val parseableString = if (isResend) { body.drop(0) } else { body }
 

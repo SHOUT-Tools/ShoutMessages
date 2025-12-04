@@ -2,7 +2,7 @@ import subprocess
 
 print("Shout CLI")
 
-sender = "555-1212"
+sender = "+18056440275"
 hello_world_message = "]2F000VONOlGeoKAm9XWuuMMfkF/Xm/TcOAKuz48JXkHKnnKJPH/E8pfDzLvM="
 
 

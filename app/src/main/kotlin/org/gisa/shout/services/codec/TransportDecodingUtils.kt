@@ -31,7 +31,7 @@ typealias SendableShoutString = String
 
 
 private val SHOUT_METADATA_REGEX = Regex("[||\\]][0-9A-F]{5}")
-private const val POS_METADATA_FINISHES = 5
+private const val POS_METADATA_FINISHES = 6
 private const val POS_BODY_STARTS = 6
 
 /**
@@ -56,8 +56,8 @@ class TransportDecodingUtils(val context: Context) {
 
 
     fun Message.seemsLikeHandshake(): Boolean {
-        val bytes = Base64.decode(this.body, NO_WRAP)
         return try {
+            val bytes = Base64.decode(this.body, NO_WRAP)
             val potentialContentMeta = ContentMeta.decode(bytes)
             val category = potentialContentMeta.category
             category == ShoutSMSCategory.HANDSHAKE

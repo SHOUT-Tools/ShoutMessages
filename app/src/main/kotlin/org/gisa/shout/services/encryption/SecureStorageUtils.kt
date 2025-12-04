@@ -2,8 +2,10 @@ package org.gisa.shout.services.encryption
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.Log
 import androidx.core.content.edit
 import org.fossify.commons.extensions.getSharedPrefs
+import org.gisa.shout.Constants
 import org.gisa.shout.services.codec.ThreadId
 import java.security.KeyFactory
 import java.security.KeyPair
@@ -102,10 +104,18 @@ class SecureStorageUtils1_5(val context: Context) {
     }
 
     fun getLatestMessageKey(threadId: ThreadId): SecretKey {
+        if (Constants.DEMO_MODE) {
+            Log.d("SHOUT", "Warning: Shout is running in demo mode.")
+            val messageKeyEncodedBase64 = Constants.DEMO_MESSAGE_KEY
+            val decoded = keyUtils.decode(messageKeyEncodedBase64)
+            return SecretKeySpec(decoded, "AES")
+        }
+
         val messageKeyEncodedBase64 = getKeyString(ShoutKeyType.MESSAGE_KEY, threadId) ?: throw Error("Could not get latest message key")
         val decoded = keyUtils.decode(messageKeyEncodedBase64)
         return SecretKeySpec(decoded, "AES")
     }
+
 
     // This is for testing.
     fun getTestKey(threadId: ThreadId): String? {

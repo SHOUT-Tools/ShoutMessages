@@ -130,9 +130,14 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
         }
         handshakeHasBegun = true
 
-        val newThreadId = issueThreadId(phoneNumber)
+        // TODO: Because we won't know the true thread ID until we have sent or received an SMS message, we need to assign that to the Relationship later
+        // and to meanwhile work towards a different bookkeeping system for encryption relying on Shout Relationship session ID rather than Threads.
+        // Right now this is for demo purposes only.
+
+        val newThreadId = issueTemporaryThreadId(phoneNumber)
 
         ShoutRelationship.beginRelationshipWithContact(applicationContext, newThreadId, phoneNumber)
+
         sendInvitationToShout(newThreadId)
     }
 
@@ -228,9 +233,10 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
         launchNextActivity(phoneNumber, name)
     }
 
-    private fun issueThreadId(phoneNumber: String): ThreadId {
-        val threadId = getThreadId(phoneNumber.split(";").toSet())  // TODO: Check that we assign thread IDs consistently
-        return threadId
+    private fun issueTemporaryThreadId(phoneNumber: String): ThreadId {
+        return 1L
+//        val threadId = getThreadId(phoneNumber.split(";").toSet())  // TODO: Check that we assign thread IDs consistently
+//        return threadId
     }
 
 
