@@ -12,8 +12,6 @@ import android.provider.Telephony
 import android.text.TextUtils
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.coordinatorlayout.widget.CoordinatorLayout
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import org.fossify.commons.dialogs.PermissionRequiredDialog
 import org.fossify.commons.extensions.adjustAlpha
 import org.fossify.commons.extensions.appLaunched
@@ -83,9 +81,8 @@ import org.fossify.messages.models.SearchResult
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
-import org.gisa.shout.models.ShoutRelationship
+import org.gisa.shout.models.ShoutSession
 import org.fossify.messages.helpers.IS_SHOUT_CONVERSATION
-import org.gisa.shout.Constants
 import org.gisa.shout.services.demo.DemoUtils
 
 
@@ -96,7 +93,7 @@ class MainActivity : SimpleActivity() {
     private var storedFontSize = 0
     private var lastSearchedText = ""
     private var bus: EventBus? = null
-    private var shoutRelationships: List<ShoutRelationship> = emptyList()
+    private var shoutSessions: List<ShoutSession> = emptyList()
     private var isShoutModeOn: Boolean = true
     private lateinit var demoUtils: DemoUtils
 
@@ -759,14 +756,14 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun getShoutThreadIds(): List<Long> {
-        return shoutRelationships.mapNotNull { relationship ->
+        return shoutSessions.mapNotNull { relationship ->
             relationship.threadId
         }
     }
 
     private fun setupShoutRelationships() {
         ensureBackgroundThread {
-            shoutRelationships = shoutRelationshipsDB.getAll()
+            shoutSessions = shoutRelationshipsDB.getAll()
         }
     }
 

@@ -5,16 +5,10 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import org.fossify.commons.helpers.ensureBackgroundThread
-import org.fossify.messages.extensions.demoUtils
-import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.keyAgreementUtils
-import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.shoutRelationshipsDB
-import org.gisa.shout.Constants
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.services.codec.ThreadId
-import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
-import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
 import java.util.UUID
 
 /**
@@ -26,11 +20,11 @@ import java.util.UUID
  * TODO: Make sure foreign keys are set up
  */
 
-typealias ShoutRelationshipId = Int
+typealias ShoutSessionId = Int
 
 @Entity(tableName = "shout_relationships")
-data class ShoutRelationship (
-    @PrimaryKey(autoGenerate = true) val id: ShoutRelationshipId = 0,
+data class ShoutSession (
+    @PrimaryKey(autoGenerate = true) val id: ShoutSessionId = 0,
     @ColumnInfo(name="thread_id") val threadId: ThreadId,
     @ColumnInfo(name="created_at") val createdAt: Int,
     @ColumnInfo(name="local_user_initiated_handshake") val weInitiatedHandshake: Boolean,
@@ -43,11 +37,11 @@ data class ShoutRelationship (
 
     companion object {
 
-        fun beginRelationshipWithContact(context: Context, newThreadId: ThreadId, phoneNumber: String) {
+        fun beginSessionWithContact(context: Context, newThreadId: ThreadId, phoneNumber: String) {
 
                 context.keyAgreementUtils.issueAndStashKeys(newThreadId)
 
-                val newRelationship = ShoutRelationship(
+                val newRelationship = ShoutSession(
                     threadId = newThreadId,
                     createdAt = UtilMisc.timestamp().toInt(),
                     weInitiatedHandshake = true,
@@ -64,7 +58,7 @@ data class ShoutRelationship (
 
         }
 
-        private fun doesRelationshipExistAlready(newThreadId: ThreadId, context: Context): Boolean {
+        private fun doesSessionExistAlready(newThreadId: ThreadId, context: Context): Boolean {
             val existingRelationship = context.shoutRelationshipsDB.getShoutRelationshipForConversation(newThreadId)
             if (existingRelationship != null) {
                 return true

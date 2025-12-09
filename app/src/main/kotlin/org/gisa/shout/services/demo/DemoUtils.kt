@@ -5,7 +5,7 @@ import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.securePrefs
-import org.gisa.shout.models.ShoutRelationship
+import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.services.codec.ThreadId
 import org.gisa.shout.services.content.handlers.HandshakeBus
 import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
@@ -97,7 +97,7 @@ class DemoUtils(context: Context) {
                     Log.d("SHOUT", "We already have the demo Shout Relationship in place.")
                 }
 
-                val demoRelationship = ShoutRelationship(
+                val demoRelationship = ShoutSession(
                     threadId = threadId,
                     createdAt = UtilMisc.timestamp().toInt(),
                     weInitiatedHandshake = true,

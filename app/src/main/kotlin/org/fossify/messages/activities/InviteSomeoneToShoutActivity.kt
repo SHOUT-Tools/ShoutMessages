@@ -28,7 +28,7 @@ import org.fossify.messages.helpers.THREAD_TEXT
 import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.helpers.IS_SHOUT_CONVERSATION
 import org.gisa.shout.Constants
-import org.gisa.shout.models.ShoutRelationship
+import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.services.codec.ThreadId
 import org.gisa.shout.services.content.handlers.HandshakeBus
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
@@ -136,7 +136,7 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
 
         val newThreadId = issueTemporaryThreadId(phoneNumber)
 
-        ShoutRelationship.beginRelationshipWithContact(applicationContext, newThreadId, phoneNumber)
+        ShoutSession.beginSessionWithContact(applicationContext, newThreadId, phoneNumber)
 
         sendInvitationToShout(newThreadId)
     }

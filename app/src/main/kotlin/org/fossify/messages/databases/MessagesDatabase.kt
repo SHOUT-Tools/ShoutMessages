@@ -24,7 +24,7 @@ import org.fossify.messages.models.MessageAttachment
 import org.fossify.messages.models.RecycleBinMessage
 import org.fossify.messages.models.shout.Shout
 import org.gisa.shout.models.ShoutMessagePart
-import org.gisa.shout.models.ShoutRelationship
+import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.Secret
 
 // TODO: Think about using dependency injection or another way to make our Shout migrations optional extensions of Fossify.
@@ -38,7 +38,7 @@ import org.gisa.shout.models.Secret
         Message::class,
         ShoutMessagePart::class,
         Shout::class,
-        ShoutRelationship::class,
+        ShoutSession::class,
         RecycleBinMessage::class,
         Secret::class,
         Draft::class
