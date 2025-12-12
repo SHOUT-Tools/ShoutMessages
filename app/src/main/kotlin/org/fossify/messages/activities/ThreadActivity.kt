@@ -144,7 +144,6 @@ import org.fossify.messages.extensions.restoreAllMessagesFromRecycleBinForConver
 import org.fossify.messages.extensions.restoreMessageFromRecycleBin
 import org.fossify.messages.extensions.saveSmsDraft
 import org.fossify.messages.extensions.outgoingShoutUtils
-import org.fossify.messages.extensions.shoutRelationshipsDB
 import org.fossify.messages.extensions.showWithAnimation
 import org.fossify.messages.extensions.subscriptionManagerCompat
 import org.fossify.messages.extensions.toArrayList

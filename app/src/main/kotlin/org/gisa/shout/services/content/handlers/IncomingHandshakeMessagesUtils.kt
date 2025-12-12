@@ -6,7 +6,7 @@ import android.util.Base64.NO_WRAP
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.securePrefs
-import org.fossify.messages.extensions.shoutRelationshipsDB
+import org.fossify.messages.extensions.shoutSessionsDb
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.services.codec.ThreadId
@@ -28,7 +28,7 @@ enum class ShoutHandshakeCode(val byteValue: Byte) {
 class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
 
     val handshakeKeyUtils = context.keyAgreementUtils
-    val shoutRelationshipsDb = context.shoutRelationshipsDB
+    val shoutRelationshipsDb = context.shoutSessionsDb
     val securePrefs = context.securePrefs
 
 

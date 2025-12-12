@@ -6,7 +6,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.keyAgreementUtils
-import org.fossify.messages.extensions.shoutRelationshipsDB
+import org.fossify.messages.extensions.shoutSessionsDb
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.services.codec.ThreadId
 import java.util.UUID
@@ -22,7 +22,7 @@ import java.util.UUID
 
 typealias ShoutSessionId = Int
 
-@Entity(tableName = "shout_relationships")
+@Entity(tableName = "shout_sessions")
 data class ShoutSession (
     @PrimaryKey(autoGenerate = true) val id: ShoutSessionId = 0,
     @ColumnInfo(name="thread_id") val threadId: ThreadId?,          // Assigned after handshake.
@@ -51,14 +51,14 @@ data class ShoutSession (
                 )
 
                 ensureBackgroundThread {
-                    val newId = context.shoutRelationshipsDB.insertOrUpdate(newRelationship)
+                    val newId = context.shoutSessionsDb.insertOrUpdate(newRelationship)
                     context.keyAgreementUtils.issueAndStashKeys(newId)
                 }
 
         }
 
         private fun doesSessionExistAlready(newSessionId: ShoutSessionId, context: Context): Boolean {
-            val existingRelationship = context.shoutRelationshipsDB.getShoutSessionWithId(newSessionId)
+            val existingRelationship = context.shoutSessionsDb.getShoutSessionWithId(newSessionId)
             return existingRelationship != null
         }
 

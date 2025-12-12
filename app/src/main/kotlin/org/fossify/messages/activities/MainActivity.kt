@@ -65,7 +65,7 @@ import org.fossify.messages.extensions.clearSystemDrafts
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.conversationsDB
 import org.fossify.messages.extensions.demoUtils
-import org.fossify.messages.extensions.shoutRelationshipsDB
+import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.extensions.getConversations
 import org.fossify.messages.extensions.getMessages
 import org.fossify.messages.extensions.insertOrUpdateConversation
@@ -763,7 +763,7 @@ class MainActivity : SimpleActivity() {
 
     private fun setupShoutRelationships() {
         ensureBackgroundThread {
-            shoutSessions = shoutRelationshipsDB.getAll()
+            shoutSessions = shoutSessionsDb.getAll()
         }
     }
 

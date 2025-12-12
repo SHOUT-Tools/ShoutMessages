@@ -9,23 +9,23 @@ import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 
 @Dao
-interface ShoutRelationshipsDao {
+interface ShoutSessionsDao {
     @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
     fun insertOrUpdate(shoutSession: ShoutSession): ShoutSessionId
 
-    @Query("SELECT * FROM shout_relationships")
+    @Query("SELECT * FROM shout_sessions")
     fun getAll(): List<ShoutSession>
 
-    @Query("SELECT * FROM shout_relationships WHERE thread_id=:threadId")
+    @Query("SELECT * FROM shout_sessions WHERE thread_id=:threadId")
     fun getShoutRelationshipForThread(threadId: ThreadId): ShoutSession?
 
-    @Query(value = "SELECT * FROM shout_relationships WHERE id=:id")
+    @Query(value = "SELECT * FROM shout_sessions WHERE id=:id")
     fun getShoutSessionWithId(id: ShoutSessionId): ShoutSession?
 
-    @Query("DELETE FROM shout_relationships WHERE id=:id")
+    @Query("DELETE FROM shout_sessions WHERE id=:id")
     fun deleteShoutRelationship(id: ShoutSessionId)
 
-    @Query("DELETE FROM shout_relationships WHERE id=:id")
+    @Query("DELETE FROM shout_sessions WHERE id=:id")
     fun deleteShoutRelationshipByThreadId(id: ShoutSessionId)
 
 }

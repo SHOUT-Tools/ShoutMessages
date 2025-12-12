@@ -3,7 +3,6 @@ import org.fossify.messages.extensions.keyUtils
 import org.fossify.messages.extensions.securePrefs
 import org.gisa.shout.Constants
 import org.gisa.shout.models.ShoutSessionId
-import org.gisa.shout.services.codec.ThreadId
 import java.nio.charset.StandardCharsets
 import java.security.KeyPair
 import java.security.KeyPairGenerator

@@ -14,7 +14,7 @@ import org.fossify.messages.interfaces.DraftsDao
 import org.fossify.messages.interfaces.MessageAttachmentsDao
 import org.fossify.messages.interfaces.ShoutMessagePartsDao
 import org.fossify.messages.interfaces.MessagesDao
-import org.fossify.messages.interfaces.ShoutRelationshipsDao
+import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutsDao
 import org.fossify.messages.models.Attachment
 import org.fossify.messages.models.Conversation
@@ -50,7 +50,7 @@ abstract class MessagesDatabase : RoomDatabase() {
 
     abstract fun ConversationsDao(): ConversationsDao
 
-    abstract fun ShoutRelationshipsDao(): ShoutRelationshipsDao
+    abstract fun ShoutRelationshipsDao(): ShoutSessionsDao
 
     abstract fun ShoutMessagePartsDao(): ShoutMessagePartsDao
 

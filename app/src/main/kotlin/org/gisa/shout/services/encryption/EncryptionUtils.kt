@@ -1,8 +1,8 @@
 package org.gisa.shout.services.encryption
 
 import android.content.Context
-import org.fossify.messages.extensions.shoutRelationshipsDB
-import org.fossify.messages.interfaces.ShoutRelationshipsDao
+import org.fossify.messages.extensions.shoutSessionsDb
+import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.gisa.shout.Constants
 import org.gisa.shout.Constants.MESSAGE_AUTH_LENGTH
 import org.gisa.shout.Constants.MESSAGE_NONCE_LENGTH
@@ -26,7 +26,7 @@ typealias EncryptedStringChunk = String
 class EncryptionUtils(val context: Context) {
 
     private val MAX_CONTENT_LENGTH_PER_PART = Constants.ENCODED_SMS_SPLIT_LEN
-    private var shoutRelationshipDb: ShoutRelationshipsDao = context.shoutRelationshipsDB
+    private var shoutRelationshipDb: ShoutSessionsDao = context.shoutSessionsDb
 
     private val VALID_MESSAGE_TYPES = listOf<Int>(0, 1, 2)
 

@@ -80,7 +80,7 @@ import org.fossify.messages.models.RecycleBinMessage
 import org.xmlpull.v1.XmlPullParserException
 import java.io.FileNotFoundException
 import org.fossify.messages.interfaces.ShoutsDao
-import org.fossify.messages.interfaces.ShoutRelationshipsDao
+import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutMessagePartsDao
 import org.gisa.shout.services.codec.TransportEncodingUtils
 import org.gisa.shout.services.codec.ReassemblyUtils
@@ -104,7 +104,7 @@ fun Context.getMessagesDB() = MessagesDatabase.getInstance(this)
 val Context.conversationsDB: ConversationsDao
     get() = getMessagesDB().ConversationsDao()
 
-val Context.shoutRelationshipsDB: ShoutRelationshipsDao
+val Context.shoutSessionsDb: ShoutSessionsDao
     get() = getMessagesDB().ShoutRelationshipsDao()
 
 val Context.attachmentsDB: AttachmentsDao

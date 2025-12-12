@@ -15,7 +15,7 @@ import java.util.UUID
 import java.util.concurrent.TimeUnit
 import javax.crypto.interfaces.PBEKey
 import kotlinx.coroutines.*
-import org.fossify.messages.extensions.shoutRelationshipsDB
+import org.fossify.messages.extensions.shoutSessionsDb
 import org.gisa.shout.Constants
 import org.gisa.shout.UtilMisc
 
@@ -24,7 +24,7 @@ class DemoUtils(context: Context) {
 
     val keyAgreementUtils = context.keyAgreementUtils
     val prefs = context.securePrefs
-    val relationshipsDb = context.shoutRelationshipsDB
+    val relationshipsDb = context.shoutSessionsDb
 
     fun pretendWeFinishShakingHands(threadId: ThreadId) {
         Log.d("EVENTBUS_DEBUG", "pretendWeFinishShakingHands called. Preparing to post.")
