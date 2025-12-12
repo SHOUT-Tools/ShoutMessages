@@ -25,7 +25,5 @@ interface ShoutSessionsDao {
     @Query("DELETE FROM shout_sessions WHERE id=:id")
     fun deleteShoutRelationship(id: ShoutSessionId)
 
-    @Query("DELETE FROM shout_sessions WHERE id=:id")
-    fun deleteShoutRelationshipByThreadId(id: ShoutSessionId)
 
 }

@@ -131,13 +131,9 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
         }
         handshakeHasBegun = true
 
-        // TODO: Because we won't know the true thread ID until we have sent or received an SMS message, we need to assign that to the Relationship later
-        // and to meanwhile work towards a different bookkeeping system for encryption relying on Shout Relationship session ID rather than Threads.
-        // Right now this is for demo purposes only.
+        val newSession = ShoutSession.beginSessionWithContact(applicationContext, phoneNumber)
 
-        ShoutSession.beginSessionWithContact(applicationContext, phoneNumber)
-
-        sendInvitationToShout(newThreadId)
+        sendInvitationToShout(newSession.id)
     }
 
     private fun sendInvitationToShout(sessionId: ShoutSessionId) {
@@ -160,7 +156,7 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
 
         when(event) {
             is ShoutHandshakeEvent.IncomingHandshakeEvent -> {
-                val threadId = event.threadId
+                val sessionId = event.sessionId
 
                 when(val action = event.action) {
                     is ShoutHandshakeMessage.InvitationToSession -> {
@@ -170,7 +166,7 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
                         val remotePublicKey = action.publicKey
                         val remoteSessionId = action.sessionId
 
-                        takeCareOfKeyAgreement(remotePublicKey, remoteSessionId, threadId)
+                        takeCareOfKeyAgreement(remotePublicKey, remoteSessionId, sessionId)
 
                         setupUIForHandshakeIsComplete()
 
@@ -192,8 +188,8 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
         }
     }
 
-    private fun takeCareOfKeyAgreement(remotePublicKey: PublicKey, remoteSessionID: UUID, threadId: ThreadId) {
-        val localPrivateKey = securePrefs.getLongtermPrivatekeyForConvo(threadId)
+    private fun takeCareOfKeyAgreement(remotePublicKey: PublicKey, remoteSessionID: UUID, sessionId: ShoutSessionId) {
+        val localPrivateKey = securePrefs.getLongtermPrivatekeyForConvo(sessionId)
         val sharedMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(localPrivateKey, remotePublicKey)
             ?: throw Exception("No shared message key was arrived at.")
 
@@ -201,8 +197,8 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
         print("*** Shared message key: $sharedMessageKey")
 
         if (sharedMessageKey != null) {
-            securePrefs.putLatestMessageKey(sharedMessageKey, threadId)
-            stashSessionId(remoteSessionID.toString(), threadId)
+            securePrefs.putLatestMessageKey(sharedMessageKey, sessionId)
+            stashSessionId(remoteSessionID.toString(), sessionId)
         }
 
     }

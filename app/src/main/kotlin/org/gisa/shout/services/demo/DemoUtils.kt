@@ -18,6 +18,7 @@ import kotlinx.coroutines.*
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.gisa.shout.Constants
 import org.gisa.shout.UtilMisc
+import org.gisa.shout.models.ShoutSessionId
 
 
 class DemoUtils(context: Context) {
@@ -60,7 +61,7 @@ class DemoUtils(context: Context) {
         HandshakeBus.bus.post(mockResponseEvent)
     }
 
-    private fun getMockOtherPartyRespondsEvent(threadId: ThreadId): ShoutHandshakeEvent.IncomingHandshakeEvent {
+    private fun getMockOtherPartyRespondsEvent(sessionId: ShoutSessionId): ShoutHandshakeEvent.IncomingHandshakeEvent {
         val mockShoutMessage = ShoutHandshakeMessage.AcceptInvitationAndSharePublicKey(
             getNewBobMockPublicKey(),
             getNewBobMockSessionId()
@@ -68,7 +69,7 @@ class DemoUtils(context: Context) {
 
         val mockResponseEvent = ShoutHandshakeEvent.IncomingHandshakeEvent(
             mockShoutMessage,
-            threadId = threadId
+             sessionId
         )
         return mockResponseEvent
     }

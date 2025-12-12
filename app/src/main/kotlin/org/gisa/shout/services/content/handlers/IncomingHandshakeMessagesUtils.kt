@@ -9,7 +9,7 @@ import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutSession
-import org.gisa.shout.services.codec.ThreadId
+import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
 import java.security.PublicKey
 import java.util.UUID
@@ -32,11 +32,11 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
     val securePrefs = context.securePrefs
 
 
-    fun handleMessageBody(body: String, threadId: ThreadId) {
+    fun handleMessageBody(body: String, ShoutSessionId: ShoutSessionId) {
         val bytes = Base64.decode(body, NO_WRAP)
 
         ensureBackgroundThread {
-            val shoutRelationship = shoutRelationshipsDb.getShoutRelationshipForThread(threadId)
+            val shoutRelationship = shoutRelationshipsDb.getShoutRelationshipForThread(ShoutSessionId)
             when(val message: ShoutEncodableHandshakeMessage? = ShoutEncodableHandshakeMessage.decode(bytes)) {
                 is ShoutEncodableHandshakeMessage.InvitationToShout -> handleInvitationToShout(message, shoutRelationship)
                 is ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey -> handleAcceptanceOfInvitation(message, shoutRelationship)
@@ -67,11 +67,11 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
     }
 
     // TODO: Wire this up to the AcceptShoutInvitationActivity
-    private fun userAcceptsInvitationToShout(invitationHash: InvitationHash, threadId: ThreadId, phoneNumber: String) {
-        val newRelationship = invitedPartyEstablishesNewShoutRelationship(invitationHash, threadId, phoneNumber)
+    private fun userAcceptsInvitationToShout(invitationHash: InvitationHash, phoneNumber: String) {
+        val newSession = invitedPartyEstablishesNewSession(invitationHash, phoneNumber)
         ensureBackgroundThread {
-            shoutRelationshipsDb.insertOrUpdate(newRelationship)
-            queueAcceptanceSendingInitialKey(newRelationship.threadId, phoneNumber)
+            val newSessionId = shoutRelationshipsDb.insertOrUpdate(newSession)
+            queueAcceptanceSendingInitialKey(newSessionId, phoneNumber)
         }
     }
 
@@ -87,7 +87,7 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
             throw Exception("The handshake is out of order. The Shout Relationship was not in a valid handshake state when the first public key came in.")
         }
 
-        queueReciprocatingWithOwnKey(shoutSession.threadId, shoutSession.phoneNumber)
+        queueReciprocatingWithOwnKey(shoutSession.id, shoutSession.phoneNumber)
 
     }
 
@@ -96,28 +96,28 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
             throw Exception("No Shout relationship was ready when the other party reciprocated with a public key.")
         }
         if (!shoutSession.weInitiatedHandshake) {
-            stashReciprocalKeyAndAgreeOnSecret(message.key, shoutSession.threadId)
+            stashReciprocalKeyAndAgreeOnSecret(message.key, shoutSession.id)
         }
         else {
             throw Exception("The handshake is out of order. A reciprocating public key message came in, but we as the inviters are supposed to be the ones sending that.")
         }
     }
 
-    private fun invitedPartyEstablishesNewShoutRelationship(invitationHash: ByteArray, threadId: ThreadId, phoneNumber: String): ShoutSession {
+    private fun invitedPartyEstablishesNewSession(invitationHash: ByteArray, phoneNumber: String): ShoutSession {
         val publicKeyHashForAuthenticationLater = Base64.encodeToString(invitationHash, NO_WRAP)
-        val newSessionId = UUID.randomUUID().toString()
 
-        val newRelationship = ShoutSession(
-            threadId = threadId,
+        val newSessionUuid = UUID.randomUUID().toString()
+
+        val newSession = ShoutSession(
             createdAt = UtilMisc.timestamp().toInt(),
             weInitiatedHandshake = false,
             invitationHash = publicKeyHashForAuthenticationLater,
-            localSessionUuid = newSessionId,
+            localSessionUuid = newSessionUuid,
             remoteSessionUuid = null,
             messageNumber = 0,
             phoneNumber = phoneNumber
         )
-        return newRelationship
+        return newSession
     }
 
     private fun stashRemoteKeyAndAgreeOnSecret(key: PublicKey, incomingSessionId: UUID, shoutSession: ShoutSession) {
@@ -127,31 +127,31 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
             }
             print("Warning: The session ID was somehow assigned already but a repeated ID came in.")
         }
-        combineRemoteAndLocalKeysIntoSharedSecret(key, shoutSession.threadId)
+        combineRemoteAndLocalKeysIntoSharedSecret(key, shoutSession.id)
     }
 
-    private fun stashReciprocalKeyAndAgreeOnSecret(remotePublicKey: PublicKey, threadId: ThreadId) {
-        combineRemoteAndLocalKeysIntoSharedSecret(remotePublicKey, threadId)
+    private fun stashReciprocalKeyAndAgreeOnSecret(remotePublicKey: PublicKey, ShoutSessionId: ShoutSessionId) {
+        combineRemoteAndLocalKeysIntoSharedSecret(remotePublicKey, ShoutSessionId)
     }
 
-    private fun combineRemoteAndLocalKeysIntoSharedSecret(remotePublicKey: PublicKey, threadId: ThreadId) {
-        val localPrivateKey = securePrefs.getLongtermPrivatekeyForConvo(threadId)
+    private fun combineRemoteAndLocalKeysIntoSharedSecret(remotePublicKey: PublicKey, ShoutSessionId: ShoutSessionId) {
+        val localPrivateKey = securePrefs.getLongtermPrivatekeyForConvo(ShoutSessionId)
         val messageKey = handshakeKeyUtils.combineKeysIntoSharedSecret(localPrivateKey, remotePublicKey)
         if (messageKey == null) { throw Error("Trouble combining keys into shared secret") }
         else {
-            securePrefs.putLatestMessageKey(messageKey, threadId)
+            securePrefs.putLatestMessageKey(messageKey, ShoutSessionId)
         }
     }
 
-    fun queueAcceptanceSendingInitialKey(threadId: ThreadId, phoneNumber: String) {
+    fun queueAcceptanceSendingInitialKey(ShoutSessionId: ShoutSessionId, phoneNumber: String) {
         val action = ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY
-        val newEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(action, threadId, phoneNumber)
+        val newEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(action, ShoutSessionId, phoneNumber)
         HandshakeBus.bus.post(newEvent)
     }
 
-    fun queueReciprocatingWithOwnKey(threadId: ThreadId, phoneNumber: String) {
+    fun queueReciprocatingWithOwnKey(ShoutSessionId: ShoutSessionId, phoneNumber: String) {
         val action = ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY
-        val newEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(action, threadId, phoneNumber)
+        val newEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(action, ShoutSessionId, phoneNumber)
         HandshakeBus.bus.post(newEvent)
     }
 

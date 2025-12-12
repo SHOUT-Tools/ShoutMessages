@@ -16,7 +16,8 @@ class InvitationTests {
     val keyAgreementUtils = context.keyAgreementUtils
     val prefs = context.securePrefs
 
-    val SESSION_ID_ON_ALICES_PHONE: ShoutSessionId = 9999
+    val SESSION_ID_ON_ALICES_PHONE: ShoutSessionId = 9999L
+
     val SESSION_ID_ON_BOBS_PHONE: ShoutSessionId = 10000
 
     @Test

@@ -20,12 +20,12 @@ import java.util.UUID
  * TODO: Make sure foreign keys are set up
  */
 
-typealias ShoutSessionId = Int
+typealias ShoutSessionId = Long
 
 @Entity(tableName = "shout_sessions")
 data class ShoutSession (
     @PrimaryKey(autoGenerate = true) val id: ShoutSessionId = 0,
-    @ColumnInfo(name="thread_id") val threadId: ThreadId?,          // Assigned after handshake.
+    @ColumnInfo(name="thread_id") val threadId: ThreadId? = null,          // Assigned after handshake.
     @ColumnInfo(name="created_at") val createdAt: Int,
     @ColumnInfo(name="local_user_initiated_handshake") val weInitiatedHandshake: Boolean,
     @ColumnInfo(name="remote_invitation_hash") var invitationHash: String?,
@@ -37,9 +37,9 @@ data class ShoutSession (
 
     companion object {
 
-        fun beginSessionWithContact(context: Context, phoneNumber: String) {
+        fun beginSessionWithContact(context: Context, phoneNumber: String): ShoutSession {
 
-                val newRelationship = ShoutSession(
+                val newSession = ShoutSession(
                     threadId = null,
                     createdAt = UtilMisc.timestamp().toInt(),
                     weInitiatedHandshake = true,
@@ -51,7 +51,7 @@ data class ShoutSession (
                 )
 
                 ensureBackgroundThread {
-                    val newId = context.shoutSessionsDb.insertOrUpdate(newRelationship)
+                    val newId = context.shoutSessionsDb.insertOrUpdate(newSession)
                     context.keyAgreementUtils.issueAndStashKeys(newId)
                 }
 
@@ -61,7 +61,6 @@ data class ShoutSession (
             val existingRelationship = context.shoutSessionsDb.getShoutSessionWithId(newSessionId)
             return existingRelationship != null
         }
-
 
     }
 }
