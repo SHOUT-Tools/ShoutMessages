@@ -1,18 +1,24 @@
-//package org.gisa.shout.services
-//
-//import android.app.NotificationChannel
-//import android.app.NotificationManager
-//import android.app.PendingIntent
-//import android.content.Context
-//import android.content.Intent
-//import android.os.Build
-//import androidx.core.app.NotificationCompat
-//import androidx.core.app.NotificationManagerCompat
-//import androidx.core.app.TaskStackBuilder
-//
-//class NotificationUtils(context: Context) {
-//
-//    fun notifyOfCompleteMessage(context: Context, message: MessageModel) {
+package org.gisa.shout.services
+
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.app.TaskStackBuilder
+import org.fossify.messages.models.Message
+import org.gisa.shout.models.ShoutMessageCompletionStatus
+
+class NotificationUtils(val context: Context) {
+
+    fun notifyOfInvitationToShout() {
+        // TODO: Create an invite that, upon being clicked, takes you to the "accept invitation" activity.
+    }
+
+    fun notifyOfCompleteMessage(message: Message) {
 //        val topIntent: Intent = Intent(context, MainPagerActivity::class.java)
 //        val notifyIntent: Intent = Intent(context, ConversationActivity::class.java)
 //        notifyIntent.putExtra("contactId", message.contact_id)
@@ -37,9 +43,9 @@
 //        val notificationManager = NotificationManagerCompat.from(context)
 //        // TODO: Something better than timestamp for ID?
 //        notificationManager.notify(Util.timestamp() as Int, builder.build())
-//    }
-//
-//    fun notifyOfMessageFromUnlinkedSender(context: Context, res: ReceivePartResult) {
+    }
+
+    fun notifyOfMessageFromUnlinkedSender(result: ShoutMessageCompletionStatus) {
 //        val topIntent: Intent = Intent(context, MainPagerActivity::class.java)
 //        val notifyIntent: Intent = Intent(context, ContactDetailActivity::class.java)
 //        notifyIntent.putExtra("contactId", res.contact.contactId)
@@ -64,11 +70,11 @@
 //        val notificationManager = NotificationManagerCompat.from(context)
 //        // TODO: Something better than timestamp for ID?
 //        notificationManager.notify(Util.timestamp() as Int, builder.build())
-//    }
-//
-//    fun setupNotificationChannels(ctx: Context) {
-//        // Create the NotificationChannel, but only on API 26+ because
-//        // the NotificationChannel class is new and not in the support library
+    }
+
+    fun setupNotificationChannels(ctx: Context) {
+        // Create the NotificationChannel, but only on API 26+ because
+        // the NotificationChannel class is new and not in the support library
 //        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
 //            val name: CharSequence? = Constants.REC_CHANNEL_NAME
 //            val description: String? = Constants.REC_CHANNEL_DESC
@@ -80,5 +86,5 @@
 //            notificationManager.createNotificationChannel(channel)
 //            channel.setShowBadge(false) // Disable numeric badges on some devices
 //        }
-//    }
-//}
+    }
+}

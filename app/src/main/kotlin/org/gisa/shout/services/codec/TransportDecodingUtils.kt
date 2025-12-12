@@ -76,6 +76,7 @@ class TransportDecodingUtils(val context: Context) {
 
             if (message.seemsLikeHandshake()) {
                 // Handshakes do not come with transport meta, so don't bother looking for transport meta
+
                 incomingHandshakeMessagesUtils.handleMessageBody(message.body, threadId)
                 return
             }

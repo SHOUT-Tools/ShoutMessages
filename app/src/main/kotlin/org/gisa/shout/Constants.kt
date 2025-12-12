@@ -4,7 +4,8 @@ import android.Manifest
 import java.util.Arrays
 
 object Constants {
-    val DEMO_MODE = true
+    val DEMO_VIDEO_MODE = true
+
     val DEMO_MESSAGE_KEY = "ky3d2zK6DGomYLZHHWPfNkCaoka1bTYMVsUF6RgXa/g="
     val DEMO_THREAD_ID = 5L // May change
 

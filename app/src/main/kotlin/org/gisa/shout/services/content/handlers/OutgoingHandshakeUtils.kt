@@ -30,7 +30,6 @@ sealed class ShoutHandshakeEvent {
 
 
 class OutgoingHandshakeUtils(val context: Context) {
-    private val transportEncodingUtils = context.transportEncodingUtils
     private val keyAgreementUtils = context.keyAgreementUtils
     private val outgoingShoutUtils = context.outgoingShoutUtils
     private val securePrefs = context.securePrefs

@@ -69,7 +69,7 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
         stashIncomingExtras()
         setupUI()
-        beginShoutRelationship()
+        beginShoutSession()
     }
 
     override fun onStart() {
@@ -124,7 +124,7 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
         }
     }
 
-    private fun beginShoutRelationship() {
+    private fun beginShoutSession() {
         if (handshakeHasBegun) {
             return
         }
@@ -145,7 +145,7 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
         val handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, threadId, phoneNumber)
         outgoingHandshakeUtils.dispatchHandshakeAction(handshakeEvent)
 
-        if (Constants.DEMO_MODE) {
+        if (Constants.DEMO_VIDEO_MODE) {
             print("*** WARNING: Shout is in demo mode. ***")
 
             ensureBackgroundThread {
@@ -226,6 +226,7 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
         setStatusText("One last step. To make sure the connection is authentic, get in touch with your contact and make sure you can both see the same number.")
         binding.buttonBeginVerification.visibility = View.GONE
         binding.buttonProceedToConversation.visibility = View.VISIBLE
+        binding.textViewVerificationCode.visibility = View.VISIBLE
 
     }
 

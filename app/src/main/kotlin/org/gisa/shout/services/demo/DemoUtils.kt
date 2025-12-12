@@ -88,7 +88,7 @@ class DemoUtils(context: Context) {
     }
 
     fun setupDemoRelationship() {
-        if (Constants.DEMO_MODE) {
+        if (Constants.DEMO_VIDEO_MODE) {
 
             CoroutineScope(Dispatchers.IO).launch {
                 val threadId = Constants.DEMO_THREAD_ID

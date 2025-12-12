@@ -13,12 +13,13 @@
         app:title="@string/new_shout_relationship"
         app:titleTextAppearance="@style/AppTheme.ActionBar.TitleTextStyle" />
 
-    <RelativeLayout
+    <LinearLayout
         android:id="@+id/new_shout_relationship_holder"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_marginTop="?attr/actionBarSize"
         android:padding="20dp"
+        android:orientation="vertical"
         >
 
         <TextView
@@ -37,7 +38,16 @@
             android:text="Sending invite..."
             android:textColor="@android:color/black"
             android:textSize="24sp"
-            android:layout_below="@id/text_view_headline"
+            />
+
+        <TextView
+            android:id="@+id/text_view_verification_code"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="16309"
+            android:textSize="48dp"
+            android:textColor="@color/md_grey_black"
+            android:visibility="invisible"
             />
 
         <Button
@@ -47,25 +57,14 @@
             android:text="Begin verification"
             android:layout_marginTop="16dp"
             android:textSize="24sp"
-            android:layout_below="@id/text_view_subheadline"
         />
 
         <ProgressBar
+            android:id="@+id/view_activity_indicator"
             android:layout_height="wrap_content"
             android:layout_width="wrap_content"
-            android:id="@+id/view_activity_indicator"
             android:indeterminateOnly="true"
             android:keepScreenOn="true"
-            android:layout_below="@id/text_view_subheadline"
-        />
-
-        <TextView
-            android:id="@+id/text_view_verification_code"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textSize="48dp"
-            android:layout_below="@id/text_view_subheadline"
-            android:visibility="gone"
         />
 
         <Button
@@ -75,9 +74,8 @@
             android:text="Yes, the numbers match."
             android:layout_marginTop="16dp"
             android:textSize="24sp"
-            android:layout_below="@id/text_view_subheadline"
             android:visibility="gone"
         />
 
-    </RelativeLayout>
+    </LinearLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

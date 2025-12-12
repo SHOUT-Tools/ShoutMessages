@@ -58,12 +58,12 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
         }
         val invitationHash = message.invitationHash ?: throw Exception("We got a handshake invitation but received no handshake hash for verification")
 
-        launchInvitationArrivedActivity(invitationHash)
-
+        handleIncomingInvitationInUI(invitationHash)
     }
 
-    private fun launchInvitationArrivedActivity(invitationHash: InvitationHash) {
+    private fun handleIncomingInvitationInUI(invitationHash: InvitationHash) {
         TODO("Launch activity to let the user decide whether to accept the invite.")
+        // TODO: Show notifications.
     }
 
     // TODO: Wire this up to the AcceptShoutInvitationActivity

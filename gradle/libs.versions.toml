@@ -34,7 +34,7 @@ mockk-android = "1.14.6"
 
 
 #Gradle
-gradlePlugins-agp = "8.13.1"
+gradlePlugins-agp = "8.13.2"
 #build
 app-build-compileSDKVersion = "36"
 app-build-targetSDK = "34"

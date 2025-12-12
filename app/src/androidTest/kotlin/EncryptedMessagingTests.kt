@@ -14,7 +14,6 @@ import setup.TestUtils
 
 class EncryptedMessagingTests {
     val context = getInstrumentation().targetContext
-
     val transportEncodingUtils = TransportEncodingUtils(context)
     val transportDecodingUtils = TransportDecodingUtils(context)
     val testUtils = TestUtils(context)
