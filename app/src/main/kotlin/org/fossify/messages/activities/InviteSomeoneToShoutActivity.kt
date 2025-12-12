@@ -29,6 +29,7 @@ import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.helpers.IS_SHOUT_CONVERSATION
 import org.gisa.shout.Constants
 import org.gisa.shout.models.ShoutSession
+import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.ThreadId
 import org.gisa.shout.services.content.handlers.HandshakeBus
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
@@ -134,22 +135,20 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
         // and to meanwhile work towards a different bookkeeping system for encryption relying on Shout Relationship session ID rather than Threads.
         // Right now this is for demo purposes only.
 
-        val newThreadId = issueTemporaryThreadId(phoneNumber)
-
-        ShoutSession.beginSessionWithContact(applicationContext, newThreadId, phoneNumber)
+        ShoutSession.beginSessionWithContact(applicationContext, phoneNumber)
 
         sendInvitationToShout(newThreadId)
     }
 
-    private fun sendInvitationToShout(threadId: ThreadId) {
-        val handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, threadId, phoneNumber)
+    private fun sendInvitationToShout(sessionId: ShoutSessionId) {
+        val handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, sessionId, phoneNumber)
         outgoingHandshakeUtils.dispatchHandshakeAction(handshakeEvent)
 
         if (Constants.DEMO_VIDEO_MODE) {
             print("*** WARNING: Shout is in demo mode. ***")
 
             ensureBackgroundThread {
-                demoUtils.pretendWeFinishShakingHands(threadId)
+                demoUtils.pretendWeFinishShakingHands(sessionId)
             }
 
         }
@@ -210,13 +209,13 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
 
     private fun stashSessionId(remoteSessionId: String, threadId: ThreadId) {
         ensureBackgroundThread {
-            val recentlyCreatedShoutRelationship = shoutRelationshipsDB.getShoutRelationshipForConversation(threadId)
+            val recentlyCreatedShoutRelationship = shoutRelationshipsDB.getShoutRelationshipForThread(threadId)
                 ?: throw Exception("Couldn't look up Shout relationship we needed to store remote session ID in")
-            if (recentlyCreatedShoutRelationship.remoteSessionId != null) {
+            if (recentlyCreatedShoutRelationship.remoteSessionUuid != null) {
                 print("Warning: There was already a remote session ID in place when we went to stash one. Something's not right")
             }
 
-            recentlyCreatedShoutRelationship.remoteSessionId == remoteSessionId
+            recentlyCreatedShoutRelationship.remoteSessionUuid == remoteSessionId
             shoutRelationshipsDB.insertOrUpdate(recentlyCreatedShoutRelationship)
         }
     }

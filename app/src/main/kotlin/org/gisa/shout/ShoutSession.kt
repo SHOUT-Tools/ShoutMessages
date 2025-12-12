@@ -25,45 +25,41 @@ typealias ShoutSessionId = Int
 @Entity(tableName = "shout_relationships")
 data class ShoutSession (
     @PrimaryKey(autoGenerate = true) val id: ShoutSessionId = 0,
-    @ColumnInfo(name="thread_id") val threadId: ThreadId,
+    @ColumnInfo(name="thread_id") val threadId: ThreadId?,          // Assigned after handshake.
     @ColumnInfo(name="created_at") val createdAt: Int,
     @ColumnInfo(name="local_user_initiated_handshake") val weInitiatedHandshake: Boolean,
     @ColumnInfo(name="remote_invitation_hash") var invitationHash: String?,
-    @ColumnInfo(name="local_uuid") var localSessionId: String?,
-    @ColumnInfo(name="remote_uuid") var remoteSessionId: String?,
+    @ColumnInfo(name="local_uuid") var localSessionUuid: String?,
+    @ColumnInfo(name="remote_uuid") var remoteSessionUuid: String?,
     @ColumnInfo(name="phone_number") var phoneNumber: String,
     @ColumnInfo(name="message_num") var messageNumber: Int
     ) {
 
     companion object {
 
-        fun beginSessionWithContact(context: Context, newThreadId: ThreadId, phoneNumber: String) {
-
-                context.keyAgreementUtils.issueAndStashKeys(newThreadId)
+        fun beginSessionWithContact(context: Context, phoneNumber: String) {
 
                 val newRelationship = ShoutSession(
-                    threadId = newThreadId,
+                    threadId = null,
                     createdAt = UtilMisc.timestamp().toInt(),
                     weInitiatedHandshake = true,
                     invitationHash = null,
-                    localSessionId = UUID.randomUUID().toString(),
-                    remoteSessionId = null,
+                    localSessionUuid = UUID.randomUUID().toString(),
+                    remoteSessionUuid = null,
                     messageNumber = 0,
                     phoneNumber = phoneNumber
                 )
 
                 ensureBackgroundThread {
-                    context.shoutRelationshipsDB.insertOrUpdate(newRelationship)
+                    val newId = context.shoutRelationshipsDB.insertOrUpdate(newRelationship)
+                    context.keyAgreementUtils.issueAndStashKeys(newId)
                 }
 
         }
 
-        private fun doesSessionExistAlready(newThreadId: ThreadId, context: Context): Boolean {
-            val existingRelationship = context.shoutRelationshipsDB.getShoutRelationshipForConversation(newThreadId)
-            if (existingRelationship != null) {
-                return true
-            }
-            return false
+        private fun doesSessionExistAlready(newSessionId: ShoutSessionId, context: Context): Boolean {
+            val existingRelationship = context.shoutRelationshipsDB.getShoutSessionWithId(newSessionId)
+            return existingRelationship != null
         }
 
 

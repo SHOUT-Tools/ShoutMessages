@@ -2,6 +2,7 @@ import android.content.Context
 import org.fossify.messages.extensions.keyUtils
 import org.fossify.messages.extensions.securePrefs
 import org.gisa.shout.Constants
+import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.ThreadId
 import java.nio.charset.StandardCharsets
 import java.security.KeyPair
@@ -24,12 +25,12 @@ class KeyAgreementUtils(val context: Context) {
     val keyUtils = context.keyUtils
     val securePrefs = context.securePrefs
 
-    fun issueAndStashKeys(threadId: ThreadId): KeyPair {
+    fun issueAndStashKeys(sessionId: ShoutSessionId): KeyPair {
         val newKeyPair = issuePublicAndPrivateKeysForHandshake()
         newKeyPair?.let {
-            securePrefs.putLongtermKeypairForConvo(it, threadId)
+            securePrefs.putLongtermKeypairForConvo(it, sessionId)
         } ?: {
-            throw Error("Failed to issue a new keypair for thread $threadId")
+            throw Error("Failed to issue a new keypair for session ID $sessionId")
         }
         return newKeyPair!!
     }

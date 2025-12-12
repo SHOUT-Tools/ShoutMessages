@@ -36,7 +36,7 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
         val bytes = Base64.decode(body, NO_WRAP)
 
         ensureBackgroundThread {
-            val shoutRelationship = shoutRelationshipsDb.getShoutRelationshipForConversation(threadId)
+            val shoutRelationship = shoutRelationshipsDb.getShoutRelationshipForThread(threadId)
             when(val message: ShoutEncodableHandshakeMessage? = ShoutEncodableHandshakeMessage.decode(bytes)) {
                 is ShoutEncodableHandshakeMessage.InvitationToShout -> handleInvitationToShout(message, shoutRelationship)
                 is ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey -> handleAcceptanceOfInvitation(message, shoutRelationship)
@@ -112,8 +112,8 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
             createdAt = UtilMisc.timestamp().toInt(),
             weInitiatedHandshake = false,
             invitationHash = publicKeyHashForAuthenticationLater,
-            localSessionId = newSessionId,
-            remoteSessionId = null,
+            localSessionUuid = newSessionId,
+            remoteSessionUuid = null,
             messageNumber = 0,
             phoneNumber = phoneNumber
         )
@@ -121,8 +121,8 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
     }
 
     private fun stashRemoteKeyAndAgreeOnSecret(key: PublicKey, incomingSessionId: UUID, shoutSession: ShoutSession) {
-        if (shoutSession.remoteSessionId != null) {
-            if (shoutSession.remoteSessionId != incomingSessionId.toString()) {
+        if (shoutSession.remoteSessionUuid != null) {
+            if (shoutSession.remoteSessionUuid != incomingSessionId.toString()) {
                 throw Error("Tried to assign a session ID but there was a different one already")
             }
             print("Warning: The session ID was somehow assigned already but a repeated ID came in.")

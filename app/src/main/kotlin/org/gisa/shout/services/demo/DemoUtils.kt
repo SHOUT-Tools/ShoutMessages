@@ -92,7 +92,7 @@ class DemoUtils(context: Context) {
 
             CoroutineScope(Dispatchers.IO).launch {
                 val threadId = Constants.DEMO_THREAD_ID
-                val existingRelationship = relationshipsDb.getShoutRelationshipForConversation(threadId)
+                val existingRelationship = relationshipsDb.getShoutRelationshipForThread(threadId)
                 if (existingRelationship != null) {
                     Log.d("SHOUT", "We already have the demo Shout Relationship in place.")
                 }
@@ -102,8 +102,8 @@ class DemoUtils(context: Context) {
                     createdAt = UtilMisc.timestamp().toInt(),
                     weInitiatedHandshake = true,
                     invitationHash = null,
-                    localSessionId = null,
-                    remoteSessionId = null,
+                    localSessionUuid = null,
+                    remoteSessionUuid = null,
                     phoneNumber = "+18056440275",
                     messageNumber = 0
                 )

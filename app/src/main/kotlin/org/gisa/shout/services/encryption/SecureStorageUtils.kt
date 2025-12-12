@@ -134,5 +134,5 @@ class SecureStorageUtils1_5(val context: Context) {
 
 
 fun ShoutKeyType.toName(sessionId: ShoutSessionId): String {
-    return "${this.root}_${sessionId.toString()}"
+    return "${this.root}_${sessionId}"
 }

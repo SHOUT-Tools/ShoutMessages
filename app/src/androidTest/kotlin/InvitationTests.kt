@@ -3,7 +3,8 @@ import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.securePrefs
-import org.gisa.shout.services.codec.ThreadId
+import org.gisa.shout.models.ShoutSessionId
+import org.junit.Assert
 import org.junit.Test
 
 class InvitationTests {
@@ -15,11 +16,21 @@ class InvitationTests {
     val keyAgreementUtils = context.keyAgreementUtils
     val prefs = context.securePrefs
 
-    val THREAD_ID_ON_ALICES_PHONE: ThreadId = 9999
-    val THREAD_ID_ON_BOBS_PHONE: ThreadId = 10000
+    val SESSION_ID_ON_ALICES_PHONE: ShoutSessionId = 9999
+    val SESSION_ID_ON_BOBS_PHONE: ShoutSessionId = 10000
 
     @Test
     fun encodesInvitation() {
+        val newInvitationMessage = outgoingHandshakeUtils.buildInvitationMessage(SESSION_ID_ON_ALICES_PHONE)
+        val newInvitationMessageEncoded = newInvitationMessage.encode()
+        Assert.assertNotNull(newInvitationMessageEncoded)
+    }
+
+    fun decodesInvitation() {
+
+    }
+
+    fun parsesSMSinvitation() {
 
     }
 }
