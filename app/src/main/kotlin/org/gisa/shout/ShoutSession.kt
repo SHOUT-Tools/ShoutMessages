@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.shoutSessionsDb
@@ -37,24 +39,27 @@ data class ShoutSession (
 
     companion object {
 
-        fun beginSessionWithContact(context: Context, phoneNumber: String): ShoutSession {
+        suspend fun beginSessionWithContact(context: Context, phoneNumber: String): ShoutSessionId? {
 
-                val newSession = ShoutSession(
-                    threadId = null,
-                    createdAt = UtilMisc.timestamp().toInt(),
-                    weInitiatedHandshake = true,
-                    invitationHash = null,
-                    localSessionUuid = UUID.randomUUID().toString(),
-                    remoteSessionUuid = null,
-                    messageNumber = 0,
-                    phoneNumber = phoneNumber
-                )
+            val newSession = ShoutSession(
+                threadId = null,
+                createdAt = UtilMisc.timestamp().toInt(),
+                weInitiatedHandshake = true,
+                invitationHash = null,
+                localSessionUuid = UUID.randomUUID().toString(),
+                remoteSessionUuid = null,
+                messageNumber = 0,
+                phoneNumber = phoneNumber
+            )
 
-                ensureBackgroundThread {
-                    val newId = context.shoutSessionsDb.insertOrUpdate(newSession)
-                    context.keyAgreementUtils.issueAndStashKeys(newId)
-                }
+            var newId: Long?
 
+            withContext(Dispatchers.IO) {
+                newId = context.shoutSessionsDb.insertOrUpdate(newSession)
+                context.keyAgreementUtils.issueAndStashKeys(newId)
+            }
+
+            return newId
         }
 
         private fun doesSessionExistAlready(newSessionId: ShoutSessionId, context: Context): Boolean {

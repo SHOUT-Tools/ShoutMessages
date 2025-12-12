@@ -7,7 +7,9 @@ import android.util.Log
 import android.view.View
 import android.view.WindowManager
 import androidx.core.view.isVisible
+import androidx.lifecycle.lifecycleScope
 import com.google.gson.Gson
+import kotlinx.coroutines.runBlocking
 import org.fossify.commons.extensions.hideKeyboard
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.commons.helpers.NavigationIcon
@@ -131,23 +133,16 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
         }
         handshakeHasBegun = true
 
-        val newSession = ShoutSession.beginSessionWithContact(applicationContext, phoneNumber)
+        runBlocking {
+            val newSessionId = ShoutSession.beginSessionWithContact(applicationContext, phoneNumber)
+            sendInvitationToShout(newSessionId!!)
+        }
 
-        sendInvitationToShout(newSession.id)
     }
 
     private fun sendInvitationToShout(sessionId: ShoutSessionId) {
         val handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, sessionId, phoneNumber)
         outgoingHandshakeUtils.dispatchHandshakeAction(handshakeEvent)
-
-        if (Constants.DEMO_VIDEO_MODE) {
-            print("*** WARNING: Shout is in demo mode. ***")
-
-            ensureBackgroundThread {
-                demoUtils.pretendWeFinishShakingHands(sessionId)
-            }
-
-        }
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)

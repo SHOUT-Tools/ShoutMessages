@@ -20,12 +20,12 @@ class EncryptedMessagingTests {
     val prefs = context.securePrefs
     val relationshipsDb = context.shoutSessionsDb
 
-    val aliceThreadId = 9999.toLong()
-    val bobThreadId = 10000.toLong()
+    val aliceSessionId = 9999.toLong()
+    val bobSessionId = 10000.toLong()
 
     @Before
     fun setupMockShoutRelationship() {
-        testUtils.setupAliceAndBobKeysOK(aliceThreadId, bobThreadId)
+        testUtils.setupAliceAndBobKeysOK(aliceSessionId, bobSessionId)
     }
 
     @Test
@@ -34,7 +34,7 @@ class EncryptedMessagingTests {
 
         val simpleTextAliceIsSending = "Hello. I'm Joe Pera."
 
-        val readyToSend = transportEncodingUtils.encodeAndEncrypt(simpleTextAliceIsSending, ShoutSMSCategory.CONTENT_UNCOMPRESSED, aliceThreadId)
+        val readyToSend = transportEncodingUtils.encodeAndEncrypt(simpleTextAliceIsSending, ShoutSMSCategory.CONTENT_UNCOMPRESSED, aliceSessionId)
 
         // Meanwhile on Bob's phone...
 
@@ -42,7 +42,7 @@ class EncryptedMessagingTests {
 
         val payload = readyToSend[0].drop(6)        // Shaves off transport meta, hopefully
 
-        val decoded = transportDecodingUtils.decodeReassembledString(payload, bobThreadId)
+        val decoded = transportDecodingUtils.decodeReassembledString(payload, bobSessionId)
 
         // This test will skip the parts reassembly for now. I am improving the API until this can be done smoothly, in individual steps
         // TODO: Shouldn't we be able to grab length and category from first two? Control character = 20
@@ -59,7 +59,7 @@ class EncryptedMessagingTests {
     @After
     fun teardown() {
         prefs.clear()
-        relationshipsDb.deleteShoutRelationshipByThreadId(aliceThreadId)
-        relationshipsDb.deleteShoutRelationshipByThreadId(bobThreadId)
+        relationshipsDb.deleteShoutSession(aliceSessionId)
+        relationshipsDb.deleteShoutSession(bobSessionId)
     }
 }
