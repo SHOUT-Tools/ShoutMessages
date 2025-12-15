@@ -18,12 +18,12 @@ import org.gisa.shout.Constants
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutMessageCompletionStatus
 import org.gisa.shout.models.ShoutMessagePart
+import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 
 typealias BufferId = Int
 typealias Ciphertext = String
-typealias ThreadId = Long
 
 
 typealias SendableShoutString = String
@@ -56,9 +56,9 @@ class TransportDecodingUtils(private val context: Context) {
     private val incomingHandshakeMessagesUtils = context.incomingHandshakeMessagesUtils
 
 
-    fun Message.seemsLikeHandshake(): Boolean {
+    fun String.seemsLikeHandshake(): Boolean {
         return try {
-            val bytes = Base64.decode(this.body, NO_WRAP)
+            val bytes = this.toByteArray(Charsets.UTF_8)
             val potentialContentMeta = ContentMeta.decodeAtStartOfBody(bytes)
             val category = potentialContentMeta.category
             category == ShoutSMSCategory.HANDSHAKE
@@ -69,12 +69,11 @@ class TransportDecodingUtils(private val context: Context) {
 
 
 
-
     // TODO: Placeholder stuff
 
 
     // Main handler flow for SMS messages that may constitute Shout message parts
-    fun handleInShoutDecoder(message: Message, threadId: ThreadId) {
+    fun handleInShoutDecoder(message: Message, sessionId: ShoutSessionId) {
         try {
 
             val transportMeta = getTransportMetaFromBody(message.body) ?: throw Exception("Could not retrieve transport meta from SMS message body.")
@@ -90,7 +89,7 @@ class TransportDecodingUtils(private val context: Context) {
             }
 
             when (completionState) {
-                ShoutMessageCompletionStatus.COMPLETE -> decodeMessageUsingShoutTransportMeta(transportMeta, threadId)
+                ShoutMessageCompletionStatus.COMPLETE -> decodeMessageUsingShoutTransportMeta(transportMeta, sessionId)
                 is ShoutMessageCompletionStatus.INCOMPLETE_FINISHED_WITH_MISSING_PARTS -> handleIncompleteMessage(bufferId)
                 is ShoutMessageCompletionStatus.INCOMPLETE_NO_TERMINAL_YET -> return // Still waiting for remaining parts
                 else -> { return }
@@ -120,14 +119,21 @@ class TransportDecodingUtils(private val context: Context) {
 
     // TODO: Implement the same encoding on the other end.
 
-    private fun decodeMessageUsingShoutTransportMeta(meta: ShoutTransportMeta, threadId: ThreadId) {
-        val completeEncryptedString = reassemblyUtils.reassembleEncryptedStringFromParts(meta.bufferId) ?: throw Error("Could not reassemble string")
-        val decryptedBytes = decodeReassembledString(completeEncryptedString, threadId)
+    private fun decodeMessageUsingShoutTransportMeta(meta: ShoutTransportMeta, sessionId: ShoutSessionId) {
+        val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.bufferId) ?: throw Error("Could not reassemble string")
         deletePartsOfReassembledMessage(meta.bufferId)
-        decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedBytes, threadId)
+
+        if (completePayloadString.seemsLikeHandshake()) {
+            incomingHandshakeMessagesUtils.handleMessageBody(completePayloadString, sessionId)
+        }
+        else {
+            val decryptedBytes = decryptReassembledString(completePayloadString, sessionId)
+            decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedBytes, sessionId)
+        }
+
     }
 
-    fun decodeReassembledString(completeEncryptedString: String, threadId: ThreadId): ByteArray {
+    fun decryptReassembledString(completeEncryptedString: String, sessionId: ShoutSessionId): ByteArray {
         val allEncryptedBytes = Base64.decode(completeEncryptedString, NO_WRAP)
 
         // TODO: Reinstate nonce and auth, we've disabled those for testing.
@@ -139,7 +145,7 @@ class TransportDecodingUtils(private val context: Context) {
 
         val ciphertext = allEncryptedBytes
 
-        val decryptedBytes = encryptionUtils.decryptWithSecret(ciphertext, threadId)
+        val decryptedBytes = encryptionUtils.decryptWithSecret(ciphertext, sessionId)
         return decryptedBytes
     }
 
