@@ -48,7 +48,7 @@ class DecryptedMessageUtils(context: Context) {
     val contentMessageUtils = context.chatMessageUtils
 
     fun handleFreshlyDecryptedMessage(decryptedBytes: ByteArray, threadId: ThreadId) {
-        val contentMeta = ContentMeta.decode(decryptedBytes)
+        val contentMeta = ContentMeta.decodeAtStartOfBody(decryptedBytes)
         val length = contentMeta.length // TODO: Use for looping through multiple short messages
         val category = contentMeta.category
 

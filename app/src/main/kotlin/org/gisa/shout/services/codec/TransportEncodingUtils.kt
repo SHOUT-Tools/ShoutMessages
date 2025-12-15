@@ -58,7 +58,7 @@ class TransportEncodingUtils(context: Context) {
     }
 
     private fun validatePlainBytesWithContentMetadata(bytes: ByteArray) {
-        val contentMetadata = ContentMeta.decode(bytes)
+        val contentMetadata = ContentMeta.decodeAtStartOfBody(bytes)
         val length = contentMetadata.length
         val category = contentMetadata.category
 

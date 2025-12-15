@@ -61,8 +61,7 @@ class OutgoingHandshakeUtils(val context: Context) {
 
         val fullHandshakeMessageAsText = handshakeHitchedToContentMetadata.toString(Charsets.UTF_8)
 
-//        val encrypted = encryptionUtils.encryptWithCipher(handshakeHitchedToContentMetadata, sessionId)
-
+        // TODO: Any obfuscation here?
 
         ensureBackgroundThread {
 

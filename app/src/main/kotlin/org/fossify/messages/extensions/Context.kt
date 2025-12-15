@@ -105,7 +105,7 @@ val Context.conversationsDB: ConversationsDao
     get() = getMessagesDB().ConversationsDao()
 
 val Context.shoutSessionsDb: ShoutSessionsDao
-    get() = getMessagesDB().ShoutRelationshipsDao()
+    get() = getMessagesDB().ShoutSessionsDao()
 
 val Context.attachmentsDB: AttachmentsDao
     get() = getMessagesDB().AttachmentsDao()

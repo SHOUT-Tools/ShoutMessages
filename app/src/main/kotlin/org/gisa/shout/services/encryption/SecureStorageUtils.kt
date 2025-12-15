@@ -78,20 +78,16 @@ class SecureStorageUtils1_5(val context: Context) {
     }
 
     fun getLongtermPublicKeyForConvo(sessionId: ShoutSessionId): PublicKey {
-        val publicEncodedBase64 = getKeyString(ShoutKeyType.PUBLIC_KEY_LOCAL_LONGTERM, sessionId)
-        if (publicEncodedBase64 == null) {
-            throw Error("Could not retrieve base64 public key, it was blank.")
-        }
+        val publicEncodedBase64 =
+            getKeyString(ShoutKeyType.PUBLIC_KEY_LOCAL_LONGTERM, sessionId) ?: throw Error("Could not retrieve base64 public key, it was blank.")
         val decoded = keyUtils.decode(publicEncodedBase64)
         val spec = X509EncodedKeySpec(decoded)
         return KeyFactory.getInstance("X25519").generatePublic(spec) as PublicKey
     }
 
     fun getLongtermPrivatekeyForConvo(sessionId: ShoutSessionId): PrivateKey {
-        val privateEncodedBase64 = getKeyString(ShoutKeyType.PRIVATE_KEY_LONGTERM, sessionId)
-        if (privateEncodedBase64 == null) {
-            throw Error("Could not retrieve base64 private key, it was blank.")
-        }
+        val privateEncodedBase64 =
+            getKeyString(ShoutKeyType.PRIVATE_KEY_LONGTERM, sessionId) ?: throw Error("Could not retrieve base64 private key, it was blank.")
         val decoded = keyUtils.decode(privateEncodedBase64)
         val spec = PKCS8EncodedKeySpec(decoded)
         return KeyFactory.getInstance("X25519").generatePrivate(spec) as PrivateKey

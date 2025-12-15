@@ -12,6 +12,7 @@ import java.util.UUID
 sealed class ShoutEncodableHandshakeMessage(): EncodableShoutMessage {
 
     companion object {
+
         fun decode(byteArray: ByteArray): ShoutEncodableHandshakeMessage? {
             val categoryByte = byteArray.first()
             val category = ShoutHandshakeCode.entries.firstOrNull {

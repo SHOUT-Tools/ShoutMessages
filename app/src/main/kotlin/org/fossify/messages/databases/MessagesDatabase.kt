@@ -50,7 +50,7 @@ abstract class MessagesDatabase : RoomDatabase() {
 
     abstract fun ConversationsDao(): ConversationsDao
 
-    abstract fun ShoutRelationshipsDao(): ShoutSessionsDao
+    abstract fun ShoutSessionsDao(): ShoutSessionsDao
 
     abstract fun ShoutMessagePartsDao(): ShoutMessagePartsDao
 

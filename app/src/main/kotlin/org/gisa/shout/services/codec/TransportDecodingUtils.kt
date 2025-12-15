@@ -46,7 +46,7 @@ fun Message.seemsLikeShoutMessage(): Boolean {
     return SHOUT_METADATA_REGEX.containsMatchIn(this.body)
 }
 
-class TransportDecodingUtils(val context: Context) {
+class TransportDecodingUtils(private val context: Context) {
     private val messagePartsDb = context.shoutMessagePartsDB
     private val shoutsDb = context.shoutsDB
     private val reassemblyUtils = context.reassemblyUtils
@@ -58,13 +58,15 @@ class TransportDecodingUtils(val context: Context) {
     fun Message.seemsLikeHandshake(): Boolean {
         return try {
             val bytes = Base64.decode(this.body, NO_WRAP)
-            val potentialContentMeta = ContentMeta.decode(bytes)
+            val potentialContentMeta = ContentMeta.decodeAtStartOfBody(bytes)
             val category = potentialContentMeta.category
             category == ShoutSMSCategory.HANDSHAKE
         } catch(e: Exception) {
             false
         }
     }
+
+
 
 
     // TODO: Placeholder stuff
@@ -75,7 +77,7 @@ class TransportDecodingUtils(val context: Context) {
         try {
 
             if (message.seemsLikeHandshake()) {
-                // Handshakes do not come with transport meta, so don't bother looking for transport meta
+                // Handshakes do not come with transport meta, so skip any notion of transport meta or message parts.
 
                 incomingHandshakeMessagesUtils.handleMessageBody(message.body, threadId)
                 return

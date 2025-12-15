@@ -63,7 +63,7 @@ data class ShoutSession (
         }
 
         private fun doesSessionExistAlready(newSessionId: ShoutSessionId, context: Context): Boolean {
-            val existingRelationship = context.shoutSessionsDb.getShoutSessionWithId(newSessionId)
+            val existingRelationship = context.shoutSessionsDb.getShoutSession(newSessionId)
             return existingRelationship != null
         }
 

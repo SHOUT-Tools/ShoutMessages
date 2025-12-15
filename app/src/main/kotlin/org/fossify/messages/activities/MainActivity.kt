@@ -763,7 +763,7 @@ class MainActivity : SimpleActivity() {
 
     private fun setupShoutRelationships() {
         ensureBackgroundThread {
-            shoutSessions = shoutSessionsDb.getAll()
+            shoutSessions = this@MainActivity.shoutSessionsDb.getAll()
         }
     }
 

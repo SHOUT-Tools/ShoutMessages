@@ -44,7 +44,7 @@ class ContentMeta(val length: Int, val category: ShoutSMSCategory)
 
         // TODO: In Shout 2.0 these will be variable bytes
 
-        fun decode(byteArray: ByteArray): ContentMeta {
+        fun decodeAtStartOfBody(byteArray: ByteArray): ContentMeta {
             val lengthByte = byteArray[LENGTH_BYTE_POSITION]
             val categoryByte = byteArray[PURPOSE_BYTE_POSITION]
 

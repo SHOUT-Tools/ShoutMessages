@@ -7,7 +7,6 @@ import android.util.Log
 import android.view.View
 import android.view.WindowManager
 import androidx.core.view.isVisible
-import androidx.lifecycle.lifecycleScope
 import com.google.gson.Gson
 import kotlinx.coroutines.runBlocking
 import org.fossify.commons.extensions.hideKeyboard
@@ -16,7 +15,6 @@ import org.fossify.commons.helpers.NavigationIcon
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.R
 import org.fossify.messages.databinding.ActivityNewShoutRelationshipBinding
-import org.fossify.messages.extensions.demoUtils
 import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.outgoingHandshakeUtils
@@ -29,7 +27,6 @@ import org.fossify.messages.helpers.THREAD_NUMBER
 import org.fossify.messages.helpers.THREAD_TEXT
 import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.helpers.IS_SHOUT_CONVERSATION
-import org.gisa.shout.Constants
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.ThreadId
@@ -200,14 +197,14 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
 
     private fun stashSessionId(remoteSessionId: String, threadId: ThreadId) {
         ensureBackgroundThread {
-            val recentlyCreatedShoutRelationship = shoutSessionsDb.getShoutRelationshipForThread(threadId)
+            val recentlyCreatedShoutRelationship = this@InviteSomeoneToShoutActivity.shoutSessionsDb.getShoutSessionWithThreadId(threadId)
                 ?: throw Exception("Couldn't look up Shout relationship we needed to store remote session ID in")
             if (recentlyCreatedShoutRelationship.remoteSessionUuid != null) {
                 print("Warning: There was already a remote session ID in place when we went to stash one. Something's not right")
             }
 
             recentlyCreatedShoutRelationship.remoteSessionUuid == remoteSessionId
-            shoutSessionsDb.insertOrUpdate(recentlyCreatedShoutRelationship)
+            this@InviteSomeoneToShoutActivity.shoutSessionsDb.insertOrUpdate(recentlyCreatedShoutRelationship)
         }
     }
 

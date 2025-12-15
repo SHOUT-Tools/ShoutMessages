@@ -16,11 +16,12 @@ interface ShoutSessionsDao {
     @Query("SELECT * FROM shout_sessions")
     fun getAll(): List<ShoutSession>
 
+    // TODO: Deprecate in favor of session ID
     @Query("SELECT * FROM shout_sessions WHERE thread_id=:threadId")
-    fun getShoutRelationshipForThread(threadId: ThreadId): ShoutSession?
+    fun getShoutSessionWithThreadId(threadId: ThreadId): ShoutSession?
 
     @Query(value = "SELECT * FROM shout_sessions WHERE id=:id")
-    fun getShoutSessionWithId(id: ShoutSessionId): ShoutSession?
+    fun getShoutSession(id: ShoutSessionId): ShoutSession?
 
     @Query("DELETE FROM shout_sessions WHERE id=:id")
     fun deleteShoutSession(id: ShoutSessionId)

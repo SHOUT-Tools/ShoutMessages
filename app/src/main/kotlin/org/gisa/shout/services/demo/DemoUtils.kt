@@ -93,7 +93,7 @@ class DemoUtils(context: Context) {
 
             CoroutineScope(Dispatchers.IO).launch {
                 val threadId = Constants.DEMO_THREAD_ID
-                val existingRelationship = relationshipsDb.getShoutRelationshipForThread(threadId)
+                val existingRelationship = relationshipsDb.getShoutSessionWithThreadId(threadId)
                 if (existingRelationship != null) {
                     Log.d("SHOUT", "We already have the demo Shout Relationship in place.")
                 }

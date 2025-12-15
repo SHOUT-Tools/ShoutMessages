@@ -28,31 +28,31 @@ enum class ShoutHandshakeCode(val byteValue: Byte) {
 class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
 
     val handshakeKeyUtils = context.keyAgreementUtils
-    val shoutRelationshipsDb = context.shoutSessionsDb
+    val shoutSessionsDb = context.shoutSessionsDb
     val securePrefs = context.securePrefs
 
 
-    fun handleMessageBody(body: String, ShoutSessionId: ShoutSessionId) {
+    fun handleMessageBody(body: String, sessionId: ShoutSessionId) {
         val bytes = Base64.decode(body, NO_WRAP)
 
         ensureBackgroundThread {
-            val shoutRelationship = shoutRelationshipsDb.getShoutRelationshipForThread(ShoutSessionId)
+            val shoutSession = shoutSessionsDb.getShoutSession(sessionId)
             when(val message: ShoutEncodableHandshakeMessage? = ShoutEncodableHandshakeMessage.decode(bytes)) {
-                is ShoutEncodableHandshakeMessage.InvitationToShout -> handleInvitationToShout(message, shoutRelationship)
-                is ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey -> handleAcceptanceOfInvitation(message, shoutRelationship)
-                is ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey -> handleReciprocalPublicKey(message, shoutRelationship)
+                is ShoutEncodableHandshakeMessage.InvitationToShout -> handleInvitationToShout(message, shoutSession)
+                is ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey -> handleAcceptanceOfInvitation(message, shoutSession)
+                is ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey -> handleReciprocalPublicKey(message, shoutSession)
                 null -> throw Exception("Could not categorize incoming encoded handshake step")
             }
         }
     }
 
     // They have sent us a hash of their public key that we will use later to authenticate the whole public key.
-    private fun handleInvitationToShout(message: ShoutEncodableHandshakeMessage.InvitationToShout, relationship: ShoutSession?) {
-        if (relationship != null) {
+    private fun handleInvitationToShout(message: ShoutEncodableHandshakeMessage.InvitationToShout, session: ShoutSession?) {
+        if (session != null) {
             print("Warning: We received an invite to start a Shout relationship, but we already had one. It might be a repeat.")
-            if (relationship.weInitiatedHandshake) {
+            if (session.weInitiatedHandshake) {
                 print("Warning: We initiated a handshake but now the other party is trying to initiate.")
-                // TODO: Work out situation with both parties trying to be Alice. Do we defer to the other user? I think so
+                // TODO: Work out situation with both parties trying to be Alice. Do we defer to the other user?
                 return
             }
         }
@@ -62,6 +62,8 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
     }
 
     private fun handleIncomingInvitationInUI(invitationHash: InvitationHash) {
+
+
         TODO("Launch activity to let the user decide whether to accept the invite.")
         // TODO: Show notifications.
     }
@@ -70,7 +72,7 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
     private fun userAcceptsInvitationToShout(invitationHash: InvitationHash, phoneNumber: String) {
         val newSession = invitedPartyEstablishesNewSession(invitationHash, phoneNumber)
         ensureBackgroundThread {
-            val newSessionId = shoutRelationshipsDb.insertOrUpdate(newSession)
+            val newSessionId = shoutSessionsDb.insertOrUpdate(newSession)
             queueAcceptanceSendingInitialKey(newSessionId, phoneNumber)
         }
     }

@@ -2,6 +2,7 @@ import subprocess
 import random
 import sys
 import base64
+import click
 from Crypto import Random
 from Crypto.Cipher import AES
 
@@ -29,7 +30,10 @@ user_message = sys.argv[0]
 
 hello_world_message = f']{buffer_id_encoded}{message_index}VONOlGeoKAm9XWuuMMfkF/Xm/TcOAKuz48JXkHKnnKJPH/E8pfDzLvM='
 
-encryption_key = "ky3d2zK6DGomYLZHHWPfNkCaoka1bTYMVsUF6RgXa/g="
+handshake_invite_message_alice = f''
+handshake_acceptance_message_bob = f''
+
+message_key_fixed = "ky3d2zK6DGomYLZHHWPfNkCaoka1bTYMVsUF6RgXa/g="
     
 
 if user_message is None:
