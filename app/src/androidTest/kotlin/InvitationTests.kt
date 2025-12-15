@@ -1,4 +1,3 @@
-import android.util.Base64
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.keyAgreementUtils
@@ -6,8 +5,7 @@ import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.transportDecodingUtils
 import org.gisa.shout.models.ShoutSessionId
-import org.gisa.shout.services.codec.models.ContentMeta
-import org.gisa.shout.services.content.handlers.ShoutSMSCategory
+import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
 import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
@@ -43,10 +41,37 @@ class InvitationTests {
         val newInvitationAsBytes = newInvitationMessage.encode()
         Assert.assertNotNull(newInvitationAsBytes)
 
-        val newInvitationAsBase64 = Base64.encodeToString(newInvitationAsBytes, Base64.NO_WRAP)
+        val bobDecodesInvitation = ShoutEncodableHandshakeMessage.decode(newInvitationAsBytes)
+        Assert.assertTrue(bobDecodesInvitation is ShoutEncodableHandshakeMessage.InvitationToShout)
 
+        val bobAcceptanceMessage = outgoingHandshakeUtils.buildAcceptWithPublicKeyMessage(SESSION_ID_ON_BOBS_PHONE)
+        val bobAcceptanceBytes = bobAcceptanceMessage.encode()
+        Assert.assertNotNull(bobAcceptanceBytes)
 
-        val bobParsesInvitation = incomingHandshakeMessagesUtils.handleMessageBody(newInvitationAsBase64, SESSION_ID_ON_BOBS_PHONE)
+        val aliceDecodesAcceptance = ShoutEncodableHandshakeMessage.decode(bobAcceptanceBytes)
+        Assert.assertTrue(aliceDecodesAcceptance is ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey)
+
+        val aliceSealsTheDealWithHerOwnPublicKey = outgoingHandshakeUtils.buildReciprocateWithOtherPublicKeyMessage(SESSION_ID_ON_ALICES_PHONE)
+        val aliceSealsTheDealBytes = aliceSealsTheDealWithHerOwnPublicKey.encode()
+        Assert.assertNotNull(aliceSealsTheDealBytes)
+
+        val bobDecodesReciprocatingMessage = ShoutEncodableHandshakeMessage.decode(aliceSealsTheDealBytes)
+        Assert.assertTrue(bobDecodesReciprocatingMessage is ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey)
+
+        // Next assert that we can extract the right keys and perform a handshake.
+
+        val bobsPublicKey = (bobAcceptanceMessage as ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey).key
+
+        val alicesPublicKey = (aliceSealsTheDealWithHerOwnPublicKey as ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey).key
+        val alicesPrivateKey = prefs.getLongtermPrivatekeyForConvo(SESSION_ID_ON_ALICES_PHONE)
+
+        val aliceMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(alicesPrivateKey, bobsPublicKey)
+
+        Assert.assertNotNull(aliceMessageKey)
+
+        val bobsPrivateKey = prefs.getLongtermPrivatekeyForConvo(SESSION_ID_ON_BOBS_PHONE)
+
+        val bobsMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(bobsPrivateKey, alicesPublicKey)
 
 
     }

@@ -1,7 +1,6 @@
 package org.gisa.shout.services.content.handlers
 
 import android.content.Context
-import kotlinx.coroutines.flow.MutableSharedFlow
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.outgoingShoutUtils
@@ -52,8 +51,8 @@ class OutgoingHandshakeUtils(val context: Context) {
 
         val handshakeMessage = when(event.action) {
             ShoutHandshakeCode.INVITE_TO_SHOUT -> buildInvitationMessage(event.sessionId)
-            ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY -> buildInitialPublicKeyMessage(event.sessionId)
-            ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY -> getReciprocatingPublicKeyMessage(event.sessionId)
+            ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY -> buildAcceptWithPublicKeyMessage(event.sessionId)
+            ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY -> buildReciprocateWithOtherPublicKeyMessage(event.sessionId)
         }
 
         val encodedHandshakeMessage = handshakeMessage.encode()
@@ -81,13 +80,13 @@ class OutgoingHandshakeUtils(val context: Context) {
         return ShoutEncodableHandshakeMessage.InvitationToShout(invitationHash)
     }
 
-    fun buildInitialPublicKeyMessage(sessionId: ShoutSessionId): ShoutEncodableHandshakeMessage {
+    fun buildAcceptWithPublicKeyMessage(sessionId: ShoutSessionId): ShoutEncodableHandshakeMessage {
         val publicKey = securePrefs.getLongtermPublicKeyForConvo(sessionId)
         val newSessionId = UUID.randomUUID()
         return ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey(publicKey, newSessionId)
     }
 
-    fun getReciprocatingPublicKeyMessage(sessionId: ShoutSessionId): ShoutEncodableHandshakeMessage {
+    fun buildReciprocateWithOtherPublicKeyMessage(sessionId: ShoutSessionId): ShoutEncodableHandshakeMessage {
         val publicKey = securePrefs.getLongtermPublicKeyForConvo(sessionId)
         return ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey(publicKey)
     }

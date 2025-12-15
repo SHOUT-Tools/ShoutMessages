@@ -25,6 +25,9 @@ enum class ShoutHandshakeCode(val byteValue: Byte) {
     RECIPROCATE_WITH_PUBLIC_KEY(0x52)
 }
 
+
+// TODO: Make more functional and testable!
+
 class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
 
     val handshakeKeyUtils = context.keyAgreementUtils
@@ -37,6 +40,7 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
 
         ensureBackgroundThread {
             val shoutSession = shoutSessionsDb.getShoutSession(sessionId)
+
             when(val message: ShoutEncodableHandshakeMessage? = ShoutEncodableHandshakeMessage.decode(bytes)) {
                 is ShoutEncodableHandshakeMessage.InvitationToShout -> handleInvitationToShout(message, shoutSession)
                 is ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey -> handleAcceptanceOfInvitation(message, shoutSession)
@@ -45,6 +49,7 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
             }
         }
     }
+
 
     // They have sent us a hash of their public key that we will use later to authenticate the whole public key.
     private fun handleInvitationToShout(message: ShoutEncodableHandshakeMessage.InvitationToShout, session: ShoutSession?) {
