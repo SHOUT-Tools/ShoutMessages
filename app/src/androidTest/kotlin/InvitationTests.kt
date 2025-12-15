@@ -43,9 +43,10 @@ class InvitationTests {
         val newInvitationAsBytes = newInvitationMessage.encode()
         Assert.assertNotNull(newInvitationAsBytes)
 
-        val newInvitationAsString = newInvitationAsBytes.decodeToString()
+        val newInvitationAsBase64 = Base64.encodeToString(newInvitationAsBytes, Base64.NO_WRAP)
 
-        val bobParsesInvitation = incomingHandshakeMessagesUtils.handleMessageBody(newInvitationAsString, SESSION_ID_ON_BOBS_PHONE)
+
+        val bobParsesInvitation = incomingHandshakeMessagesUtils.handleMessageBody(newInvitationAsBase64, SESSION_ID_ON_BOBS_PHONE)
 
 
     }
