@@ -9,8 +9,8 @@ import kotlinx.coroutines.withContext
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.shoutSessionsDb
+import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.UtilMisc
-import org.gisa.shout.services.codec.ThreadId
 import java.util.UUID
 
 /**

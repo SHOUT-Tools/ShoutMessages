@@ -27,6 +27,7 @@ import org.fossify.messages.helpers.THREAD_NUMBER
 import org.fossify.messages.helpers.THREAD_TEXT
 import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.helpers.IS_SHOUT_CONVERSATION
+import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.ThreadId
@@ -195,9 +196,9 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
 
     }
 
-    private fun stashSessionId(remoteSessionId: String, threadId: ThreadId) {
+    private fun stashSessionId(remoteSessionId: String, sessionId: ShoutSessionId) {
         ensureBackgroundThread {
-            val recentlyCreatedShoutRelationship = this@InviteSomeoneToShoutActivity.shoutSessionsDb.getShoutSessionWithThreadId(threadId)
+            val recentlyCreatedShoutRelationship = this@InviteSomeoneToShoutActivity.shoutSessionsDb.getShoutSessionWithThreadId(sessionId)
                 ?: throw Exception("Couldn't look up Shout relationship we needed to store remote session ID in")
             if (recentlyCreatedShoutRelationship.remoteSessionUuid != null) {
                 print("Warning: There was already a remote session ID in place when we went to stash one. Something's not right")

@@ -10,6 +10,7 @@ import org.gisa.shout.UtilMisc.toHexStringWith
  * Represents what knowledge about a Shout message we can derive from the first five characters.
  */
 
+typealias ThreadId = Long
 
 enum class ShoutOngoingStatus(val value: Char) {
     MESSAGE_CONCLUDES(']'), MESSAGE_CONTINUES('|')
@@ -22,7 +23,7 @@ data class ShoutTransportMeta(
     val isResend: Boolean = false
 ) {
     val BASE_METADATA_LENGTH = 6
-    val RESEND_FLAG = ">"  // TODO: Is that correct?
+    private val RESEND_FLAG = ">"  // TODO: Is that correct?
 
     init {
         require (bufferId in 0..255)
