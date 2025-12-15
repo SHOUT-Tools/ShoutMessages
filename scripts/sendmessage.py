@@ -33,8 +33,10 @@ hello_world_message = f']{buffer_id_encoded}{message_index}VONOlGeoKAm9XWuuMMfkF
 handshake_invite_message_alice = f''
 handshake_acceptance_message_bob = f''
 
+invite_text = "IUhJuLvfn7p5Ur89zrOlKCiNWwaz5Rh8Q/DvUdLCclFkrO4="
 message_key_fixed = "ky3d2zK6DGomYLZHHWPfNkCaoka1bTYMVsUF6RgXa/g="
-    
+
+
 
 if user_message is None:
     outgoing_message = hello_world_message

@@ -57,15 +57,18 @@ class OutgoingHandshakeUtils(val context: Context) {
 
         val encodedHandshakeMessage = handshakeMessage.encode()
         val handshakeHitchedToContentMetadata = ContentMeta.hitchUpToPlainbytes(encodedHandshakeMessage, ShoutSMSCategory.HANDSHAKE)
+        val handshakeHitchedToContentMetadataAsText = handshakeHitchedToContentMetadata.toString(Charsets.UTF_8)
 
-        val fullHandshakeMessageAsText = handshakeHitchedToContentMetadata.toString(Charsets.UTF_8)
+        val shoutPseudoPrefix = "]00000"    // So it is correctly detected as Shout-related
+
+        val readytoSendWithShoutTransport = "$shoutPseudoPrefix$handshakeHitchedToContentMetadataAsText"
 
         // TODO: Any obfuscation here?
 
         ensureBackgroundThread {
 
             outgoingShoutUtils.sendHandshakeMessage(
-                fullHandshakeMessageAsText,
+                readytoSendWithShoutTransport,
                 address = event.phoneNumber
             )
 

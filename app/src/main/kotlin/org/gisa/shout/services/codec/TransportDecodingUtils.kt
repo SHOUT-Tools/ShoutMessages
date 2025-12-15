@@ -46,6 +46,7 @@ fun Message.seemsLikeShoutMessage(): Boolean {
     return SHOUT_METADATA_REGEX.containsMatchIn(this.body)
 }
 
+
 class TransportDecodingUtils(private val context: Context) {
     private val messagePartsDb = context.shoutMessagePartsDB
     private val shoutsDb = context.shoutsDB
@@ -75,13 +76,6 @@ class TransportDecodingUtils(private val context: Context) {
     // Main handler flow for SMS messages that may constitute Shout message parts
     fun handleInShoutDecoder(message: Message, threadId: ThreadId) {
         try {
-
-            if (message.seemsLikeHandshake()) {
-                // Handshakes do not come with transport meta, so skip any notion of transport meta or message parts.
-
-                incomingHandshakeMessagesUtils.handleMessageBody(message.body, threadId)
-                return
-            }
 
             val transportMeta = getTransportMetaFromBody(message.body) ?: throw Exception("Could not retrieve transport meta from SMS message body.")
 

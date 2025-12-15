@@ -1,3 +1,4 @@
+import android.util.Base64
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.keyAgreementUtils
@@ -5,7 +6,9 @@ import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.transportDecodingUtils
 import org.gisa.shout.models.ShoutSessionId
+import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
+import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
@@ -40,6 +43,12 @@ class InvitationTests {
         val newInvitationMessage = outgoingHandshakeUtils.buildInvitationMessage(SESSION_ID_ON_ALICES_PHONE)
         val newInvitationAsBytes = newInvitationMessage.encode()
         Assert.assertNotNull(newInvitationAsBytes)
+
+        val newInvitationWithContentMeta = ContentMeta.hitchUpToPlainbytes(newInvitationAsBytes, ShoutSMSCategory.HANDSHAKE)
+        val newInvitationAsOutgoingText = Base64.encodeToString(newInvitationWithContentMeta, Base64.NO_WRAP)
+
+        Assert.assertNotNull(newInvitationWithContentMeta)
+
 
         val bobDecodesInvitation = ShoutEncodableHandshakeMessage.decode(newInvitationAsBytes)
         Assert.assertTrue(bobDecodesInvitation is ShoutEncodableHandshakeMessage.InvitationToShout)
