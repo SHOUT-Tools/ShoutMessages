@@ -3,11 +3,11 @@ package org.gisa.shout.services.encryption
 import android.content.Context
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.interfaces.ShoutSessionsDao
+import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants
 import org.gisa.shout.Constants.MESSAGE_AUTH_LENGTH
 import org.gisa.shout.Constants.MESSAGE_NONCE_LENGTH
 import org.gisa.shout.encryption.AesGcmCipher
-import org.gisa.shout.services.codec.ThreadId
 import java.security.KeyPair
 import java.security.SecureRandom
 

@@ -6,6 +6,7 @@ import android.util.Base64.NO_WRAP
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.models.shout.ShoutOngoingStatus
 import org.fossify.messages.models.shout.ShoutTransportMeta
+import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants
 import org.gisa.shout.Constants.MAX_CONTENT_LENGTH_PER_PART
 import org.gisa.shout.UtilMisc

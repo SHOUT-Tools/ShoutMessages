@@ -6,7 +6,6 @@ import kotlinx.coroutines.Dispatchers
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.securePrefs
 import org.gisa.shout.models.ShoutSession
-import org.gisa.shout.services.codec.ThreadId
 import org.gisa.shout.services.content.handlers.HandshakeBus
 import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
 import org.gisa.shout.services.session.ShoutHandshakeMessage
@@ -16,6 +15,7 @@ import java.util.concurrent.TimeUnit
 import javax.crypto.interfaces.PBEKey
 import kotlinx.coroutines.*
 import org.fossify.messages.extensions.shoutSessionsDb
+import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutSessionId

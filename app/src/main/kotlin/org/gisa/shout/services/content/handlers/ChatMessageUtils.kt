@@ -8,8 +8,9 @@ import org.fossify.messages.extensions.getNameAndPhotoFromPhoneNumber
 import org.fossify.messages.extensions.shoutsDB
 import org.fossify.messages.messaging.MessagingUtils.Companion.ADDRESS_SEPARATOR
 import org.fossify.messages.models.shout.Shout
+import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.UtilMisc
-import org.gisa.shout.services.codec.ThreadId
+import org.gisa.shout.models.ShoutSessionId
 
 /**
  * ContentMessageUtils
@@ -24,9 +25,9 @@ class ChatMessageUtils(val context: Context): IShoutDecryptHandler {
     val shoutsDb = context.shoutsDB
 
 
-    override fun handleDecryptedMessage(bytes: ByteArray, threadId: ThreadId) {
-        val conversation = conversationsDb.getConversationWithThreadId(threadId)
-            ?: throw Error("Couldn't find conversation for handling decrypted message in thread ${threadId}")
+    override fun handleDecryptedMessage(bytes: ByteArray, sessionId: ShoutSessionId) {
+        val conversation = conversationsDb.getConversationWithThreadId(sessionId)
+            ?: throw Error("Couldn't find conversation for handling decrypted message in thread ${sessionId}")
         val phoneNumber = conversation.phoneNumber
         val photoUri = conversation.photoUri
 

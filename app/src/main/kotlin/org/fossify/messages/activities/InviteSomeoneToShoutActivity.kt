@@ -30,7 +30,6 @@ import org.fossify.messages.helpers.IS_SHOUT_CONVERSATION
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
-import org.gisa.shout.services.codec.ThreadId
 import org.gisa.shout.services.content.handlers.HandshakeBus
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.services.content.handlers.ShoutHandshakeCode

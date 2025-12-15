@@ -1,7 +1,7 @@
 package org.gisa.shout.services.content.handlers
 
 import android.content.Context
-import org.gisa.shout.services.codec.ThreadId
+import org.fossify.messages.models.shout.ThreadId
 
 /**
  * Data Message utils
