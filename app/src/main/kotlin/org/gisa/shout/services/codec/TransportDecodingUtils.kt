@@ -123,6 +123,7 @@ class TransportDecodingUtils(private val context: Context) {
     private fun decodeMessageUsingShoutTransportMeta(meta: ShoutTransportMeta, threadId: ThreadId) {
         val completeEncryptedString = reassemblyUtils.reassembleEncryptedStringFromParts(meta.bufferId) ?: throw Error("Could not reassemble string")
         val decryptedBytes = decodeReassembledString(completeEncryptedString, threadId)
+        deletePartsOfReassembledMessage(meta.bufferId)
         decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedBytes, threadId)
     }
 
@@ -176,6 +177,10 @@ class TransportDecodingUtils(private val context: Context) {
     fun messageToMessagePart(message: Message): ShoutMessagePart? {
         val smsBodyText = message.body
         return bodyTextToMessagePart(smsBodyText, message)
+    }
+
+    private fun deletePartsOfReassembledMessage(bufferId: BufferId) {
+        messagePartsDb.deleteMessageParts(bufferId)
     }
 
     fun bodyTextToMessagePart(body: String, message: Message?, phoneNumber: String? = null): ShoutMessagePart? {
