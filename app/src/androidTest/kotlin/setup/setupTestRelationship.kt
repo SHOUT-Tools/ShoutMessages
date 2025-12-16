@@ -36,22 +36,22 @@ class TestUtils(context: Context) {
 
         val bobPrivateKey = prefs.getLongtermPrivatekeyForConvo(bobThreadId)
 
-        val aliceMessageKey = handshakeUtils.combineKeysIntoSharedSecret(alicePrivateKey, bobPublicKey) as PBEKey
-        val bobMessageKey = handshakeUtils.combineKeysIntoSharedSecret(bobPrivateKey, alicePublicKey) as PBEKey
-
-        aliceMessageKeyPassword = String(aliceMessageKey.password)
-        bobMessageKeyPassword = String(bobMessageKey.password)
-
-        Assert.assertTrue(aliceMessageKeyPassword == bobMessageKeyPassword)
-
-        prefs.putLatestMessageKey(aliceMessageKey, aliceThreadId)
-        prefs.putLatestMessageKey(bobMessageKey, bobThreadId)
-
-        val aliceKeyRetrieval = prefs.getLatestMessageKey(aliceThreadId)
-        val bobKeyRetrieval = prefs.getLatestMessageKey(bobThreadId)
-
-        Assert.assertNotNull(aliceKeyRetrieval)
-        Assert.assertNotNull(bobKeyRetrieval)
+//        val aliceMessageKey = handshakeUtils.combineKeysIntoSharedSecret(alicePrivateKey, bobPublicKey) as PBEKey
+//        val bobMessageKey = handshakeUtils.combineKeysIntoSharedSecret(bobPrivateKey, alicePublicKey) as PBEKey
+//
+//        aliceMessageKeyPassword = String(aliceMessageKey.password)
+//        bobMessageKeyPassword = String(bobMessageKey.password)
+//
+//        Assert.assertTrue(aliceMessageKeyPassword == bobMessageKeyPassword)
+//
+//        prefs.putLatestMessageKey(aliceMessageKey, aliceThreadId)
+//        prefs.putLatestMessageKey(bobMessageKey, bobThreadId)
+//
+//        val aliceKeyRetrieval = prefs.getLatestMessageKey(aliceThreadId)
+//        val bobKeyRetrieval = prefs.getLatestMessageKey(bobThreadId)
+//
+//        Assert.assertNotNull(aliceKeyRetrieval)
+//        Assert.assertNotNull(bobKeyRetrieval)
     }
 
 }

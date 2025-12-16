@@ -10,6 +10,7 @@ import org.fossify.messages.extensions.shoutSessionsDb
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
+import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
 import java.security.PublicKey
 import java.util.UUID
@@ -20,9 +21,9 @@ import java.util.UUID
 typealias InvitationHash = ByteArray
 
 enum class ShoutHandshakeCode(val byteValue: Byte) {
-    INVITE_TO_SHOUT(0x49),
-    ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY(0x41),
-    RECIPROCATE_WITH_PUBLIC_KEY(0x52)
+    INVITE_TO_SHOUT(0x49),  // "I", decimal 73
+    ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY(0x41),   // "A", decimal 65
+    RECIPROCATE_WITH_PUBLIC_KEY(0x52)   // "R", decimal 82
 }
 
 
@@ -40,8 +41,8 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
 
         ensureBackgroundThread {
             val shoutSession = shoutSessionsDb.getShoutSession(sessionId)
-
-            when(val message: ShoutEncodableHandshakeMessage? = ShoutEncodableHandshakeMessage.decode(bytes)) {
+            val handshakePayload = ContentMeta.unhitchFromPlainbytes(bytes)
+            when(val message = ShoutEncodableHandshakeMessage.decode(handshakePayload)) {
                 is ShoutEncodableHandshakeMessage.InvitationToShout -> handleInvitationToShout(message, shoutSession)
                 is ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey -> handleAcceptanceOfInvitation(message, shoutSession)
                 is ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey -> handleReciprocalPublicKey(message, shoutSession)

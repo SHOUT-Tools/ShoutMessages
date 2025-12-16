@@ -15,6 +15,10 @@ sealed class ShoutEncodableHandshakeMessage(): EncodableShoutMessage {
 
         fun decode(byteArray: ByteArray): ShoutEncodableHandshakeMessage? {
             val categoryByte = byteArray.first()
+            if (categoryByte.toInt() == 0x48) {
+                throw Error("Improperly received handshake content meta when trying to parse handshake message")
+            }
+
             val category = ShoutHandshakeCode.entries.firstOrNull {
                 it.byteValue == categoryByte
             }

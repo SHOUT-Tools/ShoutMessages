@@ -14,6 +14,7 @@ import javax.crypto.KeyAgreement
 import javax.crypto.SecretKey
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
+import javax.crypto.spec.SecretKeySpec
 
 class KeyAgreementUtils(val context: Context) {
 
@@ -51,16 +52,20 @@ class KeyAgreementUtils(val context: Context) {
     }
 
     fun combineKeysIntoSharedSecret(localPrivateKey: PrivateKey, remotePublicKey: PublicKey): SecretKey? {
-        val ka = KeyAgreement.getInstance(ELLIPTIC_CURVE_DIFFIE_HELLMAN)
+        val ka = KeyAgreement.getInstance("X25519")
         ka.init(localPrivateKey)
 
         //calculate DH secret from my private and received public
         ka.doPhase(remotePublicKey, true)
 
-        val secret = ka.generateSecret()
+        val sharedSecret = ka.generateSecret()
 
-        val messageKey = deriveKeyFromSecret(secret)
-        return messageKey
+        val keyBytes = MessageDigest
+            .getInstance("SHA-256")
+            .digest(sharedSecret)
+
+        return SecretKeySpec(keyBytes, "AES")
+
     }
 
     // TODO: Use the digest described in the design specs
