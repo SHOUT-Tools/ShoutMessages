@@ -56,7 +56,7 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
     private fun handleInvitationToShout(message: ShoutEncodableHandshakeMessage.InvitationToShout, session: ShoutSession?) {
         if (session != null) {
             print("Warning: We received an invite to start a Shout relationship, but we already had one. It might be a repeat.")
-            if (session.weInitiatedHandshake) {
+            if (session.localUserIsInviter) {
                 print("Warning: We initiated a handshake but now the other party is trying to initiate.")
                 // TODO: Work out situation with both parties trying to be Alice. Do we defer to the other user?
                 return
@@ -88,7 +88,7 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
         if (shoutSession == null) {
             throw Exception("The other party accepted our invitation, but no Shout relationship was ready to manage this.")
         }
-        if (shoutSession.weInitiatedHandshake) {
+        if (shoutSession.localUserIsInviter) {
             stashRemoteKeyAndAgreeOnSecret(message.key, message.sessionId, shoutSession)
         }
         else {
@@ -103,7 +103,7 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
         if (shoutSession == null) {
             throw Exception("No Shout relationship was ready when the other party reciprocated with a public key.")
         }
-        if (!shoutSession.weInitiatedHandshake) {
+        if (!shoutSession.localUserIsInviter) {
             stashReciprocalKeyAndAgreeOnSecret(message.key, shoutSession.id)
         }
         else {
@@ -118,7 +118,7 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
 
         val newSession = ShoutSession(
             createdAt = UtilMisc.timestamp().toInt(),
-            weInitiatedHandshake = false,
+            localUserIsInviter = false,
             invitationHash = publicKeyHashForAuthenticationLater,
             localSessionUuid = newSessionUuid,
             remoteSessionUuid = null,

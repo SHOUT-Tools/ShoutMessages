@@ -69,10 +69,16 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".activities.InviteSomeoneToShoutActivity"
+            android:name=".activities.InviteToShoutActivity"
             android:configChanges="orientation"
             android:exported="false"
             android:parentActivityName=".activities.MainActivity"/>
+
+        <activity android:name=.activities.AcceptShoutInvitationActivity"
+            android:configChanges="orientation"
+            android:exported="false"
+            android:parentActivityName=".activities.MainActivity"/>
+
 
         <activity
             android:name=".activities.NewConversationActivity"

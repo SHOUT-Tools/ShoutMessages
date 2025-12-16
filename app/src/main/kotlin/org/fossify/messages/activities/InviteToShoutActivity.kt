@@ -8,7 +8,6 @@ import android.view.View
 import android.view.WindowManager
 import androidx.core.view.isVisible
 import com.google.gson.Gson
-import kotlinx.coroutines.runBlocking
 import org.fossify.commons.extensions.hideKeyboard
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.commons.helpers.NavigationIcon
@@ -27,6 +26,7 @@ import org.fossify.messages.helpers.THREAD_NUMBER
 import org.fossify.messages.helpers.THREAD_TEXT
 import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.helpers.IS_SHOUT_CONVERSATION
+import org.fossify.messages.helpers.SESSION_ID_EXTRA
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
@@ -40,14 +40,18 @@ import org.greenrobot.eventbus.ThreadMode
 import java.security.PublicKey
 import java.util.UUID
 
-class InviteSomeoneToShoutActivity : SimpleActivity() {
+// TODO: This should become some sort of fragment or bottom sheet rather than its own activity.
+
+class InviteToShoutActivity : SimpleActivity() {
 
     private val binding:ActivityNewShoutRelationshipBinding by viewBinding(ActivityNewShoutRelationshipBinding::inflate)
     private lateinit var phoneNumber:String
     private lateinit var name:String
+    private var sessionId: ShoutSessionId? = null
+    private var session: ShoutSession? = null
     private lateinit var outgoingHandshakeUtils: OutgoingHandshakeUtils
 
-    private var handshakeHasBegun = false
+    private var handshakeIOisHappening = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         isMaterialActivity = true
@@ -68,8 +72,8 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
 
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
         stashIncomingExtras()
+
         setupUI()
-        beginShoutSession()
     }
 
     override fun onStart() {
@@ -87,6 +91,17 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
     override fun onResume() {
         super.onResume()
         setupToolbar(binding.newShoutRelationshipToolbar, NavigationIcon.Arrow)
+
+        setupSessionState()
+        setupUI()
+        setupHandshakePrompts()
+    }
+
+    private fun setupSessionState() {
+        sessionId?.let {
+            val currentSession = shoutSessionsDb.getShoutSession(sessionId!!)
+            session = currentSession
+        }
     }
 
     private fun setupUI() {
@@ -96,6 +111,7 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
         binding.buttonBeginVerification.setOnClickListener {
             onClickBeginVerification()
         }
+
     }
 
     private fun setupUIForHandshakeIsComplete() {
@@ -118,24 +134,57 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
             val intent = getIntent()
             name = intent.getStringExtra(THREAD_TITLE).toString()
             phoneNumber = intent.getStringExtra(THREAD_NUMBER).toString()
+            val sessionIdExtra = intent.getLongExtra(SESSION_ID_EXTRA, -1)
+            if (sessionIdExtra > -1) {
+                sessionId = sessionIdExtra
+            }
+            else {
+                sessionId = null
+            }
         }
         catch (e:Exception) {
             print("Exception: Did not receive phone number needed to create new Shout encryption relationship")
         }
     }
 
-    private fun beginShoutSession() {
-        if (handshakeHasBegun) {
-            return
-        }
-        handshakeHasBegun = true
+    private fun setupHandshakePrompts() {
 
-        runBlocking {
-            val newSessionId = ShoutSession.beginSessionWithContact(applicationContext, phoneNumber)
-            sendInvitationToShout(newSessionId!!)
-        }
+        // TODO: Unlike the counterpart screen, just need one thing here: The button to accept handshake
+
+//        runBlocking {
+//            val newSessionId = ShoutSession.beginSessionWithContact(applicationContext, phoneNumber)
+//            sendInvitationToShout(newSessionId!!)
+//            handshakeIOisHappening = false
+//        }
+    }
+
+    // Mark: state bools
+
+    // TODO: Be sure session is updated only when we launch our invite.
+    fun needToInvitePartnerToSession(): Boolean {
+        return session == null || session?.localUserHasSentInvitation == false
+    }
+
+    // TODO: Be sure session is updated on an incoming intent before this happens.
+    fun needToCompleteHandshakeWithOurOwnPublicKey(): Boolean {
+        if (session != null && session?.localUserHasReciprocated == false) {
+            return true
+        } else { return false }
+    }
+
+    // End state bools
+
+    // Mark: prompt states
+
+    fun setupPromptForInvitingPartner() {
 
     }
+
+
+    fun setupPromptForCompletingExchange() {
+
+    }
+    // End: prompt states
 
     private fun sendInvitationToShout(sessionId: ShoutSessionId) {
         val handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, sessionId, phoneNumber)
@@ -152,7 +201,7 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
 
                 when(val action = event.action) {
                     is ShoutHandshakeMessage.InvitationToSession -> {
-                        TODO("Accepting an incoming invite still needs to be implemented")
+                        throw Error("An incoming invitation took us to the wrong screen.")
                     }
                     is ShoutHandshakeMessage.AcceptInvitationAndSharePublicKey -> {
                         val remotePublicKey = action.publicKey
@@ -197,14 +246,14 @@ class InviteSomeoneToShoutActivity : SimpleActivity() {
 
     private fun stashSessionId(remoteSessionId: String, sessionId: ShoutSessionId) {
         ensureBackgroundThread {
-            val recentlyCreatedShoutRelationship = this@InviteSomeoneToShoutActivity.shoutSessionsDb.getShoutSessionWithThreadId(sessionId)
+            val recentlyCreatedShoutRelationship = this@InviteToShoutActivity.shoutSessionsDb.getShoutSessionWithThreadId(sessionId)
                 ?: throw Exception("Couldn't look up Shout relationship we needed to store remote session ID in")
             if (recentlyCreatedShoutRelationship.remoteSessionUuid != null) {
                 print("Warning: There was already a remote session ID in place when we went to stash one. Something's not right")
             }
 
             recentlyCreatedShoutRelationship.remoteSessionUuid == remoteSessionId
-            this@InviteSomeoneToShoutActivity.shoutSessionsDb.insertOrUpdate(recentlyCreatedShoutRelationship)
+            this@InviteToShoutActivity.shoutSessionsDb.insertOrUpdate(recentlyCreatedShoutRelationship)
         }
     }
 

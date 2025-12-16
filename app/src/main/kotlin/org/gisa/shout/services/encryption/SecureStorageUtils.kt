@@ -31,7 +31,7 @@ enum class ShoutKeyType(val root: String) {
     TEST("test")
 }
 
-class SecureStorageUtils1_5(val context: Context) {
+class SecureStorageUtils(val context: Context) {
     private val TEST_WITH_TRADITIONAL_UNENCRYPTED_SHARED_PREFERENCES = true
     //    private var masterKey: MasterKey? = null
     private var prefs: SharedPreferences? = null

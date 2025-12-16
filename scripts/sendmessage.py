@@ -34,6 +34,9 @@ handshake_invite_message_alice = f''
 handshake_acceptance_message_bob = f''
 
 invite_text = "]00000IUhJuLvfn7p5Ur89zrOlKCiNWwaz5Rh8Q/DvUdLCclFkrO4="
+acceptance_text = "]00000UUhBMCowBQYDK2VuAyEAxkwGo1m2o5Ljjag9JXbeo4mWiknXrptmDv6FgCJ1jg4yZTFiNTQyMC0wNWVkLTRmMWItOTVjMC0yODhhNGZjMDU5YjU="
+reciprocation_text = "]00000LUhSMCowBQYDK2VuAyEAu3sDxFFPPBCwJLkFtLhbeQVDHDz5AuaN3Ee9AkL5NHM="
+
 message_key_fixed = "ky3d2zK6DGomYLZHHWPfNkCaoka1bTYMVsUF6RgXa/g="
 
 

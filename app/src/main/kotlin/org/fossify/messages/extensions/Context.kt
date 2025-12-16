@@ -93,7 +93,7 @@ import org.gisa.shout.services.content.handlers.ErrorMessageUtils
 import org.gisa.shout.services.content.handlers.IncomingHandshakeMessagesUtils
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.services.demo.DemoUtils
-import org.gisa.shout.services.encryption.SecureStorageUtils1_5
+import org.gisa.shout.services.encryption.SecureStorageUtils
 import org.gisa.shout.services.sending.OutgoingShoutUtils
 
 val Context.config: Config
@@ -177,7 +177,7 @@ val Context.smsSender
     get() = SmsSender.getInstance(applicationContext as Application)
 
 val Context.securePrefs
-    get() = SecureStorageUtils1_5(this)
+    get() = SecureStorageUtils(this)
 
 val Context.demoUtils
     get() = DemoUtils(this)

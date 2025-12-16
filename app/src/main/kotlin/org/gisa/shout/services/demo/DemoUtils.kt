@@ -101,7 +101,7 @@ class DemoUtils(context: Context) {
                 val demoRelationship = ShoutSession(
                     threadId = threadId,
                     createdAt = UtilMisc.timestamp().toInt(),
-                    weInitiatedHandshake = true,
+                    localUserIsInviter = true,
                     invitationHash = null,
                     localSessionUuid = null,
                     remoteSessionUuid = null,
