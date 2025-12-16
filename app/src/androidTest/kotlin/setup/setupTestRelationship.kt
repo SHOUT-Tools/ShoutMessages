@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.securePrefs
-import org.gisa.shout.services.codec.ThreadId
+import org.fossify.messages.models.shout.ThreadId
 import org.junit.Assert
 import javax.crypto.interfaces.PBEKey
 

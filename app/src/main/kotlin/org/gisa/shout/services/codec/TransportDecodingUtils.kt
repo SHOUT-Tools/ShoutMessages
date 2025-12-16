@@ -56,9 +56,12 @@ class TransportDecodingUtils(private val context: Context) {
     private val incomingHandshakeMessagesUtils = context.incomingHandshakeMessagesUtils
 
 
-    fun String.seemsLikeHandshake(): Boolean {
+
+    // TODO: Placeholder stuff
+
+    fun seemsLikeHandshake(base64text: String): Boolean {
         return try {
-            val bytes = this.toByteArray(Charsets.UTF_8)
+            val bytes = Base64.decode(base64text, Base64.NO_WRAP)
             val potentialContentMeta = ContentMeta.decodeAtStartOfBody(bytes)
             val category = potentialContentMeta.category
             category == ShoutSMSCategory.HANDSHAKE
@@ -66,11 +69,6 @@ class TransportDecodingUtils(private val context: Context) {
             false
         }
     }
-
-
-
-    // TODO: Placeholder stuff
-
 
     // Main handler flow for SMS messages that may constitute Shout message parts
     fun handleInShoutDecoder(message: Message, sessionId: ShoutSessionId) {
@@ -123,7 +121,7 @@ class TransportDecodingUtils(private val context: Context) {
         val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.bufferId) ?: throw Error("Could not reassemble string")
         deletePartsOfReassembledMessage(meta.bufferId)
 
-        if (completePayloadString.seemsLikeHandshake()) {
+        if (seemsLikeHandshake(completePayloadString)) {
             incomingHandshakeMessagesUtils.handleMessageBody(completePayloadString, sessionId)
         }
         else {
@@ -175,6 +173,7 @@ class TransportDecodingUtils(private val context: Context) {
             senderPhotoUri = TODO(),
             subscriptionId = TODO(),
             isScheduled = TODO(),
+            sessionId = TODO(),
             bufferId = TODO()
         )
         shoutsDb.insertOrUpdate(newPlaceholderShout)

@@ -13,6 +13,7 @@ import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
 import setup.TestUtils
+import org.gisa.shout.services.codec.TransportDecodingUtils
 
 class InvitationTests {
 
@@ -33,6 +34,8 @@ class InvitationTests {
 
     @Before
     fun setupMockKeys() {
+        // TODO: Think about whether we want to overwrite things in storage or guard somehow against repeat writes?
+
         testUtils.setupAliceAndBobKeysOK(SESSION_ID_ON_ALICES_PHONE, SESSION_ID_ON_BOBS_PHONE)
     }
 
@@ -49,6 +52,9 @@ class InvitationTests {
 
         Assert.assertNotNull(newInvitationWithContentMeta)
 
+        val invitationContentMeta = ContentMeta.decodeAtStartOfBody(newInvitationWithContentMeta)
+        Assert.assertTrue(invitationContentMeta.category == ShoutSMSCategory.HANDSHAKE)
+        Assert.assertTrue(transportDecodingUtils.seemsLikeHandshake(newInvitationAsOutgoingText))
 
         val bobDecodesInvitation = ShoutEncodableHandshakeMessage.decode(newInvitationAsBytes)
         Assert.assertTrue(bobDecodesInvitation is ShoutEncodableHandshakeMessage.InvitationToShout)

@@ -27,22 +27,26 @@ class ChatMessageUtils(val context: Context): IShoutDecryptHandler {
 
     override fun handleDecryptedMessage(bytes: ByteArray, sessionId: ShoutSessionId) {
         val conversation = conversationsDb.getConversationWithThreadId(sessionId)
-            ?: throw Error("Couldn't find conversation for handling decrypted message in thread ${sessionId}")
+            ?: throw Error("Couldn't find conversation for handling decrypted message in session ${sessionId}")
         val phoneNumber = conversation.phoneNumber
         val photoUri = conversation.photoUri
 
         val plaintext = String(bytes, Charsets.UTF_8)
 
-        val newShout = createNewShout(plaintext, threadId, phoneNumber, photoUri) ?: throw Error("Trouble creating a new Shout to insert into the database")
+        val newShout = createNewShout(plaintext, sessionId, phoneNumber, photoUri) ?: throw Error("Trouble creating a new Shout to insert into the database")
         shoutsDb.insertOrUpdate(newShout)
     }
 
     // TODO: Somehow Don't Repeat Yourself this for the other Shout handler
-    private fun createNewShout(plaintext: String, threadId: ThreadId, phoneNumber: String, photoUri: String): Shout? {
+    private fun createNewShout(plaintext: String, sessionId: ShoutSessionId, phoneNumber: String, photoUri: String): Shout? {
+        // TODO: Look up thread ID at this point.
+
         val MESSAGE_TYPE_INBOX = 1
         val STATUS_COMPLETE = 0
         val participants = getParticipants(phoneNumber) as ArrayList<SimpleContact>
         val senderNumber = phoneNumber
+
+        val dummyThreadId = -1L // TODO: LOOK UP CORRECT THREAD ID FOR INSERTING MESSAGE.
 
         val newShout = Shout(
             id = 0, // In other words, autogenerate
@@ -52,7 +56,7 @@ class ChatMessageUtils(val context: Context): IShoutDecryptHandler {
             participants = participants,
             date = UtilMisc.timestamp().toInt(),
             read = false,
-            threadId = threadId,
+            threadId = dummyThreadId,
             isMMS = false,
             attachment = null,
             senderPhoneNumber = senderNumber,
@@ -63,6 +67,7 @@ class ChatMessageUtils(val context: Context): IShoutDecryptHandler {
             subscriptionId = 0, // TODO: Figure out what to do with this
             bufferId = 0,
             numParts = 0,
+            sessionId = sessionId
         )
         return newShout
     }

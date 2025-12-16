@@ -8,6 +8,7 @@ import org.fossify.commons.models.SimpleContact
 import org.fossify.messages.models.IChatMessage
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.MessageAttachment
+import org.gisa.shout.models.ShoutSessionId
 
 // TODO: Reinstate ThreadItem() to work with recycler view.
 
@@ -22,6 +23,7 @@ data class Shout(
     @ColumnInfo(name = "date") override val date: Int,
     @ColumnInfo(name = "read") override val read: Boolean,
     @ColumnInfo(name = "thread_id") override val threadId: Long,
+    @ColumnInfo(name = "session_id") val sessionId: ShoutSessionId,
     @ColumnInfo(name = "is_mms") override val isMMS: Boolean,
     @ColumnInfo(name = "attachment") override val attachment: MessageAttachment?,
     @ColumnInfo(name = "sender_phone_number") override val senderPhoneNumber: String,
