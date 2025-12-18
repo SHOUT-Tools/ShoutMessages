@@ -148,9 +148,32 @@ class InviteToShoutActivity : SimpleActivity() {
         }
     }
 
+    // Mark: Show/hide UI components
+
+
+    private fun buttonBecomesSendPublicKeyButton() {
+        binding.buttonSend.text = "Send invite"
+
+    }
+
+    private fun buttonBecomesSendReciprocationButton() {
+        binding.buttonSend.text = "Send our public key"
+    }
+
+    private fun buttonBecomesBeginVerificationButton() {
+        binding.buttonSend.text = "Begin verification"
+    }
+
+    private fun buttonBecomesLaunchChat() {
+        binding.buttonSend.text = "Yes, the numbers match. Begin chat"
+    }
+
+    // End: Show/hide UI components
+
     private fun setupUIreadyToSendInvite() {
-        binding.buttonBeginVerification.isVisible = false
-        binding.viewActivityIndicator.isVisible = true
+        binding.textViewHeadline.text = "Ready to send invitation."
+        buttonBecomesSendPublicKeyButton()
+
     }
 
     private fun setupUIinviteSent() {
@@ -174,8 +197,7 @@ class InviteToShoutActivity : SimpleActivity() {
     }
 
     private fun setupUIForHandshakeIsComplete() {
-        binding.buttonBeginVerification.isVisible = true
-        binding.viewActivityIndicator.isVisible = false
+        buttonBecomesBeginVerificationButton()
         setStatusText("The handshake is complete. Just one more step to make sure the connection is authentic.")
     }
 
@@ -324,9 +346,8 @@ class InviteToShoutActivity : SimpleActivity() {
     private fun onClickBeginVerification() {
         setHeadline("Verification")
         setStatusText("One last step. To make sure the connection is authentic, get in touch with your contact and make sure you can both see the same number.")
-        binding.buttonBeginVerification.visibility = View.GONE
-        binding.buttonProceedToConversation.visibility = View.VISIBLE
         binding.textViewVerificationCode.visibility = View.VISIBLE
+        buttonBecomesLaunchChat()
 
     }
 
