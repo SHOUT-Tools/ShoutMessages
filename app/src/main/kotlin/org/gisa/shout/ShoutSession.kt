@@ -23,6 +23,19 @@ import java.util.UUID
 
 typealias ShoutSessionId = Long
 
+
+enum class ShoutInvitationState() {
+    READY_TO_SEND_INVITE,
+    INVITE_SENT_AND_WAITING_FOR_PUBLIC_KEY_RESPONSE,
+
+    READY_TO_RECIPROCATE_WITH_PUBLIC_KEY,
+
+    PROTOTYPE_HANDSHAKE_ESTABLISHED,
+    FULL_HANDSHAKE_ESTABLISHED,
+    INVALID_AS_NOT_THE_INVITER,
+    ERROR
+}
+
 @Entity(tableName = "shout_sessions")
 data class ShoutSession (
     @PrimaryKey(autoGenerate = true) val id: ShoutSessionId = 0,
@@ -34,18 +47,49 @@ data class ShoutSession (
     @ColumnInfo(name="remote_uuid") var remoteSessionUuid: String?,
     @ColumnInfo(name="phone_number") var phoneNumber: String,
 
-    @ColumnInfo(name="local_user_sent_invitation") val localUserHasSentInvitation: Boolean,
-    @ColumnInfo(name="local_user_sent_reciprocation") val localUserHasReciprocated: Boolean,
-    @ColumnInfo(name="local_user_has_accepted_invitation") val localUserHasAcceptedInvitation: Boolean,
+    @ColumnInfo(name="local_user_sent_invitation") val localUserHasSentInvitation: Boolean = false,
 
-    @ColumnInfo(name="message_num") var messageNumber: Int
+    @ColumnInfo(name="local_user_sent_reciprocation") val localUserHasReciprocated: Boolean = false,
+
+    @ColumnInfo(name="local_user_has_accepted_invitation") val localUserHasAcceptedInvitation: Boolean = false,
+
+    @ColumnInfo(name="remote_user_sent_key") val remoteUserHasSentPublicKey: Boolean = false,
+
+    @ColumnInfo(name="error_state") val errorState: Boolean = false,
+
+    @ColumnInfo(name="message_num") var messageNumber: Int?
     ) {
 
     fun getHandshakeRole(): ShoutHandshakeRole {
         return if (localUserIsInviter) ShoutHandshakeRole.INVITER else ShoutHandshakeRole.INVITEE
     }
 
+    fun getInvitationState(): ShoutInvitationState {
 
+        if (!localUserIsInviter || localUserHasAcceptedInvitation) {
+            return ShoutInvitationState.INVALID_AS_NOT_THE_INVITER
+        }
+        if (errorState) {
+            return ShoutInvitationState.ERROR
+        }
+        if (localUserHasReciprocated) {
+            return ShoutInvitationState.FULL_HANDSHAKE_ESTABLISHED
+        }
+        if (!localUserHasSentInvitation && !remoteUserHasSentPublicKey) {
+            return ShoutInvitationState.READY_TO_SEND_INVITE
+        }
+
+        if (localUserHasSentInvitation && !remoteUserHasSentPublicKey) {
+            return ShoutInvitationState.INVITE_SENT_AND_WAITING_FOR_PUBLIC_KEY_RESPONSE
+        }
+
+        if (remoteUserHasSentPublicKey) {
+            return ShoutInvitationState.READY_TO_RECIPROCATE_WITH_PUBLIC_KEY
+        }
+
+        return ShoutInvitationState.ERROR
+
+    }
 
 
     companion object {

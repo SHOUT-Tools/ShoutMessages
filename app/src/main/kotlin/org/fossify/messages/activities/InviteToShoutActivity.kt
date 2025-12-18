@@ -28,6 +28,7 @@ import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.helpers.IS_SHOUT_CONVERSATION
 import org.fossify.messages.helpers.SESSION_ID_EXTRA
 import org.fossify.messages.models.shout.ThreadId
+import org.gisa.shout.models.ShoutInvitationState
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.content.handlers.HandshakeBus
@@ -40,18 +41,23 @@ import org.greenrobot.eventbus.ThreadMode
 import java.security.PublicKey
 import java.util.UUID
 
-// TODO: This should become some sort of fragment or bottom sheet rather than its own activity.
+
+// TODO: Factor stuff out into InviteUIUtils
+
 
 class InviteToShoutActivity : SimpleActivity() {
 
-    private val binding:ActivityNewShoutRelationshipBinding by viewBinding(ActivityNewShoutRelationshipBinding::inflate)
-    private lateinit var phoneNumber:String
-    private lateinit var name:String
+    private val binding: ActivityNewShoutRelationshipBinding by viewBinding(ActivityNewShoutRelationshipBinding::inflate)
+    private lateinit var phoneNumber: String
+    private lateinit var name: String
     private var sessionId: ShoutSessionId? = null
     private var session: ShoutSession? = null
+
+    private var sessionUIState: ShoutInvitationState? = null
+    private var sendingInProgress = false
+
     private lateinit var outgoingHandshakeUtils: OutgoingHandshakeUtils
 
-    private var handshakeIOisHappening = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         isMaterialActivity = true
@@ -93,25 +99,78 @@ class InviteToShoutActivity : SimpleActivity() {
         setupToolbar(binding.newShoutRelationshipToolbar, NavigationIcon.Arrow)
 
         setupSessionState()
+
         setupUI()
-        setupHandshakePrompts()
     }
 
     private fun setupSessionState() {
         sessionId?.let {
             val currentSession = shoutSessionsDb.getShoutSession(sessionId!!)
             session = currentSession
+            sessionUIState = getShoutInviteState()
         }
     }
 
     private fun setupUI() {
-        binding.buttonBeginVerification.isVisible = false
-        binding.viewActivityIndicator.isVisible = true
-
-        binding.buttonBeginVerification.setOnClickListener {
-            onClickBeginVerification()
+        if (sessionUIState == null) {
+            print("Warning: Tried to set up UI but no session state was available")
+            return
         }
 
+        when (sessionUIState) {
+            ShoutInvitationState.READY_TO_SEND_INVITE -> {
+                setupUIreadyToSendInvite()
+            }
+
+            ShoutInvitationState.INVITE_SENT_AND_WAITING_FOR_PUBLIC_KEY_RESPONSE -> {
+                setupUIinviteSent()
+            }
+
+            ShoutInvitationState.READY_TO_RECIPROCATE_WITH_PUBLIC_KEY -> {
+                setupUIreadyToReciprocateWithPublicKey()
+            }
+
+            ShoutInvitationState.PROTOTYPE_HANDSHAKE_ESTABLISHED -> {
+                setupUIprototypeHandshakeEstablished()
+            }
+
+            ShoutInvitationState.FULL_HANDSHAKE_ESTABLISHED -> {
+                setupUIfullhandshakeEstablished()
+            }
+
+            ShoutInvitationState.INVALID_AS_NOT_THE_INVITER -> {
+                throw Exception("Tried to set up a UI to invite someone to Shout but we're not the inviter in the relationship")
+            }
+
+            ShoutInvitationState.ERROR, null -> {
+                setupUIerrorStateInvite()
+            }
+        }
+    }
+
+    private fun setupUIreadyToSendInvite() {
+        binding.buttonBeginVerification.isVisible = false
+        binding.viewActivityIndicator.isVisible = true
+    }
+
+    private fun setupUIinviteSent() {
+
+    }
+
+    private fun setupUIreadyToReciprocateWithPublicKey() {
+
+    }
+
+    private fun setupUIprototypeHandshakeEstablished() {
+        print("Warning: This is a prototype and we don't have the final handshake")
+    }
+
+    private fun setupUIfullhandshakeEstablished() {
+        // TODO.
+    }
+
+    private fun setupUIerrorStateInvite() {
+        // TODO. Set up error message.
     }
 
     private fun setupUIForHandshakeIsComplete() {
@@ -137,12 +196,10 @@ class InviteToShoutActivity : SimpleActivity() {
             val sessionIdExtra = intent.getLongExtra(SESSION_ID_EXTRA, -1)
             if (sessionIdExtra > -1) {
                 sessionId = sessionIdExtra
-            }
-            else {
+            } else {
                 sessionId = null
             }
-        }
-        catch (e:Exception) {
+        } catch (e: Exception) {
             print("Exception: Did not receive phone number needed to create new Shout encryption relationship")
         }
     }
@@ -169,7 +226,9 @@ class InviteToShoutActivity : SimpleActivity() {
     fun needToCompleteHandshakeWithOurOwnPublicKey(): Boolean {
         if (session != null && session?.localUserHasReciprocated == false) {
             return true
-        } else { return false }
+        } else {
+            return false
+        }
     }
 
     // End state bools
@@ -195,14 +254,15 @@ class InviteToShoutActivity : SimpleActivity() {
     fun handleIncomingHandshakeStep(event: ShoutHandshakeEvent) {
         // TODO: Final logic for a real incoming message
 
-        when(event) {
+        when (event) {
             is ShoutHandshakeEvent.IncomingHandshakeEvent -> {
                 val sessionId = event.sessionId
 
-                when(val action = event.action) {
+                when (val action = event.action) {
                     is ShoutHandshakeMessage.InvitationToSession -> {
                         throw Error("An incoming invitation took us to the wrong screen.")
                     }
+
                     is ShoutHandshakeMessage.AcceptInvitationAndSharePublicKey -> {
                         val remotePublicKey = action.publicKey
                         val remoteSessionId = action.sessionId
@@ -212,17 +272,21 @@ class InviteToShoutActivity : SimpleActivity() {
                         setupUIForHandshakeIsComplete()
 
                     }
+
                     is ShoutHandshakeMessage.ReciprocatingWithOwnPublicKey -> {
                         TODO("Reciprocating in the Bob role is not yet implemented.")
                     }
+
                     is ShoutHandshakeMessage.DemoMockProgress -> {
                         setStatusText(action.text)
                     }
+
                     is ShoutHandshakeMessage.DemoMockResolution -> {
                         setupUIForHandshakeIsComplete()
                     }
                 }
             }
+
             is ShoutHandshakeEvent.OutgoingHandshakeEvent -> {
                 return
             }
@@ -277,7 +341,6 @@ class InviteToShoutActivity : SimpleActivity() {
     }
 
 
-    
     private fun launchNextActivity(phoneNumber: String, name: String, body: String = "") {
         hideKeyboard()
         val numbers = phoneNumber.split(";").toSet()
@@ -305,5 +368,8 @@ class InviteToShoutActivity : SimpleActivity() {
         }
     }
 
+    fun getShoutInviteState(): ShoutInvitationState? {
+        return session?.getInvitationState()
+    }
 
 }
