@@ -141,8 +141,6 @@ class MainActivity : SimpleActivity() {
 
         setupTabSwitching()
 
-        demoUtils.setupDemoRelationship()
-
         getOrCreateConversationsAdapter().apply {
             if (storedTextColor != getProperTextColor()) {
                 updateTextColor(getProperTextColor())
@@ -453,7 +451,7 @@ class MainActivity : SimpleActivity() {
         conversations: ArrayList<Conversation>,
         cached: Boolean = false,
     ) {
-        val conversationsFilteredForShout = filterConversationsForShoutSwitch(conversations)
+        val conversationsFilteredForShout = filterConversationsForOnesWithShoutSessions(conversations)
 
         val sortedConversations = conversationsFilteredForShout
             .sortedWith(
@@ -745,19 +743,20 @@ class MainActivity : SimpleActivity() {
 
     // MARK: Shout features
 
-    private fun filterConversationsForShoutSwitch(conversations: ArrayList<Conversation>): List<Conversation> {
+    private fun filterConversationsForOnesWithShoutSessions(conversations: ArrayList<Conversation>): List<Conversation> {
         if (isShoutModeOn) {
-            val shoutThreadIds = getShoutThreadIds()
-            return conversations.filter { shoutThreadIds.contains(it.threadId) } as ArrayList<Conversation>
+            val shoutPhoneNumbers = getShoutPhoneNumbers()
+            return conversations.filter { shoutPhoneNumbers.contains(it.phoneNumber) } as ArrayList<Conversation>
         }
         else {
             return conversations
         }
     }
 
-    private fun getShoutThreadIds(): List<Long> {
-        return shoutSessions.mapNotNull { relationship ->
-            relationship.threadId
+    // TODO: Keep thinking of more typesafe way to associate threads with Session IDs.
+    private fun getShoutPhoneNumbers(): List<String> {
+        return shoutSessions.mapNotNull { session ->
+            session.phoneNumber
         }
     }
 
@@ -767,9 +766,6 @@ class MainActivity : SimpleActivity() {
         }
     }
 
-    // MARK: Demo
-
-
-
+ 
 }
 

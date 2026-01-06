@@ -37,7 +37,7 @@ enum class ShoutInvitationState() {
 
 @Entity(tableName = "shout_sessions")
 data class ShoutSession (
-    @PrimaryKey(autoGenerate = true) val id: ShoutSessionId = 0,
+    @PrimaryKey(autoGenerate = true) val id: ShoutSessionId = null,
     @ColumnInfo(name="thread_id") val threadId: ThreadId? = null,          // Assigned after handshake.
     @ColumnInfo(name="created_at") val createdAt: Int,
     @ColumnInfo(name="local_user_is_inviter") val localUserIsInviter: Boolean,

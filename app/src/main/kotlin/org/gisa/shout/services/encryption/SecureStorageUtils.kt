@@ -100,7 +100,7 @@ class SecureStorageUtils(val context: Context) {
     }
 
     fun getLatestMessageKey(sessionId: ShoutSessionId): SecretKey {
-        if (Constants.DEMO_VIDEO_MODE) {
+        if (Constants.PROTOTYPE_MODE) {
             Log.d("SHOUT", "Warning: Shout is running in demo mode.")
             val messageKeyEncodedBase64 = Constants.DEMO_MESSAGE_KEY
             val decoded = keyUtils.decode(messageKeyEncodedBase64)

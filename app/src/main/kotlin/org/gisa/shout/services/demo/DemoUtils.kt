@@ -88,30 +88,28 @@ class DemoUtils(context: Context) {
         return UUID.randomUUID()
     }
 
-    fun setupDemoRelationship() {
-        if (Constants.DEMO_VIDEO_MODE) {
+    fun setupDemoSession(phoneNumber: String) {
 
             CoroutineScope(Dispatchers.IO).launch {
+
                 val threadId = Constants.DEMO_THREAD_ID
-                val existingRelationship = relationshipsDb.getShoutSessionWithThreadId(threadId)
-                if (existingRelationship != null) {
+                val anyExistingRelationship = relationshipsDb.getShoutSessionWithThreadId(threadId)
+                if (anyExistingRelationship != null) {
                     Log.d("SHOUT", "We already have the demo Shout Relationship in place.")
                 }
 
-                val demoRelationship = ShoutSession(
-                    threadId = threadId,
+                val staticKeySession = ShoutSession(
                     createdAt = UtilMisc.timestamp().toInt(),
                     localUserIsInviter = true,
                     invitationHash = null,
                     localSessionUuid = null,
                     remoteSessionUuid = null,
-                    phoneNumber = "+18056440275",
+                    phoneNumber = phoneNumber,
                     messageNumber = 0
                 )
 
-                relationshipsDb.insertOrUpdate(demoRelationship)
+                relationshipsDb.insertOrUpdate(staticKeySession)
             }
 
-        }
     }
 }

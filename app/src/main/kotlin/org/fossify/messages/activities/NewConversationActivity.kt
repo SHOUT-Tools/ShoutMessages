@@ -39,6 +39,7 @@ import org.fossify.messages.R
 import org.fossify.messages.adapters.ContactsAdapter
 import org.fossify.messages.databinding.ActivityNewConversationBinding
 import org.fossify.messages.databinding.ItemSuggestedContactBinding
+import org.fossify.messages.extensions.demoUtils
 import org.fossify.messages.extensions.getSuggestedContacts
 import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.helpers.SmsIntentParser
@@ -318,6 +319,10 @@ class NewConversationActivity : SimpleActivity() {
         if (shouldUseShoutEncryption && shouldUseRealShoutHandshake) {
             launchNewShoutSessionActivity(phoneNumber, name, body)
             return
+        }
+
+        if (shouldUseShoutEncryption && !shouldUseRealShoutHandshake) {
+            demoUtils.setupDemoSession()
         }
 
         hideKeyboard()
