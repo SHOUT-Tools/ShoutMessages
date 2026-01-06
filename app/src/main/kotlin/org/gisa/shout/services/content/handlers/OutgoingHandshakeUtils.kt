@@ -5,6 +5,7 @@ import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.outgoingShoutUtils
 import org.fossify.messages.extensions.securePrefs
+import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
@@ -23,6 +24,7 @@ sealed class ShoutHandshakeEvent {
     class OutgoingHandshakeEvent(val action: ShoutHandshakeCode, val sessionId: ShoutSessionId, val phoneNumber: String) : ShoutHandshakeEvent()
 }
 
+// TODO: Clarify event bus API
 
 class OutgoingHandshakeUtils(val context: Context) {
     private val keyAgreementUtils = context.keyAgreementUtils
@@ -30,7 +32,14 @@ class OutgoingHandshakeUtils(val context: Context) {
     private val securePrefs = context.securePrefs
 
 
-    // Starting point for launching handshake
+    // Starting point for launching handshake from UI
+    suspend fun invite(phoneNumber: String) {
+        val newSessionId = ShoutSession.establishWithContact(context, phoneNumber)
+
+
+        // Do we want anything besides session IDs from new sessions
+    }
+
 
     @Subscribe(threadMode = ThreadMode.BACKGROUND)
     fun dispatchHandshakeAction(event: ShoutHandshakeEvent) {

@@ -32,7 +32,6 @@ enum class ShoutInvitationState() {
 
     PROTOTYPE_HANDSHAKE_ESTABLISHED,
     FULL_HANDSHAKE_ESTABLISHED,
-    INVALID_AS_NOT_THE_INVITER,
     ERROR
 }
 
@@ -67,7 +66,7 @@ data class ShoutSession (
     fun getInvitationState(): ShoutInvitationState {
 
         if (!localUserIsInviter || localUserHasAcceptedInvitation) {
-            return ShoutInvitationState.INVALID_AS_NOT_THE_INVITER
+            return ShoutInvitationState.ERROR
         }
         if (errorState) {
             return ShoutInvitationState.ERROR
@@ -94,7 +93,7 @@ data class ShoutSession (
 
     companion object {
 
-        suspend fun beginSessionWithContact(context: Context, phoneNumber: String): ShoutSessionId? {
+        suspend fun establishWithContact(context: Context, phoneNumber: String): ShoutSessionId? {
 
             val newSession = ShoutSession(
                 threadId = null,

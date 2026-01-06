@@ -57,7 +57,12 @@ import java.util.Locale
 class NewConversationActivity : SimpleActivity() {
     private var allContacts = ArrayList<SimpleContact>()
     private var privateContacts = ArrayList<SimpleContact>()
-    private var shouldUseShoutEncryption = true // TODO: Have this set by intent
+
+    // In prototype this is set with a switch.
+    private var shouldUseShoutEncryption = true
+
+    // In prototype mode this is false. We use a demo cipher.
+    private var shouldUseRealShoutHandshake = false
 
     private val binding by viewBinding(ActivityNewConversationBinding::inflate)
 
@@ -88,6 +93,7 @@ class NewConversationActivity : SimpleActivity() {
             initContacts()
         }
 
+        setupCheckboxToggle()
     }
 
     override fun onResume() {
@@ -146,6 +152,13 @@ class NewConversationActivity : SimpleActivity() {
         binding.contactsLetterFastscrollerThumb.setupWithFastScroller(binding.contactsLetterFastscroller)
         binding.contactsLetterFastscrollerThumb.textColor = properPrimaryColor.getContrastColor()
         binding.contactsLetterFastscrollerThumb.thumbColor = properPrimaryColor.getColorStateList()
+    }
+
+    // For prototype mode.
+    private fun setupCheckboxToggle() {
+        binding.shoutToggle.setOnCheckedChangeListener { _, newState ->
+            shouldUseShoutEncryption = newState
+        }
     }
 
     private fun isThirdPartyIntent(): Boolean {
@@ -300,8 +313,10 @@ class NewConversationActivity : SimpleActivity() {
     }
 
     private fun launchNextActivity(phoneNumber: String, name: String, body: String = "") {
-        if (shouldUseShoutEncryption) {
-            launchNewShoutRelationshipActivity(phoneNumber, name, body)
+        // In prototype mode we don't go through the fixed handshake.
+
+        if (shouldUseShoutEncryption && shouldUseRealShoutHandshake) {
+            launchNewShoutSessionActivity(phoneNumber, name, body)
             return
         }
 
@@ -333,11 +348,11 @@ class NewConversationActivity : SimpleActivity() {
 
     // Sets up a wizard for Shout public key exchange.
     // TODO: Figure out if we need any of the non-default intent actions. I think they're just for attachments
-    private fun launchNewShoutRelationshipActivity(phoneNumber: String, name: String, body: String = "") {
+    private fun launchNewShoutSessionActivity(phoneNumber: String, name: String, body: String = "") {
         val numbers = phoneNumber.split(";").toSet()
         val number = if (numbers.size == 1) phoneNumber else Gson().toJson(numbers)
 
-        Intent(this, InviteToShoutActivity::class.java).apply {
+        Intent(this, NewShoutSessionActivity::class.java).apply {
             putExtra(THREAD_ID, getThreadId(numbers))
             putExtra(THREAD_TITLE, name)
             putExtra(THREAD_TEXT, body.ifEmpty { intent.getStringExtra(Intent.EXTRA_TEXT) })
@@ -346,7 +361,6 @@ class NewConversationActivity : SimpleActivity() {
 
             startActivity(this)
         }
-
 
     }
 }

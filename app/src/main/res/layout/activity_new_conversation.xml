@@ -64,16 +64,13 @@
             android:layout_below="@+id/add_contact_divider"
             >
 
-            <TextView
-                android:id="@+id/shout_toggle_label"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="I want to set up Shout encryption with this person"
-                android:textColor="@android:color/black"
-                android:textSize="16sp"
-                />
-
+            <CheckBox
+                android:id="@+id/shout_toggle"
+                android:text="Yes, I want to use Shout encryption for this conversation"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:checked="true"
+           />
 
         </LinearLayout>
 

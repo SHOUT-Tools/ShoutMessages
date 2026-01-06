@@ -14,7 +14,7 @@ import org.fossify.commons.extensions.viewBinding
 import org.fossify.commons.helpers.NavigationIcon
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.R
-import org.fossify.messages.databinding.ActivityNewShoutRelationshipBinding
+import org.fossify.messages.databinding.ActivityAcceptShoutInvitationBinding
 import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.outgoingHandshakeUtils
@@ -45,7 +45,7 @@ import java.util.UUID
 
 class AcceptShoutInvitationActivity : SimpleActivity() {
 
-    private val binding:ActivityNewShoutRelationshipBinding by viewBinding(ActivityNewShoutRelationshipBinding::inflate)
+    private val binding: ActivityAcceptShoutInvitationBinding by viewBinding(ActivityAcceptShoutInvitationBinding::inflate)
     private lateinit var phoneNumber:String
     private lateinit var name:String
     private var sessionId: ShoutSessionId? = null
@@ -74,7 +74,6 @@ class AcceptShoutInvitationActivity : SimpleActivity() {
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
         stashIncomingExtras()
 
-        undertakeHandshakeActions()
     }
 
     override fun onStart() {
@@ -105,29 +104,23 @@ class AcceptShoutInvitationActivity : SimpleActivity() {
     }
 
     private fun setupUI() {
-        binding.buttonBeginVerification.isVisible = false
-        binding.viewActivityIndicator.isVisible = true
-
-        binding.buttonBeginVerification.setOnClickListener {
-            onClickBeginVerification()
-        }
-
-        setupHandshakeUI()
+//        binding.buttonBeginVerification.isVisible = false
+//        binding.viewActivityIndicator.isVisible = true
+//
+//        binding.buttonBeginVerification.setOnClickListener {
+//            onClickBeginVerification()
+//        }
+//
+//        setupHandshakeUI()
     }
 
-    private fun setupUIForHandshakeIsComplete() {
-        binding.buttonBeginVerification.isVisible = true
-        binding.viewActivityIndicator.isVisible = false
-        setStatusText("The handshake is complete. Just one more step to make sure the connection is authentic.")
-    }
 
     private fun setHeadline(text: String) {
-        binding.textViewHeadline.text = text
+//        binding.textViewHeadline.text = text
     }
 
     private fun setStatusText(text: String) {
-        binding.textViewSubheadline.text = text
-
+//        binding.textViewSubheadline.text = text
     }
 
     private fun stashIncomingExtras() {
@@ -148,25 +141,7 @@ class AcceptShoutInvitationActivity : SimpleActivity() {
         }
     }
 
-    private fun undertakeHandshakeActions() {
-        if (handshakeIOisHappening) {
-            return
-        }
-        if (needToInvitePartnerToSession()) {
-            setupPromptForInvitingPartner()
-        }
-        if (needToCompleteHandshakeWithOurOwnPublicKey()) {
-            setupPromptForCompletingExchange()
-        }
 
-        handshakeIOisHappening = true
-
-        runBlocking {
-            val newSessionId = ShoutSession.beginSessionWithContact(applicationContext, phoneNumber)
-            sendInvitationToShout(newSessionId!!)
-            handshakeIOisHappening = false
-        }
-    }
 
     // Mark: state bools
 
@@ -255,26 +230,26 @@ class AcceptShoutInvitationActivity : SimpleActivity() {
     }
 
     private fun stashSessionId(remoteSessionId: String, sessionId: ShoutSessionId) {
-        ensureBackgroundThread {
-            val recentlyCreatedShoutRelationship = this@InviteToShoutActivity.shoutSessionsDb.getShoutSessionWithThreadId(sessionId)
-                ?: throw Exception("Couldn't look up Shout relationship we needed to store remote session ID in")
-            if (recentlyCreatedShoutRelationship.remoteSessionUuid != null) {
-                print("Warning: There was already a remote session ID in place when we went to stash one. Something's not right")
-            }
-
-            recentlyCreatedShoutRelationship.remoteSessionUuid == remoteSessionId
-            this@InviteToShoutActivity.shoutSessionsDb.insertOrUpdate(recentlyCreatedShoutRelationship)
-        }
+//        ensureBackgroundThread {
+//            val recentlyCreatedShoutRelationship = this@InviteToShoutActivity.shoutSessionsDb.getShoutSessionWithThreadId(sessionId)
+//                ?: throw Exception("Couldn't look up Shout relationship we needed to store remote session ID in")
+//            if (recentlyCreatedShoutRelationship.remoteSessionUuid != null) {
+//                print("Warning: There was already a remote session ID in place when we went to stash one. Something's not right")
+//            }
+//
+//            recentlyCreatedShoutRelationship.remoteSessionUuid == remoteSessionId
+//            this@InviteToShoutActivity.shoutSessionsDb.insertOrUpdate(recentlyCreatedShoutRelationship)
+//        }
     }
 
-    private fun onClickBeginVerification() {
-        setHeadline("Verification")
-        setStatusText("One last step. To make sure the connection is authentic, get in touch with your contact and make sure you can both see the same number.")
-        binding.buttonBeginVerification.visibility = View.GONE
-        binding.buttonProceedToConversation.visibility = View.VISIBLE
-        binding.textViewVerificationCode.visibility = View.VISIBLE
-
-    }
+//    private fun onClickBeginVerification() {
+//        setHeadline("Verification")
+//        setStatusText("One last step. To make sure the connection is authentic, get in touch with your contact and make sure you can both see the same number.")
+//        binding.buttonBeginVerification.visibility = View.GONE
+//        binding.buttonProceedToConversation.visibility = View.VISIBLE
+//        binding.textViewVerificationCode.visibility = View.VISIBLE
+//
+//    }
 
     private fun onClickBeginConversation() {
         launchNextActivity(phoneNumber, name)
@@ -315,5 +290,8 @@ class AcceptShoutInvitationActivity : SimpleActivity() {
         }
     }
 
+    private fun setupUIForHandshakeIsComplete() {
+        TODO("Handshake complete not implemented yet")
+    }
 
 }
