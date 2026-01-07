@@ -25,20 +25,27 @@ class ChatMessageUtils(val context: Context): IShoutDecryptHandler {
     val shoutsDb = context.shoutsDB
 
 
-    override fun handleDecryptedMessage(bytes: ByteArray, threadId: ThreadId, sessionId: ShoutSessionId) {
+    override fun handleDecryptedMessage(bytes: ByteArray, shoutConversation: ShoutConversation) {
+        val threadId = shoutConversation.threadId
+
         val conversation = conversationsDb.getConversationWithThreadId(threadId)
-            ?: throw Error("Couldn't find conversation for handling decrypted message in threadId ${threadId}")
+            ?: throw Error("Couldn't find conversation for handling decrypted message in threadId ${shoutConversation.threadId}")
         val phoneNumber = conversation.phoneNumber
         val photoUri = conversation.photoUri
 
         val plaintext = String(bytes, Charsets.UTF_8)
 
-        val newShout = createNewShout(plaintext, phoneNumber, threadId, sessionId, photoUri) ?: throw Error("Trouble creating a new Shout to insert into the database")
+        val newShout = createNewShout(plaintext, shoutConversation, photoUri)
         shoutsDb.insertOrUpdate(newShout)
     }
 
     // TODO: Somehow Don't Repeat Yourself this for the other Shout handler
-    private fun createNewShout(plaintext: String, phoneNumber: String, threadId: ThreadId, sessionId: ShoutSessionId, photoUri: String): Shout {
+    // TODO: Create fresh new Shout Session for the prototype if something comes in and we don't expect it.
+
+    private fun createNewShout(plaintext: String, shoutConversation: ShoutConversation, photoUri: String): Shout {
+        val phoneNumber = shoutConversation.phoneNumber
+        val threadId = shoutConversation.threadId
+        val sessionId = shoutConversation.session?.id ?: throw Error("No Shout session ID found for incoming message. TODO: Prototype creates fresh new session here.")
 
         val MESSAGE_TYPE_INBOX = 1
         val STATUS_COMPLETE = 0

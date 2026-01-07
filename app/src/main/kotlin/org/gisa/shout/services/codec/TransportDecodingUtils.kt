@@ -71,7 +71,7 @@ class TransportDecodingUtils(private val context: Context) {
     }
 
     // Main handler flow for SMS messages that may constitute Shout message parts
-    fun handleInShoutDecoder(message: Message, sessionId: ShoutSessionId) {
+    fun handleInShoutDecoder(message: Message, phoneNumber: String, sessionId: ShoutSessionId) {
         try {
 
             val transportMeta = getTransportMetaFromBody(message.body) ?: throw Exception("Could not retrieve transport meta from SMS message body.")
@@ -87,7 +87,7 @@ class TransportDecodingUtils(private val context: Context) {
             }
 
             when (completionState) {
-                ShoutMessageCompletionStatus.COMPLETE -> decodeMessageUsingShoutTransportMeta(transportMeta, sessionId)
+                ShoutMessageCompletionStatus.COMPLETE -> decodeMessageUsingShoutTransportMeta(transportMeta, phoneNumber, sessionId)
                 is ShoutMessageCompletionStatus.INCOMPLETE_FINISHED_WITH_MISSING_PARTS -> handleIncompleteMessage(bufferId)
                 is ShoutMessageCompletionStatus.INCOMPLETE_NO_TERMINAL_YET -> return // Still waiting for remaining parts
                 else -> { return }
@@ -117,7 +117,7 @@ class TransportDecodingUtils(private val context: Context) {
 
     // TODO: Implement the same encoding on the other end.
 
-    private fun decodeMessageUsingShoutTransportMeta(meta: ShoutTransportMeta, sessionId: ShoutSessionId) {
+    private fun decodeMessageUsingShoutTransportMeta(meta: ShoutTransportMeta, phoneNumber: String, sessionId: ShoutSessionId) {
         val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.bufferId) ?: throw Error("Could not reassemble string")
         deletePartsOfReassembledMessage(meta.bufferId)
 
@@ -126,7 +126,7 @@ class TransportDecodingUtils(private val context: Context) {
         }
         else {
             val decryptedBytes = decryptReassembledString(completePayloadString, sessionId)
-            decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedBytes, sessionId)
+            decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedBytes, phoneNumber, sessionId)
         }
 
     }

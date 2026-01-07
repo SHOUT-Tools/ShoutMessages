@@ -20,6 +20,9 @@ interface ShoutSessionsDao {
     @Query("SELECT * FROM shout_sessions WHERE thread_id=:threadId")
     fun getShoutSessionWithThreadId(threadId: ThreadId): ShoutSession?
 
+    @Query("SELECT * FROM shout_sessions WHERE phone_number=:phoneNumber")
+    fun getShoutSessionWithPhoneNumber(phoneNumber: String): ShoutSession?
+
     @Query(value = "SELECT * FROM shout_sessions WHERE id=:id")
     fun getShoutSession(id: ShoutSessionId): ShoutSession?
 

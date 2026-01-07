@@ -5,10 +5,13 @@ import org.fossify.messages.extensions.chatMessageUtils
 import org.fossify.messages.extensions.dataMessageUtils
 import org.fossify.messages.extensions.errorMessageUtils
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
+import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.models.shout.ThreadId
+import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.models.ContentMeta
 import kotlin.ByteArray
+import kotlin.concurrent.thread
 
 // TODO: Image content becomes Shout attachment
 
@@ -47,25 +50,48 @@ class DecryptedMessageUtils(context: Context) {
     val errorMessageUtils = context.errorMessageUtils
     val dataMessageUtils = context.dataMessageUtils
     val contentMessageUtils = context.chatMessageUtils
+    val sessionDb = context.shoutSessionsDb
 
-    fun handleFreshlyDecryptedMessage(decryptedBytes: ByteArray, threadId: ThreadId) {
+    // TODO: Also pass in phone number for threadID lookup?
+    fun handleFreshlyDecryptedMessage(decryptedBytes: ByteArray, phoneNumber: String, threadId: ThreadId) {
         val contentMeta = ContentMeta.decodeAtStartOfBody(decryptedBytes)
         val length = contentMeta.length // TODO: Use for looping through multiple short messages
         val category = contentMeta.category
 
-        val payloadBytes = decryptedBytes.drop(2) .toByteArray()
+        // TODO: ?? Can we have the phone number or another unique id from the SMS DB ready to reliably bind our threads to any shout session that may exist?
 
-        assignMessageToAppropriateHandler(payloadBytes, category, threadId)
+        val session = attemptToFindExistingShoutSession(threadId, phoneNumber)
+
+        val payloadBytes = decryptedBytes.drop(2) .toByteArray()
+        
+        val shoutConversation = ShoutConversation(
+            threadId = threadId,
+            phoneNumber = phoneNumber,
+            session = session
+        )
+
+        assignMessageToAppropriateHandler(payloadBytes, category, shoutConversation)
+    }
+
+    private fun attemptToFindExistingShoutSession(threadId: ThreadId, phoneNumber: String): ShoutSession? {
+        val sessionMatchingThreadId = sessionDb.getShoutSessionWithThreadId(threadId)
+        if (sessionMatchingThreadId != null) { return sessionMatchingThreadId }
+
+        val sessionMatchingPhoneNumber = sessionDb.getShoutSessionWithPhoneNumber(phoneNumber)
+        if (sessionMatchingPhoneNumber != null) { return sessionMatchingPhoneNumber }
+
+        return null
     }
 
 
-    private fun assignMessageToAppropriateHandler(decryptedBytes: ByteArray, category: ShoutSMSCategory, sessionId: ShoutSessionId) {
+    private fun assignMessageToAppropriateHandler(decryptedBytes: ByteArray, category: ShoutSMSCategory, shoutConversation: ShoutConversation) {
+
         when(category) {
-            ShoutSMSCategory.CONTENT_COMPRESSED, ShoutSMSCategory.CONTENT_UNCOMPRESSED-> contentMessageUtils.handleDecryptedMessage(decryptedBytes, sessionId)
-            ShoutSMSCategory.HANDSHAKE -> incomingHandshakeMessageUtils.handleDecryptedMessage(decryptedBytes, sessionId)
+            ShoutSMSCategory.CONTENT_COMPRESSED, ShoutSMSCategory.CONTENT_UNCOMPRESSED-> contentMessageUtils.handleDecryptedMessage(decryptedBytes, shoutConversation)
+            ShoutSMSCategory.HANDSHAKE -> incomingHandshakeMessageUtils.handleDecryptedMessage(decryptedBytes, shoutConversation)
             ShoutSMSCategory.RATCHET -> TODO("Ratchet not yet implemented")
-            ShoutSMSCategory.ERROR -> errorMessageUtils.handleDecryptedMessage(decryptedBytes, sessionId)
-            ShoutSMSCategory.DATA -> dataMessageUtils.handleDecryptedMessage(decryptedBytes, sessionId)
+            ShoutSMSCategory.ERROR -> errorMessageUtils.handleDecryptedMessage(decryptedBytes, shoutConversation)
+            ShoutSMSCategory.DATA -> dataMessageUtils.handleDecryptedMessage(decryptedBytes, shoutConversation)
         }
     }
 
