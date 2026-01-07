@@ -37,7 +37,9 @@ enum class ShoutInvitationState() {
 
 @Entity(tableName = "shout_sessions")
 data class ShoutSession (
-    @PrimaryKey(autoGenerate = true) val id: ShoutSessionId = null,
+    @PrimaryKey(autoGenerate = true)
+        @ColumnInfo("id")
+        val id: ShoutSessionId?,
     @ColumnInfo(name="thread_id") val threadId: ThreadId? = null,          // Assigned after handshake.
     @ColumnInfo(name="created_at") val createdAt: Int,
     @ColumnInfo(name="local_user_is_inviter") val localUserIsInviter: Boolean,
@@ -96,6 +98,7 @@ data class ShoutSession (
         suspend fun establishWithContact(context: Context, phoneNumber: String): ShoutSessionId? {
 
             val newSession = ShoutSession(
+                id = null,
                 threadId = null,
                 createdAt = UtilMisc.timestamp().toInt(),
                 localUserIsInviter = true,

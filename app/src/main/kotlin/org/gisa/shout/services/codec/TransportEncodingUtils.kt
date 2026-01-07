@@ -51,7 +51,7 @@ class TransportEncodingUtils(context: Context) {
 
         val chunks = breakCompleteEncryptedBytesIntoTextChunks(ciphertext)
 
-        // A buffer ID represents a single message that can be broken up on this phone, sent and then recombined on the other phone. Might rename it to something like parentMessageID.
+        // A buffer ID represents a single message that can be split up on this phone, sent and then recombined on the other phone. Might rename it to something like parentMessageID, or completeMessageID or recombinedMessageID...
         val bufferId = generateNewBufferId() // TODO: Avoid repeats/collisions.
 
         val phoneTextsReadyToSend = annotateTextChunksWithTransportMetadata(chunks, bufferId)

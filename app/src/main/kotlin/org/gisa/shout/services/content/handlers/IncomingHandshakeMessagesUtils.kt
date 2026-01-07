@@ -38,7 +38,6 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
 
     fun handleMessageBody(body: String, sessionId: ShoutSessionId) {
         val bytes = Base64.decode(body, NO_WRAP)
-
         ensureBackgroundThread {
             val shoutSession = shoutSessionsDb.getShoutSession(sessionId)
             val handshakePayload = ContentMeta.unhitchFromPlainbytes(bytes)
@@ -95,7 +94,7 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
             throw Exception("The handshake is out of order. The Shout Relationship was not in a valid handshake state when the first public key came in.")
         }
 
-        queueReciprocatingWithOwnKey(shoutSession.id, shoutSession.phoneNumber)
+        queueReciprocatingWithOwnKey(shoutSession.id!!, shoutSession.phoneNumber)
 
     }
 
@@ -104,7 +103,7 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
             throw Exception("No Shout relationship was ready when the other party reciprocated with a public key.")
         }
         if (!shoutSession.localUserIsInviter) {
-            stashReciprocalKeyAndAgreeOnSecret(message.key, shoutSession.id)
+            stashReciprocalKeyAndAgreeOnSecret(message.key, shoutSession.id!!)
         }
         else {
             throw Exception("The handshake is out of order. A reciprocating public key message came in, but we as the inviters are supposed to be the ones sending that.")
@@ -117,6 +116,7 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
         val newSessionUuid = UUID.randomUUID().toString()
 
         val newSession = ShoutSession(
+            id = null,
             createdAt = UtilMisc.timestamp().toInt(),
             localUserIsInviter = false,
             invitationHash = publicKeyHashForAuthenticationLater,
@@ -135,7 +135,7 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
             }
             print("Warning: The session ID was somehow assigned already but a repeated ID came in.")
         }
-        combineRemoteAndLocalKeysIntoSharedSecret(key, shoutSession.id)
+        combineRemoteAndLocalKeysIntoSharedSecret(key, shoutSession.id!!)
     }
 
     private fun stashReciprocalKeyAndAgreeOnSecret(remotePublicKey: PublicKey, ShoutSessionId: ShoutSessionId) {

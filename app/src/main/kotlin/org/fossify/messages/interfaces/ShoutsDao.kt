@@ -15,9 +15,6 @@ interface ShoutsDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     fun insertOrIgnore(message: Shout): Long
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun insertMessages(vararg message: Shout)
-
     @Query("SELECT * FROM shouts")
     fun getAll(): List<Shout>
 

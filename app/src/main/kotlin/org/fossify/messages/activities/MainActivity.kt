@@ -753,9 +753,10 @@ class MainActivity : SimpleActivity() {
         }
     }
 
-    // TODO: Keep thinking of more typesafe way to associate threads with Session IDs.
+    // TODO: Keep thinking of more typesafe way to bind threads to Session IDs rather than phone numbers.
+
     private fun getShoutPhoneNumbers(): List<String> {
-        return shoutSessions.mapNotNull { session ->
+        return shoutSessions.map { session ->
             session.phoneNumber
         }
     }
@@ -766,6 +767,4 @@ class MainActivity : SimpleActivity() {
         }
     }
 
- 
 }
-

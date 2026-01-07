@@ -99,6 +99,7 @@ class DemoUtils(context: Context) {
                 }
 
                 val staticKeySession = ShoutSession(
+                    id = null,
                     createdAt = UtilMisc.timestamp().toInt(),
                     localUserIsInviter = true,
                     invitationHash = null,
