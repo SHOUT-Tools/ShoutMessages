@@ -73,6 +73,7 @@ class DecryptedMessageUtils(context: Context) {
         assignMessageToAppropriateHandler(payloadBytes, category, shoutConversation)
     }
 
+    // TODO: DRY
     private fun attemptToFindExistingShoutSession(threadId: ThreadId, phoneNumber: String): ShoutSession? {
         val sessionMatchingThreadId = sessionDb.getShoutSessionWithThreadId(threadId)
         if (sessionMatchingThreadId != null) { return sessionMatchingThreadId }

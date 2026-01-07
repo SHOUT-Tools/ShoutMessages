@@ -30,72 +30,19 @@ class ChatMessageUtils(val context: Context): IShoutDecryptHandler {
 
         val conversation = conversationsDb.getConversationWithThreadId(threadId)
             ?: throw Error("Couldn't find conversation for handling decrypted message in threadId ${shoutConversation.threadId}")
-        val phoneNumber = conversation.phoneNumber
+
         val photoUri = conversation.photoUri
 
         val plaintext = String(bytes, Charsets.UTF_8)
 
-        val newShout = createNewShout(plaintext, shoutConversation, photoUri)
+        val newShout = Shout.createNewShout(plaintext, shoutConversation, photoUri, context)
         shoutsDb.insertOrUpdate(newShout)
     }
 
-    // TODO: Somehow Don't Repeat Yourself this for the other Shout handler
     // TODO: Create fresh new Shout Session for the prototype if something comes in and we don't expect it.
-
-    private fun createNewShout(plaintext: String, shoutConversation: ShoutConversation, photoUri: String): Shout {
-        val phoneNumber = shoutConversation.phoneNumber
-        val threadId = shoutConversation.threadId
-        val sessionId = shoutConversation.session?.id ?: throw Error("No Shout session ID found for incoming message. TODO: Prototype creates fresh new session here.")
-
-        val MESSAGE_TYPE_INBOX = 1
-        val STATUS_COMPLETE = 0
-        val participants = getParticipants(phoneNumber) as ArrayList<SimpleContact>
-        val senderNumber = phoneNumber
-
-        val newShout = Shout(
-            id = 0, // In other words, autogenerate
-            body = plaintext,
-            type = MESSAGE_TYPE_INBOX,
-            status = STATUS_COMPLETE,
-            participants = participants,
-            date = UtilMisc.timestamp().toInt(),
-            read = false,
-            threadId = threadId,
-            isMMS = false,
-            attachment = null,
-            senderPhoneNumber = senderNumber,
-            senderName = senderNumber,
-            senderPhotoUri = "#",
-            isScheduled = false,
-            isPlaceholder = false,
-            subscriptionId = 0, // TODO: Figure out what to do with this
-            bufferId = 0,
-            numParts = 0,
-            sessionId = sessionId
-        )
-        return newShout
-    }
-
-    // Borrowed like many things here from an Android telephony routine
-    private fun getParticipants(senderNumber: String): List<SimpleContact> {
-        return senderNumber.split(ADDRESS_SEPARATOR).map { number ->
-            val phoneNumber = PhoneNumber(number, 0, "", number)
-            val participantPhoto = context.getNameAndPhotoFromPhoneNumber(number)
-            SimpleContact(
-                rawId = 0,
-                contactId = 0,
-                name = participantPhoto.name,
-                photoUri = "",
-                phoneNumbers = arrayListOf(phoneNumber),
-                birthdays = ArrayList(),
-                anniversaries = ArrayList()
-            )
-        }
-    }
 
 
     // TODO: Move to a content utils function.
-
     fun getLengthFromPlaintext(plaintext: String): Int {
         // First byte, per Operator Spec tells us how many bytes to grab for length.
 

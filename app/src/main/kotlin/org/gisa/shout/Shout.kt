@@ -1,14 +1,20 @@
 package org.fossify.messages.models.shout
 
+import android.content.Context
 import android.provider.Telephony
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import org.fossify.commons.models.PhoneNumber
 import org.fossify.commons.models.SimpleContact
+import org.fossify.messages.extensions.getNameAndPhotoFromPhoneNumber
+import org.fossify.messages.messaging.MessagingUtils.Companion.ADDRESS_SEPARATOR
 import org.fossify.messages.models.IChatMessage
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.MessageAttachment
+import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutSessionId
+import org.gisa.shout.services.content.handlers.ShoutConversation
 
 // TODO: Reinstate ThreadItem() to work with recycler view.
 
@@ -68,6 +74,56 @@ data class Shout(
 
     companion object {
 
+        fun createNewShout(plaintext: String, shoutConversation: ShoutConversation, photoUri: String?, context: Context): Shout {
+            val phoneNumber = shoutConversation.phoneNumber
+            val threadId = shoutConversation.threadId
+            val sessionId = shoutConversation.session?.id ?: throw Error("No Shout session ID found for incoming message. TODO: Prototype creates fresh new session here.")
+
+            val MESSAGE_TYPE_INBOX = 1
+            val STATUS_COMPLETE = 0
+            val participants = getParticipants(phoneNumber, context) as ArrayList<SimpleContact>
+            val senderNumber = phoneNumber
+
+            val newShout = Shout(
+                id = 0, // In other words, autogenerate
+                body = plaintext,
+                type = MESSAGE_TYPE_INBOX,
+                status = STATUS_COMPLETE,
+                participants = participants,
+                date = UtilMisc.timestamp().toInt(),
+                read = false,
+                threadId = threadId,
+                isMMS = false,
+                attachment = null,
+                senderPhoneNumber = senderNumber,
+                senderName = senderNumber,
+                senderPhotoUri = "#",
+                isScheduled = false,
+                isPlaceholder = false,
+                subscriptionId = 0, // TODO: Figure out what to do with this
+                bufferId = 0, // TODO: Real buffer ID? Not really that important at this point,
+                numParts = 0,
+                sessionId = sessionId
+            )
+            return newShout
+        }
+
+        private fun getParticipants(senderNumber: String, context: Context): List<SimpleContact> {
+            return senderNumber.split(ADDRESS_SEPARATOR).map { number ->
+                val phoneNumber = PhoneNumber(number, 0, "", number)
+                val participantPhoto = context.getNameAndPhotoFromPhoneNumber(number)
+                SimpleContact(
+                    rawId = 0,
+                    contactId = 0,
+                    name = participantPhoto.name,
+                    photoUri = "",
+                    phoneNumbers = arrayListOf(phoneNumber),
+                    birthdays = ArrayList(),
+                    anniversaries = ArrayList()
+                )
+            }
+        }
+
         fun getStableId(message: Shout): Long {
             var result = message.id.hashCode()
             result = 31 * result + message.body.hashCode()
@@ -98,4 +154,7 @@ data class Shout(
                 old.isScheduled == new.isScheduled
         }
     }
+
+    // Borrowed like many things here from an Android telephony routine
+
 }

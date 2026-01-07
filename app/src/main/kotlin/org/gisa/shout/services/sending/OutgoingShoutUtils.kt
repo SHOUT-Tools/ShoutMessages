@@ -8,11 +8,17 @@ import org.fossify.messages.extensions.transportDecodingUtils
 import org.fossify.messages.extensions.transportEncodingUtils
 import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.messagingUtils
+import org.fossify.messages.extensions.shoutSessionsDb
+import org.fossify.messages.extensions.shoutsDB
 import org.fossify.messages.messaging.getSendMessageSettings
 import org.fossify.messages.messaging.sendMessageCompat
 import org.fossify.messages.models.Attachment
+import org.fossify.messages.models.shout.Shout
 import org.fossify.messages.models.shout.ShoutTransportMeta
+import org.fossify.messages.models.shout.ThreadId
+import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.services.codec.Ciphertext
+import org.gisa.shout.services.content.handlers.ShoutConversation
 import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 
 /**
@@ -29,6 +35,8 @@ class OutgoingShoutUtils(val context: Context) {
     val transportDecodingUtils = context.transportDecodingUtils
     val messagingUtils = context.messagingUtils
     val settings = context.getSendMessageSettings()
+    val shoutDb = context.shoutsDB
+    val sessionDb = context.shoutSessionsDb
 
     fun sendMessageNormallyOrViaShout(
                                       text: String,
@@ -84,6 +92,23 @@ class OutgoingShoutUtils(val context: Context) {
                 messageId = messageId
             )
         }
+
+        // TODO: If a Shout failed to send, stick an error badge on the UI representation of the message
+
+        createNewShoutForSentMessage(text, threadId, addresses.first())
+    }
+
+    private fun createNewShoutForSentMessage(text: String, threadId: ThreadId, phoneNumber: String) {
+        val session = attemptToFindExistingShoutSession(threadId, phoneNumber)
+
+        val newShoutConversation = ShoutConversation(
+            threadId,
+            phoneNumber,
+            session
+        )
+        val newShout = Shout.createNewShout(text, newShoutConversation, null, context)
+
+        shoutDb.insertOrUpdate(newShout)
     }
 
     // TODO: Determine whether we need special MMS-style intents afterwards to know that it was sent.
@@ -166,6 +191,19 @@ class OutgoingShoutUtils(val context: Context) {
         val newMessagePart = transportDecodingUtils.bodyTextToMessagePart(outgoingString, message=null, phoneNumber=phoneNumber)
         return (newMessagePart != null)
     }
+
+    // TODO: DRY, is there a good utility class for this?
+
+    private fun attemptToFindExistingShoutSession(threadId: ThreadId, phoneNumber: String): ShoutSession? {
+        val sessionMatchingThreadId = sessionDb.getShoutSessionWithThreadId(threadId)
+        if (sessionMatchingThreadId != null) { return sessionMatchingThreadId }
+
+        val sessionMatchingPhoneNumber = sessionDb.getShoutSessionWithPhoneNumber(phoneNumber)
+        if (sessionMatchingPhoneNumber != null) { return sessionMatchingPhoneNumber }
+
+        return null
+    }
+
 
 
 }
