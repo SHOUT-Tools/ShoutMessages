@@ -1,6 +1,7 @@
 package org.gisa.shout.services.content.handlers
 
 import android.content.Context
+import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.chatMessageUtils
 import org.fossify.messages.extensions.dataMessageUtils
 import org.fossify.messages.extensions.errorMessageUtils
@@ -45,7 +46,7 @@ fun ShoutSMSCategory.getCategory(byte: Byte): ShoutSMSCategory? {
 }
 
 
-class DecryptedMessageUtils(context: Context) {
+class DecryptedMessageUtils(val context: Context) {
     val incomingHandshakeMessageUtils = context.incomingHandshakeMessagesUtils
     val errorMessageUtils = context.errorMessageUtils
     val dataMessageUtils = context.dataMessageUtils
@@ -60,7 +61,7 @@ class DecryptedMessageUtils(context: Context) {
 
         // TODO: ?? Can we have the phone number or another unique id from the SMS DB ready to reliably bind our threads to any shout session that may exist?
 
-        val session = attemptToFindExistingShoutSession(threadId, phoneNumber)
+        val session = ShoutSession.attemptToFindExistingShoutSession(threadId, phoneNumber, context)
 
         val payloadBytes = decryptedBytes.drop(2) .toByteArray()
         
@@ -74,15 +75,8 @@ class DecryptedMessageUtils(context: Context) {
     }
 
     // TODO: DRY
-    private fun attemptToFindExistingShoutSession(threadId: ThreadId, phoneNumber: String): ShoutSession? {
-        val sessionMatchingThreadId = sessionDb.getShoutSessionWithThreadId(threadId)
-        if (sessionMatchingThreadId != null) { return sessionMatchingThreadId }
 
-        val sessionMatchingPhoneNumber = sessionDb.getShoutSessionWithPhoneNumber(phoneNumber)
-        if (sessionMatchingPhoneNumber != null) { return sessionMatchingPhoneNumber }
 
-        return null
-    }
 
 
     private fun assignMessageToAppropriateHandler(decryptedBytes: ByteArray, category: ShoutSMSCategory, shoutConversation: ShoutConversation) {

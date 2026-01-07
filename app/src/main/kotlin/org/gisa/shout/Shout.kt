@@ -5,6 +5,7 @@ import android.provider.Telephony
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.models.PhoneNumber
 import org.fossify.commons.models.SimpleContact
 import org.fossify.messages.extensions.getNameAndPhotoFromPhoneNumber
@@ -13,6 +14,7 @@ import org.fossify.messages.models.IChatMessage
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.MessageAttachment
 import org.gisa.shout.UtilMisc
+import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.content.handlers.ShoutConversation
 
@@ -154,7 +156,5 @@ data class Shout(
                 old.isScheduled == new.isScheduled
         }
     }
-
-    // Borrowed like many things here from an Android telephony routine
 
 }

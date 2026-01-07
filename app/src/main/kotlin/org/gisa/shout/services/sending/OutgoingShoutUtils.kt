@@ -4,6 +4,7 @@ import android.content.Context
 import com.klinker.android.send_message.Settings
 import org.fossify.commons.R
 import org.fossify.commons.extensions.showErrorToast
+import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.transportDecodingUtils
 import org.fossify.messages.extensions.transportEncodingUtils
 import org.fossify.messages.extensions.getThreadId
@@ -99,7 +100,7 @@ class OutgoingShoutUtils(val context: Context) {
     }
 
     private fun createNewShoutForSentMessage(text: String, threadId: ThreadId, phoneNumber: String) {
-        val session = attemptToFindExistingShoutSession(threadId, phoneNumber)
+        val session = ShoutSession.attemptToFindExistingShoutSession(threadId, phoneNumber, context)
 
         val newShoutConversation = ShoutConversation(
             threadId,
@@ -108,7 +109,9 @@ class OutgoingShoutUtils(val context: Context) {
         )
         val newShout = Shout.createNewShout(text, newShoutConversation, null, context)
 
-        shoutDb.insertOrUpdate(newShout)
+        ensureBackgroundThread {
+            shoutDb.insertOrUpdate(newShout)
+        }
     }
 
     // TODO: Determine whether we need special MMS-style intents afterwards to know that it was sent.
@@ -193,16 +196,6 @@ class OutgoingShoutUtils(val context: Context) {
     }
 
     // TODO: DRY, is there a good utility class for this?
-
-    private fun attemptToFindExistingShoutSession(threadId: ThreadId, phoneNumber: String): ShoutSession? {
-        val sessionMatchingThreadId = sessionDb.getShoutSessionWithThreadId(threadId)
-        if (sessionMatchingThreadId != null) { return sessionMatchingThreadId }
-
-        val sessionMatchingPhoneNumber = sessionDb.getShoutSessionWithPhoneNumber(phoneNumber)
-        if (sessionMatchingPhoneNumber != null) { return sessionMatchingPhoneNumber }
-
-        return null
-    }
 
 
 

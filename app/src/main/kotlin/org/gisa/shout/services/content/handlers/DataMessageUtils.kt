@@ -12,8 +12,8 @@ import org.fossify.messages.models.shout.ThreadId
 
 class DataMessageUtils(context: Context): IShoutDecryptHandler {
 
-    override fun handleDecryptedMessage(plainBytes: ByteArray, threadId: ThreadId) {
-        TODO("Data message yet implemented")
+    override fun handleDecryptedMessage(bytes: ByteArray, shoutConversation: ShoutConversation) {
+        TODO("Data message not yet implemented")
 
     }
 }

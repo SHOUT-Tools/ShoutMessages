@@ -6,6 +6,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.models.shout.ThreadId
@@ -123,6 +124,22 @@ data class ShoutSession (
             val existingRelationship = context.shoutSessionsDb.getShoutSession(newSessionId)
             return existingRelationship != null
         }
+
+        fun attemptToFindExistingShoutSession(threadId: ThreadId, phoneNumber: String, context: Context): ShoutSession? {
+            var matchForThreadId: ShoutSession? = null
+            var matchForPhoneNumber: ShoutSession? = null
+
+            ensureBackgroundThread {
+                matchForThreadId = context.shoutSessionsDb.getShoutSessionWithThreadId(threadId)
+                matchForPhoneNumber = context.shoutSessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
+            }
+
+            if (matchForThreadId != null) { return matchForThreadId }
+            if (matchForPhoneNumber != null) { return matchForPhoneNumber }
+
+            return null
+        }
+
 
     }
 }
