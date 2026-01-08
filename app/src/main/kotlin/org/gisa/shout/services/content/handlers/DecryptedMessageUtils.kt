@@ -59,6 +59,8 @@ class DecryptedMessageUtils(val context: Context) {
         val length = contentMeta.length // TODO: Use for looping through multiple short messages
         val category = contentMeta.category
 
+        // TODO: For prototype, establish new Shout Session here. For production, maybe ask if we want a proper handshake?
+
         // TODO: ?? Can we have the phone number or another unique id from the SMS DB ready to reliably bind our threads to any shout session that may exist?
 
         val session = ShoutSession.attemptToFindExistingShoutSession(threadId, phoneNumber, context)

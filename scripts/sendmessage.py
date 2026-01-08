@@ -28,6 +28,7 @@ print(f"Sending Shout message {buffer_id_encoded}, index {message_index_encoded}
 
 user_message = sys.argv[0]
 
+hello_world_preamble = f''
 hello_world_message = f']{buffer_id_encoded}{message_index}VONOlGeoKAm9XWuuMMfkF/Xm/TcOAKuz48JXkHKnnKJPH/E8pfDzLvM='
 
 handshake_invite_message_alice = f''
