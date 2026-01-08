@@ -16,7 +16,7 @@ class ShoutConversation(
 interface IShoutDecryptHandler {
 
     // TODO: Add fields as needed. Anything else that can't be derived from threadId?
-    fun handleDecryptedMessage(bytes: ByteArray, shoutConversation: ShoutConversation) {
+    suspend fun handleDecryptedMessage(bytes: ByteArray, shoutConversation: ShoutConversation) {
 
     }
 

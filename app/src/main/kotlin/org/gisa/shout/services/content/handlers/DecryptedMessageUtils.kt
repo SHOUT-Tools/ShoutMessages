@@ -4,10 +4,12 @@ import android.content.Context
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.chatMessageUtils
 import org.fossify.messages.extensions.dataMessageUtils
+import org.fossify.messages.extensions.demoUtils
 import org.fossify.messages.extensions.errorMessageUtils
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.models.shout.ThreadId
+import org.gisa.shout.Constants
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.models.ContentMeta
@@ -51,7 +53,9 @@ class DecryptedMessageUtils(val context: Context) {
     val errorMessageUtils = context.errorMessageUtils
     val dataMessageUtils = context.dataMessageUtils
     val contentMessageUtils = context.chatMessageUtils
+    val demoUtils = context.demoUtils
     val sessionDb = context.shoutSessionsDb
+    val isPrototypeMode = Constants.PROTOTYPE_MODE
 
     // TODO: Also pass in phone number for threadID lookup?
     suspend fun handleFreshlyDecryptedMessage(decryptedBytes: ByteArray, phoneNumber: String, threadId: ThreadId) {
@@ -64,6 +68,15 @@ class DecryptedMessageUtils(val context: Context) {
         // TODO: ?? Can we have the phone number or another unique id from the SMS DB ready to reliably bind our threads to any shout session that may exist?
 
         val session = ShoutSession.attemptToFindExistingShoutSession(threadId, phoneNumber, context)
+
+        if (session == null) {
+            if (isPrototypeMode) {
+                demoUtils.setupPrototypeSession(phoneNumber)
+            }
+            else {
+                throw Error("A Shout message came in but we couldn't find a session to handle it")
+            }
+        }
 
         val payloadBytes = decryptedBytes.drop(2) .toByteArray()
         
@@ -81,7 +94,7 @@ class DecryptedMessageUtils(val context: Context) {
 
 
 
-    private fun assignMessageToAppropriateHandler(decryptedBytes: ByteArray, category: ShoutSMSCategory, shoutConversation: ShoutConversation) {
+    private suspend fun assignMessageToAppropriateHandler(decryptedBytes: ByteArray, category: ShoutSMSCategory, shoutConversation: ShoutConversation) {
 
         when(category) {
             ShoutSMSCategory.CONTENT_COMPRESSED, ShoutSMSCategory.CONTENT_UNCOMPRESSED-> contentMessageUtils.handleDecryptedMessage(decryptedBytes, shoutConversation)
