@@ -89,7 +89,7 @@ class DemoUtils(context: Context) {
     }
 
     // Normally we would do this during a key-exchange handshake
-    suspend fun setupPrototypeSession(phoneNumber: String) {
+    suspend fun setupPrototypeSession(phoneNumber: String): ShoutSession {
         val anyExistingRelationship = relationshipsDb.getShoutSessionWithPhoneNumber(phoneNumber)
         if (anyExistingRelationship != null) {
             Log.d("SHOUT", "We already have a Shout Relationship in place.")
@@ -107,7 +107,7 @@ class DemoUtils(context: Context) {
         )
 
         relationshipsDb.insertOrUpdate(staticKeySession)
-
+        return staticKeySession
     }
 
 }

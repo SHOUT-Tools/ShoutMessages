@@ -203,6 +203,7 @@ import java.io.OutputStream
 import kotlin.getValue
 import org.fossify.messages.models.shout.Shout
 import org.fossify.messages.helpers.IS_SHOUT_CONVERSATION
+import org.fossify.messages.helpers.SESSION_ID_EXTRA
 import org.gisa.shout.services.codec.TransportDecodingUtils
 import org.gisa.shout.services.codec.TransportEncodingUtils
 
@@ -217,6 +218,7 @@ class ThreadActivity : SimpleActivity() {
     private val SCROLL_TO_BOTTOM_FAB_LIMIT = 20
 
     private var threadId = 0L
+    private var sessionId = 0L
     private var currentSIMCardIndex = 0
     private var isActivityVisible = false
     private var refreshedSinceSent = false
@@ -281,6 +283,8 @@ class ThreadActivity : SimpleActivity() {
         }
 
         threadId = intent.getLongExtra(THREAD_ID, 0L)
+        sessionId = intent.getLongExtra(SESSION_ID_EXTRA, 0L)
+
         intent.getStringExtra(THREAD_TITLE)?.let {
             binding.threadToolbar.title = it
         }

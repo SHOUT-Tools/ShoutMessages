@@ -54,6 +54,8 @@ import org.fossify.messages.helpers.THREAD_TEXT
 import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.messaging.isShortCodeWithLetters
 import org.fossify.messages.helpers.IS_SHOUT_CONVERSATION
+import org.fossify.messages.helpers.SESSION_ID_EXTRA
+import org.gisa.shout.models.ShoutSession
 import java.net.URLDecoder
 import java.util.Locale
 
@@ -319,6 +321,8 @@ class NewConversationActivity : SimpleActivity() {
     private fun launchNextActivity(phoneNumber: String, name: String, body: String = "") {
         // In prototype mode we don't go through the fixed handshake.
 
+        var shoutSession: ShoutSession? = null
+
         if (shouldUseShoutEncryption && shouldUseRealShoutHandshake) {
             launchNewShoutSessionActivity(phoneNumber, name, body)
             return
@@ -326,7 +330,7 @@ class NewConversationActivity : SimpleActivity() {
 
         if (shouldUseShoutEncryption && !shouldUseRealShoutHandshake) {
             lifecycleScope.launch(Dispatchers.IO) {
-                demoUtils.setupPrototypeSession(phoneNumber)
+                shoutSession = demoUtils.setupPrototypeSession(phoneNumber)
             }
         }
 
@@ -339,6 +343,9 @@ class NewConversationActivity : SimpleActivity() {
             putExtra(THREAD_TITLE, name)
             putExtra(THREAD_TEXT, body.ifEmpty { intent.getStringExtra(Intent.EXTRA_TEXT) })
             putExtra(THREAD_NUMBER, number)
+            if (shoutSession != null) {
+                putExtra(SESSION_ID_EXTRA, shoutSession.id)
+            }
             putExtra(IS_SHOUT_CONVERSATION, shouldUseShoutEncryption)
 
             if (intent.action == Intent.ACTION_SEND && intent.extras?.containsKey(Intent.EXTRA_STREAM) == true) {

@@ -101,8 +101,8 @@ class SecureStorageUtils(val context: Context) {
 
     fun getLatestMessageKey(sessionId: ShoutSessionId): SecretKey {
         if (Constants.PROTOTYPE_MODE) {
-            Log.d("SHOUT", "Warning: Shout is running in demo mode.")
-            val messageKeyEncodedBase64 = Constants.DEMO_MESSAGE_KEY
+            Log.d("SHOUT", "Warning: Shout is running in prototype mode with no forward or backward security.")
+            val messageKeyEncodedBase64 = Constants.PROTOTYPE_MESSAGE_KEY
             val decoded = keyUtils.decode(messageKeyEncodedBase64)
             return SecretKeySpec(decoded, "AES")
         }

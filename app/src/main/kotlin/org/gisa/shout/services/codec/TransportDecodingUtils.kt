@@ -119,7 +119,7 @@ class TransportDecodingUtils(private val context: Context) {
 
     suspend private fun decodeMessageUsingShoutTransportMeta(meta: ShoutTransportMeta, phoneNumber: String, sessionId: ShoutSessionId) {
         val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.bufferId) ?: throw Error("Could not reassemble string")
-        deletePartsOfReassembledMessage(meta.bufferId)
+        deletePartsWeUsedToAssemblePayload(meta.bufferId)
 
         if (seemsLikeHandshake(completePayloadString)) {
             incomingHandshakeMessagesUtils.handleMessageBody(completePayloadString, sessionId)
@@ -184,7 +184,7 @@ class TransportDecodingUtils(private val context: Context) {
         return bodyTextToMessagePart(smsBodyText, message)
     }
 
-    private fun deletePartsOfReassembledMessage(bufferId: BufferId) {
+    private fun deletePartsWeUsedToAssemblePayload(bufferId: BufferId) {
         messagePartsDb.deleteMessageParts(bufferId)
     }
 
