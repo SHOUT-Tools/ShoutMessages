@@ -2,6 +2,7 @@ package org.gisa.shout.encryption
 
 import android.content.Context
 import org.fossify.messages.extensions.securePrefs
+import org.gisa.shout.models.ShoutSessionId
 import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec
 
@@ -9,15 +10,15 @@ import javax.crypto.spec.GCMParameterSpec
  * This cipher encrypts and decrypts messages using an AES key, and retrieves that key
  * from secure storage.
  *
- * @property threadId The ID in the Room DB for looking up this conversation and contact.
+ * @property sessionId The ID in the Room DB for looking up this conversation and contact.
  */
 
-class AesGcmCipher(private val threadId: Long, context: Context) {
+class AesGcmCipher(private val sessionId: ShoutSessionId, context: Context) {
     private val prefs = context.securePrefs
 
     fun doEncrypt(plaintext: ByteArray): ByteArray {
         try {
-            val messageKey = prefs.getLatestMessageKey(threadId)
+            val messageKey = prefs.getLatestMessageKey(sessionId)
 
             val cipher = Cipher.getInstance(CIPHER_ALG)
             cipher.init(Cipher.ENCRYPT_MODE, messageKey)
@@ -36,7 +37,7 @@ class AesGcmCipher(private val threadId: Long, context: Context) {
 
     fun doDecrypt(ciphertext: ByteArray): ByteArray {
         try {
-            val messageKey = prefs.getLatestMessageKey(threadId)
+            val messageKey = prefs.getLatestMessageKey(sessionId)
 
             val cipher = Cipher.getInstance(CIPHER_ALG)
             val gcmParameterSpec =

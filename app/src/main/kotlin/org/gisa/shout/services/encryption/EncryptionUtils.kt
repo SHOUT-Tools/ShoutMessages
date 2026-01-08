@@ -8,6 +8,7 @@ import org.gisa.shout.Constants
 import org.gisa.shout.Constants.MESSAGE_AUTH_LENGTH
 import org.gisa.shout.Constants.MESSAGE_NONCE_LENGTH
 import org.gisa.shout.encryption.AesGcmCipher
+import org.gisa.shout.models.ShoutSessionId
 import java.security.KeyPair
 import java.security.SecureRandom
 
@@ -57,8 +58,8 @@ class EncryptionUtils(val context: Context) {
         // TODO: Populate this with Operator's message auth key.
         return bytes
     }
-    fun decryptWithSecret(ciphertext: ByteArray, threadId: ThreadId): ByteArray {
-        val newCipher = AesGcmCipher(threadId, context)
+    fun decryptWithSecret(ciphertext: ByteArray, sessionId: ShoutSessionId): ByteArray {
+        val newCipher = AesGcmCipher(sessionId, context)
         return newCipher.doDecrypt(ciphertext)
     }
 
