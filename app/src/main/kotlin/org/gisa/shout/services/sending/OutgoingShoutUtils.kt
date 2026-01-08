@@ -101,7 +101,7 @@ class OutgoingShoutUtils(val context: Context) {
     }
 
     suspend fun createNewShoutForSentMessage(text: String, threadId: ThreadId, phoneNumber: String) {
-        val session = ShoutSession.attemptToFindExistingShoutSession(threadId, phoneNumber, context) ?: throw Error("Could not find Shout session when creating a new Shout ")
+        var session = ShoutSession.attemptToFindExistingShoutSession(threadId, phoneNumber, context) ?: throw Error("Could not find Shout session when creating a new Shout ")
 
         val newShoutConversation = ShoutConversation(
             threadId,
