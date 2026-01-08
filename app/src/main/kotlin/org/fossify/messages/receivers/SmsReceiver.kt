@@ -9,6 +9,7 @@ import android.provider.Telephony
 import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 import org.fossify.commons.extensions.baseConfig
@@ -140,30 +141,27 @@ class SmsReceiver : BroadcastReceiver() {
 
                     val phoneNumberString = phoneNumber.value
 
-                    val pendingResult = goAsync() // Keeps this SMS receiver alive.
+                    handlePotentialShoutMessage(message, phoneNumberString, threadId)
+                    refreshMessages()
+                    context.showReceivedMessageNotification(newMessageId, address, body, threadId, bitmap)
 
-                    CoroutineScope(Dispatchers.IO).launch {
-                        try {
-                            handlePotentialShoutMessage(message, phoneNumberString, threadId)
-                            refreshMessages()
-                            context.showReceivedMessageNotification(newMessageId, address, body, threadId, bitmap)
-                        } finally {
-                            pendingResult.finish()
-                        }
-
-                    }
 
                 }
             }
         }
     }
 
-    private suspend fun handlePotentialShoutMessage(message: Message, phoneNumber: String, threadId: ThreadId) {
+    private fun handlePotentialShoutMessage(message: Message, phoneNumber: String, threadId: ThreadId) {
         if (!message.seemsLikeShoutMessage()) {
             Log.d("SHOUT", "This doesn't seem to be a Shout segment, because we can't find a metadata preamble")
             return
         }
-        transportDecodingUtils.handleInShoutDecoder(message, phoneNumber,threadId)
+
+        val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob()) // Per https://stackoverflow.com/questions/68164790/how-to-get-coroutine-scope-in-lower-level-manager-class
+
+        coroutineScope.launch {
+            transportDecodingUtils.handleInShoutDecoder(message, phoneNumber,threadId)
+        }
     }
 
 }

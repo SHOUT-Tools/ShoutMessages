@@ -113,7 +113,6 @@ class SecureStorageUtils(val context: Context) {
         }
     }
 
-    // This is for testing.
     fun getTestKey(sessionId: ShoutSessionId): String? {
         return getKeyString(ShoutKeyType.TEST, sessionId)
     }
