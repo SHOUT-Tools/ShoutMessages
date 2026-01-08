@@ -54,7 +54,7 @@ class DecryptedMessageUtils(val context: Context) {
     val sessionDb = context.shoutSessionsDb
 
     // TODO: Also pass in phone number for threadID lookup?
-    fun handleFreshlyDecryptedMessage(decryptedBytes: ByteArray, phoneNumber: String, threadId: ThreadId) {
+    suspend fun handleFreshlyDecryptedMessage(decryptedBytes: ByteArray, phoneNumber: String, threadId: ThreadId) {
         val contentMeta = ContentMeta.decodeAtStartOfBody(decryptedBytes)
         val length = contentMeta.length // TODO: Use for looping through multiple short messages
         val category = contentMeta.category

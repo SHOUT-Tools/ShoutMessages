@@ -7,6 +7,10 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Telephony
 import android.util.Log
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+
 import org.fossify.commons.extensions.baseConfig
 import org.fossify.commons.extensions.getMyContactsCursor
 import org.fossify.commons.extensions.isNumberBlocked
@@ -136,15 +140,25 @@ class SmsReceiver : BroadcastReceiver() {
 
                     val phoneNumberString = phoneNumber.value
 
-                    handlePotentialShoutMessage(message, phoneNumberString, threadId)
-                    refreshMessages()
-                    context.showReceivedMessageNotification(newMessageId, address, body, threadId, bitmap)
+                    val pendingResult = goAsync() // Keeps this SMS receiver alive.
+
+                    CoroutineScope(Dispatchers.IO).launch {
+                        try {
+                            handlePotentialShoutMessage(message, phoneNumberString, threadId)
+                            refreshMessages()
+                            context.showReceivedMessageNotification(newMessageId, address, body, threadId, bitmap)
+                        } finally {
+                            pendingResult.finish()
+                        }
+
+                    }
+
                 }
             }
         }
     }
 
-    private fun handlePotentialShoutMessage(message: Message, phoneNumber: String, threadId: ThreadId) {
+    private suspend fun handlePotentialShoutMessage(message: Message, phoneNumber: String, threadId: ThreadId) {
         if (!message.seemsLikeShoutMessage()) {
             Log.d("SHOUT", "This doesn't seem to be a Shout segment, because we can't find a metadata preamble")
             return

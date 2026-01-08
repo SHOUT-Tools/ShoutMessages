@@ -125,14 +125,9 @@ data class ShoutSession (
             return existingRelationship != null
         }
 
-        fun attemptToFindExistingShoutSession(threadId: ThreadId, phoneNumber: String, context: Context): ShoutSession? {
-            var matchForThreadId: ShoutSession? = null
-            var matchForPhoneNumber: ShoutSession? = null
-
-            ensureBackgroundThread {
-                matchForThreadId = context.shoutSessionsDb.getShoutSessionWithThreadId(threadId)
-                matchForPhoneNumber = context.shoutSessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
-            }
+        suspend fun attemptToFindExistingShoutSession(threadId: ThreadId, phoneNumber: String, context: Context): ShoutSession? {
+            val matchForThreadId = context.shoutSessionsDb.getShoutSessionWithThreadId(threadId)
+            val matchForPhoneNumber = context.shoutSessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
 
             if (matchForThreadId != null) { return matchForThreadId }
             if (matchForPhoneNumber != null) { return matchForPhoneNumber }

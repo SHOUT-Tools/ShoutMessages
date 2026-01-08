@@ -71,7 +71,7 @@ class TransportDecodingUtils(private val context: Context) {
     }
 
     // Main handler flow for SMS messages that may constitute Shout message parts
-    fun handleInShoutDecoder(message: Message, phoneNumber: String, sessionId: ShoutSessionId) {
+    suspend fun handleInShoutDecoder(message: Message, phoneNumber: String, sessionId: ShoutSessionId) {
         try {
 
             val transportMeta = getTransportMetaFromBody(message.body) ?: throw Exception("Could not retrieve transport meta from SMS message body.")
@@ -117,7 +117,7 @@ class TransportDecodingUtils(private val context: Context) {
 
     // TODO: Implement the same encoding on the other end.
 
-    private fun decodeMessageUsingShoutTransportMeta(meta: ShoutTransportMeta, phoneNumber: String, sessionId: ShoutSessionId) {
+    suspend private fun decodeMessageUsingShoutTransportMeta(meta: ShoutTransportMeta, phoneNumber: String, sessionId: ShoutSessionId) {
         val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.bufferId) ?: throw Error("Could not reassemble string")
         deletePartsOfReassembledMessage(meta.bufferId)
 

@@ -322,7 +322,7 @@ class NewConversationActivity : SimpleActivity() {
         }
 
         if (shouldUseShoutEncryption && !shouldUseRealShoutHandshake) {
-            demoUtils.setupDemoSession(phoneNumber)
+            demoUtils.setupPrototypeSession(phoneNumber)
         }
 
         hideKeyboard()

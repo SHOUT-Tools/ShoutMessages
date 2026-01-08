@@ -44,10 +44,14 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.commons.dialogs.FeatureLockedDialog
 import org.fossify.commons.dialogs.PermissionRequiredDialog
@@ -1688,9 +1692,11 @@ class ThreadActivity : SimpleActivity() {
 
             // Begin Shout hook. This is where we hook in and offer a switch between normal and Shout sending.
 
-            outgoingShoutUtils.sendMessageNormallyOrViaShout(
-                text, addresses.toSet(), subscriptionId, attachments, messageToResend, isSendingShoutMessages
-            )
+            lifecycleScope.launch {
+                outgoingShoutUtils.sendMessageNormallyOrViaShout(
+                    text, addresses.toSet(), subscriptionId, attachments, messageToResend, isSendingShoutMessages
+                )
+            }
 
             // End Shout hook
 

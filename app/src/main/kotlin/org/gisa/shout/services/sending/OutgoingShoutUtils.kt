@@ -2,6 +2,7 @@ package org.gisa.shout.services.sending
 
 import android.content.Context
 import com.klinker.android.send_message.Settings
+import kotlinx.coroutines.runBlocking
 import org.fossify.commons.R
 import org.fossify.commons.extensions.showErrorToast
 import org.fossify.commons.helpers.ensureBackgroundThread
@@ -39,7 +40,7 @@ class OutgoingShoutUtils(val context: Context) {
     val shoutDb = context.shoutsDB
     val sessionDb = context.shoutSessionsDb
 
-    fun sendMessageNormallyOrViaShout(
+    suspend fun sendMessageNormallyOrViaShout(
                                       text: String,
                                       addresses: Set<String>,
                                       subscriptionId: Int,
@@ -68,7 +69,7 @@ class OutgoingShoutUtils(val context: Context) {
         }
     }
 
-    private fun sendChatMessageAsShout(
+    private suspend fun sendChatMessageAsShout(
         text: String,
         addresses: Set<String>,
         subId: Int,
@@ -99,19 +100,18 @@ class OutgoingShoutUtils(val context: Context) {
         createNewShoutForSentMessage(text, threadId, addresses.first())
     }
 
-    private fun createNewShoutForSentMessage(text: String, threadId: ThreadId, phoneNumber: String) {
-        val session = ShoutSession.attemptToFindExistingShoutSession(threadId, phoneNumber, context)
+    suspend fun createNewShoutForSentMessage(text: String, threadId: ThreadId, phoneNumber: String) {
+        val session = ShoutSession.attemptToFindExistingShoutSession(threadId, phoneNumber, context) ?: throw Error("Could not find Shout session when creating a new Shout ")
 
         val newShoutConversation = ShoutConversation(
             threadId,
             phoneNumber,
             session
         )
+
         val newShout = Shout.createNewShout(text, newShoutConversation, null, context)
 
-        ensureBackgroundThread {
-            shoutDb.insertOrUpdate(newShout)
-        }
+        shoutDb.insertOrUpdate(newShout)
     }
 
     // TODO: Determine whether we need special MMS-style intents afterwards to know that it was sent.

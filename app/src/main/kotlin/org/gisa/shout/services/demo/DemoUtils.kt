@@ -88,20 +88,20 @@ class DemoUtils(context: Context) {
         return UUID.randomUUID()
     }
 
-    fun setupDemoSession(phoneNumber: String) {
+    // Normally we would do this during a key-exchange handshake
+    fun setupPrototypeSession(phoneNumber: String) {
 
             CoroutineScope(Dispatchers.IO).launch {
 
-                val threadId = Constants.DEMO_THREAD_ID
-                val anyExistingRelationship = relationshipsDb.getShoutSessionWithThreadId(threadId)
+                val anyExistingRelationship = relationshipsDb.getShoutSessionWithPhoneNumber(phoneNumber)
                 if (anyExistingRelationship != null) {
-                    Log.d("SHOUT", "We already have the demo Shout Relationship in place.")
+                    Log.d("SHOUT", "We already have a Shout Relationship in place.")
                 }
 
                 val staticKeySession = ShoutSession(
                     id = null,
                     createdAt = UtilMisc.timestamp().toInt(),
-                    localUserIsInviter = true,
+                    localUserIsInviter = true,                          // Only really matters in a handshake
                     invitationHash = null,
                     localSessionUuid = null,
                     remoteSessionUuid = null,
@@ -111,6 +111,6 @@ class DemoUtils(context: Context) {
 
                 relationshipsDb.insertOrUpdate(staticKeySession)
             }
-
     }
+
 }
