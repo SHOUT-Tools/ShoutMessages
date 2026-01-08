@@ -1692,7 +1692,7 @@ class ThreadActivity : SimpleActivity() {
 
             // Begin Shout hook. This is where we hook in and offer a switch between normal and Shout sending.
 
-            lifecycleScope.launch {
+            lifecycleScope.launch(Dispatchers.IO) {
                 outgoingShoutUtils.sendMessageNormallyOrViaShout(
                     text, addresses.toSet(), subscriptionId, attachments, messageToResend, isSendingShoutMessages
                 )

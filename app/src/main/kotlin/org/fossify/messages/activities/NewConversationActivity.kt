@@ -5,8 +5,11 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.WindowManager
 import android.widget.Toast
+import androidx.lifecycle.lifecycleScope
 import com.google.gson.Gson
 import com.reddit.indicatorfastscroll.FastScrollItemIndicator
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import org.fossify.commons.dialogs.RadioGroupDialog
 import org.fossify.commons.extensions.applyColorFilter
 import org.fossify.commons.extensions.areSystemAnimationsEnabled
@@ -322,7 +325,9 @@ class NewConversationActivity : SimpleActivity() {
         }
 
         if (shouldUseShoutEncryption && !shouldUseRealShoutHandshake) {
-            demoUtils.setupPrototypeSession(phoneNumber)
+            lifecycleScope.launch(Dispatchers.IO) {
+                demoUtils.setupPrototypeSession(phoneNumber)
+            }
         }
 
         hideKeyboard()
