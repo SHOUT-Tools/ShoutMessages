@@ -148,6 +148,7 @@ import org.fossify.messages.extensions.restoreAllMessagesFromRecycleBinForConver
 import org.fossify.messages.extensions.restoreMessageFromRecycleBin
 import org.fossify.messages.extensions.saveSmsDraft
 import org.fossify.messages.extensions.outgoingShoutUtils
+import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.extensions.showWithAnimation
 import org.fossify.messages.extensions.subscriptionManagerCompat
 import org.fossify.messages.extensions.toArrayList
@@ -204,6 +205,10 @@ import kotlin.getValue
 import org.fossify.messages.models.shout.Shout
 import org.fossify.messages.helpers.IS_SHOUT_CONVERSATION
 import org.fossify.messages.helpers.SESSION_ID_EXTRA
+import org.fossify.messages.interfaces.ShoutSessionsDao
+import org.fossify.messages.models.shout.ThreadId
+import org.gisa.shout.models.ShoutSession
+import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.TransportDecodingUtils
 import org.gisa.shout.services.codec.TransportEncodingUtils
 
@@ -219,6 +224,8 @@ class ThreadActivity : SimpleActivity() {
 
     private var threadId = 0L
     private var sessionId = 0L
+    private var shoutSession: ShoutSession? = null
+
     private var currentSIMCardIndex = 0
     private var isActivityVisible = false
     private var refreshedSinceSent = false
@@ -250,6 +257,7 @@ class ThreadActivity : SimpleActivity() {
 
     private lateinit var transportEncodingUtils: TransportEncodingUtils
     private lateinit var transportDecodingUtils: TransportDecodingUtils
+    private lateinit var shoutSessionDb: ShoutSessionsDao
 
 
     private val binding by viewBinding(ActivityThreadBinding::inflate)
@@ -430,6 +438,7 @@ class ThreadActivity : SimpleActivity() {
     fun setupShoutFeatures() {
         transportDecodingUtils = this.applicationContext.transportDecodingUtils
         transportEncodingUtils = this.applicationContext.transportEncodingUtils
+        shoutSessionDb = this.applicationContext.shoutSessionsDb
 
         val shoutRelationshipExistsForThisContact = intent.getBooleanExtra(IS_SHOUT_CONVERSATION, false)
         if (shoutRelationshipExistsForThisContact) {
@@ -1882,6 +1891,11 @@ class ThreadActivity : SimpleActivity() {
 
         val lastMaxId = messages.filterNot { it.isScheduled }.maxByOrNull { it.id }?.id ?: 0L
         val newThreadId = getThreadId(participants.getAddresses().toSet())
+
+        if (shoutSession != null) {
+            bindThreadToShout(newThreadId, sessionId)
+        }
+
         val newMessages =
             getMessages(newThreadId, getImageResolutions = true, includeScheduledMessages = false)
 
@@ -2230,5 +2244,26 @@ class ThreadActivity : SimpleActivity() {
             }
         }
         return false
+    }
+
+    private suspend fun getShoutSessionForConversation(sessionId: ShoutSessionId): ShoutSession? {
+        return shoutSessionDb.getShoutSession(sessionId)
+    }
+
+    private fun bindThreadToShout(newThreadId: ThreadId, sessionId: ShoutSessionId) {
+        lifecycleScope.launch {
+            assignThreadIdToShoutSession(newThreadId, sessionId)
+        }
+    }
+
+    // A reified thread ID comes in from the SMS database. TODO: Make this happen early as possible
+    private suspend fun assignThreadIdToShoutSession(newThreadId: ThreadId, sessionId: ShoutSessionId) {
+        val session = getShoutSessionForConversation(sessionId) ?: return
+
+        if (session.threadId != newThreadId) {
+            session.threadId = newThreadId
+        }
+
+        shoutSessionDb.insertOrUpdate(session)
     }
 }

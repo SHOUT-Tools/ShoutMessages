@@ -90,7 +90,7 @@ class DemoUtils(context: Context) {
 
     // Normally we would do this during a key-exchange handshake, but for the protoype we do it when an unfamiliar sender gets in touch
 
-    suspend fun setupPrototypeSession(phoneNumber: String, threadId: ThreadId): ShoutSession {
+    suspend fun setupPrototypeSession(phoneNumber: String, threadId: ThreadId? = null): ShoutSession {
         val anyExistingRelationship = relationshipsDb.getShoutSessionWithPhoneNumber(phoneNumber)
         if (anyExistingRelationship != null) {
             Log.d("SHOUT", "We already have a Shout Relationship in place.")
