@@ -317,6 +317,7 @@ class MainActivity : SimpleActivity() {
     private fun initMessenger() {
         checkWhatsNewDialog()
         storeStateVariables()
+        updateShoutSessions()
         getCachedConversations()
         clearSystemDrafts()
         binding.noConversationsPlaceholder2.setOnClickListener {
@@ -343,8 +344,10 @@ class MainActivity : SimpleActivity() {
             }
 
             updateUnreadCountBadge(conversations)
+
+            updateShoutSessions()
+
             runOnUiThread {
-                setupShoutRelationships()
                 setupConversations(conversations, cached = true)
                 getNewConversations(
                     (conversations + archived).toMutableList() as ArrayList<Conversation>
@@ -409,6 +412,7 @@ class MainActivity : SimpleActivity() {
             }
 
             val allConversations = conversationsDB.getNonArchived() as ArrayList<Conversation>
+
             runOnUiThread {
                 setupConversations(allConversations)
             }
@@ -761,7 +765,7 @@ class MainActivity : SimpleActivity() {
         }
     }
 
-    private fun setupShoutRelationships() {
+    private fun updateShoutSessions() {
         ensureBackgroundThread {
             shoutSessions = this@MainActivity.shoutSessionsDb.getAll()
         }

@@ -137,13 +137,17 @@ class SmsReceiver : BroadcastReceiver() {
                         context.updateConversationArchivedStatus(threadId, false)
                     }
 
-                    // TODO: Find out if this is a reliable enough phone number string format for binding to thread ID + session
-
                     val phoneNumberString = phoneNumber.value
 
-                    handlePotentialShoutMessage(message, phoneNumberString, threadId)
+                    if (!message.seemsLikeShoutMessage()) {
+                        Log.d("SHOUT", "This doesn't seem to be a Shout segment, because we can't find a metadata preamble")
+                        context.showReceivedMessageNotification(newMessageId, address, body, threadId, bitmap)
+                    }
+                    else {
+                        handlePotentialShoutMessage(message, phoneNumberString, threadId)
+                    }
+
                     refreshMessages()
-                    context.showReceivedMessageNotification(newMessageId, address, body, threadId, bitmap)
 
 
                 }
@@ -152,10 +156,6 @@ class SmsReceiver : BroadcastReceiver() {
     }
 
     private fun handlePotentialShoutMessage(message: Message, phoneNumber: String, threadId: ThreadId) {
-        if (!message.seemsLikeShoutMessage()) {
-            Log.d("SHOUT", "This doesn't seem to be a Shout segment, because we can't find a metadata preamble")
-            return
-        }
 
         val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob()) // Per https://stackoverflow.com/questions/68164790/how-to-get-coroutine-scope-in-lower-level-manager-class
 

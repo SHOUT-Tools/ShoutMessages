@@ -94,6 +94,7 @@ import org.gisa.shout.services.content.handlers.IncomingHandshakeMessagesUtils
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.services.demo.DemoUtils
 import org.gisa.shout.services.encryption.SecureStorageUtils
+import org.gisa.shout.services.notifications.NotificationUtils
 import org.gisa.shout.services.sending.OutgoingShoutUtils
 
 val Context.config: Config
@@ -130,6 +131,9 @@ val Context.notificationHelper
 
 val Context.messagingUtils
     get() = MessagingUtils(this)
+
+val Context.notificationUtils
+    get() = NotificationUtils(this)
 
 val Context.transportDecodingUtils
     get() = TransportDecodingUtils(this)
@@ -1115,6 +1119,7 @@ fun Context.showReceivedMessageNotification(
         val senderName = getNameFromAddress(address, privateCursor)
 
         Handler(Looper.getMainLooper()).post {
+
             notificationHelper.showMessageNotification(
                 messageId = messageId,
                 address = address,
