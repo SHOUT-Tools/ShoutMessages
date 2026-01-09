@@ -88,8 +88,9 @@ class DemoUtils(context: Context) {
         return UUID.randomUUID()
     }
 
-    // Normally we would do this during a key-exchange handshake
-    suspend fun setupPrototypeSession(phoneNumber: String): ShoutSession {
+    // Normally we would do this during a key-exchange handshake, but for the protoype we do it when an unfamiliar sender gets in touch
+
+    suspend fun setupPrototypeSession(phoneNumber: String, threadId: ThreadId): ShoutSession {
         val anyExistingRelationship = relationshipsDb.getShoutSessionWithPhoneNumber(phoneNumber)
         if (anyExistingRelationship != null) {
             Log.d("SHOUT", "We already have a Shout Relationship in place.")
@@ -97,13 +98,14 @@ class DemoUtils(context: Context) {
 
         val staticKeySession = ShoutSession(
             id = null,
+            threadId = threadId,
             createdAt = UtilMisc.timestamp().toInt(),
             localUserIsInviter = true,                          // Only really matters in a handshake
             invitationHash = null,
             localSessionUuid = null,
             remoteSessionUuid = null,
             phoneNumber = phoneNumber,
-            messageNumber = 0
+            messageNumber = 0,
         )
 
         relationshipsDb.insertOrUpdate(staticKeySession)

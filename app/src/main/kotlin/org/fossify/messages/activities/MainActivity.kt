@@ -749,8 +749,7 @@ class MainActivity : SimpleActivity() {
 
     private fun filterConversationsForOnesWithShoutSessions(conversations: ArrayList<Conversation>): List<Conversation> {
         if (isShoutModeOn) {
-            val shoutPhoneNumbers = getShoutPhoneNumbers()
-            return conversations.filter { shoutPhoneNumbers.contains(it.phoneNumber) } as ArrayList<Conversation>
+            return conversations.filter { getShoutThreadIds().contains(it.threadId) } as ArrayList<Conversation>
         }
         else {
             return conversations
@@ -758,6 +757,12 @@ class MainActivity : SimpleActivity() {
     }
 
     // TODO: Keep thinking of more typesafe way to bind threads to Session IDs rather than phone numbers.
+
+    private fun getShoutThreadIds(): List<Long> {
+        return shoutSessions.mapNotNull { session ->
+            session.threadId
+        }
+    }
 
     private fun getShoutPhoneNumbers(): List<String> {
         return shoutSessions.map { session ->

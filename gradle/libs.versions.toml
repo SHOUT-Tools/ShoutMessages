@@ -32,6 +32,8 @@ work = "2.10.5"
 mockk = "1.14"
 mockk-android = "1.14.6"
 
+lib-phonenumber = "9.0.1"
+
 
 #Gradle
 gradlePlugins-agp = "8.13.2"
@@ -76,6 +78,9 @@ shortcut-badger = { module = "me.leolin:ShortcutBadger", version.ref = "shortcut
 #Kotlin
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
 androidx-monitor = { group = "androidx.test", name = "monitor", version.ref = "monitor" }
+
+googlecode-libphonenumber = { module = "com.googlecode.libphonenumber:libphonenumber", version.ref = "lib-phonenumber" }
+
 
 
 #EncryptedSharedPreferences

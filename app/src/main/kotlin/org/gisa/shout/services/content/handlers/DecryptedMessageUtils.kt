@@ -71,7 +71,7 @@ class DecryptedMessageUtils(val context: Context) {
 
         if (session == null) {
             if (isPrototypeMode) {
-                demoUtils.setupPrototypeSession(phoneNumber)
+                demoUtils.setupPrototypeSession(phoneNumber, threadId)
             }
             else {
                 throw Error("A Shout message came in but we couldn't find a session to handle it")
@@ -90,8 +90,6 @@ class DecryptedMessageUtils(val context: Context) {
     }
 
     // TODO: DRY
-
-
 
 
     private suspend fun assignMessageToAppropriateHandler(decryptedBytes: ByteArray, category: ShoutSMSCategory, shoutConversation: ShoutConversation) {

@@ -148,6 +148,7 @@ dependencies {
     implementation(libs.ez.vcard)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.bundles.room)
+    implementation(libs.googlecode.libphonenumber)
     ksp(libs.androidx.room.compiler)
 
     // Testing
