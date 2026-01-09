@@ -83,9 +83,6 @@ class NewShoutSessionActivity : SimpleActivity() {
 
     override fun onStart() {
         super.onStart()
-        Log.d("EVENTBUS_DEBUG", "REGISTERING subscriber: $this")
-        Log.d("EVENTBUS_DEBUG", "Using HandshakeBus instance: ${System.identityHashCode(HandshakeBus.bus)}")
-
     }
 
     override fun onStop() {

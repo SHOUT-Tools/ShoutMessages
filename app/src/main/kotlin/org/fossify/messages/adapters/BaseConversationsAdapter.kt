@@ -24,6 +24,7 @@ import org.fossify.messages.databinding.ItemConversationBinding
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.getAllDrafts
 import org.fossify.messages.models.Conversation
+import org.gisa.shout.models.ShoutSession
 
 @Suppress("LeakingThis")
 abstract class BaseConversationsAdapter(
@@ -41,9 +42,10 @@ abstract class BaseConversationsAdapter(
     RecyclerViewFastScroller.OnPopupTextUpdate {
     private var fontSize = activity.getTextSize()
     private var drafts = HashMap<Long, String>()
-    private var isShout: Boolean = false
 
     private var recyclerViewState: Parcelable? = null
+
+    private var shoutSessions: List<ShoutSession>? = null
 
     init {
         setupDragListener(true)
@@ -68,10 +70,10 @@ abstract class BaseConversationsAdapter(
 
     fun updateConversations(
         newConversations: ArrayList<Conversation>,
-        isInShoutMode: Boolean,
+        shoutSessions: List<ShoutSession>?,
         commitCallback: (() -> Unit)? = null,
     ) {
-        isShout = isInShoutMode
+        this.shoutSessions = shoutSessions
         saveRecyclerViewState()
         submitList(newConversations.toList(), commitCallback)
     }
@@ -209,10 +211,21 @@ abstract class BaseConversationsAdapter(
     override fun onChange(position: Int) = currentList.getOrNull(position)?.title ?: ""
 
     private fun getAppropriateTextSnippet(conversation: Conversation): String {
-        if (isShout) {
-            return conversation.shoutSnippet ?: "Unknown Shout message"
+        val shoutSnippet = getShoutSnippetForConversation(conversation)
+        return shoutSnippet ?: conversation.snippet
+    }
+
+    private fun getShoutSnippetForConversation(conversation: Conversation): String? {
+        if (shoutSessions == null) { return null }
+
+        val sessions = shoutSessions?.filter { session ->
+            session.threadId == conversation.threadId
         }
-        return conversation.snippet
+        sessions?.let {
+            if (it.isEmpty()) { return null }
+            return it[0].snippet
+        }
+        return null
     }
 
     private fun saveRecyclerViewState() {

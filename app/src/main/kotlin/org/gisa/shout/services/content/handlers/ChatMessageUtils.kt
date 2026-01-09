@@ -2,7 +2,9 @@ package org.gisa.shout.services.content.handlers
 
 import android.content.Context
 import org.fossify.messages.extensions.conversationsDB
+import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.extensions.shoutsDB
+import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.shout.Shout
 
 /**
@@ -16,6 +18,7 @@ import org.fossify.messages.models.shout.Shout
 class ChatMessageUtils(val context: Context): IShoutDecryptHandler {
     val conversationsDb = context.conversationsDB
     val shoutsDb = context.shoutsDB
+    val sessionsDb = context.shoutSessionsDb
 
 
     override suspend fun handleDecryptedMessage(bytes: ByteArray, shoutConversation: ShoutConversation) {
@@ -36,12 +39,19 @@ class ChatMessageUtils(val context: Context): IShoutDecryptHandler {
     suspend fun updateDbWithNewShout(newShout: Shout) {
         shoutsDb.insertOrUpdate(newShout)
         updateConversationSnippet(newShout)
+        refreshMessages()
     }
 
     // TODO: Smarter snippet
     suspend fun updateConversationSnippet(newShout: Shout) {
-        val encryptedConversation = conversationsDb.getConversationWithThreadId(newShout.threadId)
-        encryptedConversation?.shoutSnippet = newShout.body
+        try {
+            val session = sessionsDb.getShoutSession(newShout.sessionId) ?: throw Error("No session found for Shout")
+            session.snippet = newShout.body
+            sessionsDb.insertOrUpdate(session)
+        }
+        catch(e: Error) {
+            print(e.stackTrace)
+        }
     }
 
     // TODO: Create fresh new Shout Session for the prototype if something comes in and we don't expect it.

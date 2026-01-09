@@ -192,6 +192,7 @@ class MainActivity : SimpleActivity() {
             isShoutModeOn = (selectedTab.position == 0)
             initMessenger()
             setupNoConversationsPlaceholder(selectedTab.position)
+            notifyDatasetChanged()
         }
     }
 
@@ -475,7 +476,7 @@ class MainActivity : SimpleActivity() {
 
         try {
             getOrCreateConversationsAdapter().apply {
-                updateConversations(sortedConversations, isShoutModeOn) {
+                updateConversations(sortedConversations, shoutSessions) {
                     if (!cached) {
                         showOrHidePlaceholder(currentList.isEmpty())
                     }

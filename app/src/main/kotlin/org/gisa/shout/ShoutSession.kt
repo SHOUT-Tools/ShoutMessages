@@ -59,7 +59,10 @@ data class ShoutSession (
 
     @ColumnInfo(name="error_state") val errorState: Boolean = false,
 
-    @ColumnInfo(name="message_num") var messageNumber: Int?
+    @ColumnInfo(name="message_num") var messageNumber: Int?,
+
+    @ColumnInfo("snippet") var snippet: String? = null
+
     ) {
 
     fun getHandshakeRole(): ShoutHandshakeRole {
