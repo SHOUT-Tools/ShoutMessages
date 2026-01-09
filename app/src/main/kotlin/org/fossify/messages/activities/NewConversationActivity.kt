@@ -45,6 +45,7 @@ import org.fossify.messages.databinding.ItemSuggestedContactBinding
 import org.fossify.messages.extensions.demoUtils
 import org.fossify.messages.extensions.getSuggestedContacts
 import org.fossify.messages.extensions.getThreadId
+import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.helpers.SmsIntentParser
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URI
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URIS
@@ -330,7 +331,8 @@ class NewConversationActivity : SimpleActivity() {
 
         if (shouldUseShoutEncryption && !shouldUseRealShoutHandshake) {
             lifecycleScope.launch(Dispatchers.IO) {
-                shoutSession = demoUtils.setupPrototypeSession(phoneNumber)
+                val shoutSessionId = demoUtils.setupPrototypeSession(phoneNumber)
+                shoutSession = shoutSessionsDb.getShoutSession(shoutSessionId)
             }
         }
 

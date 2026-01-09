@@ -79,7 +79,7 @@ data class Shout(
         fun createNewShout(plaintext: String, shoutConversation: ShoutConversation, photoUri: String?, context: Context): Shout {
             val phoneNumber = shoutConversation.phoneNumber
             val threadId = shoutConversation.threadId
-            val sessionId = shoutConversation.session?.id ?: throw Error("No Shout session ID found for message.")
+            val sessionId = shoutConversation.session?.id ?: throw Error("No Shout session ID found for message from ${phoneNumber} in thread ${threadId}.")
 
             val MESSAGE_TYPE_INBOX = 1
             val STATUS_COMPLETE = 0

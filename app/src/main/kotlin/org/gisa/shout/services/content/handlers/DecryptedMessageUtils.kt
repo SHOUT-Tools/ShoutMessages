@@ -57,21 +57,21 @@ class DecryptedMessageUtils(val context: Context) {
     val sessionDb = context.shoutSessionsDb
     val isPrototypeMode = Constants.PROTOTYPE_MODE
 
-    // TODO: Also pass in phone number for threadID lookup?
     suspend fun handleFreshlyDecryptedMessage(decryptedBytes: ByteArray, phoneNumber: String, threadId: ThreadId) {
         val contentMeta = ContentMeta.decodeAtStartOfBody(decryptedBytes)
         val length = contentMeta.length // TODO: Use for looping through multiple short messages
+
         val category = contentMeta.category
 
-        // TODO: For prototype, establish new Shout Session here. For production, maybe ask if we want a proper handshake?
+        var session = ShoutSession.attemptToFindExistingShoutSession(threadId, phoneNumber, context)
 
-        // TODO: ?? Can we have the phone number or another unique id from the SMS DB ready to reliably bind our threads to any shout session that may exist?
-
-        val session = ShoutSession.attemptToFindExistingShoutSession(threadId, phoneNumber, context)
+        var newSessionId: ShoutSessionId? = null
+        var newSession: ShoutSession? = null
 
         if (session == null) {
             if (isPrototypeMode) {
-                demoUtils.setupPrototypeSession(phoneNumber, threadId)
+                newSessionId = demoUtils.setupPrototypeSession(phoneNumber, threadId)
+                newSession = sessionDb.getShoutSession(newSessionId)
             }
             else {
                 throw Error("A Shout message came in but we couldn't find a session to handle it")
@@ -83,8 +83,12 @@ class DecryptedMessageUtils(val context: Context) {
         val shoutConversation = ShoutConversation(
             threadId = threadId,
             phoneNumber = phoneNumber,
-            session = session
+            session = session ?: newSession     // The only time a blank session is OK is if we are still handshaking.
         )
+
+        if (isPrototypeMode && shoutConversation.session == null) {
+            throw Error("In prototype mode we always need a Session and there's no session to assign the Shout")
+        }
 
         assignMessageToAppropriateHandler(payloadBytes, category, shoutConversation)
     }
