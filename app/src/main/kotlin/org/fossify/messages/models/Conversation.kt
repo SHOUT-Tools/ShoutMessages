@@ -18,7 +18,9 @@ data class Conversation(
     @ColumnInfo(name = "phone_number") var phoneNumber: String,
     @ColumnInfo(name = "is_scheduled") var isScheduled: Boolean = false,
     @ColumnInfo(name = "uses_custom_title") var usesCustomTitle: Boolean = false,
-    @ColumnInfo(name = "archived") var isArchived: Boolean = false
+    @ColumnInfo(name = "archived") var isArchived: Boolean = false,
+
+    @ColumnInfo(name = "snippet_shout") var shoutSnippet: String? = null
 ) {
 
     companion object {

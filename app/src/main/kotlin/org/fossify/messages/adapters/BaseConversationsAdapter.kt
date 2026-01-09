@@ -87,6 +87,7 @@ abstract class BaseConversationsAdapter(
         }
     }
 
+
     override fun getSelectableItemCount() = itemCount
 
     protected fun getSelectedItems() = currentList.filter {

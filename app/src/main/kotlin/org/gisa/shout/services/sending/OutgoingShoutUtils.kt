@@ -6,6 +6,7 @@ import kotlinx.coroutines.runBlocking
 import org.fossify.commons.R
 import org.fossify.commons.extensions.showErrorToast
 import org.fossify.commons.helpers.ensureBackgroundThread
+import org.fossify.messages.extensions.chatMessageUtils
 import org.fossify.messages.extensions.transportDecodingUtils
 import org.fossify.messages.extensions.transportEncodingUtils
 import org.fossify.messages.extensions.getThreadId
@@ -36,6 +37,8 @@ class OutgoingShoutUtils(val context: Context) {
     val transportEncodingUtils = context.transportEncodingUtils
     val transportDecodingUtils = context.transportDecodingUtils
     val messagingUtils = context.messagingUtils
+    val chatMessageUtils = context.chatMessageUtils
+
     val settings = context.getSendMessageSettings()
     val shoutDb = context.shoutsDB
     val sessionDb = context.shoutSessionsDb
@@ -111,7 +114,7 @@ class OutgoingShoutUtils(val context: Context) {
 
         val newShout = Shout.createNewShout(text, newShoutConversation, null, context)
 
-        shoutDb.insertOrUpdate(newShout)
+        chatMessageUtils.updateDbWithNewShout(newShout) // So that the snippet goes in too
     }
 
     // TODO: Determine whether we need special MMS-style intents afterwards to know that it was sent.

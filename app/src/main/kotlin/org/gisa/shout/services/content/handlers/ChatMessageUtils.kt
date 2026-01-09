@@ -1,16 +1,9 @@
 package org.gisa.shout.services.content.handlers
 
 import android.content.Context
-import org.fossify.commons.models.PhoneNumber
-import org.fossify.commons.models.SimpleContact
 import org.fossify.messages.extensions.conversationsDB
-import org.fossify.messages.extensions.getNameAndPhotoFromPhoneNumber
 import org.fossify.messages.extensions.shoutsDB
-import org.fossify.messages.messaging.MessagingUtils.Companion.ADDRESS_SEPARATOR
 import org.fossify.messages.models.shout.Shout
-import org.fossify.messages.models.shout.ThreadId
-import org.gisa.shout.UtilMisc
-import org.gisa.shout.models.ShoutSessionId
 
 /**
  * ContentMessageUtils
@@ -36,7 +29,19 @@ class ChatMessageUtils(val context: Context): IShoutDecryptHandler {
         val plaintext = String(bytes, Charsets.UTF_8)
 
         val newShout = Shout.createNewShout(plaintext, shoutConversation, photoUri, context)
+
+        updateDbWithNewShout(newShout)
+    }
+
+    suspend fun updateDbWithNewShout(newShout: Shout) {
         shoutsDb.insertOrUpdate(newShout)
+        updateConversationSnippet(newShout)
+    }
+
+    // TODO: Smarter snippet
+    suspend fun updateConversationSnippet(newShout: Shout) {
+        val encryptedConversation = conversationsDb.getConversationWithThreadId(newShout.threadId)
+        encryptedConversation?.shoutSnippet = newShout.body
     }
 
     // TODO: Create fresh new Shout Session for the prototype if something comes in and we don't expect it.

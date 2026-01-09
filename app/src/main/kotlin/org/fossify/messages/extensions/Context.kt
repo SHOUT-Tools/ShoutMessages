@@ -82,6 +82,7 @@ import java.io.FileNotFoundException
 import org.fossify.messages.interfaces.ShoutsDao
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutMessagePartsDao
+import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.services.codec.TransportEncodingUtils
 import org.gisa.shout.services.codec.ReassemblyUtils
 import org.gisa.shout.services.content.handlers.DecryptedMessageUtils
@@ -1204,6 +1205,8 @@ fun Context.getAllDrafts(): HashMap<Long, String> {
 
     return drafts
 }
+
+
 
 fun Context.saveSmsDraft(body: String, threadId: Long) {
     val draft = Draft(

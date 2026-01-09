@@ -756,8 +756,6 @@ class MainActivity : SimpleActivity() {
         }
     }
 
-    // TODO: Keep thinking of more typesafe way to bind threads to Session IDs rather than phone numbers.
-
     private fun getShoutThreadIds(): List<Long> {
         return shoutSessions.mapNotNull { session ->
             session.threadId
