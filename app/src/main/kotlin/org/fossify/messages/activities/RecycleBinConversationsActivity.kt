@@ -152,7 +152,7 @@ class RecycleBinConversationsActivity : SimpleActivity() {
 
         try {
             getOrCreateConversationsAdapter().apply {
-                updateConversations(sortedConversations)
+                updateConversations(sortedConversations, false)
             }
         } catch (ignored: Exception) {
         }

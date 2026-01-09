@@ -475,7 +475,7 @@ class MainActivity : SimpleActivity() {
 
         try {
             getOrCreateConversationsAdapter().apply {
-                updateConversations(sortedConversations) {
+                updateConversations(sortedConversations, isShoutModeOn) {
                     if (!cached) {
                         showOrHidePlaceholder(currentList.isEmpty())
                     }

@@ -41,6 +41,7 @@ abstract class BaseConversationsAdapter(
     RecyclerViewFastScroller.OnPopupTextUpdate {
     private var fontSize = activity.getTextSize()
     private var drafts = HashMap<Long, String>()
+    private var isShout: Boolean = false
 
     private var recyclerViewState: Parcelable? = null
 
@@ -67,8 +68,10 @@ abstract class BaseConversationsAdapter(
 
     fun updateConversations(
         newConversations: ArrayList<Conversation>,
+        isInShoutMode: Boolean,
         commitCallback: (() -> Unit)? = null,
     ) {
+        isShout = isInShoutMode
         saveRecyclerViewState()
         submitList(newConversations.toList(), commitCallback)
     }
@@ -158,7 +161,7 @@ abstract class BaseConversationsAdapter(
             }
 
             conversationBodyShort.apply {
-                text = smsDraft ?: conversation.snippet
+                text = smsDraft ?: getAppropriateTextSnippet(conversation)
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * 0.9f)
             }
 
@@ -204,6 +207,13 @@ abstract class BaseConversationsAdapter(
     }
 
     override fun onChange(position: Int) = currentList.getOrNull(position)?.title ?: ""
+
+    private fun getAppropriateTextSnippet(conversation: Conversation): String {
+        if (isShout) {
+            return conversation.shoutSnippet ?: "Unknown Shout message"
+        }
+        return conversation.snippet
+    }
 
     private fun saveRecyclerViewState() {
         recyclerViewState = recyclerView.layoutManager?.onSaveInstanceState()

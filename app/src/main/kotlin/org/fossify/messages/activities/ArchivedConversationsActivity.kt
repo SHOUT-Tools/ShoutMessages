@@ -139,9 +139,11 @@ class ArchivedConversationsActivity : SimpleActivity() {
         showOrHidePlaceholder(conversations.isEmpty())
         updateOptionsMenu(conversations)
 
+        // TODO: This can support Shout later but for now it's false
+
         try {
             getOrCreateConversationsAdapter().apply {
-                updateConversations(sortedConversations)
+                updateConversations(sortedConversations, false)
             }
         } catch (ignored: Exception) {
         }

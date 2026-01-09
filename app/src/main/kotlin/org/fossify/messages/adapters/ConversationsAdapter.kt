@@ -239,7 +239,8 @@ class ConversationsAdapter(
                     finishActMode()
                     currentList.toMutableList().apply {
                         set(indexOf(conversation), updatedConv)
-                        updateConversations(this as ArrayList<Conversation>)
+                        // TODO: This could support Shout later but right now it's false
+                        updateConversations(this as ArrayList<Conversation>, false)
                     }
                 }
             }
