@@ -51,7 +51,6 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.commons.dialogs.FeatureLockedDialog
 import org.fossify.commons.dialogs.PermissionRequiredDialog
@@ -508,12 +507,8 @@ class ThreadActivity : SimpleActivity() {
 
     private fun setupCachedMessages(callback: () -> Unit) {
         ensureBackgroundThread {
-            shouts = try {
-                shoutsDB.getAllShoutsForThread(threadId).toMutableList() as ArrayList<Shout>
-            } catch (e: Exception) {
-                ArrayList()
-            }
-            shouts.sortBy { it.date }
+            lifecycleScope
+            refreshShouts()
 
             messages = try {
                 if (isRecycleBin) {
@@ -1923,6 +1918,8 @@ class ThreadActivity : SimpleActivity() {
                 messagesDB.insertOrIgnore(latestMessage)
             }
 
+        refreshShouts()
+
         setupAdapter()
         runOnUiThread {
             setupSIMSelector()
@@ -2265,5 +2262,22 @@ class ThreadActivity : SimpleActivity() {
         }
 
         shoutSessionDb.insertOrUpdate(session)
+    }
+
+    private fun refreshShouts() {
+        lifecycleScope.launch {
+            val newShouts = getShoutsForConversation()
+            shouts = newShouts
+        }
+    }
+
+    private suspend fun getShoutsForConversation(): ArrayList<Shout> {
+        val newShouts = try {
+            shoutsDB.getAllShoutsForThread(threadId).toMutableList() as ArrayList<Shout>
+        } catch (e: Exception) {
+            ArrayList()
+        }
+        newShouts.sortBy { it.date }
+        return newShouts
     }
 }
