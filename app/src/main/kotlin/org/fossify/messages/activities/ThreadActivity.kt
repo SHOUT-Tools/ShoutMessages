@@ -2269,6 +2269,7 @@ class ThreadActivity : SimpleActivity() {
             val newShouts = getShoutsForConversation()
             newShouts?.let {
                 shouts = it
+                scrollToBottom() // TODO: Depending on mode?
             }
         }
     }
