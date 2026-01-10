@@ -2265,19 +2265,25 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun refreshShouts() {
-        lifecycleScope.launch {
+        lifecycleScope.launch(Dispatchers.IO) {
             val newShouts = getShoutsForConversation()
-            shouts = newShouts
+            newShouts?.let {
+                shouts = it
+            }
         }
     }
 
-    private suspend fun getShoutsForConversation(): ArrayList<Shout> {
-        val newShouts = try {
-            shoutsDB.getAllShoutsForThread(threadId).toMutableList() as ArrayList<Shout>
+    private suspend fun getShoutsForConversation(): ArrayList<Shout>? {
+        try {
+            if (threadId == 0L) {       // Thread not assigned yet.
+                return null
+            }
+            val newShouts = shoutsDB.getAllShoutsForThread(threadId).toMutableList() as ArrayList<Shout>
+            newShouts.sortBy { it.date }
+            return newShouts
         } catch (e: Exception) {
-            ArrayList()
+            print(e.stackTrace)
+            return null
         }
-        newShouts.sortBy { it.date }
-        return newShouts
     }
 }
