@@ -9,7 +9,8 @@ plugins {
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.detekt)
-    id("com.google.firebase.crashlytics")
+    alias(libs.plugins.googleServices)
+    alias(libs.plugins.firebaseCrashlytics)
 }
 
 val keystorePropertiesFile: File = rootProject.file("keystore.properties")
@@ -164,14 +165,14 @@ dependencies {
     // Firebase
 
     // Import the Firebase BoM
-    implementation(platform("com.google.firebase:firebase-bom:34.7.0"))
+    implementation(platform(libs.firebase.bom))
 
     // When using the BoM, you don't specify versions in Firebase library dependencies
 
     // Add the dependency for the Firebase SDK for Google Analytics
-    implementation("com.google.firebase:firebase-analytics")
-    implementation("com.google.firebase:firebase-crashlytics")
-//    implementation("com.google.firebase:firebase-appdistribution")
-//    implementation("com.google.firebase:firebase-appdistribution-api")
-//    implementation("com.google.firebase:firebase-appdistribution-gradle")
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.crashlytics)
+    implementation(libs.firebase.appdistribution)
+    implementation(libs.firebase.appdistribution.api)
+    implementation(libs.firebase.appdistribution.gradle)
 }

@@ -299,7 +299,7 @@ class ThreadActivity : SimpleActivity() {
         isLaunchedFromShortcut = intent.getBooleanExtra(IS_LAUNCHED_FROM_SHORTCUT, false)
 
         bus = EventBus.getDefault()
-        bus!!.register(this)
+        bus?.register(this)
 
         loadConversation()
         setupAttachmentPickerView()

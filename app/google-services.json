@@ -1,29 +1,29 @@
 {
-  "project_info": {
-    "project_number": "260390283761",
-    "project_id": "shoutmessenger",
-    "storage_bucket": "shoutmessenger.firebasestorage.app"
-  },
-  "client": [
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:260390283761:android:1f90c1246033df150ebc50",
-        "android_client_info": {
-          "package_name": "org.fossify.messages.debug"
-        }
-      },
-      "oauth_client": [],
-      "api_key": [
+    "project_info": {
+        "project_number": "260390283761",
+        "project_id": "shoutmessenger",
+        "storage_bucket": "shoutmessenger.firebasestorage.app"
+    },
+    "client": [
         {
-          "current_key": "AIzaSyCnmu6B6537eYY1P1z5iNY94r30DZuwxlc"
+            "client_info": {
+                "mobilesdk_app_id": "1:260390283761:android:1f90c1246033df150ebc50",
+                "android_client_info": {
+                    "package_name": "org.fossify.messages.debug"
+                }
+            },
+            "oauth_client": [],
+            "api_key": [
+                {
+                    "current_key": "AIzaSyCnmu6B6537eYY1P1z5iNY94r30DZuwxlc"
+                }
+            ],
+            "services": {
+                "appinvite_service": {
+                    "other_platform_oauth_client": []
+                }
+            }
         }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": []
-        }
-      }
-    }
-  ],
-  "configuration_version": "1"
+    ],
+    "configuration_version": "1"
 }
