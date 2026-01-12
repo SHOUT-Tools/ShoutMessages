@@ -14,6 +14,9 @@ import android.view.ViewGroup
 import android.widget.Button
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.coordinatorlayout.widget.CoordinatorLayout
+import com.google.firebase.Firebase
+import com.google.firebase.crashlytics.FirebaseCrashlytics
+import com.google.firebase.crashlytics.crashlytics
 import org.fossify.commons.dialogs.PermissionRequiredDialog
 import org.fossify.commons.extensions.adjustAlpha
 import org.fossify.commons.extensions.appLaunched
@@ -262,6 +265,7 @@ class MainActivity : SimpleActivity() {
     private fun loadMessages() {
         if (isQPlus()) {
             val roleManager = getSystemService(RoleManager::class.java)
+            if (roleManager == null) { Firebase.crashlytics.log("No RoleManager available") }
             if (roleManager!!.isRoleAvailable(RoleManager.ROLE_SMS)) {
                 if (roleManager.isRoleHeld(RoleManager.ROLE_SMS)) {
                     askPermissions()
@@ -271,6 +275,7 @@ class MainActivity : SimpleActivity() {
                 }
             } else {
                 toast(org.fossify.commons.R.string.unknown_error_occurred)
+                Firebase.crashlytics.log("Unknown RoleManager error occurred")
                 finish()
             }
         } else {
@@ -305,7 +310,8 @@ class MainActivity : SimpleActivity() {
                             bus = EventBus.getDefault()
                             try {
                                 bus?.register(this)
-                            } catch (_: Exception) {
+                            } catch (e: Exception) {
+                                Firebase.crashlytics.log(e.message ?: "Error registering event bus")
                             }
                         }
                     } else {
@@ -774,7 +780,12 @@ class MainActivity : SimpleActivity() {
 
     private fun updateShoutSessions() {
         ensureBackgroundThread {
-            shoutSessions = this@MainActivity.shoutSessionsDb.getAll()
+            try {
+                shoutSessions = this@MainActivity.shoutSessionsDb.getAll()
+            }
+            catch(e: Error) {
+                Firebase.crashlytics.log(e.message ?: "Trouble updating Shout sessions")
+            }
         }
     }
 
