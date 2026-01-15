@@ -359,6 +359,7 @@ class NewConversationActivity : SimpleActivity() {
                 putExtra(THREAD_ATTACHMENT_URIS, uris)
             }
 
+            finish()
             startActivity(this)
         }
     }

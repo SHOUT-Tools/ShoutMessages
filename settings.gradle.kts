@@ -13,11 +13,4 @@ dependencyResolutionManagement {
         maven { setUrl("https://jitpack.io") }
     }
 }
-
-includeBuild("./Fossify_Commons_Fork") {
-    dependencySubstitution {
-        substitute(module("org.fossify:commons"))
-            .using(project(":commons"))
-    }
-}
 include(":app")
