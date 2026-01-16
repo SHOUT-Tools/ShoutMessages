@@ -2260,7 +2260,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun bindThreadToShout(newThreadId: ThreadId, sessionId: ShoutSessionId) {
-        lifecycleScope.launch {
+        lifecycleScope.launch(Dispatchers.IO) {
             assignThreadIdToShoutSession(newThreadId, sessionId)
         }
     }
