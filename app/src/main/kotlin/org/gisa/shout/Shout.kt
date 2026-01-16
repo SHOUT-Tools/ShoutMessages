@@ -41,7 +41,7 @@ data class Shout(
     @ColumnInfo(name = "is_scheduled") override var isScheduled: Boolean = false,
     @ColumnInfo(name= "buffer_id") var bufferId: Int?,
     @ColumnInfo(name= "is_placeholder") var isPlaceholder: Boolean = false,
-    @ColumnInfo(name= "num_parts") var numParts: Int?,
+    @ColumnInfo(name= "num_parts") var numParts: Int?
 
     ) : IChatMessage {
 

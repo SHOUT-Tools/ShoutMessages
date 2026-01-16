@@ -210,6 +210,7 @@ import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.TransportDecodingUtils
 import org.gisa.shout.services.codec.TransportEncodingUtils
+import org.gisa.shout.services.content.handlers.ShoutConversation
 
 
 class ThreadActivity : SimpleActivity() {
@@ -969,6 +970,7 @@ class ThreadActivity : SimpleActivity() {
                 }
 
                 val newThreadId = getThreadId(numbers)
+
                 if (threadId != newThreadId) {
                     hideKeyboard()
                     Intent(this@ThreadActivity, ThreadActivity::class.java).apply {
@@ -1634,7 +1636,6 @@ class ThreadActivity : SimpleActivity() {
             showErrorToast(getString(org.fossify.commons.R.string.unknown_error_occurred))
             return
         }
-        scrollToBottom()
 
         text = removeDiacriticsIfNeeded(text)
 
@@ -1644,8 +1645,11 @@ class ThreadActivity : SimpleActivity() {
         if (isScheduledMessage) {
             sendScheduledMessage(text, subscriptionId)
         } else {
-            sendNormalMessage(text, subscriptionId)
+            sendImmediateMessage(text, subscriptionId)
         }
+
+        scrollToBottom()
+
     }
 
     private fun sendScheduledMessage(text: String, subscriptionId: Int) {
@@ -1691,7 +1695,7 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-    private fun sendNormalMessage(text: String, subscriptionId: Int) {
+    private fun sendImmediateMessage(text: String, subscriptionId: Int) {
         val addresses = participants.getAddresses()
         val attachments = buildMessageAttachments()
 
@@ -1702,7 +1706,7 @@ class ThreadActivity : SimpleActivity() {
 
             lifecycleScope.launch(Dispatchers.IO) {
                 outgoingShoutUtils.sendMessageNormallyOrViaShout(
-                    text, addresses.toSet(), subscriptionId, attachments, messageToResend, isSendingShoutMessages
+                    text, threadId, addresses.toSet(), subscriptionId, attachments, messageToResend, isSendingShoutMessages
                 )
             }
 
@@ -1959,7 +1963,7 @@ class ThreadActivity : SimpleActivity() {
                 TYPE_SEND -> {
                     messages.removeAll { message.id == it.id }
                     extractAttachments(message)
-                    sendNormalMessage(message.body, message.subscriptionId)
+                    sendImmediateMessage(message.body, message.subscriptionId)
                     cancelScheduledMessageAndRefresh(message.id)
                 }
             }
@@ -2269,7 +2273,9 @@ class ThreadActivity : SimpleActivity() {
             val newShouts = getShoutsForConversation()
             newShouts?.let {
                 shouts = it
-                scrollToBottom() // TODO: Depending on mode?
+                runOnUiThread {
+                    scrollToBottom() // TODO: Depending on mode?
+                }
             }
         }
     }

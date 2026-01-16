@@ -138,6 +138,8 @@ class MainActivity : SimpleActivity() {
         updateMenuColors()
         refreshMenuItems()
 
+        updateShoutSessions()
+
         // TODO: Determine what here is still helpful
         setupToolbar(
             toolbar = binding.toolbar,

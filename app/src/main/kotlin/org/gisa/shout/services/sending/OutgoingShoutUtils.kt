@@ -1,6 +1,9 @@
 package org.gisa.shout.services.sending
 
 import android.content.Context
+import android.net.Uri
+import android.provider.OpenableColumns
+import android.provider.Telephony
 import com.klinker.android.send_message.Settings
 import kotlinx.coroutines.runBlocking
 import org.fossify.commons.R
@@ -13,6 +16,7 @@ import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.messagingUtils
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.extensions.shoutsDB
+import org.fossify.messages.helpers.FILE_SIZE_NONE
 import org.fossify.messages.messaging.getSendMessageSettings
 import org.fossify.messages.messaging.sendMessageCompat
 import org.fossify.messages.models.Attachment
@@ -23,6 +27,7 @@ import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.services.codec.Ciphertext
 import org.gisa.shout.services.content.handlers.ShoutConversation
 import org.gisa.shout.services.content.handlers.ShoutSMSCategory
+import androidx.core.net.toUri
 
 /**
  * These functions add Shoutified encrypted text and data and control messages to the default sending functions in Messaging.
@@ -45,6 +50,7 @@ class OutgoingShoutUtils(val context: Context) {
 
     suspend fun sendMessageNormallyOrViaShout(
                                       text: String,
+                                      threadId: ThreadId,
                                       addresses: Set<String>,
                                       subscriptionId: Int,
                                       attachments: List<Attachment>,
@@ -53,8 +59,9 @@ class OutgoingShoutUtils(val context: Context) {
                                       ) {
 
         if (isShout) {
-            sendChatMessageAsShout(
+            val threadId = sendChatMessageAsShout(
                 text,
+                threadId,
                 addresses,
                 subscriptionId,
                 attachments,
@@ -74,6 +81,7 @@ class OutgoingShoutUtils(val context: Context) {
 
     private suspend fun sendChatMessageAsShout(
         text: String,
+        threadId: ThreadId?,
         addresses: Set<String>,
         subId: Int,
         attachments: List<Attachment>,
@@ -81,9 +89,8 @@ class OutgoingShoutUtils(val context: Context) {
         shoutSmsCategory: ShoutSMSCategory
     ) {
 
-        val threadId = context.getThreadId(addresses.toSet()) // Does this get our threadId?
-
-        val shoutTexts = transportEncodingUtils.encodeAndEncrypt(text, shoutSmsCategory, threadId)
+        // TODO: Should this not be Session ID? How is it finding the Session?
+        val shoutTexts = transportEncodingUtils.encodeAndEncrypt(text, shoutSmsCategory, threadId!!)
 
         for (text in shoutTexts) {
 
@@ -96,11 +103,33 @@ class OutgoingShoutUtils(val context: Context) {
                 requireDeliveryReport = settings.deliveryReports,
                 messageId = messageId
             )
+
+
+            // TODO: Can we get the threadID here?
         }
 
         // TODO: If a Shout failed to send, stick an error badge on the UI representation of the message
 
+        val threadId = threadId ?: getThreadIdFromLastSentMessage()
+        if (threadId == null) { throw Error("Could not find threadID from last sent Shout SMS") }
         createNewShoutForSentMessage(text, threadId, addresses.first())
+    }
+
+    // If a Shout conversation has just started we may need to retrieve this
+    suspend fun getThreadIdFromLastSentMessage(): ThreadId? {
+        val content_uri = "content://sms/sent".toUri()
+        val sortOrder = "date DESC LIMIT 1"
+
+        var threadId:Long? = null
+
+        val cursor = context.contentResolver.query(content_uri, null, null, null, sortOrder)?.use {
+            if (it.moveToFirst()) {
+                val body = it.getString(it.getColumnIndexOrThrow("body"))
+                threadId = it.getLong(it.getColumnIndexOrThrow("thread_id"))
+            }
+        }
+
+        return threadId
     }
 
     suspend fun createNewShoutForSentMessage(text: String, threadId: ThreadId, phoneNumber: String) {
