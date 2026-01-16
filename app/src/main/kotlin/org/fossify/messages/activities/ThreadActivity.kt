@@ -210,7 +210,6 @@ import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.TransportDecodingUtils
 import org.gisa.shout.services.codec.TransportEncodingUtils
-import org.gisa.shout.services.content.handlers.ShoutConversation
 
 
 class ThreadActivity : SimpleActivity() {
@@ -1647,8 +1646,7 @@ class ThreadActivity : SimpleActivity() {
         } else {
             val threadId = sendImmediateMessage(text, subscriptionId)
             if (threadId != null) {
-                val shoutSessionId = shoutSession?.id ?: throw Error("Could not find shout session ID")
-                bindThreadToShout(threadId, shoutSessionId)
+                bindThreadToShout(threadId, sessionId)
             }
         }
 
@@ -2257,7 +2255,7 @@ class ThreadActivity : SimpleActivity() {
         return false
     }
 
-    private suspend fun getShoutSessionForConversation(sessionId: ShoutSessionId): ShoutSession? {
+    private suspend fun getShoutSession(sessionId: ShoutSessionId): ShoutSession? {
         return shoutSessionDb.getShoutSession(sessionId)
     }
 
@@ -2269,7 +2267,7 @@ class ThreadActivity : SimpleActivity() {
 
     // A reified thread ID comes in from the SMS database. TODO: Make this happen early as possible
     private suspend fun assignThreadIdToShoutSession(newThreadId: ThreadId, sessionId: ShoutSessionId) {
-        val session = getShoutSessionForConversation(sessionId) ?: return
+        val session = getShoutSession(sessionId) ?: return
 
         if (session.threadId != newThreadId) {
             session.threadId = newThreadId

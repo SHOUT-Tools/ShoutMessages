@@ -102,14 +102,12 @@ class OutgoingShoutUtils(val context: Context) {
                 requireDeliveryReport = settings.deliveryReports,
                 messageId = messageId
             )
-
-
-            // TODO: Can we get the threadID here?
         }
 
         // TODO: If a Shout failed to send, stick an error badge on the UI representation of the message
 
         val threadId = getThreadIdFromLastSentMessage()
+
         if (threadId == null) { throw Error("Could not find threadID from last sent Shout SMS") }
         createNewShoutForSentMessage(text, threadId, addresses.first())
         return threadId
