@@ -45,8 +45,6 @@ class OutgoingShoutUtils(val context: Context) {
     val chatMessageUtils = context.chatMessageUtils
 
     val settings = context.getSendMessageSettings()
-    val shoutDb = context.shoutsDB
-    val sessionDb = context.shoutSessionsDb
 
     suspend fun sendMessageNormallyOrViaShout(
                                       text: String,
@@ -56,12 +54,11 @@ class OutgoingShoutUtils(val context: Context) {
                                       attachments: List<Attachment>,
                                       messageId: Long? = null,
                                       isShout: Boolean
-                                      ) {
+                                      ): ThreadId? {
 
         if (isShout) {
-            val threadId = sendChatMessageAsShout(
+            return sendChatMessageAsShout(
                 text,
-                threadId,
                 addresses,
                 subscriptionId,
                 attachments,
@@ -76,21 +73,23 @@ class OutgoingShoutUtils(val context: Context) {
                 subscriptionId,
                 attachments,
                 messageId)
+            return null
         }
     }
 
     private suspend fun sendChatMessageAsShout(
         text: String,
-        threadId: ThreadId?,
         addresses: Set<String>,
         subId: Int,
         attachments: List<Attachment>,
         messageId: Long? = null,
         shoutSmsCategory: ShoutSMSCategory
-    ) {
+    ): ThreadId {
+
+        val threadIdForEncoding = context.getThreadId(addresses.toSet()) // Does this get our threadId? Don't we really want session ID instead?
 
         // TODO: Should this not be Session ID? How is it finding the Session?
-        val shoutTexts = transportEncodingUtils.encodeAndEncrypt(text, shoutSmsCategory, threadId!!)
+        val shoutTexts = transportEncodingUtils.encodeAndEncrypt(text, shoutSmsCategory, threadIdForEncoding)
 
         for (text in shoutTexts) {
 
@@ -110,9 +109,10 @@ class OutgoingShoutUtils(val context: Context) {
 
         // TODO: If a Shout failed to send, stick an error badge on the UI representation of the message
 
-        val threadId = threadId ?: getThreadIdFromLastSentMessage()
+        val threadId = getThreadIdFromLastSentMessage()
         if (threadId == null) { throw Error("Could not find threadID from last sent Shout SMS") }
         createNewShoutForSentMessage(text, threadId, addresses.first())
+        return threadId
     }
 
     // If a Shout conversation has just started we may need to retrieve this
@@ -228,7 +228,6 @@ class OutgoingShoutUtils(val context: Context) {
     }
 
     // TODO: DRY, is there a good utility class for this?
-
 
 
 }

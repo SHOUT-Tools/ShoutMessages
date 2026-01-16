@@ -138,8 +138,6 @@ class MainActivity : SimpleActivity() {
         updateMenuColors()
         refreshMenuItems()
 
-        updateShoutSessions()
-
         // TODO: Determine what here is still helpful
         setupToolbar(
             toolbar = binding.toolbar,
@@ -148,6 +146,8 @@ class MainActivity : SimpleActivity() {
         )
 
         setupTabSwitching()
+
+        updateShoutSessions()
 
         getOrCreateConversationsAdapter().apply {
             if (storedTextColor != getProperTextColor()) {

@@ -1645,7 +1645,11 @@ class ThreadActivity : SimpleActivity() {
         if (isScheduledMessage) {
             sendScheduledMessage(text, subscriptionId)
         } else {
-            sendImmediateMessage(text, subscriptionId)
+            val threadId = sendImmediateMessage(text, subscriptionId)
+            if (threadId != null) {
+                val shoutSessionId = shoutSession?.id ?: throw Error("Could not find shout session ID")
+                bindThreadToShout(threadId, shoutSessionId)
+            }
         }
 
         scrollToBottom()
@@ -1695,9 +1699,10 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-    private fun sendImmediateMessage(text: String, subscriptionId: Int) {
+    private fun sendImmediateMessage(text: String, subscriptionId: Int): ThreadId? {
         val addresses = participants.getAddresses()
         val attachments = buildMessageAttachments()
+        var potentialThreadIdNeededForShoutBinding: ThreadId? = null
 
         try {
             refreshedSinceSent = false
@@ -1705,9 +1710,12 @@ class ThreadActivity : SimpleActivity() {
             // Begin Shout hook. This is where we hook in and offer a switch between normal and Shout sending.
 
             lifecycleScope.launch(Dispatchers.IO) {
-                outgoingShoutUtils.sendMessageNormallyOrViaShout(
+                val threadId = outgoingShoutUtils.sendMessageNormallyOrViaShout(
                     text, threadId, addresses.toSet(), subscriptionId, attachments, messageToResend, isSendingShoutMessages
                 )
+                if (threadId != null) {
+                    potentialThreadIdNeededForShoutBinding = threadId
+                }
             }
 
             // End Shout hook
@@ -1725,6 +1733,7 @@ class ThreadActivity : SimpleActivity() {
                 }
             }
             clearCurrentMessage()
+            return threadId
 
         } catch (e: Exception) {
             showErrorToast(e)
@@ -1733,6 +1742,7 @@ class ThreadActivity : SimpleActivity() {
                 e.localizedMessage ?: getString(org.fossify.commons.R.string.unknown_error_occurred)
             )
         }
+        return null
     }
 
     private fun clearCurrentMessage() {
