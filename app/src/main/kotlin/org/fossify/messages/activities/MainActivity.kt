@@ -559,7 +559,7 @@ class MainActivity : SimpleActivity() {
                 }
                 startActivity(this)
             }
-            
+
         }
     }
 

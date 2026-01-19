@@ -107,9 +107,8 @@ class OutgoingShoutUtils(val context: Context) {
         // TODO: If a Shout failed to send, stick an error badge on the UI representation of the message
 
         // Most trustworthy source of thread ID
-        val threadId = getThreadIdFromLastSentMessage()
+        val threadId = getThreadIdFromLastSentMessage() ?: throw Error("Could not find threadID from last sent Shout SMS")
 
-        if (threadId == null) { throw Error("Could not find threadID from last sent Shout SMS") }
         createNewShoutForSentMessage(text, threadId, addresses.first())
         return threadId
     }
@@ -132,7 +131,7 @@ class OutgoingShoutUtils(val context: Context) {
     }
 
     suspend fun createNewShoutForSentMessage(text: String, threadId: ThreadId, phoneNumber: String) {
-        var session = ShoutSession.attemptToFindExistingShoutSession(threadId, phoneNumber, context) ?: throw Error("Could not find Shout session when creating a new Shout ")
+        val session = ShoutSession.attemptToFindExistingShoutSession(threadId, phoneNumber, context) ?: throw Error("Could not find Shout session when creating a new Shout ")
 
         val newShoutConversation = ShoutConversation(
             threadId,
