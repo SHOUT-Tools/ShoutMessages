@@ -35,5 +35,6 @@ data class Conversation(
                 old.isGroupConversation == new.isGroupConversation &&
                 old.phoneNumber == new.phoneNumber
         }
+
     }
 }

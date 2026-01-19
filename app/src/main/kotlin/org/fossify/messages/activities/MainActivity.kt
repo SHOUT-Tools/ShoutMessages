@@ -14,9 +14,12 @@ import android.view.ViewGroup
 import android.widget.Button
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.coordinatorlayout.widget.CoordinatorLayout
+import androidx.lifecycle.lifecycleScope
 import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.google.firebase.crashlytics.crashlytics
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import org.fossify.commons.dialogs.PermissionRequiredDialog
 import org.fossify.commons.extensions.adjustAlpha
 import org.fossify.commons.extensions.appLaunched
@@ -88,6 +91,8 @@ import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import org.gisa.shout.models.ShoutSession
 import org.fossify.messages.helpers.IS_SHOUT_CONVERSATION
+import org.fossify.messages.models.shout.ThreadId
+import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.demo.DemoUtils
 
 
@@ -468,6 +473,7 @@ class MainActivity : SimpleActivity() {
         cached: Boolean = false,
     ) {
         val conversationsFilteredForShout = filterConversationsForOnesWithShoutSessions(conversations)
+        val unusedShoutSessions = getShoutSessionsWithNoMessagesYet(conversations)
 
         val sortedConversations = conversationsFilteredForShout
             .sortedWith(
@@ -540,14 +546,20 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun handleConversationClick(any: Any) {
-        Intent(this, ThreadActivity::class.java).apply {
+        val newIntent = Intent(this, ThreadActivity::class.java)
+        lifecycleScope.launch(Dispatchers.IO) {
             val conversation = any as Conversation
-            putExtra(THREAD_ID, conversation.threadId)
-            putExtra(THREAD_TITLE, conversation.title)
-            if (isShoutModeOn) {
-                putExtra(IS_SHOUT_CONVERSATION, true)
+            val isShout = isShoutThread(conversation.threadId)
+
+            newIntent.apply {
+                putExtra(THREAD_ID, conversation.threadId)
+                putExtra(THREAD_TITLE, conversation.title)
+                if (isShout) {
+                    putExtra(IS_SHOUT_CONVERSATION, true)
+                }
+                startActivity(this)
             }
-            startActivity(this)
+            
         }
     }
 
@@ -760,12 +772,23 @@ class MainActivity : SimpleActivity() {
     // MARK: Shout features
 
     private fun filterConversationsForOnesWithShoutSessions(conversations: ArrayList<Conversation>): List<Conversation> {
-        if (isShoutModeOn) {
-            return conversations.filter { getShoutThreadIds().contains(it.threadId) } as ArrayList<Conversation>
+        return if (isShoutModeOn) {
+            conversations.filter { getShoutThreadIds().contains(it.threadId) } as ArrayList<Conversation>
+        } else {
+            conversations
         }
-        else {
-            return conversations
+    }
+
+    private fun getAllThreadIds(conversations: List<Conversation>): List<ThreadId> {
+        return conversations.map { it.threadId }
+    }
+
+    private fun getShoutSessionsWithNoMessagesYet(conversations: ArrayList<Conversation>): List<ShoutSession> {
+        val allThreadIds = getAllThreadIds(conversations)
+        val noMessagesYetSessions = shoutSessions.filter {
+            allThreadIds.contains(it.threadId)
         }
+        return noMessagesYetSessions
     }
 
     private fun getShoutThreadIds(): List<Long> {
@@ -783,12 +806,22 @@ class MainActivity : SimpleActivity() {
     private fun updateShoutSessions() {
         ensureBackgroundThread {
             try {
-                shoutSessions = this@MainActivity.shoutSessionsDb.getAll()
+                shoutSessions = shoutSessionsDb.getAll()
             }
             catch(e: Error) {
                 Firebase.crashlytics.log(e.message ?: "Trouble updating Shout sessions")
             }
         }
+    }
+
+    private suspend fun isShoutThread(threadId: ThreadId): Boolean {
+        val session = getShoutSessionForThreadId(threadId)
+        return session != null
+    }
+
+    private suspend fun getShoutSessionForThreadId(threadId: ThreadId): ShoutSession? {
+        val foundSession = shoutSessionsDb.getShoutSessionWithThreadId(threadId)
+        return foundSession
     }
 
 }
