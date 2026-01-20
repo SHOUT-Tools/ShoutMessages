@@ -1,6 +1,7 @@
 package org.gisa.shout.services.content.handlers
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Bitmap.CompressFormat
 import android.graphics.BitmapFactory
 import android.media.Image
@@ -12,6 +13,7 @@ import org.apache.tika.metadata.Metadata
 import org.apache.tika.mime.MediaType
 import org.fossify.messages.extensions.conversationsDB
 import org.fossify.messages.models.Attachment
+import org.fossify.messages.models.MessageAttachment
 import java.io.ByteArrayInputStream
 import java.io.InputStream
 import java.io.OutputStream
@@ -42,30 +44,35 @@ class DataMessageUtils(val context: Context): IShoutDecryptHandler {
         }
 
         val inputStream = ByteArrayInputStream(bytes)
+        val bitmap = getBitmapFromPayload(inputStream, type) ?: throw Error("Trouble getting bitmap from input stream")
 
         val newFilename = "${UUID.randomUUID().toString()}.${type.subtype}"
         val uriPath = saveImageToDisk(inputStream, newFilename)
 
-        val plaintext = "" // TODO: Look into whether we ever want caption as part of our image
+        val plaintext = "" // TODO: Caption as part of our image?
 
-        // TODO: Find out if we ever need attachment IDs.
-
-        val newAttachment = Attachment(
+        val imageAttachment = Attachment(
             id = 0,
             messageId = 0,
             uriString = urlPath.toString(),
             mimetype = type.toString(), // TODO: Check
-            width = image.width,
-            height = image.height,
-            filename = filename
+            width = bitmap.width,
+            height = bitmap.height,
+            filename = newFilename
         )
 
-        val newShout = Shout.createNewShout(plaintext, shoutConversation, null, newAttachment, context)
+        val messageAttachment = MessageAttachment(
+            id = 0,
+            text = plaintext,
+            attachments = arrayListOf(imageAttachment)
+        )
+        
+        val newShout = Shout.createNewShout(plaintext, shoutConversation, null, messageAttachment, context)
 
         updateDbWithNewShout(newShout)
     }
 
-    private fun getMimetypeFromPayload(bytes: ByteArray): MediaType? {
+    private fun getMimetypeFromPayload(inputStream: InputStream): MediaType? {
         val tika = TikaConfig() // File Type Detector
         val metadata = Metadata()
         val mimetype = tika.detector.detect(
@@ -74,23 +81,8 @@ class DataMessageUtils(val context: Context): IShoutDecryptHandler {
         return mimetype
     }
 
-    private fun getImageFromPayload(inputStream: InputStream, mediaType: MediaType): Image? {
-        val imageType = mediaType.subtype
-        when(imageType) {
-            "jpeg" -> return getJpgFromPayload(inputStream)
-            else -> throw Error("Image type not yet supported")
-        }
-    }
-
-    private fun getJpgFromPayload(inputStream: InputStream): Image {
-        val bitmap = BitmapFactory.decodeStream(inputStream)
-
-        val outputStream = OutputStream(inputStream)
-
-        return bitmap.compress()
-
-        compress(CompressFormat.JPEG, 80, outputStream)
-        outputStream.close()
+    private fun getBitmapFromPayload(inputStream: InputStream): Bitmap? {
+        return BitmapFactory.decodeStream(inputStream)
     }
 
     private fun saveImageToDisk(inputStream: InputStream, filename: String): Uri {
