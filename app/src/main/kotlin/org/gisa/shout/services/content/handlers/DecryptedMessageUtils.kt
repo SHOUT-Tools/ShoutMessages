@@ -1,7 +1,6 @@
 package org.gisa.shout.services.content.handlers
 
 import android.content.Context
-import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.chatMessageUtils
 import org.fossify.messages.extensions.dataMessageUtils
 import org.fossify.messages.extensions.demoUtils
@@ -14,7 +13,6 @@ import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.models.ContentMeta
 import kotlin.ByteArray
-import kotlin.concurrent.thread
 
 // TODO: Image content becomes Shout attachment
 
@@ -80,7 +78,7 @@ class DecryptedMessageUtils(val context: Context) {
 
         val payloadBytes = decryptedBytes.drop(2) .toByteArray()
         
-        val shoutConversation = ShoutConversation(
+        val shoutConversation = ShoutConversationRecord(
             threadId = threadId,
             phoneNumber = phoneNumber,
             session = session ?: newSession     // The only time a blank session is OK is if we are still handshaking.
@@ -96,7 +94,7 @@ class DecryptedMessageUtils(val context: Context) {
     // TODO: DRY
 
 
-    private suspend fun assignMessageToAppropriateHandler(decryptedBytes: ByteArray, category: ShoutSMSCategory, shoutConversation: ShoutConversation) {
+    private suspend fun assignMessageToAppropriateHandler(decryptedBytes: ByteArray, category: ShoutSMSCategory, shoutConversation: ShoutConversationRecord) {
 
         when(category) {
             ShoutSMSCategory.CONTENT_COMPRESSED, ShoutSMSCategory.CONTENT_UNCOMPRESSED-> contentMessageUtils.handleDecryptedMessage(decryptedBytes, shoutConversation)

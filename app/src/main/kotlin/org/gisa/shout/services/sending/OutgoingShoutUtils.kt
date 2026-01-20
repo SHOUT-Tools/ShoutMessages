@@ -1,22 +1,14 @@
 package org.gisa.shout.services.sending
 
 import android.content.Context
-import android.net.Uri
-import android.provider.OpenableColumns
-import android.provider.Telephony
 import com.klinker.android.send_message.Settings
-import kotlinx.coroutines.runBlocking
 import org.fossify.commons.R
 import org.fossify.commons.extensions.showErrorToast
-import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.chatMessageUtils
 import org.fossify.messages.extensions.transportDecodingUtils
 import org.fossify.messages.extensions.transportEncodingUtils
 import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.messagingUtils
-import org.fossify.messages.extensions.shoutSessionsDb
-import org.fossify.messages.extensions.shoutsDB
-import org.fossify.messages.helpers.FILE_SIZE_NONE
 import org.fossify.messages.messaging.getSendMessageSettings
 import org.fossify.messages.messaging.sendMessageCompat
 import org.fossify.messages.models.Attachment
@@ -25,7 +17,7 @@ import org.fossify.messages.models.shout.ShoutTransportMeta
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.services.codec.Ciphertext
-import org.gisa.shout.services.content.handlers.ShoutConversation
+import org.gisa.shout.services.content.handlers.ShoutConversationRecord
 import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 import androidx.core.net.toUri
 
@@ -133,7 +125,7 @@ class OutgoingShoutUtils(val context: Context) {
     suspend fun createNewShoutForSentMessage(text: String, threadId: ThreadId, phoneNumber: String) {
         val session = ShoutSession.attemptToFindExistingShoutSession(threadId, phoneNumber, context) ?: throw Error("Could not find Shout session when creating a new Shout ")
 
-        val newShoutConversation = ShoutConversation(
+        val newShoutConversation = ShoutConversationRecord(
             threadId,
             phoneNumber,
             session

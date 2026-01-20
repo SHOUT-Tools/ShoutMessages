@@ -2,14 +2,18 @@ package org.gisa.shout.services.content.handlers
 
 import android.content.Context
 import android.media.Image
+import android.net.Uri
 import org.apache.tika.config.TikaConfig
 import org.fossify.messages.models.shout.Shout
-import org.fossify.messages.models.shout.ThreadId
-import org.apache.tika.detect.Detector
 import org.apache.tika.io.TikaInputStream
 import org.apache.tika.metadata.Metadata
 import org.apache.tika.mime.MediaType
+import org.fossify.messages.extensions.conversationsDB
+import org.fossify.messages.models.Attachment
 import java.io.ByteArrayInputStream
+import java.io.InputStream
+import java.util.UUID
+import kotlin.uuid.Uuid
 
 /**
  * Data Message utils
@@ -18,32 +22,48 @@ import java.io.ByteArrayInputStream
  *
  */
 
-class DataMessageUtils(context: Context): IShoutDecryptHandler {
 
-    override suspend fun handleDecryptedMessage(bytes: ByteArray, shoutConversation: ShoutConversation) {
-        val mimetype = getMimetypeFromPayload(bytes)
+class DataMessageUtils(val context: Context): IShoutDecryptHandler {
+
+    override suspend fun handleDecryptedMessage(bytes: ByteArray, shoutConversation: ShoutConversationRecord) {
+        val type = getMimetypeFromPayload(bytes) ?: throw Error("Could not assign mimetype to incoming data message")
         val threadId = shoutConversation.threadId
 
-        val conversation = conversationsDb.getConversationWithThreadId(threadId)
+        val conversation = context.conversationsDB.getConversationWithThreadId(threadId)
             ?: throw Error("Couldn't find conversation for handling decrypted data message in threadId ${shoutConversation.threadId}")
 
+        // TODO: Start thinking about implementing photoUri
         val photoUri = conversation.photoUri
 
-        val image = getImageFromPayload(bytes)
+        if (!type.isImage()) {
+            throw Error("Received a data message but it was not an image and that is all we support for now")
+        }
 
-        // TODO: How do we create a Message or Shout that includes an image resource URL?
-        // TODO: Understand how Fossify handles this for attachments.
+        val inputStream = ByteArrayInputStream(bytes)
 
-        val newShout = Shout.createNewShout(plaintext, shoutConversation, photoUri, context)
+        val newFilename = "${UUID.randomUUID().toString()}.${type.subtype}"
+        val uriPath = saveImageToDisk(inputStream, newFilename)
+
+        val plaintext = "" // TODO: Look into whether we ever want caption as part of our image
+
+        // TODO: Find out if we ever need attachment IDs.
+
+        val newAttachment = Attachment(
+            id = 0,
+            messageId = 0,
+            uriString = urlPath.toString(),
+            mimetype = type.toString(), // TODO: Check
+            width = image.width,
+            height = image.height,
+            filename = filename
+        )
+
+        val newShout = Shout.createNewShout(plaintext, shoutConversation, null, newAttachment, context)
 
         updateDbWithNewShout(newShout)
-
-        TODO("Data message not yet implemented")
-
     }
 
     private fun getMimetypeFromPayload(bytes: ByteArray): MediaType? {
-        val inputStream = ByteArrayInputStream(bytes)
         val tika = TikaConfig() // File Type Detector
         val metadata = Metadata()
         val mimetype = tika.detector.detect(
@@ -51,4 +71,21 @@ class DataMessageUtils(context: Context): IShoutDecryptHandler {
         )
         return mimetype
     }
+
+    private fun getImageFromPayload(stream: InputStream, mediaType: MediaType): Image? {
+        val imageType = mediaType.subtype
+        when(imageType) {
+            "jpeg" -> return getJpgFromPayload(bytes)
+            else -> throw Error("Image type not yet supported")
+        }
+    }
+
+
+    private fun saveImageToDisk(inputStream: InputStream, filename: String): Uri {
+
+    }
+}
+
+fun MediaType.isImage(): Boolean {
+    return this.type == "image"
 }

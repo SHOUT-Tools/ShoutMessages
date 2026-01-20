@@ -21,7 +21,7 @@ class ChatMessageUtils(val context: Context): IShoutDecryptHandler {
     val sessionsDb = context.shoutSessionsDb
 
 
-    override suspend fun handleDecryptedMessage(bytes: ByteArray, shoutConversation: ShoutConversation) {
+    override suspend fun handleDecryptedMessage(bytes: ByteArray, shoutConversation: ShoutConversationRecord) {
         val threadId = shoutConversation.threadId
 
         val conversation = conversationsDb.getConversationWithThreadId(threadId)

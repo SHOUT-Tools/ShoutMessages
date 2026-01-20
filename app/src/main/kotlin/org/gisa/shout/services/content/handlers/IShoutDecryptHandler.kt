@@ -2,10 +2,9 @@ package org.gisa.shout.services.content.handlers
 
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.models.ShoutSession
-import org.gisa.shout.models.ShoutSessionId
 
 
-class ShoutConversation(
+class ShoutConversationRecord(
     val threadId: ThreadId,
     val phoneNumber: String,
     val session: ShoutSession?
@@ -16,7 +15,7 @@ class ShoutConversation(
 interface IShoutDecryptHandler {
 
     // TODO: Add fields as needed. Anything else that can't be derived from threadId?
-    suspend fun handleDecryptedMessage(bytes: ByteArray, shoutConversation: ShoutConversation) {
+    suspend fun handleDecryptedMessage(bytes: ByteArray, shoutConversation: ShoutConversationRecord) {
 
     }
 

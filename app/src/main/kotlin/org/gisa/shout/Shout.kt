@@ -5,18 +5,17 @@ import android.provider.Telephony
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.models.PhoneNumber
 import org.fossify.commons.models.SimpleContact
 import org.fossify.messages.extensions.getNameAndPhotoFromPhoneNumber
 import org.fossify.messages.messaging.MessagingUtils.Companion.ADDRESS_SEPARATOR
+import org.fossify.messages.models.Attachment
 import org.fossify.messages.models.IChatMessage
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.MessageAttachment
 import org.gisa.shout.UtilMisc
-import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
-import org.gisa.shout.services.content.handlers.ShoutConversation
+import org.gisa.shout.services.content.handlers.ShoutConversationRecord
 
 // TODO: Reinstate ThreadItem() to work with recycler view.
 
@@ -76,7 +75,14 @@ data class Shout(
 
     companion object {
 
-        fun createNewShout(plaintext: String, shoutConversation: ShoutConversation, photoUri: String?, context: Context): Shout {
+        // TODO: A Shout should also support images and other attachments.
+
+        fun createNewShout(
+            plaintext: String,
+            shoutConversation: ShoutConversationRecord,
+            photoUri: String? = null,
+            attachment: MessageAttachment? = null,
+            context: Context): Shout {
             val phoneNumber = shoutConversation.phoneNumber
             val threadId = shoutConversation.threadId
             val sessionId = shoutConversation.session?.id ?: throw Error("No Shout session ID found for message from ${phoneNumber} in thread ${threadId}.")
@@ -96,7 +102,7 @@ data class Shout(
                 read = false,
                 threadId = threadId,
                 isMMS = false,
-                attachment = null,
+                attachment = attachment,
                 senderPhoneNumber = senderNumber,
                 senderName = senderNumber,
                 senderPhotoUri = "#",
