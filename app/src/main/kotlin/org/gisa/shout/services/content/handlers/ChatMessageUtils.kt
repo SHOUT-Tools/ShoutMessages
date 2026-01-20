@@ -31,7 +31,7 @@ class ChatMessageUtils(val context: Context): IShoutDecryptHandler {
 
         val plaintext = String(bytes, Charsets.UTF_8)
 
-        val newShout = Shout.createNewShout(plaintext, shoutConversation, photoUri, context)
+        val newShout = Shout.createNewShout(plaintext, shoutConversation, photoUri, null, context)
 
         updateDbWithNewShout(newShout)
     }
