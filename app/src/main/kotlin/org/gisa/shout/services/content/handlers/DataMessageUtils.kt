@@ -1,6 +1,8 @@
 package org.gisa.shout.services.content.handlers
 
 import android.content.Context
+import android.graphics.Bitmap.CompressFormat
+import android.graphics.BitmapFactory
 import android.media.Image
 import android.net.Uri
 import org.apache.tika.config.TikaConfig
@@ -12,8 +14,8 @@ import org.fossify.messages.extensions.conversationsDB
 import org.fossify.messages.models.Attachment
 import java.io.ByteArrayInputStream
 import java.io.InputStream
+import java.io.OutputStream
 import java.util.UUID
-import kotlin.uuid.Uuid
 
 /**
  * Data Message utils
@@ -72,14 +74,24 @@ class DataMessageUtils(val context: Context): IShoutDecryptHandler {
         return mimetype
     }
 
-    private fun getImageFromPayload(stream: InputStream, mediaType: MediaType): Image? {
+    private fun getImageFromPayload(inputStream: InputStream, mediaType: MediaType): Image? {
         val imageType = mediaType.subtype
         when(imageType) {
-            "jpeg" -> return getJpgFromPayload(bytes)
+            "jpeg" -> return getJpgFromPayload(inputStream)
             else -> throw Error("Image type not yet supported")
         }
     }
 
+    private fun getJpgFromPayload(inputStream: InputStream): Image {
+        val bitmap = BitmapFactory.decodeStream(inputStream)
+
+        val outputStream = OutputStream(inputStream)
+
+        return bitmap.compress()
+
+        compress(CompressFormat.JPEG, 80, outputStream)
+        outputStream.close()
+    }
 
     private fun saveImageToDisk(inputStream: InputStream, filename: String): Uri {
 
