@@ -32,6 +32,8 @@ mockito-core = "5.20.0"
 mockito-kotlin = "5.4"
 #EncryptedPreferences
 encrypted-prefs="1.1.0"
+tikaCore = "3.2.3"
+tikaParsersStandardPackage = "3.2.3"
 work = "2.10.5"
 mockk = "1.14"
 mockk-android = "1.14.6"
@@ -89,6 +91,8 @@ kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serializa
 androidx-monitor = { group = "androidx.test", name = "monitor", version.ref = "monitor" }
 
 googlecode-libphonenumber = { module = "com.googlecode.libphonenumber:libphonenumber", version.ref = "lib-phonenumber" }
+tika-core = { module = "org.apache.tika:tika-core", version.ref = "tikaCore" }
+tika-parsers-standard-package1 = { module = "org.apache.tika:tika-parsers-standard-package", version.ref = "tikaParsersStandardPackage" }
 
 
 
