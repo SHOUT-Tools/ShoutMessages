@@ -829,6 +829,8 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun summonDisclaimer() {
-        SecurityWarningAlphaFragment().show(supportFragmentManager, "SECURITY_WARNING_ALPHA_DIALOG")
+        if (config.appRunCount == 1) {
+            SecurityWarningAlphaFragment().show(supportFragmentManager, "SECURITY_WARNING_ALPHA_DIALOG")
+        }
     }
 }
