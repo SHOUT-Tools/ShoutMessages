@@ -138,7 +138,7 @@ class MainActivity : SimpleActivity() {
 
         demoUtils = applicationContext.demoUtils
 
-        summonWarningDialog()
+        summonDisclaimer()
 
     }
 
@@ -828,7 +828,7 @@ class MainActivity : SimpleActivity() {
         return foundSession
     }
 
-    private fun summonWarningDialog() {
+    private fun summonDisclaimer() {
         SecurityWarningAlphaFragment().show(supportFragmentManager, "SECURITY_WARNING_ALPHA_DIALOG")
     }
 }
