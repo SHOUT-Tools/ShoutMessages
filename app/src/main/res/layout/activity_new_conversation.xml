@@ -110,7 +110,7 @@
             style="@style/MaterialSectionLabelStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_below="@+id/add_contact_divider"
+            android:layout_below="@+id/shout_toggle_view"
             android:layout_marginStart="@dimen/activity_margin"
             android:layout_marginBottom="@dimen/medium_margin"
             android:text="@string/suggestions"

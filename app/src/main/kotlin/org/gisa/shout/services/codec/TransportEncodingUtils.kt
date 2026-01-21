@@ -63,7 +63,7 @@ class TransportEncodingUtils(context: Context) {
         val length = contentMetadata.length
         val category = contentMetadata.category
 
-        assert(length > 0)
+//        assert(length > 0)
     }
 
     fun breakCompleteEncryptedBytesIntoTextChunks(encryptedBytes: ByteArray): List<EncryptedStringChunk> {

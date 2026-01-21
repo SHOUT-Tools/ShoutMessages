@@ -167,8 +167,6 @@ dependencies {
     androidTestImplementation(libs.androidx.runner)
     androidTestImplementation(libs.androidx.junit)
 
-//    implementation(libs.tika.core)
-//    implementation(libs.tika.parsers.standard.package1)
 
     // Firebase
 

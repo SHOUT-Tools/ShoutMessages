@@ -92,6 +92,7 @@ import org.greenrobot.eventbus.ThreadMode
 import org.gisa.shout.models.ShoutSession
 import org.fossify.messages.helpers.IS_SHOUT_CONVERSATION
 import org.fossify.messages.models.shout.ThreadId
+import org.gisa.shout.dialogs.SecurityWarningAlphaFragment
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.demo.DemoUtils
 
@@ -118,6 +119,7 @@ class MainActivity : SimpleActivity() {
         setupOptionsMenu()
         refreshMenuItems()
 
+
         updateMaterialActivityViews(
             mainCoordinatorLayout = binding.mainCoordinator,
             nestedView = binding.conversationsList,
@@ -135,6 +137,8 @@ class MainActivity : SimpleActivity() {
         }
 
         demoUtils = applicationContext.demoUtils
+
+        summonWarningDialog()
 
     }
 
@@ -824,4 +828,7 @@ class MainActivity : SimpleActivity() {
         return foundSession
     }
 
+    private fun summonWarningDialog() {
+        SecurityWarningAlphaFragment().show(supportFragmentManager, "SECURITY_WARNING_ALPHA_DIALOG")
+    }
 }
