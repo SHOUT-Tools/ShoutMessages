@@ -1496,6 +1496,11 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
+    private fun launchShoutGetContentIntent(mimeTypes: Array<String>, requestCode: Int) {
+        // TODO: Allow other mimetypes besides images.
+
+    }
+
     private fun launchPickContactIntent() {
         Intent(Intent.ACTION_PICK).apply {
             type = ContactsContract.Contacts.CONTENT_TYPE
@@ -2138,7 +2143,14 @@ class ThreadActivity : SimpleActivity() {
         ).forEach { it.setTextColor(textColor) }
 
         choosePhoto.setOnClickListener {
-            launchGetContentIntent(arrayOf("image/*"), PICK_PHOTO_INTENT)
+            if (!isSendingShoutMessages) {
+                launchGetContentIntent(arrayOf("image/*"), PICK_PHOTO_INTENT)
+            }
+            else {
+                launchShoutGetContentIntent(arrayOf("image/*"), PICK_PHOTO_INTENT)
+            }
+
+
         }
         chooseVideo.setOnClickListener {
             launchGetContentIntent(arrayOf("video/*"), PICK_VIDEO_INTENT)
