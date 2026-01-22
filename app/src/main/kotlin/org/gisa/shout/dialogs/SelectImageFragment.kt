@@ -91,7 +91,7 @@ class SelectImageFragment : DialogFragment(), AdapterView.OnItemSelectedListener
             .setPositiveButton("Select", object : DialogInterface.OnClickListener {
                 override fun onClick(dialog: DialogInterface?, id: Int) {
                     if (imageUri != null) {
-                        val res = ImageSelectionWithParameters(imageUri, quality, scaleFactor)
+                        val res = ShoutImageSelection(imageUri, quality, scaleFactor)
                         listener!!.onImageSelectorDialogPositiveClick(this@SelectImageFragment, res)
                     }
                 }
@@ -115,7 +115,7 @@ class SelectImageFragment : DialogFragment(), AdapterView.OnItemSelectedListener
     }
 
     interface SelectImageDialogListener {
-        fun onImageSelectorDialogPositiveClick(dialog: DialogFragment?, result: ImageSelectionWithParameters?)
+        fun onImageSelectorDialogPositiveClick(dialog: DialogFragment?, result: ShoutImageSelection?)
         fun onImageSelectorDialogNegativeClick(dialog: DialogFragment?)
     }
 
@@ -163,11 +163,11 @@ class SelectImageFragment : DialogFragment(), AdapterView.OnItemSelectedListener
             try {
                 this.bmpImagePreview = imageUtils.getCompressedScaledBitmap(this.contentResolver, this.imageUri, this.scaleFactor, quality)
                 binding.imageView.apply {
-                    setImageBitmap(this.bmpImagePreview)
+                    setImageBitmap(bmpImagePreview)
                 }
                 binding.tvImageCaption.apply {
                     visibility = View.VISIBLE
-                    setText("Send image with resolution: " + this.imageResolution)
+                    setText("Send image with resolution: " + imageResolution)
                 }
             } catch (e: IOException) {
                 e.printStackTrace()
@@ -237,7 +237,7 @@ class SelectImageFragment : DialogFragment(), AdapterView.OnItemSelectedListener
         maybeUpdateSelectButton()
     }
 
-    class ImageSelectionWithParameters(var imageUri: Uri?, var quality: Int, var scaleFactor: Float)
+    class ShoutImageSelection(var imageUri: Uri?, var quality: Int, var scaleFactor: Float)
 
     companion object {
         private const val SELECT_IMAGE = 100
