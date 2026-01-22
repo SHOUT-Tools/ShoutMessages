@@ -11,8 +11,6 @@ import android.provider.MediaStore
 import android.util.Log
 import androidx.core.content.FileProvider
 import org.gisa.shout.Constants
-import tools.shout.mobile.Constants
-import tools.shout.mobile.Util
 import java.io.*
 import java.util.Objects
 
@@ -24,22 +22,15 @@ class ImageUtils(val context: Context) {
         val fos: OutputStream?
         val type = ".webp" // Or .jpg
         val filenameWithType = filename + type
-        if (!Util.isAndroid9()) {
-            val contentValues = ContentValues()
-            contentValues.put(MediaStore.MediaColumns.DISPLAY_NAME, filenameWithType)
-            contentValues.put(MediaStore.MediaColumns.MIME_TYPE, "image/webp")
-            contentValues.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES)
-            imageUri = cr.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues)
-            fos = cr.openOutputStream(Objects.requireNonNull<Uri?>(imageUri))
-        } else {
-            // Android 9 support
-            val imagesDir: String? = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES).toString()
-            val image = File(imagesDir, filenameWithType)
-            fos = FileOutputStream(image)
-            imageUri = FileProvider.getUriForFile(cx, cx.getApplicationContext().getPackageName() + ".files.provider", image)
-            val message = "Android 9 - Saving image at path: " + imageUri.toString()
-            Log.d(Constants.TAG, message)
-        }
+
+        // Does not work in Android 9 but that's OK because we are developing for 12+
+        val contentValues = ContentValues()
+        contentValues.put(MediaStore.MediaColumns.DISPLAY_NAME, filenameWithType)
+        contentValues.put(MediaStore.MediaColumns.MIME_TYPE, "image/webp")
+        contentValues.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES)
+        imageUri = cr.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues)
+        fos = cr.openOutputStream(Objects.requireNonNull<Uri?>(imageUri))
+
         bitmap.compress(Bitmap.CompressFormat.WEBP, 100, fos!!)
         Objects.requireNonNull<OutputStream?>(fos).close()
         return imageUri!!

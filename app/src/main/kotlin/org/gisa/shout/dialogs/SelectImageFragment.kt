@@ -1,6 +1,5 @@
-package tools.shout.mobile.fragments;
+package org.gisa.shout.dialogs
 
-import android.R
 import android.app.Activity
 import android.app.Dialog
 import android.content.*
@@ -16,14 +15,16 @@ import androidx.annotation.ColorInt
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
+import org.fossify.messages.R
 import org.fossify.messages.databinding.FragmentSelectImageBinding
 import org.gisa.shout.Constants
 import org.gisa.shout.Constants.TAG
+import org.gisa.shout.services.images.ImageUtils
 import java.io.IOException
 import java.text.MessageFormat
 
 class SelectImageFragment : DialogFragment(), AdapterView.OnItemSelectedListener {
-    private val sendStyle: Constants.SMS_SEND_STYLE? = Constants.SMS_SEND_STYLE.SMS_APP_INTENT
+    private val sendStyle: Constants.SMS_SEND_STYLE = Constants.SMS_SEND_STYLE.SMS_APP_INTENT
 
     // UI elements
 
@@ -40,10 +41,12 @@ class SelectImageFragment : DialogFragment(), AdapterView.OnItemSelectedListener
     private var activity: Activity? = null
 
     private lateinit var binding: FragmentSelectImageBinding
+    private lateinit var imageUtils: ImageUtils
 
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val context = requireActivity().applicationContext
+        imageUtils = ImageUtils(context)
 
         val inflater = this.getLayoutInflater()
         binding = FragmentSelectImageBinding.inflate(layoutInflater)
@@ -57,25 +60,25 @@ class SelectImageFragment : DialogFragment(), AdapterView.OnItemSelectedListener
         // Set quality spinner options
         val adapter = ArrayAdapter.createFromResource(
             context,
-            R.array.qualityOptions, R.layout.simple_spinner_item
+            R.array.qualityOptions, android.R.layout.simple_spinner_item
         )
-        adapter.setDropDownViewResource(R.layout.simple_spinner_dropdown_item)
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         binding.spinnerQuality.apply {
             setAdapter(adapter)
-            setOnItemSelectedListener(this)
+            onItemSelectedListener = this@SelectImageFragment
             setSelection(0)
         }
 
         // Set downscale spinner options
         val adapterDownscale = ArrayAdapter.createFromResource(
             context,
-            R.array.downscaleOptions, R.layout.simple_spinner_item
+            R.array.downscaleOptions, android.R.layout.simple_spinner_item
         )
-        adapterDownscale.setDropDownViewResource(R.layout.simple_spinner_dropdown_item)
+        adapterDownscale.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
 
         binding.spinnerDownscale.apply {
             setAdapter(adapterDownscale)
-            setOnItemSelectedListener(this)
+            onItemSelectedListener = this@SelectImageFragment
             setSelection(2)
         }
 
@@ -84,20 +87,18 @@ class SelectImageFragment : DialogFragment(), AdapterView.OnItemSelectedListener
         val f: Fragment = this
 
         val builder = AlertDialog.Builder(context)
-        builder.setView(dialogView)
+        builder.setView(binding.layout)
             .setPositiveButton("Select", object : DialogInterface.OnClickListener {
                 override fun onClick(dialog: DialogInterface?, id: Int) {
                     if (imageUri != null) {
-                        val res: ImageSelectionWithParameters = ImageSelectionWithParameters(imageUri, quality, scaleFactor)
+                        val res = ImageSelectionWithParameters(imageUri, quality, scaleFactor)
                         listener!!.onImageSelectorDialogPositiveClick(this@SelectImageFragment, res)
                     }
                 }
             })
-            .setNegativeButton(R.string.cancel, object : DialogInterface.OnClickListener {
-                override fun onClick(dialog: DialogInterface?, id: Int) {
-                    listener!!.onImageSelectorDialogNegativeClick(this@SelectImageFragment)
-                }
-            })
+            .setNegativeButton(
+                org.fossify.commons.R.string.cancel
+            ) { dialog, id -> listener!!.onImageSelectorDialogNegativeClick(this@SelectImageFragment) }
         return builder.create()
     }
 
@@ -107,7 +108,7 @@ class SelectImageFragment : DialogFragment(), AdapterView.OnItemSelectedListener
             listener = context as SelectImageDialogListener
         } catch (e: ClassCastException) {
             throw ClassCastException(
-                this@SelectImageFragment.activity().toString()
+                this@SelectImageFragment.activity.toString()
                     + " must implement SendDialogListener"
             )
         }
@@ -119,16 +120,16 @@ class SelectImageFragment : DialogFragment(), AdapterView.OnItemSelectedListener
     }
 
     override fun onItemSelected(parent: AdapterView<*>, view: View?, pos: Int, id: Long) {
-        val r = getResources()
-        when (parent.getId()) {
-            R.id.spQuality -> {
+        val r = resources
+        when (parent.id) {
+            binding.spinnerQuality.id -> {
                 // Handle quality spinner item selected
                 val qualityValues = r.getIntArray(R.array.qualities)
                 this.quality = qualityValues[pos]
                 updatePreview()
             }
 
-            R.id.spDownscale -> {
+            binding.spinnerDownscale.id -> {
                 // Handle downscale spinner item selected
                 val downscaleValues = r.getIntArray(R.array.downscales)
                 this.scaleFactor = 1.0f / downscaleValues[pos].toFloat()
@@ -145,7 +146,7 @@ class SelectImageFragment : DialogFragment(), AdapterView.OnItemSelectedListener
 
     fun maybeUpdateSelectButton() {
         val canSelect = this.canSelectImage()
-        (dialog as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(canSelect)
+        (dialog as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = canSelect
     }
 
     val imageResolution: String
@@ -160,7 +161,7 @@ class SelectImageFragment : DialogFragment(), AdapterView.OnItemSelectedListener
     fun updatePreview() {
         if (imageUri != null) {
             try {
-                this.bmpImagePreview = MediaHelper.getCompressedScaledBitmap(this.contentResolver, this.imageUri, this.scaleFactor, quality)
+                this.bmpImagePreview = imageUtils.getCompressedScaledBitmap(this.contentResolver, this.imageUri, this.scaleFactor, quality)
                 binding.imageView.apply {
                     setImageBitmap(this.bmpImagePreview)
                 }
@@ -196,7 +197,7 @@ class SelectImageFragment : DialogFragment(), AdapterView.OnItemSelectedListener
                 Log.d(TAG, n_messages_text)
                 binding.tvMessageCount.apply {
                     setText(n_messages_text)
-                    setTextColor(this.messageCountTextColor)
+//                    setTextColor(this.messageCountTextColor)
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -217,11 +218,11 @@ class SelectImageFragment : DialogFragment(), AdapterView.OnItemSelectedListener
         startActivityForResult(gallery, SELECT_IMAGE)
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent) {
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (resultCode == Activity.RESULT_OK) {
             if (requestCode == SELECT_IMAGE) {
-                imageUri = data.getData()
+                imageUri = data?.data
                 updatePreview()
                 this.updateMessageCountEstimate()
             }
@@ -235,6 +236,8 @@ class SelectImageFragment : DialogFragment(), AdapterView.OnItemSelectedListener
         updateMessageCountEstimate()
         maybeUpdateSelectButton()
     }
+
+    class ImageSelectionWithParameters(var imageUri: Uri?, var quality: Int, var scaleFactor: Float)
 
     companion object {
         private const val SELECT_IMAGE = 100

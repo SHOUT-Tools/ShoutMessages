@@ -20,7 +20,6 @@
                 android:padding="10dp">
 
                 <TextView
-                    style="@style/textSectionHeader"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Image"
@@ -46,7 +45,6 @@
 
                 <TextView
                     android:id="@+id/tvImageCaption"
-                    style="@style/textCaption"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Note that the preview above shows the original image, and does not represent the quality reduced image that will be sent.">
@@ -65,7 +63,6 @@
                         android:orientation="vertical">
 
                         <TextView
-                            style="@style/textSectionHeader"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="Downscale"
@@ -85,7 +82,6 @@
                         android:orientation="vertical">
 
                         <TextView
-                            style="@style/textSectionHeader"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="Quality"
