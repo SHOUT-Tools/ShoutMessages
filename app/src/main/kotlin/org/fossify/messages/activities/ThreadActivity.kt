@@ -39,12 +39,15 @@ import androidx.annotation.StringRes
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.os.bundleOf
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
+import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
+import androidx.fragment.app.commit
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.gson.Gson
@@ -206,13 +209,15 @@ import org.fossify.messages.helpers.IS_SHOUT_CONVERSATION
 import org.fossify.messages.helpers.SESSION_ID_EXTRA
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.models.shout.ThreadId
+import org.gisa.shout.dialogs.SelectImageForShoutFragment
+import org.gisa.shout.dialogs.SelectImageForShoutFragment.SelectShoutImageDialogListener
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.TransportDecodingUtils
 import org.gisa.shout.services.codec.TransportEncodingUtils
 
 
-class ThreadActivity : SimpleActivity() {
+class ThreadActivity : SimpleActivity(), SelectShoutImageDialogListener {
     private val MIN_DATE_TIME_DIFF_SECS = 300
 
     private val TYPE_EDIT = 14
@@ -1498,7 +1503,16 @@ class ThreadActivity : SimpleActivity() {
 
     private fun launchShoutGetContentIntent(mimeTypes: Array<String>, requestCode: Int) {
         // TODO: Allow other mimetypes besides images.
+        val bundle = bundleOf("some_int" to 0)
 
+        supportFragmentManager.commit {
+            setReorderingAllowed(true)
+            add(
+                R.id.fragment_container_view,
+                SelectImageForShoutFragment::class.java,
+                bundle
+            )
+        }
     }
 
     private fun launchPickContactIntent() {
@@ -2312,5 +2326,18 @@ class ThreadActivity : SimpleActivity() {
             print(e.stackTrace)
             return null
         }
+    }
+
+    // Shout image dialog listener
+
+    override fun onImageSelectorDialogPositiveClick(
+        dialog: DialogFragment?,
+        result: SelectImageForShoutFragment.ShoutImageSelection?
+    ) {
+        TODO("Not yet implemented")
+    }
+
+    override fun onImageSelectorDialogNegativeClick(dialog: DialogFragment?) {
+        TODO("Not yet implemented")
     }
 }

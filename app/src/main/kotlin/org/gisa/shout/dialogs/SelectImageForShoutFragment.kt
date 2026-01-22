@@ -23,12 +23,12 @@ import org.gisa.shout.services.images.ImageUtils
 import java.io.IOException
 import java.text.MessageFormat
 
-class SelectImageFragment : DialogFragment(), AdapterView.OnItemSelectedListener {
+class SelectImageForShoutFragment : DialogFragment(), AdapterView.OnItemSelectedListener {
     private val sendStyle: Constants.SMS_SEND_STYLE = Constants.SMS_SEND_STYLE.SMS_APP_INTENT
 
     // UI elements
 
-    var listener: SelectImageDialogListener? = null
+    var listener: SelectShoutImageDialogListener? = null
     private var contentResolver: ContentResolver? = null
 
     // Activity state vars
@@ -65,7 +65,7 @@ class SelectImageFragment : DialogFragment(), AdapterView.OnItemSelectedListener
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         binding.spinnerQuality.apply {
             setAdapter(adapter)
-            onItemSelectedListener = this@SelectImageFragment
+            onItemSelectedListener = this@SelectImageForShoutFragment
             setSelection(0)
         }
 
@@ -78,7 +78,7 @@ class SelectImageFragment : DialogFragment(), AdapterView.OnItemSelectedListener
 
         binding.spinnerDownscale.apply {
             setAdapter(adapterDownscale)
-            onItemSelectedListener = this@SelectImageFragment
+            onItemSelectedListener = this@SelectImageForShoutFragment
             setSelection(2)
         }
 
@@ -92,29 +92,29 @@ class SelectImageFragment : DialogFragment(), AdapterView.OnItemSelectedListener
                 override fun onClick(dialog: DialogInterface?, id: Int) {
                     if (imageUri != null) {
                         val res = ShoutImageSelection(imageUri, quality, scaleFactor)
-                        listener!!.onImageSelectorDialogPositiveClick(this@SelectImageFragment, res)
+                        listener!!.onImageSelectorDialogPositiveClick(this@SelectImageForShoutFragment, res)
                     }
                 }
             })
             .setNegativeButton(
                 org.fossify.commons.R.string.cancel
-            ) { dialog, id -> listener!!.onImageSelectorDialogNegativeClick(this@SelectImageFragment) }
+            ) { dialog, id -> listener!!.onImageSelectorDialogNegativeClick(this@SelectImageForShoutFragment) }
         return builder.create()
     }
 
     override fun onAttach(context: Context) {
         super.onAttach(context)
         try {
-            listener = context as SelectImageDialogListener
+            listener = context as SelectShoutImageDialogListener
         } catch (e: ClassCastException) {
             throw ClassCastException(
-                this@SelectImageFragment.activity.toString()
+                this@SelectImageForShoutFragment.activity.toString()
                     + " must implement SendDialogListener"
             )
         }
     }
 
-    interface SelectImageDialogListener {
+    interface SelectShoutImageDialogListener {
         fun onImageSelectorDialogPositiveClick(dialog: DialogFragment?, result: ShoutImageSelection?)
         fun onImageSelectorDialogNegativeClick(dialog: DialogFragment?)
     }
