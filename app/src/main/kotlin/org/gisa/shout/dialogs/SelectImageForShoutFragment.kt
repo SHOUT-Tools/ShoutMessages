@@ -9,7 +9,9 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
 import android.util.Log
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.*
 import androidx.annotation.ColorInt
 import androidx.appcompat.app.AlertDialog
@@ -40,16 +42,20 @@ class SelectImageForShoutFragment : DialogFragment(), AdapterView.OnItemSelected
     var sharedPref: SharedPreferences? = null
     private var activity: Activity? = null
 
-    private lateinit var binding: FragmentSelectImageBinding
+    private var _binding: FragmentSelectImageBinding? = null
+    private val binding get() = _binding!!
+
     private lateinit var imageUtils: ImageUtils
 
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+        _binding = FragmentSelectImageBinding.inflate(layoutInflater)
+        val view = binding.root
+        return view
+    }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val context = requireActivity().applicationContext
         imageUtils = ImageUtils(context)
-
-        val inflater = this.getLayoutInflater()
-        binding = FragmentSelectImageBinding.inflate(layoutInflater)
 
         this.contentResolver = requireActivity().contentResolver
 
