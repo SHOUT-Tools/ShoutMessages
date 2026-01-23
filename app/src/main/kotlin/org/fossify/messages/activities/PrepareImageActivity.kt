@@ -13,16 +13,20 @@ import android.util.Log
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
-import androidx.activity.viewModels
 import androidx.annotation.ColorInt
-import androidx.fragment.app.DialogFragment
+import org.fossify.commons.extensions.getByteArray
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.messages.R
 import org.fossify.messages.databinding.ActivityPrepareImageBinding
+import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants
-import org.gisa.shout.services.encryption.EncryptionUtils
+import org.gisa.shout.services.codec.TransportEncodingUtils
+import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 import org.gisa.shout.services.images.ImageUtils
 import java.io.IOException
+import java.text.MessageFormat
+
+// TODO: Cache image
 
 class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListener {
 
@@ -34,20 +38,20 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
     var quality: Int = 50
     var scaleFactor: Float = 1.0f
     var bmpImagePreview: Bitmap? = null
-    var n_messages: Int = 0
+    var numMessages: Int = 0
     var sharedPref: SharedPreferences? = null
 
     private val binding by viewBinding(ActivityPrepareImageBinding::inflate)
 
     private lateinit var imageUtils: ImageUtils
-    private lateinit var encryptionUtils: EncryptionUtils
+    private lateinit var transportEncodingUtils: TransportEncodingUtils
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val context = applicationContext
 
         imageUtils = ImageUtils(context)
-        encryptionUtils = EncryptionUtils(context)
+        transportEncodingUtils = TransportEncodingUtils(context)
 
         binding.select.setOnClickListener {
             openImagePicker()
@@ -138,7 +142,7 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
     }
 
     fun canSelectImage(): Boolean {
-        return this.n_messages < Constants.MAX_MESSAGES &&
+        return this.numMessages < Constants.MAX_MESSAGES &&
             this.imageUri != null
     }
 
@@ -176,8 +180,8 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
     @get:ColorInt
     val messageCountTextColor: Int
         get() {
-            val over_limit = this.n_messages > Constants.MAX_MESSAGES
-            val over_warn_limit = this.n_messages >= Constants.WARN_MESSAGES
+            val over_limit = this.numMessages > Constants.MAX_MESSAGES
+            val over_warn_limit = this.numMessages >= Constants.WARN_MESSAGES
             if (over_limit) return Color.RED
             else if (over_warn_limit) return Color.rgb(200, 100, 0)
             else return Color.BLACK
@@ -187,28 +191,24 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
         if (imageUri != null) {
             try {
                 binding.tvMessageCount.apply {
-                    setText("TODO: Encrypt content to estimate number of messages")
-//                    setTextColor(this.messageCountTextColor)
-                }
-                return
+                    val bytes = getBytesForImage() ?: return
+                    val threadId = getThreadId()
+                    if (threadId < 1 ) { throw Error("Could not get thread ID") }
+                    val sendableShoutTexts = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, threadId)
+                    numMessages = sendableShoutTexts.count()
+                    val shouldWarnOfTooManyMessages = numMessages > Constants.WARN_MESSAGES
+                    val overPasteLimit = numMessages > Constants.PASTE_MESSAGE_LIMIT
+                    val messagesText = MessageFormat.format("Approximately {0} messages required", numMessages)
+                    binding.tvMessageCount.apply {
+                        setText(messagesText)
+                    }
 
-//                TODO("Encrypt content to estimate number of messages")
-////                this.messageCoder.encryptContent(ImageSelectionWithParameters(imageUri, this.quality, this.scaleFactor))
-////                this.n_messages = this.messageCoder.countMessagesNeeded()
-//                val over_warn_limit = this.n_messages > Constants.WARN_MESSAGES
-//                val over_paste_limit = this.n_messages > Constants.PASTE_MESSAGE_LIMIT
-//                val n_messages_text = MessageFormat.format("Approximately {0} messages required", this.n_messages)
-//                Log.d(TAG, n_messages_text)
-//                binding.tvMessageCount.apply {
-//                    setText(n_messages_text)
-////                    setTextColor(this.messageCountTextColor)
-//                }
+                    return
+                }
             } catch (e: Exception) {
                 e.printStackTrace()
                 Log.e(Constants.TAG, "Problem updating message count!")
             }
-        } else {
-            binding.tvMessageCount.text = ""
         }
         maybeUpdateSelectButton()
     }
@@ -233,12 +233,23 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
         }
     }
 
+    private fun getBytesForImage(): ByteArray? {
+        return imageUtils.getCompressedScaledBitmap(imageUri, scaleFactor, quality)?.getByteArray()
+
+    }
+
     fun cleanUpAndHideImage() {
         binding.imageView.setImageResource(0)
         binding.tvImageCaption.visibility = View.INVISIBLE
         imageUri = null
         updateMessageCountEstimate()
         maybeUpdateSelectButton()
+    }
+
+    fun getThreadId(): ThreadId {
+        val id = intent.getLongExtra(Constants.EXTRA_IMAGE_URI, 0)
+        return id
+
     }
 
     class ShoutImageSelection(var imageUri: Uri?, var quality: Int, var scaleFactor: Float)

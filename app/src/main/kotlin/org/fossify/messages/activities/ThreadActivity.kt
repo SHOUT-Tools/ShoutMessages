@@ -1500,6 +1500,7 @@ class ThreadActivity : SimpleActivity() {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "*/*"
             putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes)
+            putExtra(Constants.EXTRA_THREAD_ID, threadId)
             launchActivityForResult(this, requestCode)
         }
     }
