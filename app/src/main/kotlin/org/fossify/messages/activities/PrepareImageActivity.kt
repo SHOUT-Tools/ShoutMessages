@@ -1,6 +1,7 @@
 package org.fossify.messages.activities
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.ContentResolver
 import android.content.Intent
 import android.content.SharedPreferences
@@ -25,9 +26,10 @@ import java.io.IOException
 
 class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListener {
 
+
+
     // UI elements
 
-    var listener: SelectShoutImageDialogListener? = null
     private var contentResolver: ContentResolver? = null
 
 
@@ -38,7 +40,6 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
     var bmpImagePreview: Bitmap? = null
     var n_messages: Int = 0
     var sharedPref: SharedPreferences? = null
-    private var activity: Activity? = null
 
     private val binding by viewBinding(ActivityPrepareImageBinding::inflate)
 
@@ -52,12 +53,14 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
         imageUtils = ImageUtils(context)
         encryptionUtils = EncryptionUtils(context)
 
-        binding.select.setOnClickListener { openImagePicker() }
+        binding.select.setOnClickListener {
+            openImagePicker()
+        }
         binding.tvImageCaption.visibility = View.INVISIBLE
 
         setupSpinners()
         this.sharedPref = getPreferences(MODE_PRIVATE)
-//        setupAlertDialog()
+        setupAlertDialog()
 
         val view = binding.root
         setContentView(view)
@@ -90,26 +93,24 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
         }
     }
 
-    private fun setupAlertDialog() {
-//        val builder = AlertDialog.Builder(applicationContext)
-//
-//        builder.setView(binding.layout)
-//            .setPositiveButton("Select") { dialog, id ->
-//                if (imageUri != null) {
-//                    val res = ShoutImageSelection(imageUri, quality, scaleFactor)
-//                    listener!!.onImageSelectorDialogPositiveClick(this@PrepareImageActivity, res)
-//                }
-//            }
-//            .setNegativeButton(
-//                org.fossify.commons.R.string.cancel
-//            ) { dialog, id -> listener!!.onImageSelectorDialogNegativeClick(this@PrepareImageActivity) }
-//        return builder.create()
+    private fun setupAlertDialog(): AlertDialog {
+        val builder = AlertDialog.Builder(applicationContext)
+
+        builder.setView(binding.layout)
+            .setPositiveButton("Select") { dialog, id ->
+                if (imageUri != null) {
+                    val res = ShoutImageSelection(imageUri, quality, scaleFactor)
+
+                }
+            }
+            .setNegativeButton(
+                org.fossify.commons.R.string.cancel
+            ) { dialog, id ->
+                // TODO: Cancel
+            }
+        return builder.create()
     }
 
-    interface SelectShoutImageDialogListener {
-        fun onImageSelectorDialogPositiveClick(dialog: DialogFragment?, result: ShoutImageSelection?)
-        fun onImageSelectorDialogNegativeClick(dialog: DialogFragment?)
-    }
 
     override fun onItemSelected(parent: AdapterView<*>, view: View?, pos: Int, id: Long) {
         val r = resources

@@ -100,4 +100,8 @@ object Constants {
         DIRECT_SEND,
         SMS_APP_INTENT
     }
+
+    val EXTRA_IMAGE_URI = "extra_image_uri"
+    val EXTRA_QUALITY = "extra_quality"
+    val EXTRA_SCALE_FACTOR = "extra_scale_factor"
 }

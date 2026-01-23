@@ -35,6 +35,8 @@ import android.widget.LinearLayout
 import android.widget.LinearLayout.LayoutParams
 import android.widget.RelativeLayout
 import android.widget.Toast
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.constraintlayout.widget.ConstraintLayout
@@ -209,14 +211,14 @@ import org.fossify.messages.helpers.SESSION_ID_EXTRA
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.models.shout.ThreadId
 import org.fossify.messages.activities.PrepareImageActivity
-import org.fossify.messages.activities.PrepareImageActivity.SelectShoutImageDialogListener
+import org.gisa.shout.Constants
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.TransportDecodingUtils
 import org.gisa.shout.services.codec.TransportEncodingUtils
 
 
-class ThreadActivity : SimpleActivity(), SelectShoutImageDialogListener {
+class ThreadActivity : SimpleActivity() {
     private val MIN_DATE_TIME_DIFF_SECS = 300
 
     private val TYPE_EDIT = 14
@@ -261,6 +263,8 @@ class ThreadActivity : SimpleActivity(), SelectShoutImageDialogListener {
     private lateinit var transportEncodingUtils: TransportEncodingUtils
     private lateinit var transportDecodingUtils: TransportDecodingUtils
     private lateinit var shoutSessionDb: ShoutSessionsDao
+
+    private var shoutChoosePhotoLaunch: ActivityResultLauncher<Intent>? = null
 
 
     private val binding by viewBinding(ActivityThreadBinding::inflate)
@@ -488,7 +492,7 @@ class ThreadActivity : SimpleActivity(), SelectShoutImageDialogListener {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, resultData: Intent?) {
         super.onActivityResult(requestCode, resultCode, resultData)
-        if (resultCode != Activity.RESULT_OK) return
+        if (resultCode != RESULT_OK) return
         val data = resultData?.data
         messageToResend = null
 
@@ -1503,8 +1507,12 @@ class ThreadActivity : SimpleActivity(), SelectShoutImageDialogListener {
     private fun launchShoutGetContentIntent(mimeTypes: Array<String>, requestCode: Int) {
         // TODO: Allow other mimetypes besides images.
 
-        val i = Intent(this, PrepareImageActivity::class.java)
-        startActivity(i)
+        val intentPreparePhotoForShout= Intent(this, PrepareImageActivity::class.java)
+
+        shoutChoosePhotoLaunch?.launch (
+            intentPreparePhotoForShout
+        ) ?: throw Error("Could not find launcher for Shout photo picker")
+
     }
 
     private fun launchPickContactIntent() {
@@ -2183,6 +2191,18 @@ class ThreadActivity : SimpleActivity(), SelectShoutImageDialogListener {
                 launchScheduleSendDialog()
             }
         }
+
+        shoutChoosePhotoLaunch = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK) {
+                val data = result.data ?: return@registerForActivityResult
+
+                val imageUri = data.getStringExtra(Constants.EXTRA_IMAGE_URI)
+                val quality = data.getIntExtra(Constants.EXTRA_QUALITY, 100)
+                val scaleFactor = data.getFloatExtra(Constants.EXTRA_SCALE_FACTOR, 1f)
+
+            }
+        }
+
     }
 
     private fun showAttachmentPicker() {
@@ -2320,16 +2340,7 @@ class ThreadActivity : SimpleActivity(), SelectShoutImageDialogListener {
         }
     }
 
-    // Shout image dialog listener
+    // Shout image prepare activity listener
 
-    override fun onImageSelectorDialogPositiveClick(
-        dialog: DialogFragment?,
-        result: PrepareImageActivity.ShoutImageSelection?
-    ) {
-        TODO("Not yet implemented")
-    }
 
-    override fun onImageSelectorDialogNegativeClick(dialog: DialogFragment?) {
-        TODO("Not yet implemented")
-    }
 }

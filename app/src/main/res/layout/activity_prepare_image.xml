@@ -33,7 +33,6 @@
                     android:layout_gravity="center_horizontal"
                     android:drawableLeft="@android:drawable/ic_menu_gallery"
                     android:minHeight="32dp"
-                    android:onClick="selectImage"
                     android:text="Select Image" />
 
                 <ImageView
