@@ -208,8 +208,8 @@ import org.fossify.messages.helpers.IS_SHOUT_CONVERSATION
 import org.fossify.messages.helpers.SESSION_ID_EXTRA
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.models.shout.ThreadId
-import org.gisa.shout.dialogs.PrepareImageActivity
-import org.gisa.shout.dialogs.PrepareImageActivity.SelectShoutImageDialogListener
+import org.fossify.messages.activities.PrepareImageActivity
+import org.fossify.messages.activities.PrepareImageActivity.SelectShoutImageDialogListener
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.TransportDecodingUtils

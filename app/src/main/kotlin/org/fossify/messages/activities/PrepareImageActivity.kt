@@ -1,34 +1,27 @@
-package org.gisa.shout.dialogs
+package org.fossify.messages.activities
 
 import android.app.Activity
-import android.content.*
+import android.content.ContentResolver
+import android.content.Intent
+import android.content.SharedPreferences
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
 import android.util.Log
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
-import android.widget.*
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import androidx.annotation.ColorInt
-import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
-import androidx.fragment.app.Fragment
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.messages.R
-import org.fossify.messages.activities.SimpleActivity
-import org.fossify.messages.databinding.ActivityNewConversationBinding
-import org.fossify.messages.databinding.ActivityNewConversationBinding.inflate
 import org.fossify.messages.databinding.ActivityPrepareImageBinding
 import org.gisa.shout.Constants
-import org.gisa.shout.Constants.TAG
 import org.gisa.shout.services.encryption.EncryptionUtils
 import org.gisa.shout.services.images.ImageUtils
 import java.io.IOException
-import java.text.MessageFormat
-import kotlin.getValue
 
 class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListener {
 
@@ -55,6 +48,7 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val context = applicationContext
+
         imageUtils = ImageUtils(context)
         encryptionUtils = EncryptionUtils(context)
 
@@ -64,6 +58,9 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
         setupSpinners()
         this.sharedPref = getPreferences(MODE_PRIVATE)
 //        setupAlertDialog()
+
+        val view = binding.root
+        setContentView(view)
     }
 
     private fun setupSpinners() {
@@ -202,7 +199,7 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
 //                }
             } catch (e: Exception) {
                 e.printStackTrace()
-                Log.e(TAG, "Problem updating message count!")
+                Log.e(Constants.TAG, "Problem updating message count!")
             }
         } else {
             binding.tvMessageCount.text = ""
@@ -221,7 +218,7 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (resultCode == Activity.RESULT_OK) {
+        if (resultCode == RESULT_OK) {
             if (requestCode == SELECT_IMAGE) {
                 imageUri = data?.data
                 updatePreview()
