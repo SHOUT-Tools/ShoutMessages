@@ -14,6 +14,7 @@ import android.util.Log
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import androidx.activity.viewModels
 import androidx.annotation.ColorInt
 import androidx.fragment.app.DialogFragment
 import org.fossify.commons.extensions.viewBinding
@@ -25,8 +26,6 @@ import org.gisa.shout.services.images.ImageUtils
 import java.io.IOException
 
 class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListener {
-
-
 
     // UI elements
 
@@ -99,14 +98,23 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
         builder.setView(binding.layout)
             .setPositiveButton("Select") { dialog, id ->
                 if (imageUri != null) {
-                    val res = ShoutImageSelection(imageUri, quality, scaleFactor)
 
+                    // TODO: Or just return processed image?
+
+                    val resultIntent = Intent().apply {
+                        putExtra(Constants.EXTRA_IMAGE_URI, imageUri)
+                        putExtra(Constants.EXTRA_QUALITY, quality)
+                        putExtra(Constants.EXTRA_SCALE_FACTOR, scaleFactor)
+                    }
+                    setResult(Activity.RESULT_OK, resultIntent)
+                    finish()
                 }
             }
             .setNegativeButton(
                 org.fossify.commons.R.string.cancel
             ) { dialog, id ->
-                // TODO: Cancel
+                setResult(Activity.RESULT_CANCELED)
+                finish()
             }
         return builder.create()
     }
