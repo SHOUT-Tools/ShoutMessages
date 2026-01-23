@@ -168,6 +168,17 @@
             android:label="@string/conversation_details"
             android:parentActivityName=".activities.ThreadActivity" />
 
+        <activity android:name=".activities.PrepareImageActivity"
+            android:configChanges="orientation"
+            android:exported="false"
+            android:label="Prepare image for Shout"
+            android:parentActivityName=".activities.ThreadActivity"
+        />
+
+        />
+
+
+
         <service
             android:name=".services.HeadlessSmsSendService"
             android:exported="true"

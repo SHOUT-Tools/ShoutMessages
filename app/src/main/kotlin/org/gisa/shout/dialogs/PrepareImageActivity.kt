@@ -1,7 +1,6 @@
 package org.gisa.shout.dialogs
 
 import android.app.Activity
-import android.app.Dialog
 import android.content.*
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -17,21 +16,27 @@ import androidx.annotation.ColorInt
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
+import org.fossify.commons.extensions.viewBinding
 import org.fossify.messages.R
-import org.fossify.messages.databinding.FragmentSelectImageBinding
+import org.fossify.messages.activities.SimpleActivity
+import org.fossify.messages.databinding.ActivityNewConversationBinding
+import org.fossify.messages.databinding.ActivityNewConversationBinding.inflate
+import org.fossify.messages.databinding.ActivityPrepareImageBinding
 import org.gisa.shout.Constants
 import org.gisa.shout.Constants.TAG
+import org.gisa.shout.services.encryption.EncryptionUtils
 import org.gisa.shout.services.images.ImageUtils
 import java.io.IOException
 import java.text.MessageFormat
+import kotlin.getValue
 
-class SelectImageForShoutFragment : DialogFragment(), AdapterView.OnItemSelectedListener {
-    private val sendStyle: Constants.SMS_SEND_STYLE = Constants.SMS_SEND_STYLE.SMS_APP_INTENT
+class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListener {
 
     // UI elements
 
     var listener: SelectShoutImageDialogListener? = null
     private var contentResolver: ContentResolver? = null
+
 
     // Activity state vars
     var imageUri: Uri? = null
@@ -42,82 +47,66 @@ class SelectImageForShoutFragment : DialogFragment(), AdapterView.OnItemSelected
     var sharedPref: SharedPreferences? = null
     private var activity: Activity? = null
 
-    private var _binding: FragmentSelectImageBinding? = null
-    private val binding get() = _binding!!
+    private val binding by viewBinding(ActivityPrepareImageBinding::inflate)
 
     private lateinit var imageUtils: ImageUtils
+    private lateinit var encryptionUtils: EncryptionUtils
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
-        _binding = FragmentSelectImageBinding.inflate(layoutInflater)
-        val view = binding.root
-        return view
-    }
-
-    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        val context = requireActivity().applicationContext
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val context = applicationContext
         imageUtils = ImageUtils(context)
-
-        this.contentResolver = requireActivity().contentResolver
+        encryptionUtils = EncryptionUtils(context)
 
         binding.select.setOnClickListener { openImagePicker() }
         binding.tvImageCaption.visibility = View.INVISIBLE
 
+        setupSpinners()
+        this.sharedPref = getPreferences(MODE_PRIVATE)
+//        setupAlertDialog()
+    }
 
+    private fun setupSpinners() {
         // Set quality spinner options
         val adapter = ArrayAdapter.createFromResource(
-            context,
+            applicationContext,
             R.array.qualityOptions, android.R.layout.simple_spinner_item
         )
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         binding.spinnerQuality.apply {
             setAdapter(adapter)
-            onItemSelectedListener = this@SelectImageForShoutFragment
+            onItemSelectedListener = this@PrepareImageActivity
             setSelection(0)
         }
 
         // Set downscale spinner options
         val adapterDownscale = ArrayAdapter.createFromResource(
-            context,
+            applicationContext,
             R.array.downscaleOptions, android.R.layout.simple_spinner_item
         )
         adapterDownscale.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
 
         binding.spinnerDownscale.apply {
             setAdapter(adapterDownscale)
-            onItemSelectedListener = this@SelectImageForShoutFragment
+            onItemSelectedListener = this@PrepareImageActivity
             setSelection(2)
         }
-
-        this.sharedPref = requireActivity().getPreferences(Context.MODE_PRIVATE)
-
-        val f: Fragment = this
-
-        val builder = AlertDialog.Builder(context)
-        builder.setView(binding.layout)
-            .setPositiveButton("Select", object : DialogInterface.OnClickListener {
-                override fun onClick(dialog: DialogInterface?, id: Int) {
-                    if (imageUri != null) {
-                        val res = ShoutImageSelection(imageUri, quality, scaleFactor)
-                        listener!!.onImageSelectorDialogPositiveClick(this@SelectImageForShoutFragment, res)
-                    }
-                }
-            })
-            .setNegativeButton(
-                org.fossify.commons.R.string.cancel
-            ) { dialog, id -> listener!!.onImageSelectorDialogNegativeClick(this@SelectImageForShoutFragment) }
-        return builder.create()
     }
 
-    override fun onAttach(context: Context) {
-        super.onAttach(context)
-        try {
-            listener = context as SelectShoutImageDialogListener
-        } catch (e: ClassCastException) {
-            throw ClassCastException(
-                this@SelectImageForShoutFragment.activity.toString()
-                    + " must implement SendDialogListener"
-            )
-        }
+    private fun setupAlertDialog() {
+//        val builder = AlertDialog.Builder(applicationContext)
+//
+//        builder.setView(binding.layout)
+//            .setPositiveButton("Select") { dialog, id ->
+//                if (imageUri != null) {
+//                    val res = ShoutImageSelection(imageUri, quality, scaleFactor)
+//                    listener!!.onImageSelectorDialogPositiveClick(this@PrepareImageActivity, res)
+//                }
+//            }
+//            .setNegativeButton(
+//                org.fossify.commons.R.string.cancel
+//            ) { dialog, id -> listener!!.onImageSelectorDialogNegativeClick(this@PrepareImageActivity) }
+//        return builder.create()
     }
 
     interface SelectShoutImageDialogListener {
@@ -152,7 +141,7 @@ class SelectImageForShoutFragment : DialogFragment(), AdapterView.OnItemSelected
 
     fun maybeUpdateSelectButton() {
         val canSelect = this.canSelectImage()
-        (dialog as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = canSelect
+//        (dialog as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = canSelect
     }
 
     val imageResolution: String
@@ -194,17 +183,23 @@ class SelectImageForShoutFragment : DialogFragment(), AdapterView.OnItemSelected
     fun updateMessageCountEstimate() {
         if (imageUri != null) {
             try {
-                TODO("Encrypt content to estimate number of messages")
-//                this.messageCoder.encryptContent(ImageSelectionWithParameters(imageUri, this.quality, this.scaleFactor))
-//                this.n_messages = this.messageCoder.countMessagesNeeded()
-                val over_warn_limit = this.n_messages > Constants.WARN_MESSAGES
-                val over_paste_limit = this.n_messages > Constants.PASTE_MESSAGE_LIMIT
-                val n_messages_text = MessageFormat.format("Approximately {0} messages required", this.n_messages)
-                Log.d(TAG, n_messages_text)
                 binding.tvMessageCount.apply {
-                    setText(n_messages_text)
+                    setText("TODO: Encrypt content to estimate number of messages")
 //                    setTextColor(this.messageCountTextColor)
                 }
+                return
+
+//                TODO("Encrypt content to estimate number of messages")
+////                this.messageCoder.encryptContent(ImageSelectionWithParameters(imageUri, this.quality, this.scaleFactor))
+////                this.n_messages = this.messageCoder.countMessagesNeeded()
+//                val over_warn_limit = this.n_messages > Constants.WARN_MESSAGES
+//                val over_paste_limit = this.n_messages > Constants.PASTE_MESSAGE_LIMIT
+//                val n_messages_text = MessageFormat.format("Approximately {0} messages required", this.n_messages)
+//                Log.d(TAG, n_messages_text)
+//                binding.tvMessageCount.apply {
+//                    setText(n_messages_text)
+////                    setTextColor(this.messageCountTextColor)
+//                }
             } catch (e: Exception) {
                 e.printStackTrace()
                 Log.e(TAG, "Problem updating message count!")

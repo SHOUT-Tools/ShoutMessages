@@ -47,7 +47,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
-import androidx.fragment.app.commit
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.gson.Gson
@@ -209,8 +208,8 @@ import org.fossify.messages.helpers.IS_SHOUT_CONVERSATION
 import org.fossify.messages.helpers.SESSION_ID_EXTRA
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.models.shout.ThreadId
-import org.gisa.shout.dialogs.SelectImageForShoutFragment
-import org.gisa.shout.dialogs.SelectImageForShoutFragment.SelectShoutImageDialogListener
+import org.gisa.shout.dialogs.PrepareImageActivity
+import org.gisa.shout.dialogs.PrepareImageActivity.SelectShoutImageDialogListener
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.TransportDecodingUtils
@@ -1503,16 +1502,9 @@ class ThreadActivity : SimpleActivity(), SelectShoutImageDialogListener {
 
     private fun launchShoutGetContentIntent(mimeTypes: Array<String>, requestCode: Int) {
         // TODO: Allow other mimetypes besides images.
-        val bundle = bundleOf("some_int" to 0)
 
-        supportFragmentManager.commit {
-            setReorderingAllowed(true)
-            add(
-                R.id.fragment_container_view,
-                SelectImageForShoutFragment::class.java,
-                bundle
-            )
-        }
+        val i = Intent(this, PrepareImageActivity::class.java)
+        startActivity(i)
     }
 
     private fun launchPickContactIntent() {
@@ -2332,7 +2324,7 @@ class ThreadActivity : SimpleActivity(), SelectShoutImageDialogListener {
 
     override fun onImageSelectorDialogPositiveClick(
         dialog: DialogFragment?,
-        result: SelectImageForShoutFragment.ShoutImageSelection?
+        result: PrepareImageActivity.ShoutImageSelection?
     ) {
         TODO("Not yet implemented")
     }
