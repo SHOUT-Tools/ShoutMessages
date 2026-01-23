@@ -73,6 +73,7 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
             R.array.qualityOptions, android.R.layout.simple_spinner_item
         )
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+
         binding.spinnerQuality.apply {
             setAdapter(adapter)
             onItemSelectedListener = this@PrepareImageActivity
@@ -192,9 +193,7 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
             try {
                 binding.tvMessageCount.apply {
                     val bytes = getBytesForImage() ?: return
-                    val threadId = getThreadId()
-                    if (threadId < 1 ) { throw Error("Could not get thread ID") }
-                    val sendableShoutTexts = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, threadId)
+                    val sendableShoutTexts = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, getThreadId())
                     numMessages = sendableShoutTexts.count()
                     val shouldWarnOfTooManyMessages = numMessages > Constants.WARN_MESSAGES
                     val overPasteLimit = numMessages > Constants.PASTE_MESSAGE_LIMIT
@@ -247,7 +246,7 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
     }
 
     fun getThreadId(): ThreadId {
-        val id = intent.getLongExtra(Constants.EXTRA_IMAGE_URI, 0)
+        val id = intent.getLongExtra(Constants.EXTRA_THREAD_ID, 0)
         return id
 
     }
