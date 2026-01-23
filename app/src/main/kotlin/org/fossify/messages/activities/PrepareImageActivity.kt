@@ -2,7 +2,6 @@ package org.fossify.messages.activities
 
 import android.app.Activity
 import android.app.AlertDialog
-import android.content.ContentResolver
 import android.content.Intent
 import android.content.SharedPreferences
 import android.graphics.Bitmap
@@ -28,8 +27,6 @@ import java.io.IOException
 class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListener {
 
     // UI elements
-
-    private var contentResolver: ContentResolver? = null
 
 
     // Activity state vars
@@ -162,7 +159,7 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
     fun updatePreview() {
         if (imageUri != null) {
             try {
-                this.bmpImagePreview = imageUtils.getCompressedScaledBitmap(this.contentResolver, this.imageUri, this.scaleFactor, quality)
+                this.bmpImagePreview = imageUtils.getCompressedScaledBitmap(this.imageUri, this.scaleFactor, quality)
                 binding.imageView.apply {
                     setImageBitmap(bmpImagePreview)
                 }

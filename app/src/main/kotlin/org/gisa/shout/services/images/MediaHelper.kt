@@ -5,19 +5,21 @@ import android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.Environment
 import android.provider.MediaStore
-import android.util.Log
-import androidx.core.content.FileProvider
-import org.gisa.shout.Constants
 import java.io.*
 import java.util.Objects
+import androidx.core.graphics.scale
+
 
 class ImageUtils(val context: Context) {
 
-    @Throws(IOException::class)
-    fun saveCompressedImageLocallySupportingA9(cx: Context, cr: ContentResolver, filename: String?, bitmap: Bitmap): Uri {
+    private val contentResolver = context.contentResolver
+
+    // TODO: Understand what this is
+    fun saveCompressedImageLocallySupportingA9(filename: String?, bitmap: Bitmap): Uri {
         val imageUri: Uri?
         val fos: OutputStream?
         val type = ".webp" // Or .jpg
@@ -28,31 +30,31 @@ class ImageUtils(val context: Context) {
         contentValues.put(MediaStore.MediaColumns.DISPLAY_NAME, filenameWithType)
         contentValues.put(MediaStore.MediaColumns.MIME_TYPE, "image/webp")
         contentValues.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES)
-        imageUri = cr.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues)
-        fos = cr.openOutputStream(Objects.requireNonNull<Uri?>(imageUri))
+
+        imageUri = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues)
+
+        fos = contentResolver.openOutputStream(Objects.requireNonNull<Uri?>(imageUri))
 
         bitmap.compress(Bitmap.CompressFormat.WEBP, 100, fos!!)
         Objects.requireNonNull<OutputStream?>(fos).close()
         return imageUri!!
     }
 
-    @Throws(IOException::class)
-    fun getScaledBitmap(cr: ContentResolver?, imageUri: Uri?, scaleFactor: Float): Bitmap {
-        var bitmap = MediaStore.Images.Media.getBitmap(cr, imageUri)
+    fun getScaledBitmap(imageUri: Uri?, scaleFactor: Float): Bitmap {
+        if (imageUri == null) { throw Error("Needed an imageUri to get scaled bitmap but it was null.") }
+
+        val source: ImageDecoder.Source = ImageDecoder.createSource(contentResolver, imageUri)
+        var bitmap = ImageDecoder.decodeBitmap(source)
+
         if (scaleFactor < 1.0f) {
             // Downsize bitmap
-            bitmap = Bitmap.createScaledBitmap(
-                bitmap,
-                (bitmap.getWidth() * scaleFactor).toInt(),
-                (bitmap.getHeight() * scaleFactor).toInt(), true
-            )
+            bitmap = bitmap.scale((bitmap.getWidth() * scaleFactor).toInt(), (bitmap.getHeight() * scaleFactor).toInt())
         }
         return bitmap
     }
 
-    @Throws(IOException::class)
-    fun getCompressedScaledBitmap(cr: ContentResolver?, imageUri: Uri?, scaleFactor: Float, quality: Int): Bitmap? {
-        val bmp = getScaledBitmap(cr, imageUri, scaleFactor)
+    fun getCompressedScaledBitmap(imageUri: Uri?, scaleFactor: Float, quality: Int): Bitmap? {
+        val bmp = getScaledBitmap(imageUri, scaleFactor)
         val out = ByteArrayOutputStream()
         bmp.compress(Bitmap.CompressFormat.JPEG, quality, out)
         return BitmapFactory.decodeStream(ByteArrayInputStream(out.toByteArray()))
