@@ -33,8 +33,8 @@ class EncryptionUtils(val context: Context) {
 
 
 
-    fun encryptWithCipher(plainBytes: ByteArray, threadId: ThreadId): ByteArray {
-        val newCipher = AesGcmCipher(threadId, context)
+    fun encryptWithCipher(plainBytes: ByteArray, sessionId: ShoutSessionId): ByteArray {
+        val newCipher = AesGcmCipher(sessionId, context)
         return newCipher.doEncrypt(plainBytes)
     }
 

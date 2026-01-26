@@ -11,6 +11,7 @@ import org.gisa.shout.Constants
 import org.gisa.shout.Constants.MAX_CONTENT_LENGTH_PER_PART
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutMessagePart
+import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 import org.gisa.shout.services.encryption.EncryptedStringChunk
@@ -31,18 +32,18 @@ class TransportEncodingUtils(context: Context) {
 
     // EncodeAndEncrypt() is the starting point for all Shout encoding and encrypting of chat messages (see SendingUtils for handshakes, ratchets, error messages, etc.)
 
-    fun encodeAndEncrypt(untouchedPlaintext: String, category: ShoutSMSCategory, threadId: ThreadId): List<SendableShoutString> {
+    fun encodeAndEncrypt(untouchedPlaintext: String, category: ShoutSMSCategory, sessionId: ShoutSessionId): List<SendableShoutString> {
         val plainBytes = untouchedPlaintext.toByteArray(Charsets.UTF_8)
-        return encodeAndEncryptData(plainBytes, category, threadId)
+        return encodeAndEncryptData(plainBytes, category, sessionId)
     }
 
-    fun encodeAndEncryptData(plainBytes: ByteArray, category: ShoutSMSCategory, threadId: ThreadId): List<SendableShoutString> {
+    fun encodeAndEncryptData(plainBytes: ByteArray, category: ShoutSMSCategory, sessionId: ShoutSessionId): List<SendableShoutString> {
 
         val plainBytesWithContentMetadata = ContentMeta.hitchUpToPlainbytes(plainBytes, category)
 
         validatePlainBytesWithContentMetadata(plainBytesWithContentMetadata)
 
-        val ciphertext = encryptionUtils.encryptWithCipher(plainBytesWithContentMetadata, threadId)
+        val ciphertext = encryptionUtils.encryptWithCipher(plainBytesWithContentMetadata, sessionId)
 
         // Note: For demo purposes we've disabled the nonce + auth that
 //        val completeEncryptedBytes = encryptionUtils.secureCiphertextWithEntropyAndAuth(ciphertext)

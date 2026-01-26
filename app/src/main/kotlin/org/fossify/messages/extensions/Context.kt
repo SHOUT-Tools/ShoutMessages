@@ -83,6 +83,7 @@ import org.fossify.messages.interfaces.ShoutsDao
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutMessagePartsDao
 import org.fossify.messages.models.shout.ThreadId
+import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.TransportEncodingUtils
 import org.gisa.shout.services.codec.ReassemblyUtils
 import org.gisa.shout.services.content.handlers.DecryptedMessageUtils
@@ -1107,6 +1108,17 @@ fun Context.getThreadId(addresses: Set<String>): Long {
         0L
     }
 }
+
+// Begin: Shout stuff
+fun Context.getSessionId(address: String): ShoutSessionId {
+
+}
+
+fun Context.getSessionId(threadId: ThreadId): ShoutSessionId? {
+    
+}
+
+// End: Shout stuff
 
 fun Context.showReceivedMessageNotification(
     messageId: Long,

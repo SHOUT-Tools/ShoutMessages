@@ -30,8 +30,6 @@ import java.text.MessageFormat
 
 class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListener {
 
-    // UI elements
-
 
     // Activity state vars
     var imageUri: Uri? = null
@@ -199,7 +197,7 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
                     val overPasteLimit = numMessages > Constants.PASTE_MESSAGE_LIMIT
                     val messagesText = MessageFormat.format("Approximately {0} messages required", numMessages)
                     binding.tvMessageCount.apply {
-                        setText(messagesText)
+                        text = messagesText
                     }
 
                     return

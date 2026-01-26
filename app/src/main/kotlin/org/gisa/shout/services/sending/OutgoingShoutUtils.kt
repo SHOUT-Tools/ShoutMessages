@@ -79,10 +79,9 @@ class OutgoingShoutUtils(val context: Context) {
         shoutSmsCategory: ShoutSMSCategory
     ): ThreadId {
 
-        val threadIdForEncoding = context.getThreadId(addresses.toSet()) // Does this get our threadId? Don't we really want session ID instead?
+        val sessionId = context.getSessionId(addresses.toSet())
 
-        // TODO: Should this not be Session ID? How is it finding the Session?
-        val shoutTexts = transportEncodingUtils.encodeAndEncrypt(text, shoutSmsCategory, threadIdForEncoding)
+        val shoutTexts = transportEncodingUtils.encodeAndEncrypt(text, shoutSmsCategory, sessionId)
 
         for (text in shoutTexts) {
 
