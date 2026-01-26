@@ -106,5 +106,6 @@ object Constants {
     val EXTRA_IMAGE_QUALITY = "extra_quality"
 
     val EXTRA_SESSION_ID = "extra_session_id"
+    val EXTRA_ESTIMATED_NUM_SHOUTS = "extra_estimated_num_shouts"
 
 }

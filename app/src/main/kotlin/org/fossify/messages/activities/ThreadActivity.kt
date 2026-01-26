@@ -240,7 +240,9 @@ class ThreadActivity : SimpleActivity() {
     private var participants = ArrayList<SimpleContact>()
     private var privateContacts = ArrayList<SimpleContact>()
     private var messages = ArrayList<Message>()
+
     private var shouts = ArrayList<Shout>()
+
     private val availableSIMCards = ArrayList<SIMCard>()
     private var lastAttachmentUri: String? = null
     private var capturedImageUri: Uri? = null
@@ -259,6 +261,9 @@ class ThreadActivity : SimpleActivity() {
     private var isSendingShoutMessages: Boolean = true
 
     private var isAttachmentPickerVisible = false
+
+
+    private var estimatedNumShoutsForAttachment: Int? = null
 
     private lateinit var transportEncodingUtils: TransportEncodingUtils
     private lateinit var transportDecodingUtils: TransportDecodingUtils
@@ -2204,12 +2209,12 @@ class ThreadActivity : SimpleActivity() {
                 val imageUri = data.getStringExtra(Constants.EXTRA_IMAGE_URI)?.toUri()
                 val quality = data.getIntExtra(Constants.EXTRA_IMAGE_QUALITY, 100)
                 val scaleFactor = data.getFloatExtra(Constants.EXTRA_IMAGE_SCALE_FACTOR, 1f)
+                val estimatedNumShouts = data.getIntExtra(Constants.EXTRA_ESTIMATED_NUM_SHOUTS, 0)
 
                 imageUri?.let {
                     val processedImage = imageUtils.getCompressedScaledBitmap(it, scaleFactor, quality) ?: throw Error("Trouble preparing bitmap for Shout attachment")
                     prepareShoutAttachment(processedImage)
-
-                    // TODO: Where do we attach things normally? send this.
+                    estimatedNumShoutsForAttachment = estimatedNumShouts
                 }
 
             }
@@ -2336,6 +2341,7 @@ class ThreadActivity : SimpleActivity() {
                 }
             }
         }
+        updateEstimatedNumShoutsUI()
     }
 
     private suspend fun getShoutsForConversation(): ArrayList<Shout>? {
@@ -2358,7 +2364,6 @@ class ThreadActivity : SimpleActivity() {
             val filename = getShoutImageFilename()
             val newUri = imageUtils.saveCompressedImageLocally(filename, bitmap)
             addAttachment(newUri)
-//            updateEstimateOfShoutMessages(bitmap)
         }
         catch(e: Exception) {
             throw e
@@ -2368,6 +2373,13 @@ class ThreadActivity : SimpleActivity() {
     private fun getShoutImageFilename(): String {
         return "temp.jpg"   // TODO: Make dynamic
     }
+
+    private fun updateEstimatedNumShoutsUI() {
+        val total = estimatedNumShoutsForAttachment + 0
+        // TODO: Estimate num for text.
+        // TODO: Find where to update this on screen.
+    }
+
 
 
 }
