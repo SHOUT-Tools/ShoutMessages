@@ -55,6 +55,12 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
             openImagePicker()
         }
         binding.tvImageCaption.visibility = View.INVISIBLE
+        binding.buttonSend.setOnClickListener {
+            handleConfirmImage()
+        }
+        binding.buttonCancel.setOnClickListener {
+            handleCancelActivity()
+        }
 
         setupSpinners()
         this.sharedPref = getPreferences(MODE_PRIVATE)
