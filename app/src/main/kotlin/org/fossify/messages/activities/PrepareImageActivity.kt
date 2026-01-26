@@ -58,7 +58,6 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
 
         setupSpinners()
         this.sharedPref = getPreferences(MODE_PRIVATE)
-        setupAcceptImageDialog()
 
         val view = binding.root
         setContentView(view)
@@ -92,32 +91,24 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
         }
     }
 
-    private fun setupAcceptImageDialog(): AlertDialog {
-        val builder = AlertDialog.Builder(applicationContext)
+    private fun handleConfirmImage() {
+        if (imageUri != null) {
 
-        builder.setView(binding.layout)
-            .setPositiveButton("Select") { dialog, id ->
-                if (imageUri != null) {
+            val resultIntent = Intent().apply {
+                putExtra(Constants.EXTRA_IMAGE_URI, imageUri.toString())
+                putExtra(Constants.EXTRA_IMAGE_SCALE_FACTOR, scaleFactor)
+                putExtra(Constants.EXTRA_IMAGE_QUALITY, quality)
 
-                    val resultIntent = Intent().apply {
-                        putExtra(Constants.EXTRA_IMAGE_URI, imageUri.toString())
-                        putExtra(Constants.EXTRA_IMAGE_SCALE_FACTOR, scaleFactor)
-                        putExtra(Constants.EXTRA_IMAGE_QUALITY, quality)
-
-                    }
-                    setResult(Activity.RESULT_OK, resultIntent)
-                    finish()
-                }
             }
-            .setNegativeButton(
-                org.fossify.commons.R.string.cancel
-            ) { dialog, id ->
-                setResult(Activity.RESULT_CANCELED)
-                finish()
-            }
-        return builder.create()
+            setResult(Activity.RESULT_OK, resultIntent)
+            finish()
+        }
     }
 
+    private fun handleCancelActivity() {
+        setResult(Activity.RESULT_CANCELED)
+        finish()
+    }
 
     override fun onItemSelected(parent: AdapterView<*>, view: View?, pos: Int, id: Long) {
         val r = resources
@@ -190,7 +181,7 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
             try {
                 binding.tvMessageCount.apply {
                     val bytes = getBytesForImage() ?: return
-                    val sendableShoutTexts = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, getThreadId())
+                    val sendableShoutTexts = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, getSessionId())
                     numMessages = sendableShoutTexts.count()
                     val shouldWarnOfTooManyMessages = numMessages > Constants.WARN_MESSAGES
                     val overPasteLimit = numMessages > Constants.PASTE_MESSAGE_LIMIT
@@ -242,8 +233,8 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
         maybeUpdateSelectButton()
     }
 
-    fun getThreadId(): ThreadId {
-        val id = intent.getLongExtra(Constants.EXTRA_THREAD_ID, 0)
+    fun getSessionId(): ThreadId {
+        val id = intent.getLongExtra(Constants.EXTRA_SESSION_ID, 0)
         return id
 
     }

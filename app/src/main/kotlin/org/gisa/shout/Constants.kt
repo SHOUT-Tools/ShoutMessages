@@ -105,4 +105,6 @@ object Constants {
     val EXTRA_IMAGE_SCALE_FACTOR = "extra_scale"
     val EXTRA_IMAGE_QUALITY = "extra_quality"
 
+    val EXTRA_SESSION_ID = "extra_session_id"
+
 }

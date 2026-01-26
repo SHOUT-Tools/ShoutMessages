@@ -136,6 +136,7 @@ import org.fossify.messages.extensions.getSmsDraft
 import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.getThreadParticipants
 import org.fossify.messages.extensions.getThreadTitle
+import org.fossify.messages.extensions.imageUtils
 import org.fossify.messages.extensions.indexOfFirstOrNull
 import org.fossify.messages.extensions.isGifMimeType
 import org.fossify.messages.extensions.isImageMimeType
@@ -1503,7 +1504,7 @@ class ThreadActivity : SimpleActivity() {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "*/*"
             putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes)
-            putExtra(Constants.EXTRA_THREAD_ID, threadId)
+            putExtra(Constants.EXTRA_SESSION_ID, sessionId)
             launchActivityForResult(this, requestCode)
         }
     }
@@ -2358,6 +2359,9 @@ class ThreadActivity : SimpleActivity() {
             val newUri = imageUtils.saveCompressedImageLocally(filename, bitmap)
             addAttachment(newUri)
 //            updateEstimateOfShoutMessages(bitmap)
+        }
+        catch(e: Exception) {
+            throw e
         }
     }
 

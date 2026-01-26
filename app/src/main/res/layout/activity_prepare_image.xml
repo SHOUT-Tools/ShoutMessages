@@ -33,6 +33,7 @@
                     android:layout_gravity="center_horizontal"
                     android:drawableLeft="@android:drawable/ic_menu_gallery"
                     android:minHeight="32dp"
+                    style="@style/Widget.MaterialComponents.Button.TextButton"
                     android:text="Select Image" />
 
                 <ImageView
@@ -103,7 +104,35 @@
                     android:textAlignment="center"
                     android:text="--" />
 
+                <LinearLayout
+                    android:id="@+id/sendOrCancel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/send"
+                        android:text="Done"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        style="@style/Widget.MaterialComponents.Button.TextButton"
+                        />
+                    <Button
+                        android:id="@+id/cancel"
+                        android:text="Cancel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        style="@style/Widget.MaterialComponents.Button.TextButton"
+                        />
+
+                </LinearLayout>
+
             </LinearLayout>
+
+
         </ScrollView>
+
+
+
     </LinearLayout>
 </LinearLayout>
