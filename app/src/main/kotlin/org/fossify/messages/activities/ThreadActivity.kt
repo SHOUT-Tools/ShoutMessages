@@ -38,6 +38,7 @@ import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.res.ResourcesCompat
@@ -269,7 +270,7 @@ class ThreadActivity : SimpleActivity() {
     private val estimateTotalNumMessagesForShout: Int
         get() = (estimatedNumMessagesForShoutAttachment + estimateNumMessagesForShoutText)
 
-    private val isLargeNumberOfSMSMessages: Boolean
+    private val isPotentiallyALargeSMSBurst: Boolean
         get() = estimateTotalNumMessagesForShout > Constants.WARN_IF_THIS_MANY_MESSAGES
 
     private lateinit var transportEncodingUtils: TransportEncodingUtils
@@ -1733,11 +1734,30 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
+    private fun showSMSBurstWarning() {
+        val builder = AlertDialog.Builder(applicationContext)
+            .setTitle("Send large number of SMS messages?")
+            .setMessage("You are about to send a private message broken up into $estimateTotalNumMessagesForShout parts. Depending on your phone plan, this could be expensive. Are you sure?")
+            .setPositiveButton("Yes, go ahead") { dialog, which ->
+
+            }
+            .setNegativeButton("Cancel") { dialog, which ->
+
+            }
+        val dialog = builder.create()
+        dialog.show()
+    }
+
     private fun sendImmediateMessage(text: String, subscriptionId: Int): ThreadId? {
-        if (isLargeNumberOfShouts)
-
+        if (isPotentiallyALargeSMSBurst) {
+            showSMSBurstWarning()
+            return null
+        } else {
+            goAheadAndSendImmediateMessage(text, subscriptionId)
         }
+    }
 
+    private fun goAheadAndSendImmediateMessage(text: String, subscriptionId: Int): ThreadId? {
         val addresses = participants.getAddresses()
         val attachments = buildMessageAttachments()
         var potentialThreadIdNeededForShoutBinding: ThreadId? = null
@@ -1772,7 +1792,6 @@ class ThreadActivity : SimpleActivity() {
             }
             clearCurrentMessage()
             return threadId
-
 
         } catch (e: Exception) {
             showErrorToast(e)
@@ -2388,7 +2407,6 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun updateEstimatedNumShoutsUI() {
-        val total = estimatedNumShoutsForAttachment + 0
         // TODO: Estimate num for text.
         // TODO: Find where to update this on screen.
     }
