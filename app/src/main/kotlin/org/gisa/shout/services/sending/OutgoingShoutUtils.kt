@@ -20,6 +20,7 @@ import org.gisa.shout.services.codec.Ciphertext
 import org.gisa.shout.services.content.handlers.ShoutConversationRecord
 import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 import androidx.core.net.toUri
+import org.fossify.messages.extensions.getSessionId
 
 /**
  * These functions add Shoutified encrypted text and data and control messages to the default sending functions in Messaging.
@@ -79,7 +80,8 @@ class OutgoingShoutUtils(val context: Context) {
         shoutSmsCategory: ShoutSMSCategory
     ): ThreadId {
 
-        val sessionId = context.getSessionId(addresses.toSet())
+        val address = addresses.elementAt(0)
+        val sessionId = context.getSessionId(address) ?: throw Error("Could not retrieve session ID for $address")
 
         val shoutTexts = transportEncodingUtils.encodeAndEncrypt(text, shoutSmsCategory, sessionId)
 

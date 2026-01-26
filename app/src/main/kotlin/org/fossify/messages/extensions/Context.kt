@@ -96,6 +96,7 @@ import org.gisa.shout.services.content.handlers.IncomingHandshakeMessagesUtils
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.services.demo.DemoUtils
 import org.gisa.shout.services.encryption.SecureStorageUtils
+import org.gisa.shout.services.images.ImageUtils
 import org.gisa.shout.services.notifications.NotificationUtils
 import org.gisa.shout.services.sending.OutgoingShoutUtils
 
@@ -184,6 +185,9 @@ val Context.smsSender
 
 val Context.securePrefs
     get() = SecureStorageUtils(this)
+
+val Context.imageUtils
+    get() = ImageUtils(this)
 
 val Context.demoUtils
     get() = DemoUtils(this)
@@ -1110,12 +1114,12 @@ fun Context.getThreadId(addresses: Set<String>): Long {
 }
 
 // Begin: Shout stuff
-fun Context.getSessionId(address: String): ShoutSessionId {
-
+suspend fun Context.getSessionId(address: String): ShoutSessionId? {
+    return shoutSessionsDb.getShoutSessionWithPhoneNumber(address)?.id
 }
 
-fun Context.getSessionId(threadId: ThreadId): ShoutSessionId? {
-    
+suspend fun Context.getSessionId(threadId: ThreadId): ShoutSessionId? {
+    return shoutSessionsDb.getShoutSessionWithThreadId(threadId)?.id
 }
 
 // End: Shout stuff

@@ -41,6 +41,7 @@ import androidx.annotation.StringRes
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.net.toUri
 import androidx.core.os.bundleOf
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -216,6 +217,7 @@ import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.TransportDecodingUtils
 import org.gisa.shout.services.codec.TransportEncodingUtils
+import org.gisa.shout.services.images.ImageUtils
 
 
 class ThreadActivity : SimpleActivity() {
@@ -262,6 +264,8 @@ class ThreadActivity : SimpleActivity() {
 
     private lateinit var transportEncodingUtils: TransportEncodingUtils
     private lateinit var transportDecodingUtils: TransportDecodingUtils
+    private lateinit var imageUtils: ImageUtils
+
     private lateinit var shoutSessionDb: ShoutSessionsDao
 
     private var shoutChoosePhotoLaunch: ActivityResultLauncher<Intent>? = null
@@ -445,6 +449,8 @@ class ThreadActivity : SimpleActivity() {
     fun setupShoutFeatures() {
         transportDecodingUtils = this.applicationContext.transportDecodingUtils
         transportEncodingUtils = this.applicationContext.transportEncodingUtils
+        imageUtils = this.applicationContext.imageUtils
+
         shoutSessionDb = this.applicationContext.shoutSessionsDb
 
         val shoutRelationshipExistsForThisContact = intent.getBooleanExtra(IS_SHOUT_CONVERSATION, false)
@@ -2197,9 +2203,14 @@ class ThreadActivity : SimpleActivity() {
             if (result.resultCode == RESULT_OK) {
                 val data = result.data ?: return@registerForActivityResult
 
-                val imageUri = data.getStringExtra(Constants.EXTRA_IMAGE_URI)
-                val quality = data.getIntExtra(Constants.EXTRA_QUALITY, 100)
-                val scaleFactor = data.getFloatExtra(Constants.EXTRA_SCALE_FACTOR, 1f)
+                val imageUri = data.getStringExtra(Constants.EXTRA_IMAGE_URI)?.toUri()
+                val quality = data.getIntExtra(Constants.EXTRA_IMAGE_QUALITY, 100)
+                val scaleFactor = data.getFloatExtra(Constants.EXTRA_IMAGE_SCALE_FACTOR, 1f)
+
+                imageUri?.let {
+                    val processedImage = imageUtils.getCompressedScaledBitmap(it, scaleFactor, quality)
+                    // TODO: Where do we attach things normally? send this.
+                }
 
             }
         }

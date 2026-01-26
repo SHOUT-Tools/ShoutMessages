@@ -58,7 +58,7 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
 
         setupSpinners()
         this.sharedPref = getPreferences(MODE_PRIVATE)
-        setupAlertDialog()
+        setupAcceptImageDialog()
 
         val view = binding.root
         setContentView(view)
@@ -92,19 +92,18 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
         }
     }
 
-    private fun setupAlertDialog(): AlertDialog {
+    private fun setupAcceptImageDialog(): AlertDialog {
         val builder = AlertDialog.Builder(applicationContext)
 
         builder.setView(binding.layout)
             .setPositiveButton("Select") { dialog, id ->
                 if (imageUri != null) {
 
-                    // TODO: Or just return processed image?
-
                     val resultIntent = Intent().apply {
-                        putExtra(Constants.EXTRA_IMAGE_URI, imageUri)
-                        putExtra(Constants.EXTRA_QUALITY, quality)
-                        putExtra(Constants.EXTRA_SCALE_FACTOR, scaleFactor)
+                        putExtra(Constants.EXTRA_IMAGE_URI, imageUri.toString())
+                        putExtra(Constants.EXTRA_IMAGE_SCALE_FACTOR, scaleFactor)
+                        putExtra(Constants.EXTRA_IMAGE_QUALITY, quality)
+
                     }
                     setResult(Activity.RESULT_OK, resultIntent)
                     finish()
