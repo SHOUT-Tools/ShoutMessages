@@ -1,11 +1,11 @@
 package org.fossify.messages.activities
 
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.app.AlarmManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.drawable.LayerDrawable
 import android.media.MediaMetadataRetriever
@@ -42,13 +42,11 @@ import androidx.appcompat.content.res.AppCompatResources
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.net.toUri
-import androidx.core.os.bundleOf
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
-import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -211,7 +209,6 @@ import org.fossify.messages.helpers.IS_SHOUT_CONVERSATION
 import org.fossify.messages.helpers.SESSION_ID_EXTRA
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.models.shout.ThreadId
-import org.fossify.messages.activities.PrepareImageActivity
 import org.gisa.shout.Constants
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
@@ -2208,7 +2205,9 @@ class ThreadActivity : SimpleActivity() {
                 val scaleFactor = data.getFloatExtra(Constants.EXTRA_IMAGE_SCALE_FACTOR, 1f)
 
                 imageUri?.let {
-                    val processedImage = imageUtils.getCompressedScaledBitmap(it, scaleFactor, quality)
+                    val processedImage = imageUtils.getCompressedScaledBitmap(it, scaleFactor, quality) ?: throw Error("Trouble preparing bitmap for Shout attachment")
+                    prepareShoutAttachment(processedImage)
+
                     // TODO: Where do we attach things normally? send this.
                 }
 
@@ -2352,7 +2351,19 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-    // Shout image prepare activity listener
+    // TODO: Make sure we are the same file size / # messages as during preview.
+    private fun prepareShoutAttachment(bitmap: Bitmap) {
+        try {
+            val filename = getShoutImageFilename()
+            val newUri = imageUtils.saveCompressedImageLocally(filename, bitmap)
+            addAttachment(newUri)
+//            updateEstimateOfShoutMessages(bitmap)
+        }
+    }
+
+    private fun getShoutImageFilename(): String {
+        return "temp.jpg"   // TODO: Make dynamic
+    }
 
 
 }

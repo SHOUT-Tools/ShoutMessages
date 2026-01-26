@@ -104,3 +104,5 @@ object Constants {
     val EXTRA_IMAGE_URI = "extra_image_uri"
     val EXTRA_IMAGE_SCALE_FACTOR = "extra_scale"
     val EXTRA_IMAGE_QUALITY = "extra_quality"
+
+}
