@@ -1,7 +1,6 @@
 package org.fossify.messages.activities
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.Intent
 import android.content.SharedPreferences
 import android.graphics.Bitmap
@@ -176,7 +175,7 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
     val messageCountTextColor: Int
         get() {
             val over_limit = this.numMessages > Constants.MAX_MESSAGES
-            val over_warn_limit = this.numMessages >= Constants.WARN_MESSAGES
+            val over_warn_limit = this.numMessages >= Constants.WARN_IF_THIS_MANY_MESSAGES
             if (over_limit) return Color.RED
             else if (over_warn_limit) return Color.rgb(200, 100, 0)
             else return Color.BLACK
@@ -189,7 +188,7 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
                     val bytes = getBytesForImage() ?: return
                     val sendableShoutTexts = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, getSessionId())
                     numMessages = sendableShoutTexts.count()
-                    val shouldWarnOfTooManyMessages = numMessages > Constants.WARN_MESSAGES
+                    val shouldWarnOfTooManyMessages = numMessages > Constants.WARN_IF_THIS_MANY_MESSAGES
                     val overPasteLimit = numMessages > Constants.PASTE_MESSAGE_LIMIT
                     val messagesText = MessageFormat.format("Approximately {0} messages required", numMessages)
                     binding.tvMessageCount.apply {

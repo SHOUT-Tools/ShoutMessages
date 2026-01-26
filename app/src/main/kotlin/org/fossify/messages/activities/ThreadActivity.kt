@@ -262,8 +262,15 @@ class ThreadActivity : SimpleActivity() {
 
     private var isAttachmentPickerVisible = false
 
+    private var estimateNumMessagesForShoutText: Int = 0
 
-    private var estimatedNumShoutsForAttachment: Int? = null
+    private var estimatedNumMessagesForShoutAttachment: Int = 0
+
+    private val estimateTotalNumMessagesForShout: Int
+        get() = (estimatedNumMessagesForShoutAttachment + estimateNumMessagesForShoutText)
+
+    private val isLargeNumberOfSMSMessages: Boolean
+        get() = estimateTotalNumMessagesForShout > Constants.WARN_IF_THIS_MANY_MESSAGES
 
     private lateinit var transportEncodingUtils: TransportEncodingUtils
     private lateinit var transportDecodingUtils: TransportDecodingUtils
@@ -1727,6 +1734,10 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun sendImmediateMessage(text: String, subscriptionId: Int): ThreadId? {
+        if (isLargeNumberOfShouts)
+
+        }
+
         val addresses = participants.getAddresses()
         val attachments = buildMessageAttachments()
         var potentialThreadIdNeededForShoutBinding: ThreadId? = null
@@ -1762,6 +1773,7 @@ class ThreadActivity : SimpleActivity() {
             clearCurrentMessage()
             return threadId
 
+
         } catch (e: Exception) {
             showErrorToast(e)
         } catch (e: Error) {
@@ -1770,6 +1782,7 @@ class ThreadActivity : SimpleActivity() {
             )
         }
         return null
+
     }
 
     private fun clearCurrentMessage() {
