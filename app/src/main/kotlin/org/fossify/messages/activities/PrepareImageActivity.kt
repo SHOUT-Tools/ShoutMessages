@@ -103,6 +103,7 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
                 putExtra(Constants.EXTRA_IMAGE_URI, imageUri.toString())
                 putExtra(Constants.EXTRA_IMAGE_SCALE_FACTOR, scaleFactor)
                 putExtra(Constants.EXTRA_IMAGE_QUALITY, quality)
+                putExtra(Constants.EXTRA_ESTIMATED_NUM_SHOUTS, numMessages)
 
             }
             setResult(Activity.RESULT_OK, resultIntent)

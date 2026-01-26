@@ -1753,14 +1753,13 @@ class ThreadActivity : SimpleActivity() {
             showSMSBurstWarning()
             return null
         } else {
-            goAheadAndSendImmediateMessage(text, subscriptionId)
+            return proceedWithSendingImmediateMessage(text, subscriptionId)
         }
     }
 
-    private fun goAheadAndSendImmediateMessage(text: String, subscriptionId: Int): ThreadId? {
+    private fun proceedWithSendingImmediateMessage(text: String, subscriptionId: Int): ThreadId? {
         val addresses = participants.getAddresses()
         val attachments = buildMessageAttachments()
-        var potentialThreadIdNeededForShoutBinding: ThreadId? = null
 
         try {
             refreshedSinceSent = false
@@ -1771,9 +1770,9 @@ class ThreadActivity : SimpleActivity() {
                 val threadId = outgoingShoutUtils.sendMessageNormallyOrViaShout(
                     text, threadId, addresses.toSet(), subscriptionId, attachments, messageToResend, isSendingShoutMessages
                 )
-                if (threadId != null) {
-                    potentialThreadIdNeededForShoutBinding = threadId
-                }
+//                if (threadId != null) {
+//                    potentialThreadIdNeededForShoutBinding = threadId
+//                }
             }
 
             // End Shout hook
@@ -2246,7 +2245,7 @@ class ThreadActivity : SimpleActivity() {
                 imageUri?.let {
                     val processedImage = imageUtils.getCompressedScaledBitmap(it, scaleFactor, quality) ?: throw Error("Trouble preparing bitmap for Shout attachment")
                     prepareShoutAttachment(processedImage)
-                    estimatedNumShoutsForAttachment = estimatedNumShouts
+                    estimatedNumMessagesForShoutAttachment = estimatedNumShouts
                 }
 
             }
@@ -2407,6 +2406,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun updateEstimatedNumShoutsUI() {
+        binding.messageHolder
         // TODO: Estimate num for text.
         // TODO: Find where to update this on screen.
     }
