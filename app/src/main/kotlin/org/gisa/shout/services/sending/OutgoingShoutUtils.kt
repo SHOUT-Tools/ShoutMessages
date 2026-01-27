@@ -76,16 +76,23 @@ class OutgoingShoutUtils(val context: Context) {
         addresses: Set<String>,
         subId: Int,
         attachments: List<Attachment>,
-        messageId: Long? = null,
+        messageId: Long? = null,                // TODO: Understand if needed
         shoutSmsCategory: ShoutSMSCategory
     ): ThreadId {
 
         val address = addresses.elementAt(0)
         val sessionId = context.getSessionId(address) ?: throw Error("Could not retrieve session ID for $address")
 
-        val shoutTexts = transportEncodingUtils.encodeAndEncrypt(text, shoutSmsCategory, sessionId)
+        // TODO: Bundle both text and attachment into one Shout sequence. Right now we just do one or the other, text or data message.
 
-        for (text in shoutTexts) {
+        if (attachments.isNotEmpty()) {
+            sendAttachmentsAsShoutData(text, addresses, subId, attachments)
+            return
+        }
+
+        val allShoutTexts = transportEncodingUtils.encodeAndEncrypt(text, shoutSmsCategory, sessionId)
+
+        for (text in allShoutTexts) {
 
             validateOutgoingMessage(text, addresses.first())
 
@@ -139,14 +146,18 @@ class OutgoingShoutUtils(val context: Context) {
     }
 
     // TODO: Determine whether we need special MMS-style intents afterwards to know that it was sent.
+    // TODO: Support more than one attachment.
 
-    fun sendAttachmentAsShoutData( text: String,
+
+    fun sendAttachmentsAsShoutData(text: String,
                                    addresses: Set<String>,
                                    subId: Int,
-                                   attachment: Attachment,
+                                   attachments: List<Attachment>,
                                    messageId: Long? = null) {
 
         try {
+            val attachment = attachments[0] // TODO: More than one attachment goes out
+
             val uri = attachment.getUri()
             context.contentResolver.openInputStream(uri)?.use {
                 val bytes = it.readBytes()
