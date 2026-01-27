@@ -85,32 +85,39 @@ class OutgoingShoutUtils(val context: Context) {
 
         // TODO: Bundle both text and attachment into one Shout sequence. Right now we just do one or the other, text or data message.
 
+        if (text.isNotEmpty()) {
+            val textAsSMSParts = transportEncodingUtils.encodeAndEncrypt(text, shoutSmsCategory, sessionId)
+
+            for (text in textAsSMSParts) {
+
+                validateOutgoingMessage(text, addresses.first())
+
+                messagingUtils.sendSmsMessage(
+                    text = text,
+                    addresses = addresses.toSet(),
+                    subId = settings.subscriptionId,
+                    requireDeliveryReport = settings.deliveryReports,
+                    messageId = messageId
+                )
+            }
+        }
+
         if (attachments.isNotEmpty()) {
-            sendAttachmentsAsShoutData(text, addresses, subId, attachments)
-            return
+            sendAttachmentsAsSMSParts(text, addresses, subId, attachments)
         }
 
-        val allShoutTexts = transportEncodingUtils.encodeAndEncrypt(text, shoutSmsCategory, sessionId)
-
-        for (text in allShoutTexts) {
-
-            validateOutgoingMessage(text, addresses.first())
-
-            messagingUtils.sendSmsMessage(
-                text = text,
-                addresses = addresses.toSet(),
-                subId = settings.subscriptionId,
-                requireDeliveryReport = settings.deliveryReports,
-                messageId = messageId
-            )
-        }
-
-        // TODO: If a Shout failed to send, stick an error badge on the UI representation of the message
+        // TODO: If a Shout failed to send, show in UI with, e.g., error badge and greyed-out block
 
         // Most trustworthy source of thread ID
         val threadId = getThreadIdFromLastSentMessage() ?: throw Error("Could not find threadID from last sent Shout SMS")
 
-        createNewShoutForSentMessage(text, threadId, addresses.first())
+        if (text.isNotEmpty()) {
+            insertNewShoutForSentChatMessage(text, threadId, addresses.first())
+        }
+        if (attachments.isNotEmpty()) {
+            // TODO: Insert new shout for sent image.
+        }
+
         return threadId
     }
 
@@ -131,7 +138,7 @@ class OutgoingShoutUtils(val context: Context) {
         return threadId
     }
 
-    suspend fun createNewShoutForSentMessage(text: String, threadId: ThreadId, phoneNumber: String) {
+    suspend fun insertNewShoutForSentChatMessage(text: String, threadId: ThreadId, phoneNumber: String) {
         val session = ShoutSession.attemptToFindExistingShoutSession(threadId, phoneNumber, context) ?: throw Error("Could not find Shout session when creating a new Shout ")
 
         val newShoutConversation = ShoutConversationRecord(
@@ -149,11 +156,11 @@ class OutgoingShoutUtils(val context: Context) {
     // TODO: Support more than one attachment.
 
 
-    fun sendAttachmentsAsShoutData(text: String,
-                                   addresses: Set<String>,
-                                   subId: Int,
-                                   attachments: List<Attachment>,
-                                   messageId: Long? = null) {
+    fun sendAttachmentsAsSMSParts(text: String,
+                                  addresses: Set<String>,
+                                  subId: Int,
+                                  attachments: List<Attachment>,
+                                  messageId: Long? = null) {
 
         try {
             val attachment = attachments[0] // TODO: More than one attachment goes out

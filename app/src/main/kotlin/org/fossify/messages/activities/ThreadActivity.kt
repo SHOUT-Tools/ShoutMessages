@@ -38,7 +38,6 @@ import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.res.ResourcesCompat
@@ -127,6 +126,7 @@ import org.fossify.messages.extensions.deleteMessage
 import org.fossify.messages.extensions.deleteScheduledMessage
 import org.fossify.messages.extensions.deleteSmsDraft
 import org.fossify.messages.extensions.dialNumber
+import org.fossify.messages.extensions.emptyMessagesRecycleBin
 import org.fossify.messages.extensions.emptyMessagesRecycleBinForConversation
 import org.fossify.messages.extensions.transportEncodingUtils
 import org.fossify.messages.extensions.getAddresses
@@ -1734,23 +1734,25 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-    private fun showSMSBurstWarning() {
-        val builder = AlertDialog.Builder(applicationContext)
-            .setTitle("Send large number of SMS messages?")
-            .setMessage("You are about to send a private message broken up into $estimateTotalNumMessagesForShout parts. Depending on your phone plan, this could be expensive. Are you sure?")
-            .setPositiveButton("Yes, go ahead") { dialog, which ->
-
+    private fun showSMSBurstWarning(text: String, subId: Int) {
+        ConfirmationDialog(
+            activity = this,
+            message = "Are you sure you want to send $estimateTotalNumMessagesForShout SMS messages?",
+            messageId = R.string.send_many_messages_confirmation,
+            positive = org.fossify.commons.R.string.yes,
+            negative = org.fossify.commons.R.string.no
+        ) {
+            ensureBackgroundThread {
+                proceedWithSendingImmediateMessage(text, subId)
             }
-            .setNegativeButton("Cancel") { dialog, which ->
 
-            }
-        val dialog = builder.create()
-        dialog.show()
+        }
     }
+
 
     private fun sendImmediateMessage(text: String, subscriptionId: Int): ThreadId? {
         if (isPotentiallyALargeSMSBurst) {
-            showSMSBurstWarning()
+            showSMSBurstWarning(text, subscriptionId)
             return null
         } else {
             return proceedWithSendingImmediateMessage(text, subscriptionId)
