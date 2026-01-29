@@ -17,6 +17,9 @@ import org.fossify.messages.helpers.NOTIFICATION_CHANNEL_ID
 import org.gisa.shout.Constants.EXTRA_ADDRESS
 import org.gisa.shout.Constants.EXTRA_INVITATION_HASH
 import org.gisa.shout.Constants.EXTRA_SENDER
+import org.gisa.shout.Constants.EXTRA_SESSION_ID
+import org.gisa.shout.models.ShoutSessionId
+import org.gisa.shout.services.session.ShoutHandshakeMessage
 
 class NotificationUtils(val context: Context) {
 
@@ -46,18 +49,20 @@ class NotificationUtils(val context: Context) {
     }
 
     fun notifyUserOfInvitationToShout(
-            address: String,
-            sender: String?,
-            invitationHash: ByteArray,
+            message: ShoutHandshakeMessage.InvitationToSession,
+            phoneNumber: String,
+            sessionId: ShoutSessionId
         ) {
+        val sender = "Unknown sender" // TODO: Make this smarter
         val channelId = NOTIFICATION_CHANNEL_ID
         val inviteTitle = "Invitation to a private Shout chat"
         val inviteText = "$sender has invited you to set up an encrypted conversation."
 
         val intent = Intent(context, AcceptShoutInvitationActivity::class.java).apply {
             putExtra(EXTRA_SENDER, sender)
-            putExtra(EXTRA_ADDRESS, address)
-            putExtra(EXTRA_INVITATION_HASH, invitationHash)
+            putExtra(EXTRA_ADDRESS, phoneNumber)        // TODO: Right?
+            putExtra(EXTRA_INVITATION_HASH, message.publicKeyHash)
+            putExtra(EXTRA_SESSION_ID, sessionId)
         }
 
         val pendingIntent = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)

@@ -78,12 +78,12 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         }
         else {
             val newSessionId = establishNewShoutSession(phoneNumber)
-            handleIncomingInvitationInUI(message)
+            handleIncomingInvitationInUI(message, phoneNumber, newSessionId)
         }
     }
 
-    private fun handleIncomingInvitationInUI(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String) {
-        notifyUserOfInvitation(message, phoneNumber)
+    private fun handleIncomingInvitationInUI(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, sessionId: ShoutSessionId) {
+        notifyUserOfInvitation(message, phoneNumber, sessionId)
 
         // TODO: And also show in the UI that this contact is now trying to start Shout?
     }
@@ -181,12 +181,12 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         TODO("Return to existing handshake")
     }
 
-    private fun notifyUserOfInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String) {
+    private fun notifyUserOfInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, sessionId: ShoutSessionId) {
 
         notificationUtils.notifyUserOfInvitationToShout(
-            address = phoneNumber,
-            sender = "Unknown user",        // TODO: Make this smarter
-            invitationHash = message.invitationHash ?: throw Error("An invite to Shout was missing an invitation hash")
+            message,
+            phoneNumber,
+            sessionid
         )
     }
 
