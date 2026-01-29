@@ -1,12 +1,16 @@
 package org.gisa.shout.services.notifications
 
+import android.Manifest
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.os.Handler
 import android.os.Looper
+import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import org.fossify.commons.extensions.getMyContactsCursor
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.R
@@ -20,6 +24,10 @@ import org.gisa.shout.Constants.EXTRA_SENDER
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.session.ShoutHandshakeMessage
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
 
 class NotificationUtils(val context: Context) {
 
@@ -74,6 +82,31 @@ class NotificationUtils(val context: Context) {
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
 
+        with(NotificationManagerCompat.from(context)) {
+            if (ActivityCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) != PackageManager.PERMISSION_GRANTED
+            ) {
+                // TODO: Ask for missing permissions
+                return@with
+
+            }
+            // notificationId is a unique int for each notification that you must define.
+            notify(getNotificationId(), builder.build())
+        }
+    }
+
+    private fun getNotificationId(): Int {
+        val now = Date()
+        val id = SimpleDateFormat("ddHHmmss", Locale.US).format(now).toInt()
+        return id
+    }
+
+    private fun createID(): Int {
+        val now = Date()
+        val id = SimpleDateFormat("ddHHmmss", Locale.US).format(now).toInt()
+        return id
     }
 
 }
