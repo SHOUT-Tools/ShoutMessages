@@ -23,6 +23,7 @@ import org.gisa.shout.Constants.EXTRA_INVITATION_HASH
 import org.gisa.shout.Constants.EXTRA_SENDER
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.gisa.shout.models.ShoutSessionId
+import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
 import org.gisa.shout.services.session.ShoutHandshakeMessage
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -57,7 +58,7 @@ class NotificationUtils(val context: Context) {
     }
 
     fun notifyUserOfInvitationToShout(
-            message: ShoutHandshakeMessage.InvitationToSession,
+            message: ShoutEncodableHandshakeMessage.InvitationToShout,
             phoneNumber: String,
             sessionId: ShoutSessionId
         ) {
@@ -69,7 +70,7 @@ class NotificationUtils(val context: Context) {
         val intent = Intent(context, AcceptShoutInvitationActivity::class.java).apply {
             putExtra(EXTRA_SENDER, sender)
             putExtra(EXTRA_ADDRESS, phoneNumber)        // TODO: Right?
-            putExtra(EXTRA_INVITATION_HASH, message.publicKeyHash)
+            putExtra(EXTRA_INVITATION_HASH, message.invitationHash)
             putExtra(EXTRA_SESSION_ID, sessionId)
         }
 
@@ -96,6 +97,8 @@ class NotificationUtils(val context: Context) {
             notify(getNotificationId(), builder.build())
         }
     }
+
+    // Incrementing notification ID
 
     private fun getNotificationId(): Int {
         val now = Date()

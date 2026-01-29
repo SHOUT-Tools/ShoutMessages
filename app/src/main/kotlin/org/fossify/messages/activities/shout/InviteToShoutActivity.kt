@@ -125,7 +125,7 @@ class InviteToShoutActivity : SimpleActivity() {
                 setupUIreadyToReciprocateWithPublicKey()
             }
 
-            ShoutInvitationState.AWAITING_FINAL_VERIFICATION -> {
+            ShoutInvitationState.HANDSHAKE_COMPLETE_BUT_AWAITING_FINAL_VERIFICATION -> {
                 setupUIfullhandshakeEstablished()
             }
 
@@ -365,7 +365,7 @@ class InviteToShoutActivity : SimpleActivity() {
     }
 
     fun getShoutInviteState(): ShoutInvitationState? {
-        return session?.getInvitationState()
+        return session?.getInviterState()
     }
 
     // MARK: Launch button actions

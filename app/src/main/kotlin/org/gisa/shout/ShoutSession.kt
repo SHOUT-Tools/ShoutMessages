@@ -6,7 +6,6 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.models.shout.ThreadId
@@ -31,16 +30,19 @@ enum class ShoutInvitationState() {
 
     READY_TO_RECIPROCATE_WITH_PUBLIC_KEY,
 
-    AWAITING_FINAL_VERIFICATION,
+    HANDSHAKE_COMPLETE_BUT_AWAITING_FINAL_VERIFICATION,
     COMPLETE,
-    ERROR
+    ERROR,
+    INVALID_AS_REMOTE_USER_INVITED_YOU_FIRST
 }
 
 enum class ShoutInviteAcceptanceState() {
-    READY_TO_RESPOND_WITH_PUBLIC_KEY,
-    RESPONDED_WITH_PUBLIC_KEY_AND_WAITING_FOR_RECIPROCATION,
+    READY_TO_BEGIN_BY_SENDING_PUBLIC_KEY,
+    AWAITING_REMOTE_PUBLIC_KEY,
     AWAITING_FINAL_VERIFICATION,
-    COMPLETE
+    COMPLETE,
+    INVALID_AS_LOCAL_USER_IS_INVITER,
+    ERROR
 
 }
 
@@ -59,7 +61,7 @@ data class ShoutSession (
 
     @ColumnInfo(name="local_user_sent_invitation") val localUserHasSentInvitation: Boolean = false,
 
-    @ColumnInfo(name="local_user_sent_reciprocation") val localUserHasReciprocated: Boolean = false,
+    @ColumnInfo(name="local_user_sent_public_key") val localUserHasSentPublicKey: Boolean = false,
 
     @ColumnInfo(name="local_user_has_accepted_invitation") val localUserHasAcceptedInvitation: Boolean = false,
 
@@ -69,7 +71,9 @@ data class ShoutSession (
 
     @ColumnInfo(name="message_num") var messageNumber: Int?,
 
-    @ColumnInfo("snippet") var snippet: String? = null
+    @ColumnInfo("snippet") var snippet: String? = null,
+
+    @ColumnInfo("is_verified") var isVerified: Boolean = false
 
     ) {
 
@@ -77,22 +81,20 @@ data class ShoutSession (
         return if (localUserIsInviter) ShoutHandshakeRole.INVITER else ShoutHandshakeRole.INVITEE
     }
 
-    fun getInvitationState(): ShoutInvitationState {
-
+    fun getLocalInviterState(): ShoutInvitationState {
         if (!localUserIsInviter || localUserHasAcceptedInvitation) {
-            return ShoutInvitationState.ERROR
+            return ShoutInvitationState.INVALID_AS_REMOTE_USER_INVITED_YOU_FIRST
         }
+
         if (errorState) {
             return ShoutInvitationState.ERROR
         }
-        if (localUserHasReciprocated) {
-            return ShoutInvitationState.FULL_HANDSHAKE_ESTABLISHED
-        }
+
         if (!localUserHasSentInvitation && !remoteUserHasSentPublicKey) {
             return ShoutInvitationState.READY_TO_SEND_INVITE
         }
 
-        if (localUserHasSentInvitation && !remoteUserHasSentPublicKey) {
+        if (!remoteUserHasSentPublicKey) {
             return ShoutInvitationState.INVITE_SENT_AND_WAITING_FOR_PUBLIC_KEY_RESPONSE
         }
 
@@ -100,7 +102,42 @@ data class ShoutSession (
             return ShoutInvitationState.READY_TO_RECIPROCATE_WITH_PUBLIC_KEY
         }
 
+        if (!isVerified) {
+            return ShoutInvitationState.HANDSHAKE_COMPLETE_BUT_AWAITING_FINAL_VERIFICATION
+        }
+        else {
+            return ShoutInvitationState.COMPLETE
+        }
+
         return ShoutInvitationState.ERROR
+    }
+
+    fun getLocalInviteeState(): ShoutInviteAcceptanceState {
+        if (localUserIsInviter) {
+            return ShoutInviteAcceptanceState.INVALID_AS_LOCAL_USER_IS_INVITER
+        }
+
+        if (errorState) {
+            return ShoutInviteAcceptanceState.ERROR
+        }
+
+        if (!localUserHasSentPublicKey) {
+            return ShoutInviteAcceptanceState.READY_TO_BEGIN_BY_SENDING_PUBLIC_KEY
+        }
+
+        if (!remoteUserHasSentPublicKey) {
+            return ShoutInviteAcceptanceState.AWAITING_REMOTE_PUBLIC_KEY
+        }
+
+        if (!isVerified) {
+            return ShoutInviteAcceptanceState.AWAITING_FINAL_VERIFICATION
+        }
+
+        if (isVerified) {
+            return ShoutInviteAcceptanceState.COMPLETE
+        }
+
+        return ShoutInviteAcceptanceState.ERROR
 
     }
 

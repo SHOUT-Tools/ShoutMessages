@@ -1,6 +1,7 @@
 package org.fossify.messages.activities.shout
 
 import android.content.Intent
+import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
@@ -29,7 +30,8 @@ import org.fossify.messages.helpers.THREAD_NUMBER
 import org.fossify.messages.helpers.THREAD_TEXT
 import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.models.shout.ThreadId
-import org.gisa.shout.models.ShoutInvitationState
+import org.gisa.shout.Constants.EXTRA_INVITATION_HASH
+import org.gisa.shout.Constants.EXTRA_SENDER
 import org.gisa.shout.models.ShoutInviteAcceptanceState
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
@@ -50,8 +52,9 @@ class AcceptShoutInvitationActivity : SimpleActivity() {
     private lateinit var name: String
     private var sessionId: ShoutSessionId? = null
     private var session: ShoutSession? = null
+    private var invitationHash: String? = null
 
-    private var sessionUIState = ShoutInviteAcceptanceState.READY_TO_RESPOND_WITH_PUBLIC_KEY
+    private var sessionUIState = ShoutInviteAcceptanceState.READY_TO_BEGIN_BY_SENDING_PUBLIC_KEY
     private var sendingInProgress = false
 
     private lateinit var outgoingHandshakeUtils: OutgoingHandshakeUtils
@@ -113,29 +116,10 @@ class AcceptShoutInvitationActivity : SimpleActivity() {
         }
 
         when (sessionUIState) {
-            ShoutInvitationState.READY_TO_SEND_INVITE -> {
-                setupUIreadyToSendInvite()
-            }
-
-            ShoutInvitationState.INVITE_SENT_AND_WAITING_FOR_PUBLIC_KEY_RESPONSE -> {
-                setupUIinviteSent()
-            }
-
-            ShoutInvitationState.READY_TO_RECIPROCATE_WITH_PUBLIC_KEY -> {
-                setupUIreadyToReciprocateWithPublicKey()
-            }
-
-            ShoutInvitationState.PROTOTYPE_HANDSHAKE_ESTABLISHED -> {
-                setupUIprototypeHandshakeEstablished()
-            }
-
-            ShoutInvitationState.FULL_HANDSHAKE_ESTABLISHED -> {
-                setupUIfullhandshakeEstablished()
-            }
-
-            ShoutInvitationState.ERROR, null -> {
-                setupUIerrorStateInvite()
-            }
+            ShoutInviteAcceptanceState.READY_TO_BEGIN_BY_SENDING_PUBLIC_KEY -> TODO()
+            ShoutInviteAcceptanceState.AWAITING_REMOTE_PUBLIC_KEY -> TODO()
+            ShoutInviteAcceptanceState.AWAITING_FINAL_VERIFICATION -> TODO()
+            ShoutInviteAcceptanceState.COMPLETE -> TODO()
         }
     }
 
@@ -225,8 +209,10 @@ class AcceptShoutInvitationActivity : SimpleActivity() {
     private fun stashIncomingExtras() {
         try {
             val intent = getIntent()
-            name = intent.getStringExtra(THREAD_TITLE).toString()
-            phoneNumber = intent.getStringExtra(THREAD_NUMBER).toString()
+            name = intent.getStringExtra(EXTRA_SENDER).toString()
+            phoneNumber = intent.getStringExtra(EXTRA_PHONE_NUMBER).toString()
+            invitationHash = intent.getStringExtra(EXTRA_INVITATION_HASH)
+
             val sessionIdExtra = intent.getLongExtra(SESSION_ID_EXTRA, -1)
             if (sessionIdExtra > -1) {
                 sessionId = sessionIdExtra
@@ -364,8 +350,8 @@ class AcceptShoutInvitationActivity : SimpleActivity() {
         }
     }
 
-    fun getShoutInviteState(): ShoutInvitationState? {
-        return session?.getInvitationState()
+    fun getShoutInviteState(): ShoutInviteAcceptanceState? {
+        return session?.getLocalInviteeState()
     }
 
     // MARK: Launch button actions

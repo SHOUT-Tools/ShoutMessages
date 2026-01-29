@@ -186,7 +186,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         notificationUtils.notifyUserOfInvitationToShout(
             message,
             phoneNumber,
-            sessionid
+            sessionId
         )
     }
 

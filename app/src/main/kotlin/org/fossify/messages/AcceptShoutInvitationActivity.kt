@@ -4,15 +4,11 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
-import android.view.View
 import android.view.WindowManager
-import androidx.core.view.isVisible
 import com.google.gson.Gson
-import kotlinx.coroutines.runBlocking
 import org.fossify.commons.extensions.hideKeyboard
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.commons.helpers.NavigationIcon
-import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.R
 import org.fossify.messages.databinding.ActivityAcceptShoutInvitationBinding
 import org.fossify.messages.extensions.getThreadId
@@ -152,7 +148,7 @@ class AcceptShoutInvitationActivity : SimpleActivity() {
 
     // TODO: Be sure session is updated on an incoming intent before this happens.
     fun needToCompleteHandshakeWithOurOwnPublicKey(): Boolean {
-        if (session != null && session?.localUserHasReciprocated == false) {
+        if (session != null && session?.localUserHasSentPublicKey == false) {
             return true
         } else { return false }
     }
