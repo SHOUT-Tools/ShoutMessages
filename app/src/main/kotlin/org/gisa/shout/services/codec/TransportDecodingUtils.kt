@@ -122,7 +122,7 @@ class TransportDecodingUtils(private val context: Context) {
         deletePartsWeUsedToAssemblePayload(meta.bufferId)
 
         if (seemsLikeHandshake(completePayloadString)) {
-            incomingHandshakeMessagesUtils.handleMessageBody(completePayloadString, sessionId)
+            incomingHandshakeMessagesUtils.handleMessageBody(completePayloadString, sessionId, phoneNumber)
         }
         else {
             val decryptedBytes = decryptReassembledString(completePayloadString, sessionId)

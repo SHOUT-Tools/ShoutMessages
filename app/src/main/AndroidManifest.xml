@@ -68,7 +68,7 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".activities.NewShoutSessionActivity"
+            android:name=".activities.shout.InviteToShoutActivity"
             android:configChanges="orientation"
             android:exported="false"
             android:parentActivityName=".activities.MainActivity"/>

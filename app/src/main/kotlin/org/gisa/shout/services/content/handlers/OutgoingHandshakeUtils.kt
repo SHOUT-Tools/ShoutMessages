@@ -72,7 +72,7 @@ class OutgoingHandshakeUtils(val context: Context) {
 
         val readytoSendWithShoutTransport = "$shoutPseudoPrefix$handshakeHitchedToContentMetadataAsText"
 
-        // TODO: Any obfuscation here?
+        // TODO: Any obfuscation
 
         ensureBackgroundThread {
 

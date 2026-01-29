@@ -3,10 +3,17 @@ package org.gisa.shout.services.content.handlers
 import android.content.Context
 import android.util.Base64
 import android.util.Base64.NO_WRAP
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.keyAgreementUtils
+import org.fossify.messages.extensions.notificationUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.shoutSessionsDb
+import org.fossify.messages.helpers.NotificationHelper
+import org.fossify.messages.models.shout.Shout
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
@@ -15,34 +22,38 @@ import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
 import java.security.PublicKey
 import java.util.UUID
 
+// Get sender info
+
 // TODO: Allow user to respond in UI to handshake invitation.
 // TODO: Allow resync
 
 typealias InvitationHash = ByteArray
 
 enum class ShoutHandshakeCode(val byteValue: Byte) {
-    INVITE_TO_SHOUT(0x49),  // "I", decimal 73
+    INVITE_TO_SHOUT(0x49),                          // "I", decimal 73
     ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY(0x41),   // "A", decimal 65
-    RECIPROCATE_WITH_PUBLIC_KEY(0x52)   // "R", decimal 82
+    RECIPROCATE_WITH_PUBLIC_KEY(0x52)               // "R", decimal 82
 }
 
 
 // TODO: Make more functional and testable!
 
-class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
+class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler {
 
     val handshakeKeyUtils = context.keyAgreementUtils
+    val notificationUtils = context.notificationUtils
+
     val shoutSessionsDb = context.shoutSessionsDb
     val securePrefs = context.securePrefs
 
 
-    fun handleMessageBody(body: String, sessionId: ShoutSessionId) {
+    fun handleMessageBody(body: String, sessionId: ShoutSessionId, phoneNumber: String) {
         val bytes = Base64.decode(body, NO_WRAP)
         ensureBackgroundThread {
             val shoutSession = shoutSessionsDb.getShoutSession(sessionId)
             val handshakePayload = ContentMeta.unhitchFromPlainbytes(bytes)
-            when(val message = ShoutEncodableHandshakeMessage.decode(handshakePayload)) {
-                is ShoutEncodableHandshakeMessage.InvitationToShout -> handleInvitationToShout(message, shoutSession)
+            when (val message = ShoutEncodableHandshakeMessage.decode(handshakePayload)) {
+                is ShoutEncodableHandshakeMessage.InvitationToShout -> handleInvitationToShout(message, shoutSession, phoneNumber)
                 is ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey -> handleAcceptanceOfInvitation(message, shoutSession)
                 is ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey -> handleReciprocalPublicKey(message, shoutSession)
                 null -> throw Exception("Could not categorize incoming encoded handshake step")
@@ -52,25 +63,29 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
 
 
     // They have sent us a hash of their public key that we will use later to authenticate the whole public key.
-    private fun handleInvitationToShout(message: ShoutEncodableHandshakeMessage.InvitationToShout, session: ShoutSession?) {
+    private fun handleInvitationToShout(message: ShoutEncodableHandshakeMessage.InvitationToShout, session: ShoutSession?, phoneNumber: String) {
+        val currentSession: ShoutSession?
+
         if (session != null) {
+            currentSession = session
             print("Warning: We received an invite to start a Shout relationship, but we already had one. It might be a repeat.")
             if (session.localUserIsInviter) {
                 print("Warning: We initiated a handshake but now the other party is trying to initiate.")
                 // TODO: Work out situation with both parties trying to be Alice. Do we defer to the other user?
                 return
             }
+            returnToExistingHandshake(message, session, phoneNumber)
         }
-        val invitationHash = message.invitationHash ?: throw Exception("We got a handshake invitation but received no handshake hash for verification")
-
-        handleIncomingInvitationInUI(invitationHash)
+        else {
+            val newSessionId = establishNewShoutSession(phoneNumber)
+            handleIncomingInvitationInUI(message)
+        }
     }
 
-    private fun handleIncomingInvitationInUI(invitationHash: InvitationHash) {
+    private fun handleIncomingInvitationInUI(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String) {
+        notifyUserOfInvitation(message, phoneNumber)
 
-
-        TODO("Launch activity to let the user decide whether to accept the invite.")
-        // TODO: Show notifications.
+        // TODO: And also show in the UI that this contact is now trying to start Shout?
     }
 
     // TODO: Wire this up to the AcceptShoutInvitationActivity
@@ -89,8 +104,7 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
         }
         if (shoutSession.localUserIsInviter) {
             stashRemoteKeyAndAgreeOnSecret(message.key, message.sessionId, shoutSession)
-        }
-        else {
+        } else {
             throw Exception("The handshake is out of order. The Shout Relationship was not in a valid handshake state when the first public key came in.")
         }
 
@@ -104,8 +118,7 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
         }
         if (!shoutSession.localUserIsInviter) {
             stashReciprocalKeyAndAgreeOnSecret(message.key, shoutSession.id!!)
-        }
-        else {
+        } else {
             throw Exception("The handshake is out of order. A reciprocating public key message came in, but we as the inviters are supposed to be the ones sending that.")
         }
     }
@@ -145,8 +158,9 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
     private fun combineRemoteAndLocalKeysIntoSharedSecret(remotePublicKey: PublicKey, ShoutSessionId: ShoutSessionId) {
         val localPrivateKey = securePrefs.getLongtermPrivatekeyForConvo(ShoutSessionId)
         val messageKey = handshakeKeyUtils.combineKeysIntoSharedSecret(localPrivateKey, remotePublicKey)
-        if (messageKey == null) { throw Error("Trouble combining keys into shared secret") }
-        else {
+        if (messageKey == null) {
+            throw Error("Trouble combining keys into shared secret")
+        } else {
             securePrefs.putLatestMessageKey(messageKey, ShoutSessionId)
         }
     }
@@ -163,4 +177,26 @@ class IncomingHandshakeMessagesUtils(context: Context): IShoutDecryptHandler {
         HandshakeBus.bus.post(newEvent)
     }
 
+    private fun returnToExistingHandshake(message: ShoutEncodableHandshakeMessage, session: ShoutSession, phoneNumber: String) {
+        TODO("Return to existing handshake")
+    }
+
+    private fun notifyUserOfInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String) {
+
+        notificationUtils.notifyUserOfInvitationToShout(
+            address = phoneNumber,
+            sender = "Unknown user",        // TODO: Make this smarter
+            invitationHash = message.invitationHash ?: throw Error("An invite to Shout was missing an invitation hash")
+        )
+    }
+
+    private fun establishNewShoutSession(phoneNumber: String): ShoutSessionId? {
+        val newSessionId: ShoutSessionId?
+
+        runBlocking(Dispatchers.IO) {
+            newSessionId = ShoutSession.establishWithContact(context, phoneNumber)
+        }
+
+        return newSessionId
+    }
 }

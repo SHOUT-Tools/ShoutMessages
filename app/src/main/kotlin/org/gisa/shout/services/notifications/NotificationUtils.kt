@@ -1,13 +1,22 @@
 package org.gisa.shout.services.notifications
 
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.os.Handler
 import android.os.Looper
+import androidx.core.app.NotificationCompat
 import org.fossify.commons.extensions.getMyContactsCursor
 import org.fossify.commons.helpers.ensureBackgroundThread
+import org.fossify.messages.R
+import org.fossify.messages.activities.shout.AcceptShoutInvitationActivity
 import org.fossify.messages.extensions.getNameFromAddress
 import org.fossify.messages.extensions.notificationHelper
+import org.fossify.messages.helpers.NOTIFICATION_CHANNEL_ID
+import org.gisa.shout.Constants.EXTRA_ADDRESS
+import org.gisa.shout.Constants.EXTRA_INVITATION_HASH
+import org.gisa.shout.Constants.EXTRA_SENDER
 
 class NotificationUtils(val context: Context) {
 
@@ -35,4 +44,31 @@ class NotificationUtils(val context: Context) {
             }
         }
     }
+
+    fun notifyUserOfInvitationToShout(
+            address: String,
+            sender: String?,
+            invitationHash: ByteArray,
+        ) {
+        val channelId = NOTIFICATION_CHANNEL_ID
+        val inviteTitle = "Invitation to a private Shout chat"
+        val inviteText = "$sender has invited you to set up an encrypted conversation."
+
+        val intent = Intent(context, AcceptShoutInvitationActivity::class.java).apply {
+            putExtra(EXTRA_SENDER, sender)
+            putExtra(EXTRA_ADDRESS, address)
+            putExtra(EXTRA_INVITATION_HASH, invitationHash)
+        }
+
+        val pendingIntent = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
+
+        val builder = NotificationCompat.Builder(context, channelId)
+            .setSmallIcon(R.drawable.ic_messenger)
+            .setContentTitle(inviteTitle)
+            .setContentText(inviteText)
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
+
+    }
+
 }

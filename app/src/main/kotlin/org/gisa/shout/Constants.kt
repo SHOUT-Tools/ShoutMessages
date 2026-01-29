@@ -108,4 +108,8 @@ object Constants {
     val EXTRA_SESSION_ID = "extra_session_id"
     val EXTRA_ESTIMATED_NUM_SHOUTS = "extra_estimated_num_shouts"
 
+    val EXTRA_ADDRESS = "extra_address"
+    val EXTRA_SENDER = "extra_sender"
+    val EXTRA_INVITATION_HASH = "extra_invitation_hash"
+
 }

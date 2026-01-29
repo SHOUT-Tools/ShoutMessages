@@ -39,6 +39,7 @@ import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.models.RadioItem
 import org.fossify.commons.models.SimpleContact
 import org.fossify.messages.R
+import org.fossify.messages.activities.shout.InviteToShoutActivity
 import org.fossify.messages.adapters.ContactsAdapter
 import org.fossify.messages.databinding.ActivityNewConversationBinding
 import org.fossify.messages.databinding.ItemSuggestedContactBinding
@@ -65,11 +66,11 @@ class NewConversationActivity : SimpleActivity() {
     private var allContacts = ArrayList<SimpleContact>()
     private var privateContacts = ArrayList<SimpleContact>()
 
-    // In prototype this is set with a switch.
+    // In prototype this is set with a switch. TODO: Make smart
     private var shouldUseShoutEncryption = true
 
     // In prototype mode this is false. We use a demo cipher.
-    private var shouldUseRealShoutHandshake = false
+    private var shouldUseRealShoutHandshake = true
 
     private val binding by viewBinding(ActivityNewConversationBinding::inflate)
 
@@ -372,7 +373,7 @@ class NewConversationActivity : SimpleActivity() {
         val numbers = phoneNumber.split(";").toSet()
         val number = if (numbers.size == 1) phoneNumber else Gson().toJson(numbers)
 
-        Intent(this, NewShoutSessionActivity::class.java).apply {
+        Intent(this, InviteToShoutActivity::class.java).apply {
             putExtra(THREAD_ID, getThreadId(numbers))
             putExtra(THREAD_TITLE, name)
             putExtra(THREAD_TEXT, body.ifEmpty { intent.getStringExtra(Intent.EXTRA_TEXT) })
