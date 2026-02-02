@@ -25,7 +25,7 @@ typealias ShoutSessionId = Long
 
 
 enum class ShoutInvitationState() {
-    READY_TO_SEND_INVITE,
+    READY_TO_BEGIN_BY_SENDING_INVITE,
     INVITE_SENT_AND_WAITING_FOR_PUBLIC_KEY_RESPONSE,
 
     READY_TO_RECIPROCATE_WITH_PUBLIC_KEY,
@@ -91,7 +91,7 @@ data class ShoutSession (
         }
 
         if (!localUserHasSentInvitation && !remoteUserHasSentPublicKey) {
-            return ShoutInvitationState.READY_TO_SEND_INVITE
+            return ShoutInvitationState.READY_TO_BEGIN_BY_SENDING_INVITE
         }
 
         if (!remoteUserHasSentPublicKey) {

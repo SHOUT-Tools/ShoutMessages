@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.view.WindowManager
+import androidx.activity.viewModels
 import com.google.gson.Gson
 import org.fossify.commons.extensions.hideKeyboard
 import org.fossify.commons.extensions.viewBinding
@@ -29,7 +30,6 @@ import org.fossify.messages.helpers.THREAD_TEXT
 import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.models.ShoutInvitationState
-import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.content.handlers.HandshakeBus
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
@@ -40,22 +40,30 @@ import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import java.security.PublicKey
 import java.util.UUID
+import kotlin.getValue
 
 // TODO: Make sure this is based on button-based progress per the OKThanks wireframes.
 
-class InviteToShoutActivity : SimpleActivity() {
+typealias ShoutHandshakeButtonAction = () -> Unit
 
-    private val binding: ActivityInviteToShoutBinding by viewBinding(ActivityInviteToShoutBinding::inflate)
-    private lateinit var phoneNumber: String
-    private lateinit var name: String
-    private var sessionId: ShoutSessionId? = null
-    private var session: ShoutSession? = null
+interface HandshakeActivity {
+    // viewModel, button handlers, headline, subheadline, handshake UI state
+    val viewModel: HandshakeViewModel
 
-    private var sessionUIState: ShoutInvitationState? = null
-    private var sendingInProgress = false
+    fun setupInitialStateFromExtras()
+    fun setHeadlineText(newText: String)
+    fun setBodyText(newText: String)
+    fun setHandshakeButtonState(isVisible: Boolean, label: String,handler: ShoutHandshakeButtonAction)
+}
 
+// TODO: Move business logic into viewmodel
+
+class InviteToShoutActivity : SimpleActivity(), HandshakeActivity {
     private lateinit var outgoingHandshakeUtils: OutgoingHandshakeUtils
 
+    private val binding: ActivityInviteToShoutBinding by viewBinding(ActivityInviteToShoutBinding::inflate)
+
+    override val viewModel: InviteToShoutViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         isMaterialActivity = true
@@ -72,12 +80,9 @@ class InviteToShoutActivity : SimpleActivity() {
             useTopSearchMenu = false
         )
 
-        HandshakeBus.bus.register(this)
-
-        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
         stashIncomingExtras()
 
-        setupUI()
+
     }
 
     override fun onStart() {
@@ -92,57 +97,24 @@ class InviteToShoutActivity : SimpleActivity() {
     override fun onResume() {
         super.onResume()
         setupToolbar(binding.newShoutRelationshipToolbar, NavigationIcon.Arrow)
-
-        setupSessionState()
-
-        setupUI()
     }
 
-    private fun setupSessionState() {
-        sessionId?.let {
-            val currentSession = shoutSessionsDb.getShoutSession(sessionId!!)
-            session = currentSession
-            sessionUIState = getShoutInviteState()
-        }
-    }
-
-    private fun setupUI() {
-        if (sessionUIState == null) {
-            print("Warning: Tried to set up UI but no session state was available")
-            return
-        }
-
-        when (sessionUIState) {
-            ShoutInvitationState.READY_TO_SEND_INVITE -> {
-                setupUIreadyToSendInvite()
-            }
-
-            ShoutInvitationState.INVITE_SENT_AND_WAITING_FOR_PUBLIC_KEY_RESPONSE -> {
-                setupUIinviteSent()
-            }
-
-            ShoutInvitationState.READY_TO_RECIPROCATE_WITH_PUBLIC_KEY -> {
-                setupUIreadyToReciprocateWithPublicKey()
-            }
-
-            ShoutInvitationState.HANDSHAKE_COMPLETE_BUT_AWAITING_FINAL_VERIFICATION -> {
-                setupUIfullhandshakeEstablished()
-            }
-
-            ShoutInvitationState.COMPLETE -> TODO()
-
-            ShoutInvitationState.ERROR -> {
-                setupUIerrorStateInvite()
-            }
-
-            null -> TODO()
-        }
+    override fun setupInitialStateFromExtras() {
+        TODO("Not yet implemented")
     }
 
     // MARK: Begin text views
 
     private fun setHeadlineText(text: String) {
         binding.textViewHeadline.text = text
+    }
+
+    override fun setBodyText(newText: String) {
+        TODO("Not yet implemented")
+    }
+
+    override fun setHandshakeButtonState(isVisible: Boolean, label: String, handler: () -> Unit) {
+        TODO("Not yet implemented")
     }
 
     private fun setStatusText(text: String) {

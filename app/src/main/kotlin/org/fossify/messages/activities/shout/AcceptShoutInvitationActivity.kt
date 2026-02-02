@@ -15,7 +15,6 @@ import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.activities.ThreadActivity
 import org.fossify.messages.databinding.ActivityAcceptShoutInvitationBinding
-import org.fossify.messages.databinding.ActivityInviteToShoutBinding
 import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.outgoingHandshakeUtils
@@ -30,35 +29,31 @@ import org.fossify.messages.helpers.THREAD_NUMBER
 import org.fossify.messages.helpers.THREAD_TEXT
 import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.models.shout.ThreadId
-import org.gisa.shout.Constants.EXTRA_INVITATION_HASH
 import org.gisa.shout.Constants.EXTRA_SENDER
 import org.gisa.shout.models.ShoutInviteAcceptanceState
-import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.content.handlers.HandshakeBus
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
-import org.gisa.shout.services.session.ShoutHandshakeMessage
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import java.security.PublicKey
 import java.util.UUID
+import androidx.activity.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.launch
 
-class AcceptShoutInvitationActivity : SimpleActivity() {
 
-    private val binding: ActivityAcceptShoutInvitationBinding by viewBinding(ActivityInviteToShoutBinding::inflate)
-    private lateinit var phoneNumber: String
-    private lateinit var name: String
-    private var sessionId: ShoutSessionId? = null
-    private var session: ShoutSession? = null
-    private var invitationHash: String? = null
 
-    private var sessionUIState = ShoutInviteAcceptanceState.READY_TO_BEGIN_BY_SENDING_PUBLIC_KEY
-    private var sendingInProgress = false
+class AcceptShoutInvitationActivity : SimpleActivity(), HandshakeActivity {
+
+    private val binding: ActivityAcceptShoutInvitationBinding by viewBinding(ActivityAcceptShoutInvitationBinding::inflate)
+    private val viewModel: AcceptShoutInvitationViewModel by viewModels()
 
     private lateinit var outgoingHandshakeUtils: OutgoingHandshakeUtils
-
 
     override fun onCreate(savedInstanceState: Bundle?) {
         isMaterialActivity = true
@@ -78,7 +73,20 @@ class AcceptShoutInvitationActivity : SimpleActivity() {
         HandshakeBus.bus.register(this)
 
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
-        stashIncomingExtras()
+
+        setupInitialStateFromExtras()
+
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.uiState.collect {
+                    // TODO: Update UI. The actual state enum will be handled in the viewmodel because that's business logic.
+                    setHeadlineText(it.headlineText)
+                    setBodyText(it.bodyText)
+                    setHandshakeButtonState(it.buttonState)
+                    // TODO: Set up handlers that fire off 1. your public key acceptance message, 2. verification step
+                }
+            }
+        }
 
         setupUI()
     }
@@ -95,43 +103,25 @@ class AcceptShoutInvitationActivity : SimpleActivity() {
     override fun onResume() {
         super.onResume()
         setupToolbar(binding.newShoutRelationshipToolbar, NavigationIcon.Arrow)
-
-        setupSessionState()
-
         setupUI()
     }
 
-    private fun setupSessionState() {
-        sessionId?.let {
-            val currentSession = shoutSessionsDb.getShoutSession(sessionId!!)
-            session = currentSession
-            sessionUIState = getShoutInviteState()
-        }
-    }
 
     private fun setupUI() {
-        if (sessionUIState == null) {
-            print("Warning: Tried to set up UI but no session state was available")
-            return
-        }
 
-        when (sessionUIState) {
-            ShoutInviteAcceptanceState.READY_TO_BEGIN_BY_SENDING_PUBLIC_KEY -> TODO()
-            ShoutInviteAcceptanceState.AWAITING_REMOTE_PUBLIC_KEY -> TODO()
-            ShoutInviteAcceptanceState.AWAITING_FINAL_VERIFICATION -> TODO()
-            ShoutInviteAcceptanceState.COMPLETE -> TODO()
-        }
     }
 
-    // MARK: Begin text views
-
-    private fun setHeadlineText(text: String) {
+    override fun setHeadlineText(text: String) {
         binding.textViewHeadline.text = text
     }
 
-    private fun setStatusText(text: String) {
-        binding.textViewSubheadline.text = text
+    override fun setBodyText(text: String) {
+        binding.textViewBody.text = text
 
+    }
+
+    override fun setHandshakeButtonState(isVisible: Boolean, handler: () -> Unit) {
+        TODO("Not yet implemented")
     }
 
     // END: End text views
@@ -201,23 +191,20 @@ class AcceptShoutInvitationActivity : SimpleActivity() {
 
     private fun setupUIForHandshakeIsComplete() {
         buttonBecomesBeginVerificationButton()
-        setStatusText("The handshake is complete. Just one more step to make sure the connection is authentic.")
+        setBodyText("The handshake is complete. Just one more step to make sure the connection is authentic.")
     }
 
 
 
-    private fun stashIncomingExtras() {
+    // TODO: Handle situation where we have returned to an ongoing handshake?
+    private fun setupInitialStateFromExtras() {
         try {
-            val intent = getIntent()
-            name = intent.getStringExtra(EXTRA_SENDER).toString()
-            phoneNumber = intent.getStringExtra(EXTRA_PHONE_NUMBER).toString()
-            invitationHash = intent.getStringExtra(EXTRA_INVITATION_HASH)
+            intent.apply {
+                val name = getStringExtra(EXTRA_SENDER).toString()
+                val phoneNumber = getStringExtra(EXTRA_PHONE_NUMBER).toString()
+                val sessionId = getLongExtra(SESSION_ID_EXTRA, -1)
 
-            val sessionIdExtra = intent.getLongExtra(SESSION_ID_EXTRA, -1)
-            if (sessionIdExtra > -1) {
-                sessionId = sessionIdExtra
-            } else {
-                sessionId = null
+                viewModel.setupFromExtras(name, phoneNumber, sessionId, invitationHash, applicationContext)
             }
         } catch (e: Exception) {
             print("Exception: Did not receive phone number needed to create new Shout encryption relationship")
@@ -225,52 +212,14 @@ class AcceptShoutInvitationActivity : SimpleActivity() {
     }
 
 
-    private fun sendInvitationToShout(sessionId: ShoutSessionId) {
-        val handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, sessionId, phoneNumber)
+    private fun sendPublicKey(sessionId: ShoutSessionId) {
+        val handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY, sessionId, phoneNumber)
         outgoingHandshakeUtils.dispatchHandshakeAction(handshakeEvent)
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun handleIncomingHandshakeStep(event: ShoutHandshakeEvent) {
-        // TODO: Final logic for a real incoming message
-
-        when (event) {
-            is ShoutHandshakeEvent.IncomingHandshakeEvent -> {
-                val sessionId = event.sessionId
-
-                when (val action = event.action) {
-                    is ShoutHandshakeMessage.InvitationToSession -> {
-                        throw Error("An incoming invitation took us to the wrong screen.")
-                    }
-
-                    is ShoutHandshakeMessage.AcceptInvitationAndSharePublicKey -> {
-                        val remotePublicKey = action.publicKey
-                        val remoteSessionId = action.sessionId
-
-                        takeCareOfKeyAgreement(remotePublicKey, remoteSessionId, sessionId)
-
-                        setupUIForHandshakeIsComplete()
-
-                    }
-
-                    is ShoutHandshakeMessage.ReciprocatingWithOwnPublicKey -> {
-                        TODO("Reciprocating in the Bob role is not yet implemented.")
-                    }
-
-                    is ShoutHandshakeMessage.DemoMockProgress -> {
-                        setStatusText(action.text)
-                    }
-
-                    is ShoutHandshakeMessage.DemoMockResolution -> {
-                        setupUIForHandshakeIsComplete()
-                    }
-                }
-            }
-
-            is ShoutHandshakeEvent.OutgoingHandshakeEvent -> {
-                return
-            }
-        }
+        viewModel.handleIncomingHandshakeStep(event)                // Fire off responses, then trigger a UI update.
     }
 
     private fun takeCareOfKeyAgreement(remotePublicKey: PublicKey, remoteSessionID: UUID, sessionId: ShoutSessionId) {
@@ -291,7 +240,7 @@ class AcceptShoutInvitationActivity : SimpleActivity() {
     private fun stashSessionId(remoteSessionId: String, sessionId: ShoutSessionId) {
         ensureBackgroundThread {
             val recentlyCreatedShoutRelationship =
-                this@InviteToShoutActivity.shoutSessionsDb.getShoutSessionWithThreadId(sessionId)
+                this.shoutSessionsDb.getShoutSessionWithThreadId(sessionId)
                     ?: throw Exception("Couldn't look up Shout relationship we needed to store remote session ID in")
             if (recentlyCreatedShoutRelationship.remoteSessionUuid != null) {
                 print("Warning: There was already a remote session ID in place when we went to stash one. Something's not right")
@@ -306,7 +255,7 @@ class AcceptShoutInvitationActivity : SimpleActivity() {
 
     private fun onClickBeginVerification() {
         setHeadlineText("Verification")
-        setStatusText("One last step. To make sure the connection is authentic, get in touch with your contact and make sure you can both see the same number.")
+        setBodyText("One last step. To make sure the connection is authentic, get in touch with your contact and make sure you can both see the same number.")
         binding.textViewVerificationCode.visibility = View.VISIBLE
         buttonBecomesLaunchChat()
 
@@ -350,8 +299,8 @@ class AcceptShoutInvitationActivity : SimpleActivity() {
         }
     }
 
-    fun getShoutInviteState(): ShoutInviteAcceptanceState? {
-        return session?.getLocalInviteeState()
+    fun getShoutInviteState(): ShoutInviteAcceptanceState {
+        return session?.getLocalInviteeState() ?: throw Error("Trouble getting invite acceptance state")
     }
 
     // MARK: Launch button actions
@@ -370,15 +319,7 @@ class AcceptShoutInvitationActivity : SimpleActivity() {
 //        sendingInProgress = false
     }
 
-    fun launchSendReciprocatingPublicKeySMS() {
-        if (sendingInProgress) { return }
-        sendingInProgress = true
 
-        val sessionId = TODO("")
-
-        outgoingHandshakeUtils.buildReciprocateWithOtherPublicKeyMessage(sessionId)
-
-    }
 
     fun launchBeginVerification() {
 

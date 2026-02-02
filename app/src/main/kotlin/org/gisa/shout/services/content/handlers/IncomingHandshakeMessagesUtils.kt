@@ -4,16 +4,12 @@ import android.content.Context
 import android.util.Base64
 import android.util.Base64.NO_WRAP
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withContext
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.notificationUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.shoutSessionsDb
-import org.fossify.messages.helpers.NotificationHelper
-import org.fossify.messages.models.shout.Shout
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
@@ -190,13 +186,13 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         )
     }
 
-    private fun establishNewShoutSession(phoneNumber: String): ShoutSessionId? {
+    private fun establishNewShoutSession(phoneNumber: String): ShoutSessionId {
         val newSessionId: ShoutSessionId?
 
         runBlocking(Dispatchers.IO) {
             newSessionId = ShoutSession.establishWithContact(context, phoneNumber)
         }
 
-        return newSessionId
+        return newSessionId ?: throw Error("Could not establish new shout session")
     }
 }
