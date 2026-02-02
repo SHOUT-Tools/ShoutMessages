@@ -336,42 +336,11 @@ class InviteToShoutActivity : SimpleActivity(), HandshakeActivity {
         }
     }
 
-    fun getShoutInviteState(): ShoutInvitationState? {
-        return session?.getInviterState()
-    }
+
 
     // MARK: Launch button actions
 
-    fun launchSendInviteSMS() {
-        if (sendingInProgress) { return }
 
-        sendingInProgress = true
-
-        TODO("Launch invite SMS not setup yet.")
-//        withContext(Dispatchers.IO) {
-//            outgoingHandshakeUtils.invite(phoneNumber)
-//        }
-//
-//        sendingInProgress = false
-    }
-
-    fun launchSendReciprocatingPublicKeySMS() {
-        if (sendingInProgress) { return }
-        sendingInProgress = true
-
-        val sessionId = TODO("")
-
-        outgoingHandshakeUtils.buildReciprocateWithOtherPublicKeyMessage(sessionId)
-
-    }
-
-    fun launchBeginVerification() {
-
-    }
-
-    fun launchChat() {
-
-    }
     // END: Launch button actions
 
 }

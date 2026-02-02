@@ -17,9 +17,13 @@ interface HandshakeViewModel {
     var phoneNumber: String?
     var session: ShoutSession?
 
+    var isSending: Boolean
+
     val headlines: List<String>
     val blurbs: List<String>
     val buttonActions: List<ShoutHandshakeButtonAction>
+
+    fun getHandshakeButtonActions(): List<ShoutHandshakeButtonAction>
 
     fun setupFromExtras(name: String?, phoneNumber: String, sessionId: ShoutSessionId, context: Context)
 
@@ -28,6 +32,8 @@ interface HandshakeViewModel {
     fun handleIncomingHandshakeStep(event: ShoutHandshakeEvent)
 
     suspend fun getSession(sessionId: ShoutSessionId)
+
+    fun nextStep()
 
     fun reset()
 

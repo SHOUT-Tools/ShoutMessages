@@ -36,7 +36,9 @@ class InviteToShoutViewModel: HandshakeViewModel {
 
     override var headlines: List<String> = emptyList()
     override var blurbs: List<String> = emptyList()
-    override val buttonActions = listOf<ShoutHandshakeButtonAction>(buttonActionSendInvitation, buttonActionSendPublicKey, buttonActionConfirmVerification)
+    override val buttonActions: List<ShoutHandshakeButtonAction>
+        get() = getHandshakeButtonActions()
+
 
     override fun setupFromExtras(
         name: String?,
@@ -65,17 +67,22 @@ class InviteToShoutViewModel: HandshakeViewModel {
 
     // TODO: Resume other partial state
 
+    override fun getHandshakeButtonActions(): List<ShoutHandshakeButtonAction> {
+        return listOf<ShoutHandshakeButtonAction>(
+            ::buttonActionSendInvitation, ::buttonActionSendPublicKey, ::buttonActionConfirmVerification
+        )
+    }
 
     fun buttonActionSendInvitation() {
-
+        // TODO: Fire off invitation hash.
     }
 
     fun buttonActionSendPublicKey() {
-
+        // TODO: Send our public key.
     }
 
     fun buttonActionConfirmVerification() {
-
+        // TODO: We have confirmed OOB and go to the next Activity.
     }
 
 }

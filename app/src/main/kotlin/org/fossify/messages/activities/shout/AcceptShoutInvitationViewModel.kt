@@ -71,11 +71,17 @@ class AcceptShoutInvitationViewModel: HandshakeViewModel {
         TODO("Not yet implemented")
     }
 
-    fun buttonActionAcceptInvitationAndSendPublicKey() {
+    override fun getHandshakeButtonActions(): List<ShoutHandshakeButtonAction> {
+        return listOf<ShoutHandshakeButtonAction>(
+            ::buttonActionAcceptInvitationAndSendPublicKey, ::buttonActionConfirmVerification
+        )
+    }
 
+    fun buttonActionAcceptInvitationAndSendPublicKey() {
+        // TODO: Fire off invitation hash.
     }
 
     fun buttonActionConfirmVerification() {
-
+        // TODO: We have confirmed OOB and go to the next Activity.
     }
 }
