@@ -43,14 +43,16 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
     override var shoutSessionDb: ShoutSessionsDao? = null
 
     override var name: String? = null
-//    override var context: Context? = null
     override var phoneNumber: String? = null
     override var session: ShoutSession? = null
 
     override var isSending: Boolean = false
 
-    override var headlines: List<String> = emptyList()
-    override var blurbs: List<String> = emptyList()
+    override var headlines: List<String>
+        get() = getHeadlines()
+
+    override var blurbs: List<String>
+        get() = getBlurbs()
     override val buttonActions: List<ShoutHandshakeButtonAction>
         get() = getHandshakeButtonActions()
     override val initialHeadline: String
@@ -85,6 +87,27 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
     }
 
     // TODO: Resume other partial state
+    val headlineSendInvitation = "Invite someone to Shout"
+    val headlineSendPublicKey = "Send your secret code"
+    val headlineCompleteVerification = "Complete verification"
+
+    val blurbSendInvitation = "To get started, press the button below"
+    val blurbSendPublicKey = "Next, begin your encrypted session by exchanging secret keys."
+    val blurbCompleteVerification = "Get in touch with your contact some other way and find out if they can see the same code."
+
+
+    override fun getHeadlines(): List<String> {
+        return listOf(
+            headlineSendInvitation, headlineSendPublicKey, headlineCompleteVerification
+        )
+    }
+
+
+    override fun getBlurbs(): List<String> {
+        return listOf (
+            blurbSendInvitation, blurbSendPublicKey, blurbCompleteVerification
+        )
+    }
 
     override fun getHandshakeButtonActions(): List<ShoutHandshakeButtonAction> {
         return listOf<ShoutHandshakeButtonAction>(

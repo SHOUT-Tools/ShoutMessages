@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import org.fossify.messages.extensions.shoutSessionsDb
+import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.gisa.shout.models.ShoutInviteAcceptanceState
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
@@ -26,18 +27,24 @@ data class InviteeUIState(
 
 class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
     private val _uiState = MutableStateFlow(InviteeUIState())
+    override var shoutSessionDb: ShoutSessionsDao? = null
     override val uiState: StateFlow<InviteeUIState> = _uiState.asStateFlow()
 
     override var stepIndex: Int = 0
     override var name: String? = null
-    override var context: Context? = null
     override var phoneNumber: String? = null
     override var session: ShoutSession? = null
+
     override val headlines: List<String>
-        get() = TODO("Not yet implemented")
     override val blurbs: List<String>
         get() = TODO("Not yet implemented")
     override val buttonActions: List<ShoutHandshakeButtonAction>
+        get() = TODO("Not yet implemented")
+    override val initialHeadline: String
+        get() = TODO("Not yet implemented")
+    override val initialBlurb: String
+        get() = TODO("Not yet implemented")
+    override val initialButtonAction: ShoutHandshakeButtonAction
         get() = TODO("Not yet implemented")
 
     override fun setupFromExtras(
@@ -68,6 +75,10 @@ class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
         TODO("Not yet implemented")
     }
 
+    override fun haveFinishedSending() {
+        TODO("Not yet implemented")
+    }
+
     override fun reset() {
         TODO("Not yet implemented")
     }
@@ -88,5 +99,9 @@ class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
 
     override fun nextStep() {
         stepIndex += 1
+    }
+
+    override fun updateStateForIndex(newIndex: Int) {
+        TODO("Not yet implemented")
     }
 }

@@ -28,6 +28,8 @@ interface HandshakeViewModel {
     val initialBlurb: String
     val initialButtonAction: ShoutHandshakeButtonAction
 
+    fun getHeadlines(): List<String>
+    fun getBlurbs(): List<String>
     fun getHandshakeButtonActions(): List<ShoutHandshakeButtonAction>
 
     fun setupFromExtras(name: String?, phoneNumber: String, sessionId: ShoutSessionId, context: Context)
