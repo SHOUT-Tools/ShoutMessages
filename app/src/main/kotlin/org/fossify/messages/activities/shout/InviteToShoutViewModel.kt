@@ -31,7 +31,11 @@ data class InviteToShoutUiState(
 // TODO: Recall that we go in with a Shout session already inserted into the DB and ID comes in as extra
 
 class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
-    private val _uiState = MutableStateFlow(InviteToShoutUiState())
+    private val _uiState = MutableStateFlow(InviteToShoutUiState(
+        headline=initialHeadline,
+        blurb=initialBlurb,
+        buttonAction=initialButtonAction
+    ))
     override val uiState: StateFlow<InviteToShoutUiState> = _uiState.asStateFlow()
 
     override var stepIndex: Int = 0
@@ -49,6 +53,12 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
     override var blurbs: List<String> = emptyList()
     override val buttonActions: List<ShoutHandshakeButtonAction>
         get() = getHandshakeButtonActions()
+    override val initialHeadline: String
+        get() = headlines[0]
+    override val initialBlurb: String
+        get() = blurbs[0]
+    override val initialButtonAction: ShoutHandshakeButtonAction
+        get() = buttonActions[0]
 
     override fun setupFromExtras(
         name: String?,
