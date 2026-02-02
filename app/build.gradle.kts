@@ -152,12 +152,16 @@ dependencies {
     implementation(libs.androidx.swiperefreshlayout)
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.lifecycle.process)
+    implementation(libs.androidx.lifecycle.viewmodel)
     implementation(libs.androidx.fragment.ktx)
     implementation(libs.ez.vcard)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.bundles.room)
     implementation(libs.googlecode.libphonenumber)
+
+
     ksp(libs.androidx.room.compiler)
+
 
     // Testing
 

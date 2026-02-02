@@ -2,18 +2,19 @@ package org.fossify.messages.activities.shout
 
 import android.content.Context
 import kotlinx.coroutines.flow.StateFlow
+import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
 
 
 interface HandshakeViewModel {
+    var shoutSessionDb: ShoutSessionsDao?
     val uiState: StateFlow<Any>
 
     var stepIndex: Int
 
     var name: String?
-    var context: Context?
     var phoneNumber: String?
     var session: ShoutSession?
 
@@ -31,9 +32,13 @@ interface HandshakeViewModel {
 
     fun handleIncomingHandshakeStep(event: ShoutHandshakeEvent)
 
-    suspend fun getSession(sessionId: ShoutSessionId)
+    suspend fun getSession(sessionId: ShoutSessionId): ShoutSession?
+
+    fun haveFinishedSending()       // Subscription event.
 
     fun nextStep()
+
+    fun updateStateForIndex(newIndex: Int)
 
     fun reset()
 

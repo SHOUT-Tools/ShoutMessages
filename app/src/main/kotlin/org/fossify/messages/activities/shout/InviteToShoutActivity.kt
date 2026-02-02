@@ -4,9 +4,13 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
-import android.view.WindowManager
 import androidx.activity.viewModels
+import androidx.core.view.isVisible
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.google.gson.Gson
+import kotlinx.coroutines.launch
 import org.fossify.commons.extensions.hideKeyboard
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.commons.helpers.NavigationIcon
@@ -82,6 +86,17 @@ class InviteToShoutActivity : SimpleActivity(), HandshakeActivity {
 
         stashIncomingExtras()
 
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.uiState.collect {
+                    // TODO: Update UI. The actual state enum will be handled in the viewmodel because that's business logic.
+                    setHeadlineText(it.headlineText)
+                    setBodyText(it.bodyText)
+                    setHandshakeButtonState(it.buttonState)
+                    // TODO: Set up handlers that fire off 1. your public key acceptance message, 2. verification step
+                }
+            }
+        }
 
     }
 
@@ -105,22 +120,22 @@ class InviteToShoutActivity : SimpleActivity(), HandshakeActivity {
 
     // MARK: Begin text views
 
-    private fun setHeadlineText(text: String) {
-        binding.textViewHeadline.text = text
+    override fun setHeadlineText(newText: String) {
+        binding.textViewHeadline.text = newText
     }
 
     override fun setBodyText(newText: String) {
-        TODO("Not yet implemented")
+        binding.textViewBody.text = newText
     }
 
     override fun setHandshakeButtonState(isVisible: Boolean, label: String, handler: () -> Unit) {
-        TODO("Not yet implemented")
+        binding.actionButton.isVisible = isVisible
+
+        if (isVisible) {
+            binding.actionButton.text = label
+        }
     }
 
-    private fun setStatusText(text: String) {
-        binding.textViewSubheadline.text = text
-
-    }
 
     // END: End text views
 
@@ -338,9 +353,5 @@ class InviteToShoutActivity : SimpleActivity(), HandshakeActivity {
 
 
 
-    // MARK: Launch button actions
-
-
-    // END: Launch button actions
 
 }

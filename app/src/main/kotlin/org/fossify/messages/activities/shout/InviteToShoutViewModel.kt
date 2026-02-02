@@ -1,9 +1,15 @@
 package org.fossify.messages.activities.shout
 
+import android.app.Application
 import android.content.Context
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import org.fossify.messages.extensions.shoutSessionsDb
+import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.content.handlers.HandshakeBus
@@ -14,31 +20,35 @@ import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
 // The only case where we might want something like that is redos or resuming, which we can figure out how to do separately.
 
 data class InviteToShoutUiState(
-    val phoneNumber: String? = null,
-    val name: String? = null,
-    val session: ShoutSession? = null,
-    val sendingInProgress: Boolean = false,
+    var headline: String?,
+    var blurb: String?,
+    var buttonAction: ShoutHandshakeButtonAction?,
+    var buttonIsVisible: Boolean = true,
+    var isSending: Boolean = false,
 )
 
 // TODO: Ok so we start off with the first task being to have the button fire off invitation.
 // TODO: Recall that we go in with a Shout session already inserted into the DB and ID comes in as extra
 
-class InviteToShoutViewModel: HandshakeViewModel {
+class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
     private val _uiState = MutableStateFlow(InviteToShoutUiState())
     override val uiState: StateFlow<InviteToShoutUiState> = _uiState.asStateFlow()
 
     override var stepIndex: Int = 0
 
+    override var shoutSessionDb: ShoutSessionsDao? = null
+
     override var name: String? = null
-    override var context: Context? = null
+//    override var context: Context? = null
     override var phoneNumber: String? = null
     override var session: ShoutSession? = null
+
+    override var isSending: Boolean = false
 
     override var headlines: List<String> = emptyList()
     override var blurbs: List<String> = emptyList()
     override val buttonActions: List<ShoutHandshakeButtonAction>
         get() = getHandshakeButtonActions()
-
 
     override fun setupFromExtras(
         name: String?,
@@ -46,19 +56,18 @@ class InviteToShoutViewModel: HandshakeViewModel {
         sessionId: ShoutSessionId,
         context: Context
     ) {
-        TODO("Not yet implemented")
+        this.name = name
+        this.phoneNumber = phoneNumber
+        this.shoutSessionDb = context.shoutSessionsDb
+
+        viewModelScope.launch {
+            session = getSession(sessionId) ?: throw Error("Could not retrieve Shout session for handshake")
+        }
+
     }
 
     override fun registerForHandshakeEvents() {
         HandshakeBus.bus.register(this)
-    }
-
-    override fun handleIncomingHandshakeStep(event: ShoutHandshakeEvent) {
-        TODO("Not yet implemented")
-    }
-
-    override suspend fun getSession(sessionId: ShoutSessionId) {
-        TODO("Not yet implemented")
     }
 
     override fun reset() {
@@ -69,20 +78,54 @@ class InviteToShoutViewModel: HandshakeViewModel {
 
     override fun getHandshakeButtonActions(): List<ShoutHandshakeButtonAction> {
         return listOf<ShoutHandshakeButtonAction>(
-            ::buttonActionSendInvitation, ::buttonActionSendPublicKey, ::buttonActionConfirmVerification
+            buttonActionSendInvitation, buttonActionSendPublicKey, buttonActionConfirmVerification
         )
     }
 
-    fun buttonActionSendInvitation() {
+    val buttonActionSendInvitation: ShoutHandshakeButtonAction = {
         // TODO: Fire off invitation hash.
     }
 
-    fun buttonActionSendPublicKey() {
+    val buttonActionSendPublicKey: ShoutHandshakeButtonAction = {
         // TODO: Send our public key.
     }
 
-    fun buttonActionConfirmVerification() {
+    val buttonActionConfirmVerification: ShoutHandshakeButtonAction = {
         // TODO: We have confirmed OOB and go to the next Activity.
     }
+
+    override fun nextStep() {
+        stepIndex += 1
+        updateStateForIndex(stepIndex)
+    }
+
+    override fun updateStateForIndex(newIndex: Int) {
+        _uiState.value.apply {
+            headline = headlines[newIndex]
+            blurb = blurbs[newIndex]
+            buttonAction = buttonActions[newIndex]
+            buttonIsVisible = isButtonVisible(newIndex)
+        }
+    }
+
+    private fun isButtonVisible(index: Int): Boolean {
+        if (stepIndex < 2) { return true } else { return false }
+    }
+
+
+    // TODO: Subscription hook
+    override fun haveFinishedSending() {
+        _uiState.value.isSending = false
+    }
+
+    override fun handleIncomingHandshakeStep(event: ShoutHandshakeEvent) {
+        TODO("Not yet implemented")
+    }
+
+
+    override suspend fun getSession(sessionId: ShoutSessionId): ShoutSession? {
+        return shoutSessionDb?.getShoutSession(sessionId)
+    }
+
 
 }

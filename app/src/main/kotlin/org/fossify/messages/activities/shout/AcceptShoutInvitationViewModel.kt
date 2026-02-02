@@ -1,6 +1,7 @@
 package org.fossify.messages.activities.shout
 
 import android.content.Context
+import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,7 +24,7 @@ data class InviteeUIState(
 
 
 
-class AcceptShoutInvitationViewModel: HandshakeViewModel {
+class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
     private val _uiState = MutableStateFlow(InviteeUIState())
     override val uiState: StateFlow<InviteeUIState> = _uiState.asStateFlow()
 
@@ -83,5 +84,9 @@ class AcceptShoutInvitationViewModel: HandshakeViewModel {
 
     fun buttonActionConfirmVerification() {
         // TODO: We have confirmed OOB and go to the next Activity.
+    }
+
+    override fun nextStep() {
+        stepIndex += 1
     }
 }
