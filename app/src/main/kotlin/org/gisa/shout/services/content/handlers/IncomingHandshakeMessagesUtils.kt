@@ -21,7 +21,11 @@ import java.util.UUID
 // Get sender info
 
 // TODO: Consistent API for letting the UI know about what is going on.
+// TODO: Clean up and organize this, building new interfaces to keep it consistent what happens.
+// TODO: Document this up top.
 // TODO: Resync
+
+// TODO: Use bus or intent to find out about new event?
 
 typealias InvitationHash = ByteArray
 
@@ -72,23 +76,13 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         }
         else {
             val newSessionId = establishNewShoutSession(phoneNumber)
-            handleIncomingInvitationInUI(message, phoneNumber, newSessionId)
+            notificationWillInviteUserToHandshakeActivity(message, phoneNumber, newSessionId)
         }
     }
 
-    private fun handleIncomingInvitationInUI(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, sessionId: ShoutSessionId) {
+    private fun notificationWillInviteUserToHandshakeActivity(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, sessionId: ShoutSessionId) {
         notifyUserOfInvitation(message, phoneNumber, sessionId) // with notification action for entering handshake activity
         // TODO: And also show in the UI that this contact is now trying to start Shout?
-
-    }
-
-    // TODO: Wire this up to the AcceptShoutInvitationActivity
-    private fun userAcceptsInvitationToShout(invitationHash: InvitationHash, phoneNumber: String) {
-        val newSession = invitedPartyEstablishesNewSession(invitationHash, phoneNumber)
-        ensureBackgroundThread {
-            val newSessionId = shoutSessionsDb.insertOrUpdate(newSession)
-//            queueAcceptanceSendingInitialKey(newSessionId, phoneNumber)
-        }
     }
 
     // They have sent us their public key and their session ID.
@@ -98,14 +92,29 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         }
         if (shoutSession.localUserIsInviter) {
             stashRemoteKeyAndAgreeOnSecret(message.key, message.sessionId, shoutSession)
+
+
         } else {
             throw Exception("The handshake is out of order. The Shout Relationship was not in a valid handshake state when the first public key came in.")
         }
 
 
         // queueReciprocatingWithOwnKey(shoutSession.id!!, shoutSession.phoneNumber)
-
     }
+
+
+
+    // TODO: Wire this up to the AcceptShoutInvitationActivity
+    // TODO: Clarify: This is fired in the inviter's app when the invitee accepts the invitation, right?
+    private fun userAcceptsInvitationToShout(invitationHash: InvitationHash, phoneNumber: String) {
+        val newSession = invitedPartyEstablishesNewSession(invitationHash, phoneNumber)
+        ensureBackgroundThread {
+            val newSessionId = shoutSessionsDb.insertOrUpdate(newSession)
+//            queueAcceptanceSendingInitialKey(newSessionId, phoneNumber)
+        }
+    }
+
+
 
     private fun handleReciprocalPublicKey(message: ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey, shoutSession: ShoutSession?) {
         if (shoutSession == null) {

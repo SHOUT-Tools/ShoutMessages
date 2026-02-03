@@ -165,7 +165,7 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
 
     override fun handleIncomingHandshakeStep(event: ShoutHandshakeEvent) {
         TODO("Not yet implemented")
-        // TODO: Should go to the next step. After the incoming util stashes the data we need right?
+
     }
 
 

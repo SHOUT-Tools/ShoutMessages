@@ -5,13 +5,10 @@ import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.outgoingShoutUtils
 import org.fossify.messages.extensions.securePrefs
-import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
 import org.gisa.shout.services.session.ShoutHandshakeMessage
-import org.greenrobot.eventbus.Subscribe
-import org.greenrobot.eventbus.ThreadMode
 import java.util.UUID
 
 
@@ -24,15 +21,13 @@ sealed class ShoutHandshakeEvent {
     class OutgoingHandshakeEvent(val action: ShoutHandshakeCode, val sessionId: ShoutSessionId, val phoneNumber: String) : ShoutHandshakeEvent()
 }
 
-// TODO: Clarify event bus API
-
 class OutgoingHandshakeUtils(val context: Context) {
     private val keyAgreementUtils = context.keyAgreementUtils
     private val outgoingShoutUtils = context.outgoingShoutUtils
     private val securePrefs = context.securePrefs
 
+    // TODO: Clarify: for SMS sending from here, right? As opposed to incoming.
 
-    @Subscribe(threadMode = ThreadMode.BACKGROUND)
     fun dispatchHandshakeAction(event: ShoutHandshakeEvent) {
 
         if (event is ShoutHandshakeEvent.OutgoingHandshakeEvent) {
@@ -65,6 +60,7 @@ class OutgoingHandshakeUtils(val context: Context) {
 
         // TODO: Any obfuscation
 
+        // TODO: Consistent coroutine use
         ensureBackgroundThread {
 
             outgoingShoutUtils.sendHandshakeMessage(

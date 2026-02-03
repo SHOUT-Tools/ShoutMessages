@@ -225,48 +225,14 @@ class InviteToShoutActivity : SimpleActivity(), HandshakeActivity {
     }
 
 
-    @Subscribe(threadMode = ThreadMode.MAIN)
+    // TODO: Replace with intent.
+
     fun handleIncomingHandshakeStep(event: ShoutHandshakeEvent) {
-        // TODO: Final logic for a real incoming message
+        // TODO: Final UI logic for a real incoming message
 
-        when (event) {
-            is ShoutHandshakeEvent.IncomingHandshakeEvent -> {
-                val sessionId = event.sessionId
 
-                when (val action = event.action) {
-                    is ShoutHandshakeMessage.InvitationToSession -> {
-                        throw Error("An incoming invitation took us to the wrong screen.")
-                    }
-
-                    is ShoutHandshakeMessage.AcceptInvitationAndSharePublicKey -> {
-                        val remotePublicKey = action.publicKey
-                        val remoteSessionId = action.sessionId
-
-                        takeCareOfKeyAgreement(remotePublicKey, remoteSessionId, sessionId)
-
-                        setupUIForHandshakeIsComplete()
-
-                    }
-
-                    is ShoutHandshakeMessage.DemoMockProgress -> {
-                        setStatusText(action.text)
-                    }
-
-                    is ShoutHandshakeMessage.DemoMockResolution -> {
-                        setupUIForHandshakeIsComplete()
-                    }
-
-                    else -> {
-                        print("Warning: An invalid handshake event came in. $event.action")
-                    }
-                }
-            }
-
-            is ShoutHandshakeEvent.OutgoingHandshakeEvent -> {
-                return
-            }
-        }
     }
+
 
     private fun takeCareOfKeyAgreement(remotePublicKey: PublicKey, remoteSessionID: UUID, sessionId: ShoutSessionId) {
         val localPrivateKey = securePrefs.getLongtermPrivatekeyForConvo(sessionId)
@@ -301,7 +267,7 @@ class InviteToShoutActivity : SimpleActivity(), HandshakeActivity {
 
     private fun onClickBeginVerification() {
         setHeadlineText("Verification")
-        setStatusText("One last step. To make sure the connection is authentic, get in touch with your contact and make sure you can both see the same number.")
+        setBodyText("One last step. To make sure the connection is authentic, get in touch with your contact and make sure you can both see the same number.")
         binding.textViewVerificationCode.visibility = View.VISIBLE
         buttonBecomesLaunchChat()
 

@@ -14,7 +14,7 @@ import org.fossify.messages.helpers.MESSAGE_ID
 import org.fossify.messages.helpers.THREAD_ID
 import org.fossify.messages.helpers.refreshMessages
 
-class DeleteSmsReceiver : BroadcastReceiver() {
+class   DeleteSmsReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         val threadId = intent.getLongExtra(THREAD_ID, 0L)
