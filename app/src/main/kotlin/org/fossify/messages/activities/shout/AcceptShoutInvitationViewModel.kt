@@ -12,6 +12,7 @@ import org.gisa.shout.models.ShoutInviteAcceptanceState
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.content.handlers.HandshakeBus
+import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
 import org.gisa.shout.services.session.ShoutHandshakeMessage
 
@@ -28,12 +29,18 @@ data class InviteeUIState(
 class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
     private val _uiState = MutableStateFlow(InviteeUIState())
     override var shoutSessionDb: ShoutSessionsDao? = null
+    override var outgoingHandshakeUtils: OutgoingHandshakeUtils?
+        get() = TODO("Not yet implemented")
+        set(value) {}
     override val uiState: StateFlow<InviteeUIState> = _uiState.asStateFlow()
 
     override var stepIndex: Int = 0
     override var name: String? = null
     override var phoneNumber: String? = null
     override var session: ShoutSession? = null
+    override var isSending: Boolean
+        get() = TODO("Not yet implemented")
+        set(value) {}
 
     override val headlines: List<String>
     override val blurbs: List<String>
@@ -46,6 +53,14 @@ class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
         get() = TODO("Not yet implemented")
     override val initialButtonAction: ShoutHandshakeButtonAction
         get() = TODO("Not yet implemented")
+
+    override fun getHeadlines(): List<String> {
+        TODO("Not yet implemented")
+    }
+
+    override fun getBlurbs(): List<String> {
+        TODO("Not yet implemented")
+    }
 
     override fun setupFromExtras(
         name: String?,
@@ -72,6 +87,14 @@ class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
     }
 
     override suspend fun getSession(sessionId: ShoutSessionId) {
+        TODO("Not yet implemented")
+    }
+
+    override fun getSessionId(): ShoutSessionId {
+        TODO("Not yet implemented")
+    }
+
+    override fun getPhoneNumber(): String {
         TODO("Not yet implemented")
     }
 
@@ -102,6 +125,10 @@ class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
     }
 
     override fun updateStateForIndex(newIndex: Int) {
+        TODO("Not yet implemented")
+    }
+
+    override fun rewindToStep(earlierStep: Int) {
         TODO("Not yet implemented")
     }
 }

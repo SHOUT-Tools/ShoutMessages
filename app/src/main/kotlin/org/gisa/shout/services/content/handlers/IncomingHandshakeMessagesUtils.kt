@@ -20,8 +20,8 @@ import java.util.UUID
 
 // Get sender info
 
-// TODO: Allow user to respond in UI to handshake invitation.
-// TODO: Allow resync
+// TODO: Consistent API for letting the UI know about what is going on.
+// TODO: Resync
 
 typealias InvitationHash = ByteArray
 
@@ -31,8 +31,6 @@ enum class ShoutHandshakeCode(val byteValue: Byte) {
     RECIPROCATE_WITH_PUBLIC_KEY(0x52)               // "R", decimal 82
 }
 
-
-// TODO: Make more functional and testable!
 
 class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler {
 
@@ -70,7 +68,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
                 // TODO: Work out situation with both parties trying to be Alice. Do we defer to the other user?
                 return
             }
-            returnToExistingHandshake(message, session, phoneNumber)
+            returnToExistingHandshakeUI(message, session, phoneNumber)
         }
         else {
             val newSessionId = establishNewShoutSession(phoneNumber)
@@ -79,9 +77,9 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     }
 
     private fun handleIncomingInvitationInUI(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, sessionId: ShoutSessionId) {
-        notifyUserOfInvitation(message, phoneNumber, sessionId)
-
+        notifyUserOfInvitation(message, phoneNumber, sessionId) // with notification action for entering handshake activity
         // TODO: And also show in the UI that this contact is now trying to start Shout?
+
     }
 
     // TODO: Wire this up to the AcceptShoutInvitationActivity
@@ -89,7 +87,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         val newSession = invitedPartyEstablishesNewSession(invitationHash, phoneNumber)
         ensureBackgroundThread {
             val newSessionId = shoutSessionsDb.insertOrUpdate(newSession)
-            queueAcceptanceSendingInitialKey(newSessionId, phoneNumber)
+//            queueAcceptanceSendingInitialKey(newSessionId, phoneNumber)
         }
     }
 
@@ -104,7 +102,8 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
             throw Exception("The handshake is out of order. The Shout Relationship was not in a valid handshake state when the first public key came in.")
         }
 
-        queueReciprocatingWithOwnKey(shoutSession.id!!, shoutSession.phoneNumber)
+
+        // queueReciprocatingWithOwnKey(shoutSession.id!!, shoutSession.phoneNumber)
 
     }
 
@@ -173,7 +172,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         HandshakeBus.bus.post(newEvent)
     }
 
-    private fun returnToExistingHandshake(message: ShoutEncodableHandshakeMessage, session: ShoutSession, phoneNumber: String) {
+    private fun returnToExistingHandshakeUI(message: ShoutEncodableHandshakeMessage, session: ShoutSession, phoneNumber: String) {
         TODO("Return to existing handshake")
     }
 

@@ -27,14 +27,12 @@ data class InviteToShoutUiState(
 )
 
 // TODO: Think about resuming and retrying
-// TODO: Ok so we start off with the first task being to have the button fire off invitation.
-// TODO: Recall that we go in with a Shout session already inserted into the DB and ID comes in as extra
 
 
 class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
     val STEP_INDEX_START_BY_SENDING_INVITATION = 0
     val STEP_INDEX_COMPLETE_HANDSHAKE_BY_SHARING_PUBLIC_KEY = 1
-    val STEP_INDEX_VERIFY_HANDSHAKE = 0
+    val STEP_INDEX_VERIFY_HANDSHAKE = 2
 
     private val _uiState = MutableStateFlow(InviteToShoutUiState(
         headline=initialHeadline,
@@ -167,6 +165,7 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
 
     override fun handleIncomingHandshakeStep(event: ShoutHandshakeEvent) {
         TODO("Not yet implemented")
+        // TODO: Should go to the next step. After the incoming util stashes the data we need right?
     }
 
 
