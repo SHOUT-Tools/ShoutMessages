@@ -93,6 +93,8 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         if (shoutSession.localUserIsInviter) {
             stashRemoteKeyAndAgreeOnSecret(message.key, message.sessionId, shoutSession)
 
+            // Remember, this intent is just to update the UI, not to worry about the data
+            updateInvitationIntent(STEP_INDEX_COMPLETE_HANDSHAKE_BY_SHARING_PUBLIC_KEY)
 
         } else {
             throw Exception("The handshake is out of order. The Shout Relationship was not in a valid handshake state when the first public key came in.")
@@ -202,5 +204,13 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         }
 
         return newSessionId ?: throw Error("Could not establish new shout session")
+    }
+
+    private fun updateInvitationIntent(nextStep: Int) {
+
+    }
+
+    private fun updateInviteeIntent(nextStep: Int) {
+
     }
 }

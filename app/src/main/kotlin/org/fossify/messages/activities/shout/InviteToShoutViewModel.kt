@@ -28,11 +28,11 @@ data class InviteToShoutUiState(
 
 // TODO: Think about resuming and retrying
 
+val STEP_INDEX_START_BY_SENDING_INVITATION = 0
+val STEP_INDEX_COMPLETE_HANDSHAKE_BY_SHARING_PUBLIC_KEY = 1
+val STEP_INDEX_VERIFY_HANDSHAKE = 2
 
 class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
-    val STEP_INDEX_START_BY_SENDING_INVITATION = 0
-    val STEP_INDEX_COMPLETE_HANDSHAKE_BY_SHARING_PUBLIC_KEY = 1
-    val STEP_INDEX_VERIFY_HANDSHAKE = 2
 
     private val _uiState = MutableStateFlow(InviteToShoutUiState(
         headline=initialHeadline,
