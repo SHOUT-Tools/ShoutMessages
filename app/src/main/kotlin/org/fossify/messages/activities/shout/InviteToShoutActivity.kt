@@ -63,7 +63,6 @@ interface HandshakeActivity {
 // TODO: Move business logic into viewmodel
 
 class InviteToShoutActivity : SimpleActivity(), HandshakeActivity {
-    private lateinit var outgoingHandshakeUtils: OutgoingHandshakeUtils
 
     private val binding: ActivityInviteToShoutBinding by viewBinding(ActivityInviteToShoutBinding::inflate)
 
@@ -225,11 +224,6 @@ class InviteToShoutActivity : SimpleActivity(), HandshakeActivity {
         }
     }
 
-
-    private fun sendInvitationToShout(sessionId: ShoutSessionId) {
-        val handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, sessionId, phoneNumber)
-        outgoingHandshakeUtils.dispatchHandshakeAction(handshakeEvent)
-    }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun handleIncomingHandshakeStep(event: ShoutHandshakeEvent) {

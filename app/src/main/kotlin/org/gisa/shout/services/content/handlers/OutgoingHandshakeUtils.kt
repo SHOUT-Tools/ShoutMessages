@@ -32,15 +32,6 @@ class OutgoingHandshakeUtils(val context: Context) {
     private val securePrefs = context.securePrefs
 
 
-    // Starting point for launching handshake from UI
-    suspend fun invite(phoneNumber: String) {
-        val newSessionId = ShoutSession.establishWithContact(context, phoneNumber)
-
-
-        // Do we want anything besides session IDs from new sessions
-    }
-
-
     @Subscribe(threadMode = ThreadMode.BACKGROUND)
     fun dispatchHandshakeAction(event: ShoutHandshakeEvent) {
 
@@ -81,6 +72,7 @@ class OutgoingHandshakeUtils(val context: Context) {
                 address = event.phoneNumber
             )
 
+            // TODO: Fire off a bus event so the Activity knows the message sent OK or not and can retry if needed.
         }
 
 
