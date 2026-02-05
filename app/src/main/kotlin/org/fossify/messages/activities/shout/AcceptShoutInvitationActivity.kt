@@ -32,7 +32,9 @@ import kotlinx.coroutines.launch
 import org.gisa.shout.Constants.IS_SHOUT_CONVERSATION
 
 
+// TODO: Buttons for Accept, Confirm. XML, click handlers, visibility
 class AcceptShoutInvitationActivity : SimpleActivity(), HandshakeActivity {
+
 
     private val binding: ActivityAcceptShoutInvitationBinding by viewBinding(ActivityAcceptShoutInvitationBinding::inflate)
     override val viewModel: AcceptShoutInvitationViewModel by viewModels()
@@ -108,7 +110,7 @@ class AcceptShoutInvitationActivity : SimpleActivity(), HandshakeActivity {
                 val phoneNumber = getStringExtra(EXTRA_PHONE_NUMBER).toString()
                 val sessionId = getLongExtra(SESSION_ID_EXTRA, -1)
 
-                viewModel.setupFromExtras(name, phoneNumber, sessionId, invitationHash, applicationContext)
+                viewModel.setupFromExtras(name, phoneNumber, sessionId, applicationContext)
             }
         } catch (e: Exception) {
             print("Exception: Did not receive phone number needed to create new Shout encryption relationship")
@@ -124,6 +126,21 @@ class AcceptShoutInvitationActivity : SimpleActivity(), HandshakeActivity {
         TODO("Not yet implemented")
     }
 
+
+
+    // New intent
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleIntent(intent)
+    }
+
+    private fun handleIntent(intent: Intent) {
+
+        // Process the intent data
+        val data = intent.getStringExtra("user_data")
+        // Do something with the data
+    }
 
     private fun launchNextActivity(phoneNumber: String, name: String, body: String = "") {
         hideKeyboard()
@@ -151,27 +168,4 @@ class AcceptShoutInvitationActivity : SimpleActivity(), HandshakeActivity {
             startActivity(this)
         }
     }
-
-
-    // MARK: Launch button actions
-    // TODO: Any flow to and from the real chat screen to comply with Google Play rules. This could even be toggle-able.
-
-
-    // END: Launch button actions
-
-
-    // New intent
-
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        handleIntent(intent)
-    }
-
-    private fun handleIntent(intent: Intent) {
-
-        // Process the intent data
-        val data = intent.getStringExtra("user_data")
-        // Do something with the data
-    }
-
 }

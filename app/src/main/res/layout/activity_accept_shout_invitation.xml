@@ -51,10 +51,19 @@
             />
 
         <Button
-            android:id="@+id/action_button"
+            android:id="@+id/accept_button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Begin verification"
+            android:text="Accept invitation"
+            android:layout_marginTop="16dp"
+            android:textSize="24sp"
+            />
+
+        <Button
+            android:id="@+id/finished_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Finished"
             android:layout_marginTop="16dp"
             android:textSize="24sp"
             />

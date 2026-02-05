@@ -4,7 +4,6 @@ import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.net.Uri
 import android.os.Bundle
-import android.view.View
 import androidx.activity.viewModels
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
@@ -32,7 +31,8 @@ import org.gisa.shout.Constants.IS_SHOUT_CONVERSATION
 import org.gisa.shout.services.content.handlers.HandshakeBus
 import kotlin.getValue
 
-// TODO: Make sure this is based on button-based progress per the OKThanks wireframes.
+
+// TODO: Buttons for Invite, Confirm. XML, click handlers, visibility
 
 typealias ShoutHandshakeButtonAction = () -> Unit
 
@@ -174,7 +174,7 @@ class InviteToShoutActivity : SimpleActivity(), HandshakeActivity {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        viewModel.handleEvent(intent.action)
+        viewModel.handleIncomingEvent(intent.action, getPhoneNumber())
     }
 
     private fun handleClashingHandshakes() {

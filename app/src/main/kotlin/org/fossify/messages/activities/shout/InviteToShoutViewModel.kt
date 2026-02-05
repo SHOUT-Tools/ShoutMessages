@@ -101,6 +101,7 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
             HANDSHAKE_EVENT_INCOMING_INVITATION -> handleYouAreInvitingThemButTheyInvitedYou()
             HANDSHAKE_EVENT_INCOMING_PUBLIC_KEY -> handleIncomingAcceptanceOfInvite()
             HANDSHAKE_EVENT_MESSAGE_FINISHED_SENDING -> handleSMSMessageFinishedSending()
+            else -> throw Exception("An unknown event came in")
         }
     }
 
@@ -154,6 +155,5 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
     override fun getPhoneNumber(): String {
         return phoneNumber ?: throw Error("No phone number was available")
     }
-
 
 }

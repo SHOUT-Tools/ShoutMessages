@@ -140,7 +140,4 @@ class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
 //                recentlyCreatedShoutRelationship
 //            )
 //        }
-    }
-
-
 }
