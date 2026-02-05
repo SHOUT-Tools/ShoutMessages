@@ -113,7 +113,6 @@ class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
         // TODO: Handle situation where a redundant invitation has come in. Do the keys change? They shouldn't.
     }
 
-
     override suspend fun getSession(sessionId: ShoutSessionId): ShoutSession? {
         return shoutSessionDb?.getShoutSession(sessionId)
     }
@@ -125,7 +124,6 @@ class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
     override fun getPhoneNumber(): String {
         return phoneNumber ?: throw Error("No phone number was available")
     }
-
 
 
 }
