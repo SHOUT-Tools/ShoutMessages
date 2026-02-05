@@ -11,13 +11,14 @@ import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.interfaces.ShoutSessionsDao
+import org.gisa.shout.Constants.HANDSHAKE_EVENT_INCOMING_INVITATION
+import org.gisa.shout.Constants.HANDSHAKE_EVENT_INCOMING_PUBLIC_KEY
+import org.gisa.shout.Constants.HANDSHAKE_EVENT_MESSAGE_FINISHED_SENDING
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
-import org.gisa.shout.services.content.handlers.HandshakeBus
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
-
 
 
 data class ShoutHandshakeUiState (
@@ -82,24 +83,16 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
         // TODO: Anything else needed here?
     }
 
-    val buttonActionSendInvitation: ShoutHandshakeButtonAction = {
+    // Button times
+
+    fun sendInvitation() {
         val handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, getSessionId(), getPhoneNumber())
         outgoingHandshakeUtils?.dispatchHandshakeAction(handshakeEvent)
     }
 
-    val buttonActionSendPublicKey: ShoutHandshakeButtonAction = {
+    fun sendPublicKey() {
         val handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY, getSessionId(), getPhoneNumber())
         outgoingHandshakeUtils?.dispatchHandshakeAction(handshakeEvent)
-    }
-
-    private fun isButtonVisible(index: Int): Boolean {
-        if (index < STEP_INDEX_VERIFY_HANDSHAKE) { return true } else { return false }
-    }
-
-
-    override fun handleIncomingHandshakeStep(event: ShoutHandshakeEvent) {
-        TODO("Not yet implemented")
-
     }
 
     override suspend fun getSession(sessionId: ShoutSessionId): ShoutSession? {
@@ -116,9 +109,28 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
 
     override fun handleIncomingEvent(action: String, phoneNumber: String) {
         when(action) {
-
+            HANDSHAKE_EVENT_INCOMING_INVITATION -> handleYouAreInvitingThemButTheyInvitedYou()
+            HANDSHAKE_EVENT_INCOMING_PUBLIC_KEY -> handleIncomingAcceptanceOfInvite()
+            HANDSHAKE_EVENT_MESSAGE_FINISHED_SENDING -> handleSMSMessageFinishedSending()
         }
     }
 
+    // TODO: Handle the race condition between two users racing to invite one another!
+    private fun handleYouAreInvitingThemButTheyInvitedYou() {
+        TODO("Handle situation where the other side invited you first, before you could fire off your invitation.")
+        TODO("Handle situation where the other side invited you but you fired yours off first and won the race.")
+    }
+
+    private fun handleIncomingAcceptanceOfInvite() {
+
+    }
+
+    private fun handleSMSMessageFinishedSending() {
+        _uiState.update { currentState ->
+            currentState.copy(
+                isSending = false
+            )
+        }
+    }
 
 }
