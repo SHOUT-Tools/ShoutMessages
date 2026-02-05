@@ -20,21 +20,11 @@ import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
 
-data class ShoutHandshakeUiState (
-    var headline: String? = null,
-    var blurb: String? = null,
-    var isWaitingForOtherUser: Boolean = false,
-    var buttonIsVisible: Boolean = true,
-    var isSending: Boolean = false,
-    var isFinished: Boolean = false,
-)
 
 data class AcceptanceState(
-    var hasInvited: Boolean = false,
-    var hasBeenAccepted: Boolean = false,
+    var haveAccepted: Boolean = false,
     var haveSentPublicKey: Boolean = false
 )
-
 
 
 class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
@@ -83,6 +73,13 @@ class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
     // Button actions
 
     override fun sendPublicKey() {
+        _uiState.update { currentState ->
+            currentState.copy(
+                isSending = true,
+                isWaitingForOtherUser = true
+            )
+        }
+
         val handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY, getSessionId(), getPhoneNumber())
         outgoingHandshakeUtils?.dispatchHandshakeAction(handshakeEvent)
     }
@@ -95,9 +92,29 @@ class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
         }
     }
 
+    private fun handleIncomingPublicKey() {
+        _uiState.update { currentState ->
+            currentState.copy(
+                isFinished = true,
+                isWaitingForOtherUser = false
+            )
+        }
+    }
+
+    private fun handleSMSMessageFinishedSending() {
+        _uiState.update { currentState ->
+            currentState.copy(
+                isSending = false
+            )
+        }
+    }
+
+    private fun handleIncomingInvitation() {
+        // TODO: Handle situation where a redundant invitation has come in. Do the keys change? They shouldn't.
+    }
 
 
-    suspend fun getSession(sessionId: ShoutSessionId): ShoutSession? {
+    override suspend fun getSession(sessionId: ShoutSessionId): ShoutSession? {
         return shoutSessionDb?.getShoutSession(sessionId)
     }
 
