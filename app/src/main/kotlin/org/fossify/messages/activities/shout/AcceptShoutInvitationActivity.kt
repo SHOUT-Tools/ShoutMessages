@@ -131,70 +131,6 @@ class AcceptShoutInvitationActivity : SimpleActivity(), HandshakeActivity {
         binding.actionButton.text = newText
     }
 
-    // Mark: Show/hide UI components
-
-
-    private fun buttonBecomesSendInviteButton() {
-        setButtonLabel("Send invite")
-        binding.actionButton.setOnClickListener {
-            launchSendInviteSMS()
-        }
-    }
-
-    private fun buttonBecomesSendReciprocationButton() {
-        setButtonLabel("Send our code")
-        binding.actionButton.setOnClickListener {
-            launchSendReciprocatingPublicKeySMS()
-        }
-    }
-
-    private fun buttonBecomesBeginVerificationButton() {
-        setButtonLabel("Begin verification")
-        binding.actionButton.setOnClickListener {
-            launchBeginVerification()
-        }
-    }
-
-    private fun buttonBecomesLaunchChat() {
-        setButtonLabel("Yes, the numbers match. Begin chat.")
-        binding.actionButton.setOnClickListener {
-            launchChat()
-        }
-    }
-
-    // End: Show/hide UI components
-
-    private fun setupUIreadyToSendInvite() {
-        binding.textViewHeadline.text = "Ready to send invitation."
-        buttonBecomesSendInviteButton()
-    }
-
-    private fun setupUIinviteSent() {
-
-    }
-
-    private fun setupUIreadyToReciprocateWithPublicKey() {
-
-    }
-
-    private fun setupUIprototypeHandshakeEstablished() {
-        print("Warning: This is a prototype and we don't have the final handshake")
-    }
-
-    private fun setupUIfullhandshakeEstablished() {
-        // TODO.
-    }
-
-    private fun setupUIerrorStateInvite() {
-        // TODO. Set up error message.
-    }
-
-    private fun setupUIForHandshakeIsComplete() {
-        buttonBecomesBeginVerificationButton()
-        setBodyText("The handshake is complete. Just one more step to make sure the connection is authentic.")
-    }
-
-
 
     // TODO: Handle situation where we have returned to an ongoing handshake?
     private fun setupInitialStateFromExtras() {
@@ -329,5 +265,21 @@ class AcceptShoutInvitationActivity : SimpleActivity(), HandshakeActivity {
 
     }
     // END: Launch button actions
+
+
+    // New intent
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleIntent(intent)
+    }
+
+    private fun handleIntent(intent: Intent) {
+        if intent.action ==
+
+        // Process the intent data
+        val data = intent.getStringExtra("user_data")
+        // Do something with the data
+    }
 
 }

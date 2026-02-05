@@ -1,15 +1,24 @@
 package org.gisa.shout.services.content.handlers
 
 import android.content.Context
+import android.content.Intent
+import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.util.Base64
 import android.util.Base64.NO_WRAP
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.fossify.commons.helpers.ensureBackgroundThread
+import org.fossify.messages.activities.shout.AcceptShoutInvitationActivity
+import org.fossify.messages.activities.shout.InviteToShoutActivity
+import org.fossify.messages.activities.shout.STEP_INDEX_COMPLETE_HANDSHAKE_BY_SHARING_PUBLIC_KEY
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.notificationUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.shoutSessionsDb
+import org.gisa.shout.Constants
+import org.gisa.shout.Constants.ADVANCE_HANDSHAKE_TO_NEXT_ACCEPTANCE_STEP
+import org.gisa.shout.Constants.ADVANCE_HANDSHAKE_TO_NEXT_INVITATION_STEP
+import org.gisa.shout.Constants.EXTRA_NEXT_STEP
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
@@ -206,11 +215,23 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         return newSessionId ?: throw Error("Could not establish new shout session")
     }
 
-    private fun updateInvitationIntent(nextStep: Int) {
+    private fun updateInvitationIntent(nextStep: Int, phoneNumber: String) {
+        val newIntent = Intent(context, InviteToShoutActivity::class.java).apply {
+            action = ADVANCE_HANDSHAKE_TO_NEXT_INVITATION_STEP
+            putExtra(EXTRA_NEXT_STEP, nextStep)
+            putExtra(EXTRA_PHONE_NUMBER, phoneNumber)
+        }
+        context.startActivity(newIntent)
 
     }
 
-    private fun updateInviteeIntent(nextStep: Int) {
-
+    private fun updateInviteeIntent(nextStep: Int, phoneNumber: String) {
+        val newIntent = Intent(context, AcceptShoutInvitationActivity::class.java).apply {
+            action = ADVANCE_HANDSHAKE_TO_NEXT_ACCEPTANCE_STEP
+            putExtra(EXTRA_NEXT_STEP, nextStep)
+            putExtra(EXTRA_PHONE_NUMBER, phoneNumber)
+        }
+        context.startActivity(newIntent)
     }
+
 }

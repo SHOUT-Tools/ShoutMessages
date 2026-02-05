@@ -128,7 +128,7 @@ class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
         TODO("Not yet implemented")
     }
 
-    override fun rewindToStep(earlierStep: Int) {
+    override fun updateStepIndex(earlierStep: Int) {
         TODO("Not yet implemented")
     }
 }

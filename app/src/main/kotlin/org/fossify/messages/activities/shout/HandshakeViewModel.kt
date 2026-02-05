@@ -13,9 +13,7 @@ interface HandshakeViewModel {
     var shoutSessionDb: ShoutSessionsDao?
     var outgoingHandshakeUtils: OutgoingHandshakeUtils?
 
-    val uiState: StateFlow<Any>
-
-    var stepIndex: Int
+    val uiState: StateFlow<ShoutHandshakeUiState>
 
     var name: String?
     var phoneNumber: String?
@@ -47,13 +45,8 @@ interface HandshakeViewModel {
 
     fun getPhoneNumber(): String
 
-    fun haveFinishedSending()       // Subscription event.
+    fun handleIncomingEvent(action: String)      // Subscription event.
 
-    fun nextStep()
-
-    fun updateStateForIndex(newIndex: Int)
-
-    fun rewindToStep(earlierStep: Int)
     fun reset()
 
     // TODO: Resume incomplete handshake

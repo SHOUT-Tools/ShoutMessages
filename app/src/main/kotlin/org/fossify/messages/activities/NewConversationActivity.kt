@@ -373,15 +373,14 @@ class NewConversationActivity : SimpleActivity() {
         val numbers = phoneNumber.split(";").toSet()
         val number = if (numbers.size == 1) phoneNumber else Gson().toJson(numbers)
 
-        Intent(this, InviteToShoutActivity::class.java).apply {
+        val newIntent = Intent(this, InviteToShoutActivity::class.java).apply {
             putExtra(THREAD_ID, getThreadId(numbers))
             putExtra(THREAD_TITLE, name)
             putExtra(THREAD_TEXT, body.ifEmpty { intent.getStringExtra(Intent.EXTRA_TEXT) })
             putExtra(THREAD_NUMBER, number)
             putExtra(IS_SHOUT_CONVERSATION, shouldUseShoutEncryption)
-
-            startActivity(this)
         }
 
+        startActivity(newIntent)
     }
 }

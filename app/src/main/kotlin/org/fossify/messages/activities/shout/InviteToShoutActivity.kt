@@ -1,6 +1,7 @@
 package org.fossify.messages.activities.shout
 
 import android.content.Intent
+import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
@@ -33,6 +34,10 @@ import org.fossify.messages.helpers.THREAD_NUMBER
 import org.fossify.messages.helpers.THREAD_TEXT
 import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.models.shout.ThreadId
+import org.gisa.shout.Constants.ADVANCE_HANDSHAKE_TO_NEXT_INVITATION_STEP
+import org.gisa.shout.Constants.EXTRA_NEXT_STEP
+import org.gisa.shout.Constants.IS_SHOUT_CONVERSATION
+import org.gisa.shout.Constants.SMS_FINISHED_SENDING
 import org.gisa.shout.models.ShoutInvitationState
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.content.handlers.HandshakeBus
@@ -209,80 +214,18 @@ class InviteToShoutActivity : SimpleActivity(), HandshakeActivity {
 
 
     private fun stashIncomingExtras() {
-        try {
-            val intent = getIntent()
-            name = intent.getStringExtra(THREAD_TITLE).toString()
-            phoneNumber = intent.getStringExtra(THREAD_NUMBER).toString()
-            val sessionIdExtra = intent.getLongExtra(SESSION_ID_EXTRA, -1)
-            if (sessionIdExtra > -1) {
-                sessionId = sessionIdExtra
-            } else {
-                sessionId = null
-            }
-        } catch (e: Exception) {
-            print("Exception: Did not receive phone number needed to create new Shout encryption relationship")
-        }
+        val intent = getIntent()
+        val name = intent.getStringExtra(THREAD_TITLE).toString()
+        val phoneNumber = intent.getStringExtra(EXTRA_PHONE_NUMBER).toString()
+        val sessionIdExtra = intent.getLongExtra(SESSION_ID_EXTRA, -1)
+
+        viewModel.setupFromExtras(
+            name = name,
+            phoneNumber = phoneNumber,
+            sessionId = sessionIdExtra,
+            context = applicationContext
+        )
     }
-
-
-    // TODO: Replace with intent.
-
-    fun handleIncomingHandshakeStep(event: ShoutHandshakeEvent) {
-        // TODO: Final UI logic for a real incoming message
-
-
-    }
-
-
-    private fun takeCareOfKeyAgreement(remotePublicKey: PublicKey, remoteSessionID: UUID, sessionId: ShoutSessionId) {
-        val localPrivateKey = securePrefs.getLongtermPrivatekeyForConvo(sessionId)
-        val sharedMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(localPrivateKey, remotePublicKey)
-            ?: throw Exception("No shared message key was arrived at.")
-
-        // TODO: This is for demo purposes only
-        print("*** Shared message key: $sharedMessageKey")
-
-        if (sharedMessageKey != null) {
-            securePrefs.putLatestMessageKey(sharedMessageKey, sessionId)
-            stashSessionId(remoteSessionID.toString(), sessionId)
-        }
-
-    }
-
-    private fun stashSessionId(remoteSessionId: String, sessionId: ShoutSessionId) {
-        ensureBackgroundThread {
-            val recentlyCreatedShoutRelationship =
-                this@InviteToShoutActivity.shoutSessionsDb.getShoutSessionWithThreadId(sessionId)
-                    ?: throw Exception("Couldn't look up Shout relationship we needed to store remote session ID in")
-            if (recentlyCreatedShoutRelationship.remoteSessionUuid != null) {
-                print("Warning: There was already a remote session ID in place when we went to stash one. Something's not right")
-            }
-
-            recentlyCreatedShoutRelationship.remoteSessionUuid == remoteSessionId
-            this@InviteToShoutActivity.shoutSessionsDb.insertOrUpdate(
-                recentlyCreatedShoutRelationship
-            )
-        }
-    }
-
-    private fun onClickBeginVerification() {
-        setHeadlineText("Verification")
-        setBodyText("One last step. To make sure the connection is authentic, get in touch with your contact and make sure you can both see the same number.")
-        binding.textViewVerificationCode.visibility = View.VISIBLE
-        buttonBecomesLaunchChat()
-
-    }
-
-    private fun onClickBeginConversation() {
-        launchNextActivity(phoneNumber, name)
-    }
-
-    private fun issueTemporaryThreadId(phoneNumber: String): ThreadId {
-        return 1L
-//        val threadId = getThreadId(phoneNumber.split(";").toSet())  // TODO: Check that we assign thread IDs consistently
-//        return threadId
-    }
-
 
     private fun launchNextActivity(phoneNumber: String, name: String, body: String = "") {
         hideKeyboard()
@@ -309,6 +252,49 @@ class InviteToShoutActivity : SimpleActivity(), HandshakeActivity {
 
             startActivity(this)
         }
+    }
+
+    // New intent
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleIntent(intent)
+    }
+
+    private fun handleIntent(intent: Intent) {
+        if (intent.action == ADVANCE_HANDSHAKE_TO_NEXT_INVITATION_STEP) {
+            val extraPhoneNumber = intent.getStringExtra(EXTRA_PHONE_NUMBER)
+            val extraNextStepInt = intent.getIntExtra(EXTRA_NEXT_STEP, -1)
+
+            if (extraPhoneNumber == getPhoneNumber()) {
+                advanceHandshakeToStep(extraNextStepInt)
+            }
+
+            if (getPhoneNumber() == extraPhoneNumber) {
+                handleClashingHandshakes()
+            }
+
+
+        }
+        if (intent.action == SMS_FINISHED_SENDING) {
+            // TODO: Have this reflected by the activity indicator
+        }
+
+        // Process the intent data
+        val data = intent.getStringExtra("user_data")
+        // Do something with the data
+    }
+
+    private fun advanceHandshakeToStep(nextStep: Int) {
+        viewModel.setHandshakeStep(nextStep)
+    }
+
+    private fun handleClashingHandshakes() {
+        TODO("Later versions of Shout will be able to handle it if you are in one handshake but then need to stop and a different handshake begins")
+    }
+
+    private fun getPhoneNumber(): String {
+        return viewModel.phoneNumber ?: throw Error("Could not get phone number when we needed it")
     }
 
 

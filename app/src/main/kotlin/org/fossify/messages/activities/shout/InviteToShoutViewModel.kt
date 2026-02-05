@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.shoutSessionsDb
@@ -18,30 +19,38 @@ import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
 
 
-data class InviteToShoutUiState(
-    var headline: String?,
-    var blurb: String?,
-    var buttonAction: ShoutHandshakeButtonAction?,
+
+data class ShoutHandshakeUiState (
+    var headline: String? = null,
+    var blurb: String? = null,
+    var isWaitingForOtherUser: Boolean = false,
     var buttonIsVisible: Boolean = true,
     var isSending: Boolean = false,
+    var isFinished: Boolean = false,
+)
+
+// The three steps before we are done.
+data class InvitationState(
+    var hasInvited: Boolean = false,
+    var hasBeenAccepted: Boolean = false,
+    var haveSentPublicKey: Boolean = false
 )
 
 // TODO: Think about resuming and retrying
 
-val STEP_INDEX_START_BY_SENDING_INVITATION = 0
-val STEP_INDEX_COMPLETE_HANDSHAKE_BY_SHARING_PUBLIC_KEY = 1
-val STEP_INDEX_VERIFY_HANDSHAKE = 2
-
 class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
 
-    private val _uiState = MutableStateFlow(InviteToShoutUiState(
+    private val _uiState = MutableStateFlow(ShoutHandshakeUiState(
         headline=initialHeadline,
         blurb=initialBlurb,
-        buttonAction=initialButtonAction
+        isWaitingForOtherUser = false,
+        buttonIsVisible = true,
+        isSending = false,
+        isFinished = false
     ))
-    override val uiState: StateFlow<InviteToShoutUiState> = _uiState.asStateFlow()
 
-    override var stepIndex: Int = STEP_INDEX_START_BY_SENDING_INVITATION
+    override val uiState: StateFlow<ShoutHandshakeUiState> = _uiState.asStateFlow()
+
 
     override var shoutSessionDb: ShoutSessionsDao? = null
     override var outgoingHandshakeUtils: OutgoingHandshakeUtils? = null
@@ -58,9 +67,11 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
     override val buttonActions: List<ShoutHandshakeButtonAction>
         get() = getHandshakeButtonActions()
     override val initialHeadline: String
-        get() = headlines[STEP_INDEX_START_BY_SENDING_INVITATION]
+        get() = "Invite someone to Shout"
+
     override val initialBlurb: String
         get() = blurbs[STEP_INDEX_START_BY_SENDING_INVITATION]
+
     override val initialButtonAction: ShoutHandshakeButtonAction
         get() = buttonActions[STEP_INDEX_START_BY_SENDING_INVITATION]
 
@@ -78,28 +89,27 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
         viewModelScope.launch {
             session = getSession(sessionId) ?: throw Error("Could not retrieve Shout session for handshake")
         }
-
     }
 
     override fun registerForHandshakeEvents() {
         HandshakeBus.bus.register(this)
     }
 
-    override fun rewindToStep(earlierStep: Int) {
-        stepIndex = earlierStep
-
-        // TODO: But how to retry?
+    override fun updateStepIndex(newIndex: Int) {
+        _uiState.update { currentState ->
+            currentState.copy(
+                index = newIndex
+            )
+        }
+        updateStateForIndex(newIndex)
     }
 
     override fun reset() {
-        rewindToStep(STEP_INDEX_START_BY_SENDING_INVITATION)
+        updateStepIndex(STEP_INDEX_START_BY_SENDING_INVITATION)
         // TODO: Do we need to do anything else?
     }
 
     // TODO: Resume other partial state
-    val headlineSendInvitation = "Invite someone to Shout"
-    val headlineSendPublicKey = "Send your secret code"
-    val headlineCompleteVerification = "Complete verification"
 
     val blurbSendInvitation = "To get started, press the button below"
     val blurbSendPublicKey = "Next, begin your encrypted session by exchanging secret keys."
@@ -140,8 +150,7 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
     }
 
     override fun nextStep() {
-        stepIndex += 1
-        updateStateForIndex(stepIndex)
+        updateStepIndex(uiState.value.index + 1)
     }
 
     override fun updateStateForIndex(newIndex: Int) {
@@ -154,20 +163,14 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
     }
 
     private fun isButtonVisible(index: Int): Boolean {
-        if (stepIndex < STEP_INDEX_VERIFY_HANDSHAKE) { return true } else { return false }
+        if (index < STEP_INDEX_VERIFY_HANDSHAKE) { return true } else { return false }
     }
 
-
-    // TODO: Subscription hook that can be reached by an event fired off by SMS sending.
-    override fun haveFinishedSending() {
-        _uiState.value.isSending = false
-    }
 
     override fun handleIncomingHandshakeStep(event: ShoutHandshakeEvent) {
         TODO("Not yet implemented")
 
     }
-
 
     override suspend fun getSession(sessionId: ShoutSessionId): ShoutSession? {
         return shoutSessionDb?.getShoutSession(sessionId)
@@ -179,6 +182,12 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
 
     override fun getPhoneNumber(): String {
         return phoneNumber ?: throw Error("No phone number was available")
+    }
+
+    override fun handleIncomingEvent(action: String) {
+        when(action) {
+
+        }
     }
 
 
