@@ -114,7 +114,7 @@ object Constants {
 
     const val IS_SHOUT_CONVERSATION = "IS_SHOUT_CONVERSATION"
 
-    val HANDSHAKE_EVENT_INCOMING_INVITATION = "handshake_event_incoming_invitation"
+    val HANDSHAKE_EVENT_INCOMING_INVITATION = "handshake_event_incoming_invitation" // Send in notification.
     val HANDSHAKE_EVENT_INCOMING_PUBLIC_KEY = "handshake_event_incoming_public_key"
     val HANDSHAKE_EVENT_MESSAGE_FINISHED_SENDING = "handshake_event_message_finished_sending"
 }

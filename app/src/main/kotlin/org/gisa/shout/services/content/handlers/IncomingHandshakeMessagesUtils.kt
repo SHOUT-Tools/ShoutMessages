@@ -14,6 +14,7 @@ import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.notificationUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.shoutSessionsDb
+import org.gisa.shout.Constants.HANDSHAKE_EVENT_INCOMING_PUBLIC_KEY
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
@@ -97,7 +98,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
             // Remember, this intent is just to update the UI, not to worry about the data
 
-            updateUIForPartnerAcceptance()
+            updateUIForPublicKeyArrival(true)
 
         } else {
             throw Exception("The handshake is out of order. The Shout Relationship was not in a valid handshake state when the first public key came in.")
@@ -113,7 +114,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         if (!shoutSession.localUserIsInviter) {
             stashReciprocalKeyAndAgreeOnSecret(message.key, shoutSession.id!!)
 
-            updateUIForPublicKeyArrival()
+            updateUIForPublicKeyArrival(false)
 
         } else {
             throw Exception("The handshake is out of order. A reciprocating public key message came in, but we as the inviters are supposed to be the ones sending that.")
@@ -183,6 +184,10 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     }
 
     // Begin: Intentions to update activities with progress from incoming events.
+
+    private fun updateUIForPublicKeyArrival(phoneNumber: String, isInvitingParty: Boolean) {
+        startAcceptanceActivityWithIntent(HANDSHAKE_EVENT_INCOMING_PUBLIC_KEY, phoneNumber, isInvitingParty)
+    }
 
     private fun startAcceptanceActivityWithIntent(newAction: String, phoneNumber: String, isInvitingParty: Boolean) {
         val cls = if (isInvitingParty) { InviteToShoutActivity::class.java } else  { AcceptShoutInvitationActivity::class.java }
