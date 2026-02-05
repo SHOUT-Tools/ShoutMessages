@@ -22,19 +22,16 @@ import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
 import java.security.PublicKey
 import java.util.UUID
 
-// Get sender info
-
-// TODO: Document this up top.
-// TODO: Resync
-
-
-typealias InvitationHash = ByteArray
 
 enum class ShoutHandshakeCode(val byteValue: Byte) {
     INVITE_TO_SHOUT(0x49),                          // "I", decimal 73
     ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY(0x41),   // "A", decimal 65
     RECIPROCATE_WITH_PUBLIC_KEY(0x52)               // "R", decimal 82
 }
+
+
+// TODO: Be sure that when someone agrees to an invitation, a session is created.
+// TODO: Resync
 
 
 class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler {
@@ -44,24 +41,27 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     val shoutSessionsDb = context.shoutSessionsDb
     val securePrefs = context.securePrefs
 
-
+    // Starting point for incoming handshake messages
     fun handleMessageBody(body: String, sessionId: ShoutSessionId, phoneNumber: String) {
         val bytes = Base64.decode(body, NO_WRAP)
         ensureBackgroundThread {
             val shoutSession = shoutSessionsDb.getShoutSession(sessionId)
             val handshakePayload = ContentMeta.unhitchFromPlainbytes(bytes)
             when (val message = ShoutEncodableHandshakeMessage.decode(handshakePayload)) {
-                is ShoutEncodableHandshakeMessage.InvitationToShout -> handleInvitationToShout(message, shoutSession, phoneNumber)
-                is ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey -> handleAcceptanceOfInvitation(message, shoutSession)
-                is ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey -> handleReciprocalPublicKey(message, shoutSession)
+                is ShoutEncodableHandshakeMessage.InvitationToShout -> handleIncomingInvitation(message, shoutSession, phoneNumber)
+                is ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey -> handleAcceptanceFromOtherEnd(message, shoutSession, phoneNumber)
+                is ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey -> handlePublicKeyFromInviter(message, shoutSession, phoneNumber)
                 null -> throw Exception("Could not categorize incoming encoded handshake step")
             }
         }
     }
 
+    // Begin: Handlers for different kinds of handshake strings that have just come in
+
+
 
     // They have sent us a hash of their public key that we will use later to authenticate the whole public key.
-    private fun handleInvitationToShout(message: ShoutEncodableHandshakeMessage.InvitationToShout, session: ShoutSession?, phoneNumber: String) {
+    private fun handleIncomingInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, session: ShoutSession?, phoneNumber: String) {
         val currentSession: ShoutSession?
 
         if (session != null) {
@@ -76,19 +76,16 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         }
         else {
             val newSessionId = establishNewShoutSession(phoneNumber)
-            notificationWillInviteUserToHandshakeActivity(message, phoneNumber, newSessionId)
 
-            // ^ This notification will handle the Intent, so we do not need it here.
+            notifyInvitee(message, phoneNumber, newSessionId)
+
+            // ^ This notification will handle the Intent, so we do not need to launch one here (unless we want the Activity to launch automatically)
         }
     }
 
-    private fun notificationWillInviteUserToHandshakeActivity(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, sessionId: ShoutSessionId) {
-        notifyUserOfInvitation(message, phoneNumber, sessionId) // with notification action for entering handshake activity
-        // TODO: And also, likewise, show in the main activity UI that this contact on our list is now trying to start Shout?
-    }
 
     // They have sent us their public key and their session ID.
-    private fun handleAcceptanceOfInvitation(message: ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey, shoutSession: ShoutSession?) {
+    private fun handleAcceptanceFromOtherEnd(message: ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey, shoutSession: ShoutSession?, phoneNumber: String) {
         if (shoutSession == null) {
             throw Exception("The other party accepted our invitation, but no Shout relationship was ready to manage this.")
         }
@@ -106,7 +103,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     }
 
 
-    private fun handleReciprocalPublicKey(message: ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey, shoutSession: ShoutSession?) {
+    private fun handlePublicKeyFromInviter(message: ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey, shoutSession: ShoutSession?, phoneNumber: String) {
         if (shoutSession == null) {
             throw Exception("No Shout relationship was ready when the other party reciprocated with a public key.")
         }
@@ -139,6 +136,59 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         return newSession
     }
 
+
+
+    private fun notifyUserOfInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, sessionId: ShoutSessionId) {
+
+        notificationUtils.notifyUserOfInvitationToShout(
+            message,
+            phoneNumber,
+            sessionId
+        )
+    }
+
+    // Begin: Inform UI of updates
+
+    private fun updateUIForPublicKeyArrival(phoneNumber: String, isInvitingParty: Boolean) {
+        startAcceptanceActivityWithIntent(HANDSHAKE_EVENT_INCOMING_PUBLIC_KEY, phoneNumber, isInvitingParty)
+    }
+
+    private fun startAcceptanceActivityWithIntent(newAction: String, phoneNumber: String, isInvitingParty: Boolean) {
+        val cls = if (isInvitingParty) { InviteToShoutActivity::class.java } else  { AcceptShoutInvitationActivity::class.java }
+        val newIntent = Intent(context, cls).apply {
+            action = newAction
+        }
+        context.startActivity(newIntent)
+    }
+
+    // Begin: Edge cases
+
+    private fun returnToExistingHandshakeUI(message: ShoutEncodableHandshakeMessage, session: ShoutSession, phoneNumber: String) {
+        TODO("Return to existing handshake")
+    }
+
+    // Begin: Notifications
+
+    private fun notifyInvitee(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, sessionId: ShoutSessionId) {
+        notifyUserOfInvitation(message, phoneNumber, sessionId) // with notification action for entering handshake activity
+        // TODO: And also, likewise, show in the main activity UI that this contact on our list is now trying to start Shout?
+    }
+
+    // Begin: Establish new Shout session
+
+
+    private fun establishNewShoutSession(phoneNumber: String): ShoutSessionId {
+        val newSessionId: ShoutSessionId?
+
+        runBlocking(Dispatchers.IO) {
+            newSessionId = ShoutSession.establishWithContact(context, phoneNumber)
+        }
+
+        return newSessionId ?: throw Error("Could not establish new shout session")
+    }
+
+    // Begin: Bookkeeping of keys
+
     private fun stashRemoteKeyAndAgreeOnSecret(key: PublicKey, incomingSessionId: UUID, shoutSession: ShoutSession) {
         if (shoutSession.remoteSessionUuid != null) {
             if (shoutSession.remoteSessionUuid != incomingSessionId.toString()) {
@@ -163,44 +213,5 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         }
     }
 
-
-    private fun notifyUserOfInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, sessionId: ShoutSessionId) {
-
-        notificationUtils.notifyUserOfInvitationToShout(
-            message,
-            phoneNumber,
-            sessionId
-        )
-    }
-
-    private fun establishNewShoutSession(phoneNumber: String): ShoutSessionId {
-        val newSessionId: ShoutSessionId?
-
-        runBlocking(Dispatchers.IO) {
-            newSessionId = ShoutSession.establishWithContact(context, phoneNumber)
-        }
-
-        return newSessionId ?: throw Error("Could not establish new shout session")
-    }
-
-    // Begin: Intentions to update activities with progress from incoming events.
-
-    private fun updateUIForPublicKeyArrival(phoneNumber: String, isInvitingParty: Boolean) {
-        startAcceptanceActivityWithIntent(HANDSHAKE_EVENT_INCOMING_PUBLIC_KEY, phoneNumber, isInvitingParty)
-    }
-
-    private fun startAcceptanceActivityWithIntent(newAction: String, phoneNumber: String, isInvitingParty: Boolean) {
-        val cls = if (isInvitingParty) { InviteToShoutActivity::class.java } else  { AcceptShoutInvitationActivity::class.java }
-        val newIntent = Intent(context, cls).apply {
-            action = newAction
-        }
-        context.startActivity(newIntent)
-    }
-
-    // Begin: Edge cases
-
-    private fun returnToExistingHandshakeUI(message: ShoutEncodableHandshakeMessage, session: ShoutSession, phoneNumber: String) {
-        TODO("Return to existing handshake")
-    }
 
 }

@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.interfaces.ShoutSessionsDao
@@ -123,6 +124,22 @@ class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
 
     override fun getPhoneNumber(): String {
         return phoneNumber ?: throw Error("No phone number was available")
+    }
+//
+//    private fun stashSessionId(remoteSessionId: String, sessionId: ShoutSessionId) {
+//        ensureBackgroundThread {
+//            val recentlyCreatedShoutRelationship =
+//                this.shoutSessionsDb.getShoutSessionWithThreadId(sessionId)
+//                    ?: throw Exception("Couldn't look up Shout relationship we needed to store remote session ID in")
+//            if (recentlyCreatedShoutRelationship.remoteSessionUuid != null) {
+//                print("Warning: There was already a remote session ID in place when we went to stash one. Something's not right")
+//            }
+//
+//            recentlyCreatedShoutRelationship.remoteSessionUuid == remoteSessionId
+//            this@InviteToShoutActivity.shoutSessionsDb.insertOrUpdate(
+//                recentlyCreatedShoutRelationship
+//            )
+//        }
     }
 
 
