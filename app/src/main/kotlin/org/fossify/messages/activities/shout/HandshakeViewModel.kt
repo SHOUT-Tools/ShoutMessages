@@ -31,6 +31,8 @@ interface HandshakeViewModel {
     // Incoming event from intent
     fun handleIncomingEvent(action: String, phoneNumber: String)
 
+    fun sendPublicKey()
+
     fun reset()
 
     // TODO: Resume incomplete handshake

@@ -37,7 +37,6 @@ data class InvitationState(
     var haveSentPublicKey: Boolean = false
 )
 
-// TODO: Think about resuming and retrying
 
 class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
     override var shoutSessionDb: ShoutSessionsDao? = null
@@ -55,6 +54,8 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
     private val _uiState = MutableStateFlow(initialUiState)
 
     override val uiState: StateFlow<ShoutHandshakeUiState> = _uiState.asStateFlow()
+
+    val invitationState = InvitationState()
 
     // From extras
     override var name: String? = null
@@ -90,7 +91,7 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
         outgoingHandshakeUtils?.dispatchHandshakeAction(handshakeEvent)
     }
 
-    fun sendPublicKey() {
+    override fun sendPublicKey() {
         val handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY, getSessionId(), getPhoneNumber())
         outgoingHandshakeUtils?.dispatchHandshakeAction(handshakeEvent)
     }
@@ -122,15 +123,35 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
     }
 
     private fun handleIncomingAcceptanceOfInvite() {
+        // We have received their public key and stashed it elsewhere in Utils. Now we are sending our public key.
 
+        if (!invitationState.hasBeenAccepted) {
+            invitationState.hasBeenAccepted = true
+
+            _uiState.update { currentState ->
+                currentState.copy(
+                    isFinished = false,
+                    isSending = true,
+                    isWaitingForOtherUser = false
+                )
+            }
+        }
+
+        sendPublicKey()
     }
 
     private fun handleSMSMessageFinishedSending() {
+        val isFinishedBool = invitationState.haveSentPublicKey
+        val isWaitingBool = !invitationState.haveSentPublicKey
+
         _uiState.update { currentState ->
             currentState.copy(
-                isSending = false
+                isFinished = isFinishedBool,
+                isSending = false,
+                isWaitingForOtherUser = isWaitingBool
             )
         }
+
     }
 
 }
