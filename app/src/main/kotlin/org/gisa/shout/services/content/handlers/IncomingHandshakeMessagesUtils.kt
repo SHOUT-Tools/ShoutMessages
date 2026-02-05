@@ -2,7 +2,6 @@ package org.gisa.shout.services.content.handlers
 
 import android.content.Context
 import android.content.Intent
-import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.util.Base64
 import android.util.Base64.NO_WRAP
 import kotlinx.coroutines.Dispatchers
@@ -98,7 +97,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
             // Remember, this intent is just to update the UI, not to worry about the data
 
-            updateUIForPublicKeyArrival(true)
+            updateUIForPublicKeyArrival(phoneNumber, true)
 
         } else {
             throw Exception("The handshake is out of order. The Shout Relationship was not in a valid handshake state when the first public key came in.")
@@ -114,13 +113,14 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         if (!shoutSession.localUserIsInviter) {
             stashReciprocalKeyAndAgreeOnSecret(message.key, shoutSession.id!!)
 
-            updateUIForPublicKeyArrival(false)
+            updateUIForPublicKeyArrival(phoneNumber, false)
 
         } else {
             throw Exception("The handshake is out of order. A reciprocating public key message came in, but we as the inviters are supposed to be the ones sending that.")
         }
     }
 
+    // TODO: Have this happen after you click the intent
     private fun invitedPartyEstablishesNewSession(invitationHash: ByteArray, phoneNumber: String): ShoutSession {
         val publicKeyHashForAuthenticationLater = Base64.encodeToString(invitationHash, NO_WRAP)
 
