@@ -39,41 +39,27 @@ data class InvitationState(
 // TODO: Think about resuming and retrying
 
 class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
+    override var shoutSessionDb: ShoutSessionsDao? = null
+    override var outgoingHandshakeUtils: OutgoingHandshakeUtils? = null
 
-    private val _uiState = MutableStateFlow(ShoutHandshakeUiState(
-        headline=initialHeadline,
-        blurb=initialBlurb,
+    private val initialUiState = ShoutHandshakeUiState(
+        headline="Invite someone to a private chat.",
+        blurb="Press the button to invite to an encrypted Shout chat.",
         isWaitingForOtherUser = false,
         buttonIsVisible = true,
         isSending = false,
         isFinished = false
-    ))
+    )
+
+    private val _uiState = MutableStateFlow(initialUiState)
 
     override val uiState: StateFlow<ShoutHandshakeUiState> = _uiState.asStateFlow()
 
-
-    override var shoutSessionDb: ShoutSessionsDao? = null
-    override var outgoingHandshakeUtils: OutgoingHandshakeUtils? = null
-
+    // From extras
     override var name: String? = null
     override var phoneNumber: String? = null
     override var session: ShoutSession? = null
 
-    override var isSending: Boolean = false
-
-    override val headlines: List<String> = getHeadlines()
-
-    override val blurbs: List<String> = getBlurbs()
-    override val buttonActions: List<ShoutHandshakeButtonAction>
-        get() = getHandshakeButtonActions()
-    override val initialHeadline: String
-        get() = "Invite someone to Shout"
-
-    override val initialBlurb: String
-        get() = blurbs[STEP_INDEX_START_BY_SENDING_INVITATION]
-
-    override val initialButtonAction: ShoutHandshakeButtonAction
-        get() = buttonActions[STEP_INDEX_START_BY_SENDING_INVITATION]
 
     override fun setupFromExtras(
         name: String?,
@@ -91,48 +77,9 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
         }
     }
 
-    override fun registerForHandshakeEvents() {
-        HandshakeBus.bus.register(this)
-    }
-
-    override fun updateStepIndex(newIndex: Int) {
-        _uiState.update { currentState ->
-            currentState.copy(
-                index = newIndex
-            )
-        }
-        updateStateForIndex(newIndex)
-    }
-
     override fun reset() {
-        updateStepIndex(STEP_INDEX_START_BY_SENDING_INVITATION)
-        // TODO: Do we need to do anything else?
-    }
-
-    // TODO: Resume other partial state
-
-    val blurbSendInvitation = "To get started, press the button below"
-    val blurbSendPublicKey = "Next, begin your encrypted session by exchanging secret keys."
-    val blurbCompleteVerification = "Get in touch with your contact some other way and find out if they can see the same code."
-
-
-    override fun getHeadlines(): List<String> {
-        return listOf(
-            headlineSendInvitation, headlineSendPublicKey, headlineCompleteVerification
-        )
-    }
-
-
-    override fun getBlurbs(): List<String> {
-        return listOf (
-            blurbSendInvitation, blurbSendPublicKey, blurbCompleteVerification
-        )
-    }
-
-    override fun getHandshakeButtonActions(): List<ShoutHandshakeButtonAction> {
-        return listOf (
-            buttonActionSendInvitation, buttonActionSendPublicKey, buttonActionConfirmVerification
-        )
+        _uiState.value = initialUiState
+        // TODO: Anything else needed here?
     }
 
     val buttonActionSendInvitation: ShoutHandshakeButtonAction = {
@@ -143,23 +90,6 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
     val buttonActionSendPublicKey: ShoutHandshakeButtonAction = {
         val handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY, getSessionId(), getPhoneNumber())
         outgoingHandshakeUtils?.dispatchHandshakeAction(handshakeEvent)
-    }
-
-    val buttonActionConfirmVerification: ShoutHandshakeButtonAction = {
-        TODO("Button action for confirming verification")
-    }
-
-    override fun nextStep() {
-        updateStepIndex(uiState.value.index + 1)
-    }
-
-    override fun updateStateForIndex(newIndex: Int) {
-        _uiState.value.apply {
-            headline = headlines[newIndex]
-            blurb = blurbs[newIndex]
-            buttonAction = buttonActions[newIndex]
-            buttonIsVisible = isButtonVisible(newIndex)
-        }
     }
 
     private fun isButtonVisible(index: Int): Boolean {
@@ -184,7 +114,7 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
         return phoneNumber ?: throw Error("No phone number was available")
     }
 
-    override fun handleIncomingEvent(action: String) {
+    override fun handleIncomingEvent(action: String, phoneNumber: String) {
         when(action) {
 
         }

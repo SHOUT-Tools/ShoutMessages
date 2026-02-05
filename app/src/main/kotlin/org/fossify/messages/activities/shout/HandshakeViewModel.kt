@@ -19,25 +19,8 @@ interface HandshakeViewModel {
     var phoneNumber: String?
     var session: ShoutSession?
 
-    var isSending: Boolean
-
-    val headlines: List<String>
-    val blurbs: List<String>
-    val buttonActions: List<ShoutHandshakeButtonAction>
-
-    val initialHeadline: String
-    val initialBlurb: String
-    val initialButtonAction: ShoutHandshakeButtonAction
-
-    fun getHeadlines(): List<String>
-    fun getBlurbs(): List<String>
-    fun getHandshakeButtonActions(): List<ShoutHandshakeButtonAction>
 
     fun setupFromExtras(name: String?, phoneNumber: String, sessionId: ShoutSessionId, context: Context)
-
-    fun registerForHandshakeEvents()
-
-    fun handleIncomingHandshakeStep(event: ShoutHandshakeEvent)
 
     suspend fun getSession(sessionId: ShoutSessionId): ShoutSession?
 
@@ -45,7 +28,8 @@ interface HandshakeViewModel {
 
     fun getPhoneNumber(): String
 
-    fun handleIncomingEvent(action: String)      // Subscription event.
+    // Incoming event from intent
+    fun handleIncomingEvent(action: String, phoneNumber: String)
 
     fun reset()
 

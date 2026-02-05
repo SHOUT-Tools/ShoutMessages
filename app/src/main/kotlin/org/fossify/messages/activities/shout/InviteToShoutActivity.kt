@@ -21,11 +21,6 @@ import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.activities.ThreadActivity
 import org.fossify.messages.databinding.ActivityInviteToShoutBinding
 import org.fossify.messages.extensions.getThreadId
-import org.fossify.messages.extensions.keyAgreementUtils
-import org.fossify.messages.extensions.outgoingHandshakeUtils
-import org.fossify.messages.extensions.securePrefs
-import org.fossify.messages.extensions.shoutSessionsDb
-import org.fossify.messages.helpers.IS_SHOUT_CONVERSATION
 import org.fossify.messages.helpers.SESSION_ID_EXTRA
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URI
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URIS
@@ -33,22 +28,8 @@ import org.fossify.messages.helpers.THREAD_ID
 import org.fossify.messages.helpers.THREAD_NUMBER
 import org.fossify.messages.helpers.THREAD_TEXT
 import org.fossify.messages.helpers.THREAD_TITLE
-import org.fossify.messages.models.shout.ThreadId
-import org.gisa.shout.Constants.ADVANCE_HANDSHAKE_TO_NEXT_INVITATION_STEP
-import org.gisa.shout.Constants.EXTRA_NEXT_STEP
 import org.gisa.shout.Constants.IS_SHOUT_CONVERSATION
-import org.gisa.shout.Constants.SMS_FINISHED_SENDING
-import org.gisa.shout.models.ShoutInvitationState
-import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.content.handlers.HandshakeBus
-import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
-import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
-import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
-import org.gisa.shout.services.session.ShoutHandshakeMessage
-import org.greenrobot.eventbus.Subscribe
-import org.greenrobot.eventbus.ThreadMode
-import java.security.PublicKey
-import java.util.UUID
 import kotlin.getValue
 
 // TODO: Make sure this is based on button-based progress per the OKThanks wireframes.
@@ -59,13 +40,12 @@ interface HandshakeActivity {
     // viewModel, button handlers, headline, subheadline, handshake UI state
     val viewModel: HandshakeViewModel
 
-    fun setupInitialStateFromExtras()
+    fun setupExtras()
     fun setHeadlineText(newText: String)
     fun setBodyText(newText: String)
     fun setHandshakeButtonState(isVisible: Boolean, label: String,handler: ShoutHandshakeButtonAction)
 }
 
-// TODO: Move business logic into viewmodel
 
 class InviteToShoutActivity : SimpleActivity(), HandshakeActivity {
 
@@ -79,8 +59,6 @@ class InviteToShoutActivity : SimpleActivity(), HandshakeActivity {
         setContentView(binding.root)
         title = getString(R.string.new_shout_relationship)
 
-        outgoingHandshakeUtils = applicationContext.outgoingHandshakeUtils
-
         updateMaterialActivityViews(
             mainCoordinatorLayout = binding.newShoutRelationshipCoordinator,
             nestedView = binding.newShoutRelationshipHolder,
@@ -88,20 +66,16 @@ class InviteToShoutActivity : SimpleActivity(), HandshakeActivity {
             useTopSearchMenu = false
         )
 
-        stashIncomingExtras()
+        setupExtras()
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect {
-                    // TODO: Update UI. The actual state enum will be handled in the viewmodel because that's business logic.
-                    setHeadlineText(it.headlineText)
-                    setBodyText(it.bodyText)
-                    setHandshakeButtonState(it.buttonState)
-                    // TODO: Set up handlers that fire off 1. your public key acceptance message, 2. verification step
+                    setHeadlineText(it.headline ?: "")
+                    setBodyText(it.blurb ?: "")
                 }
             }
         }
-
     }
 
     override fun onStart() {
@@ -116,10 +90,6 @@ class InviteToShoutActivity : SimpleActivity(), HandshakeActivity {
     override fun onResume() {
         super.onResume()
         setupToolbar(binding.newShoutRelationshipToolbar, NavigationIcon.Arrow)
-    }
-
-    override fun setupInitialStateFromExtras() {
-        TODO("Not yet implemented")
     }
 
     // MARK: Begin text views
@@ -150,70 +120,16 @@ class InviteToShoutActivity : SimpleActivity(), HandshakeActivity {
 
     // Mark: Show/hide UI components
 
-
-    private fun buttonBecomesSendInviteButton() {
-        setButtonLabel("Send invite")
+    private fun setupButton() {
         binding.actionButton.setOnClickListener {
-            launchSendInviteSMS()
-        }
-    }
-
-    private fun buttonBecomesSendReciprocationButton() {
-        setButtonLabel("Send our code")
-        binding.actionButton.setOnClickListener {
-            launchSendReciprocatingPublicKeySMS()
-        }
-    }
-
-    private fun buttonBecomesBeginVerificationButton() {
-        setButtonLabel("Begin verification")
-        binding.actionButton.setOnClickListener {
-            launchBeginVerification()
-        }
-    }
-
-    private fun buttonBecomesLaunchChat() {
-        setButtonLabel("Yes, the numbers match. Begin chat.")
-        binding.actionButton.setOnClickListener {
-            launchChat()
+            launchInvitation()
         }
     }
 
     // End: Show/hide UI components
 
-    private fun setupUIreadyToSendInvite() {
-        binding.textViewHeadline.text = "Ready to send invitation."
-        buttonBecomesSendInviteButton()
-    }
 
-    private fun setupUIinviteSent() {
-
-    }
-
-    private fun setupUIreadyToReciprocateWithPublicKey() {
-
-    }
-
-    private fun setupUIprototypeHandshakeEstablished() {
-        print("Warning: This is a prototype and we don't have the final handshake")
-    }
-
-    private fun setupUIfullhandshakeEstablished() {
-        // TODO.
-    }
-
-    private fun setupUIerrorStateInvite() {
-        // TODO. Set up error message.
-    }
-
-    private fun setupUIForHandshakeIsComplete() {
-        buttonBecomesBeginVerificationButton()
-        setStatusText("The handshake is complete. Just one more step to make sure the connection is authentic.")
-    }
-
-
-
-    private fun stashIncomingExtras() {
+    override fun setupExtras() {
         val intent = getIntent()
         val name = intent.getStringExtra(THREAD_TITLE).toString()
         val phoneNumber = intent.getStringExtra(EXTRA_PHONE_NUMBER).toString()
@@ -258,35 +174,7 @@ class InviteToShoutActivity : SimpleActivity(), HandshakeActivity {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        handleIntent(intent)
-    }
-
-    private fun handleIntent(intent: Intent) {
-        if (intent.action == ADVANCE_HANDSHAKE_TO_NEXT_INVITATION_STEP) {
-            val extraPhoneNumber = intent.getStringExtra(EXTRA_PHONE_NUMBER)
-            val extraNextStepInt = intent.getIntExtra(EXTRA_NEXT_STEP, -1)
-
-            if (extraPhoneNumber == getPhoneNumber()) {
-                advanceHandshakeToStep(extraNextStepInt)
-            }
-
-            if (getPhoneNumber() == extraPhoneNumber) {
-                handleClashingHandshakes()
-            }
-
-
-        }
-        if (intent.action == SMS_FINISHED_SENDING) {
-            // TODO: Have this reflected by the activity indicator
-        }
-
-        // Process the intent data
-        val data = intent.getStringExtra("user_data")
-        // Do something with the data
-    }
-
-    private fun advanceHandshakeToStep(nextStep: Int) {
-        viewModel.setHandshakeStep(nextStep)
+        viewModel.handleEvent(intent.action)
     }
 
     private fun handleClashingHandshakes() {
@@ -296,7 +184,6 @@ class InviteToShoutActivity : SimpleActivity(), HandshakeActivity {
     private fun getPhoneNumber(): String {
         return viewModel.phoneNumber ?: throw Error("Could not get phone number when we needed it")
     }
-
 
 
 

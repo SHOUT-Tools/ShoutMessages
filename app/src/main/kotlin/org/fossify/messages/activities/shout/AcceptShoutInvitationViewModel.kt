@@ -120,15 +120,5 @@ class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
         // TODO: We have confirmed OOB and go to the next Activity.
     }
 
-    override fun nextStep() {
-        stepIndex += 1
-    }
 
-    override fun updateStateForIndex(newIndex: Int) {
-        TODO("Not yet implemented")
-    }
-
-    override fun updateStepIndex(earlierStep: Int) {
-        TODO("Not yet implemented")
-    }
 }
