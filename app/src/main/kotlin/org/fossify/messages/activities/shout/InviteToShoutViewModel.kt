@@ -84,7 +84,7 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
         // TODO: Anything else needed here?
     }
 
-    // Button times
+    // Button actions
 
     fun sendInvitation() {
         val handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, getSessionId(), getPhoneNumber())
@@ -94,18 +94,6 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
     override fun sendPublicKey() {
         val handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY, getSessionId(), getPhoneNumber())
         outgoingHandshakeUtils?.dispatchHandshakeAction(handshakeEvent)
-    }
-
-    override suspend fun getSession(sessionId: ShoutSessionId): ShoutSession? {
-        return shoutSessionDb?.getShoutSession(sessionId)
-    }
-
-    override fun getSessionId(): ShoutSessionId {
-        return session?.id ?: throw Error("No session ID was available")
-    }
-
-    override fun getPhoneNumber(): String {
-        return phoneNumber ?: throw Error("No phone number was available")
     }
 
     override fun handleIncomingEvent(action: String, phoneNumber: String) {
@@ -153,5 +141,19 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
         }
 
     }
+
+
+    override suspend fun getSession(sessionId: ShoutSessionId): ShoutSession? {
+        return shoutSessionDb?.getShoutSession(sessionId)
+    }
+
+    override fun getSessionId(): ShoutSessionId {
+        return session?.id ?: throw Error("No session ID was available")
+    }
+
+    override fun getPhoneNumber(): String {
+        return phoneNumber ?: throw Error("No phone number was available")
+    }
+
 
 }

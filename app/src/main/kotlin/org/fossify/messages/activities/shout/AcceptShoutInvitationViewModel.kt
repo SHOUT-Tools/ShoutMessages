@@ -2,65 +2,62 @@ package org.fossify.messages.activities.shout
 
 import android.content.Context
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.interfaces.ShoutSessionsDao
-import org.gisa.shout.models.ShoutInviteAcceptanceState
+import org.gisa.shout.Constants.HANDSHAKE_EVENT_INCOMING_INVITATION
+import org.gisa.shout.Constants.HANDSHAKE_EVENT_INCOMING_PUBLIC_KEY
+import org.gisa.shout.Constants.HANDSHAKE_EVENT_MESSAGE_FINISHED_SENDING
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
-import org.gisa.shout.services.content.handlers.HandshakeBus
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
+import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
-import org.gisa.shout.services.session.ShoutHandshakeMessage
 
-data class InviteeUIState(
-    val phoneNumber: String? = null,
-    val name: String? = null,
-    val session: ShoutSession? = null,
-    val sendingInProgress: Boolean = false,
-    val invitationHash: String? = null,
+data class ShoutHandshakeUiState (
+    var headline: String? = null,
+    var blurb: String? = null,
+    var isWaitingForOtherUser: Boolean = false,
+    var buttonIsVisible: Boolean = true,
+    var isSending: Boolean = false,
+    var isFinished: Boolean = false,
+)
+
+data class AcceptanceState(
+    var hasInvited: Boolean = false,
+    var hasBeenAccepted: Boolean = false,
+    var haveSentPublicKey: Boolean = false
 )
 
 
 
 class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
-    private val _uiState = MutableStateFlow(InviteeUIState())
     override var shoutSessionDb: ShoutSessionsDao? = null
-    override var outgoingHandshakeUtils: OutgoingHandshakeUtils?
-        get() = TODO("Not yet implemented")
-        set(value) {}
-    override val uiState: StateFlow<InviteeUIState> = _uiState.asStateFlow()
+    override var outgoingHandshakeUtils: OutgoingHandshakeUtils? = null
 
-    override var stepIndex: Int = 0
+    private val initialUiState = ShoutHandshakeUiState(
+        headline="You have been accepted to a private chat",
+        blurb="Press the button accept an invitation to an encrypted Shout chat.",
+        isWaitingForOtherUser = false,
+        buttonIsVisible = true,
+        isSending = false,
+        isFinished = false
+    )
+
+    private val _uiState = MutableStateFlow(initialUiState)
+    override val uiState: StateFlow<ShoutHandshakeUiState> = _uiState.asStateFlow()
+
+    val acceptanceState = AcceptanceState()
+
     override var name: String? = null
     override var phoneNumber: String? = null
     override var session: ShoutSession? = null
-    override var isSending: Boolean
-        get() = TODO("Not yet implemented")
-        set(value) {}
-
-    override val headlines: List<String>
-    override val blurbs: List<String>
-        get() = TODO("Not yet implemented")
-    override val buttonActions: List<ShoutHandshakeButtonAction>
-        get() = TODO("Not yet implemented")
-    override val initialHeadline: String
-        get() = TODO("Not yet implemented")
-    override val initialBlurb: String
-        get() = TODO("Not yet implemented")
-    override val initialButtonAction: ShoutHandshakeButtonAction
-        get() = TODO("Not yet implemented")
-
-    override fun getHeadlines(): List<String> {
-        TODO("Not yet implemented")
-    }
-
-    override fun getBlurbs(): List<String> {
-        TODO("Not yet implemented")
-    }
 
     override fun setupFromExtras(
         name: String?,
@@ -68,57 +65,50 @@ class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
         sessionId: ShoutSessionId,
         context: Context
     ) {
-        val sessionFromExtra = context.shoutSessionsDb.getShoutSession(sessionId) ?: throw Error("Could not find Shout session ID")
+        this.name = name
+        this.phoneNumber = phoneNumber
+        this.shoutSessionDb = context.shoutSessionsDb
+        this.outgoingHandshakeUtils = context.outgoingHandshakeUtils
 
-        _uiState.update { currentState ->
-            currentState.copy(
-                name = name,
-                phoneNumber = phoneNumber,
-                session = sessionFromExtra,
-            )
+        viewModelScope.launch {
+            session = getSession(sessionId) ?: throw Error("Could not retrieve Shout session for handshake")
         }
     }
 
-    override fun registerForHandshakeEvents() {
-        HandshakeBus.bus.register(this)
+    override fun reset() {
+        _uiState.value = initialUiState
+        // TODO: Anything else needed here?
     }
 
-    override fun handleIncomingHandshakeStep(event: ShoutHandshakeEvent) {
+    // Button actions
+
+    override fun sendPublicKey() {
+        val handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY, getSessionId(), getPhoneNumber())
+        outgoingHandshakeUtils?.dispatchHandshakeAction(handshakeEvent)
     }
 
-    override suspend fun getSession(sessionId: ShoutSessionId) {
-        TODO("Not yet implemented")
+    override fun handleIncomingEvent(action: String, phoneNumber: String) {
+        when(action) {
+            HANDSHAKE_EVENT_INCOMING_INVITATION -> handleIncomingInvitation()
+            HANDSHAKE_EVENT_INCOMING_PUBLIC_KEY -> handleIncomingPublicKey()
+            HANDSHAKE_EVENT_MESSAGE_FINISHED_SENDING -> handleSMSMessageFinishedSending()
+        }
+    }
+
+
+
+    suspend fun getSession(sessionId: ShoutSessionId): ShoutSession? {
+        return shoutSessionDb?.getShoutSession(sessionId)
     }
 
     override fun getSessionId(): ShoutSessionId {
-        TODO("Not yet implemented")
+        return session?.id ?: throw Error("No session ID was available")
     }
 
     override fun getPhoneNumber(): String {
-        TODO("Not yet implemented")
+        return phoneNumber ?: throw Error("No phone number was available")
     }
 
-    override fun haveFinishedSending() {
-        TODO("Not yet implemented")
-    }
-
-    override fun reset() {
-        TODO("Not yet implemented")
-    }
-
-    override fun getHandshakeButtonActions(): List<ShoutHandshakeButtonAction> {
-        return listOf<ShoutHandshakeButtonAction>(
-            ::buttonActionAcceptInvitationAndSendPublicKey, ::buttonActionConfirmVerification
-        )
-    }
-
-    fun buttonActionAcceptInvitationAndSendPublicKey() {
-        // TODO: Fire off invitation hash.
-    }
-
-    fun buttonActionConfirmVerification() {
-        // TODO: We have confirmed OOB and go to the next Activity.
-    }
 
 
 }
