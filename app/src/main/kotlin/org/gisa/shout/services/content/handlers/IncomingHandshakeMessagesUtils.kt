@@ -177,7 +177,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     // Begin: Establish new Shout session
 
 
-    private fun establishNewShoutSession(phoneNumber: String): ShoutSessionId {
+    fun establishNewShoutSession(phoneNumber: String): ShoutSessionId {
         val newSessionId: ShoutSessionId?
 
         runBlocking(Dispatchers.IO) {

@@ -21,7 +21,7 @@ import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
 
-typealias ShoutHandshakeButtonAction = () -> Unit
+typealias ShoutHandshakeButtonAction = (Context) -> Unit
 
 // TODO: Possibly merge with AcceptInvitation ViewModel and handle both in one VM
 
@@ -85,9 +85,6 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
         this.shoutSessionDb = context.shoutSessionsDb
         this.outgoingHandshakeUtils = context.outgoingHandshakeUtils
 
-        viewModelScope.launch(Dispatchers.IO) {
-            session = getSession(sessionId) ?: throw Error("Could not retrieve Shout session for handshake")
-        }
     }
 
     override fun reset() {
@@ -124,12 +121,19 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
         }
     }
 
-    override val buttonProceedAction = {
-        sendPublicKey()
+    override val buttonProceedAction: (Context) -> Unit = { context: Context ->
+        phoneNumber?.also {
+            viewModelScope.launch(Dispatchers.IO) {
+                val newSessionId = ShoutSession.establishWithContact(context, it) ?: throw Error("Could not create new session ID for invitation")
+                session = getSession(newSessionId) ?: throw Error("Could not retrieve Shout session for handshake")
+            }
+
+            sendPublicKey()
+        }
     }
 
-    override val buttonAllFinishedAction = {
-
+    override val buttonAllFinishedAction = { context: Context ->
+        // TODO: Launch verification activity
     }
 
     // TODO: Handle the race condition between two users racing to invite one another!

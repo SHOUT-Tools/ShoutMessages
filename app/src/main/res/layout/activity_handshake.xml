@@ -19,11 +19,17 @@
         android:id="@+id/new_shout_relationship_holder"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginTop="?attr/actionBarSize"
         android:gravity="center"
         android:padding="20dp"
         android:orientation="vertical"
         >
+
+        <ImageView
+            android:id="@+id/shout_logo"
+            android:layout_width="100dp"
+            android:layout_height="100dp"
+            android:src="@drawable/shout_logo"
+        />
 
         <TextView
             android:id="@+id/text_view_headline"
@@ -87,6 +93,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Begin Handshake Button"
+            android:textColor="@color/white"
             android:layout_marginTop="16dp"
             android:textSize="18dp"
             />

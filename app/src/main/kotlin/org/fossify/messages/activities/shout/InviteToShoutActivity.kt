@@ -73,7 +73,7 @@ class InviteToShoutActivity : SimpleActivity(), HandshakeActivity {
 
                     it.buttonAction?.also { buttonAction ->
                         binding.proceedButton.setOnClickListener {
-                            buttonAction()
+                            buttonAction(applicationContext)
                         }
                     }
 

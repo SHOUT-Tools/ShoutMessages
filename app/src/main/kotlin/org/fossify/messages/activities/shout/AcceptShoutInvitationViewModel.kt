@@ -88,11 +88,12 @@ class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
         }
     }
 
-    override val buttonProceedAction = {
+    override val buttonProceedAction: ShoutHandshakeButtonAction = { context ->
+        // TODO: So -- we should already have a Shout session ID passed in when the handshake came in, and it should be passed into the activity etc.
         sendPublicKey()
     }
 
-    override val buttonAllFinishedAction = {
+    override val buttonAllFinishedAction: ShoutHandshakeButtonAction = { context ->
         TODO("All finished.")
     }
 

@@ -330,6 +330,7 @@ class NewConversationActivity : SimpleActivity() {
             return
         }
 
+        // Demo mode
         if (shouldUseShoutEncryption && !shouldUseRealShoutHandshake) {
             lifecycleScope.launch(Dispatchers.IO) {
                 val shoutSessionId = demoUtils.setupPrototypeSession(phoneNumber)
@@ -374,10 +375,6 @@ class NewConversationActivity : SimpleActivity() {
         val number = if (numbers.size == 1) phoneNumber else Gson().toJson(numbers)
 
         val newIntent = Intent(this, InviteToShoutActivity::class.java).apply {
-            putExtra(THREAD_ID, getThreadId(numbers))
-            putExtra(THREAD_TITLE, name)
-            putExtra(THREAD_TEXT, body.ifEmpty { intent.getStringExtra(Intent.EXTRA_TEXT) })
-            putExtra(THREAD_NUMBER, number)
             putExtra(IS_SHOUT_CONVERSATION, shouldUseShoutEncryption)
         }
 

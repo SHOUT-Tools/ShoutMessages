@@ -23,29 +23,6 @@ import java.util.UUID
 
 typealias ShoutSessionId = Long
 
-
-enum class ShoutInvitationState() {
-    READY_TO_BEGIN_BY_SENDING_INVITE,
-    INVITE_SENT_AND_WAITING_FOR_PUBLIC_KEY_RESPONSE,
-
-    READY_TO_RECIPROCATE_WITH_PUBLIC_KEY,
-
-    HANDSHAKE_COMPLETE_BUT_AWAITING_FINAL_VERIFICATION,
-    COMPLETE,
-    ERROR,
-    INVALID_AS_REMOTE_USER_INVITED_YOU_FIRST
-}
-
-enum class ShoutInviteAcceptanceState() {
-    READY_TO_BEGIN_BY_SENDING_PUBLIC_KEY,
-    AWAITING_REMOTE_PUBLIC_KEY,
-    AWAITING_FINAL_VERIFICATION,
-    COMPLETE,
-    INVALID_AS_LOCAL_USER_IS_INVITER,
-    ERROR
-
-}
-
 @Entity(tableName = "shout_sessions")
 data class ShoutSession (
     @PrimaryKey(autoGenerate = true)
@@ -76,70 +53,6 @@ data class ShoutSession (
     @ColumnInfo("is_verified") var isVerified: Boolean = false
 
     ) {
-
-    fun getHandshakeRole(): ShoutHandshakeRole {
-        return if (localUserIsInviter) ShoutHandshakeRole.INVITER else ShoutHandshakeRole.INVITEE
-    }
-
-    fun getLocalInviterState(): ShoutInvitationState {
-        if (!localUserIsInviter || localUserHasAcceptedInvitation) {
-            return ShoutInvitationState.INVALID_AS_REMOTE_USER_INVITED_YOU_FIRST
-        }
-
-        if (errorState) {
-            return ShoutInvitationState.ERROR
-        }
-
-        if (!localUserHasSentInvitation && !remoteUserHasSentPublicKey) {
-            return ShoutInvitationState.READY_TO_BEGIN_BY_SENDING_INVITE
-        }
-
-        if (!remoteUserHasSentPublicKey) {
-            return ShoutInvitationState.INVITE_SENT_AND_WAITING_FOR_PUBLIC_KEY_RESPONSE
-        }
-
-        if (remoteUserHasSentPublicKey) {
-            return ShoutInvitationState.READY_TO_RECIPROCATE_WITH_PUBLIC_KEY
-        }
-
-        if (!isVerified) {
-            return ShoutInvitationState.HANDSHAKE_COMPLETE_BUT_AWAITING_FINAL_VERIFICATION
-        }
-        else {
-            return ShoutInvitationState.COMPLETE
-        }
-
-        return ShoutInvitationState.ERROR
-    }
-
-    fun getLocalInviteeState(): ShoutInviteAcceptanceState {
-        if (localUserIsInviter) {
-            return ShoutInviteAcceptanceState.INVALID_AS_LOCAL_USER_IS_INVITER
-        }
-
-        if (errorState) {
-            return ShoutInviteAcceptanceState.ERROR
-        }
-
-        if (!localUserHasSentPublicKey) {
-            return ShoutInviteAcceptanceState.READY_TO_BEGIN_BY_SENDING_PUBLIC_KEY
-        }
-
-        if (!remoteUserHasSentPublicKey) {
-            return ShoutInviteAcceptanceState.AWAITING_REMOTE_PUBLIC_KEY
-        }
-
-        if (!isVerified) {
-            return ShoutInviteAcceptanceState.AWAITING_FINAL_VERIFICATION
-        }
-
-        if (isVerified) {
-            return ShoutInviteAcceptanceState.COMPLETE
-        }
-
-        return ShoutInviteAcceptanceState.ERROR
-
-    }
 
 
     companion object {
