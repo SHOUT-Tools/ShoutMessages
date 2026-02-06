@@ -6,7 +6,6 @@ import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
-import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
 
 
 interface HandshakeViewModel {

@@ -23,10 +23,14 @@ import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
 
 data class ShoutHandshakeUiState (
     var headline: String? = null,
+    var subheadline: String? = null,
     var blurb: String? = null,
+
+    var progressStep:Int = 0,
+
     var isWaitingForOtherUser: Boolean = false,
 
-    var actionButtonisVisible: Boolean = true,
+    var actionButtonIsVisible: Boolean = true,
     var finishedButtonIsVisible: Boolean = false,
 
     var isSending: Boolean = false,
@@ -48,8 +52,9 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
     private val initialUiState = ShoutHandshakeUiState(
         headline="Invite someone to a private chat.",
         blurb="Press the button to invite to an encrypted Shout chat.",
+        progressStep = 0,
         isWaitingForOtherUser = false,
-        actionButtonisVisible = true,
+        actionButtonIsVisible = true,
         finishedButtonIsVisible = false,
         isSending = false,
         isFinished = false
@@ -90,6 +95,14 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
     // Button actions
 
     fun sendInvitation() {
+        _uiState.update { currentState ->
+            currentState.copy (
+                progressStep = 2,
+                actionButtonIsVisible = false,
+                isSending = true
+            )
+        }
+
         val sessionId = session?.id ?: throw Exception("No session ID was available when sending an invitation")
         val phone = phoneNumber ?: throw Exception("No phone number was available when sending an invitation")
         val handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, sessionId, phone)
@@ -128,6 +141,7 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
 
             _uiState.update { currentState ->
                 currentState.copy(
+                    progressStep = 1,
                     isFinished = false,
                     isSending = true,
                     isWaitingForOtherUser = false
@@ -141,9 +155,11 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
     private fun handleSMSMessageFinishedSending() {
         val isFinishedBool = invitationState.haveSentPublicKey
         val isWaitingBool = !invitationState.haveSentPublicKey
+        val progressStep = if (invitationState.haveSentPublicKey) { 3 } else { 1 }
 
         _uiState.update { currentState ->
             currentState.copy(
+                progressStep = progressStep,
                 isFinished = isFinishedBool,
                 isSending = false,
                 isWaitingForOtherUser = isWaitingBool

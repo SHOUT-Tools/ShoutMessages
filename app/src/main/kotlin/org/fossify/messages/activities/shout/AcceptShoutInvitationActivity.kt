@@ -59,6 +59,7 @@ class AcceptShoutInvitationActivity : SimpleActivity(), HandshakeActivity {
 
         HandshakeBus.bus.register(this)
 
+
         setupExtras()
 
         lifecycleScope.launch {
@@ -67,6 +68,7 @@ class AcceptShoutInvitationActivity : SimpleActivity(), HandshakeActivity {
                     // TODO: Update UI. The actual state enum will be handled in the viewmodel because that's business logic.
                     binding.textViewHeadline.text = it.headline
                     binding.textViewBody.text = it.blurb
+
 
                     // TODO: Set up handlers that fire off 1. your public key acceptance message, 2. verification step
                 }
@@ -93,9 +95,8 @@ class AcceptShoutInvitationActivity : SimpleActivity(), HandshakeActivity {
 
 
     private fun setupUI() {
-
+        binding.beginButton.text = "Accept invitation"
     }
-
 
     override fun setupExtras() {
         try {

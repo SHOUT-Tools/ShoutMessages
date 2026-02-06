@@ -2,7 +2,6 @@ package org.gisa.shout.services.demo
 
 import android.content.Context
 import android.util.Log
-import kotlinx.coroutines.Dispatchers
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.securePrefs
 import org.gisa.shout.models.ShoutSession

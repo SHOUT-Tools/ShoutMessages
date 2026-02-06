@@ -73,11 +73,11 @@ class InviteToShoutActivity : SimpleActivity(), HandshakeActivity {
                 viewModel.uiState.collect {
                     binding.textViewHeadline.text = it.headline
                     binding.textViewBody.text = it.blurb
-
-
                 }
             }
         }
+
+        setupUI()
     }
 
     override fun onStart() {
@@ -91,6 +91,10 @@ class InviteToShoutActivity : SimpleActivity(), HandshakeActivity {
     override fun onResume() {
         super.onResume()
         setupToolbar(binding.newShoutRelationshipToolbar, NavigationIcon.Arrow)
+    }
+
+    private fun setupUI() {
+        binding.beginButton.text = "Send invitation"
     }
 
     override fun setupButtons() {

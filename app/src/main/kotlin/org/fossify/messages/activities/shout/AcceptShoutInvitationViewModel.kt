@@ -35,7 +35,7 @@ class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
         headline="You have been accepted to a private chat",
         blurb="Press the button accept an invitation to an encrypted Shout chat.",
         isWaitingForOtherUser = false,
-        actionButtonisVisible = true,
+        actionButtonIsVisible = true,
         isSending = false,
         isFinished = false
     )
