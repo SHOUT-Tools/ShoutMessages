@@ -25,14 +25,15 @@ import org.gisa.shout.Constants.EXTRA_SENDER
 import org.gisa.shout.services.content.handlers.HandshakeBus
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import androidx.activity.viewModels
+import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.launch
+import org.fossify.commons.extensions.isVisible
 import org.gisa.shout.Constants.IS_SHOUT_CONVERSATION
 
 
-// TODO: Buttons for Accept, Confirm. XML, click handlers, visibility
 class AcceptShoutInvitationActivity : SimpleActivity(), HandshakeActivity {
 
 
@@ -64,8 +65,9 @@ class AcceptShoutInvitationActivity : SimpleActivity(), HandshakeActivity {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect {
                     // TODO: Update UI. The actual state enum will be handled in the viewmodel because that's business logic.
-                    setHeadlineText(it.headline ?: "")
-                    setBodyText(it.blurb ?: "")
+                    binding.textViewHeadline.text = it.headline
+                    binding.textViewBody.text = it.blurb
+
                     // TODO: Set up handlers that fire off 1. your public key acceptance message, 2. verification step
                 }
             }
@@ -94,14 +96,6 @@ class AcceptShoutInvitationActivity : SimpleActivity(), HandshakeActivity {
 
     }
 
-    override fun setHeadlineText(text: String) {
-        binding.textViewHeadline.text = text
-    }
-
-    override fun setBodyText(text: String) {
-        binding.textViewBody.text = text
-
-    }
 
     override fun setupExtras() {
         try {
@@ -117,15 +111,34 @@ class AcceptShoutInvitationActivity : SimpleActivity(), HandshakeActivity {
         }
     }
 
+    override fun setupButtons() {
+        binding.acceptButton.apply {
+            isVisible = true
+            setOnClickListener {
+                buttonBeginHandshakeAction()
+            }
+        }
 
-    override fun setHandshakeButtonState(
-        isVisible: Boolean,
-        label: String,
-        handler: ShoutHandshakeButtonAction
-    ) {
-        TODO("Not yet implemented")
+        binding.finishedButton.apply {
+            isVisible = false
+            setOnClickListener {
+                buttonAllFinishedAction()
+            }
+        }
     }
 
+
+    override val buttonBeginHandshakeAction: () -> Unit = {
+
+    }
+    override val buttonAllFinishedAction: () -> Unit = {
+        onFinishedHandshake()
+    }
+
+
+    override fun onFinishedHandshake() {
+        TODO("Not yet implemented, go to next activity")
+    }
 
 
     // New intent

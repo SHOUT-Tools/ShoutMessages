@@ -25,7 +25,10 @@ data class ShoutHandshakeUiState (
     var headline: String? = null,
     var blurb: String? = null,
     var isWaitingForOtherUser: Boolean = false,
-    var buttonIsVisible: Boolean = true,
+
+    var actionButtonisVisible: Boolean = true,
+    var finishedButtonIsVisible: Boolean = false,
+
     var isSending: Boolean = false,
     var isFinished: Boolean = false,
 )
@@ -46,7 +49,8 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
         headline="Invite someone to a private chat.",
         blurb="Press the button to invite to an encrypted Shout chat.",
         isWaitingForOtherUser = false,
-        buttonIsVisible = true,
+        actionButtonisVisible = true,
+        finishedButtonIsVisible = false,
         isSending = false,
         isFinished = false
     )
@@ -61,7 +65,6 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
     override var name: String? = null
     override var phoneNumber: String? = null
     override var session: ShoutSession? = null
-
 
     override fun setupFromExtras(
         name: String?,
@@ -87,16 +90,22 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
     // Button actions
 
     fun sendInvitation() {
-        val handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, getSessionId(), getPhoneNumber())
+        val sessionId = session?.id ?: throw Exception("No session ID was available when sending an invitation")
+        val phone = phoneNumber ?: throw Exception("No phone number was available when sending an invitation")
+        val handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, sessionId, phone)
         outgoingHandshakeUtils?.dispatchHandshakeAction(handshakeEvent)
     }
 
     override fun sendPublicKey() {
-        val handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY, getSessionId(), getPhoneNumber())
+        val sessionId = session?.id ?: throw Exception("No session ID was available when sending a public key")
+        val phone = phoneNumber ?: throw Exception("No phone number was available when sending a public key")
+        val handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY, sessionId, phone)
         outgoingHandshakeUtils?.dispatchHandshakeAction(handshakeEvent)
     }
 
-    override fun handleIncomingEvent(action: String, phoneNumber: String) {
+    override fun handleIncomingEvent(action: String?, phoneNumber: String) {
+        if (action == null) { return }
+
         when(action) {
             HANDSHAKE_EVENT_INCOMING_INVITATION -> handleYouAreInvitingThemButTheyInvitedYou()
             HANDSHAKE_EVENT_INCOMING_PUBLIC_KEY -> handleIncomingAcceptanceOfInvite()
@@ -143,17 +152,8 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
 
     }
 
-
     override suspend fun getSession(sessionId: ShoutSessionId): ShoutSession? {
         return shoutSessionDb?.getShoutSession(sessionId)
-    }
-
-    override fun getSessionId(): ShoutSessionId {
-        return session?.id ?: throw Error("No session ID was available")
-    }
-
-    override fun getPhoneNumber(): String {
-        return phoneNumber ?: throw Error("No phone number was available")
     }
 
 }

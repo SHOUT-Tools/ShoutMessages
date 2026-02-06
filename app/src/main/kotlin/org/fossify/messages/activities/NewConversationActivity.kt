@@ -55,8 +55,8 @@ import org.fossify.messages.helpers.THREAD_NUMBER
 import org.fossify.messages.helpers.THREAD_TEXT
 import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.messaging.isShortCodeWithLetters
-import org.fossify.messages.helpers.IS_SHOUT_CONVERSATION
 import org.fossify.messages.helpers.SESSION_ID_EXTRA
+import org.gisa.shout.Constants.IS_SHOUT_CONVERSATION
 import org.gisa.shout.models.ShoutSession
 import java.net.URLDecoder
 import java.util.Locale

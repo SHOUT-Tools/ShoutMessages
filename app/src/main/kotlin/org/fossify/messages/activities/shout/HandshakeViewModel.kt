@@ -24,12 +24,8 @@ interface HandshakeViewModel {
 
     suspend fun getSession(sessionId: ShoutSessionId): ShoutSession?
 
-    fun getSessionId(): ShoutSessionId
-
-    fun getPhoneNumber(): String
-
     // Incoming event from intent
-    fun handleIncomingEvent(action: String, phoneNumber: String)
+    fun handleIncomingEvent(action: String?, phoneNumber: String)
 
     fun sendPublicKey()
 

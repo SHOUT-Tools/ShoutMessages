@@ -8,7 +8,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.interfaces.ShoutSessionsDao
@@ -36,7 +35,7 @@ class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
         headline="You have been accepted to a private chat",
         blurb="Press the button accept an invitation to an encrypted Shout chat.",
         isWaitingForOtherUser = false,
-        buttonIsVisible = true,
+        actionButtonisVisible = true,
         isSending = false,
         isFinished = false
     )
@@ -80,12 +79,14 @@ class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
                 isWaitingForOtherUser = true
             )
         }
+        val sessionId = session?.id ?: throw Error("Could not get session ID needed for sending a public key")
+        val phone = session?.phoneNumber ?: throw Error("Could not get phone number needed for sending a public key")
 
-        val handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY, getSessionId(), getPhoneNumber())
+        val handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY, sessionId, phone)
         outgoingHandshakeUtils?.dispatchHandshakeAction(handshakeEvent)
     }
 
-    override fun handleIncomingEvent(action: String, phoneNumber: String) {
+    override fun handleIncomingEvent(action: String?, phoneNumber: String) {
         when(action) {
             HANDSHAKE_EVENT_INCOMING_INVITATION -> handleIncomingInvitation()
             HANDSHAKE_EVENT_INCOMING_PUBLIC_KEY -> handleIncomingPublicKey()
@@ -118,13 +119,6 @@ class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
         return shoutSessionDb?.getShoutSession(sessionId)
     }
 
-    override fun getSessionId(): ShoutSessionId {
-        return session?.id ?: throw Error("No session ID was available")
-    }
-
-    override fun getPhoneNumber(): String {
-        return phoneNumber ?: throw Error("No phone number was available")
-    }
 //
 //    private fun stashSessionId(remoteSessionId: String, sessionId: ShoutSessionId) {
 //        ensureBackgroundThread {

@@ -207,11 +207,11 @@ import java.io.InputStream
 import java.io.OutputStream
 import kotlin.getValue
 import org.fossify.messages.models.shout.Shout
-import org.fossify.messages.helpers.IS_SHOUT_CONVERSATION
 import org.fossify.messages.helpers.SESSION_ID_EXTRA
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants
+import org.gisa.shout.Constants.IS_SHOUT_CONVERSATION
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.TransportDecodingUtils
