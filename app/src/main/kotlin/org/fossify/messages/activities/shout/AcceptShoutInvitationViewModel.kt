@@ -43,8 +43,6 @@ class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
     private val _uiState = MutableStateFlow(initialUiState)
     override val uiState: StateFlow<ShoutHandshakeUiState> = _uiState.asStateFlow()
 
-    val acceptanceState = AcceptanceState()
-
     override var name: String? = null
     override var phoneNumber: String? = null
     override var session: ShoutSession? = null

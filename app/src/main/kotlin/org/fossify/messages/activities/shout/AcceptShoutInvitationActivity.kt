@@ -11,7 +11,6 @@ import org.fossify.commons.helpers.NavigationIcon
 import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.activities.ThreadActivity
-import org.fossify.messages.databinding.ActivityAcceptShoutInvitationBinding
 import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.helpers.SESSION_ID_EXTRA
@@ -31,13 +30,14 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.launch
 import org.fossify.commons.extensions.isVisible
+import org.fossify.messages.databinding.ActivityHandshakeBinding
 import org.gisa.shout.Constants.IS_SHOUT_CONVERSATION
 
 
 class AcceptShoutInvitationActivity : SimpleActivity(), HandshakeActivity {
 
 
-    private val binding: ActivityAcceptShoutInvitationBinding by viewBinding(ActivityAcceptShoutInvitationBinding::inflate)
+    private val binding: ActivityHandshakeBinding by viewBinding(ActivityHandshakeBinding::inflate)
     override val viewModel: AcceptShoutInvitationViewModel by viewModels()
 
     private lateinit var outgoingHandshakeUtils: OutgoingHandshakeUtils
@@ -112,7 +112,7 @@ class AcceptShoutInvitationActivity : SimpleActivity(), HandshakeActivity {
     }
 
     override fun setupButtons() {
-        binding.acceptButton.apply {
+        binding.beginButton.apply {
             isVisible = true
             setOnClickListener {
                 buttonBeginHandshakeAction()

@@ -16,7 +16,7 @@ import org.fossify.commons.helpers.NavigationIcon
 import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.activities.ThreadActivity
-import org.fossify.messages.databinding.ActivityInviteToShoutBinding
+import org.fossify.messages.databinding.ActivityHandshakeBinding
 import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.helpers.SESSION_ID_EXTRA
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URI
@@ -49,7 +49,7 @@ interface HandshakeActivity {
 
 class InviteToShoutActivity : SimpleActivity(), HandshakeActivity {
 
-    private val binding: ActivityInviteToShoutBinding by viewBinding(ActivityInviteToShoutBinding::inflate)
+    private val binding: ActivityHandshakeBinding by viewBinding(ActivityHandshakeBinding::inflate)
 
     override val viewModel: InviteToShoutViewModel by viewModels()
 
@@ -94,7 +94,7 @@ class InviteToShoutActivity : SimpleActivity(), HandshakeActivity {
     }
 
     override fun setupButtons() {
-        binding.inviteButton.let {
+        binding.beginButton.let {
             it.setOnClickListener {
                 buttonBeginHandshakeAction()
             }

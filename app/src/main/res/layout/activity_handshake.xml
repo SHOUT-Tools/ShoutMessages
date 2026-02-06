@@ -2,6 +2,7 @@
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/new_shout_relationship_coordinator"
+    android:background="@color/white"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
@@ -22,23 +23,39 @@
         android:orientation="vertical"
         >
 
+
         <TextView
             android:id="@+id/text_view_headline"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Inviting them to Shout."
+            android:text="Headline"
             android:textColor="@android:color/black"
-            android:textSize="36sp"
-            />
+            android:textSize="24sp"
+        />
+
+        <ProgressBar
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="?android:attr/progressBarStyleHorizontal"
+        />
 
         <TextView
             android:id="@+id/text_view_body"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Sending invite..."
+            android:text="Action"
             android:textColor="@android:color/black"
-            android:textSize="24sp"
+            android:textSize="18sp"
             />
+
+        <TextView
+            android:id="@+id/text_view_description"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Description"
+            android:textColor="@android:color/black"
+            android:textSize="18sp"
+        />
 
         <TextView
             android:id="@+id/text_view_verification_code"
@@ -51,30 +68,24 @@
             />
 
         <Button
-            android:id="@+id/accept_button"
+            android:id="@+id/begin_button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Accept invitation"
+            android:text="Begin Handshake Button"
             android:layout_marginTop="16dp"
-            android:textSize="24sp"
-            />
+            android:textSize="18dp"
+        />
 
         <Button
             android:id="@+id/finished_button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Finished"
+            android:text="Continue"
             android:layout_marginTop="16dp"
             android:textSize="24sp"
+            android:visibility="gone"
             />
 
-        <!--        <ProgressBar-->
-        <!--            android:id="@+id/view_activity_indicator"-->
-        <!--            android:layout_height="wrap_content"-->
-        <!--            android:layout_width="wrap_content"-->
-        <!--            android:indeterminateOnly="true"-->
-        <!--            android:keepScreenOn="true"-->
-        <!--        />-->
 
 
     </LinearLayout>
