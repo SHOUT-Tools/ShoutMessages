@@ -53,11 +53,27 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
     override var shoutSessionDb: ShoutSessionsDao? = null
     override var outgoingHandshakeUtils: OutgoingHandshakeUtils? = null
 
+    override val buttonProceedAction: (Context) -> Unit = { context: Context ->
+        if (phoneNumber == null) { throw Error("No phone number was available when trying to send a handshake invitation") }
+
+        viewModelScope.launch(Dispatchers.IO) {
+            val newSessionId = ShoutSession.establishWithContact(context, phoneNumber!!) ?: throw Error("Could not create new session ID for invitation")
+            session = getSession(newSessionId) ?: throw Error("Could not retrieve Shout session for handshake")
+            sendPublicKey()
+        }
+    }
+
+    override val buttonAllFinishedAction = { context: Context ->
+        // TODO: Launch verification activity
+    }
+
+
     private val initialUiState = ShoutHandshakeUiState(
         headline="Invite someone to a private chat.",
         blurb="Press the button to invite to an encrypted Shout chat.",
         progressStep = 0,
         isWaitingForOtherUser = false,
+        buttonAction = buttonProceedAction,
         buttonIsVisible = true,
         isSending = false,
         isFinished = false
@@ -121,20 +137,6 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
         }
     }
 
-    override val buttonProceedAction: (Context) -> Unit = { context: Context ->
-        phoneNumber?.also {
-            viewModelScope.launch(Dispatchers.IO) {
-                val newSessionId = ShoutSession.establishWithContact(context, it) ?: throw Error("Could not create new session ID for invitation")
-                session = getSession(newSessionId) ?: throw Error("Could not retrieve Shout session for handshake")
-            }
-
-            sendPublicKey()
-        }
-    }
-
-    override val buttonAllFinishedAction = { context: Context ->
-        // TODO: Launch verification activity
-    }
 
     // TODO: Handle the race condition between two users racing to invite one another!
     private fun handleYouAreInvitingThemButTheyInvitedYou() {
@@ -157,7 +159,6 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
                 )
             }
         }
-
         sendPublicKey()
     }
 
@@ -174,7 +175,6 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
                 isWaitingForOtherUser = isWaitingBool
             )
         }
-
     }
 
     override suspend fun getSession(sessionId: ShoutSessionId): ShoutSession? {

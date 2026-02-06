@@ -26,7 +26,7 @@ class OutgoingHandshakeUtils(val context: Context) {
     private val outgoingShoutUtils = context.outgoingShoutUtils
     private val securePrefs = context.securePrefs
 
-    // TODO: Clarify: for SMS sending from here, right? As opposed to incoming.
+
 
     fun dispatchHandshakeAction(event: ShoutHandshakeEvent) {
 

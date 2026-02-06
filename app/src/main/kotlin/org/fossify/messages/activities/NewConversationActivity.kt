@@ -1,6 +1,7 @@
 package org.fossify.messages.activities
 
 import android.content.Intent
+import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.net.Uri
 import android.os.Bundle
 import android.view.WindowManager
@@ -376,6 +377,7 @@ class NewConversationActivity : SimpleActivity() {
 
         val newIntent = Intent(this, InviteToShoutActivity::class.java).apply {
             putExtra(IS_SHOUT_CONVERSATION, shouldUseShoutEncryption)
+            putExtra(EXTRA_PHONE_NUMBER, phoneNumber)
         }
 
         startActivity(newIntent)
