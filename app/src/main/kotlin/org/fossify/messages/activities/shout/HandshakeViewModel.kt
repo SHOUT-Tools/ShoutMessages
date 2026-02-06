@@ -26,7 +26,9 @@ interface HandshakeViewModel {
     // Incoming event from intent
     fun handleIncomingEvent(action: String?, phoneNumber: String)
 
-    fun sendPublicKey()
+    val buttonProceedAction: () -> Unit
+
+    val buttonAllFinishedAction: () -> Unit
 
     fun reset()
 

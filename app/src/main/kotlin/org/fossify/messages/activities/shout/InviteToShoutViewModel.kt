@@ -20,6 +20,7 @@ import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
 
+typealias ShoutHandshakeButtonAction = () -> Unit
 
 data class ShoutHandshakeUiState (
     var headline: String? = null,
@@ -30,8 +31,8 @@ data class ShoutHandshakeUiState (
 
     var isWaitingForOtherUser: Boolean = false,
 
-    var actionButtonIsVisible: Boolean = true,
-    var finishedButtonIsVisible: Boolean = false,
+    var buttonIsVisible: Boolean = true,
+    var buttonAction:ShoutHandshakeButtonAction? = null,
 
     var isSending: Boolean = false,
     var isFinished: Boolean = false,
@@ -54,8 +55,7 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
         blurb="Press the button to invite to an encrypted Shout chat.",
         progressStep = 0,
         isWaitingForOtherUser = false,
-        actionButtonIsVisible = true,
-        finishedButtonIsVisible = false,
+        buttonIsVisible = true,
         isSending = false,
         isFinished = false
     )
@@ -94,11 +94,12 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
 
     // Button actions
 
-    fun sendInvitation() {
+    fun sendPublicKey() {
+
         _uiState.update { currentState ->
-            currentState.copy (
+            currentState.copy(
                 progressStep = 2,
-                actionButtonIsVisible = false,
+                buttonIsVisible = false,
                 isSending = true
             )
         }
@@ -106,13 +107,6 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
         val sessionId = session?.id ?: throw Exception("No session ID was available when sending an invitation")
         val phone = phoneNumber ?: throw Exception("No phone number was available when sending an invitation")
         val handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, sessionId, phone)
-        outgoingHandshakeUtils?.dispatchHandshakeAction(handshakeEvent)
-    }
-
-    override fun sendPublicKey() {
-        val sessionId = session?.id ?: throw Exception("No session ID was available when sending a public key")
-        val phone = phoneNumber ?: throw Exception("No phone number was available when sending a public key")
-        val handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY, sessionId, phone)
         outgoingHandshakeUtils?.dispatchHandshakeAction(handshakeEvent)
     }
 
@@ -125,6 +119,14 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
             HANDSHAKE_EVENT_MESSAGE_FINISHED_SENDING -> handleSMSMessageFinishedSending()
             else -> throw Exception("An unknown event came in")
         }
+    }
+
+    override val buttonProceedAction = {
+        sendPublicKey()
+    }
+
+    override val buttonAllFinishedAction = {
+
     }
 
     // TODO: Handle the race condition between two users racing to invite one another!

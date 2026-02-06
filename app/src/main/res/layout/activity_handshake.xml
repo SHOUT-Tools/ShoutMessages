@@ -80,26 +80,17 @@
                 android:visibility="invisible"
                 />
 
-            <Button
-                android:id="@+id/begin_button"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Begin Handshake Button"
-                android:layout_marginTop="16dp"
-                android:textSize="18dp"
-            />
-
         </LinearLayout>
 
         <Button
-            android:id="@+id/finished_button"
+            android:id="@+id/proceed_button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Continue"
+            android:text="Begin Handshake Button"
             android:layout_marginTop="16dp"
-            android:textSize="24sp"
-            android:visibility="gone"
+            android:textSize="18dp"
             />
+
 
 
     </LinearLayout>

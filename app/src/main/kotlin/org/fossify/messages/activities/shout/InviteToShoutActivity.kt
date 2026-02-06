@@ -4,6 +4,7 @@ import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.net.Uri
 import android.os.Bundle
+import android.view.View
 import androidx.activity.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -37,10 +38,6 @@ interface HandshakeActivity {
 
     fun setupExtras()
 
-    fun setupButtons()
-
-    val buttonBeginHandshakeAction: () -> Unit
-    val buttonAllFinishedAction: () -> Unit
 
     fun onFinishedHandshake()
 
@@ -73,6 +70,19 @@ class InviteToShoutActivity : SimpleActivity(), HandshakeActivity {
                 viewModel.uiState.collect {
                     binding.textViewHeadline.text = it.headline
                     binding.textViewBody.text = it.blurb
+
+                    it.buttonAction?.also { buttonAction ->
+                        binding.proceedButton.setOnClickListener {
+                            buttonAction()
+                        }
+                    }
+
+                    if (it.buttonIsVisible) {
+                        binding.proceedButton.visibility = View.VISIBLE
+                    }
+                    else {
+                        binding.proceedButton.visibility = View.INVISIBLE
+                    }
                 }
             }
         }
@@ -94,33 +104,10 @@ class InviteToShoutActivity : SimpleActivity(), HandshakeActivity {
     }
 
     private fun setupUI() {
-        binding.beginButton.text = "Send invitation"
+        binding.proceedButton.text = "Send invitation"
     }
-
-    override fun setupButtons() {
-        binding.beginButton.let {
-            it.setOnClickListener {
-                buttonBeginHandshakeAction()
-            }
-        }
-
-        binding.finishedButton.let {
-            it.setOnClickListener {
-                buttonAllFinishedAction()
-            }
-        }
-    }
-
 
     // Mark: Show/hide UI components
-
-    override val buttonBeginHandshakeAction: () -> Unit = {
-        viewModel.sendInvitation()
-    }
-
-    override val buttonAllFinishedAction: () -> Unit = {
-        onFinishedHandshake()
-    }
 
     override fun onFinishedHandshake() {
         TODO("Go to next activity, not yet implemented")

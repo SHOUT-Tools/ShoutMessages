@@ -35,7 +35,7 @@ class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
         headline="You have been accepted to a private chat",
         blurb="Press the button accept an invitation to an encrypted Shout chat.",
         isWaitingForOtherUser = false,
-        actionButtonIsVisible = true,
+        buttonIsVisible = true,
         isSending = false,
         isFinished = false
     )
@@ -70,7 +70,7 @@ class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
 
     // Button actions
 
-    override fun sendPublicKey() {
+    private fun sendPublicKey() {
         _uiState.update { currentState ->
             currentState.copy(
                 isSending = true,
@@ -90,6 +90,14 @@ class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
             HANDSHAKE_EVENT_INCOMING_PUBLIC_KEY -> handleIncomingPublicKey()
             HANDSHAKE_EVENT_MESSAGE_FINISHED_SENDING -> handleSMSMessageFinishedSending()
         }
+    }
+
+    override val buttonProceedAction = {
+        sendPublicKey()
+    }
+
+    override val buttonAllFinishedAction = {
+        TODO("All finished.")
     }
 
     private fun handleIncomingPublicKey() {

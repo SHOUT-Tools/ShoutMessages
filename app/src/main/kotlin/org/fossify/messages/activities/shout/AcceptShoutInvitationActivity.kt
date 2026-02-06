@@ -4,6 +4,7 @@ import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.net.Uri
 import android.os.Bundle
+import android.view.View
 import com.google.gson.Gson
 import org.fossify.commons.extensions.hideKeyboard
 import org.fossify.commons.extensions.viewBinding
@@ -69,6 +70,18 @@ class AcceptShoutInvitationActivity : SimpleActivity(), HandshakeActivity {
                     binding.textViewHeadline.text = it.headline
                     binding.textViewBody.text = it.blurb
 
+                    it.buttonAction?.also { buttonAction ->
+                        binding.proceedButton.setOnClickListener {
+                            buttonAction()
+                        }
+                    }
+
+                    if (it.buttonIsVisible) {
+                        binding.proceedButton.visibility = View.VISIBLE
+                    }
+                    else {
+                        binding.proceedButton.visibility = View.INVISIBLE
+                    }
 
                     // TODO: Set up handlers that fire off 1. your public key acceptance message, 2. verification step
                 }
@@ -95,7 +108,7 @@ class AcceptShoutInvitationActivity : SimpleActivity(), HandshakeActivity {
 
 
     private fun setupUI() {
-        binding.beginButton.text = "Accept invitation"
+        binding.proceedButton.text = "Accept invitation"
     }
 
     override fun setupExtras() {
@@ -111,31 +124,6 @@ class AcceptShoutInvitationActivity : SimpleActivity(), HandshakeActivity {
             print("Exception: Did not receive phone number needed to create new Shout encryption relationship")
         }
     }
-
-    override fun setupButtons() {
-        binding.beginButton.apply {
-            isVisible = true
-            setOnClickListener {
-                buttonBeginHandshakeAction()
-            }
-        }
-
-        binding.finishedButton.apply {
-            isVisible = false
-            setOnClickListener {
-                buttonAllFinishedAction()
-            }
-        }
-    }
-
-
-    override val buttonBeginHandshakeAction: () -> Unit = {
-
-    }
-    override val buttonAllFinishedAction: () -> Unit = {
-        onFinishedHandshake()
-    }
-
 
     override fun onFinishedHandshake() {
         TODO("Not yet implemented, go to next activity")
