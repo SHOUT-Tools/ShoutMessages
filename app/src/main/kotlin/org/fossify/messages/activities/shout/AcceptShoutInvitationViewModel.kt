@@ -3,6 +3,7 @@ package org.fossify.messages.activities.shout
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,11 +21,6 @@ import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
 
-
-data class AcceptanceState(
-    var haveAccepted: Boolean = false,
-    var haveSentPublicKey: Boolean = false
-)
 
 
 class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
@@ -58,7 +54,7 @@ class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
         this.shoutSessionDb = context.shoutSessionsDb
         this.outgoingHandshakeUtils = context.outgoingHandshakeUtils
 
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             session = getSession(sessionId) ?: throw Error("Could not retrieve Shout session for handshake")
         }
     }

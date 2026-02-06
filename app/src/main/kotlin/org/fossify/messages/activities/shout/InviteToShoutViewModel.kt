@@ -3,6 +3,7 @@ package org.fossify.messages.activities.shout
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,6 +22,8 @@ import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
 
 typealias ShoutHandshakeButtonAction = () -> Unit
+
+// TODO: Possibly merge with AcceptInvitation ViewModel and handle both in one VM
 
 data class ShoutHandshakeUiState (
     var headline: String? = null,
@@ -82,7 +85,7 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
         this.shoutSessionDb = context.shoutSessionsDb
         this.outgoingHandshakeUtils = context.outgoingHandshakeUtils
 
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             session = getSession(sessionId) ?: throw Error("Could not retrieve Shout session for handshake")
         }
     }
