@@ -36,7 +36,7 @@ data class ShoutHandshakeUiState (
     var isSending: Boolean = false,
 
     var hasFinishedHandshake: Boolean = false,
-    var hasVerified: Boolean = false
+    var isVerifying: Boolean = false
 )
 
 // The three steps before we are done.
@@ -54,24 +54,36 @@ class HandshakeViewModel: ViewModel() {
     var isInvitingParty: Boolean? = null
     var progressStep = 0
 
-    val buttonProceedAction: (Context) -> Unit = { context: Context ->
+    val buttonInvitationAction: (Context) -> Unit = { context: Context ->
         if (phoneNumber == null) { throw Error("No phone number was available when trying to send a handshake invitation") }
 
         viewModelScope.launch(Dispatchers.IO) {
-            if (session != null) {
+            if (session == null) {
                 val newSessionId = ShoutSession.establishWithContact(context, phoneNumber!!) ?: throw Error("Could not create new session ID for invitation")
                 session = getSession(newSessionId) ?: throw Error("Could not retrieve Shout session for handshake")
+                sendInvitation()
+            }
+            else {
+                TODO("Implement any attempt to resume pre-existing session")
+            }
+        }
+    }
+
+    val buttonAcceptingAction: (Context) -> Unit = { context: Context ->
+        if (phoneNumber == null) { throw Error("No phone number was available when trying to send a handshake invitation") }
+
+        viewModelScope.launch(Dispatchers.IO) {
+            if (session == null) {
                 sendPublicKey()
             }
             else {
                 TODO("Implement any attempt to resume pre-existing session")
             }
-
         }
     }
 
     val buttonAllFinishedAction = { context: Context ->
-        // TODO: Launch verification activity
+        launchVerification()
     }
 
     private val initialUiStateForInviting = ShoutHandshakeUiState(
@@ -80,7 +92,7 @@ class HandshakeViewModel: ViewModel() {
         blurb="Press the button to invite to an encrypted Shout chat.",
         progress = 0,
         isWaitingForOtherUser = false,
-        buttonAction = buttonProceedAction,
+        buttonAction = buttonInvitationAction,
         buttonIsVisible = true,
         isSending = false,
         hasFinishedHandshake = false
@@ -92,6 +104,7 @@ class HandshakeViewModel: ViewModel() {
         blurb="Press the button accept an invitation to an encrypted Shout chat.",
         progress = 0,
         isWaitingForOtherUser = false,
+        buttonAction = buttonAcceptingAction,
         buttonIsVisible = true,
         isSending = false,
         hasFinishedHandshake = false
@@ -143,9 +156,29 @@ class HandshakeViewModel: ViewModel() {
     }
 
     // Button actions
+    fun sendInvitation() {
+        incrementProgress()
+
+        _uiState.update { currentState ->
+
+            currentState.copy(
+                subheadline = "Inviting",
+                blurb = "Sending invite to Shout",
+                buttonIsVisible = false,
+                progress = getProgressPercentage(),
+                isSending = true
+            )
+        }
+
+        val sessionId = session?.id ?: throw Exception("No session ID was available when sending an invitation")
+        val phone = phoneNumber ?: throw Exception("No phone number was available when sending an invitation")
+
+        var handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, sessionId, phone)
+        outgoingHandshakeUtils?.dispatchHandshakeAction(handshakeEvent)
+    }
 
     fun sendPublicKey() {
-        progressStep += 1
+        incrementProgress()
 
         _uiState.update { currentState ->
 
@@ -204,7 +237,7 @@ class HandshakeViewModel: ViewModel() {
     private fun handleIncomingAcceptanceOfInvite() {
         // We have received their public key and stashed it elsewhere in Utils. Now we are sending our public key.
 
-        progressStep += 1
+        incrementProgress()
 
         if (!invitationState.hasBeenAccepted) {
             invitationState.hasBeenAccepted = true
@@ -223,7 +256,7 @@ class HandshakeViewModel: ViewModel() {
     }
 
     private fun handleIncomingReciprocalPublicKey() {
-        progressStep += 1
+        incrementProgress()
 
         _uiState.update { currentState ->
             currentState.copy(
@@ -236,7 +269,7 @@ class HandshakeViewModel: ViewModel() {
     private fun handleSMSMessageFinishedSending() {
         val isFinishedBool = invitationState.haveSentPublicKey
         val isWaitingBool = !invitationState.haveSentPublicKey
-        progressStep += 1
+        incrementProgress()
 
         _uiState.update { currentState ->
             currentState.copy(
@@ -257,8 +290,20 @@ class HandshakeViewModel: ViewModel() {
     }
 
     fun getProgressPercentage(): Int {
-        val maxSteps = 5
+        val maxSteps = 7
         return (progressStep / maxSteps) * 100
+    }
+
+    private fun launchVerification() {
+        _uiState.update { currentState ->
+            currentState.copy(
+                isVerifying = true
+            )
+        }
+    }
+
+    private fun incrementProgress() {
+        progressStep += 1
     }
 
 }

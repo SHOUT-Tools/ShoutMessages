@@ -21,6 +21,10 @@ sealed class ShoutHandshakeEvent {
     class OutgoingHandshakeEvent(val action: ShoutHandshakeCode, val sessionId: ShoutSessionId, val phoneNumber: String) : ShoutHandshakeEvent()
 }
 
+
+
+// TODO: Do away with Shout pseudo-prefix
+
 class OutgoingHandshakeUtils(val context: Context) {
     private val keyAgreementUtils = context.keyAgreementUtils
     private val outgoingShoutUtils = context.outgoingShoutUtils
@@ -42,7 +46,7 @@ class OutgoingHandshakeUtils(val context: Context) {
 
     // Setting up and dispatching typesafe encoded handshake messages.
 
-    fun dispatchHandshakeMessage(event: ShoutHandshakeEvent.OutgoingHandshakeEvent) {
+    private fun dispatchHandshakeMessage(event: ShoutHandshakeEvent.OutgoingHandshakeEvent) {
 
         val handshakeMessage = when(event.action) {
             ShoutHandshakeCode.INVITE_TO_SHOUT -> buildInvitationMessage(event.sessionId)
@@ -67,6 +71,8 @@ class OutgoingHandshakeUtils(val context: Context) {
                 readytoSendWithShoutTransport,
                 address = event.phoneNumber
             )
+
+
 
             // TODO: Fire off a bus event so the Activity knows the message sent OK or not and can retry if needed.
         }

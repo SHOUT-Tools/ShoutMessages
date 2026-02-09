@@ -202,6 +202,8 @@ class OutgoingShoutUtils(val context: Context) {
             subId = subId,
             requireDeliveryReport = false
         )
+
+
     }
 
     fun sendRatchetMessage() {

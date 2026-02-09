@@ -31,20 +31,12 @@ import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import kotlin.getValue
 
 
-interface HandshakeActivity {
-    val viewModel: HandshakeViewModel
-
-    fun setupExtras()
-
-
-    fun onFinishedHandshake()
-
-}
-
 
 class NewHandshakeActivity : SimpleActivity() {
 
     private val binding: ActivityHandshakeBinding by viewBinding(ActivityHandshakeBinding::inflate)
+    val isInvitingParty: Boolean
+        get() = viewModel.isInvitingParty == true
 
     val viewModel: HandshakeViewModel by viewModels()
 
@@ -67,7 +59,9 @@ class NewHandshakeActivity : SimpleActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect {
                     binding.textViewHeadline.text = it.headline
-                    binding.textViewBody.text = it.blurb
+                    binding.textViewBody.text = it.subheadline
+                    binding.textViewDescription.text = it.blurb
+
                     binding.progressBar.progress = it.progress
 
                     it.buttonAction?.also { buttonAction ->
@@ -103,28 +97,37 @@ class NewHandshakeActivity : SimpleActivity() {
     }
 
     private fun setupUI() {
-        binding.proceedButton.text = "Send invitation"
+        val proceedButtonText = if (isInvitingParty) { "Send invitation" } else { "Accept invitation" }
+        binding.proceedButton.text = proceedButtonText
     }
-
-    // Mark: Show/hide UI components
-
 
     fun setupExtras() {
-        val intent = getIntent()
-        val name = intent.getStringExtra(THREAD_TITLE).toString()
-        val phoneNumber = intent.getStringExtra(EXTRA_PHONE_NUMBER).toString()
-        val sessionIdExtra = intent.getLongExtra(SESSION_ID_EXTRA, -1)
-        val isInvitingParty = intent.getBooleanExtra(EXTRA_IS_INVITING_PARTY, true)
+        intent.apply {
+            val name = getStringExtra(THREAD_TITLE).toString()
+            val phoneNumber = getStringExtra(EXTRA_PHONE_NUMBER).toString()
+            val sessionIdExtra = getLongExtra(SESSION_ID_EXTRA, -1)
+            val isInvitingParty = getBooleanExtra(EXTRA_IS_INVITING_PARTY, true)
 
-        viewModel.setupFromExtras(
-            name = name,
-            phoneNumber = phoneNumber,
-            sessionId = sessionIdExtra, // For resuming an ongoing handshake
-            isInvitingParty = isInvitingParty,
-            context = applicationContext
-        )
+            val sessionIdValue = if (sessionIdExtra > -1) {
+                sessionIdExtra
+            } else null
+
+            viewModel.setupFromExtras(
+                name = name,
+                phoneNumber = phoneNumber,
+                sessionId = sessionIdValue,             // For resuming an ongoing handshake
+                isInvitingParty = isInvitingParty,
+                context = applicationContext
+            )
+        }
     }
 
+    // New intent
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        viewModel.handleIncomingEvent(intent.action, viewModel.phoneNumber!!)
+    }
 
     private fun launchNextActivity(phoneNumber: String, name: String, body: String = "") {
         hideKeyboard()
@@ -152,15 +155,5 @@ class NewHandshakeActivity : SimpleActivity() {
             startActivity(this)
         }
     }
-
-    // New intent
-
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        viewModel.handleIncomingEvent(intent.action, viewModel.phoneNumber!!)
-    }
-
-
-
 
 }
