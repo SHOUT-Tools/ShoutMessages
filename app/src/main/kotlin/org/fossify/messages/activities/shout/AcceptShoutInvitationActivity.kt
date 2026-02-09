@@ -25,12 +25,10 @@ import org.gisa.shout.Constants.EXTRA_SENDER
 import org.gisa.shout.services.content.handlers.HandshakeBus
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import androidx.activity.viewModels
-import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.launch
-import org.fossify.commons.extensions.isVisible
 import org.fossify.messages.databinding.ActivityHandshakeBinding
 import org.gisa.shout.Constants.IS_SHOUT_CONVERSATION
 
@@ -69,6 +67,7 @@ class AcceptShoutInvitationActivity : SimpleActivity(), HandshakeActivity {
                     // TODO: Update UI. The actual state enum will be handled in the viewmodel because that's business logic.
                     binding.textViewHeadline.text = it.headline
                     binding.textViewBody.text = it.blurb
+                    binding.progressBar.progress = it.progress
 
                     it.buttonAction?.also { buttonAction ->
                         binding.proceedButton.setOnClickListener {

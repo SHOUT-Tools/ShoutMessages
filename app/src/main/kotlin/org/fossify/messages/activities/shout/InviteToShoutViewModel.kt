@@ -29,9 +29,7 @@ data class ShoutHandshakeUiState (
     var headline: String? = null,
     var subheadline: String? = null,
     var blurb: String? = null,
-
-    var progressStep:Int = 0,
-
+    var progress: Int = 0,
     var isWaitingForOtherUser: Boolean = false,
 
     var buttonIsVisible: Boolean = true,
@@ -53,6 +51,8 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
     override var shoutSessionDb: ShoutSessionsDao? = null
     override var outgoingHandshakeUtils: OutgoingHandshakeUtils? = null
 
+    var progressStep = 0
+
     override val buttonProceedAction: (Context) -> Unit = { context: Context ->
         if (phoneNumber == null) { throw Error("No phone number was available when trying to send a handshake invitation") }
 
@@ -71,7 +71,7 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
     private val initialUiState = ShoutHandshakeUiState(
         headline="Invite someone to a private chat.",
         blurb="Press the button to invite to an encrypted Shout chat.",
-        progressStep = 0,
+        progress = getProgressPercentage(),
         isWaitingForOtherUser = false,
         buttonAction = buttonProceedAction,
         buttonIsVisible = true,
@@ -112,9 +112,10 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
 
     fun sendPublicKey() {
 
+
         _uiState.update { currentState ->
+
             currentState.copy(
-                progressStep = 2,
                 buttonIsVisible = false,
                 isSending = true
             )
@@ -152,7 +153,7 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
 
             _uiState.update { currentState ->
                 currentState.copy(
-                    progressStep = 1,
+                    progress = getProgressPercentage(),
                     isFinished = false,
                     isSending = true,
                     isWaitingForOtherUser = false
@@ -165,11 +166,11 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
     private fun handleSMSMessageFinishedSending() {
         val isFinishedBool = invitationState.haveSentPublicKey
         val isWaitingBool = !invitationState.haveSentPublicKey
-        val progressStep = if (invitationState.haveSentPublicKey) { 3 } else { 1 }
+        progressStep = if (invitationState.haveSentPublicKey) { 3 } else { 1 }
 
         _uiState.update { currentState ->
             currentState.copy(
-                progressStep = progressStep,
+                progress = getProgressPercentage(),
                 isFinished = isFinishedBool,
                 isSending = false,
                 isWaitingForOtherUser = isWaitingBool
@@ -179,6 +180,11 @@ class InviteToShoutViewModel: ViewModel(), HandshakeViewModel {
 
     override suspend fun getSession(sessionId: ShoutSessionId): ShoutSession? {
         return shoutSessionDb?.getShoutSession(sessionId)
+    }
+
+    private fun getProgressPercentage(): Int {
+        val maxSteps = 5
+        return (progressStep / 5) * 100
     }
 
 }

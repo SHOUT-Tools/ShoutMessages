@@ -61,7 +61,7 @@ class DecryptedMessageUtils(val context: Context) {
 
         val category = contentMeta.category
 
-        var session = ShoutSession.attemptToFindExistingShoutSession(threadId, phoneNumber, context)
+        val session = ShoutSession.attemptToFindExistingShoutSession(threadId, phoneNumber, context)
 
         var newSessionId: ShoutSessionId? = null
         var newSession: ShoutSession? = null

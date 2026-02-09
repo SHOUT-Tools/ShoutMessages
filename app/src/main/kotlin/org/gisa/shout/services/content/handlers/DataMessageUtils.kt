@@ -31,7 +31,7 @@ class DataMessageUtils(val context: Context): IShoutDecryptHandler {
 
     override suspend fun handleDecryptedMessage(bytes: ByteArray, shoutConversation: ShoutConversationRecord) {
         val inputStream = ByteArrayInputStream(bytes)
-//        val type = getType(inputStream)
+//        val type = getType(inputStream) TODO: Either sniff out type or include mimetype in header.
         val savedFile = saveDecryptedAttachment(bytes)
 
 //        if (!type.isImage()) {

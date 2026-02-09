@@ -122,6 +122,11 @@ class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
         return shoutSessionDb?.getShoutSession(sessionId)
     }
 
+    private fun getProgressPercentage(): Int {
+        val maxSteps = 5
+        return (progressStep / 5) * 100
+    }
+
 //
 //    private fun stashSessionId(remoteSessionId: String, sessionId: ShoutSessionId) {
 //        ensureBackgroundThread {

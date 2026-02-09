@@ -70,6 +70,7 @@ class InviteToShoutActivity : SimpleActivity(), HandshakeActivity {
                 viewModel.uiState.collect {
                     binding.textViewHeadline.text = it.headline
                     binding.textViewBody.text = it.blurb
+                    binding.progressBar.progress = it.progress
 
                     it.buttonAction?.also { buttonAction ->
                         binding.proceedButton.setOnClickListener {
@@ -165,6 +166,7 @@ class InviteToShoutActivity : SimpleActivity(), HandshakeActivity {
     private fun getPhoneNumber(): String {
         return viewModel.phoneNumber ?: throw Error("Could not get phone number when we needed it")
     }
+
 
 
 
