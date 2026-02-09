@@ -33,9 +33,10 @@ data class ShoutHandshakeUiState (
 
     var buttonIsVisible: Boolean = true,
     var buttonAction:ShoutHandshakeButtonAction? = null,
-
     var isSending: Boolean = false,
-    var isFinished: Boolean = false,
+
+    var hasFinishedHandshake: Boolean = false,
+    var hasVerified: Boolean = false
 )
 
 // The three steps before we are done.
@@ -82,7 +83,7 @@ class HandshakeViewModel: ViewModel() {
         buttonAction = buttonProceedAction,
         buttonIsVisible = true,
         isSending = false,
-        isFinished = false
+        hasFinishedHandshake = false
     )
 
     private val initialUiStateForAccepting = ShoutHandshakeUiState(
@@ -93,7 +94,7 @@ class HandshakeViewModel: ViewModel() {
         isWaitingForOtherUser = false,
         buttonIsVisible = true,
         isSending = false,
-        isFinished = false
+        hasFinishedHandshake = false
     )
 
     private val _uiState = MutableStateFlow(initialUiStateForInviting)
@@ -213,7 +214,7 @@ class HandshakeViewModel: ViewModel() {
                 currentState.copy(
                     headline = "Setting up",
                     progress = getProgressPercentage(),
-                    isFinished = false,
+                    hasFinishedHandshake = false,
                     isSending = true,
                     isWaitingForOtherUser = false
                 )
@@ -227,7 +228,7 @@ class HandshakeViewModel: ViewModel() {
 
         _uiState.update { currentState ->
             currentState.copy(
-                isFinished = true,
+                hasFinishedHandshake = true,
                 isWaitingForOtherUser = false
             )
         }
@@ -241,7 +242,7 @@ class HandshakeViewModel: ViewModel() {
         _uiState.update { currentState ->
             currentState.copy(
                 progress = getProgressPercentage(),
-                isFinished = isFinishedBool,
+                hasFinishedHandshake = isFinishedBool,
                 isSending = false,
                 isWaitingForOtherUser = isWaitingBool
             )

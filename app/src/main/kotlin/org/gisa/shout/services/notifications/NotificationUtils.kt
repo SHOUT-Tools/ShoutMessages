@@ -14,12 +14,13 @@ import androidx.core.app.NotificationManagerCompat
 import org.fossify.commons.extensions.getMyContactsCursor
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.R
-import org.fossify.messages.activities.shout.AcceptShoutInvitationActivity
+import org.fossify.messages.activities.shout.NewHandshakeActivity
 import org.fossify.messages.extensions.getNameFromAddress
 import org.fossify.messages.extensions.notificationHelper
 import org.fossify.messages.helpers.NOTIFICATION_CHANNEL_ID
 import org.gisa.shout.Constants.EXTRA_ADDRESS
 import org.gisa.shout.Constants.EXTRA_INVITATION_HASH
+import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.EXTRA_SENDER
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.gisa.shout.models.ShoutSessionId
@@ -67,11 +68,12 @@ class NotificationUtils(val context: Context) {
         val inviteTitle = "Invitation to a private Shout chat"
         val inviteText = "$sender has invited you to set up an encrypted conversation."
 
-        val intent = Intent(context, AcceptShoutInvitationActivity::class.java).apply {
+        val intent = Intent(context, NewHandshakeActivity::class.java).apply {
             putExtra(EXTRA_SENDER, sender)
             putExtra(EXTRA_ADDRESS, phoneNumber)        // TODO: Right?
             putExtra(EXTRA_INVITATION_HASH, message.invitationHash)
             putExtra(EXTRA_SESSION_ID, sessionId)
+            putExtra(EXTRA_IS_INVITING_PARTY, false)
         }
 
         val pendingIntent = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)

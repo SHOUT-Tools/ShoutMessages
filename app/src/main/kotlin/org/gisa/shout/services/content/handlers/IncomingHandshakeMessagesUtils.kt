@@ -2,17 +2,18 @@ package org.gisa.shout.services.content.handlers
 
 import android.content.Context
 import android.content.Intent
+import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.util.Base64
 import android.util.Base64.NO_WRAP
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.fossify.commons.helpers.ensureBackgroundThread
-import org.fossify.messages.activities.shout.AcceptShoutInvitationActivity
 import org.fossify.messages.activities.shout.NewHandshakeActivity
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.notificationUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.shoutSessionsDb
+import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.HANDSHAKE_EVENT_INCOMING_PUBLIC_KEY
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutSession
@@ -154,8 +155,9 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     }
 
     private fun startAcceptanceActivityWithIntent(newAction: String, phoneNumber: String, isInvitingParty: Boolean) {
-        val cls = if (isInvitingParty) { NewHandshakeActivity::class.java } else  { AcceptShoutInvitationActivity::class.java }
-        val newIntent = Intent(context, cls).apply {
+        val newIntent = Intent(context, NewHandshakeActivity::class.java).apply {
+            putExtra(EXTRA_IS_INVITING_PARTY, isInvitingParty)
+            putExtra(EXTRA_PHONE_NUMBER, phoneNumber)
             action = newAction
         }
         context.startActivity(newIntent)

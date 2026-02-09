@@ -26,11 +26,10 @@ import org.fossify.messages.helpers.THREAD_ID
 import org.fossify.messages.helpers.THREAD_NUMBER
 import org.fossify.messages.helpers.THREAD_TEXT
 import org.fossify.messages.helpers.THREAD_TITLE
+import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import kotlin.getValue
 
-
-// TODO: Buttons for Invite, Confirm. XML, click handlers, visibility
 
 interface HandshakeActivity {
     val viewModel: HandshakeViewModel
@@ -43,11 +42,11 @@ interface HandshakeActivity {
 }
 
 
-class NewHandshakeActivity : SimpleActivity(), HandshakeActivity {
+class NewHandshakeActivity : SimpleActivity() {
 
     private val binding: ActivityHandshakeBinding by viewBinding(ActivityHandshakeBinding::inflate)
 
-    override val viewModel: HandshakeViewModel by viewModels()
+    val viewModel: HandshakeViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         isMaterialActivity = true
@@ -109,11 +108,8 @@ class NewHandshakeActivity : SimpleActivity(), HandshakeActivity {
 
     // Mark: Show/hide UI components
 
-    override fun onFinishedHandshake() {
-        TODO("Go to next activity, not yet implemented")
-    }
 
-    override fun setupExtras() {
+    fun setupExtras() {
         val intent = getIntent()
         val name = intent.getStringExtra(THREAD_TITLE).toString()
         val phoneNumber = intent.getStringExtra(EXTRA_PHONE_NUMBER).toString()
@@ -161,12 +157,9 @@ class NewHandshakeActivity : SimpleActivity(), HandshakeActivity {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        viewModel.handleIncomingEvent(intent.action, getPhoneNumber())
+        viewModel.handleIncomingEvent(intent.action, viewModel.phoneNumber!!)
     }
 
-    private fun getPhoneNumber(): String {
-        return viewModel.phoneNumber ?: throw Error("Could not get phone number when we needed it")
-    }
 
 
 
