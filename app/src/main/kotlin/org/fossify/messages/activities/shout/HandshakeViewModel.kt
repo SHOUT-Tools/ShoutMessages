@@ -46,14 +46,14 @@ data class InvitationState(
 )
 
 
-class HandshakeViewModel: ViewModel(), ShoutHandshakeViewModel {
-    override var shoutSessionDb: ShoutSessionsDao? = null
-    override var outgoingHandshakeUtils: OutgoingHandshakeUtils? = null
+class HandshakeViewModel: ViewModel() {
+    var shoutSessionDb: ShoutSessionsDao? = null
+    var outgoingHandshakeUtils: OutgoingHandshakeUtils? = null
 
     var isInvitingParty: Boolean? = null
     var progressStep = 0
 
-    override val buttonProceedAction: (Context) -> Unit = { context: Context ->
+    val buttonProceedAction: (Context) -> Unit = { context: Context ->
         if (phoneNumber == null) { throw Error("No phone number was available when trying to send a handshake invitation") }
 
         viewModelScope.launch(Dispatchers.IO) {
@@ -69,7 +69,7 @@ class HandshakeViewModel: ViewModel(), ShoutHandshakeViewModel {
         }
     }
 
-    override val buttonAllFinishedAction = { context: Context ->
+    val buttonAllFinishedAction = { context: Context ->
         // TODO: Launch verification activity
     }
 
@@ -98,16 +98,16 @@ class HandshakeViewModel: ViewModel(), ShoutHandshakeViewModel {
 
     private val _uiState = MutableStateFlow(initialUiStateForInviting)
 
-    override val uiState: StateFlow<ShoutHandshakeUiState> = _uiState.asStateFlow()
+    val uiState: StateFlow<ShoutHandshakeUiState> = _uiState.asStateFlow()
 
     val invitationState = InvitationState()
 
     // From extras
-    override var name: String? = null
-    override var phoneNumber: String? = null
-    override var session: ShoutSession? = null
+    var name: String? = null
+    var phoneNumber: String? = null
+    var session: ShoutSession? = null
 
-    override fun setupFromExtras(
+    fun setupFromExtras(
         name: String?,
         phoneNumber: String,
         sessionId: ShoutSessionId?,
@@ -131,7 +131,7 @@ class HandshakeViewModel: ViewModel(), ShoutHandshakeViewModel {
         }
     }
 
-    override fun reset() {
+    fun reset() {
         if (isInvitingParty!!) {
             _uiState.value = initialUiStateForInviting
         }
@@ -172,7 +172,7 @@ class HandshakeViewModel: ViewModel(), ShoutHandshakeViewModel {
         outgoingHandshakeUtils?.dispatchHandshakeAction(handshakeEvent)
     }
 
-    override fun handleIncomingEvent(action: String?, phoneNumber: String) {
+    fun handleIncomingEvent(action: String?, phoneNumber: String) {
         if (action == null) { return }
 
         if (isInvitingParty!!) {
@@ -252,14 +252,13 @@ class HandshakeViewModel: ViewModel(), ShoutHandshakeViewModel {
         // TODO: Handle situation where a redundant invitation has come in. Do the keys change? They shouldn't.
     }
 
-    override suspend fun getSession(sessionId: ShoutSessionId): ShoutSession? {
+    suspend fun getSession(sessionId: ShoutSessionId): ShoutSession? {
         return shoutSessionDb?.getShoutSession(sessionId)
     }
 
-    override fun getProgressPercentage(): Int {
+    fun getProgressPercentage(): Int {
         val maxSteps = 5
         return (progressStep / maxSteps) * 100
     }
-
-
+    
 }
