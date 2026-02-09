@@ -42,13 +42,13 @@ data class HandshakeUiState (
 
 // The three steps before we are done.
 data class InvitationState(
-    var hasInvited: Boolean = false,
-    var hasBeenAccepted: Boolean = false,
+    var haveInvited: Boolean = false,
+    var haveBeenAccepted: Boolean = false,
     var haveSentPublicKey: Boolean = false
 )
 
 data class AcceptanceState(
-    var haveSentPublicKey: Boolean = false
+    var haveSentPublicKey: Boolean = false,
     var haveAcceptedInvitation: Boolean = false
 )
 
@@ -243,8 +243,8 @@ class HandshakeViewModel: ViewModel() {
 
         incrementProgress()
 
-        if (!invitationState.hasBeenAccepted) {
-            invitationState.hasBeenAccepted = true
+        if (!invitationState.haveBeenAccepted) {
+            invitationState.haveBeenAccepted = true
 
             _uiState.update { currentState ->
                 currentState.copy(
@@ -273,19 +273,28 @@ class HandshakeViewModel: ViewModel() {
     fun handleSMSMessageFinishedSending() {
         // TODO: Do appropriate stuff here.
 
+        incrementProgress()
+
         var isFinishedBool: Boolean? = null
         var isWaitingBool: Boolean? = null
 
+        var newBlurb: String? = null
+        var newSubheadline: String? = null
+
         if (isInvitingParty!!) {
-            isFinishedBool = invitationState.haveSentPublicKey
-            isWaitingBool = !invitationState.haveSentPublicKey
+            if (invitationState.haveInvited && !invitationState.haveSentPublicKey) {
+                isFinishedBool = false
+                isWaitingBool = true
+            } else {
+                isFinishedBool = true
+                isWaitingBool = false
+            }
         }
         else {
-            isFinishedBool = acceptanceState.haveSentPublicKey
-            isWaitingBool = !isFinishedBool
+            // You have sent your public key. That is the only situation here
+            isFinishedBool = true
+            isWaitingBool = false
         }
-
-        incrementProgress()
 
         _uiState.update { currentState ->
             currentState.copy(
