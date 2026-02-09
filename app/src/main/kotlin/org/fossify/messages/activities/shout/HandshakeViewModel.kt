@@ -260,5 +260,5 @@ class HandshakeViewModel: ViewModel() {
         val maxSteps = 5
         return (progressStep / maxSteps) * 100
     }
-    
+
 }

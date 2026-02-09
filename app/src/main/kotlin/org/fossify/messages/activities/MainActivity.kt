@@ -10,13 +10,10 @@ import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
 import android.provider.Telephony
 import android.text.TextUtils
-import android.view.ViewGroup
-import android.widget.Button
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.lifecycle.lifecycleScope
 import com.google.firebase.Firebase
-import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.google.firebase.crashlytics.crashlytics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -91,9 +88,8 @@ import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import org.gisa.shout.models.ShoutSession
 import org.fossify.messages.models.shout.ThreadId
-import org.gisa.shout.Constants.IS_SHOUT_CONVERSATION
+import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.dialogs.SecurityWarningAlphaFragment
-import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.demo.DemoUtils
 
 
@@ -559,7 +555,7 @@ class MainActivity : SimpleActivity() {
                 putExtra(THREAD_ID, conversation.threadId)
                 putExtra(THREAD_TITLE, conversation.title)
                 if (isShout) {
-                    putExtra(IS_SHOUT_CONVERSATION, true)
+                    putExtra(EXTRA_IS_SHOUT, true)
                 }
                 startActivity(this)
             }

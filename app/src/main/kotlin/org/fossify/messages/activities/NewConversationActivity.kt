@@ -40,7 +40,7 @@ import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.models.RadioItem
 import org.fossify.commons.models.SimpleContact
 import org.fossify.messages.R
-import org.fossify.messages.activities.shout.InviteToShoutActivity
+import org.fossify.messages.activities.shout.NewHandshakeActivity
 import org.fossify.messages.adapters.ContactsAdapter
 import org.fossify.messages.databinding.ActivityNewConversationBinding
 import org.fossify.messages.databinding.ItemSuggestedContactBinding
@@ -57,7 +57,7 @@ import org.fossify.messages.helpers.THREAD_TEXT
 import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.messaging.isShortCodeWithLetters
 import org.fossify.messages.helpers.SESSION_ID_EXTRA
-import org.gisa.shout.Constants.IS_SHOUT_CONVERSATION
+import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.models.ShoutSession
 import java.net.URLDecoder
 import java.util.Locale
@@ -351,7 +351,7 @@ class NewConversationActivity : SimpleActivity() {
             putExtra(THREAD_TEXT, body.ifEmpty { intent.getStringExtra(Intent.EXTRA_TEXT) })
             putExtra(THREAD_NUMBER, number)
             shoutSession?.let { putExtra(SESSION_ID_EXTRA, it.id) }
-            putExtra(IS_SHOUT_CONVERSATION, shouldUseShoutEncryption)
+            putExtra(EXTRA_IS_SHOUT, shouldUseShoutEncryption)
 
             if (intent.action == Intent.ACTION_SEND && intent.extras?.containsKey(Intent.EXTRA_STREAM) == true) {
                 val uri = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
@@ -375,8 +375,8 @@ class NewConversationActivity : SimpleActivity() {
         val numbers = phoneNumber.split(";").toSet()
         val number = if (numbers.size == 1) phoneNumber else Gson().toJson(numbers)
 
-        val newIntent = Intent(this, InviteToShoutActivity::class.java).apply {
-            putExtra(IS_SHOUT_CONVERSATION, shouldUseShoutEncryption)
+        val newIntent = Intent(this, NewHandshakeActivity::class.java).apply {
+            putExtra(EXTRA_IS_SHOUT, shouldUseShoutEncryption)
             putExtra(EXTRA_PHONE_NUMBER, phoneNumber)
         }
 

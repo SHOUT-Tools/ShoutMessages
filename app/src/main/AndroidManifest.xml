@@ -68,17 +68,12 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".activities.shout.InviteToShoutActivity"
+            android:name=".activities.shout.NewHandshakeActivity"
             android:configChanges="orientation"
             android:exported="false"
             android:launchMode="singleTop"
             android:parentActivityName=".activities.MainActivity"/>
 
-        <activity android:name=".activities.shout.AcceptShoutInvitationActivity"
-            android:configChanges="orientation"
-            android:exported="false"
-            android:launchMode="singleTop"
-            android:parentActivityName=".activities.MainActivity"/>
 
         <activity
             android:name=".activities.NewConversationActivity"

@@ -126,7 +126,6 @@ import org.fossify.messages.extensions.deleteMessage
 import org.fossify.messages.extensions.deleteScheduledMessage
 import org.fossify.messages.extensions.deleteSmsDraft
 import org.fossify.messages.extensions.dialNumber
-import org.fossify.messages.extensions.emptyMessagesRecycleBin
 import org.fossify.messages.extensions.emptyMessagesRecycleBinForConversation
 import org.fossify.messages.extensions.transportEncodingUtils
 import org.fossify.messages.extensions.getAddresses
@@ -211,7 +210,7 @@ import org.fossify.messages.helpers.SESSION_ID_EXTRA
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants
-import org.gisa.shout.Constants.IS_SHOUT_CONVERSATION
+import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.TransportDecodingUtils
@@ -464,7 +463,7 @@ class ThreadActivity : SimpleActivity() {
 
         shoutSessionDb = this.applicationContext.shoutSessionsDb
 
-        val shoutRelationshipExistsForThisContact = intent.getBooleanExtra(IS_SHOUT_CONVERSATION, false)
+        val shoutRelationshipExistsForThisContact = intent.getBooleanExtra(EXTRA_IS_SHOUT, false)
         if (shoutRelationshipExistsForThisContact) {
             setupShoutSwitches()
             setupHandshakeStatusAlert()

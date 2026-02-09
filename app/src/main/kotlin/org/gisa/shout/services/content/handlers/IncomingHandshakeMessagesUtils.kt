@@ -8,7 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.activities.shout.AcceptShoutInvitationActivity
-import org.fossify.messages.activities.shout.InviteToShoutActivity
+import org.fossify.messages.activities.shout.NewHandshakeActivity
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.notificationUtils
 import org.fossify.messages.extensions.securePrefs
@@ -154,7 +154,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     }
 
     private fun startAcceptanceActivityWithIntent(newAction: String, phoneNumber: String, isInvitingParty: Boolean) {
-        val cls = if (isInvitingParty) { InviteToShoutActivity::class.java } else  { AcceptShoutInvitationActivity::class.java }
+        val cls = if (isInvitingParty) { NewHandshakeActivity::class.java } else  { AcceptShoutInvitationActivity::class.java }
         val newIntent = Intent(context, cls).apply {
             action = newAction
         }
