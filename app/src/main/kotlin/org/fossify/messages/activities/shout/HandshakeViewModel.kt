@@ -21,10 +21,10 @@ import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
 
-typealias ShoutHandshakeButtonAction = (Context) -> Unit
+typealias HandshakeButtonAction = (Context) -> Unit
 
 
-data class ShoutHandshakeUiState (
+data class HandshakeUiState (
     var headline: String? = null,
     var subheadline: String? = null,
     var blurb: String? = null,
@@ -32,7 +32,7 @@ data class ShoutHandshakeUiState (
     var isWaitingForOtherUser: Boolean = false,
 
     var buttonIsVisible: Boolean = true,
-    var buttonAction:ShoutHandshakeButtonAction? = null,
+    var buttonAction:HandshakeButtonAction? = null,
     var isSending: Boolean = false,
 
     var hasFinishedHandshake: Boolean = false,
@@ -86,7 +86,7 @@ class HandshakeViewModel: ViewModel() {
         launchVerification()
     }
 
-    private val initialUiStateForInviting = ShoutHandshakeUiState(
+    private val initialUiStateForInviting = HandshakeUiState(
         headline="Invite someone to a private chat.",
         subheadline = "Invite",
         blurb="Press the button to invite to an encrypted Shout chat.",
@@ -98,7 +98,7 @@ class HandshakeViewModel: ViewModel() {
         hasFinishedHandshake = false
     )
 
-    private val initialUiStateForAccepting = ShoutHandshakeUiState(
+    private val initialUiStateForAccepting = HandshakeUiState(
         headline="You have been accepted to a private chat",
         subheadline = "Accept",
         blurb="Press the button accept an invitation to an encrypted Shout chat.",
@@ -112,7 +112,7 @@ class HandshakeViewModel: ViewModel() {
 
     private val _uiState = MutableStateFlow(initialUiStateForInviting)
 
-    val uiState: StateFlow<ShoutHandshakeUiState> = _uiState.asStateFlow()
+    val uiState: StateFlow<HandshakeUiState> = _uiState.asStateFlow()
 
     val invitationState = InvitationState()
 

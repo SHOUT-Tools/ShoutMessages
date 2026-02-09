@@ -58,29 +58,15 @@ class NewHandshakeActivity : SimpleActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect {
-                    binding.textViewHeadline.text = it.headline
-                    binding.textViewBody.text = it.subheadline
-                    binding.textViewDescription.text = it.blurb
-
-                    binding.progressBar.progress = it.progress
-
-                    it.buttonAction?.also { buttonAction ->
-                        binding.proceedButton.setOnClickListener {
-                            buttonAction(applicationContext)
-                        }
-                    }
-
-                    if (it.buttonIsVisible) {
-                        binding.proceedButton.visibility = View.VISIBLE
-                    }
-                    else {
-                        binding.proceedButton.visibility = View.INVISIBLE
+                    if (it.isVerifying) {
+                        setupVerificationUI(it)
+                    } else {
+                        setupHandshakeUI(it)
                     }
                 }
             }
         }
 
-        setupUI()
     }
 
     override fun onStart() {
@@ -96,9 +82,34 @@ class NewHandshakeActivity : SimpleActivity() {
         setupToolbar(binding.newShoutRelationshipToolbar, NavigationIcon.Arrow)
     }
 
-    private fun setupUI() {
-        val proceedButtonText = if (isInvitingParty) { "Send invitation" } else { "Accept invitation" }
-        binding.proceedButton.text = proceedButtonText
+    private fun setupHandshakeUI(state: HandshakeUiState) {
+        state.apply {
+            val proceedButtonText = if (isInvitingParty) { "Send invitation" } else { "Accept invitation" }
+            binding.proceedButton.text = proceedButtonText
+
+            binding.textViewHeadline.text = headline
+            binding.textViewBody.text = subheadline
+            binding.textViewDescription.text = blurb
+
+            binding.progressBar.progress = progress
+
+            buttonAction?.also { buttonAction ->
+                binding.proceedButton.setOnClickListener {
+                    buttonAction(applicationContext)
+                }
+            }
+
+            if (buttonIsVisible) {
+                binding.proceedButton.visibility = View.VISIBLE
+            }
+            else {
+                binding.proceedButton.visibility = View.INVISIBLE
+            }
+        }
+    }
+
+    private fun setupVerificationUI(state: HandshakeUiState) {
+        TODO("Set up verification")
     }
 
     fun setupExtras() {
