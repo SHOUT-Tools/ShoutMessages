@@ -29,6 +29,7 @@ data class HandshakeUiState (
     var headline: String? = null,
     var subheadline: String? = null,
     var blurb: String? = null,
+
     var progress: Int = 0,
     var isWaitingForOtherUser: Boolean = false,
 
@@ -278,19 +279,26 @@ class HandshakeViewModel: ViewModel() {
         var isFinishedBool: Boolean? = null
         var isWaitingBool: Boolean? = null
 
-        var newBlurb: String? = null
-        var newSubheadline: String? = null
+        var newSubheadline: String = "New subheadline"
+        var newBlurb: String = "New blurb"
 
         if (isInvitingParty!!) {
             if (invitationState.haveInvited && !invitationState.haveSentPublicKey) {
+                newSubheadline = "Invitation Sent"
+                newBlurb = "Waiting for them to reply."
+
                 isFinishedBool = false
                 isWaitingBool = true
             } else {
+                newSubheadline = "All set."
+                newBlurb = "Your secret code has been sent."
                 isFinishedBool = true
                 isWaitingBool = false
             }
         }
         else {
+            newSubheadline = "All set."
+            newBlurb = "Your secret code has been sent."
             // You have sent your public key. That is the only situation here
             isFinishedBool = true
             isWaitingBool = false
@@ -298,6 +306,8 @@ class HandshakeViewModel: ViewModel() {
 
         _uiState.update { currentState ->
             currentState.copy(
+                subheadline = newSubheadline,
+                blurb = newBlurb,
                 progress = getProgressPercentage(),
                 hasFinishedHandshake = isFinishedBool,
                 isSending = false,
