@@ -23,6 +23,7 @@ import org.fossify.messages.messaging.SmsException.Companion.ERROR_PERSISTING_ME
 import org.fossify.messages.models.Attachment
 import org.fossify.messages.receivers.MmsSentReceiver
 import org.fossify.messages.receivers.SendStatusReceiver
+import org.greenrobot.eventbus.EventBus
 
 class MessagingUtils(val context: Context) {
 
@@ -116,6 +117,7 @@ class MessagingUtils(val context: Context) {
                     subId = subId, destination = address, body = text, serviceCenter = null,
                     requireDeliveryReport = requireDeliveryReport, messageUri = messageUri
                 )
+                postSentEventToAppriseShout()
             } catch (e: Exception) {
                 updateSmsMessageSendingStatus(messageUri, Sms.Outbox.MESSAGE_TYPE_FAILED)
                 throw e // propagate error to caller
@@ -217,7 +219,15 @@ class MessagingUtils(val context: Context) {
         }
     }
 
+    // Let Shout know that messages have gone out OK.
+    fun postSentEventToAppriseShout() {
+        val sentMessageEvent = MessagingUtils.Companion.SmsSentEvent()
+        EventBus.getDefault().post(sentMessageEvent)
+    }
+
     companion object {
         const val ADDRESS_SEPARATOR = "|"
+
+        class SmsSentEvent {}
     }
 }

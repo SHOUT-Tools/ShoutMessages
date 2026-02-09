@@ -26,8 +26,12 @@ import org.fossify.messages.helpers.THREAD_ID
 import org.fossify.messages.helpers.THREAD_NUMBER
 import org.fossify.messages.helpers.THREAD_TEXT
 import org.fossify.messages.helpers.THREAD_TITLE
+import org.fossify.messages.messaging.MessagingUtils
 import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
+import org.greenrobot.eventbus.EventBus
+import org.greenrobot.eventbus.Subscribe
+import org.greenrobot.eventbus.ThreadMode
 import kotlin.getValue
 
 
@@ -71,10 +75,13 @@ class NewHandshakeActivity : SimpleActivity() {
 
     override fun onStart() {
         super.onStart()
+        EventBus.getDefault().register(this);
     }
 
     override fun onStop() {
         super.onStop()
+        EventBus.getDefault().unregister(this);
+
     }
 
     override fun onResume() {
@@ -85,25 +92,28 @@ class NewHandshakeActivity : SimpleActivity() {
     private fun setupHandshakeUI(state: HandshakeUiState) {
         state.apply {
             val proceedButtonText = if (isInvitingParty) { "Send invitation" } else { "Accept invitation" }
-            binding.proceedButton.text = proceedButtonText
+            binding.apply {
+                proceedButton.text = proceedButtonText
 
-            binding.textViewHeadline.text = headline
-            binding.textViewBody.text = subheadline
-            binding.textViewDescription.text = blurb
+                textViewHeadline.text = headline
+                textViewBody.text = subheadline
+                textViewDescription.text = blurb
 
-            binding.progressBar.progress = progress
+                progressBar.progress = progress
 
-            buttonAction?.also { buttonAction ->
-                binding.proceedButton.setOnClickListener {
-                    buttonAction(applicationContext)
+                buttonAction?.also { buttonAction ->
+                    proceedButton.setOnClickListener {
+                        // Either Send Invite or Accept Invitation.
+                        buttonAction(applicationContext)
+                    }
                 }
-            }
 
-            if (buttonIsVisible) {
-                binding.proceedButton.visibility = View.VISIBLE
-            }
-            else {
-                binding.proceedButton.visibility = View.INVISIBLE
+                if (buttonIsVisible) {
+                    proceedButton.visibility = View.VISIBLE
+                }
+                else {
+                    proceedButton.visibility = View.INVISIBLE
+                }
             }
         }
     }
@@ -140,7 +150,7 @@ class NewHandshakeActivity : SimpleActivity() {
         viewModel.handleIncomingEvent(intent.action, viewModel.phoneNumber!!)
     }
 
-    private fun launchNextActivity(phoneNumber: String, name: String, body: String = "") {
+    private fun launchChatActivity(phoneNumber: String, name: String, body: String = "") {
         hideKeyboard()
         val numbers = phoneNumber.split(";").toSet()
         val number = if (numbers.size == 1) phoneNumber else Gson().toJson(numbers)
@@ -165,6 +175,11 @@ class NewHandshakeActivity : SimpleActivity() {
 
             startActivity(this)
         }
+    }
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    fun onMessageEvent(event: MessagingUtils.Companion.SmsSentEvent) {
+        viewModel.handleSMSMessageFinishedSending()
     }
 
 }

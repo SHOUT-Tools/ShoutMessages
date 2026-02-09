@@ -1,6 +1,7 @@
 package org.fossify.messages.activities.shout
 
 import android.content.Context
+import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -20,6 +21,9 @@ import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
+import org.greenrobot.eventbus.Subscribe
+import org.greenrobot.eventbus.ThreadMode
+
 
 typealias HandshakeButtonAction = (Context) -> Unit
 
@@ -184,7 +188,7 @@ class HandshakeViewModel: ViewModel() {
 
             currentState.copy(
                 subheadline = "Setting up",
-                blurb = "Sending your secret code.",
+                blurb = "Sharing your secret code.",
                 buttonIsVisible = false,
                 progress = getProgressPercentage(),
                 isSending = true
@@ -266,7 +270,7 @@ class HandshakeViewModel: ViewModel() {
         }
     }
 
-    private fun handleSMSMessageFinishedSending() {
+    fun handleSMSMessageFinishedSending() {
         val isFinishedBool = invitationState.haveSentPublicKey
         val isWaitingBool = !invitationState.haveSentPublicKey
         incrementProgress()
@@ -305,5 +309,6 @@ class HandshakeViewModel: ViewModel() {
     private fun incrementProgress() {
         progressStep += 1
     }
+
 
 }

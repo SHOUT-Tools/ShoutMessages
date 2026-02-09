@@ -13,6 +13,7 @@ import org.fossify.messages.helpers.THREAD_ID
 import org.fossify.messages.helpers.refreshMessages
 
 class MarkAsReadReceiver : BroadcastReceiver() {
+
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
             MARK_AS_READ -> {
