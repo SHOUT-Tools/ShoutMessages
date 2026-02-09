@@ -68,6 +68,7 @@ class HandshakeViewModel: ViewModel() {
                 val newSessionId = ShoutSession.establishWithContact(context, phoneNumber!!) ?: throw Error("Could not create new session ID for invitation")
                 session = getSession(newSessionId) ?: throw Error("Could not retrieve Shout session for handshake")
                 sendInvitation()
+                invitationState.haveInvited = true
             }
             else {
                 TODO("Implement any attempt to resume pre-existing session")
@@ -83,6 +84,7 @@ class HandshakeViewModel: ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             if (session == null) {
                 sendPublicKey()
+                acceptanceState.haveAcceptedInvitation = true
             }
             else {
                 TODO("Implement any attempt to resume pre-existing session")
@@ -223,7 +225,7 @@ class HandshakeViewModel: ViewModel() {
         }
         else {
             when(action) {
-                HANDSHAKE_EVENT_INCOMING_INVITATION -> handleIncomingReinvitation()
+                HANDSHAKE_EVENT_INCOMING_INVITATION -> handleIncomingRepeatInvitation()
                 HANDSHAKE_EVENT_INCOMING_PUBLIC_KEY -> handleIncomingReciprocalPublicKey()
                 HANDSHAKE_EVENT_MESSAGE_FINISHED_SENDING -> handleSMSMessageFinishedSending()
                 else -> throw Exception("Inappropriate handshake event came in")
@@ -232,12 +234,6 @@ class HandshakeViewModel: ViewModel() {
 
     }
 
-
-    // TODO: Handle the race condition between two users racing to invite one another!
-    private fun handleYouAreInvitingThemButTheyInvitedYou() {
-        TODO("Handle situation where the other side invited you first, before you could fire off your invitation.")
-        TODO("Handle situation where the other side invited you but you fired yours off first and won the race.")
-    }
 
     private fun handleIncomingAcceptanceOfInvite() {
         // We have received their public key and stashed it elsewhere in Utils. Now we are sending our public key.
@@ -316,10 +312,6 @@ class HandshakeViewModel: ViewModel() {
         }
     }
 
-    private fun handleIncomingReinvitation() {
-        // TODO: Handle situation where a redundant invitation has come in. Do the keys change? They shouldn't.
-    }
-
     suspend fun getSession(sessionId: ShoutSessionId): ShoutSession? {
         return shoutSessionDb?.getShoutSession(sessionId)
     }
@@ -339,6 +331,19 @@ class HandshakeViewModel: ViewModel() {
 
     private fun incrementProgress() {
         progressStep += 1
+    }
+
+    // Begin: Edge cases
+
+
+    // TODO: Handle the race condition between two users racing to invite one another!
+    private fun handleYouAreInvitingThemButTheyInvitedYou() {
+        TODO("Handle situation where the other side invited you first, before you could fire off your invitation.")
+        TODO("Handle situation where the other side invited you but you fired yours off first and won the race.")
+    }
+
+    private fun handleIncomingRepeatInvitation() {
+        // TODO: Handle situation where a redundant invitation has come in. Do the keys change? They shouldn't.
     }
 
 
