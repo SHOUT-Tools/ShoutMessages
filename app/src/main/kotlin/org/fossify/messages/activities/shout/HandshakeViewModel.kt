@@ -119,11 +119,10 @@ class HandshakeViewModel: ViewModel() {
         this.phoneNumber = phoneNumber
         this.outgoingHandshakeUtils = context.outgoingHandshakeUtils
 
-        val isInvitingParty = this.isInvitingParty ?: throw Error("Did not receive inviting vs. accepting Bool")
         this.isInvitingParty = isInvitingParty
         shoutSessionDb = context.shoutSessionsDb
 
-        if (sessionId != null) {
+        if (sessionId != null && sessionId > -1) {
             print("Warning: Found pre-existing session and may attempt to resume")
         }
 
@@ -140,7 +139,7 @@ class HandshakeViewModel: ViewModel() {
             _uiState.value = initialUiStateForAccepting
         }
 
-        // TODO: Anything else needed here?
+        // TODO: Any needed viewModel resets
     }
 
     // Button actions
