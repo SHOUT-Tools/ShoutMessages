@@ -23,9 +23,10 @@ import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
 
 
 
-class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
+class AcceptShoutInvitationViewModel: ViewModel(), ShoutHandshakeViewModel {
     override var shoutSessionDb: ShoutSessionsDao? = null
     override var outgoingHandshakeUtils: OutgoingHandshakeUtils? = null
+    var progressStep: Int = 0
 
     private val initialUiState = ShoutHandshakeUiState(
         headline="You have been accepted to a private chat",
@@ -46,7 +47,7 @@ class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
     override fun setupFromExtras(
         name: String?,
         phoneNumber: String,
-        sessionId: ShoutSessionId,
+        sessionId: ShoutSessionId?,
         context: Context
     ) {
         this.name = name
@@ -67,6 +68,8 @@ class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
     // Button actions
 
     private fun sendPublicKey() {
+        progressStep += 1
+
         _uiState.update { currentState ->
             currentState.copy(
                 isSending = true,
@@ -98,6 +101,8 @@ class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
     }
 
     private fun handleIncomingPublicKey() {
+        progressStep += 1
+
         _uiState.update { currentState ->
             currentState.copy(
                 isFinished = true,
@@ -107,6 +112,8 @@ class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
     }
 
     private fun handleSMSMessageFinishedSending() {
+        progressStep += 1
+
         _uiState.update { currentState ->
             currentState.copy(
                 isSending = false
@@ -114,17 +121,14 @@ class AcceptShoutInvitationViewModel: ViewModel(), HandshakeViewModel {
         }
     }
 
-    private fun handleIncomingInvitation() {
-        // TODO: Handle situation where a redundant invitation has come in. Do the keys change? They shouldn't.
-    }
 
     override suspend fun getSession(sessionId: ShoutSessionId): ShoutSession? {
         return shoutSessionDb?.getShoutSession(sessionId)
     }
 
-    private fun getProgressPercentage(): Int {
+    override fun getProgressPercentage(): Int {
         val maxSteps = 5
-        return (progressStep / 5) * 100
+        return (progressStep / maxSteps) * 100
     }
 
 //

@@ -37,7 +37,7 @@ class AcceptShoutInvitationActivity : SimpleActivity(), HandshakeActivity {
 
 
     private val binding: ActivityHandshakeBinding by viewBinding(ActivityHandshakeBinding::inflate)
-    override val viewModel: AcceptShoutInvitationViewModel by viewModels()
+    override val viewModel: ShoutHandshakeViewModel by viewModels()
 
     private lateinit var outgoingHandshakeUtils: OutgoingHandshakeUtils
 

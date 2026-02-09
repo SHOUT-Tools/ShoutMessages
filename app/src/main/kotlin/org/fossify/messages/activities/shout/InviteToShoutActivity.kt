@@ -10,6 +10,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.gson.Gson
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.fossify.commons.extensions.hideKeyboard
 import org.fossify.commons.extensions.viewBinding
@@ -33,8 +34,7 @@ import kotlin.getValue
 // TODO: Buttons for Invite, Confirm. XML, click handlers, visibility
 
 interface HandshakeActivity {
-    // viewModel, button handlers, headline, subheadline, handshake UI state
-    val viewModel: HandshakeViewModel
+    val viewModel: ShoutHandshakeViewModel
 
     fun setupExtras()
 
@@ -48,7 +48,7 @@ class InviteToShoutActivity : SimpleActivity(), HandshakeActivity {
 
     private val binding: ActivityHandshakeBinding by viewBinding(ActivityHandshakeBinding::inflate)
 
-    override val viewModel: InviteToShoutViewModel by viewModels()
+    override val viewModel: HandshakeViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         isMaterialActivity = true
@@ -123,7 +123,7 @@ class InviteToShoutActivity : SimpleActivity(), HandshakeActivity {
         viewModel.setupFromExtras(
             name = name,
             phoneNumber = phoneNumber,
-            sessionId = sessionIdExtra,
+            sessionId = sessionIdExtra, // For resuming an ongoing handshake
             context = applicationContext
         )
     }
@@ -166,7 +166,6 @@ class InviteToShoutActivity : SimpleActivity(), HandshakeActivity {
     private fun getPhoneNumber(): String {
         return viewModel.phoneNumber ?: throw Error("Could not get phone number when we needed it")
     }
-
 
 
 
