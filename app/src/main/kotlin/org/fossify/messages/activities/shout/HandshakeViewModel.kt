@@ -1,7 +1,6 @@
 package org.fossify.messages.activities.shout
 
 import android.content.Context
-import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -21,8 +20,6 @@ import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
-import org.greenrobot.eventbus.Subscribe
-import org.greenrobot.eventbus.ThreadMode
 
 
 typealias HandshakeButtonAction = (Context) -> Unit
@@ -50,6 +47,10 @@ data class InvitationState(
     var haveSentPublicKey: Boolean = false
 )
 
+data class AcceptanceState(
+    var haveSentPublicKey: Boolean = false
+    var haveAcceptedInvitation: Boolean = false
+)
 
 class HandshakeViewModel: ViewModel() {
     var shoutSessionDb: ShoutSessionsDao? = null
@@ -76,6 +77,8 @@ class HandshakeViewModel: ViewModel() {
     val buttonAcceptingAction: (Context) -> Unit = { context: Context ->
         if (phoneNumber == null) { throw Error("No phone number was available when trying to send a handshake invitation") }
 
+        acceptanceState.haveAcceptedInvitation = true
+
         viewModelScope.launch(Dispatchers.IO) {
             if (session == null) {
                 sendPublicKey()
@@ -84,10 +87,6 @@ class HandshakeViewModel: ViewModel() {
                 TODO("Implement any attempt to resume pre-existing session")
             }
         }
-    }
-
-    val buttonAllFinishedAction = { context: Context ->
-        launchVerification()
     }
 
     private val initialUiStateForInviting = HandshakeUiState(
@@ -119,6 +118,7 @@ class HandshakeViewModel: ViewModel() {
     val uiState: StateFlow<HandshakeUiState> = _uiState.asStateFlow()
 
     val invitationState = InvitationState()
+    val acceptanceState = AcceptanceState()
 
     // From extras
     var name: String? = null
@@ -177,7 +177,7 @@ class HandshakeViewModel: ViewModel() {
         val sessionId = session?.id ?: throw Exception("No session ID was available when sending an invitation")
         val phone = phoneNumber ?: throw Exception("No phone number was available when sending an invitation")
 
-        var handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, sessionId, phone)
+        val handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, sessionId, phone)
         outgoingHandshakeUtils?.dispatchHandshakeAction(handshakeEvent)
     }
 
@@ -271,8 +271,20 @@ class HandshakeViewModel: ViewModel() {
     }
 
     fun handleSMSMessageFinishedSending() {
-        val isFinishedBool = invitationState.haveSentPublicKey
-        val isWaitingBool = !invitationState.haveSentPublicKey
+        // TODO: Do appropriate stuff here.
+
+        var isFinishedBool: Boolean? = null
+        var isWaitingBool: Boolean? = null
+
+        if (isInvitingParty!!) {
+            isFinishedBool = invitationState.haveSentPublicKey
+            isWaitingBool = !invitationState.haveSentPublicKey
+        }
+        else {
+            isFinishedBool = acceptanceState.haveSentPublicKey
+            isWaitingBool = !isFinishedBool
+        }
+
         incrementProgress()
 
         _uiState.update { currentState ->
