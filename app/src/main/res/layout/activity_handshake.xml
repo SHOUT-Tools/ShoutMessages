@@ -75,6 +75,7 @@
                 android:text="Description"
                 android:textColor="@android:color/black"
                 android:textSize="18sp"
+                android:padding="20dp"
             />
 
             <TextView
