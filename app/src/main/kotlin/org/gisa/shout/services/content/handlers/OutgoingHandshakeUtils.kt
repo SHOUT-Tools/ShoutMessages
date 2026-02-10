@@ -9,6 +9,7 @@ import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
 import org.gisa.shout.services.session.ShoutHandshakeMessage
+import java.util.Base64
 import java.util.UUID
 
 
@@ -24,6 +25,7 @@ sealed class ShoutHandshakeEvent {
 
 
 // TODO: Do away with Shout pseudo-prefix
+// TODO: Cleaner API for encoding to base 64
 
 class OutgoingHandshakeUtils(val context: Context) {
     private val keyAgreementUtils = context.keyAgreementUtils
@@ -55,12 +57,13 @@ class OutgoingHandshakeUtils(val context: Context) {
         }
 
         val encodedHandshakeMessage = handshakeMessage.encode()
+
         val handshakeHitchedToContentMetadata = ContentMeta.hitchUpToPlainbytes(encodedHandshakeMessage, ShoutSMSCategory.HANDSHAKE)
-        val handshakeHitchedToContentMetadataAsText = handshakeHitchedToContentMetadata.toString(Charsets.UTF_8)
+        val handshakeHitchedToContentMetadataAsSendableBase64Text = Base64.getEncoder().encode(handshakeHitchedToContentMetadata)
 
         val shoutPseudoPrefix = "]00000"    // So it is correctly detected as Shout-related
 
-        val readytoSendWithShoutTransport = "$shoutPseudoPrefix$handshakeHitchedToContentMetadataAsText"
+        val readytoSendWithShoutTransport = "$shoutPseudoPrefix$handshakeHitchedToContentMetadataAsSendableBase64Text"
 
         // TODO: Any obfuscation
 
@@ -80,8 +83,8 @@ class OutgoingHandshakeUtils(val context: Context) {
     }
 
     fun buildInvitationMessage(sessionId: ShoutSessionId): ShoutEncodableHandshakeMessage {
-        val publicKey = securePrefs.getLongtermPublicKeyForConvo(sessionId)
-        val invitationHash = keyAgreementUtils.hashPublicKeyForSessionInvitation(publicKey)
+        val publicKeyForHash = securePrefs.getLongtermPublicKeyForConvo(sessionId)
+        val invitationHash = keyAgreementUtils.hashPublicKeyForSessionInvitation(publicKeyForHash)
         return ShoutEncodableHandshakeMessage.InvitationToShout(invitationHash)
     }
 

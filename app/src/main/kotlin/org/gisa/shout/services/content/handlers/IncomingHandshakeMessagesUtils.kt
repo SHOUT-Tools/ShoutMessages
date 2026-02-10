@@ -5,8 +5,6 @@ import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.util.Base64
 import android.util.Base64.NO_WRAP
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.activities.shout.NewHandshakeActivity
 import org.fossify.messages.extensions.keyAgreementUtils
@@ -32,8 +30,7 @@ enum class ShoutHandshakeCode(val byteValue: Byte) {
 }
 
 
-// TODO: Be sure that when someone agrees to an invitation, a session is created.
-// TODO: Resync
+// TODO: Resync, retry
 
 
 class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler {
@@ -126,7 +123,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         }
     }
 
-    // TODO: Have this happen after you click the intent
+    // TODO: Potentially have this happen somewhere better
     private fun invitedPartyEstablishesNewSession(invitationHash: ByteArray, phoneNumber: String): ShoutSession {
         val publicKeyHashForAuthenticationLater = Base64.encodeToString(invitationHash, NO_WRAP)
 
@@ -184,18 +181,6 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         // TODO: And also, likewise, show in the main activity UI that this contact on our list is now trying to start Shout?
     }
 
-    // Begin: Establish new Shout session
-
-
-    fun establishNewShoutSession(phoneNumber: String): ShoutSessionId {
-        val newSessionId: ShoutSessionId?
-
-        runBlocking(Dispatchers.IO) {
-            newSessionId = ShoutSession.establishWithContact(context, phoneNumber)
-        }
-
-        return newSessionId ?: throw Error("Could not establish new shout session")
-    }
 
     // Begin: Bookkeeping of keys
 
