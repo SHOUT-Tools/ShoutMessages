@@ -195,7 +195,7 @@ class OutgoingShoutUtils(val context: Context) {
     fun sendHandshakeMessage(encodedHandshakeMessage: Ciphertext, address: String) {
         val subId = Settings.DEFAULT_SUBSCRIPTION_ID
 
-        // TODO: Handshake validation. It does not use Shout transport data so it needs different validation
+        // TODO: Handshake validation.
 
         messagingUtils.sendSmsMessage(
             text = encodedHandshakeMessage,

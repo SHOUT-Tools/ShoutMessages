@@ -67,13 +67,7 @@ class DecryptedMessageUtils(val context: Context) {
         var newSession: ShoutSession? = null
 
         if (session == null) {
-            if (isPrototypeMode) {
-                newSessionId = demoUtils.setupPrototypeSession(phoneNumber, threadId)
-                newSession = sessionDb.getShoutSession(newSessionId)
-            }
-            else {
-                throw Error("A Shout message came in but we couldn't find a session to handle it")
-            }
+            throw Error("A Shout message came in but we couldn't find a session to handle it")
         }
 
         val payloadBytes = decryptedBytes.drop(2) .toByteArray()

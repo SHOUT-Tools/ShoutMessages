@@ -13,6 +13,7 @@ import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.notificationUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.shoutSessionsDb
+import org.gisa.shout.Constants
 import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.HANDSHAKE_EVENT_INCOMING_PUBLIC_KEY
 import org.gisa.shout.UtilMisc
@@ -42,6 +43,8 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     val shoutSessionsDb = context.shoutSessionsDb
     val securePrefs = context.securePrefs
 
+    val isPrototypeMode = Constants.PROTOTYPE_MODE
+
     // Starting point for incoming handshake messages
     fun handleMessageBody(body: String, sessionId: ShoutSessionId, phoneNumber: String) {
         val bytes = Base64.decode(body, NO_WRAP)
@@ -63,25 +66,26 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
     // They have sent us a hash of their public key that we will use later to authenticate the whole public key.
     private fun handleIncomingInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, session: ShoutSession?, phoneNumber: String) {
-        val currentSession: ShoutSession?
 
         if (session != null) {
-            currentSession = session
-            print("Warning: We received an invite to start a Shout relationship, but we already had one. It might be a repeat.")
-            if (session.localUserIsInviter) {
-                print("Warning: We initiated a handshake but now the other party is trying to initiate.")
-                // TODO: Work out situation with both parties trying to be Alice. Do we defer to the other user?
-                return
-            }
-            returnToExistingHandshakeUI(message, session, phoneNumber)
+            handleRedundantHandshake(message, session, phoneNumber)
         }
         else {
             val newSessionId = establishNewShoutSession(phoneNumber)
-
             notifyInvitee(message, phoneNumber, newSessionId)
 
             // ^ This notification will handle the Intent, so we do not need to launch one here (unless we want the Activity to launch automatically)
         }
+    }
+
+    private fun handleRedundantHandshake(message: ShoutEncodableHandshakeMessage.InvitationToShout, session: ShoutSession, phoneNumber: String) {
+        print("Warning: We received an invite to start a Shout relationship, but we already had one. It might be a repeat.")
+        if (session.localUserIsInviter) {
+            print("Warning: We initiated a handshake but now the other party is trying to initiate.")
+            // TODO: Work out situation with both parties trying to be Alice. Do we defer to the other user?
+            return
+        }
+        returnToExistingHandshakeUI(message, session, phoneNumber)
     }
 
 
