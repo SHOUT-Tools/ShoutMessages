@@ -21,12 +21,11 @@ import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
+import kotlin.math.ceil
 
 
 typealias HandshakeButtonAction = (Context) -> Unit
 
-
-// TODO: Retry?
 
 data class HandshakeUiState (
     var headline: String? = null,
@@ -187,7 +186,7 @@ class HandshakeViewModel: ViewModel() {
         val phone = phoneNumber ?: throw Exception("No phone number was available when sending an invitation")
 
         val handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, sessionId, phone)
-        outgoingHandshakeUtils?.dispatchHandshakeAction(handshakeEvent)
+        outgoingHandshakeUtils!!.dispatchHandshakeAction(handshakeEvent)
     }
 
     fun sendPublicKey() {
@@ -215,7 +214,7 @@ class HandshakeViewModel: ViewModel() {
         else {
             handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY, sessionId, phone)
         }
-        outgoingHandshakeUtils?.dispatchHandshakeAction(handshakeEvent)
+        outgoingHandshakeUtils!!.dispatchHandshakeAction(handshakeEvent)
     }
 
     fun handleIncomingEvent(action: String?, phoneNumber: String) {
@@ -334,9 +333,11 @@ class HandshakeViewModel: ViewModel() {
     }
 
     fun getProgressPercentage(): Int {
-        val maxSteps = 7
-        val percent = (progressStep / maxSteps) * 100
-        return percent
+        val maxSteps = 7.0
+        val steps = progressStep.toFloat()
+        val fraction = steps / maxSteps
+        val percentageNumber = fraction * 100
+        return ceil(percentageNumber).toInt()
     }
 
     private fun launchVerification() {
@@ -365,12 +366,25 @@ class HandshakeViewModel: ViewModel() {
     }
 
     fun handleSmsFailedSending(event: MessagingUtils.Companion.SmsFailedToSendEvent) {
-        outgoingHandshakeUtils.resend(event.smsText)
-        TODO("Not yet implemented")
+        outgoingHandshakeUtils!!.resend(event.smsText, event.address)
     }
 
     fun handleSmsWasRead() {
-        TODO("Not yet implemented")
+        val newBlurb = if (isInvitingParty!!) {
+            if (invitationState.haveSentPublicKey) {
+                "They have received your secret code"
+            } else {
+                "They have received your invitation"
+            }
+        } else {
+            "They have received your secret code"
+        }
+
+        _uiState.update { currentState ->
+            currentState.copy(
+                blurb = newBlurb
+            )
+        }
     }
 
 }

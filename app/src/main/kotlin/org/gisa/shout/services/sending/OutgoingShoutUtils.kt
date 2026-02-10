@@ -191,6 +191,7 @@ class OutgoingShoutUtils(val context: Context) {
 
     }
 
+    // Handshakes are sent differently because they are not part of the same Shout transport protocol
     fun sendHandshakeMessage(encodedHandshakeMessage: Ciphertext, address: String) {
         val subId = Settings.DEFAULT_SUBSCRIPTION_ID
 
