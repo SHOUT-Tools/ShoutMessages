@@ -14,7 +14,7 @@ import java.util.UUID
 
 
 interface EncodableShoutMessage {
-    fun encode(): ByteArray
+    fun toBytes(): ByteArray
 }
 
 sealed class ShoutHandshakeEvent {
@@ -56,10 +56,12 @@ class OutgoingHandshakeUtils(val context: Context) {
             ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY -> buildReciprocateWithOtherPublicKeyMessage(event.sessionId)
         }
 
-        val encodedHandshakeMessage = handshakeMessage.encode()
+        val encodedHandshakeMessage = handshakeMessage.toBytes()
+
+        // Prepends bytes with length, category (here it is "handshake"). Later this will be more sophisticated
 
         val handshakeHitchedToContentMetadata = ContentMeta.hitchUpToPlainbytes(encodedHandshakeMessage, ShoutSMSCategory.HANDSHAKE)
-        val handshakeHitchedToContentMetadataAsSendableBase64Text = Base64.getEncoder().encode(handshakeHitchedToContentMetadata)
+        val handshakeHitchedToContentMetadataAsSendableBase64Text = Base64.getEncoder().encodeToString(handshakeHitchedToContentMetadata)
 
         val shoutPseudoPrefix = "]00000"    // So it is correctly detected as Shout-related
 

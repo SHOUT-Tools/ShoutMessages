@@ -13,7 +13,6 @@ import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
 import setup.TestUtils
-import java.util.Arrays
 
 class InvitationTests {
 
@@ -44,7 +43,7 @@ class InvitationTests {
     @Test
     fun encodesAndDecodesInvitation() {
         val alicesInvitationMessage = outgoingHandshakeUtils.buildInvitationMessage(SESSION_ID_ON_ALICES_PHONE)
-        val alicesNewInvitationAsBytes = alicesInvitationMessage.encode()
+        val alicesNewInvitationAsBytes = alicesInvitationMessage.toBytes()
 
         val newInvitationWithContentMeta = ContentMeta.hitchUpToPlainbytes(alicesNewInvitationAsBytes, ShoutSMSCategory.HANDSHAKE)
         val newInvitationAsOutgoingText = Base64.encodeToString(newInvitationWithContentMeta, Base64.NO_WRAP)
@@ -57,7 +56,7 @@ class InvitationTests {
         Assert.assertTrue(bobDecodesInvitation is ShoutEncodableHandshakeMessage.InvitationToShout)
 
         val bobAcceptanceMessage = outgoingHandshakeUtils.buildAcceptWithPublicKeyMessage(SESSION_ID_ON_BOBS_PHONE)
-        val bobAcceptanceBytes = bobAcceptanceMessage.encode()
+        val bobAcceptanceBytes = bobAcceptanceMessage.toBytes()
         val bobAcceptanceWithContentMeta = ContentMeta.hitchUpToPlainbytes(bobAcceptanceBytes, ShoutSMSCategory.HANDSHAKE)
         val bobAcceptanceText = Base64.encodeToString(bobAcceptanceWithContentMeta, Base64.NO_WRAP)
 
@@ -67,7 +66,7 @@ class InvitationTests {
         Assert.assertTrue(aliceDecodesAcceptance is ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey)
 
         val aliceSealsTheDealWithHerOwnPublicKey = outgoingHandshakeUtils.buildReciprocateWithOtherPublicKeyMessage(SESSION_ID_ON_ALICES_PHONE)
-        val aliceSealsTheDealBytes = aliceSealsTheDealWithHerOwnPublicKey.encode()
+        val aliceSealsTheDealBytes = aliceSealsTheDealWithHerOwnPublicKey.toBytes()
 
         val aliceSealsTheDealWithContentMeta = ContentMeta.hitchUpToPlainbytes(aliceSealsTheDealBytes, ShoutSMSCategory.HANDSHAKE)
         val aliceSealsTheDealWithContentMetaText = Base64.encodeToString(aliceSealsTheDealWithContentMeta, Base64.NO_WRAP)

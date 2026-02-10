@@ -6,6 +6,7 @@ import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 import java.security.KeyFactory
 import java.security.PublicKey
 import java.security.spec.X509EncodedKeySpec
+import java.util.Base64
 import java.util.UUID
 
 
@@ -45,9 +46,10 @@ sealed class ShoutEncodableHandshakeMessage(): EncodableShoutMessage {
     class InvitationToShout(var invitationHash: ByteArray?): EncodableShoutMessage, ShoutEncodableHandshakeMessage() {
         val metaByte = byteArrayOf(ShoutHandshakeCode.INVITE_TO_SHOUT.byteValue)
 
-        override fun encode(): ByteArray {
+        override fun toBytes(): ByteArray {
             val data = invitationHash ?: throw Exception("Tried to encode a Shout invitation but it was missing the hash payload.")
-            return metaByte + data
+            val merged = metaByte + data
+            return merged
         }
 
         companion object {
@@ -63,7 +65,7 @@ sealed class ShoutEncodableHandshakeMessage(): EncodableShoutMessage {
     class AcceptShoutInvitationAndSharePublicKey(val key: PublicKey, val sessionId: UUID): EncodableShoutMessage, ShoutEncodableHandshakeMessage() {
         val metaByte = byteArrayOf(ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY.byteValue)
 
-        override fun encode(): ByteArray {
+        override fun toBytes(): ByteArray {
             val encodedKeyBytes = key.encoded
             val sessionIdBytes = sessionId.toString().encodeToByteArray()   // TODO: Correct?
             return metaByte + encodedKeyBytes + sessionIdBytes
@@ -86,7 +88,7 @@ sealed class ShoutEncodableHandshakeMessage(): EncodableShoutMessage {
     class CompleteHandshakeSharingOtherPublicKey(val key: PublicKey): EncodableShoutMessage, ShoutEncodableHandshakeMessage() {
         val metaByte = byteArrayOf(ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY.byteValue)
 
-        override fun encode(): ByteArray {
+        override fun toBytes(): ByteArray {
             val encodedKeyBytes = key.encoded
             return metaByte + encodedKeyBytes
         }
