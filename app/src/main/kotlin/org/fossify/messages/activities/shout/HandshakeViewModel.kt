@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.interfaces.ShoutSessionsDao
+import org.fossify.messages.messaging.MessagingUtils
 import org.gisa.shout.Constants.HANDSHAKE_EVENT_INCOMING_INVITATION
 import org.gisa.shout.Constants.HANDSHAKE_EVENT_INCOMING_PUBLIC_KEY
 import org.gisa.shout.Constants.HANDSHAKE_EVENT_MESSAGE_FINISHED_SENDING
@@ -24,6 +25,8 @@ import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
 
 typealias HandshakeButtonAction = (Context) -> Unit
 
+
+// TODO: Retry?
 
 data class HandshakeUiState (
     var headline: String? = null,
@@ -54,11 +57,14 @@ data class AcceptanceState(
 )
 
 class HandshakeViewModel: ViewModel() {
+    val MAX_RETRIES = 3
+
     var shoutSessionDb: ShoutSessionsDao? = null
     var outgoingHandshakeUtils: OutgoingHandshakeUtils? = null
 
     var isInvitingParty: Boolean? = null
     var progressStep = 0
+
 
     val buttonInvitationAction: (Context) -> Unit = { context: Context ->
         if (phoneNumber == null) { throw Error("No phone number was available when trying to send a handshake invitation") }
@@ -267,6 +273,7 @@ class HandshakeViewModel: ViewModel() {
         }
     }
 
+    // Called from @Subscribe in activity
     fun handleSMSMessageFinishedSending() {
         // TODO: Do appropriate stuff here.
 
@@ -312,13 +319,24 @@ class HandshakeViewModel: ViewModel() {
         }
     }
 
+    // Potentially called from @Subscribe in activity
+    fun handleSMSMessageWasRead() {
+
+    }
+
+    // Potentially called from @Subscribe in activity
+    fun handleSMSMessageError() {
+
+    }
+
     suspend fun getSession(sessionId: ShoutSessionId): ShoutSession? {
         return shoutSessionDb?.getShoutSession(sessionId)
     }
 
     fun getProgressPercentage(): Int {
         val maxSteps = 7
-        return (progressStep / maxSteps) * 100
+        val percent = (progressStep / maxSteps) * 100
+        return percent
     }
 
     private fun launchVerification() {
@@ -346,5 +364,13 @@ class HandshakeViewModel: ViewModel() {
         // TODO: Handle situation where a redundant invitation has come in. Do the keys change? They shouldn't.
     }
 
+    fun handleSmsFailedSending(event: MessagingUtils.Companion.SmsFailedToSendEvent) {
+        outgoingHandshakeUtils.resend(event.smsText)
+        TODO("Not yet implemented")
+    }
+
+    fun handleSmsWasRead() {
+        TODO("Not yet implemented")
+    }
 
 }

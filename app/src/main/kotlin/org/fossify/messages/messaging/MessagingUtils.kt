@@ -117,9 +117,10 @@ class MessagingUtils(val context: Context) {
                     subId = subId, destination = address, body = text, serviceCenter = null,
                     requireDeliveryReport = requireDeliveryReport, messageUri = messageUri
                 )
-                postSentEventToAppriseShout()
+                letShoutKnowMessageHasSent()
             } catch (e: Exception) {
                 updateSmsMessageSendingStatus(messageUri, Sms.Outbox.MESSAGE_TYPE_FAILED)
+                letShoutKnowAboutFailedSend(text, address)
                 throw e // propagate error to caller
             }
         }
@@ -220,14 +221,27 @@ class MessagingUtils(val context: Context) {
     }
 
     // Let Shout know that messages have gone out OK.
-    fun postSentEventToAppriseShout() {
+    fun letShoutKnowMessageHasSent() {
         val sentMessageEvent = MessagingUtils.Companion.SmsSentEvent()
         EventBus.getDefault().post(sentMessageEvent)
+    }
+
+    fun letShoutKnowMessageHasBeenRead() {
+        val event = MessagingUtils.Companion.SmsReadEvent()
+        EventBus.getDefault().post(event)
+    }
+
+    fun letShoutKnowAboutFailedSend(smsText: String, address: String) {
+        val event = MessagingUtils.Companion.SmsFailedToSendEvent(smsText, address)
+        EventBus.getDefault().post(event)
     }
 
     companion object {
         const val ADDRESS_SEPARATOR = "|"
 
         class SmsSentEvent {}
+
+        class SmsReadEvent {}
+        class SmsFailedToSendEvent(val smsText: String, val address: String) {}
     }
 }

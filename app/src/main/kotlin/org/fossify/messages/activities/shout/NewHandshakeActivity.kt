@@ -178,8 +178,13 @@ class NewHandshakeActivity : SimpleActivity() {
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onMessageEvent(event: MessagingUtils.Companion.SmsSentEvent) {
-        viewModel.handleSMSMessageFinishedSending()
+    fun onMessageEvent(event: Any) {
+        when(event) {
+            is MessagingUtils.Companion.SmsSentEvent -> viewModel.handleSMSMessageFinishedSending()
+            is MessagingUtils.Companion.SmsFailedToSendEvent -> viewModel.handleSmsFailedSending(event)
+            is MessagingUtils.Companion.SmsReadEvent -> viewModel.handleSmsWasRead()
+
+        }
     }
 
 }

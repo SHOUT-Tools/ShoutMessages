@@ -73,7 +73,6 @@ class OutgoingHandshakeUtils(val context: Context) {
             )
 
 
-
             // TODO: Fire off a bus event so the Activity knows the message sent OK or not and can retry if needed.
         }
 
@@ -95,6 +94,10 @@ class OutgoingHandshakeUtils(val context: Context) {
     fun buildReciprocateWithOtherPublicKeyMessage(sessionId: ShoutSessionId): ShoutEncodableHandshakeMessage {
         val publicKey = securePrefs.getLongtermPublicKeyForConvo(sessionId)
         return ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey(publicKey)
+    }
+
+    fun resend(text: String, address: String) {
+        outgoingShoutUtils.sendHandshakeMessage(text, address)
     }
 
 }
