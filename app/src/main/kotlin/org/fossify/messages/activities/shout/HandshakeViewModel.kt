@@ -56,7 +56,7 @@ data class AcceptanceState(
 )
 
 class HandshakeViewModel: ViewModel() {
-    val MAX_RETRIES = 3
+    val MAX_RETRIES = 3     // TODO: #lowpriority implement
 
     var shoutSessionDb: ShoutSessionsDao? = null
     var outgoingHandshakeUtils: OutgoingHandshakeUtils? = null
@@ -69,14 +69,15 @@ class HandshakeViewModel: ViewModel() {
         if (phoneNumber == null) { throw Error("No phone number was available when trying to send a handshake invitation") }
 
         viewModelScope.launch(Dispatchers.IO) {
+            if (session != null) {
+                deletePreexistingSession(session)  // TODO: Later we can resume and all of that jazz
+            }
+
             if (session == null) {
                 val newSessionId = ShoutSession.establishWithContact(context, phoneNumber!!) ?: throw Error("Could not create new session ID for invitation")
                 session = getSession(newSessionId) ?: throw Error("Could not retrieve Shout session for handshake")
                 sendInvitation()
                 invitationState.haveInvited = true
-            }
-            else {
-                TODO("Implement any attempt to resume pre-existing session")
             }
         }
     }
@@ -384,6 +385,12 @@ class HandshakeViewModel: ViewModel() {
             currentState.copy(
                 blurb = newBlurb
             )
+        }
+    }
+
+    private suspend fun deletePreexistingSession(oldSession: ShoutSession?) {
+        oldSession?.id?.also {
+            shoutSessionDb?.deleteShoutSession(it)
         }
     }
 

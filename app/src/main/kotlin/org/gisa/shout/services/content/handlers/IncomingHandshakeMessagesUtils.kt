@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.util.Base64
 import android.util.Base64.NO_WRAP
+import kotlinx.coroutines.runBlocking
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.activities.shout.NewHandshakeActivity
 import org.fossify.messages.extensions.keyAgreementUtils
@@ -47,6 +48,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         val bytes = Base64.decode(body, NO_WRAP)
         ensureBackgroundThread {
             val shoutSession = shoutSessionsDb.getShoutSession(sessionId)
+
             val handshakePayload = ContentMeta.unhitchFromPlainbytes(bytes)
             when (val message = ShoutEncodableHandshakeMessage.decode(handshakePayload)) {
                 is ShoutEncodableHandshakeMessage.InvitationToShout -> handleIncomingInvitation(message, shoutSession, phoneNumber)
@@ -63,20 +65,22 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
     // They have sent us a hash of their public key that we will use later to authenticate the whole public key.
     private fun handleIncomingInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, session: ShoutSession?, phoneNumber: String) {
+            if (session != null) {
+                handleRedundantHandshake(message, session, phoneNumber)
+            } else {
+                runBlocking {
 
-        if (session != null) {
-            handleRedundantHandshake(message, session, phoneNumber)
-        }
-        else {
-            val newSession = invitedPartyEstablishesNewSession(
-                invitationHash = message.invitationHash!!,
-                phoneNumber = phoneNumber
-            )
-            val newId = newSession.id ?: throw Error("No session ID was available")
-            notifyInvitee(message, phoneNumber, newId)
+                    val newSession = invitedPartyEstablishesNewSession(
+                        invitationHash = message.invitationHash!!,
+                        phoneNumber = phoneNumber
+                    )
+                    val newId = newSession.id ?: throw Error("No session ID was available")
+                    notifyInvitee(message, phoneNumber, newId)
 
-            // ^ This notification will handle the Intent, so we do not need to launch one here (unless we want the Activity to launch automatically)
-        }
+                    // ^ This notification will handle the Intent, so we do not need to launch one here (unless we want the Activity to launch automatically)
+                }
+            }
+
     }
 
     private fun handleRedundantHandshake(message: ShoutEncodableHandshakeMessage.InvitationToShout, session: ShoutSession, phoneNumber: String) {
@@ -124,7 +128,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     }
 
     // TODO: Potentially have this happen somewhere better
-    private fun invitedPartyEstablishesNewSession(invitationHash: ByteArray, phoneNumber: String): ShoutSession {
+    private suspend fun invitedPartyEstablishesNewSession(invitationHash: ByteArray, phoneNumber: String): ShoutSession {
         val publicKeyHashForAuthenticationLater = Base64.encodeToString(invitationHash, NO_WRAP)
 
         val newSessionUuid = UUID.randomUUID().toString()
@@ -139,7 +143,12 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
             messageNumber = 0,
             phoneNumber = phoneNumber
         )
-        return newSession
+        val newId = shoutSessionsDb.insertOrUpdate(newSession)
+
+        val newSessionWithId = newSession.copy(
+            id = newId
+        )
+        return newSessionWithId
     }
 
 
