@@ -71,8 +71,12 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
             handleRedundantHandshake(message, session, phoneNumber)
         }
         else {
-            val newSessionId = establishNewShoutSession(phoneNumber)
-            notifyInvitee(message, phoneNumber, newSessionId)
+            val newSession = invitedPartyEstablishesNewSession(
+                invitationHash = message.invitationHash!!,
+                phoneNumber = phoneNumber
+            )
+            val newId = newSession.id ?: throw Error("No session ID was available")
+            notifyInvitee(message, phoneNumber, newId)
 
             // ^ This notification will handle the Intent, so we do not need to launch one here (unless we want the Activity to launch automatically)
         }
