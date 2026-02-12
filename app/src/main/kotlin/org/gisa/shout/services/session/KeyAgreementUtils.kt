@@ -47,10 +47,6 @@ class KeyAgreementUtils(val context: Context) {
         return md.digest(publicKeyBytes)
     }
 
-    fun issueUniqueSessionIdentifier(): UUID {
-        return UUID.randomUUID()
-    }
-
     fun combineKeysIntoSharedSecret(localPrivateKey: PrivateKey, remotePublicKey: PublicKey): SecretKey? {
         val ka = KeyAgreement.getInstance("X25519")
         ka.init(localPrivateKey)
