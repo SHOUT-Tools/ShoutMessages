@@ -1,15 +1,9 @@
 package org.gisa.shout.services.encryption
 
 import android.content.Context
-import org.gisa.shout.Constants
-import java.math.BigInteger
-import java.security.Key
-import java.security.KeyFactory
-import java.security.PublicKey
-import java.security.spec.X509EncodedKeySpec
 import kotlin.io.encoding.Base64
 
-class KeyUtils(val context: Context) {
+class KeyHelpers(val context: Context) {
 
 //    enum class AlgorithmEnum(val asString: String) {
 //        DH("DH"),

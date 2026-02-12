@@ -7,6 +7,7 @@ import android.app.NotificationManager.IMPORTANCE_HIGH
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.media.AudioAttributes
@@ -79,7 +80,7 @@ class NotificationUtils(val context: Context) {
 
         val intent = Intent(context, NewHandshakeActivity::class.java).apply {
             putExtra(EXTRA_SENDER, sender)
-            putExtra(EXTRA_ADDRESS, phoneNumber)        // TODO: Right?
+            putExtra(EXTRA_PHONE_NUMBER, phoneNumber)        // TODO: Right?
             putExtra(EXTRA_INVITATION_HASH, message.invitationHash)
             putExtra(EXTRA_IS_INVITING_PARTY, false)
         }

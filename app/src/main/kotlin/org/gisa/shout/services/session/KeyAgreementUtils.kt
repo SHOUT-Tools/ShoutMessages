@@ -18,7 +18,7 @@ import javax.crypto.spec.SecretKeySpec
 
 class KeyAgreementUtils(val context: Context) {
 
-    val ELLIPTIC_CURVE_DIFFIE_HELLMAN = "x25519"
+    val ELLIPTIC_CURVE_DIFFIE_HELLMAN = "X25519"
     val MESSAGE_DIGEST_ALGORITHM = "SHA-256"
     val SECRET_KEY_FACTORY_ALGORITHM = "PBKDF2withHmacSHA256"
 
@@ -36,7 +36,7 @@ class KeyAgreementUtils(val context: Context) {
     }
 
     fun issuePublicAndPrivateKeysForHandshake(): KeyPair? {
-        val keyPairGenerator = KeyPairGenerator.getInstance(ELLIPTIC_CURVE_DIFFIE_HELLMAN)
+        val keyPairGenerator = KeyPairGenerator.getInstance(ELLIPTIC_CURVE_DIFFIE_HELLMAN, "BC")
         val pair = keyPairGenerator.generateKeyPair()
         return pair
     }
@@ -47,8 +47,12 @@ class KeyAgreementUtils(val context: Context) {
         return md.digest(publicKeyBytes)
     }
 
+    fun issueUniqueSessionIdentifier(): UUID {
+        return UUID.randomUUID()
+    }
+
     fun combineKeysIntoSharedSecret(localPrivateKey: PrivateKey, remotePublicKey: PublicKey): SecretKey? {
-        val ka = KeyAgreement.getInstance("X25519")
+        val ka = KeyAgreement.getInstance(ELLIPTIC_CURVE_DIFFIE_HELLMAN, "BC")
         ka.init(localPrivateKey)
 
         //calculate DH secret from my private and received public

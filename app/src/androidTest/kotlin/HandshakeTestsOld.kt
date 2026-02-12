@@ -1,10 +1,12 @@
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
+import org.bouncycastle.jce.provider.BouncyCastleProvider
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.models.shout.ThreadId
 import org.junit.Assert
+import org.junit.Before
 import org.junit.Test
-import javax.crypto.interfaces.PBEKey
+import java.security.Security
 
 class HandshakeTestsOld() {
     val context = getInstrumentation().targetContext
@@ -14,6 +16,11 @@ class HandshakeTestsOld() {
 
     val THREAD_ID_ON_ALICES_PHONE: ThreadId = 9999
     val THREAD_ID_ON_BOBS_PHONE: ThreadId = 10000
+
+    @Before
+    fun setUp() {
+        Security.addProvider(BouncyCastleProvider())
+    }
 
     // Shout 1.5 technique
 
@@ -36,16 +43,13 @@ class HandshakeTestsOld() {
 
         val bobPrivateKey = prefs.getLongtermPrivatekeyForConvo(THREAD_ID_ON_BOBS_PHONE)
 
-        val aliceMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(alicePrivateKey, bobPublicKey) as PBEKey
-        val bobMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(bobPrivateKey, alicePublicKey) as PBEKey
+        val aliceMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(alicePrivateKey, bobPublicKey)
+        val bobMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(bobPrivateKey, alicePublicKey)
 
-        val aliceMessageKeyPassword = String(aliceMessageKey.password)
-        val bobMessageKeyPassword = String(bobMessageKey.password)
+        Assert.assertEquals(aliceMessageKey, bobMessageKey)
 
-        Assert.assertTrue(aliceMessageKeyPassword == bobMessageKeyPassword)
-
-        prefs.putLatestMessageKey(aliceMessageKey, THREAD_ID_ON_ALICES_PHONE)
-        prefs.putLatestMessageKey(bobMessageKey, THREAD_ID_ON_BOBS_PHONE)
+        prefs.putLatestMessageKey(aliceMessageKey!!, THREAD_ID_ON_ALICES_PHONE)
+        prefs.putLatestMessageKey(bobMessageKey!!, THREAD_ID_ON_BOBS_PHONE)
 
         val aliceKeyRetrieval = prefs.getLatestMessageKey(THREAD_ID_ON_ALICES_PHONE)
         val bobKeyRetrieval = prefs.getLatestMessageKey(THREAD_ID_ON_BOBS_PHONE)

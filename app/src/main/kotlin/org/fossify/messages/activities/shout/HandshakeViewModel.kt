@@ -110,7 +110,7 @@ class HandshakeViewModel: ViewModel() {
     private val initialUiStateForAccepting = HandshakeUiState(
         headline="You have been invited to a private chat",
         subheadline = "Accept",
-        blurb="Press the button accept an invitation to an encrypted Shout chat.",
+        blurb="Press the button to accept this invitation to an encrypted Shout chat.",
         progress = 0,
         isWaitingForOtherUser = false,
         buttonAction = buttonAcceptingAction,

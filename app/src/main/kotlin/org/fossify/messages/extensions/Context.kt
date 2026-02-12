@@ -1,6 +1,6 @@
 package org.fossify.messages.extensions
 
-import KeyAgreementUtils
+import org.gisa.shout.services.encryption.KeyAgreementUtils
 import android.annotation.SuppressLint
 import android.app.Application
 import android.content.ContentResolver
@@ -88,7 +88,7 @@ import org.gisa.shout.services.codec.TransportEncodingUtils
 import org.gisa.shout.services.codec.ReassemblyUtils
 import org.gisa.shout.services.content.handlers.DecryptedMessageUtils
 import org.gisa.shout.services.encryption.EncryptionUtils
-import org.gisa.shout.services.encryption.KeyUtils
+import org.gisa.shout.services.encryption.KeyHelpers
 import org.gisa.shout.services.content.handlers.ChatMessageUtils
 import org.gisa.shout.services.content.handlers.DataMessageUtils
 import org.gisa.shout.services.content.handlers.ErrorMessageUtils
@@ -99,7 +99,6 @@ import org.gisa.shout.services.encryption.SecureStorageUtils
 import org.gisa.shout.services.images.ImageUtils
 import org.gisa.shout.services.notifications.NotificationUtils
 import org.gisa.shout.services.sending.OutgoingShoutUtils
-import org.operatorfoundation.madh.MADH
 
 val Context.config: Config
     get() = Config.newInstance(applicationContext)
@@ -161,7 +160,7 @@ val Context.errorMessageUtils
     get() = ErrorMessageUtils(this)
 
 val Context.keyUtils
-    get() = KeyUtils(this)
+    get() = KeyHelpers(this)
 
 val Context.decryptedMessageUtils
     get() = DecryptedMessageUtils(this)

@@ -35,7 +35,7 @@ class SecureStorageUtils(val context: Context) {
     private val TEST_WITH_TRADITIONAL_UNENCRYPTED_SHARED_PREFERENCES = true
     //    private var masterKey: MasterKey? = null
     private var prefs: SharedPreferences? = null
-    private val keyUtils: KeyUtils = KeyUtils(context)
+    private val keyUtils: KeyHelpers = KeyHelpers(context)
 
     private fun getEncryptedSharedPrefs(context: Context): SharedPreferences {
         if (TEST_WITH_TRADITIONAL_UNENCRYPTED_SHARED_PREFERENCES) {

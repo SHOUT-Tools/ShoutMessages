@@ -163,11 +163,11 @@ dependencies {
 
     // Operator Foundation encryption libraries
 
-    implementation(libs.ratchetandroid)
-    implementation(libs.operator.ecdh)
-    implementation(libs.aesandroid)
-    implementation(libs.unishox2android)
-
+////    implementation(libs.ratchetandroid)
+////    implementation(libs.operator.ecdh)
+////    implementation(libs.aesandroid)
+////    implementation(libs.unishox2android)
+    implementation("org.bouncycastle:bcprov-jdk15to18:1.83")
 
     // Testing
 
