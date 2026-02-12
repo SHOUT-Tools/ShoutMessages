@@ -153,6 +153,8 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
 
 
+    // TODO: Think about how to handle situations where there is already a handshake in progress.
+
     private fun notifyUserOfInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, sessionId: ShoutSessionId) {
 
         notificationUtils.notifyUserOfInvitationToShout(

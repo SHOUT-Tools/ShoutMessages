@@ -101,22 +101,27 @@ object Constants {
         SMS_APP_INTENT
     }
 
-    val EXTRA_IMAGE_URI = "extra_image_uri"
-    val EXTRA_IMAGE_SCALE_FACTOR = "extra_scale"
-    val EXTRA_IMAGE_QUALITY = "extra_quality"
+    const val EXTRA_IMAGE_URI = "extra_image_uri"
+    const val EXTRA_IMAGE_SCALE_FACTOR = "extra_scale"
+    const val EXTRA_IMAGE_QUALITY = "extra_quality"
 
-    val EXTRA_SESSION_ID = "extra_session_id"
-    val EXTRA_ESTIMATED_NUM_SHOUTS = "extra_estimated_num_shouts"
+    const val EXTRA_SESSION_ID = "extra_session_id"
+    const val EXTRA_ESTIMATED_NUM_SHOUTS = "extra_estimated_num_shouts"
 
-    val EXTRA_ADDRESS = "extra_address"
-    val EXTRA_SENDER = "extra_sender"
-    val EXTRA_INVITATION_HASH = "extra_invitation_hash"
+    const val EXTRA_ADDRESS = "extra_address"
+    const val EXTRA_SENDER = "extra_sender"
+    const val EXTRA_INVITATION_HASH = "extra_invitation_hash"
 
-    val EXTRA_IS_INVITING_PARTY = "extra_is_inviting_party"
+    const val EXTRA_IS_INVITING_PARTY = "extra_is_inviting_party"
     const val EXTRA_IS_SHOUT = "extra_is_shout"
 
-    val HANDSHAKE_EVENT_INCOMING_INVITATION = "handshake_event_incoming_invitation" // Send in notification.
+    const val HANDSHAKE_EVENT_INCOMING_INVITATION = "handshake_event_incoming_invitation" // Send in notification.
 
-    val HANDSHAKE_EVENT_INCOMING_PUBLIC_KEY = "handshake_event_incoming_public_key"
-    val HANDSHAKE_EVENT_MESSAGE_FINISHED_SENDING = "handshake_event_message_finished_sending"
+    const val HANDSHAKE_EVENT_INCOMING_PUBLIC_KEY = "handshake_event_incoming_public_key"
+    const val HANDSHAKE_EVENT_MESSAGE_FINISHED_SENDING = "handshake_event_message_finished_sending"
+
+    const val SHOUT_MESSAGE_CHANNEL = "shout_messages"
+    const val SHOUT_HANDSHAKE_CHANNEL = "shout_handshake"
+
+
 }
