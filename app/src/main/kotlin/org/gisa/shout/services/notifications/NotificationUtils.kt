@@ -69,7 +69,6 @@ class NotificationUtils(val context: Context) {
     fun notifyUserOfInvitationToShout(
             message: ShoutEncodableHandshakeMessage.InvitationToShout,
             phoneNumber: String,
-            sessionId: ShoutSessionId
         ) {
         Log.d("Shout", "Notifying user of invitation to Shout")
         val sender = phoneNumber // TODO: Make this smarter
@@ -82,7 +81,6 @@ class NotificationUtils(val context: Context) {
             putExtra(EXTRA_SENDER, sender)
             putExtra(EXTRA_ADDRESS, phoneNumber)        // TODO: Right?
             putExtra(EXTRA_INVITATION_HASH, message.invitationHash)
-            putExtra(EXTRA_SESSION_ID, sessionId)
             putExtra(EXTRA_IS_INVITING_PARTY, false)
         }
 

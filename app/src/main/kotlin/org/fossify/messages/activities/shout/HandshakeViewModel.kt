@@ -88,14 +88,11 @@ class HandshakeViewModel: ViewModel() {
         acceptanceState.haveAcceptedInvitation = true
 
         viewModelScope.launch(Dispatchers.IO) {
-            if (session == null) {
-                sendPublicKey()
+            val newSessionId = ShoutSession.establishWithContact(context, phoneNumber!!) ?: throw Error("Could not create new session ID for invitation")
+            session = getSession(newSessionId) ?: throw Error("Could not retrieve freshly created Shout session for handshake")
+            sendPublicKey()
                 acceptanceState.haveAcceptedInvitation = true
             }
-            else {
-                TODO("Implement any attempt to resume pre-existing session")
-            }
-        }
     }
 
     private val initialUiStateForInviting = HandshakeUiState(
@@ -111,7 +108,7 @@ class HandshakeViewModel: ViewModel() {
     )
 
     private val initialUiStateForAccepting = HandshakeUiState(
-        headline="You have been accepted to a private chat",
+        headline="You have been invited to a private chat",
         subheadline = "Accept",
         blurb="Press the button accept an invitation to an encrypted Shout chat.",
         progress = 0,
@@ -204,8 +201,8 @@ class HandshakeViewModel: ViewModel() {
             )
         }
 
-        val sessionId = session?.id ?: throw Exception("No session ID was available when sending an invitation")
-        val phone = phoneNumber ?: throw Exception("No phone number was available when sending an invitation")
+        val sessionId = session?.id ?: throw Exception("No session ID was available when sending a public key")
+        val phone = phoneNumber ?: throw Exception("No phone number was available when sending a public key")
 
         var handshakeEvent: ShoutHandshakeEvent?
 

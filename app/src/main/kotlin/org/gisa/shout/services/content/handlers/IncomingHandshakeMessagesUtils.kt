@@ -70,12 +70,9 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
             } else {
                 runBlocking {
 
-                    val newSession = invitedPartyEstablishesNewSession(
-                        invitationHash = message.invitationHash!!,
-                        phoneNumber = phoneNumber
-                    )
-                    val newId = newSession.id ?: throw Error("No session ID was available")
-                    notifyInvitee(message, phoneNumber, newId)
+                    // TODO: And name too?
+
+                    notifyInvitee(message, phoneNumber)
 
                     // ^ This notification will handle the Intent, so we do not need to launch one here (unless we want the Activity to launch automatically)
                 }
@@ -155,12 +152,11 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
     // TODO: Think about how to handle situations where there is already a handshake in progress.
 
-    private fun notifyUserOfInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, sessionId: ShoutSessionId) {
+    private fun notifyUserOfInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String) {
 
         notificationUtils.notifyUserOfInvitationToShout(
             message,
-            phoneNumber,
-            sessionId
+            phoneNumber
         )
     }
 
@@ -187,9 +183,10 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
     // Begin: Notifications
 
-    private fun notifyInvitee(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, sessionId: ShoutSessionId) {
-        notifyUserOfInvitation(message, phoneNumber, sessionId) // with notification action for entering handshake activity
-        // TODO: And also, likewise, show in the main activity UI that this contact on our list is now trying to start Shout?
+    private fun notifyInvitee(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String) {
+        notifyUserOfInvitation(message, phoneNumber) // with notification action for entering handshake activity
+
+    // TODO: And also, likewise, show in the main activity UI that this contact on our list is now trying to start Shout?
     }
 
 
