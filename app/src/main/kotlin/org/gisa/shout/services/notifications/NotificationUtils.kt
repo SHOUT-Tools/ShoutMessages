@@ -13,6 +13,7 @@ import android.media.AudioAttributes
 import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -23,7 +24,6 @@ import org.fossify.messages.R
 import org.fossify.messages.activities.shout.NewHandshakeActivity
 import org.fossify.messages.extensions.getNameFromAddress
 import org.fossify.messages.extensions.notificationHelper
-import org.fossify.messages.helpers.NOTIFICATION_CHANNEL_ID
 import org.gisa.shout.Constants
 import org.gisa.shout.Constants.EXTRA_ADDRESS
 import org.gisa.shout.Constants.EXTRA_INVITATION_HASH
@@ -65,11 +65,13 @@ class NotificationUtils(val context: Context) {
         }
     }
 
+    // TODO: Add name parameter
     fun notifyUserOfInvitationToShout(
             message: ShoutEncodableHandshakeMessage.InvitationToShout,
             phoneNumber: String,
             sessionId: ShoutSessionId
         ) {
+        Log.d("Shout", "Notifying user of invitation to Shout")
         val sender = phoneNumber // TODO: Make this smarter
         val channelId = Constants.SHOUT_HANDSHAKE_CHANNEL
         createChannel(channelId, "Handshake request")
@@ -99,9 +101,6 @@ class NotificationUtils(val context: Context) {
                     Manifest.permission.POST_NOTIFICATIONS
                 ) != PackageManager.PERMISSION_GRANTED
             ) {
-
-                ActivityCompat.shouldShowRequestPermissionRationale(
-                    context as Activity, Manifest.permission.POST_NOTIFICATIONS)
                     return@with
             }
 
@@ -114,13 +113,7 @@ class NotificationUtils(val context: Context) {
 
     private fun getNotificationId(): Int {
         val now = Date()
-        val id = SimpleDateFormat("ddHHmmss", Locale.US).format(now).toInt()
-        return id
-    }
-
-    private fun createID(): Int {
-        val now = Date()
-        val id = SimpleDateFormat("ddHHmmss", Locale.US).format(now).toInt()
+        val id = System.currentTimeMillis().toInt()
         return id
     }
 
