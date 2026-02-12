@@ -49,6 +49,7 @@ class OutgoingHandshakeUtils(val context: Context) {
     // Setting up and dispatching typesafe encoded handshake messages.
 
     private fun dispatchHandshakeMessage(event: ShoutHandshakeEvent.OutgoingHandshakeEvent) {
+        if (event.phoneNumber == null) { throw Error("Needed phone number to send handshake SMS to but it was missing") }
 
         val handshakeMessage = when(event.action) {
             ShoutHandshakeCode.INVITE_TO_SHOUT -> buildInvitationMessage(event.sessionId)

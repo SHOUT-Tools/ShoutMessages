@@ -145,10 +145,6 @@ class HandshakeViewModel: ViewModel() {
         this.isInvitingParty = isInvitingParty
         shoutSessionDb = context.shoutSessionsDb
 
-        if (sessionId != null && sessionId > -1) {
-            print("Warning: Found pre-existing session and may attempt to resume")
-        }
-
         if (!isInvitingParty) {
             _uiState.value = initialUiStateForAccepting
         }
