@@ -1,7 +1,8 @@
 [versions]
 #jetbrains
+aesandroid = "v1.0.0"
 core = "1.7.0"
-firebaseBom = "34.7.0"
+firebaseBom = "34.9.0"
 fragmentKtx = "1.8.9"
 googleServices = "4.4.2"
 firebaseCrashlyticsPlugin = "3.0.2"
@@ -20,6 +21,8 @@ androidx-swiperefreshlayout = "1.1.0"
 androidx-lifecycleprocess = "2.10.0"
 androidx-lifecycleviewmodel = "2.10.0"
 androidx-runner = "1.7.0"
+madhandroid = "v1.0.4"
+ratchetandroid = "v1.1.1"
 testRules = "1.7.0"
 #Eventbus
 eventbus = "3.3.1"
@@ -57,6 +60,7 @@ shortcut-badger = "1.1.22"
 monitor = "1.8.0"
 [libraries]
 #AndroidX
+aesandroid = { module = "com.github.OperatorFoundation:AESAndroid", version.ref = "aesandroid" }
 androidx-constraintlayout = { module = "androidx.constraintlayout:constraintlayout", version.ref = "androidx-constraintlayout" }
 androidx-core = { module = "androidx.test:core", version.ref = "core" }
 androidx-fragment-ktx = { module = "androidx.fragment:fragment-ktx", version.ref = "fragmentKtx" }
@@ -70,6 +74,7 @@ firebase-appdistribution = { module = "com.google.firebase:firebase-appdistribut
 firebase-appdistribution-api = { module = "com.google.firebase:firebase-appdistribution-api" }
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
 firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
+operator-ecdh = { module = "com.github.OperatorFoundation:MADHAndroid", version.ref = "madhandroid" }
 mockito-core = { module = "org.mockito:mockito-core", version.ref = "mockito-core" }
 mockito-kotlin = { module = "org.mockito:mockito-kotlin", version.ref = "mockito-kotlin" }
 mockk = { module = "io.mock:mockk", version.ref = "mockk"}
@@ -89,6 +94,7 @@ eventbus = { module = "org.greenrobot:eventbus", version.ref = "eventbus" }
 #Helpers
 ez-vcard = { module = "com.googlecode.ez-vcard:ez-vcard", version.ref = "ez-vcard" }
 junit = { module = "junit:junit", version.ref = "junitVersion" }
+ratchetandroid = { module = "com.github.OperatorFoundation:RatchetAndroid", version.ref = "ratchetandroid" }
 shortcut-badger = { module = "me.leolin:ShortcutBadger", version.ref = "shortcut-badger" }
 #Kotlin
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
@@ -97,6 +103,7 @@ androidx-monitor = { group = "androidx.test", name = "monitor", version.ref = "m
 googlecode-libphonenumber = { module = "com.googlecode.libphonenumber:libphonenumber", version.ref = "lib-phonenumber" }
 tika-core = { module = "org.apache.tika:tika-core", version.ref = "tikaCore" }
 tika-parsers-standard-package1 = { module = "org.apache.tika:tika-parsers-standard-package", version.ref = "tikaParsersStandardPackage" }
+unishox2android = { module = "com.github.OperatorFoundation:Unishox2Android", version.ref = "aesandroid" }
 
 
 

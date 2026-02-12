@@ -161,10 +161,12 @@ dependencies {
 
     ksp(libs.androidx.room.compiler)
 
-    implementation("com.github.OperatorFoundation:RatchetAndroid:v1.1.1")
-    implementation("com.github.OperatorFoundation:MADHAndroid:v1.0.4")
-    implementation("com.github.OperatorFoundation:AESAndroid:v1.0.0")
-    implementation("com.github.OperatorFoundation:Unishox2Android:v1.0.0")
+    // Operator Foundation encryption libraries
+
+    implementation(libs.ratchetandroid)
+    implementation(libs.operator.ecdh)
+    implementation(libs.aesandroid)
+    implementation(libs.unishox2android)
 
 
     // Testing

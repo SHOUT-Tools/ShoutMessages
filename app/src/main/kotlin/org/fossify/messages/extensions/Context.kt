@@ -99,6 +99,7 @@ import org.gisa.shout.services.encryption.SecureStorageUtils
 import org.gisa.shout.services.images.ImageUtils
 import org.gisa.shout.services.notifications.NotificationUtils
 import org.gisa.shout.services.sending.OutgoingShoutUtils
+import org.operatorfoundation.madh.MADH
 
 val Context.config: Config
     get() = Config.newInstance(applicationContext)

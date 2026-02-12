@@ -6,7 +6,7 @@ import org.junit.Assert
 import org.junit.Test
 import javax.crypto.interfaces.PBEKey
 
-class HandshakeTests() {
+class HandshakeTestsOld() {
     val context = getInstrumentation().targetContext
 
     val keyAgreementUtils = context.keyAgreementUtils
