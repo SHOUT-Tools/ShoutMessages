@@ -44,7 +44,6 @@ import org.fossify.messages.activities.shout.NewHandshakeActivity
 import org.fossify.messages.adapters.ContactsAdapter
 import org.fossify.messages.databinding.ActivityNewConversationBinding
 import org.fossify.messages.databinding.ItemSuggestedContactBinding
-import org.fossify.messages.extensions.demoUtils
 import org.fossify.messages.extensions.getSuggestedContacts
 import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.shoutSessionsDb
@@ -331,13 +330,6 @@ class NewConversationActivity : SimpleActivity() {
             return
         }
 
-        // Demo mode
-        if (shouldUseShoutEncryption && !shouldUseRealShoutHandshake) {
-            lifecycleScope.launch(Dispatchers.IO) {
-                val shoutSessionId = demoUtils.setupPrototypeSession(phoneNumber)
-                shoutSession = shoutSessionsDb.getShoutSession(shoutSessionId)
-            }
-        }
 
         hideKeyboard()
         val numbers = phoneNumber.split(";").toSet()

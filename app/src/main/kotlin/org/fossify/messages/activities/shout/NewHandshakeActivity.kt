@@ -192,6 +192,7 @@ class NewHandshakeActivity : SimpleActivity() {
         }
     }
 
+    @Subscribe
     private fun handleIncomingUIEvent(newEvent: HandshakeUIEvent) {
         viewModel.handleIncomingUIEvent(newEvent)
     }

@@ -3,7 +3,6 @@ package org.gisa.shout.services.content.handlers
 import android.content.Context
 import org.fossify.messages.extensions.chatMessageUtils
 import org.fossify.messages.extensions.dataMessageUtils
-import org.fossify.messages.extensions.demoUtils
 import org.fossify.messages.extensions.errorMessageUtils
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.shoutSessionsDb
@@ -51,8 +50,6 @@ class DecryptedMessageUtils(val context: Context) {
     val errorMessageUtils = context.errorMessageUtils
     val dataMessageUtils = context.dataMessageUtils
     val contentMessageUtils = context.chatMessageUtils
-    val demoUtils = context.demoUtils
-    val sessionDb = context.shoutSessionsDb
     val isPrototypeMode = Constants.PROTOTYPE_MODE
 
     suspend fun handleFreshlyDecryptedMessage(decryptedBytes: ByteArray, phoneNumber: String, threadId: ThreadId) {

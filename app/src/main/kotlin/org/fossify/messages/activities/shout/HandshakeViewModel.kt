@@ -328,7 +328,7 @@ class HandshakeViewModel: ViewModel() {
     }
 
     fun getProgressPercentage(): Int {
-        val maxSteps = 6.0
+        val maxSteps = 4.0
         val steps = progressStep.toFloat()
         val fraction = steps / maxSteps
         val percentageNumber = fraction * 100
