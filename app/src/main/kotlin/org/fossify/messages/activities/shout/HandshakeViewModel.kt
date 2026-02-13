@@ -77,7 +77,7 @@ class HandshakeViewModel: ViewModel() {
             }
 
             if (session == null) {
-                val newSessionId = ShoutSession.establishWithContact(context, phoneNumber!!) ?: throw Error("Could not create new session ID for invitation")
+                val newSessionId = ShoutSession.establishWithContact(context, true, phoneNumber!!) ?: throw Error("Could not create new session ID for invitation")
                 session = getSession(newSessionId) ?: throw Error("Could not retrieve Shout session for handshake")
                 sendInvitation()
                 invitationState.haveInvited = true
@@ -91,7 +91,7 @@ class HandshakeViewModel: ViewModel() {
         acceptanceState.haveAcceptedInvitation = true
 
         viewModelScope.launch(Dispatchers.IO) {
-            val newSessionId = ShoutSession.establishWithContact(context, phoneNumber!!)
+            val newSessionId = ShoutSession.establishWithContact(context, false, phoneNumber!!)
             session = getSession(newSessionId!!) ?: throw Error("Could not retrieve freshly created Shout session for handshake")
             sendPublicKey()
                 acceptanceState.haveAcceptedInvitation = true
