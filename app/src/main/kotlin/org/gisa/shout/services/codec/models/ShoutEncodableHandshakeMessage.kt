@@ -10,6 +10,11 @@ import java.util.Base64
 import java.util.UUID
 
 
+enum class HandshakeUIEvent {
+    INVITATION_CAME_IN,
+    PUBLIC_KEY_CAME_IN
+}
+
 sealed class ShoutEncodableHandshakeMessage(): EncodableShoutMessage {
 
     companion object {

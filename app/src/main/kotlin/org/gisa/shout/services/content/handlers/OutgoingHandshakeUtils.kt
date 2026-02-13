@@ -18,7 +18,7 @@ interface EncodableShoutMessage {
 }
 
 sealed class ShoutHandshakeEvent {
-    class IncomingHandshakeEvent(val action: ShoutHandshakeMessage, val sessionId: ShoutSessionId): ShoutHandshakeEvent()
+    class IncomingHandshakeEvent(val message: ShoutHandshakeMessage, val sessionId: ShoutSessionId, val phoneNumber: String): ShoutHandshakeEvent()
     class OutgoingHandshakeEvent(val action: ShoutHandshakeCode, val sessionId: ShoutSessionId, val phoneNumber: String) : ShoutHandshakeEvent()
 }
 

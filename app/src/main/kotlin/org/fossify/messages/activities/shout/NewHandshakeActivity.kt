@@ -29,6 +29,8 @@ import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.messaging.MessagingUtils
 import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
+import org.gisa.shout.services.codec.models.HandshakeUIEvent
+import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
@@ -144,6 +146,7 @@ class NewHandshakeActivity : SimpleActivity() {
     }
 
     // New intent
+    // TODO: Replace with more reliable event bus
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -177,14 +180,19 @@ class NewHandshakeActivity : SimpleActivity() {
         }
     }
 
+    // TODO: Is this the best thread for subscribing?
+    // TODO: Move logic into viewModel
     @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onMessageEvent(event: Any) {
+    fun onSendingMessageEvent(event: Any) {
         when(event) {
             is MessagingUtils.Companion.SmsSentEvent -> viewModel.handleSMSMessageFinishedSending()
             is MessagingUtils.Companion.SmsFailedToSendEvent -> viewModel.handleSmsFailedSending(event)
             is MessagingUtils.Companion.SmsReadEvent -> viewModel.handleSmsWasRead()
-
+            else -> return
         }
     }
 
+    private fun handleIncomingUIEvent(newEvent: HandshakeUIEvent) {
+        viewModel.handleIncomingUIEvent(newEvent)
+    }
 }

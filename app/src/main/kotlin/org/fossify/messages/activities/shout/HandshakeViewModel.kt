@@ -18,6 +18,7 @@ import org.gisa.shout.Constants.HANDSHAKE_EVENT_INCOMING_PUBLIC_KEY
 import org.gisa.shout.Constants.HANDSHAKE_EVENT_MESSAGE_FINISHED_SENDING
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
+import org.gisa.shout.services.codec.models.HandshakeUIEvent
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
@@ -217,7 +218,6 @@ class HandshakeViewModel: ViewModel() {
         if (isInvitingParty!!) {
             when(action) {
                 HANDSHAKE_EVENT_INCOMING_INVITATION -> handleYouAreInvitingThemButTheyInvitedYou()
-                HANDSHAKE_EVENT_INCOMING_PUBLIC_KEY -> handleIncomingAcceptanceOfInvite()
                 HANDSHAKE_EVENT_MESSAGE_FINISHED_SENDING -> handleSMSMessageFinishedSending()
                 else -> throw Exception("Inappropriate handshake event came in")
             }
@@ -245,14 +245,15 @@ class HandshakeViewModel: ViewModel() {
             _uiState.update { currentState ->
                 currentState.copy(
                     headline = "Setting up",
+                    blurb = "We have their secret code and are sharing ours",
                     progress = getProgressPercentage(),
                     hasFinishedHandshake = false,
                     isSending = true,
                     isWaitingForOtherUser = false
                 )
             }
+            sendPublicKey()
         }
-        sendPublicKey()
     }
 
     private fun handleIncomingReciprocalPublicKey() {
@@ -327,7 +328,7 @@ class HandshakeViewModel: ViewModel() {
     }
 
     fun getProgressPercentage(): Int {
-        val maxSteps = 7.0
+        val maxSteps = 6.0
         val steps = progressStep.toFloat()
         val fraction = steps / maxSteps
         val percentageNumber = fraction * 100
@@ -379,6 +380,24 @@ class HandshakeViewModel: ViewModel() {
                 blurb = newBlurb
             )
         }
+    }
+
+    fun handleIncomingUIEvent(event: HandshakeUIEvent) {
+        when(event) {
+            HandshakeUIEvent.INVITATION_CAME_IN -> {
+                // TODO: Not yet supported, we're still doing this through the old Intent technique
+                // TODO: Retire the newIntent thing and handle everything here
+            }
+            HandshakeUIEvent.PUBLIC_KEY_CAME_IN -> {
+                if (isInvitingParty!!) {
+                    handleIncomingAcceptanceOfInvite()
+                }
+                else {
+                    handleIncomingReciprocalPublicKey()
+                }
+            }
+        }
+
     }
 
     private suspend fun deletePreexistingSession(oldSession: ShoutSession?) {
