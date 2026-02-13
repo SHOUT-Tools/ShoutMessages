@@ -94,7 +94,6 @@ import org.gisa.shout.services.content.handlers.DataMessageUtils
 import org.gisa.shout.services.content.handlers.ErrorMessageUtils
 import org.gisa.shout.services.content.handlers.IncomingHandshakeMessagesUtils
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
-import org.gisa.shout.services.demo.DemoUtils
 import org.gisa.shout.services.encryption.SecureStorageUtils
 import org.gisa.shout.services.images.ImageUtils
 import org.gisa.shout.services.notifications.NotificationUtils
@@ -188,9 +187,6 @@ val Context.securePrefs
 
 val Context.imageUtils
     get() = ImageUtils(this)
-
-val Context.demoUtils
-    get() = DemoUtils(this)
 
 val Context.shortcutHelper get() = ShortcutHelper(this)
 

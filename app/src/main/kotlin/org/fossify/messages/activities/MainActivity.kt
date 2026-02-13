@@ -90,7 +90,6 @@ import org.gisa.shout.models.ShoutSession
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.dialogs.SecurityWarningAlphaFragment
-import org.gisa.shout.services.demo.DemoUtils
 
 
 class MainActivity : SimpleActivity() {
@@ -102,7 +101,6 @@ class MainActivity : SimpleActivity() {
     private var bus: EventBus? = null
     private var shoutSessions: List<ShoutSession> = emptyList()
     private var isShoutModeOn: Boolean = true
-    private lateinit var demoUtils: DemoUtils
 
     private val binding by viewBinding(ActivityMainBinding::inflate)
 
