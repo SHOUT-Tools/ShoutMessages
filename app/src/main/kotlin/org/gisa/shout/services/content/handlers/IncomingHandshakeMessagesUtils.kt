@@ -88,7 +88,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     // For inviter: They have sent us their public key and their session ID.
     private fun handleAcceptanceFromOtherEnd(message: ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey, shoutSession: ShoutSession?, phoneNumber: String) {
         if (shoutSession == null) {
-            throw Exception("The other party accepted our invitation, but no Shout relationship was ready to manage this.")
+            throw Error("The other party accepted our invitation, but no Shout relationship was ready to manage this.")
         }
 
         coroutineScope.launch {

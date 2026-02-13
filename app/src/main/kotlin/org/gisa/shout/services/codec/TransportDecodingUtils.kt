@@ -14,6 +14,7 @@ import org.fossify.messages.models.Message
 import org.fossify.messages.models.shout.Shout
 import org.fossify.messages.models.shout.ShoutOngoingStatus
 import org.fossify.messages.models.shout.ShoutTransportMeta
+import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutMessageCompletionStatus
@@ -71,7 +72,7 @@ class TransportDecodingUtils(private val context: Context) {
     }
 
     // Main handler flow for SMS messages that may constitute Shout message parts
-    suspend fun handleInShoutDecoder(message: Message, phoneNumber: String, sessionId: ShoutSessionId) {
+    suspend fun handleInShoutDecoder(message: Message, phoneNumber: String, threadId: ThreadId) {
         try {
 
             val transportMeta = getTransportMetaFromBody(message.body) ?: throw Exception("Could not retrieve transport meta from SMS message body.")
@@ -86,8 +87,11 @@ class TransportDecodingUtils(private val context: Context) {
                 completionState = getCompletionStatus(bufferId)
             }
 
+            // TODO: As soon as we create the session, make sure we are sticking this ThreadId onto it!
+            val sessionId = getSessionIdForThreadId(threadId)
+
             when (completionState) {
-                ShoutMessageCompletionStatus.COMPLETE -> decodeMessageUsingShoutTransportMeta(transportMeta, phoneNumber, sessionId)
+                ShoutMessageCompletionStatus.COMPLETE -> decodeMessageUsingShoutTransportMeta(transportMeta, phoneNumber)
                 is ShoutMessageCompletionStatus.INCOMPLETE_FINISHED_WITH_MISSING_PARTS -> handleIncompleteMessage(bufferId)
                 is ShoutMessageCompletionStatus.INCOMPLETE_NO_TERMINAL_YET -> return // Still waiting for remaining parts
                 else -> { return }

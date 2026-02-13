@@ -51,7 +51,8 @@ class OutgoingHandshakeUtils(val context: Context) {
     private fun dispatchHandshakeMessage(event: ShoutHandshakeEvent.OutgoingHandshakeEvent) {
         if (event.phoneNumber == null) { throw Error("Needed phone number to send handshake SMS to but it was missing") }
 
-        val handshakeMessage = when(event.action) {
+        val action = event.action
+        val handshakeMessage = when(action) {
             ShoutHandshakeCode.INVITE_TO_SHOUT -> buildInvitationMessage(event.sessionId)
             ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY -> buildAcceptWithPublicKeyMessage(event.sessionId)
             ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY -> buildReciprocateWithOtherPublicKeyMessage(event.sessionId)
