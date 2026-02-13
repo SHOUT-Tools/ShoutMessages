@@ -7,6 +7,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.notificationUtils
@@ -86,15 +87,23 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
     // For inviter: They have sent us their public key and their session ID.
     private fun handleAcceptanceFromOtherEnd(message: ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey, shoutSession: ShoutSession?, phoneNumber: String) {
-        if (shoutSession == null) {
-            throw Exception("The other party accepted our invitation, but no Shout relationship was ready to manage this.")
+//        if (shoutSession == null) {
+//            throw Exception("The other party accepted our invitation, but no Shout relationship was ready to manage this.")
+//        }
+
+        runBlocking {
+            val newId = ShoutSession.establishWithContact(context, phoneNumber)
+            val session = shoutSessionsDb.getShoutSession(newId!!)
+
+            if (shoutSession!!.localUserIsInviter) {
+                stashRemoteKeyAndAgreeOnSecret(message.key, message.sessionId, shoutSession!!)
+                postPublicKeyCameIn()
+            } else {
+                throw Exception("The handshake is out of order. The Shout Relationship was not in a valid handshake state when the first public key came in.")
+            }
         }
-        if (shoutSession.localUserIsInviter) {
-            stashRemoteKeyAndAgreeOnSecret(message.key, message.sessionId, shoutSession)
-            postPublicKeyCameIn()
-        } else {
-            throw Exception("The handshake is out of order. The Shout Relationship was not in a valid handshake state when the first public key came in.")
-        }
+
+
     }
 
     // For invitee: They have sent us their public key

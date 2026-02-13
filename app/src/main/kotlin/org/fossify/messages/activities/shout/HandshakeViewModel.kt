@@ -330,7 +330,7 @@ class HandshakeViewModel: ViewModel() {
 
 
 
-    fun handleSmsFailedSending(event: HandshakeUIEvent) {
+    fun handleSmsFailedSending() {
         TODO("Resend")
 //        outgoingHandshakeUtils!!.resend(event.smsText, event.address)
     }
