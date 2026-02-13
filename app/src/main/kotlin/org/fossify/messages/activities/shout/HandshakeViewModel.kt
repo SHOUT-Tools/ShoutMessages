@@ -22,6 +22,8 @@ import org.gisa.shout.services.codec.models.HandshakeUIEvent
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
+import org.greenrobot.eventbus.Subscribe
+import org.greenrobot.eventbus.ThreadMode
 import kotlin.math.ceil
 
 
@@ -89,8 +91,8 @@ class HandshakeViewModel: ViewModel() {
         acceptanceState.haveAcceptedInvitation = true
 
         viewModelScope.launch(Dispatchers.IO) {
-            val newSessionId = ShoutSession.establishWithContact(context, phoneNumber!!) ?: throw Error("Could not create new session ID for invitation")
-            session = getSession(newSessionId) ?: throw Error("Could not retrieve freshly created Shout session for handshake")
+            val newSessionId = ShoutSession.establishWithContact(context, phoneNumber!!)
+            session = getSession(newSessionId!!) ?: throw Error("Could not retrieve freshly created Shout session for handshake")
             sendPublicKey()
                 acceptanceState.haveAcceptedInvitation = true
             }
@@ -212,27 +214,6 @@ class HandshakeViewModel: ViewModel() {
         outgoingHandshakeUtils!!.dispatchHandshakeAction(handshakeEvent)
     }
 
-    fun handleIncomingEvent(action: String?, phoneNumber: String) {
-        if (action == null) { return }
-
-        if (isInvitingParty!!) {
-            when(action) {
-                HANDSHAKE_EVENT_INCOMING_INVITATION -> handleYouAreInvitingThemButTheyInvitedYou()
-                HANDSHAKE_EVENT_MESSAGE_FINISHED_SENDING -> handleSMSMessageFinishedSending()
-                else -> throw Exception("Inappropriate handshake event came in")
-            }
-        }
-        else {
-            when(action) {
-                HANDSHAKE_EVENT_INCOMING_INVITATION -> handleIncomingRepeatInvitation()
-                HANDSHAKE_EVENT_INCOMING_PUBLIC_KEY -> handleIncomingReciprocalPublicKey()
-                HANDSHAKE_EVENT_MESSAGE_FINISHED_SENDING -> handleSMSMessageFinishedSending()
-                else -> throw Exception("Inappropriate handshake event came in")
-            }
-        }
-
-    }
-
 
     private fun handleIncomingAcceptanceOfInvite() {
         // We have received their public key and stashed it elsewhere in Utils. Now we are sending our public key.
@@ -347,21 +328,11 @@ class HandshakeViewModel: ViewModel() {
         progressStep += 1
     }
 
-    // Begin: Edge cases
 
 
-    // TODO: Handle the race condition between two users racing to invite one another!
-    private fun handleYouAreInvitingThemButTheyInvitedYou() {
-        TODO("Handle situation where the other side invited you first, before you could fire off your invitation.")
-        TODO("Handle situation where the other side invited you but you fired yours off first and won the race.")
-    }
-
-    private fun handleIncomingRepeatInvitation() {
-        // TODO: Handle situation where a redundant invitation has come in. Do the keys change? They shouldn't.
-    }
-
-    fun handleSmsFailedSending(event: MessagingUtils.Companion.SmsFailedToSendEvent) {
-        outgoingHandshakeUtils!!.resend(event.smsText, event.address)
+    fun handleSmsFailedSending(event: HandshakeUIEvent) {
+        TODO("Resend")
+//        outgoingHandshakeUtils!!.resend(event.smsText, event.address)
     }
 
     fun handleSmsWasRead() {
@@ -382,6 +353,7 @@ class HandshakeViewModel: ViewModel() {
         }
     }
 
+    @Subscribe(threadMode = ThreadMode.MAIN)
     fun handleIncomingUIEvent(event: HandshakeUIEvent) {
         when(event) {
             HandshakeUIEvent.INVITATION_CAME_IN -> {
@@ -396,9 +368,13 @@ class HandshakeViewModel: ViewModel() {
                     handleIncomingReciprocalPublicKey()
                 }
             }
-        }
 
+            HandshakeUIEvent.SMS_SENT -> handleSMSMessageFinishedSending()
+            HandshakeUIEvent.SMS_FAILED_TO_SEND -> handleSmsFailedSending()
+            HandshakeUIEvent.SMS_READ -> handleSMSMessageWasRead()
+        }
     }
+
 
     private suspend fun deletePreexistingSession(oldSession: ShoutSession?) {
         oldSession?.id?.also {
@@ -406,4 +382,16 @@ class HandshakeViewModel: ViewModel() {
         }
     }
 
+    // Begin: Edge cases
+
+
+    // TODO: Handle the race condition between two users racing to invite one another!
+    private fun handleYouAreInvitingThemButTheyInvitedYou() {
+        TODO("Handle situation where the other side invited you first, before you could fire off your invitation.")
+        TODO("Handle situation where the other side invited you but you fired yours off first and won the race.")
+    }
+
+    private fun handleIncomingRepeatInvitation() {
+        // TODO: Handle situation where a redundant invitation has come in. Do the keys change? They shouldn't.
+    }
 }

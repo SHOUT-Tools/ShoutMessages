@@ -1,8 +1,11 @@
 package org.gisa.shout.services.codec.models
 
+import org.fossify.messages.messaging.MessagingUtils
 import org.gisa.shout.Constants.UUID_BYTE_LENGTH
 import org.gisa.shout.services.content.handlers.EncodableShoutMessage
 import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
+import org.greenrobot.eventbus.Subscribe
+import org.greenrobot.eventbus.ThreadMode
 import java.security.KeyFactory
 import java.security.PublicKey
 import java.security.spec.X509EncodedKeySpec
@@ -12,8 +15,12 @@ import java.util.UUID
 
 enum class HandshakeUIEvent {
     INVITATION_CAME_IN,
-    PUBLIC_KEY_CAME_IN
+    PUBLIC_KEY_CAME_IN,
+    SMS_SENT,
+    SMS_FAILED_TO_SEND,
+    SMS_READ
 }
+
 
 sealed class ShoutEncodableHandshakeMessage(): EncodableShoutMessage {
 

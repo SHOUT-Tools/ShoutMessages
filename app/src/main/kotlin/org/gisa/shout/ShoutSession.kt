@@ -57,14 +57,14 @@ data class ShoutSession (
 
     companion object {
 
-        suspend fun establishWithContact(context: Context, phoneNumber: String): ShoutSessionId? {
+        suspend fun establishWithContact(context: Context, phoneNumber: String, invitationHash: String? = null): ShoutSessionId? {
 
             val newSession = ShoutSession(
                 id = null,
                 threadId = null,
                 createdAt = UtilMisc.timestamp().toInt(),
                 localUserIsInviter = true,
-                invitationHash = null,
+                invitationHash = invitationHash,
                 localSessionUuid = UUID.randomUUID().toString(),
                 remoteSessionUuid = null,
                 messageNumber = 0,

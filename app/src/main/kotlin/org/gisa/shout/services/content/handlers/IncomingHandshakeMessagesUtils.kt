@@ -7,7 +7,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.notificationUtils
@@ -45,6 +44,12 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
     val isPrototypeMode = Constants.PROTOTYPE_MODE
 
+    val handshakeEventBus: EventBus = EventBus
+        .builder()
+        .logNoSubscriberMessages(true)
+        .sendNoSubscriberEvent(true)
+        .build();
+
     // Starting point for incoming handshake messages
     fun handleMessageBody(body: String, sessionId: ShoutSessionId, phoneNumber: String) {
         val bytes = Base64.decode(body, NO_WRAP)
@@ -52,8 +57,9 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
             val shoutSession = shoutSessionsDb.getShoutSession(sessionId)
 
             val handshakePayload = ContentMeta.unhitchFromPlainbytes(bytes)
-            when (val message = ShoutEncodableHandshakeMessage.decode(handshakePayload)) {
-                is ShoutEncodableHandshakeMessage.InvitationToShout -> handleIncomingInvitation(message, shoutSession, phoneNumber)
+            val message = ShoutEncodableHandshakeMessage.decode(handshakePayload)
+            when (message) {
+                is ShoutEncodableHandshakeMessage.InvitationToShout ->  handleIncomingInvitation(message, shoutSession, phoneNumber)
                 is ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey -> handleAcceptanceFromOtherEnd(message, shoutSession, phoneNumber)
                 is ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey -> handleCompletionOfHandshake(message, shoutSession, phoneNumber)
                 null -> throw Exception("Could not categorize incoming encoded handshake step")
@@ -69,11 +75,8 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     // They have sent us a hash of their public key that we will use later to authenticate the whole public key.
     private fun handleIncomingInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, session: ShoutSession?, phoneNumber: String) {
         coroutineScope.launch {
-
-        notifyInvitee(message, phoneNumber)
-                // ^ This notification will
+            notifyInvitee(message, phoneNumber)
         }
-
     }
 
 
@@ -126,9 +129,10 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         val newEvent = HandshakeUIEvent.INVITATION_CAME_IN
         EventBus.getDefault().post(newEvent)
     }
+
     private fun postPublicKeyCameIn() {
         val newEvent = HandshakeUIEvent.PUBLIC_KEY_CAME_IN
-        EventBus.getDefault().post(newEvent)
+        postToEventBus(newEvent)
     }
 
 
@@ -139,7 +143,6 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     // TODO: Potentially take the user there automatically if they are not already in a handshake
     private fun notifyInvitee(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String) {
         notifyUserOfInvitation(message, phoneNumber) // with notification action for entering handshake activity
-//        postInviteCameIn()
 
     // TODO: And also, likewise, show in the main activity UI that this contact on our list is now trying to start Shout?
     }
@@ -188,4 +191,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         returnToExistingHandshakeUI(message, session, phoneNumber)
     }
 
+    private fun postToEventBus(event: HandshakeUIEvent) {
+        handshakeEventBus.post(event)
+    }
 }

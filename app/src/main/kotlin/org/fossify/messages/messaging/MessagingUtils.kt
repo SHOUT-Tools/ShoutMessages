@@ -17,15 +17,18 @@ import org.fossify.commons.extensions.showErrorToast
 import org.fossify.commons.extensions.toast
 import org.fossify.messages.R
 import org.fossify.messages.extensions.getThreadId
+import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.isPlainTextMimeType
 import org.fossify.messages.extensions.smsSender
 import org.fossify.messages.messaging.SmsException.Companion.ERROR_PERSISTING_MESSAGE
 import org.fossify.messages.models.Attachment
 import org.fossify.messages.receivers.MmsSentReceiver
 import org.fossify.messages.receivers.SendStatusReceiver
+import org.gisa.shout.services.codec.models.HandshakeUIEvent
 import org.greenrobot.eventbus.EventBus
 
 class MessagingUtils(val context: Context) {
+    private val incomingHandshakeUtils = context.incomingHandshakeMessagesUtils
 
     /**
      * Insert an SMS to the given URI with thread_id specified.
@@ -222,26 +225,23 @@ class MessagingUtils(val context: Context) {
 
     // Let Shout know that messages have gone out OK.
     fun letShoutKnowMessageHasSent() {
-        val sentMessageEvent = MessagingUtils.Companion.SmsSentEvent()
-        EventBus.getDefault().post(sentMessageEvent)
+        val sentMessageEvent = HandshakeUIEvent.SMS_SENT
+        incomingHandshakeUtils.handshakeEventBus.post(sentMessageEvent)
     }
 
     fun letShoutKnowMessageHasBeenRead() {
-        val event = MessagingUtils.Companion.SmsReadEvent()
-        EventBus.getDefault().post(event)
+        val event = HandshakeUIEvent.SMS_READ
+        incomingHandshakeUtils.handshakeEventBus.post(event)
     }
 
     fun letShoutKnowAboutFailedSend(smsText: String, address: String) {
-        val event = MessagingUtils.Companion.SmsFailedToSendEvent(smsText, address)
-        EventBus.getDefault().post(event)
+        val event = HandshakeUIEvent.SMS_FAILED_TO_SEND
+        incomingHandshakeUtils.handshakeEventBus.post(event)
     }
+
 
     companion object {
         const val ADDRESS_SEPARATOR = "|"
 
-        class SmsSentEvent {}
-
-        class SmsReadEvent {}
-        class SmsFailedToSendEvent(val smsText: String, val address: String) {}
     }
 }

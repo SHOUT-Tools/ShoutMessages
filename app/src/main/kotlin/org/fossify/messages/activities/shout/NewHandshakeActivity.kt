@@ -19,6 +19,7 @@ import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.activities.ThreadActivity
 import org.fossify.messages.databinding.ActivityHandshakeBinding
 import org.fossify.messages.extensions.getThreadId
+import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.helpers.SESSION_ID_EXTRA
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URI
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URIS
@@ -77,13 +78,12 @@ class NewHandshakeActivity : SimpleActivity() {
 
     override fun onStart() {
         super.onStart()
-        EventBus.getDefault().register(this);
+        incomingHandshakeMessagesUtils.handshakeEventBus.register(this)
     }
 
     override fun onStop() {
         super.onStop()
-        EventBus.getDefault().unregister(this);
-
+        incomingHandshakeMessagesUtils.handshakeEventBus.unregister(this)
     }
 
     override fun onResume() {
@@ -148,11 +148,6 @@ class NewHandshakeActivity : SimpleActivity() {
     // New intent
     // TODO: Replace with more reliable event bus
 
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        viewModel.handleIncomingEvent(intent.action, viewModel.phoneNumber!!)
-    }
-
     private fun launchChatActivity(phoneNumber: String, name: String, body: String = "") {
         hideKeyboard()
         val numbers = phoneNumber.split(";").toSet()
@@ -182,17 +177,7 @@ class NewHandshakeActivity : SimpleActivity() {
 
     // TODO: Move logic into viewModel
     @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onSendingMessageEvent(event: Any) {
-        when(event) {
-            is MessagingUtils.Companion.SmsSentEvent -> viewModel.handleSMSMessageFinishedSending()
-            is MessagingUtils.Companion.SmsFailedToSendEvent -> viewModel.handleSmsFailedSending(event)
-            is MessagingUtils.Companion.SmsReadEvent -> viewModel.handleSmsWasRead()
-            else -> return
-        }
-    }
-
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    private fun handleIncomingUIEvent(newEvent: HandshakeUIEvent) {
+    fun handleIncomingUIEvent(newEvent: HandshakeUIEvent) {
         viewModel.handleIncomingUIEvent(newEvent)
     }
 }
