@@ -92,6 +92,7 @@ class NotificationUtils(val context: Context) {
             .setContentTitle(inviteTitle)
             .setContentText(inviteText)
             .setContentIntent(pendingIntent)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
 
         with(NotificationManagerCompat.from(context)) {
@@ -100,6 +101,7 @@ class NotificationUtils(val context: Context) {
                     Manifest.permission.POST_NOTIFICATIONS
                 ) != PackageManager.PERMISSION_GRANTED
             ) {
+                println("Didn't have permission for handshake notification")
                     return@with
             }
 

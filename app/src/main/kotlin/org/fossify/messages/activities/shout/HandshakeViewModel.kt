@@ -294,8 +294,8 @@ class HandshakeViewModel: ViewModel() {
             }
         }
         else {
-            newSubheadline = "All set."
-            newBlurb = "Your secret code has been sent."
+            newSubheadline = "Just one more thing"
+            newBlurb = "You shared your secret code, now we just need theirs."
             // You have sent your public key. That is the only situation here
             isFinishedBool = true
             isWaitingBool = false

@@ -89,6 +89,7 @@ import org.gisa.shout.models.ShoutSession
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.dialogs.SecurityWarningAlphaFragment
+import org.gisa.shout.services.codec.models.HandshakeUIEvent
 
 
 class MainActivity : SimpleActivity() {
@@ -130,7 +131,6 @@ class MainActivity : SimpleActivity() {
         }
 
         summonDisclaimer()
-
     }
 
     override fun onResume() {
@@ -757,6 +757,18 @@ class MainActivity : SimpleActivity() {
     fun refreshMessages(event: Events.RefreshMessages) {
         initMessenger()
     }
+
+//    @Subscribe(threadMode = ThreadMode.MAIN)
+//    fun handleInvitations(event: HandshakeUIEvent) {
+//        when(event) {
+//            HandshakeUIEvent.INVITATION_CAME_IN -> handleShoutInvitation()
+//            else -> return
+//        }
+//    }
+//
+//    private fun handleShoutInvitation() {
+//
+//    }
 
     private fun checkWhatsNewDialog() {
         arrayListOf<Release>().apply {

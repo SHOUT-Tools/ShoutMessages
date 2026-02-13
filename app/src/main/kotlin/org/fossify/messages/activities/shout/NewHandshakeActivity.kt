@@ -180,7 +180,6 @@ class NewHandshakeActivity : SimpleActivity() {
         }
     }
 
-    // TODO: Is this the best thread for subscribing?
     // TODO: Move logic into viewModel
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onSendingMessageEvent(event: Any) {
@@ -192,7 +191,7 @@ class NewHandshakeActivity : SimpleActivity() {
         }
     }
 
-    @Subscribe
+    @Subscribe(threadMode = ThreadMode.MAIN)
     private fun handleIncomingUIEvent(newEvent: HandshakeUIEvent) {
         viewModel.handleIncomingUIEvent(newEvent)
     }

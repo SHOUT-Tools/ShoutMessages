@@ -3,6 +3,10 @@ package org.gisa.shout.services.content.handlers
 import android.content.Context
 import android.util.Base64
 import android.util.Base64.NO_WRAP
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.keyAgreementUtils
@@ -37,6 +41,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     val notificationUtils = context.notificationUtils
     val shoutSessionsDb = context.shoutSessionsDb
     val securePrefs = context.securePrefs
+    val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob()) // Per https://stackoverflow.com/questions/68164790/how-to-get-coroutine-scope-in-lower-level-manager-class
 
     val isPrototypeMode = Constants.PROTOTYPE_MODE
 
@@ -63,30 +68,12 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
     // They have sent us a hash of their public key that we will use later to authenticate the whole public key.
     private fun handleIncomingInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, session: ShoutSession?, phoneNumber: String) {
-            if (session != null) {
-                // There was one already!
-                handleRedundantHandshake(message, session, phoneNumber)
-            } else {
-                runBlocking {
+        coroutineScope.launch {
 
-                    // TODO: And name too?
-
-                    notifyInvitee(message, phoneNumber)
-
-                    // ^ This notification will handle the Intent, so we do not need to launch one here (unless we want the Activity to launch automatically)
-                }
-            }
-
-    }
-
-    private fun handleRedundantHandshake(message: ShoutEncodableHandshakeMessage.InvitationToShout, session: ShoutSession, phoneNumber: String) {
-        print("Warning: We received an invite to start a Shout relationship, but we already had one. It might be a repeat.")
-        if (session.localUserIsInviter) {
-            print("Warning: We initiated a handshake but now the other party is trying to initiate.")
-            // TODO: Work out situation with both parties trying to be Alice. Do we defer to the other user?
-            return
+        notifyInvitee(message, phoneNumber)
+                // ^ This notification will
         }
-        returnToExistingHandshakeUI(message, session, phoneNumber)
+
     }
 
 
@@ -124,7 +111,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     // TODO: Think about how to handle situations where there is already a handshake in progress.
 
     private fun notifyUserOfInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String) {
-
+        print("Notifying user of invitation to Shout")
         notificationUtils.notifyUserOfInvitationToShout(
             message,
             phoneNumber
@@ -134,16 +121,17 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
     // Begin: Inform UI of updates
 
+    private fun postInviteCameIn() {
+        // TODO: Handle situation where you are already in some other handshake
+        val newEvent = HandshakeUIEvent.INVITATION_CAME_IN
+        EventBus.getDefault().post(newEvent)
+    }
     private fun postPublicKeyCameIn() {
         val newEvent = HandshakeUIEvent.PUBLIC_KEY_CAME_IN
         EventBus.getDefault().post(newEvent)
     }
 
-    // Begin: Edge cases
 
-    private fun returnToExistingHandshakeUI(message: ShoutEncodableHandshakeMessage, session: ShoutSession, phoneNumber: String) {
-        TODO("Return to existing handshake")
-    }
 
     // Begin: Notifications
 
@@ -151,6 +139,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     // TODO: Potentially take the user there automatically if they are not already in a handshake
     private fun notifyInvitee(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String) {
         notifyUserOfInvitation(message, phoneNumber) // with notification action for entering handshake activity
+//        postInviteCameIn()
 
     // TODO: And also, likewise, show in the main activity UI that this contact on our list is now trying to start Shout?
     }
@@ -182,6 +171,21 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         }
     }
 
+    // Begin: Edge cases
 
+    private fun returnToExistingHandshakeUI(message: ShoutEncodableHandshakeMessage, session: ShoutSession, phoneNumber: String) {
+        TODO("Return to existing handshake")
+    }
+
+
+    private fun handleRedundantHandshake(message: ShoutEncodableHandshakeMessage.InvitationToShout, session: ShoutSession, phoneNumber: String) {
+        print("Warning: We received an invite to start a Shout relationship, but we already had one. It might be a repeat.")
+        if (session.localUserIsInviter) {
+            print("Warning: We initiated a handshake but now the other party is trying to initiate.")
+            // TODO: Work out situation with both parties trying to be Alice. Do we defer to the other user?
+            return
+        }
+        returnToExistingHandshakeUI(message, session, phoneNumber)
+    }
 
 }
