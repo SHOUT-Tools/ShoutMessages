@@ -240,7 +240,8 @@ class NewHandshakeViewModel: ViewModel() {
         _uiState.update { currentState ->
             currentState.copy(
                 hasFinishedHandshake = true,
-                isWaitingForOtherUser = false
+                isWaitingForOtherUser = false,
+                isVerifying = true
             )
         }
     }

@@ -128,7 +128,14 @@ class NewHandshakeActivity : SimpleActivity() {
     }
 
     private fun setupVerificationUI(state: HandshakeUiState) {
-        TODO("Set up verification")
+
+        binding.apply {
+            newShoutRelationshipHolder.visibility = View.GONE
+
+            proceedButton.setOnClickListener {
+                launchChatActivity(viewModel.phoneNumber!!, "")
+            }
+        }
     }
 
     fun setupExtras() {
