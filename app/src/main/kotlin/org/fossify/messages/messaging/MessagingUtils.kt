@@ -225,6 +225,7 @@ class MessagingUtils(val context: Context) {
 
     // Let Shout know that messages have gone out OK.
     fun letShoutKnowMessageHasSent() {
+        val id = getThreadIdFromLastKnownMessageSent
         val sentMessageEvent = HandshakeUIEvent.SMS_SENT
         incomingHandshakeUtils.handshakeEventBus.post(sentMessageEvent)
     }

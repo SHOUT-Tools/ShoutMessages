@@ -1,6 +1,8 @@
 package org.gisa.shout.services.content.handlers
 
 import android.content.Context
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.runBlocking
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.outgoingShoutUtils
@@ -37,7 +39,7 @@ class OutgoingHandshakeUtils(val context: Context) {
     fun dispatchHandshakeAction(event: ShoutHandshakeEvent) {
 
         if (event is ShoutHandshakeEvent.OutgoingHandshakeEvent) {
-            dispatchHandshakeMessage(event)
+            sendHandshakeMessage(event)
         }
         else {
             // Incoming handshake event, handled elsewhere
@@ -48,7 +50,7 @@ class OutgoingHandshakeUtils(val context: Context) {
 
     // Setting up and dispatching typesafe encoded handshake messages.
 
-    private fun dispatchHandshakeMessage(event: ShoutHandshakeEvent.OutgoingHandshakeEvent) {
+    private fun sendHandshakeMessage(event: ShoutHandshakeEvent.OutgoingHandshakeEvent) {
         if (event.phoneNumber == null) { throw Error("Needed phone number to send handshake SMS to but it was missing") }
 
         val action = event.action
@@ -65,7 +67,7 @@ class OutgoingHandshakeUtils(val context: Context) {
         val handshakeHitchedToContentMetadata = ContentMeta.hitchUpToPlainbytes(encodedHandshakeMessage, ShoutSMSCategory.HANDSHAKE)
         val handshakeHitchedToContentMetadataAsSendableBase64Text = Base64.getEncoder().encodeToString(handshakeHitchedToContentMetadata)
 
-        val shoutPseudoPrefix = "]00000"    // So it is correctly detected as Shout-related
+        val shoutPseudoPrefix = "]00000"    // So it is correctly detected as Shout-related. TODO: Handle this in a more sophisticated way.
 
         val readytoSendWithShoutTransport = "$shoutPseudoPrefix$handshakeHitchedToContentMetadataAsSendableBase64Text"
 
@@ -79,8 +81,6 @@ class OutgoingHandshakeUtils(val context: Context) {
                 address = event.phoneNumber
             )
 
-
-            // TODO: Fire off a bus event so the Activity knows the message sent OK or not and can retry if needed.
         }
 
 

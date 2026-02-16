@@ -13,14 +13,6 @@ import java.util.Base64
 import java.util.UUID
 
 
-enum class HandshakeUIEvent {
-    INVITATION_CAME_IN,
-    PUBLIC_KEY_CAME_IN,
-    SMS_SENT,
-    SMS_FAILED_TO_SEND,
-    SMS_READ
-}
-
 
 sealed class ShoutEncodableHandshakeMessage(): EncodableShoutMessage {
 

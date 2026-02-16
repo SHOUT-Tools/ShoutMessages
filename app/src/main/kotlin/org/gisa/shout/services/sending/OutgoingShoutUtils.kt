@@ -21,6 +21,9 @@ import org.gisa.shout.services.content.handlers.ShoutConversationRecord
 import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 import androidx.core.net.toUri
 import org.fossify.messages.extensions.getSessionId
+import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
+import org.gisa.shout.handshake.HandshakeUIEvent
+import org.gisa.shout.services.codec.models.HandshakeUIEvent
 
 /**
  * These functions add Shoutified encrypted text and data and control messages to the default sending functions in Messaging.
@@ -37,6 +40,7 @@ class OutgoingShoutUtils(val context: Context) {
     val transportDecodingUtils = context.transportDecodingUtils
     val messagingUtils = context.messagingUtils
     val chatMessageUtils = context.chatMessageUtils
+    val incomingHandshakeMessagesUtils = context.incomingHandshakeMessagesUtils
 
     val settings = context.getSendMessageSettings()
 
@@ -109,7 +113,7 @@ class OutgoingShoutUtils(val context: Context) {
         // TODO: If a Shout failed to send, show in UI with, e.g., error badge and greyed-out block
 
         // Most trustworthy source of thread ID
-        val threadId = getThreadIdFromLastSentMessage() ?: throw Error("Could not find threadID from last sent Shout SMS")
+        val threadId = getThreadIdForLastSentMessage() ?: throw Error("Could not find threadID from last sent Shout SMS")
 
         if (text.isNotEmpty()) {
             insertNewShoutForSentChatMessage(text, threadId, addresses.first())
@@ -122,7 +126,7 @@ class OutgoingShoutUtils(val context: Context) {
     }
 
     // If a Shout conversation has just started we may need to retrieve this
-    suspend fun getThreadIdFromLastSentMessage(): ThreadId? {
+    suspend fun getThreadIdForLastSentMessage(): ThreadId? {
         val content_uri = "content://sms/sent".toUri()
         val sortOrder = "date DESC LIMIT 1"
 
@@ -192,7 +196,7 @@ class OutgoingShoutUtils(val context: Context) {
     }
 
     // Handshakes are sent differently because they are not part of the same Shout transport protocol
-    fun sendHandshakeMessage(encodedHandshakeMessage: Ciphertext, address: String) {
+    suspend fun sendHandshakeMessage(encodedHandshakeMessage: Ciphertext, address: String) {
         val subId = Settings.DEFAULT_SUBSCRIPTION_ID
 
         // TODO: Handshake validation.
@@ -204,6 +208,16 @@ class OutgoingShoutUtils(val context: Context) {
             requireDeliveryReport = false
         )
 
+        postUIEventForSentMessage()
+    }
+
+    private suspend fun postUIEventForSentMessage() {
+        val threadId = getThreadIdForLastSentMessage()
+        incomingHandshakeMessagesUtils.handshakeEventBus.post(
+            HandshakeUIEvent.SmsSent()
+
+                HandshakeUIEvent(reliableThreadId)
+        )
 
     }
 

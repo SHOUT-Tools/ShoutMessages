@@ -57,6 +57,7 @@ data class ShoutSession (
 
     companion object {
 
+        // TODO: Make sure that thread ID is assigned here!!!!!!!!!!
         suspend fun establishWithContact(context: Context, isInviter: Boolean, phoneNumber: String, invitationHash: String? = null): ShoutSessionId? {
 
             val newSession = ShoutSession(

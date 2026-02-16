@@ -12,10 +12,6 @@ import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.interfaces.ShoutSessionsDao
-import org.fossify.messages.messaging.MessagingUtils
-import org.gisa.shout.Constants.HANDSHAKE_EVENT_INCOMING_INVITATION
-import org.gisa.shout.Constants.HANDSHAKE_EVENT_INCOMING_PUBLIC_KEY
-import org.gisa.shout.Constants.HANDSHAKE_EVENT_MESSAGE_FINISHED_SENDING
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.models.HandshakeUIEvent
@@ -58,7 +54,7 @@ data class AcceptanceState(
     var haveAcceptedInvitation: Boolean = false
 )
 
-class HandshakeViewModel: ViewModel() {
+class NewHandshakeViewModel: ViewModel() {
     val MAX_RETRIES = 3     // TODO: #lowpriority implement
 
     var shoutSessionDb: ShoutSessionsDao? = null

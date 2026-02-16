@@ -27,12 +27,9 @@ import org.fossify.messages.helpers.THREAD_ID
 import org.fossify.messages.helpers.THREAD_NUMBER
 import org.fossify.messages.helpers.THREAD_TEXT
 import org.fossify.messages.helpers.THREAD_TITLE
-import org.fossify.messages.messaging.MessagingUtils
 import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.services.codec.models.HandshakeUIEvent
-import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
-import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import kotlin.getValue
@@ -45,7 +42,7 @@ class NewHandshakeActivity : SimpleActivity() {
     val isInvitingParty: Boolean
         get() = viewModel.isInvitingParty == true
 
-    val viewModel: HandshakeViewModel by viewModels()
+    val viewModel: NewHandshakeViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         isMaterialActivity = true
