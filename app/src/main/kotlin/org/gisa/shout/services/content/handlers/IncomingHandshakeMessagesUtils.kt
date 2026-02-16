@@ -14,10 +14,10 @@ import org.fossify.messages.extensions.notificationUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.gisa.shout.Constants
+import org.gisa.shout.handshake.HandshakeUIEvent
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.models.ContentMeta
-import org.gisa.shout.services.codec.models.HandshakeUIEvent
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
 import org.greenrobot.eventbus.EventBus
 import java.security.PublicKey
@@ -132,12 +132,12 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
     private fun postInviteCameIn() {
         // TODO: Handle situation where you are already in some other handshake
-        val newEvent = HandshakeUIEvent.INVITATION_CAME_IN
+        val newEvent = HandshakeUIEvent.InvitationCameIn()
         EventBus.getDefault().post(newEvent)
     }
 
     private fun postPublicKeyCameIn() {
-        val newEvent = HandshakeUIEvent.PUBLIC_KEY_CAME_IN
+        val newEvent = HandshakeUIEvent.PublicKeyCameIn()
         postToEventBus(newEvent)
     }
 

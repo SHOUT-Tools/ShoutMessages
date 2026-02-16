@@ -12,9 +12,10 @@ import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.interfaces.ShoutSessionsDao
+import org.fossify.messages.models.shout.ThreadId
+import org.gisa.shout.handshake.HandshakeUIEvent
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
-import org.gisa.shout.services.codec.models.HandshakeUIEvent
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
@@ -245,8 +246,8 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
     // Called from @Subscribe in activity
-    fun handleSMSMessageFinishedSending() {
-        // TODO: Do appropriate stuff here.
+    fun handleSMSMessageFinishedSending(threadId: ThreadId) {
+        bindThreadIdToSession(threadId)
 
         incrementProgress()
 
@@ -290,6 +291,10 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
+    fun bindThreadIdToSession(threadId: ThreadId) {
+
+    }
+
     // Potentially called from @Subscribe in activity
     fun handleSMSMessageWasRead() {
 
@@ -325,10 +330,8 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
 
-
-    fun handleSmsFailedSending() {
-        TODO("Resend")
-//        outgoingHandshakeUtils!!.resend(event.smsText, event.address)
+    fun handleSmsFailedSending(text: String, address: String) {
+        outgoingHandshakeUtils!!.resend(text, address)
     }
 
     fun handleSmsWasRead() {
@@ -352,11 +355,7 @@ class NewHandshakeViewModel: ViewModel() {
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun handleIncomingUIEvent(event: HandshakeUIEvent) {
         when(event) {
-            HandshakeUIEvent.INVITATION_CAME_IN -> {
-                // TODO: Not yet supported, we're still doing this through the old Intent technique
-                // TODO: Retire the newIntent thing and handle everything here
-            }
-            HandshakeUIEvent.PUBLIC_KEY_CAME_IN -> {
+            is HandshakeUIEvent.PublicKeyCameIn -> {
                 if (isInvitingParty!!) {
                     handleIncomingAcceptanceOfInvite()
                 }
@@ -364,10 +363,18 @@ class NewHandshakeViewModel: ViewModel() {
                     handleIncomingReciprocalPublicKey()
                 }
             }
-
-            HandshakeUIEvent.SMS_SENT -> handleSMSMessageFinishedSending()
-            HandshakeUIEvent.SMS_FAILED_TO_SEND -> handleSmsFailedSending()
-            HandshakeUIEvent.SMS_READ -> handleSMSMessageWasRead()
+            is HandshakeUIEvent.SmsSent -> {
+                handleSMSMessageFinishedSending(event.threadId)
+            }
+            is HandshakeUIEvent.SmsRead -> {
+                handleSMSMessageWasRead()
+            }
+            is HandshakeUIEvent.SmsFailedToSend -> {
+                handleSmsFailedSending(event.text, event.address)
+            }
+            else -> {
+                TODO("Not supported yet")
+            }
         }
     }
 
