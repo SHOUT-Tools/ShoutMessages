@@ -9,6 +9,7 @@ import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.reassemblyUtils
 import org.fossify.messages.extensions.shoutMessagePartsDB
+import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.extensions.shoutsDB
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.shout.Shout
@@ -47,10 +48,12 @@ fun Message.seemsLikeShoutMessage(): Boolean {
     return SHOUT_METADATA_REGEX.containsMatchIn(this.body)
 }
 
+// TODO: Handshake messages should be handled in a different routine
 
 class TransportDecodingUtils(private val context: Context) {
     private val messagePartsDb = context.shoutMessagePartsDB
     private val shoutsDb = context.shoutsDB
+    private val sessionsDb = context.shoutSessionsDb
     private val reassemblyUtils = context.reassemblyUtils
     private val encryptionUtils = context.encryptionUtils
     private val decryptedMessageUtils = context.decryptedMessageUtils
@@ -74,7 +77,6 @@ class TransportDecodingUtils(private val context: Context) {
     // Main handler flow for SMS messages that may constitute Shout message parts
     suspend fun handleInShoutDecoder(message: Message, phoneNumber: String, threadId: ThreadId) {
         try {
-
             val transportMeta = getTransportMetaFromBody(message.body) ?: throw Exception("Could not retrieve transport meta from SMS message body.")
 
             val newMessagePart = messageToMessagePart(message) ?: throw Exception("Trouble creating a message part")
@@ -87,11 +89,13 @@ class TransportDecodingUtils(private val context: Context) {
                 completionState = getCompletionStatus(bufferId)
             }
 
+
+
             // TODO: As soon as we create the session, make sure we are sticking this ThreadId onto it!
-            val sessionId = getSessionIdForThreadId(threadId)
+            val sessionId = getSessionIdForThreadId(threadId)   // Needed in all cases except invitation to Shout.
 
             when (completionState) {
-                ShoutMessageCompletionStatus.COMPLETE -> decodeMessageUsingShoutTransportMeta(transportMeta, phoneNumber)
+                ShoutMessageCompletionStatus.COMPLETE -> decodeMessageUsingShoutTransportMeta(transportMeta, phoneNumber, sessionId, threadId)
                 is ShoutMessageCompletionStatus.INCOMPLETE_FINISHED_WITH_MISSING_PARTS -> handleIncompleteMessage(bufferId)
                 is ShoutMessageCompletionStatus.INCOMPLETE_NO_TERMINAL_YET -> return // Still waiting for remaining parts
                 else -> { return }
@@ -99,6 +103,10 @@ class TransportDecodingUtils(private val context: Context) {
         } catch(e: Exception) {
             Log.d("SHOUT", e.message ?: "Something went wrong in decoding this message.")
         }
+    }
+
+    private fun getSessionIdForThreadId(threadId: ThreadId): ShoutSessionId? {
+        shoutsDb
     }
 
     private fun handleIncompleteMessage(bufferId: BufferId) {
@@ -121,7 +129,7 @@ class TransportDecodingUtils(private val context: Context) {
 
     // TODO: Implement the same encoding on the other end.
 
-    suspend private fun decodeMessageUsingShoutTransportMeta(meta: ShoutTransportMeta, phoneNumber: String, sessionId: ShoutSessionId) {
+    suspend private fun decodeMessageUsingShoutTransportMeta(meta: ShoutTransportMeta, phoneNumber: String, sessionId: ShoutSessionId?, threadId: ThreadId) {
         val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.bufferId) ?: throw Error("Could not reassemble string")
         deletePartsWeUsedToAssemblePayload(meta.bufferId)
 
@@ -129,8 +137,9 @@ class TransportDecodingUtils(private val context: Context) {
             incomingHandshakeMessagesUtils.handleMessageBody(completePayloadString, sessionId, phoneNumber)
         }
         else {
+            if (sessionId == null) { throw Error("We received an encrypted message but had no session ID available to decrypt with") }
             val decryptedBytes = decryptReassembledString(completePayloadString, sessionId)
-            decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedBytes, phoneNumber, sessionId)
+            decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedBytes, phoneNumber, threadId, sessionId)
         }
 
     }

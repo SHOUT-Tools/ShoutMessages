@@ -52,7 +52,7 @@ class DecryptedMessageUtils(val context: Context) {
     val contentMessageUtils = context.chatMessageUtils
     val isPrototypeMode = Constants.PROTOTYPE_MODE
 
-    suspend fun handleFreshlyDecryptedMessage(decryptedBytes: ByteArray, phoneNumber: String, threadId: ThreadId) {
+    suspend fun handleFreshlyDecryptedMessage(decryptedBytes: ByteArray, phoneNumber: String, threadId: ThreadId, sessionId: ShoutSessionId) {
         val contentMeta = ContentMeta.decodeAtStartOfBody(decryptedBytes)
         val length = contentMeta.length // TODO: Use for looping through multiple short messages
 
