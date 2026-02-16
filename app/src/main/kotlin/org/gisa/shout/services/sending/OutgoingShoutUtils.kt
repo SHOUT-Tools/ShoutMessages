@@ -23,7 +23,6 @@ import androidx.core.net.toUri
 import org.fossify.messages.extensions.getSessionId
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.gisa.shout.handshake.HandshakeUIEvent
-import org.gisa.shout.services.codec.models.HandshakeUIEvent
 
 /**
  * These functions add Shoutified encrypted text and data and control messages to the default sending functions in Messaging.
@@ -211,14 +210,13 @@ class OutgoingShoutUtils(val context: Context) {
         postUIEventForSentMessage()
     }
 
+
+    // We broadcast thread ID so it can glue to the Session
     private suspend fun postUIEventForSentMessage() {
-        val threadId = getThreadIdForLastSentMessage()
+        val threadId = getThreadIdForLastSentMessage() ?: throw Error("Could not get thread ID for sent Shout message")
         incomingHandshakeMessagesUtils.handshakeEventBus.post(
-            HandshakeUIEvent.SmsSent()
-
-                HandshakeUIEvent(reliableThreadId)
+            HandshakeUIEvent.SmsSent(threadId)
         )
-
     }
 
     fun sendRatchetMessage() {

@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.interfaces.ShoutSessionsDao
@@ -258,6 +259,7 @@ class NewHandshakeViewModel: ViewModel() {
         var newBlurb: String = "New blurb"
 
         if (isInvitingParty!!) {
+            // If we just sent our invitation...
             if (invitationState.haveInvited && !invitationState.haveSentPublicKey) {
                 newSubheadline = "Invitation Sent"
                 newBlurb = "Waiting for them to reply."
@@ -265,6 +267,8 @@ class NewHandshakeViewModel: ViewModel() {
                 isFinishedBool = false
                 isWaitingBool = true
             } else {
+
+            // If we just sent our public key...
                 newSubheadline = "All set."
                 newBlurb = "Your secret code has been sent."
                 isFinishedBool = true
@@ -274,7 +278,7 @@ class NewHandshakeViewModel: ViewModel() {
         else {
             newSubheadline = "Just one more thing"
             newBlurb = "You shared your secret code, now we just need theirs."
-            // You have sent your public key. That is the only situation here
+            // You have sent your public key.
             isFinishedBool = true
             isWaitingBool = false
         }
@@ -291,8 +295,12 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
+    // The SMS threadID is not available reliably until after the first message has been sent.
     fun bindThreadIdToSession(threadId: ThreadId) {
-
+        session?.threadId = threadId
+        session?.also {
+            shoutSessionDb.insertOrUpdate(it)
+        }
     }
 
     // Potentially called from @Subscribe in activity
@@ -384,6 +392,8 @@ class NewHandshakeViewModel: ViewModel() {
             shoutSessionDb?.deleteShoutSession(it)
         }
     }
+
+
 
     // Begin: Edge cases
 

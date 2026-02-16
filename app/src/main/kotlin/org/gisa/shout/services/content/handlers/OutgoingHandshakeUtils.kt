@@ -1,12 +1,14 @@
 package org.gisa.shout.services.content.handlers
 
 import android.content.Context
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.outgoingShoutUtils
 import org.fossify.messages.extensions.securePrefs
+import org.fossify.messages.extensions.shoutSessionsDb
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
@@ -33,6 +35,7 @@ class OutgoingHandshakeUtils(val context: Context) {
     private val keyAgreementUtils = context.keyAgreementUtils
     private val outgoingShoutUtils = context.outgoingShoutUtils
     private val securePrefs = context.securePrefs
+    private val sessionDb = context.shoutSessionsDb
 
 
 
@@ -80,7 +83,6 @@ class OutgoingHandshakeUtils(val context: Context) {
                 readytoSendWithShoutTransport,
                 address = event.phoneNumber
             )
-
         }
 
 
@@ -102,6 +104,7 @@ class OutgoingHandshakeUtils(val context: Context) {
         val publicKey = securePrefs.getLongtermPublicKeyForConvo(sessionId)
         return ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey(publicKey)
     }
+
 
     fun resend(text: String, address: String) {
         outgoingShoutUtils.sendHandshakeMessage(text, address)
