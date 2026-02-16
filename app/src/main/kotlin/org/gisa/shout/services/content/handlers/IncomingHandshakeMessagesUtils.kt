@@ -61,8 +61,8 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
         when (message) {
             is ShoutEncodableHandshakeMessage.InvitationToShout ->  handleIncomingInvitation(message, shoutSession, phoneNumber)
-            is ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey -> handleAcceptanceFromOtherEnd(message, shoutSession, phoneNumber)
-            is ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey -> handleCompletionOfHandshake(message, shoutSession, phoneNumber)
+            is ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey -> handleAcceptanceFromOtherEnd(message, shoutSession!!, phoneNumber)
+            is ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey -> handleCompletionOfHandshake(message, shoutSession!!, phoneNumber)
             null -> throw Exception("Could not categorize incoming encoded handshake step")
         }
     }
@@ -85,28 +85,17 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
      */
 
     // For inviter: They have sent us their public key and their session ID.
-    private fun handleAcceptanceFromOtherEnd(message: ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey, shoutSession: ShoutSession?, phoneNumber: String) {
-        if (shoutSession == null) {
-            throw Error("The other party accepted our invitation, but no Shout relationship was ready to manage this.")
+    private suspend fun handleAcceptanceFromOtherEnd(message: ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey, shoutSession: ShoutSession, phoneNumber: String) {
+        if (shoutSession.localUserIsInviter) {
+            stashRemoteKeyAndAgreeOnSecret(message.key, message.sessionId, shoutSession!!)
+            postPublicKeyCameIn()
+        } else {
+            throw Exception("The handshake is out of order. The Shout Relationship was not in a valid handshake state when the first public key came in.")
         }
-
-        coroutineScope.launch {
-            if (shoutSession!!.localUserIsInviter) {
-                stashRemoteKeyAndAgreeOnSecret(message.key, message.sessionId, shoutSession!!)
-                postPublicKeyCameIn()
-            } else {
-                throw Exception("The handshake is out of order. The Shout Relationship was not in a valid handshake state when the first public key came in.")
-            }
-        }
-
-
     }
 
     // For invitee: They have sent us their public key
-    private fun handleCompletionOfHandshake(message: ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey, shoutSession: ShoutSession?, phoneNumber: String) {
-        if (shoutSession == null) {
-            throw Exception("No Shout relationship was ready when the other party reciprocated with a public key.")
-        }
+    private suspend fun handleCompletionOfHandshake(message: ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey, shoutSession: ShoutSession, phoneNumber: String) {
         if (!shoutSession.localUserIsInviter) {
             stashReciprocalKeyAndAgreeOnSecret(message.key, shoutSession.id!!)
             postPublicKeyCameIn()
@@ -141,7 +130,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     }
 
     private fun postToEventBus(event: HandshakeUIEvent) {
-
+        EventBus.getDefault().post(event)
     }
 
 
@@ -159,12 +148,12 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     // Begin: Bookkeeping of keys
 
     private fun stashRemoteKeyAndAgreeOnSecret(key: PublicKey, incomingSessionId: UUID, shoutSession: ShoutSession) {
-        if (shoutSession.remoteSessionUuid != null) {
-            if (shoutSession.remoteSessionUuid != incomingSessionId.toString()) {
-                throw Error("Tried to assign a session ID but there was a different one already")
-            }
-            print("Warning: The session ID was somehow assigned already but a repeated ID came in.")
-        }
+//        if (shoutSession.remoteSessionUuid != null) {
+//            if (shoutSession.remoteSessionUuid != incomingSessionId.toString()) {
+//                throw Error("Tried to assign a session ID but there was a different one already")
+//            }
+//            print("Warning: The session ID was somehow assigned already but a repeated ID came in.")
+//        }
         combineRemoteAndLocalKeysIntoSharedSecret(key, shoutSession.id!!)
     }
 
