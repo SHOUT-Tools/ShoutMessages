@@ -60,7 +60,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
             val message = ShoutEncodableHandshakeMessage.decode(handshakePayload)
             var shoutSession: ShoutSession? = null
 
-            if (!message is ShoutEncodableHandshakeMessage.InvitationToShout) {
+            if (message !is ShoutEncodableHandshakeMessage.InvitationToShout) {
                 if (sessionId == null) { throw Error("Couldn't find the session ID needed to handle a handshake message") }
                 runBlocking {
                     shoutSession = ShoutSession.attemptToFindExistingShoutSession(sessionId, phoneNumber, context)

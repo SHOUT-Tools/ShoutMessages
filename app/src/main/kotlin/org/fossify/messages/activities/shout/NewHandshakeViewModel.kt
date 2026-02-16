@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.interfaces.ShoutSessionsDao
@@ -151,7 +150,7 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-    fun reset() {
+    suspend fun reset() {
         if (isInvitingParty!!) {
             _uiState.value = initialUiStateForInviting
         }
@@ -163,7 +162,7 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
     // Button actions
-    fun sendInvitation() {
+    suspend fun sendInvitation() {
         incrementProgress()
 
         _uiState.update { currentState ->
@@ -184,7 +183,7 @@ class NewHandshakeViewModel: ViewModel() {
         outgoingHandshakeUtils!!.dispatchHandshakeAction(handshakeEvent)
     }
 
-    fun sendPublicKey() {
+    suspend fun sendPublicKey() {
         incrementProgress()
 
         _uiState.update { currentState ->
@@ -213,7 +212,7 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
 
-    private fun handleIncomingAcceptanceOfInvite() {
+    private suspend fun handleIncomingAcceptanceOfInvite() {
         // We have received their public key and stashed it elsewhere in Utils. Now we are sending our public key.
 
         incrementProgress()
@@ -235,7 +234,7 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-    private fun handleIncomingReciprocalPublicKey() {
+    private suspend fun handleIncomingReciprocalPublicKey() {
         incrementProgress()
 
         _uiState.update { currentState ->
@@ -338,11 +337,11 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
 
-    fun handleSmsFailedSending(text: String, address: String) {
+    suspend fun handleSmsFailedSending(text: String, address: String) {
         outgoingHandshakeUtils!!.resend(text, address)
     }
 
-    fun handleSmsWasRead() {
+    suspend fun handleSmsWasRead() {
         val newBlurb = if (isInvitingParty!!) {
             if (invitationState.haveSentPublicKey) {
                 "They have received your secret code"
@@ -362,26 +361,31 @@ class NewHandshakeViewModel: ViewModel() {
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun handleIncomingUIEvent(event: HandshakeUIEvent) {
-        when(event) {
-            is HandshakeUIEvent.PublicKeyCameIn -> {
-                if (isInvitingParty!!) {
-                    handleIncomingAcceptanceOfInvite()
+        viewModelScope.launch(Dispatchers.IO) {
+            when (event) {
+                is HandshakeUIEvent.PublicKeyCameIn -> {
+                    if (isInvitingParty!!) {
+                        handleIncomingAcceptanceOfInvite()
+                    } else {
+                        handleIncomingReciprocalPublicKey()
+                    }
                 }
-                else {
-                    handleIncomingReciprocalPublicKey()
+
+                is HandshakeUIEvent.SmsSent -> {
+                    handleSMSMessageFinishedSending(event.threadId)
                 }
-            }
-            is HandshakeUIEvent.SmsSent -> {
-                handleSMSMessageFinishedSending(event.threadId)
-            }
-            is HandshakeUIEvent.SmsRead -> {
-                handleSMSMessageWasRead()
-            }
-            is HandshakeUIEvent.SmsFailedToSend -> {
-                handleSmsFailedSending(event.text, event.address)
-            }
-            else -> {
-                TODO("Not supported yet")
+
+                is HandshakeUIEvent.SmsRead -> {
+                    handleSMSMessageWasRead()
+                }
+
+                is HandshakeUIEvent.SmsFailedToSend -> {
+                    handleSmsFailedSending(event.text, event.address)
+                }
+
+                else -> {
+                    TODO("Not supported yet")
+                }
             }
         }
     }

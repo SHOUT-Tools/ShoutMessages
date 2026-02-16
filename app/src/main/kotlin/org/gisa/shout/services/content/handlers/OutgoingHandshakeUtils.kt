@@ -3,7 +3,6 @@ package org.gisa.shout.services.content.handlers
 import android.content.Context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.runBlocking
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.outgoingShoutUtils
@@ -39,7 +38,7 @@ class OutgoingHandshakeUtils(val context: Context) {
 
 
 
-    fun dispatchHandshakeAction(event: ShoutHandshakeEvent) {
+    suspend fun dispatchHandshakeAction(event: ShoutHandshakeEvent) {
 
         if (event is ShoutHandshakeEvent.OutgoingHandshakeEvent) {
             sendHandshakeMessage(event)
@@ -53,7 +52,7 @@ class OutgoingHandshakeUtils(val context: Context) {
 
     // Setting up and dispatching typesafe encoded handshake messages.
 
-    private fun sendHandshakeMessage(event: ShoutHandshakeEvent.OutgoingHandshakeEvent) {
+    private suspend fun sendHandshakeMessage(event: ShoutHandshakeEvent.OutgoingHandshakeEvent) {
         if (event.phoneNumber == null) { throw Error("Needed phone number to send handshake SMS to but it was missing") }
 
         val action = event.action
@@ -76,15 +75,10 @@ class OutgoingHandshakeUtils(val context: Context) {
 
         // TODO: Any obfuscation
 
-        // TODO: Consistent coroutine use
-        ensureBackgroundThread {
-
-            outgoingShoutUtils.sendHandshakeMessage(
-                readytoSendWithShoutTransport,
-                address = event.phoneNumber
-            )
-        }
-
+        outgoingShoutUtils.sendHandshakeMessage(
+            readytoSendWithShoutTransport,
+            address = event.phoneNumber
+        )
 
     }
 
@@ -106,7 +100,7 @@ class OutgoingHandshakeUtils(val context: Context) {
     }
 
 
-    fun resend(text: String, address: String) {
+    suspend fun resend(text: String, address: String) {
         outgoingShoutUtils.sendHandshakeMessage(text, address)
     }
 

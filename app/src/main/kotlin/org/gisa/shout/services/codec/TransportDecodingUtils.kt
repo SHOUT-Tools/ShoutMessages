@@ -92,7 +92,6 @@ class TransportDecodingUtils(private val context: Context) {
             }
 
 
-
             // TODO: As soon as we create the session, make sure we are sticking this ThreadId onto it!
             val sessionId = getSessionIdForThreadId(threadId)   // Needed in all cases except invitation to Shout.
 
@@ -107,12 +106,10 @@ class TransportDecodingUtils(private val context: Context) {
         }
     }
 
-    private fun getSessionIdForThreadId(threadId: ThreadId): ShoutSessionId? {
+    private suspend fun getSessionIdForThreadId(threadId: ThreadId): ShoutSessionId? {
         var session: ShoutSession?
 
-        runBlocking {
-            session = sessionsDb.getShoutSessionWithThreadId(threadId)
-        }
+        session = sessionsDb.getShoutSessionWithThreadId(threadId)
 
         return session?.id
     }
