@@ -18,7 +18,7 @@ import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
-import org.gisa.shout.services.content.handlers.ShoutHandshakeEvent
+import org.gisa.shout.services.content.handlers.ShoutHandshakeAction
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import kotlin.math.ceil
@@ -179,8 +179,8 @@ class NewHandshakeViewModel: ViewModel() {
         val sessionId = session?.id ?: throw Exception("No session ID was available when sending an invitation")
         val phone = phoneNumber ?: throw Exception("No phone number was available when sending an invitation")
 
-        val handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, sessionId, phone)
-        outgoingHandshakeUtils!!.dispatchHandshakeAction(handshakeEvent)
+        val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, sessionId, phone)
+        outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent)
     }
 
     suspend fun sendPublicKey() {
@@ -200,15 +200,17 @@ class NewHandshakeViewModel: ViewModel() {
         val sessionId = session?.id ?: throw Exception("No session ID was available when sending a public key")
         val phone = phoneNumber ?: throw Exception("No phone number was available when sending a public key")
 
-        var handshakeEvent: ShoutHandshakeEvent?
+        var handshakeEvent: ShoutHandshakeAction?
 
         if (isInvitingParty!!) {
-            handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY, sessionId, phone)
+            handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY, sessionId, phone)
+            invitationState.haveSentPublicKey = true
         }
         else {
-            handshakeEvent = ShoutHandshakeEvent.OutgoingHandshakeEvent(ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY, sessionId, phone)
+            handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY, sessionId, phone)
+            acceptanceState.haveSentPublicKey = true
         }
-        outgoingHandshakeUtils!!.dispatchHandshakeAction(handshakeEvent)
+        outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent)
     }
 
 
@@ -260,7 +262,7 @@ class NewHandshakeViewModel: ViewModel() {
 
         if (isInvitingParty!!) {
             // If we just sent our invitation...
-            if (invitationState.haveInvited && !invitationState.haveSentPublicKey) {
+            if (!invitationState.haveSentPublicKey) {
                 newSubheadline = "Invitation Sent"
                 newBlurb = "Waiting for them to reply."
 
@@ -283,6 +285,8 @@ class NewHandshakeViewModel: ViewModel() {
             isWaitingBool = false
         }
 
+        val isVerifying = isFinishedBool
+
         _uiState.update { currentState ->
             currentState.copy(
                 subheadline = newSubheadline,
@@ -290,7 +294,8 @@ class NewHandshakeViewModel: ViewModel() {
                 progress = getProgressPercentage(),
                 hasFinishedHandshake = isFinishedBool,
                 isSending = false,
-                isWaitingForOtherUser = isWaitingBool
+                isWaitingForOtherUser = isWaitingBool,
+                isVerifying = isFinishedBool
             )
         }
     }
@@ -325,13 +330,6 @@ class NewHandshakeViewModel: ViewModel() {
         return ceil(percentageNumber).toInt()
     }
 
-    private fun launchVerification() {
-        _uiState.update { currentState ->
-            currentState.copy(
-                isVerifying = true
-            )
-        }
-    }
 
     private fun incrementProgress() {
         progressStep += 1

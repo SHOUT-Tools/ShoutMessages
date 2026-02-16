@@ -131,6 +131,7 @@ class NewHandshakeActivity : SimpleActivity() {
 
         binding.apply {
             newShoutRelationshipHolder.visibility = View.GONE
+            verificationHolder.visibility = View.VISIBLE
 
             proceedButton.setOnClickListener {
                 launchChatActivity(viewModel.phoneNumber!!, "")

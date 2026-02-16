@@ -1,9 +1,6 @@
 package org.gisa.shout.services.content.handlers
 
 import android.content.Context
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.coroutineScope
-import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.outgoingShoutUtils
 import org.fossify.messages.extensions.securePrefs
@@ -20,9 +17,9 @@ interface EncodableShoutMessage {
     fun toBytes(): ByteArray
 }
 
-sealed class ShoutHandshakeEvent {
-    class IncomingHandshakeEvent(val message: ShoutHandshakeMessage, val sessionId: ShoutSessionId, val phoneNumber: String): ShoutHandshakeEvent()
-    class OutgoingHandshakeEvent(val action: ShoutHandshakeCode, val sessionId: ShoutSessionId, val phoneNumber: String) : ShoutHandshakeEvent()
+sealed class ShoutHandshakeAction {
+    class IncomingHandshakeEvent(val message: ShoutHandshakeMessage, val sessionId: ShoutSessionId, val phoneNumber: String): ShoutHandshakeAction()
+    class OutgoingHandshakeEvent(val action: ShoutHandshakeCode, val sessionId: ShoutSessionId, val phoneNumber: String) : ShoutHandshakeAction()
 }
 
 
@@ -38,9 +35,9 @@ class OutgoingHandshakeUtils(val context: Context) {
 
 
 
-    suspend fun dispatchHandshakeAction(event: ShoutHandshakeEvent) {
+    suspend fun performHandshakeAction(event: ShoutHandshakeAction) {
 
-        if (event is ShoutHandshakeEvent.OutgoingHandshakeEvent) {
+        if (event is ShoutHandshakeAction.OutgoingHandshakeEvent) {
             sendHandshakeMessage(event)
         }
         else {
@@ -52,7 +49,7 @@ class OutgoingHandshakeUtils(val context: Context) {
 
     // Setting up and dispatching typesafe encoded handshake messages.
 
-    private suspend fun sendHandshakeMessage(event: ShoutHandshakeEvent.OutgoingHandshakeEvent) {
+    private suspend fun sendHandshakeMessage(event: ShoutHandshakeAction.OutgoingHandshakeEvent) {
         if (event.phoneNumber == null) { throw Error("Needed phone number to send handshake SMS to but it was missing") }
 
         val action = event.action

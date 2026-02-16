@@ -3,6 +3,7 @@ package org.gisa.shout.services.content.handlers
 import android.content.Context
 import android.util.Base64
 import android.util.Base64.NO_WRAP
+import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -58,6 +59,8 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
             if (sessionId == null) { throw Error("Couldn't find the session ID needed to handle a handshake message") }
             shoutSession = ShoutSession.attemptToFindExistingShoutSession(sessionId, phoneNumber, context)
         }
+
+        Log.d("SHOUT", "Received incoming handshake event: $message")
 
         when (message) {
             is ShoutEncodableHandshakeMessage.InvitationToShout ->  handleIncomingInvitation(message, shoutSession, phoneNumber)
