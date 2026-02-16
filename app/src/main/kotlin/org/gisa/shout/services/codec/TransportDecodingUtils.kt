@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Base64
 import android.util.Base64.NO_WRAP
 import android.util.Log
+import kotlinx.coroutines.runBlocking
 import org.fossify.messages.extensions.decryptedMessageUtils
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
@@ -20,6 +21,7 @@ import org.gisa.shout.Constants
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutMessageCompletionStatus
 import org.gisa.shout.models.ShoutMessagePart
+import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.content.handlers.ShoutSMSCategory
@@ -106,7 +108,13 @@ class TransportDecodingUtils(private val context: Context) {
     }
 
     private fun getSessionIdForThreadId(threadId: ThreadId): ShoutSessionId? {
-        shoutsDb
+        var session: ShoutSession?
+
+        runBlocking {
+            session = sessionsDb.getShoutSessionWithThreadId(threadId)
+        }
+
+        return session?.id
     }
 
     private fun handleIncompleteMessage(bufferId: BufferId) {
