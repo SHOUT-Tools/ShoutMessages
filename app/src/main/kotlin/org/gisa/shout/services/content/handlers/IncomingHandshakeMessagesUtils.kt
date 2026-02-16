@@ -47,26 +47,23 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
     // Starting point for incoming handshake messages
     // The sessionID is optional only if it is an initial invitation message
-    fun handleMessageBody(body: String, sessionId: ShoutSessionId?, phoneNumber: String) {
+    suspend fun handleMessageBody(body: String, sessionId: ShoutSessionId?, phoneNumber: String) {
         val bytes = Base64.decode(body, NO_WRAP)
-        ensureBackgroundThread {
-            val handshakePayload = ContentMeta.unhitchFromPlainbytes(bytes)
-            val message = ShoutEncodableHandshakeMessage.decode(handshakePayload)
-            var shoutSession: ShoutSession? = null
 
-            if (message !is ShoutEncodableHandshakeMessage.InvitationToShout) {
-                if (sessionId == null) { throw Error("Couldn't find the session ID needed to handle a handshake message") }
-                runBlocking {
-                    shoutSession = ShoutSession.attemptToFindExistingShoutSession(sessionId, phoneNumber, context)
-                }
-            }
+        val handshakePayload = ContentMeta.unhitchFromPlainbytes(bytes)
+        val message = ShoutEncodableHandshakeMessage.decode(handshakePayload)
+        var shoutSession: ShoutSession? = null
 
-            when (message) {
-                is ShoutEncodableHandshakeMessage.InvitationToShout ->  handleIncomingInvitation(message, shoutSession, phoneNumber)
-                is ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey -> handleAcceptanceFromOtherEnd(message, shoutSession, phoneNumber)
-                is ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey -> handleCompletionOfHandshake(message, shoutSession, phoneNumber)
-                null -> throw Exception("Could not categorize incoming encoded handshake step")
-            }
+        if (message !is ShoutEncodableHandshakeMessage.InvitationToShout) {
+            if (sessionId == null) { throw Error("Couldn't find the session ID needed to handle a handshake message") }
+            shoutSession = ShoutSession.attemptToFindExistingShoutSession(sessionId, phoneNumber, context)
+        }
+
+        when (message) {
+            is ShoutEncodableHandshakeMessage.InvitationToShout ->  handleIncomingInvitation(message, shoutSession, phoneNumber)
+            is ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey -> handleAcceptanceFromOtherEnd(message, shoutSession, phoneNumber)
+            is ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey -> handleCompletionOfHandshake(message, shoutSession, phoneNumber)
+            null -> throw Exception("Could not categorize incoming encoded handshake step")
         }
     }
 

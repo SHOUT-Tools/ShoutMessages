@@ -134,7 +134,7 @@ class TransportDecodingUtils(private val context: Context) {
 
     // TODO: Implement the same encoding on the other end.
 
-    suspend private fun decodeMessageUsingShoutTransportMeta(meta: ShoutTransportMeta, phoneNumber: String, sessionId: ShoutSessionId?, threadId: ThreadId) {
+    private suspend fun decodeMessageUsingShoutTransportMeta(meta: ShoutTransportMeta, phoneNumber: String, sessionId: ShoutSessionId?, threadId: ThreadId) {
         val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.bufferId) ?: throw Error("Could not reassemble string")
         deletePartsWeUsedToAssemblePayload(meta.bufferId)
 
