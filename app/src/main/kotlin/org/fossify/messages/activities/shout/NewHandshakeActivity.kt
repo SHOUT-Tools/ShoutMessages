@@ -30,6 +30,7 @@ import org.fossify.messages.helpers.THREAD_TITLE
 import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.handshake.HandshakeUIEvent
+import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import kotlin.getValue
@@ -90,11 +91,11 @@ class NewHandshakeActivity : SimpleActivity() {
     }
 
     private fun registerForHandshakeEvents() {
-        incomingHandshakeMessagesUtils.handshakeEventBus.register(this)
+        EventBus.getDefault().register(this)
     }
 
     private fun unregisterFromHandshakeEvents() {
-        incomingHandshakeMessagesUtils.handshakeEventBus.unregister(this)
+        EventBus.getDefault().unregister(this)
     }
 
     private fun setupHandshakeUI(state: HandshakeUiState) {
@@ -181,7 +182,6 @@ class NewHandshakeActivity : SimpleActivity() {
         }
     }
 
-    // TODO: Move logic into viewModel
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun handleIncomingUIEvent(newEvent: HandshakeUIEvent) {
         print("Handling incoming handshake UI event: ${newEvent.toString()}")

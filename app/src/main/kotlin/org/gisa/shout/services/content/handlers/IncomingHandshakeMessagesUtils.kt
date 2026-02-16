@@ -45,12 +45,6 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
     val isPrototypeMode = Constants.PROTOTYPE_MODE
 
-    val handshakeEventBus: EventBus = EventBus
-        .builder()
-        .logNoSubscriberMessages(true)
-        .sendNoSubscriberEvent(true)
-        .build();
-
     // Starting point for incoming handshake messages
     // The sessionID is optional only if it is an initial invitation message
     fun handleMessageBody(body: String, sessionId: ShoutSessionId?, phoneNumber: String) {
@@ -149,6 +143,10 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         postToEventBus(newEvent)
     }
 
+    private fun postToEventBus(event: HandshakeUIEvent) {
+
+    }
+
 
     // Begin: Notifications
 
@@ -204,7 +202,5 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         returnToExistingHandshakeUI(message, session, phoneNumber)
     }
 
-    private fun postToEventBus(event: HandshakeUIEvent) {
-        handshakeEventBus.post(event)
-    }
+
 }

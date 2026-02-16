@@ -238,7 +238,7 @@ class MessagingUtils(val context: Context) {
 //
     fun letShoutKnowAboutFailedSend(smsText: String, address: String) {
         val event = HandshakeUIEvent.SmsFailedToSend(smsText, address)
-        incomingHandshakeUtils.handshakeEventBus.post(event)
+        EventBus.getDefault().post(event)
     }
 
 
