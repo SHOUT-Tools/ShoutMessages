@@ -299,7 +299,7 @@ class NewHandshakeViewModel: ViewModel() {
     fun bindThreadIdToSession(threadId: ThreadId) {
         session?.threadId = threadId
         session?.also {
-            shoutSessionDb.insertOrUpdate(it)
+            shoutSessionDb?.insertOrUpdate(it)
         }
     }
 
@@ -392,6 +392,7 @@ class NewHandshakeViewModel: ViewModel() {
             shoutSessionDb?.deleteShoutSession(it)
         }
     }
+
 
 
 

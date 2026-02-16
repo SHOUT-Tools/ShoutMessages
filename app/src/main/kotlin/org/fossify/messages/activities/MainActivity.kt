@@ -89,7 +89,6 @@ import org.gisa.shout.models.ShoutSession
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.dialogs.SecurityWarningAlphaFragment
-import org.gisa.shout.services.codec.models.HandshakeUIEvent
 
 
 class MainActivity : SimpleActivity() {

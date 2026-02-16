@@ -125,21 +125,6 @@ class OutgoingShoutUtils(val context: Context) {
     }
 
     // If a Shout conversation has just started we may need to retrieve this
-    suspend fun getThreadIdForLastSentMessage(): ThreadId? {
-        val content_uri = "content://sms/sent".toUri()
-        val sortOrder = "date DESC LIMIT 1"
-
-        var threadId:Long? = null
-
-        val cursor = context.contentResolver.query(content_uri, null, null, null, sortOrder)?.use {
-            if (it.moveToFirst()) {
-                val body = it.getString(it.getColumnIndexOrThrow("body"))
-                threadId = it.getLong(it.getColumnIndexOrThrow("thread_id"))
-            }
-        }
-
-        return threadId
-    }
 
     suspend fun insertNewShoutForSentChatMessage(text: String, threadId: ThreadId, phoneNumber: String) {
         val session = ShoutSession.attemptToFindExistingShoutSession(threadId, phoneNumber, context) ?: throw Error("Could not find Shout session when creating a new Shout ")
@@ -250,6 +235,22 @@ class OutgoingShoutUtils(val context: Context) {
     private fun canFormValidMessagePart(outgoingString: String, phoneNumber: String): Boolean {
         val newMessagePart = transportDecodingUtils.bodyTextToMessagePart(outgoingString, message=null, phoneNumber=phoneNumber)
         return (newMessagePart != null)
+    }
+
+    suspend fun getThreadIdForLastSentMessage(): ThreadId? {
+        val content_uri = "content://sms/sent".toUri()
+        val sortOrder = "date DESC LIMIT 1"
+
+        var threadId:Long? = null
+
+        val cursor = context.contentResolver.query(content_uri, null, null, null, sortOrder)?.use {
+            if (it.moveToFirst()) {
+                val body = it.getString(it.getColumnIndexOrThrow("body"))
+                threadId = it.getLong(it.getColumnIndexOrThrow("thread_id"))
+            }
+        }
+
+        return threadId
     }
 
     // TODO: DRY, is there a good utility class for this?

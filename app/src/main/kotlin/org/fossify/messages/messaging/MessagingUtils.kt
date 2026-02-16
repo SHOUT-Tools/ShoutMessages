@@ -10,6 +10,7 @@ import android.provider.Telephony.Sms
 import android.telephony.SmsManager
 import android.telephony.SmsMessage
 import android.widget.Toast
+import androidx.core.net.toUri
 import com.klinker.android.send_message.Message
 import com.klinker.android.send_message.Settings
 import com.klinker.android.send_message.Transaction
@@ -22,9 +23,10 @@ import org.fossify.messages.extensions.isPlainTextMimeType
 import org.fossify.messages.extensions.smsSender
 import org.fossify.messages.messaging.SmsException.Companion.ERROR_PERSISTING_MESSAGE
 import org.fossify.messages.models.Attachment
+import org.fossify.messages.models.shout.ThreadId
 import org.fossify.messages.receivers.MmsSentReceiver
 import org.fossify.messages.receivers.SendStatusReceiver
-import org.gisa.shout.services.codec.models.HandshakeUIEvent
+import org.gisa.shout.handshake.HandshakeUIEvent
 import org.greenrobot.eventbus.EventBus
 
 class MessagingUtils(val context: Context) {
@@ -120,7 +122,6 @@ class MessagingUtils(val context: Context) {
                     subId = subId, destination = address, body = text, serviceCenter = null,
                     requireDeliveryReport = requireDeliveryReport, messageUri = messageUri
                 )
-                letShoutKnowMessageHasSent()
             } catch (e: Exception) {
                 updateSmsMessageSendingStatus(messageUri, Sms.Outbox.MESSAGE_TYPE_FAILED)
                 letShoutKnowAboutFailedSend(text, address)
@@ -224,21 +225,22 @@ class MessagingUtils(val context: Context) {
     }
 
     // Let Shout know that messages have gone out OK.
-    fun letShoutKnowMessageHasSent() {
-        val id = getThreadIdFromLastKnownMessageSent
-        val sentMessageEvent = HandshakeUIEvent.SMS_SENT
-        incomingHandshakeUtils.handshakeEventBus.post(sentMessageEvent)
-    }
-
-    fun letShoutKnowMessageHasBeenRead() {
-        val event = HandshakeUIEvent.SMS_READ
-        incomingHandshakeUtils.handshakeEventBus.post(event)
-    }
-
+//    fun letShoutKnowMessageHasSent() {
+//        val id = getThreadIdForLastSentMessage()
+//        val sentMessageEvent = HandshakeUIEvent.SmsSent(id)()
+//        incomingHandshakeUtils.handshakeEventBus.post(sentMessageEvent)
+//    }
+//
+//    fun letShoutKnowMessageHasBeenRead() {
+//        val event = HandshakeUIEvent.SMS_READ
+//        incomingHandshakeUtils.handshakeEventBus.post(event)
+//    }
+//
     fun letShoutKnowAboutFailedSend(smsText: String, address: String) {
-        val event = HandshakeUIEvent.SMS_FAILED_TO_SEND
+        val event = HandshakeUIEvent.SmsFailedToSend(smsText, address)
         incomingHandshakeUtils.handshakeEventBus.post(event)
     }
+
 
 
     companion object {
