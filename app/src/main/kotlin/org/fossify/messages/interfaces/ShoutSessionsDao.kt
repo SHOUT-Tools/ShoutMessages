@@ -29,5 +29,7 @@ interface ShoutSessionsDao {
     @Query("DELETE FROM shout_sessions WHERE id=:id")
     fun deleteShoutSession(id: ShoutSessionId)
 
+    @Query("DELETE FROM shout_sessions WHERE thread_id=:threadId")
+    fun deleteShoutSessionWithThreadId(threadId: ThreadId)
 
 }

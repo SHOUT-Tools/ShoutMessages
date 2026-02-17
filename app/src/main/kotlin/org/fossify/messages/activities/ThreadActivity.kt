@@ -1945,9 +1945,9 @@ class ThreadActivity : SimpleActivity() {
 
     @Subscribe(threadMode = ThreadMode.ASYNC)
     fun refreshMessages(event: Any) {
-        if (event !is Events.RefreshMessages) {
-            return
-        }
+//        if (event !is Events.RefreshMessages) {
+//            return
+//        }
 
         if (isRecycleBin) {
             return
@@ -1964,9 +1964,10 @@ class ThreadActivity : SimpleActivity() {
         val lastMaxId = messages.filterNot { it.isScheduled }.maxByOrNull { it.id }?.id ?: 0L
         val newThreadId = getThreadId(participants.getAddresses().toSet())
 
-        if (shoutSession != null) {
-            bindThreadToShout(newThreadId, sessionId)
-        }
+        // TODO: I don't think we need this anymore because it is handled in handshake.
+//        if (shoutSession != null) {
+//            bindThreadToShout(newThreadId, sessionId)
+//        }
 
         val newMessages =
             getMessages(newThreadId, getImageResolutions = true, includeScheduledMessages = false)
@@ -2362,9 +2363,9 @@ class ThreadActivity : SimpleActivity() {
 
         if (session.threadId != newThreadId) {
             session.threadId = newThreadId
+            shoutSessionDb.insertOrUpdate(session)
         }
 
-        shoutSessionDb.insertOrUpdate(session)
     }
 
     private fun refreshShouts() {

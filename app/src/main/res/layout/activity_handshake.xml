@@ -127,7 +127,7 @@
             android:layout_height="wrap_content"
             android:padding="20dp"
             android:textSize="24sp"
-            android:foregroundTint="@color/hint_black"
+            android:foregroundTint="@android:color/black"
             android:text="Verification goes here."
         />
 
