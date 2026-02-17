@@ -1944,7 +1944,11 @@ class ThreadActivity : SimpleActivity() {
     }
 
     @Subscribe(threadMode = ThreadMode.ASYNC)
-    fun refreshMessages(event: Events.RefreshMessages) {
+    fun refreshMessages(event: Any) {
+        if (event !is Events.RefreshMessages) {
+            return
+        }
+
         if (isRecycleBin) {
             return
         }

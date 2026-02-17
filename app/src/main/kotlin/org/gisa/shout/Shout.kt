@@ -82,12 +82,12 @@ data class Shout(
             shoutConversation: ShoutConversationRecord,
             photoUri: String? = null,
             attachment: MessageAttachment? = null,
-            context: Context): Shout {
+            context: Context, isReceived: Boolean): Shout {
             val phoneNumber = shoutConversation.phoneNumber
             val threadId = shoutConversation.threadId
             val sessionId = shoutConversation.session?.id ?: throw Error("No Shout session ID found for message from ${phoneNumber} in thread ${threadId}.")
 
-            val MESSAGE_TYPE_INBOX = 1
+            val type = if (isReceived) Telephony.Sms.MESSAGE_TYPE_INBOX else Telephony.Sms.MESSAGE_TYPE_SENT
             val STATUS_COMPLETE = 0
             val participants = getParticipants(phoneNumber, context) as ArrayList<SimpleContact>
             val senderNumber = phoneNumber
@@ -95,7 +95,7 @@ data class Shout(
             val newShout = Shout(
                 id = 0, // In other words, autogenerate
                 body = plaintext,
-                type = MESSAGE_TYPE_INBOX,
+                type = type,
                 status = STATUS_COMPLETE,
                 participants = participants,
                 date = UtilMisc.timestamp().toInt(),

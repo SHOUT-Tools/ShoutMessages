@@ -66,7 +66,7 @@ class DataMessageUtils(val context: Context): IShoutDecryptHandler {
         // TODO: Start thinking about implementing photoUri
         val photoUri = conversation.photoUri
 
-        val newShout = Shout.createNewShout(caption, shoutConversation, null, messageAttachment, context)
+        val newShout = Shout.createNewShout(caption, shoutConversation, null, messageAttachment, context, true)
 
         updateDbWithNewShout(newShout)
 

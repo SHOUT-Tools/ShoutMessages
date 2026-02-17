@@ -136,7 +136,7 @@ class OutgoingShoutUtils(val context: Context) {
             session
         )
 
-        val newShout = Shout.createNewShout(text, newShoutConversation, null, null, context)
+        val newShout = Shout.createNewShout(text, newShoutConversation, null, null, context, false)
 
         chatMessageUtils.updateDbWithNewShout(newShout) // So that the snippet goes in too
     }

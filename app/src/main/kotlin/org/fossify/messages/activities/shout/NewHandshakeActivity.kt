@@ -133,7 +133,7 @@ class NewHandshakeActivity : SimpleActivity() {
             newShoutRelationshipHolder.visibility = View.GONE
             verificationHolder.visibility = View.VISIBLE
 
-            proceedButton.setOnClickListener {
+            finishedVerificationButton.setOnClickListener {
                 launchChatActivity(viewModel.phoneNumber!!, "")
             }
         }
@@ -185,7 +185,7 @@ class NewHandshakeActivity : SimpleActivity() {
                 val uris = intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)
                 putExtra(THREAD_ATTACHMENT_URIS, uris)
             }
-
+            finish()
             startActivity(this)
         }
     }
