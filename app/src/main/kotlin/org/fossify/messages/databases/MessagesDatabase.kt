@@ -1,6 +1,7 @@
 package org.fossify.messages.databases
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -43,7 +44,10 @@ import org.gisa.shout.models.Secret
         Secret::class,
         Draft::class
     ],
-    version = 12
+    version = 13,
+    autoMigrations = [
+        AutoMigration (from = 12, to = 13)
+    ]
 )
 @TypeConverters(Converters::class)
 abstract class MessagesDatabase : RoomDatabase() {

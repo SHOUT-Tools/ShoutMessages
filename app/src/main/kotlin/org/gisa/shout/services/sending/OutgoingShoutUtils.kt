@@ -193,17 +193,9 @@ class OutgoingShoutUtils(val context: Context) {
             requireDeliveryReport = false
         )
 
-        postUIEventForSentMessage()
     }
 
 
-    // We broadcast thread ID so it can glue to the Session
-    private suspend fun postUIEventForSentMessage() {
-        val threadId = getThreadIdForLastSentMessage() ?: throw Error("Could not get thread ID for sent Shout message")
-        EventBus.getDefault().post(
-            HandshakeUIEvent.SmsSent(threadId)
-        )
-    }
 
     fun sendRatchetMessage() {
 
@@ -238,21 +230,7 @@ class OutgoingShoutUtils(val context: Context) {
         return (newMessagePart != null)
     }
 
-    suspend fun getThreadIdForLastSentMessage(): ThreadId? {
-        val content_uri = "content://sms/sent".toUri()
-        val sortOrder = "date DESC LIMIT 1"
 
-        var threadId:Long? = null
-
-        val cursor = context.contentResolver.query(content_uri, null, null, null, sortOrder)?.use {
-            if (it.moveToFirst()) {
-                val body = it.getString(it.getColumnIndexOrThrow("body"))
-                threadId = it.getLong(it.getColumnIndexOrThrow("thread_id"))
-            }
-        }
-
-        return threadId
-    }
 
     // TODO: DRY, is there a good utility class for this?
 

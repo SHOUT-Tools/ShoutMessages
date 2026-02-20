@@ -14,6 +14,10 @@ import androidx.core.net.toUri
 import com.klinker.android.send_message.Message
 import com.klinker.android.send_message.Settings
 import com.klinker.android.send_message.Transaction
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import org.fossify.commons.extensions.showErrorToast
 import org.fossify.commons.extensions.toast
 import org.fossify.messages.R
@@ -225,22 +229,42 @@ class MessagingUtils(val context: Context) {
     }
 
     // Let Shout know that messages have gone out OK.
-//    fun letShoutKnowMessageHasSent() {
-//        val id = getThreadIdForLastSentMessage()
-//        val sentMessageEvent = HandshakeUIEvent.SmsSent(id)()
-//        incomingHandshakeUtils.handshakeEventBus.post(sentMessageEvent)
-//    }
-//
-//    fun letShoutKnowMessageHasBeenRead() {
-//        val event = HandshakeUIEvent.SMS_READ
-//        incomingHandshakeUtils.handshakeEventBus.post(event)
-//    }
-//
-    fun letShoutKnowAboutFailedSend(smsText: String, address: String) {
-        val event = HandshakeUIEvent.SmsFailedToSend(smsText, address)
-        EventBus.getDefault().post(event)
+
+    fun letShoutKnowMessageHasSent(type: Int) {
+        val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob()) // Per https://stackoverflow.com/questions/68164790/how-to-get-coroutine-scope-in-lower-level-manager-class
+        coroutineScope.launch {
+            val newEvent = (
+                if (type == Sms.MESSAGE_TYPE_SENT) {
+                    val threadId = getThreadIdForLastSentMessage()
+                    HandshakeUIEvent.SmsSent(threadId)
+                }
+                else {
+                    HandshakeUIEvent.SmsFailedToSend()
+                }
+            )
+            EventBus.getDefault().post(newEvent)
+        }
+
     }
 
+
+    // Begin: Let Shout know
+
+    suspend fun getThreadIdForLastSentMessage(): ThreadId? {
+        val content_uri = "content://sms/sent".toUri()
+        val sortOrder = "date DESC LIMIT 1"
+
+        var threadId:Long? = null
+
+        val cursor = context.contentResolver.query(content_uri, null, null, null, sortOrder)?.use {
+            if (it.moveToFirst()) {
+                val body = it.getString(it.getColumnIndexOrThrow("body"))
+                threadId = it.getLong(it.getColumnIndexOrThrow("thread_id"))
+            }
+        }
+
+        return threadId
+    }
 
 
     companion object {
