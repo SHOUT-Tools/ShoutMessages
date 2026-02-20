@@ -250,7 +250,7 @@ class MessagingUtils(val context: Context) {
 
     // Begin: Let Shout know
 
-    suspend fun getThreadIdForLastSentMessage(): ThreadId? {
+    fun getThreadIdForLastSentMessage(): ThreadId? {
         val content_uri = "content://sms/sent".toUri()
         val sortOrder = "date DESC LIMIT 1"
 

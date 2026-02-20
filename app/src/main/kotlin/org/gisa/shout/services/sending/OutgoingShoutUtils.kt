@@ -113,7 +113,7 @@ class OutgoingShoutUtils(val context: Context) {
         // TODO: If a Shout failed to send, show in UI with, e.g., error badge and greyed-out block
 
         // Most trustworthy source of thread ID
-        val threadId = getThreadIdForLastSentMessage() ?: throw Error("Could not find threadID from last sent Shout SMS")
+        val threadId = messagingUtils.getThreadIdForLastSentMessage() ?: throw Error("Could not find threadID from last sent Shout SMS")
 
         if (text.isNotEmpty()) {
             insertNewShoutForSentChatMessage(text, threadId, addresses.first())
