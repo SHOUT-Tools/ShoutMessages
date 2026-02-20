@@ -19,7 +19,6 @@ import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.activities.ThreadActivity
 import org.fossify.messages.databinding.ActivityHandshakeBinding
 import org.fossify.messages.extensions.getThreadId
-import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.helpers.SESSION_ID_EXTRA
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URI
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URIS

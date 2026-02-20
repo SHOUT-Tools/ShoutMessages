@@ -1,6 +1,7 @@
 package org.fossify.messages.activities.shout
 
 import android.content.Context
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -249,8 +250,12 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
     // Called from @Subscribe in activity
-    fun handleSMSMessageFinishedSending(threadId: ThreadId) {
-        bindThreadIdToSession(threadId)
+    fun handleSMSMessageFinishedSending(threadId: ThreadId?) {
+        threadId?.also {
+            bindThreadIdToSession(it)
+        } ?: {
+            Log.d("SHOUT", "Did not have a thread ID handy for binding in the activity")
+        }
 
         incrementProgress()
 
@@ -336,8 +341,10 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
 
-    suspend fun handleSmsFailedSending(text: String, address: String) {
-        outgoingHandshakeUtils!!.resend(text, address)
+    suspend fun handleSmsFailedSending(text: String?, address: String?) {
+        if (text != null && address != null) {
+            outgoingHandshakeUtils!!.resend(text, address)
+        }
     }
 
     suspend fun handleSmsWasRead() {

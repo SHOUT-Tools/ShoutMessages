@@ -256,14 +256,18 @@ class MessagingUtils(val context: Context) {
 
         var threadId:Long? = null
 
-        val cursor = context.contentResolver.query(content_uri, null, null, null, sortOrder)?.use {
+        context.contentResolver.query(content_uri, null, null, null, sortOrder)?.use {
             if (it.moveToFirst()) {
-                val body = it.getString(it.getColumnIndexOrThrow("body"))
                 threadId = it.getLong(it.getColumnIndexOrThrow("thread_id"))
             }
         }
 
         return threadId
+    }
+
+    private fun letShoutKnowAboutFailedSend(text: String, address: String) {
+        val newEvent = HandshakeUIEvent.SmsFailedToSend(text, address)
+        EventBus.getDefault().post(newEvent)
     }
 
 
