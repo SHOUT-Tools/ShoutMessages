@@ -44,10 +44,7 @@ import org.gisa.shout.models.Secret
         Secret::class,
         Draft::class
     ],
-    version = 13,
-    autoMigrations = [
-        AutoMigration (from = 12, to = 13)
-    ]
+    version = 13
 )
 @TypeConverters(Converters::class)
 abstract class MessagesDatabase : RoomDatabase() {
