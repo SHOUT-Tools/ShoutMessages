@@ -45,9 +45,9 @@ import org.gisa.shout.models.Secret
         Draft::class
     ],
     version = 13,
-    autoMigrations = [
-        AutoMigration (from = 12, to = 13)
-    ]
+//    autoMigrations = [
+//        AutoMigration (from = 12, to = 13)
+//    ]
 )
 @TypeConverters(Converters::class)
 abstract class MessagesDatabase : RoomDatabase() {
@@ -80,7 +80,6 @@ abstract class MessagesDatabase : RoomDatabase() {
                             klass = MessagesDatabase::class.java,
                             name = "conversations.db"
                         )
-                            .fallbackToDestructiveMigration(true)
                             .addMigrations(MIGRATION_1_2)
                             .addMigrations(MIGRATION_2_3)
                             .addMigrations(MIGRATION_3_4)
@@ -89,6 +88,7 @@ abstract class MessagesDatabase : RoomDatabase() {
                             .addMigrations(MIGRATION_6_7)
                             .addMigrations(MIGRATION_7_8)
                             .addMigrations(MIGRATION_8_9)
+                            .fallbackToDestructiveMigration(true)
                             .build()
                     }
                 }

@@ -4,9 +4,13 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
 import androidx.core.content.edit
+import org.bouncycastle.math.ec.custom.djb.Curve25519
 import org.fossify.commons.extensions.getSharedPrefs
 import org.gisa.shout.Constants
 import org.gisa.shout.models.ShoutSessionId
+import org.operatorfoundation.madh.Curve25519KeyPair
+import org.operatorfoundation.madh.Curve25519PrivateKey
+import org.operatorfoundation.madh.Curve25519PublicKey
 import java.security.KeyFactory
 import java.security.KeyPair
 import java.security.PrivateKey
@@ -69,33 +73,51 @@ class SecureStorageUtils(val context: Context) {
 
     // Public functions.
 
-    fun putLongtermKeypairForConvo(keyPair: KeyPair, sessionId: ShoutSessionId) {
-        val private = keyPair.private.encoded
-        val public = keyPair.public.encoded
+    fun putLongtermKeypairForConvo(keyPair: Curve25519KeyPair, sessionId: ShoutSessionId) {
+        val private = keyPair.privateKey.bytes
+        val public = keyPair.publicKey.bytes
 
         putKeyBytes(ShoutKeyType.PUBLIC_KEY_LOCAL_LONGTERM, public, sessionId)
         putKeyBytes(ShoutKeyType.PRIVATE_KEY_LONGTERM, private, sessionId)
     }
 
-    fun getLongtermPublicKeyForConvo(sessionId: ShoutSessionId): PublicKey {
+    fun getLongtermPublicKeyForConvo(sessionId: ShoutSessionId): Curve25519PublicKey {
         val publicEncodedBase64 =
             getKeyString(ShoutKeyType.PUBLIC_KEY_LOCAL_LONGTERM, sessionId) ?: throw Error("Could not retrieve base64 public key, it was blank.")
         val decoded = keyUtils.decode(publicEncodedBase64)
-        val spec = X509EncodedKeySpec(decoded)
-        return KeyFactory.getInstance("X25519").generatePublic(spec) as PublicKey
+//        val spec = X509EncodedKeySpec(decoded)
+//        return KeyFactory.getInstance("X25519").generatePublic(spec) as PublicKey
+        return Curve25519PublicKey(decoded)
     }
 
-    fun getLongtermPrivatekeyForConvo(sessionId: ShoutSessionId): PrivateKey {
+//    fun getLongtermPublicKeyForConvo(sessionId: ShoutSessionId): PublicKey {
+//        val publicEncodedBase64 =
+//            getKeyString(ShoutKeyType.PUBLIC_KEY_LOCAL_LONGTERM, sessionId) ?: throw Error("Could not retrieve base64 public key, it was blank.")
+//        val decoded = keyUtils.decode(publicEncodedBase64)
+//        val spec = X509EncodedKeySpec(decoded)
+//        return KeyFactory.getInstance("X25519").generatePublic(spec) as PublicKey
+//    }
+
+    fun getLongtermPrivatekeyForConvo(sessionId: ShoutSessionId): Curve25519PrivateKey {
         val privateEncodedBase64 =
             getKeyString(ShoutKeyType.PRIVATE_KEY_LONGTERM, sessionId) ?: throw Error("Could not retrieve base64 private key, it was blank.")
         val decoded = keyUtils.decode(privateEncodedBase64)
-        val spec = PKCS8EncodedKeySpec(decoded)
-        return KeyFactory.getInstance("X25519").generatePrivate(spec) as PrivateKey
+//        val spec = PKCS8EncodedKeySpec(decoded)
+//        return KeyFactory.getInstance("X25519").generatePrivate(spec) as PrivateKey
+        return Curve25519PrivateKey(decoded)
     }
 
-    fun putLatestMessageKey(messageKey: SecretKey, sessionId: ShoutSessionId) {
-        val encoded = messageKey.encoded
-        val asBase64 = keyUtils.bytesToBase64String(encoded)
+//    fun getLongtermPrivatekeyForConvo(sessionId: ShoutSessionId): PrivateKey {
+//        val privateEncodedBase64 =
+//            getKeyString(ShoutKeyType.PRIVATE_KEY_LONGTERM, sessionId) ?: throw Error("Could not retrieve base64 private key, it was blank.")
+//        val decoded = keyUtils.decode(privateEncodedBase64)
+//        val spec = PKCS8EncodedKeySpec(decoded)
+//        return KeyFactory.getInstance("X25519").generatePrivate(spec) as PrivateKey
+//    }
+
+    fun putLatestMessageKey(messageKey: ByteArray, sessionId: ShoutSessionId) {
+//        val encoded = messageKey.encoded
+        val asBase64 = keyUtils.bytesToBase64String(messageKey)
         putKeyString(ShoutKeyType.MESSAGE_KEY, asBase64, sessionId)
     }
 

@@ -21,6 +21,7 @@ import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
 import org.greenrobot.eventbus.EventBus
+import org.operatorfoundation.madh.Curve25519PublicKey
 import java.security.PublicKey
 import java.util.UUID
 
@@ -100,7 +101,9 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     // For invitee: They have sent us their public key
     private suspend fun handleCompletionOfHandshake(message: ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey, shoutSession: ShoutSession, phoneNumber: String) {
         if (!shoutSession.localUserIsInviter) {
-            stashReciprocalKeyAndAgreeOnSecret(message.key, shoutSession.id!!)
+            val localPublicKey = securePrefs.getLongtermPublicKeyForConvo(shoutSession.id!!)
+            val salt = "SHOUT v1.5".encodeToByteArray() + localPublicKey.bytes + message.key.bytes
+            stashReciprocalKeyAndAgreeOnSecret(message.key, shoutSession.id!!, salt)
             postPublicKeyCameIn()
         } else {
             throw Exception("The handshake is out of order. A reciprocating public key message came in, but we as the inviters are supposed to be the ones sending that.")
@@ -150,23 +153,35 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
     // Begin: Bookkeeping of keys
 
-    private fun stashRemoteKeyAndAgreeOnSecret(key: PublicKey, incomingSessionId: UUID, shoutSession: ShoutSession) {
+    private fun stashRemoteKeyAndAgreeOnSecret(key: Curve25519PublicKey, incomingSessionId: UUID, shoutSession: ShoutSession) {
 //        if (shoutSession.remoteSessionUuid != null) {
 //            if (shoutSession.remoteSessionUuid != incomingSessionId.toString()) {
 //                throw Error("Tried to assign a session ID but there was a different one already")
 //            }
 //            print("Warning: The session ID was somehow assigned already but a repeated ID came in.")
 //        }
-        combineRemoteAndLocalKeysIntoSharedSecret(key, shoutSession.id!!)
+
+        val localPublicKey = securePrefs.getLongtermPublicKeyForConvo(shoutSession.id!!)
+        val salt = "SHOUT v1.5".encodeToByteArray() + localPublicKey.bytes + key.bytes
+        combineRemoteAndLocalKeysIntoSharedSecret(key, shoutSession.id!!, salt)
     }
 
-    private fun stashReciprocalKeyAndAgreeOnSecret(remotePublicKey: PublicKey, ShoutSessionId: ShoutSessionId) {
-        combineRemoteAndLocalKeysIntoSharedSecret(remotePublicKey, ShoutSessionId)
+    private fun stashReciprocalKeyAndAgreeOnSecret(
+        remotePublicKey: Curve25519PublicKey,
+        ShoutSessionId: ShoutSessionId,
+        salt: ByteArray
+    ) {
+        combineRemoteAndLocalKeysIntoSharedSecret(remotePublicKey, ShoutSessionId, salt)
     }
 
-    private fun combineRemoteAndLocalKeysIntoSharedSecret(remotePublicKey: PublicKey, ShoutSessionId: ShoutSessionId) {
+    private fun combineRemoteAndLocalKeysIntoSharedSecret(
+        remotePublicKey: Curve25519PublicKey,
+        ShoutSessionId: ShoutSessionId,
+        salt: ByteArray,
+    ) {
         val localPrivateKey = securePrefs.getLongtermPrivatekeyForConvo(ShoutSessionId)
-        val messageKey = handshakeKeyUtils.combineKeysIntoSharedSecret(localPrivateKey, remotePublicKey)
+        val messageKey = handshakeKeyUtils.combineKeysIntoSharedSecret(
+            localPrivateKey, remotePublicKey, salt, Constants.COMBINE_LOCAL_AND_REMOTE_KEYS_INFO)
         if (messageKey == null) {
             throw Error("Trouble combining keys into shared secret")
         } else {

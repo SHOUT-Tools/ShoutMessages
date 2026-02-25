@@ -163,11 +163,11 @@ dependencies {
 
     // Operator Foundation encryption libraries
 
-////    implementation(libs.ratchetandroid)
-////    implementation(libs.operator.ecdh)
-////    implementation(libs.aesandroid)
-////    implementation(libs.unishox2android)
-    implementation("org.bouncycastle:bcprov-jdk15to18:1.83")
+    implementation(libs.ratchetandroid)
+    implementation(libs.operator.ecdh)
+    implementation(libs.aesandroid)
+    implementation(libs.unishox2android)
+//    implementation("org.bouncycastle:bcprov-jdk15to18:1.83")
 
     // Testing
 
@@ -189,6 +189,8 @@ dependencies {
     // Add the dependency for the Firebase SDK for Google Analytics
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.crashlytics)
+
+    implementation("org.bouncycastle:bcprov-jdk18on:1.78")
 }
 
 

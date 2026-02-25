@@ -1,5 +1,7 @@
+import android.util.Log
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import org.bouncycastle.jce.provider.BouncyCastleProvider
+//import org.bouncycastle.jce.provider.BouncyCastleProvider
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.models.shout.ThreadId
@@ -43,10 +45,14 @@ class HandshakeTestsOld() {
 
         val bobPrivateKey = prefs.getLongtermPrivatekeyForConvo(THREAD_ID_ON_BOBS_PHONE)
 
-        val aliceMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(alicePrivateKey, bobPublicKey)
-        val bobMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(bobPrivateKey, alicePublicKey)
+        val info = "SetupAliceAndBobKeysOK".encodeToByteArray()
+        val salt = "SHOUT v1.5".encodeToByteArray() + alicePublicKey.bytes + bobPublicKey.bytes
+        val aliceMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(
+            alicePrivateKey, bobPublicKey, salt, info)
+        val bobMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(
+            bobPrivateKey, alicePublicKey, salt, info)
 
-        Assert.assertEquals(aliceMessageKey, bobMessageKey)
+        Assert.assertArrayEquals(aliceMessageKey, bobMessageKey)
 
         prefs.putLatestMessageKey(aliceMessageKey!!, THREAD_ID_ON_ALICES_PHONE)
         prefs.putLatestMessageKey(bobMessageKey!!, THREAD_ID_ON_BOBS_PHONE)
