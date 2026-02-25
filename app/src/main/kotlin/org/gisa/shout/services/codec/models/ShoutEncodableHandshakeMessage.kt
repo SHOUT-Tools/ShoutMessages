@@ -81,7 +81,8 @@ sealed class ShoutEncodableHandshakeMessage(): EncodableShoutMessage {
 
             fun decode(byteArray: ByteArray): ShoutEncodableHandshakeMessage {
                 val uuidBytes = byteArray.takeLast(UUID_BYTE_LENGTH).toByteArray()
-                val keyBytes = byteArray.dropLast(UUID_BYTE_LENGTH).toByteArray()
+//                val keyBytes = byteArray.dropLast(UUID_BYTE_LENGTH).toByteArray()
+                val keyBytes = byteArray.take(32).toByteArray()
 //                val spec = X509EncodedKeySpec(keyBytes)
 //                val key = KeyFactory.getInstance("X25519").generatePublic(spec) as PublicKey
                 val key = Curve25519PublicKey(keyBytes) // <--- issue came from here
