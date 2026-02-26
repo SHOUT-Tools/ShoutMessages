@@ -285,9 +285,9 @@ class NewHandshakeViewModel: ViewModel() {
         else {
             newSubheadline = "Just one more thing"
             newBlurb = "You shared your secret code, now we just need theirs."
-            // You have sent your public key.
-            isFinishedBool = true
-            isWaitingBool = false
+            // Invitee has sent public key, and needs to wait for inviter's public key.
+            isFinishedBool = false
+            isWaitingBool = true
         }
 
         val isVerifying = isFinishedBool
