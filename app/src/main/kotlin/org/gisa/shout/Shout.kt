@@ -8,8 +8,7 @@ import androidx.room.PrimaryKey
 import org.fossify.commons.models.PhoneNumber
 import org.fossify.commons.models.SimpleContact
 import org.fossify.messages.extensions.getNameAndPhotoFromPhoneNumber
-import org.fossify.messages.messaging.MessagingUtils.Companion.ADDRESS_SEPARATOR
-import org.fossify.messages.models.Attachment
+import org.fossify.messages.messaging.MessagingUtils
 import org.fossify.messages.models.IChatMessage
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.MessageAttachment
@@ -117,7 +116,7 @@ data class Shout(
         }
 
         private fun getParticipants(senderNumber: String, context: Context): List<SimpleContact> {
-            return senderNumber.split(ADDRESS_SEPARATOR).map { number ->
+            return senderNumber.split(MessagingUtils.Companion.ADDRESS_SEPARATOR).map { number ->
                 val phoneNumber = PhoneNumber(number, 0, "", number)
                 val participantPhoto = context.getNameAndPhotoFromPhoneNumber(number)
                 SimpleContact(
