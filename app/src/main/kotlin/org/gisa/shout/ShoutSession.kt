@@ -55,18 +55,18 @@ data class ShoutSession (
     ) {
 
     fun isFreshInvitation(): Boolean {
-        return (!localUserHasAcceptedInvitation && !localUserHasAcceptedInvitation)
+        return (!localUserIsInviter && !localUserHasAcceptedInvitation)
     }
 
 
     companion object {
 
         // TODO: Keep an eye out for places to set ThreadId early!
-        suspend fun establishWithContact(context: Context, isInviter: Boolean, phoneNumber: String, invitationHash: String? = null): ShoutSessionId? {
+        suspend fun establishWithContact(context: Context, isInviter: Boolean, phoneNumber: String, invitationHash: String? = null, threadId: ThreadId? = null): ShoutSessionId? {
 
             val newSession = ShoutSession(
                 id = null,
-                threadId = null,                                // Maybe this doesn't have to happen
+                threadId = threadId,                                // Maybe this doesn't have to happen
                 createdAt = UtilMisc.timestamp().toInt(),
                 localUserIsInviter = isInviter,
                 invitationHash = invitationHash,

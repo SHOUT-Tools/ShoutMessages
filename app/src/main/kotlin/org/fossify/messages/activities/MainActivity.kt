@@ -466,6 +466,8 @@ class MainActivity : SimpleActivity() {
         conversations: ArrayList<Conversation>,
         cached: Boolean = false,
     ) {
+        updateShoutSessions()
+        
         val conversationsFilteredForShout = filterConversationsForOnesWithShoutSessions(conversations)
 
         val sortedConversations = conversationsFilteredForShout

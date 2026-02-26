@@ -14,6 +14,8 @@ import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.notificationUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.shoutSessionsDb
+import org.fossify.messages.helpers.refreshMessages
+import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants
 import org.gisa.shout.handshake.HandshakeUIEvent
 import org.gisa.shout.models.ShoutSession
@@ -49,7 +51,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
     // Starting point for incoming handshake messages
     // The sessionID is optional only if it is an initial invitation message
-    suspend fun handleMessageBody(body: String, sessionId: ShoutSessionId?, phoneNumber: String) {
+    suspend fun handleMessageBody(body: String, sessionId: ShoutSessionId?, phoneNumber: String, threadId: ThreadId) {
         val bytes = Base64.decode(body, NO_WRAP)
 
         val handshakePayload = ContentMeta.unhitchFromPlainbytes(bytes)
@@ -58,13 +60,13 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
         if (message !is ShoutEncodableHandshakeMessage.InvitationToShout) {
             if (sessionId == null) { throw Error("Couldn't find the session ID needed to handle a handshake message") }
-            shoutSession = ShoutSession.attemptToFindExistingShoutSession(sessionId, phoneNumber, context)
+            shoutSession = ShoutSession.attemptToFindExistingShoutSession(threadId, phoneNumber, context)
         }
 
         Log.d("SHOUT", "Received incoming handshake event: $message")
 
         when (message) {
-            is ShoutEncodableHandshakeMessage.InvitationToShout ->  handleIncomingInvitation(message, shoutSession, phoneNumber)
+            is ShoutEncodableHandshakeMessage.InvitationToShout ->  handleIncomingInvitation(message, shoutSession, phoneNumber, threadId)
             is ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey -> handleAcceptanceFromOtherEnd(message, shoutSession!!, phoneNumber)
             is ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey -> handleCompletionOfHandshake(message, shoutSession!!, phoneNumber)
             null -> throw Exception("Could not categorize incoming encoded handshake step")
@@ -77,11 +79,12 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
 
     // They have sent us a hash of their public key that we will use later to authenticate the whole public key.
-    private fun handleIncomingInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, session: ShoutSession?, phoneNumber: String) {
+    private fun handleIncomingInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, session: ShoutSession?, phoneNumber: String, threadId: ThreadId) {
 
         coroutineScope.launch {
             val newSessionId = ShoutSession.establishWithContact(context, false, phoneNumber)
             require(newSessionId != null) { "We tried to create a shout session with $phoneNumber but no session ID came back" }
+            refreshMessages()
             notifyInvitee(message, phoneNumber, newSessionId)
         }
     }
