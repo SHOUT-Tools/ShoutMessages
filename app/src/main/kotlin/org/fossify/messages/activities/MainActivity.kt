@@ -112,7 +112,6 @@ class MainActivity : SimpleActivity() {
         setupOptionsMenu()
         refreshMenuItems()
 
-
         updateMaterialActivityViews(
             mainCoordinatorLayout = binding.mainCoordinator,
             nestedView = binding.conversationsList,
@@ -468,7 +467,6 @@ class MainActivity : SimpleActivity() {
         cached: Boolean = false,
     ) {
         val conversationsFilteredForShout = filterConversationsForOnesWithShoutSessions(conversations)
-        val unusedShoutSessions = getShoutSessionsWithNoMessagesYet(conversations)
 
         val sortedConversations = conversationsFilteredForShout
             .sortedWith(
@@ -790,11 +788,6 @@ class MainActivity : SimpleActivity() {
         return conversations.map { it.threadId }
     }
 
-    private fun getShoutSessionsWithWaitingInvitations(conversations: ArrayList<Conversation>): List<ShoutSession> {
-        return shoutSessions.filter { session ->
-            session.isAnInvitationWaitingToBeAccepted()
-        }
-    }
 
     private fun getShoutSessionsWithNoMessagesYet(conversations: ArrayList<Conversation>): List<ShoutSession> {
         val allThreadIds = getAllThreadIds(conversations)

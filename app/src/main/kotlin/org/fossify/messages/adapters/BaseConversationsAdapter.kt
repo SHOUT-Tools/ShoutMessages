@@ -223,6 +223,9 @@ abstract class BaseConversationsAdapter(
         }
         sessions?.let {
             if (it.isEmpty()) { return null }
+            if (it[0].isFreshInvitation()) {
+                return "Invitation to a secure chat"
+            }
             return it[0].snippet
         }
         return null
