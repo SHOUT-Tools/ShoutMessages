@@ -547,8 +547,6 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun handleConversationClick(any: Any) {
-        val conversation = any as Conversation
-
 
         val newIntent = Intent(this, ThreadActivity::class.java)
 
@@ -558,17 +556,18 @@ class MainActivity : SimpleActivity() {
             val isShout = (session != null)
             if (isShout && session.isFreshInvitation()) {
                 startHandshake(conversation, session)
+                return@launch
             }
-
-            newIntent.apply {
-                putExtra(THREAD_ID, conversation.threadId)
-                putExtra(THREAD_TITLE, conversation.title)
-                if (isShout) {
-                    putExtra(EXTRA_IS_SHOUT, true)
+            else {
+                newIntent.apply {
+                    putExtra(THREAD_ID, conversation.threadId)
+                    putExtra(THREAD_TITLE, conversation.title)
+                    if (isShout) {
+                        putExtra(EXTRA_IS_SHOUT, true)
+                    }
+                    startActivity(this)
                 }
-                startActivity(this)
             }
-
         }
     }
 
