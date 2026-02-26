@@ -290,8 +290,8 @@ class NewHandshakeViewModel: ViewModel() {
             newSubheadline = "Just one more thing"
             newBlurb = "You shared your secret code, now we just need theirs."
             // You have sent your public key.
-            isFinishedBool = true
-            isWaitingBool = false
+            isFinishedBool = false
+            isWaitingBool = true
         }
 
         _uiState.update { currentState ->
