@@ -3,6 +3,7 @@ package org.fossify.messages.activities
 import android.annotation.SuppressLint
 import android.app.role.RoleManager
 import android.content.Intent
+import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
@@ -60,6 +61,7 @@ import org.fossify.commons.models.FAQItem
 import org.fossify.commons.models.Release
 import org.fossify.messages.BuildConfig
 import org.fossify.messages.R
+import org.fossify.messages.activities.shout.NewHandshakeActivity
 import org.fossify.messages.adapters.ConversationsAdapter
 import org.fossify.messages.adapters.SearchResultsAdapter
 import org.fossify.messages.databinding.ActivityMainBinding
@@ -87,7 +89,11 @@ import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import org.gisa.shout.models.ShoutSession
 import org.fossify.messages.models.shout.ThreadId
+import org.gisa.shout.Constants.EXTRA_INVITATION_HASH
+import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
+import org.gisa.shout.Constants.EXTRA_SENDER
+import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.gisa.shout.dialogs.SecurityWarningAlphaFragment
 
 
@@ -551,7 +557,7 @@ class MainActivity : SimpleActivity() {
             val session = getShoutSessionForThreadId(conversation.threadId)
             val isShout = (session != null)
             if (isShout && session.isFreshInvitation()) {
-                
+                startHandshake(conversation, session)
             }
 
             newIntent.apply {
@@ -840,5 +846,17 @@ class MainActivity : SimpleActivity() {
         if (config.appRunCount == 1) {
             SecurityWarningAlphaFragment().show(supportFragmentManager, "SECURITY_WARNING_ALPHA_DIALOG")
         }
+    }
+
+    // TODO: Put this in a util so it is not repeated from NotificationUtils
+
+    private fun startHandshake(conversation: Conversation, session: ShoutSession) {
+
+        val intent = Intent(applicationContext, NewHandshakeActivity::class.java).apply {
+            putExtra(EXTRA_PHONE_NUMBER, conversation.phoneNumber)        // TODO: Right?
+            putExtra(EXTRA_IS_INVITING_PARTY, false)
+            putExtra(EXTRA_SESSION_ID, session.id)
+        }
+        startActivity(intent)
     }
 }

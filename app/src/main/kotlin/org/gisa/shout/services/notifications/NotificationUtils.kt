@@ -79,9 +79,10 @@ class NotificationUtils(val context: Context) {
         val inviteTitle = "Invitation to a secure Shout chat"
         val inviteText = "$sender has invited you to set up a private conversation."
 
+        // TODO: DRY this so we don't repeat from MainActivity
+
         val intent = Intent(context, NewHandshakeActivity::class.java).apply {
-            putExtra(EXTRA_SENDER, sender)
-            putExtra(EXTRA_PHONE_NUMBER, phoneNumber)        // TODO: Right?
+            putExtra(EXTRA_PHONE_NUMBER, phoneNumber)
             putExtra(EXTRA_INVITATION_HASH, message.invitationHash)
             putExtra(EXTRA_IS_INVITING_PARTY, false)
             putExtra(EXTRA_SESSION_ID, sessionId)
