@@ -54,15 +54,19 @@ data class ShoutSession (
 
     ) {
 
+    fun isAnInvitationWaitingToBeAccepted(): Boolean {
+        return (!localUserHasAcceptedInvitation && !localUserHasAcceptedInvitation)
+    }
+
 
     companion object {
 
-        // TODO: Make sure that thread ID is assigned here!!!!!!!!!!
+        // TODO: Keep an eye out for places to set ThreadId early!
         suspend fun establishWithContact(context: Context, isInviter: Boolean, phoneNumber: String, invitationHash: String? = null): ShoutSessionId? {
 
             val newSession = ShoutSession(
                 id = null,
-                threadId = null,
+                threadId = null,                                // Maybe this doesn't have to happen
                 createdAt = UtilMisc.timestamp().toInt(),
                 localUserIsInviter = isInviter,
                 invitationHash = invitationHash,

@@ -790,6 +790,12 @@ class MainActivity : SimpleActivity() {
         return conversations.map { it.threadId }
     }
 
+    private fun getShoutSessionsWithWaitingInvitations(conversations: ArrayList<Conversation>): List<ShoutSession> {
+        return shoutSessions.filter { session ->
+            session.isAnInvitationWaitingToBeAccepted()
+        }
+    }
+
     private fun getShoutSessionsWithNoMessagesYet(conversations: ArrayList<Conversation>): List<ShoutSession> {
         val allThreadIds = getAllThreadIds(conversations)
         val noMessagesYetSessions = shoutSessions.filter {

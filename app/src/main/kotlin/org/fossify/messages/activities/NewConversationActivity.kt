@@ -55,8 +55,8 @@ import org.fossify.messages.helpers.THREAD_NUMBER
 import org.fossify.messages.helpers.THREAD_TEXT
 import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.messaging.isShortCodeWithLetters
-import org.fossify.messages.helpers.SESSION_ID_EXTRA
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
+import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.gisa.shout.models.ShoutSession
 import java.net.URLDecoder
 import java.util.Locale
@@ -342,7 +342,7 @@ class NewConversationActivity : SimpleActivity() {
             putExtra(THREAD_TITLE, name)
             putExtra(THREAD_TEXT, body.ifEmpty { intent.getStringExtra(Intent.EXTRA_TEXT) })
             putExtra(THREAD_NUMBER, number)
-            shoutSession?.let { putExtra(SESSION_ID_EXTRA, it.id) }
+            shoutSession?.let { putExtra(EXTRA_SESSION_ID, it.id) }
             putExtra(EXTRA_IS_SHOUT, shouldUseShoutEncryption)
 
             if (intent.action == Intent.ACTION_SEND && intent.extras?.containsKey(Intent.EXTRA_STREAM) == true) {
