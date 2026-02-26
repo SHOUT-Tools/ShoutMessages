@@ -91,6 +91,7 @@ class NewHandshakeViewModel: ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             sendPublicKey()
             acceptanceState.haveAcceptedInvitation = true
+            updateSessionAsAccepted()
         }
     }
 
@@ -405,6 +406,14 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
+    private fun updateSessionAsAccepted() {
+        val updatedSession = session?.copy(
+            localUserHasAcceptedInvitation = true
+        )
+        updatedSession?.also {
+            shoutSessionDb?.insertOrUpdate(it)
+        } ?: Log.d("SHOUT", "Could not update the session to mark it as accepted")
+    }
 
 
 
@@ -420,4 +429,6 @@ class NewHandshakeViewModel: ViewModel() {
     private fun handleIncomingRepeatInvitation() {
         // TODO: Handle situation where a redundant invitation has come in. Do the keys change? They shouldn't.
     }
+
+
 }
