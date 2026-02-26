@@ -82,7 +82,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     private fun handleIncomingInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, session: ShoutSession?, phoneNumber: String, threadId: ThreadId) {
 
         coroutineScope.launch {
-            val newSessionId = ShoutSession.establishWithContact(context, false, phoneNumber)
+            val newSessionId = ShoutSession.establishWithContact(context, false, phoneNumber, threadId = threadId)
             require(newSessionId != null) { "We tried to create a shout session with $phoneNumber but no session ID came back" }
             refreshMessages()
             notifyInvitee(message, phoneNumber, newSessionId)

@@ -66,7 +66,7 @@ data class ShoutSession (
 
             val newSession = ShoutSession(
                 id = null,
-                threadId = threadId,                                // Maybe this doesn't have to happen
+                threadId = threadId,
                 createdAt = UtilMisc.timestamp().toInt(),
                 localUserIsInviter = isInviter,
                 invitationHash = invitationHash,
@@ -75,7 +75,6 @@ data class ShoutSession (
                 messageNumber = 0,
                 phoneNumber = phoneNumber
             )
-
             var newId: Long?
 
             withContext(Dispatchers.IO) {

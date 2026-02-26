@@ -467,7 +467,7 @@ class MainActivity : SimpleActivity() {
         cached: Boolean = false,
     ) {
         updateShoutSessions()
-        
+
         val conversationsFilteredForShout = filterConversationsForOnesWithShoutSessions(conversations)
 
         val sortedConversations = conversationsFilteredForShout
@@ -541,10 +541,18 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun handleConversationClick(any: Any) {
+        val conversation = any as Conversation
+
+
         val newIntent = Intent(this, ThreadActivity::class.java)
+
         lifecycleScope.launch(Dispatchers.IO) {
             val conversation = any as Conversation
-            val isShout = isShoutThread(conversation.threadId)
+            val session = getShoutSessionForThreadId(conversation.threadId)
+            val isShout = (session != null)
+            if (isShout && session.isFreshInvitation()) {
+                
+            }
 
             newIntent.apply {
                 putExtra(THREAD_ID, conversation.threadId)
@@ -822,10 +830,6 @@ class MainActivity : SimpleActivity() {
         }
     }
 
-    private suspend fun isShoutThread(threadId: ThreadId): Boolean {
-        val session = getShoutSessionForThreadId(threadId)
-        return session != null
-    }
 
     private suspend fun getShoutSessionForThreadId(threadId: ThreadId): ShoutSession? {
         val foundSession = shoutSessionsDb.getShoutSessionWithThreadId(threadId)
