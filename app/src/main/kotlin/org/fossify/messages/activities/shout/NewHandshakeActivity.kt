@@ -147,7 +147,7 @@ class NewHandshakeActivity : SimpleActivity() {
 
             val sessionIdValue = if (sessionIdExtra > -1) {
                 sessionIdExtra
-            } else null
+            } else null                                 // Null is only OK if you are the inviter. TODO: Maybe inviter should create session earlier
 
             viewModel.setupFromExtras(
                 name = name,

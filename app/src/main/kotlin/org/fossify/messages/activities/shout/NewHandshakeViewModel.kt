@@ -89,11 +89,9 @@ class NewHandshakeViewModel: ViewModel() {
         acceptanceState.haveAcceptedInvitation = true
 
         viewModelScope.launch(Dispatchers.IO) {
-            val newSessionId = ShoutSession.establishWithContact(context, false, phoneNumber!!)
-            session = getSession(newSessionId!!) ?: throw Error("Could not retrieve freshly created Shout session for handshake")
             sendPublicKey()
-                acceptanceState.haveAcceptedInvitation = true
-            }
+            acceptanceState.haveAcceptedInvitation = true
+        }
     }
 
     private val initialUiStateForInviting = HandshakeUiState(
@@ -145,6 +143,10 @@ class NewHandshakeViewModel: ViewModel() {
 
         this.isInvitingParty = isInvitingParty
         shoutSessionDb = context.shoutSessionsDb
+
+        sessionId?.also {
+            session = shoutSessionDb!!.getShoutSession(it)
+        }
 
         if (!isInvitingParty) {
             _uiState.value = initialUiStateForAccepting
@@ -289,8 +291,6 @@ class NewHandshakeViewModel: ViewModel() {
             isFinishedBool = true
             isWaitingBool = false
         }
-
-        val isVerifying = isFinishedBool
 
         _uiState.update { currentState ->
             currentState.copy(

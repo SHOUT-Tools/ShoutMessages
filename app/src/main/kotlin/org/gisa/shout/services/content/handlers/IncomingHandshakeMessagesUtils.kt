@@ -78,8 +78,10 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
     // They have sent us a hash of their public key that we will use later to authenticate the whole public key.
     private fun handleIncomingInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, session: ShoutSession?, phoneNumber: String) {
+
         coroutineScope.launch {
-            notifyInvitee(message, phoneNumber)
+            val newSessionId = ShoutSession.establishWithContact(context, false, phoneNumber)
+            notifyInvitee(message, phoneNumber, newSessionId)
         }
     }
 
@@ -113,11 +115,12 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
     // TODO: Think about how to handle situations where there is already a handshake in progress.
 
-    private fun notifyUserOfInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String) {
+    private fun notifyUserOfInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, sessionId: ShoutSessionId?) {
         print("Notifying user of invitation to Shout")
         notificationUtils.notifyUserOfInvitationToShout(
             message,
-            phoneNumber
+            phoneNumber,
+            sessionId
         )
 
     }
@@ -144,8 +147,8 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
 
     // TODO: Potentially take the user there automatically if they are not already in a handshake
-    private fun notifyInvitee(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String) {
-        notifyUserOfInvitation(message, phoneNumber) // with notification action for entering handshake activity
+    private fun notifyInvitee(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, sessionId: ShoutSessionId?) {
+        notifyUserOfInvitation(message, phoneNumber, sessionId) // with notification action for entering handshake activity
 
     // TODO: And also, likewise, show in the main activity UI that this contact on our list is now trying to start Shout?
     }
