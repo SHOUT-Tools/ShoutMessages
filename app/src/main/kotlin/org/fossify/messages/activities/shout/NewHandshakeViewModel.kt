@@ -145,7 +145,9 @@ class NewHandshakeViewModel: ViewModel() {
         shoutSessionDb = context.shoutSessionsDb
 
         sessionId?.also {
-            session = shoutSessionDb!!.getShoutSession(it)
+            viewModelScope.launch(Dispatchers.IO) {
+                session = shoutSessionDb!!.getShoutSession(it)
+            }
         }
 
         if (!isInvitingParty) {
