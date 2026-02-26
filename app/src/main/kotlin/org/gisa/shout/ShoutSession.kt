@@ -54,7 +54,7 @@ data class ShoutSession (
 
     ) {
 
-    fun isAwaitingInvitation(): Boolean {
+    fun isAnInvitationWaitingToBeAccepted(): Boolean {
         return (!localUserHasAcceptedInvitation && !localUserHasAcceptedInvitation)
     }
 

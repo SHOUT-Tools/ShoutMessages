@@ -19,7 +19,6 @@ import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.activities.ThreadActivity
 import org.fossify.messages.databinding.ActivityHandshakeBinding
 import org.fossify.messages.extensions.getThreadId
-import org.fossify.messages.helpers.SESSION_ID_EXTRA
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URI
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URIS
 import org.fossify.messages.helpers.THREAD_ID
@@ -28,6 +27,7 @@ import org.fossify.messages.helpers.THREAD_TEXT
 import org.fossify.messages.helpers.THREAD_TITLE
 import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
+import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.gisa.shout.handshake.HandshakeUIEvent
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
@@ -142,7 +142,7 @@ class NewHandshakeActivity : SimpleActivity() {
         intent.apply {
             val name = getStringExtra(THREAD_TITLE).toString()
             val phoneNumber = getStringExtra(EXTRA_PHONE_NUMBER).toString()
-            val sessionIdExtra = getLongExtra(SESSION_ID_EXTRA, -1)
+            val sessionIdExtra = getLongExtra(EXTRA_SESSION_ID, -1)
             val isInvitingParty = getBooleanExtra(EXTRA_IS_INVITING_PARTY, true)
 
             val sessionIdValue = if (sessionIdExtra > -1) {

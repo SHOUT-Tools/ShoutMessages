@@ -791,10 +791,9 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun getShoutSessionsWithWaitingInvitations(conversations: ArrayList<Conversation>): List<ShoutSession> {
-        return shoutSessions.mapNotNull { session ->
-            session.isAwaitingInvitation()
+        return shoutSessions.filter { session ->
+            session.isAnInvitationWaitingToBeAccepted()
         }
-
     }
 
     private fun getShoutSessionsWithNoMessagesYet(conversations: ArrayList<Conversation>): List<ShoutSession> {

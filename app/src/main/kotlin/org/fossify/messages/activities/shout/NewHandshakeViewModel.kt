@@ -133,7 +133,7 @@ class NewHandshakeViewModel: ViewModel() {
     fun setupFromExtras(
         name: String?,
         phoneNumber: String,
-        sessionId: ShoutSessionId?,
+        sessionId: ShoutSessionId?,         // TODO: Think about making this mandatory for inviter as well as invitee
         isInvitingParty: Boolean,
         context: Context
     ) {

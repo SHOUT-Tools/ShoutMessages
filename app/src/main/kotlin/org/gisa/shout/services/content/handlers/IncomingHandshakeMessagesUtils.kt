@@ -81,6 +81,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
         coroutineScope.launch {
             val newSessionId = ShoutSession.establishWithContact(context, false, phoneNumber)
+            require(newSessionId != null) { "We tried to create a shout session with $phoneNumber but no session ID came back" }
             notifyInvitee(message, phoneNumber, newSessionId)
         }
     }
@@ -115,7 +116,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
     // TODO: Think about how to handle situations where there is already a handshake in progress.
 
-    private fun notifyUserOfInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, sessionId: ShoutSessionId?) {
+    private fun notifyUserOfInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, sessionId: ShoutSessionId) {
         print("Notifying user of invitation to Shout")
         notificationUtils.notifyUserOfInvitationToShout(
             message,
@@ -147,7 +148,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
 
     // TODO: Potentially take the user there automatically if they are not already in a handshake
-    private fun notifyInvitee(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, sessionId: ShoutSessionId?) {
+    private fun notifyInvitee(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, sessionId: ShoutSessionId) {
         notifyUserOfInvitation(message, phoneNumber, sessionId) // with notification action for entering handshake activity
 
     // TODO: And also, likewise, show in the main activity UI that this contact on our list is now trying to start Shout?
