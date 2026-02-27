@@ -152,6 +152,7 @@ class MainActivity : SimpleActivity() {
         setupTabSwitching()
 
         updateShoutSessions()
+        initMessenger()
 
         getOrCreateConversationsAdapter().apply {
             if (storedTextColor != getProperTextColor()) {
@@ -826,12 +827,7 @@ class MainActivity : SimpleActivity() {
 
     private fun updateShoutSessions() {
         ensureBackgroundThread {
-            try {
-                shoutSessions = shoutSessionsDb.getAll()
-            }
-            catch(e: Error) {
-                Firebase.crashlytics.log(e.message ?: "Trouble updating Shout sessions")
-            }
+            shoutSessions = shoutSessionsDb.getAll()
         }
     }
 
