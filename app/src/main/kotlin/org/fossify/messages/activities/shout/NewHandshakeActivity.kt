@@ -94,6 +94,10 @@ class NewHandshakeActivity : SimpleActivity() {
     override fun onResume() {
         super.onResume()
         setupToolbar(binding.newShoutRelationshipToolbar, NavigationIcon.Arrow)
+
+        binding.newShoutRelationshipToolbar.setNavigationOnClickListener {
+            onBackPressedDispatcher.onBackPressed()
+        }
     }
 
     override fun onOptionsItemSelected(item: android.view.MenuItem): Boolean {

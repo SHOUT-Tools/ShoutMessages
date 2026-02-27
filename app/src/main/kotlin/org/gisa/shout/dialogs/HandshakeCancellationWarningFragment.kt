@@ -14,8 +14,11 @@ class HandshakeCancellationWarningFragment: DialogFragment() {
             val builder = AlertDialog.Builder(it)
             builder.setMessage(warning)
                 .setCancelable(true)
-                .setNegativeButton("Yes, I understand") { dialog, id ->
+                .setPositiveButton("Yes, cancel") { dialog, id ->
                     goAheadAndCancelHandshake()
+                }
+                .setNegativeButton("No, keep trying") { dialog, id ->
+                    dismiss()
                 }
             builder.create()
 
@@ -30,6 +33,6 @@ class HandshakeCancellationWarningFragment: DialogFragment() {
         dismiss()
 
         // 2. Trigger the back button on the activity
-        requireActivity().onBackPressedDispatcher.onBackPressed()
+        requireActivity().finish()
     }
 }
