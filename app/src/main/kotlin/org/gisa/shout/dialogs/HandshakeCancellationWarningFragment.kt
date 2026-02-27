@@ -14,10 +14,10 @@ class HandshakeCancellationWarningFragment: DialogFragment() {
             val builder = AlertDialog.Builder(it)
             builder.setMessage(warning)
                 .setCancelable(true)
-                .setPositiveButton("Yes, cancel") { dialog, id ->
+                .setPositiveButton("Yes, I want to go back") { dialog, id ->
                     goAheadAndCancelHandshake()
                 }
-                .setNegativeButton("No, keep trying") { dialog, id ->
+                .setNegativeButton("No, I want to invite") { dialog, id ->
                     dismiss()
                 }
             builder.create()
