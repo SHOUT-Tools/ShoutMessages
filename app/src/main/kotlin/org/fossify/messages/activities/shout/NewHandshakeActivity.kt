@@ -96,6 +96,16 @@ class NewHandshakeActivity : SimpleActivity() {
         setupToolbar(binding.newShoutRelationshipToolbar, NavigationIcon.Arrow)
     }
 
+    override fun onOptionsItemSelected(item: android.view.MenuItem): Boolean {
+        when (item.itemId) {
+            android.R.id.home -> {
+                onBackPressedDispatcher.onBackPressed() // This triggers your callback
+                return true
+            }
+        }
+        return super.onOptionsItemSelected(item)
+    }
+
     private fun registerForHandshakeEvents() {
         EventBus.getDefault().register(this)
     }
