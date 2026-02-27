@@ -5,6 +5,8 @@ import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -18,6 +20,7 @@ import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.activities.ThreadActivity
 import org.fossify.messages.databinding.ActivityHandshakeBinding
+import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URI
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URIS
@@ -28,6 +31,8 @@ import org.fossify.messages.helpers.THREAD_TITLE
 import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
+import org.gisa.shout.dialogs.HandshakeCancellationWarningFragment
+import org.gisa.shout.dialogs.SecurityWarningAlphaFragment
 import org.gisa.shout.handshake.HandshakeUIEvent
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
@@ -70,6 +75,8 @@ class NewHandshakeActivity : SimpleActivity() {
                 }
             }
         }
+
+        setupBackButton()
 
     }
 
@@ -194,5 +201,16 @@ class NewHandshakeActivity : SimpleActivity() {
         print("Handling incoming handshake UI event: ${newEvent.toString()}")
         viewModel.handleIncomingUIEvent(newEvent)
     }
-}
 
+    private fun setupBackButton() {
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                HandshakeCancellationWarningFragment().show(
+                    supportFragmentManager,
+                    "CANCELLATION_WARNING_ALPHA_DIALOG"
+                )
+            }
+        })
+    }
+
+}
