@@ -446,5 +446,12 @@ class NewHandshakeViewModel: ViewModel() {
 
     // TODO: Localize
 
-
+    fun markSessionAsReadyToChat() {
+        viewModelScope.launch(Dispatchers.IO) {
+            session?.also {
+                it.isVerified = true
+                shoutSessionDb?.insertOrUpdate(it)
+            }
+        }
+    }
 }

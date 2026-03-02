@@ -153,6 +153,8 @@ class NewHandshakeActivity : SimpleActivity() {
             verificationHolder.visibility = View.VISIBLE
 
             binding.theyMatchButton.setOnClickListener {
+                // TODO: We should arrive at the shared secret key here, _after_ the OOB step and not before.
+                viewModel.markSessionAsReadyToChat()
                 launchChatActivity(viewModel.phoneNumber!!, "")
             }
         }
@@ -225,5 +227,6 @@ class NewHandshakeActivity : SimpleActivity() {
             }
         })
     }
+
 
 }
