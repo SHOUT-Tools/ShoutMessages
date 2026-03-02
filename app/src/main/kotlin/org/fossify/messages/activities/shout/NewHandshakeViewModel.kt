@@ -30,7 +30,6 @@ typealias HandshakeButtonAction = (Context) -> Unit
 
 data class HandshakeUiState (
     var headline: String? = null,
-    var subheadline: String? = null,
     var blurb: String? = null,
 
     var progress: Int = 0,
@@ -39,9 +38,9 @@ data class HandshakeUiState (
     var buttonIsVisible: Boolean = true,
     var buttonAction:HandshakeButtonAction? = null,
     var isSending: Boolean = false,
-
     var hasFinishedHandshake: Boolean = false,
-    var isVerifying: Boolean = false
+    var isVerifying: Boolean = false,
+    var spinnyWheel: Boolean = false
 )
 
 // The three steps before we are done.
@@ -55,6 +54,10 @@ data class AcceptanceState(
     var haveSentPublicKey: Boolean = false,
     var haveAcceptedInvitation: Boolean = false
 )
+
+val USE_DEBUG_MESSAGES = false  // TODO: For debugging the handshake, show detailed Toasts of what is happening in the public key exchange.
+
+// TODO: DRY
 
 class NewHandshakeViewModel: ViewModel() {
     val MAX_RETRIES = 3     // TODO: #lowpriority implement
@@ -92,44 +95,63 @@ class NewHandshakeViewModel: ViewModel() {
             sendPublicKey()
             acceptanceState.haveAcceptedInvitation = true
             updateSessionAsAccepted()
+            updateHandshakeUIAsAccepted()
         }
     }
 
-    private val initialUiStateForInviting = HandshakeUiState(
-        headline="Invite someone to a private chat.",
-        subheadline = "Invite",
-        blurb="Press the button to invite to an encrypted Shout chat.",
-        progress = 0,
-        isWaitingForOtherUser = false,
-        buttonAction = buttonInvitationAction,
-        buttonIsVisible = true,
-        isSending = false,
-        hasFinishedHandshake = false
-    )
-
-    private val initialUiStateForAccepting = HandshakeUiState(
-        headline="You have been invited to a private chat",
-        subheadline = "Accept",
-        blurb="Press the button to accept this invitation to an encrypted Shout chat.",
-        progress = 0,
-        isWaitingForOtherUser = false,
-        buttonAction = buttonAcceptingAction,
-        buttonIsVisible = true,
-        isSending = false,
-        hasFinishedHandshake = false
-    )
-
-    private val _uiState = MutableStateFlow(initialUiStateForInviting)
+    private fun getInitialUiState(isInvitingParty: Boolean): HandshakeUiState {
+        if (isInvitingParty) {
+            return HandshakeUiState(
+                headline=HEADLINE_INVITE,
+                blurb=BLURB_INVITE,
+                progress = 0,
+                isWaitingForOtherUser = false,
+                buttonAction = buttonInvitationAction,
+                buttonIsVisible = true,
+                isSending = false,
+                hasFinishedHandshake = false,
+                spinnyWheel = false
+            )
+        }
+        else {
+            return HandshakeUiState(
+                headline=HEADLINE_ACCEPT_INVITE,
+                blurb=BLURB_ACCEPT_INVITE,
+                progress = 0,
+                isWaitingForOtherUser = false,
+                buttonAction = buttonAcceptingAction,
+                buttonIsVisible = true,
+                isSending = false,
+                hasFinishedHandshake = false,
+                spinnyWheel = false
+            )
+        }
+    }
+    private val _uiState = MutableStateFlow(getInitialUiState(true))
 
     val uiState: StateFlow<HandshakeUiState> = _uiState.asStateFlow()
 
     val invitationState = InvitationState()
     val acceptanceState = AcceptanceState()
 
-    // From extras
-    var name: String? = null
+    // From extras😫
+    var name = "User"
     var phoneNumber: String? = null
     var session: ShoutSession? = null
+
+    val HEADLINE_INVITE = "Invite"
+    val HEADLINE_INVITE_SENT = "Invite Sent"
+    val HEADLINE_ACCEPT_INVITE = "Accept Invite"
+    val HEADLINE_PROCESSING = "Processing..."
+    val HEADLINE_VERIFY = "Verify"
+
+    val BLURB_INVITE = "Invite $name to a private chat."
+    val BLURB_ACCEPT_INVITE = "Press the button to accept this invitation to an encrypted Shout chat."
+    val BLURB_INVITE_SENT = "You've started a secure chat with $name. Waiting for $name to accept the invite."
+
+    val BLURB_PROCESSING_INVITER = "$name accepted your invite. This won't take long..."
+    val BLURB_PROCESSING_INVITEE = "You've accepted $name's invite. This won't take long..."
+    val BLURB_VERIFY = "Check to see if the emojis match the emojis shown to $name."
 
     fun setupFromExtras(
         name: String?,
@@ -138,7 +160,9 @@ class NewHandshakeViewModel: ViewModel() {
         isInvitingParty: Boolean,
         context: Context
     ) {
-        this.name = name
+        name?.also {
+            this.name = it
+        }
         this.phoneNumber = phoneNumber
         this.outgoingHandshakeUtils = context.outgoingHandshakeUtils
 
@@ -151,18 +175,12 @@ class NewHandshakeViewModel: ViewModel() {
             }
         }
 
-        if (!isInvitingParty) {
-            _uiState.value = initialUiStateForAccepting
-        }
+        _uiState.value = getInitialUiState(isInvitingParty)
+
     }
 
     suspend fun reset() {
-        if (isInvitingParty!!) {
-            _uiState.value = initialUiStateForInviting
-        }
-        else {
-            _uiState.value = initialUiStateForAccepting
-        }
+        _uiState.value = getInitialUiState(isInvitingParty!!)
 
         // TODO: Any needed viewModel resets
     }
@@ -174,8 +192,8 @@ class NewHandshakeViewModel: ViewModel() {
         _uiState.update { currentState ->
 
             currentState.copy(
-                subheadline = "Inviting",
-                blurb = "Sending invite to Shout",
+                headline = HEADLINE_INVITE_SENT,
+                blurb = BLURB_INVITE_SENT,
                 buttonIsVisible = false,
                 progress = getProgressPercentage(),
                 isSending = true
@@ -195,8 +213,7 @@ class NewHandshakeViewModel: ViewModel() {
         _uiState.update { currentState ->
 
             currentState.copy(
-                subheadline = "Setting up",
-                blurb = "Sharing your secret code.",
+                spinnyWheel = true,
                 buttonIsVisible = false,
                 progress = getProgressPercentage(),
                 isSending = true
@@ -230,8 +247,8 @@ class NewHandshakeViewModel: ViewModel() {
 
             _uiState.update { currentState ->
                 currentState.copy(
-                    headline = "Setting up",
-                    blurb = "We have their secret code and are sharing ours",
+                    headline = HEADLINE_PROCESSING,
+                    blurb = BLURB_PROCESSING_INVITER,
                     progress = getProgressPercentage(),
                     hasFinishedHandshake = false,
                     isSending = true,
@@ -247,6 +264,8 @@ class NewHandshakeViewModel: ViewModel() {
 
         _uiState.update { currentState ->
             currentState.copy(
+                headline = HEADLINE_PROCESSING,
+                blurb = BLURB_PROCESSING_INVITEE,
                 hasFinishedHandshake = true,
                 isWaitingForOtherUser = false,
                 isVerifying = true
@@ -264,46 +283,20 @@ class NewHandshakeViewModel: ViewModel() {
 
         incrementProgress()
 
-        var isFinishedBool: Boolean? = null
-        var isWaitingBool: Boolean? = null
-
-        var newSubheadline: String = "New subheadline"
-        var newBlurb: String = "New blurb"
-
-        if (isInvitingParty!!) {
-            // If we just sent our invitation...
-            if (!invitationState.haveSentPublicKey) {
-                newSubheadline = "Invitation Sent"
-                newBlurb = "Waiting for them to reply."
-
-                isFinishedBool = false
-                isWaitingBool = true
-            } else {
-
-            // If we just sent our public key...
-                newSubheadline = "All set."
-                newBlurb = "Your secret code has been sent."
-                isFinishedBool = true
-                isWaitingBool = false
-            }
-        }
-        else {
-            newSubheadline = "Just one more thing"
-            newBlurb = "You shared your secret code, now we just need theirs."
-            // You have sent your public key.
-            isFinishedBool = false
-            isWaitingBool = true
+        if (!isInvitingParty!! || !invitationState.haveSentPublicKey) {
+            return
         }
 
         _uiState.update { currentState ->
             currentState.copy(
-                subheadline = newSubheadline,
-                blurb = newBlurb,
+                headline = HEADLINE_VERIFY,
+                blurb = BLURB_VERIFY,
                 progress = getProgressPercentage(),
-                hasFinishedHandshake = isFinishedBool,
+                hasFinishedHandshake = true,
+                spinnyWheel = false,
                 isSending = false,
-                isWaitingForOtherUser = isWaitingBool,
-                isVerifying = isFinishedBool
+                isWaitingForOtherUser = false,
+                isVerifying = true
             )
         }
     }
@@ -350,6 +343,7 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
+    // TODO: Invitation wheels?
     suspend fun handleSmsWasRead() {
         val newBlurb = if (isInvitingParty!!) {
             if (invitationState.haveSentPublicKey) {
@@ -415,6 +409,14 @@ class NewHandshakeViewModel: ViewModel() {
         } ?: Log.d("SHOUT", "Could not update the session to mark it as accepted")
     }
 
+    private fun updateHandshakeUIAsAccepted() {
+        _uiState.update { currentState ->
+            currentState.copy(
+                headline = HEADLINE_PROCESSING,
+                blurb = BLURB_PROCESSING_INVITEE
+            )
+        }
+    }
 
 
     // Begin: Edge cases
@@ -430,5 +432,14 @@ class NewHandshakeViewModel: ViewModel() {
         // TODO: Handle situation where a redundant invitation has come in. Do the keys change? They shouldn't.
     }
 
+    // TODO: Localize
 
+    fun markSessionAsReadyToChat() {
+        viewModelScope.launch(Dispatchers.IO) {
+            session?.also {
+                it.isVerified = true
+                shoutSessionDb?.insertOrUpdate(it)
+            } ?: Log.d("SHOUT", "Could not update the session to mark it as verified")
+        }
+    }
 }

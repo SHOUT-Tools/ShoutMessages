@@ -849,6 +849,7 @@ class MainActivity : SimpleActivity() {
 
         val intent = Intent(applicationContext, NewHandshakeActivity::class.java).apply {
             putExtra(EXTRA_PHONE_NUMBER, conversation.phoneNumber)        // TODO: Right?
+            putExtra(THREAD_TITLE, conversation.title)
             putExtra(EXTRA_IS_INVITING_PARTY, false)
             putExtra(EXTRA_SESSION_ID, session.id)
         }

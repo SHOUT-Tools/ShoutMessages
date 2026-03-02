@@ -125,8 +125,7 @@ class NewHandshakeActivity : SimpleActivity() {
                 proceedButton.text = proceedButtonText
 
                 textViewHeadline.text = headline
-                textViewBody.text = subheadline
-                textViewDescription.text = blurb
+                textViewBlurb.text = blurb
 
                 progressBar.progress = progress
 
@@ -154,6 +153,8 @@ class NewHandshakeActivity : SimpleActivity() {
             verificationHolder.visibility = View.VISIBLE
 
             binding.theyMatchButton.setOnClickListener {
+                // TODO: We should arrive at the shared secret key here, _after_ the OOB step and not before.
+                viewModel.markSessionAsReadyToChat()
                 launchChatActivity(viewModel.phoneNumber!!, "")
             }
         }
@@ -226,5 +227,6 @@ class NewHandshakeActivity : SimpleActivity() {
             }
         })
     }
+
 
 }
