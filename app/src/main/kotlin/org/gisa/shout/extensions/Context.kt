@@ -5,7 +5,9 @@ import android.util.Base64
 import androidx.core.content.edit
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
+import java.math.BigInteger
 import java.security.KeyStore
+import java.security.MessageDigest
 import java.security.SecureRandom
 
 private object Security {
@@ -58,4 +60,19 @@ fun Context.generateSecureRandom() : ByteArray{
     val secretBytes = ByteArray(32) // Example: 256 bits
     secureRandom.nextBytes(secretBytes)
     return secretBytes
+}
+fun Context.hash256(data: ByteArray) : ByteArray{
+    return MessageDigest.getInstance("SHA-256").run {
+        this.digest(data)
+    }
+}
+
+fun Context.secureCopy(data: ByteArray, length: Int) : ByteArray{
+    return data.copyOfRange(0, length).apply {
+        data.fill(0)
+    }
+}
+
+fun Context.bytesToDecimal(bytes: ByteArray): String {
+    return BigInteger(bytes).toString()
 }
