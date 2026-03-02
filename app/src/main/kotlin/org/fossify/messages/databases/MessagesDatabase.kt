@@ -79,21 +79,18 @@ abstract class MessagesDatabase : RoomDatabase() {
         var databaseName: String = "org.gisa.shout.db"
 //        var databaseName: String = "conversations.db"
 
+        @Synchronized
         fun getInstance(context: Context): MessagesDatabase {
             if (db == null) {
-                synchronized(MessagesDatabase::class) {
-                    if (db == null) {
-                        val databaseFile = context.getDatabasePath(databaseName)
-                        val factory = SupportOpenHelperFactory(getDatabasePassword(context, dbKeystoreAlias))
-                        db = Room.databaseBuilder(
-                            context = context.applicationContext,
-                            klass = MessagesDatabase::class.java,
-                            databaseFile.absolutePath,
-                        )
-                            .openHelperFactory(factory)
-                            .build()
-                    }
-                }
+                val databaseFile = context.getDatabasePath(databaseName)
+                val factory = SupportOpenHelperFactory(getDatabasePassword(context, dbKeystoreAlias))
+                db = Room.databaseBuilder(
+                    context = context.applicationContext,
+                    klass = MessagesDatabase::class.java,
+                    databaseFile.absolutePath,
+                )
+                    .openHelperFactory(factory)
+                    .build()
             }
             return db!!
         }
