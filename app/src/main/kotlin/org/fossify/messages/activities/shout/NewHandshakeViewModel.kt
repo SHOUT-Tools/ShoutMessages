@@ -38,9 +38,8 @@ data class HandshakeUiState (
     var buttonIsVisible: Boolean = true,
     var buttonAction:HandshakeButtonAction? = null,
     var isSending: Boolean = false,
-
     var hasFinishedHandshake: Boolean = false,
-    var isVerifying: Boolean = false
+    var isVerifying: Boolean = false,
     var spinnyWheel: Boolean = false
 )
 
@@ -284,46 +283,22 @@ class NewHandshakeViewModel: ViewModel() {
 
         incrementProgress()
 
-//        var isFinishedBool: Boolean? = null
-//        var isWaitingBool: Boolean? = null
-//        var spinnyWheelBool: Boolean? = null
-//
-//        var newHeadline: String = "New subheadline"
-//        var newBlurb: String = "New blurb"
-//
-//        if (isInvitingParty!!) {
-//            // If we just sent our invitation...
-//            if (!invitationState.haveSentPublicKey) {
-//                spinnyWheelBool = true
-//                isFinishedBool = false
-//                isWaitingBool = true
-//            } else {
-//
-//            // If we just sent our public key...
-//                spinnyWheelBool = true
-//                isFinishedBool = true
-//                isWaitingBool = false
-//            }
-//        }
-//        else {
-//            newHeadline = HEADLINE_PROCESSING
-//            newBlurb = BLURB_PROCESSING
-//            // You have sent your public key.
-//            isFinishedBool = false
-//            isWaitingBool = true
-//        }
-//
-//        _uiState.update { currentState ->
-//            currentState.copy(
-//                headline = newHeadline,
-//                blurb = newBlurb,
-//                progress = getProgressPercentage(),
-//                hasFinishedHandshake = isFinishedBool,
-//                isSending = false,
-//                isWaitingForOtherUser = isWaitingBool,
-//                isVerifying = isFinishedBool
-//            )
-//        }
+        if (!isInvitingParty!! || !invitationState.haveSentPublicKey) {
+            return
+        }
+
+        _uiState.update { currentState ->
+            currentState.copy(
+                headline = HEADLINE_VERIFY,
+                blurb = BLURB_VERIFY,
+                progress = getProgressPercentage(),
+                hasFinishedHandshake = true,
+                spinnyWheel = false,
+                isSending = false,
+                isWaitingForOtherUser = false,
+                isVerifying = true
+            )
+        }
     }
 
     // The SMS threadID is not available reliably until after the first message has been sent.
