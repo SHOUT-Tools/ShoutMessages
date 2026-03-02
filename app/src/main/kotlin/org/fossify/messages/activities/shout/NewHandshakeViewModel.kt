@@ -96,6 +96,7 @@ class NewHandshakeViewModel: ViewModel() {
             sendPublicKey()
             acceptanceState.haveAcceptedInvitation = true
             updateSessionAsAccepted()
+            updateHandshakeUIAsAccepted()
         }
     }
 
@@ -433,6 +434,14 @@ class NewHandshakeViewModel: ViewModel() {
         } ?: Log.d("SHOUT", "Could not update the session to mark it as accepted")
     }
 
+    private fun updateHandshakeUIAsAccepted() {
+        _uiState.update { currentState ->
+            currentState.copy(
+                headline = HEADLINE_PROCESSING,
+                blurb = BLURB_PROCESSING_INVITEE
+            )
+        }
+    }
 
 
     // Begin: Edge cases
