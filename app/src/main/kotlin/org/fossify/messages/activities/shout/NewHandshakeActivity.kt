@@ -125,7 +125,7 @@ class NewHandshakeActivity : SimpleActivity() {
                 proceedButton.text = proceedButtonText
 
                 textViewHeadline.text = headline
-                textViewBlurb.text = subheadline
+                textViewBlurb.text = blurb
 
                 progressBar.progress = progress
 
