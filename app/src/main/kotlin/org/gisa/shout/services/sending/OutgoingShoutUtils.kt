@@ -22,6 +22,7 @@ import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 import androidx.core.net.toUri
 import org.fossify.messages.extensions.getSessionId
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
+import org.fossify.messages.extensions.shoutSessionsDb
 import org.gisa.shout.handshake.HandshakeUIEvent
 import org.greenrobot.eventbus.EventBus
 
@@ -40,7 +41,7 @@ class OutgoingShoutUtils(val context: Context) {
     val transportDecodingUtils = context.transportDecodingUtils
     val messagingUtils = context.messagingUtils
     val chatMessageUtils = context.chatMessageUtils
-    val incomingHandshakeMessagesUtils = context.incomingHandshakeMessagesUtils
+    val shoutSessionsDb = context.shoutSessionsDb
 
     val settings = context.getSendMessageSettings()
 
@@ -57,6 +58,7 @@ class OutgoingShoutUtils(val context: Context) {
         if (isShout) {
             return sendChatMessageAsShout(
                 text,
+                threadId,
                 addresses,
                 subscriptionId,
                 attachments,
@@ -77,15 +79,14 @@ class OutgoingShoutUtils(val context: Context) {
 
     private suspend fun sendChatMessageAsShout(
         text: String,
+        threadId: ThreadId,
         addresses: Set<String>,
         subId: Int,
         attachments: List<Attachment>,
         messageId: Long? = null,                // TODO: Understand if needed
         shoutSmsCategory: ShoutSMSCategory
     ): ThreadId {
-
-        val address = addresses.elementAt(0)
-        val sessionId = context.getSessionId(address) ?: throw Error("Could not retrieve session ID for $address")
+        val sessionId = shoutSessionsDb.getShoutSessionWithThreadId(threadId)
 
         // TODO: Bundle both text and attachment into one Shout sequence. Right now we just do one or the other, text or data message.
 
