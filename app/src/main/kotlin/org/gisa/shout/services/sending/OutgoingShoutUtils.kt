@@ -19,7 +19,6 @@ import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.services.codec.Ciphertext
 import org.gisa.shout.services.content.handlers.ShoutConversationRecord
 import org.gisa.shout.services.content.handlers.ShoutSMSCategory
-import androidx.core.net.toUri
 import org.fossify.messages.extensions.getSessionId
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.shoutSessionsDb

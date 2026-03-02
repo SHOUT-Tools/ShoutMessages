@@ -4,7 +4,6 @@ import android.content.Context
 import android.util.Base64
 import android.util.Base64.NO_WRAP
 import android.util.Log
-import kotlinx.coroutines.runBlocking
 import org.fossify.messages.extensions.decryptedMessageUtils
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils

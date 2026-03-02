@@ -1,18 +1,22 @@
 package org.fossify.messages.interfaces
 
-import androidx.room.*
-import org.fossify.messages.models.shout.Shout
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Transaction
 import org.fossify.messages.models.RecycleBinMessage
+import org.fossify.messages.models.shout.Shout
 
 @Dao
 interface ShoutsDao {
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
     fun insertOrUpdate(shout: Shout)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
     fun insertRecycleBinEntry(recycleBinMessage: RecycleBinMessage)
 
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    @Insert(onConflict = OnConflictStrategy.Companion.IGNORE)
     fun insertOrIgnore(message: Shout): Long
 
     @Query("SELECT * FROM shouts")

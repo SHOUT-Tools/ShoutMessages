@@ -190,6 +190,9 @@ dependencies {
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.crashlytics)
 
+    implementation("net.zetetic:sqlcipher-android:4.12.0@aar")
+    implementation("androidx.sqlite:sqlite:2.6.2")
+    implementation("androidx.security:security-crypto:1.1.0")
     implementation("org.bouncycastle:bcprov-jdk18on:1.78")
 }
 
