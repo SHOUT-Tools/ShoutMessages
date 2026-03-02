@@ -86,7 +86,9 @@ class OutgoingShoutUtils(val context: Context) {
         messageId: Long? = null,                // TODO: Understand if needed
         shoutSmsCategory: ShoutSMSCategory
     ): ThreadId {
-        val sessionId = shoutSessionsDb.getShoutSessionWithThreadId(threadId)
+        if (threadId < 0) { throw Error("No valid threadId available when trying to send Shout message") }
+        val session = shoutSessionsDb.getShoutSessionWithThreadId(threadId) ?: throw Error("Could not get shout session for outgoing shout message.")
+        val sessionId = session.id ?: throw Error("Could not get shout session ID for outgoing shout message.")
 
         // TODO: Bundle both text and attachment into one Shout sequence. Right now we just do one or the other, text or data message.
 
@@ -112,9 +114,6 @@ class OutgoingShoutUtils(val context: Context) {
         }
 
         // TODO: If a Shout failed to send, show in UI with, e.g., error badge and greyed-out block
-
-        // Most trustworthy source of thread ID
-        val threadId = messagingUtils.getThreadIdForLastSentMessage() ?: throw Error("Could not find threadID from last sent Shout SMS")
 
         if (text.isNotEmpty()) {
             insertNewShoutForSentChatMessage(text, threadId, addresses.first())
