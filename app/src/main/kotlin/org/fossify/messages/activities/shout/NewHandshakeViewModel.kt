@@ -55,6 +55,10 @@ data class AcceptanceState(
     var haveAcceptedInvitation: Boolean = false
 )
 
+val USE_DEBUG_MESSAGES = false  // TODO: For debugging the handshake, show detailed Toasts of what is happening in the public key exchange.
+
+// TODO: DRY
+
 class NewHandshakeViewModel: ViewModel() {
     val MAX_RETRIES = 3     // TODO: #lowpriority implement
 
