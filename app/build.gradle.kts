@@ -163,11 +163,11 @@ dependencies {
 
     // Operator Foundation encryption libraries
 
-////    implementation(libs.ratchetandroid)
-////    implementation(libs.operator.ecdh)
-////    implementation(libs.aesandroid)
-////    implementation(libs.unishox2android)
-    implementation("org.bouncycastle:bcprov-jdk15to18:1.83")
+    implementation(libs.ratchetandroid)
+    implementation(libs.operator.ecdh)
+    implementation(libs.aesandroid)
+    implementation(libs.unishox2android)
+//    implementation("org.bouncycastle:bcprov-jdk15to18:1.83")
 
     // Testing
 
@@ -193,6 +193,7 @@ dependencies {
     implementation("net.zetetic:sqlcipher-android:4.12.0@aar")
     implementation("androidx.sqlite:sqlite:2.6.2")
     implementation("androidx.security:security-crypto:1.1.0")
+    implementation("org.bouncycastle:bcprov-jdk18on:1.78")
 }
 
 

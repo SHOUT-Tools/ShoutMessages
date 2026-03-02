@@ -206,11 +206,11 @@ import java.io.InputStream
 import java.io.OutputStream
 import kotlin.getValue
 import org.fossify.messages.models.shout.Shout
-import org.fossify.messages.helpers.SESSION_ID_EXTRA
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
+import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.TransportDecodingUtils
@@ -312,7 +312,7 @@ class ThreadActivity : SimpleActivity() {
         }
 
         threadId = intent.getLongExtra(THREAD_ID, 0L)
-        sessionId = intent.getLongExtra(SESSION_ID_EXTRA, 0L)
+        sessionId = intent.getLongExtra(EXTRA_SESSION_ID, 0L)
 
         intent.getStringExtra(THREAD_TITLE)?.let {
             binding.threadToolbar.title = it

@@ -5,6 +5,8 @@ import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -18,8 +20,8 @@ import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.activities.ThreadActivity
 import org.fossify.messages.databinding.ActivityHandshakeBinding
+import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.getThreadId
-import org.fossify.messages.helpers.SESSION_ID_EXTRA
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URI
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URIS
 import org.fossify.messages.helpers.THREAD_ID
@@ -28,6 +30,9 @@ import org.fossify.messages.helpers.THREAD_TEXT
 import org.fossify.messages.helpers.THREAD_TITLE
 import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
+import org.gisa.shout.Constants.EXTRA_SESSION_ID
+import org.gisa.shout.dialogs.HandshakeCancellationWarningFragment
+import org.gisa.shout.dialogs.SecurityWarningAlphaFragment
 import org.gisa.shout.handshake.HandshakeUIEvent
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
@@ -71,6 +76,8 @@ class NewHandshakeActivity : SimpleActivity() {
             }
         }
 
+        setupBackButton()
+
     }
 
     override fun onStart() {
@@ -87,6 +94,20 @@ class NewHandshakeActivity : SimpleActivity() {
     override fun onResume() {
         super.onResume()
         setupToolbar(binding.newShoutRelationshipToolbar, NavigationIcon.Arrow)
+
+        binding.newShoutRelationshipToolbar.setNavigationOnClickListener {
+            onBackPressedDispatcher.onBackPressed()
+        }
+    }
+
+    override fun onOptionsItemSelected(item: android.view.MenuItem): Boolean {
+        when (item.itemId) {
+            android.R.id.home -> {
+                onBackPressedDispatcher.onBackPressed() // This triggers your callback
+                return true
+            }
+        }
+        return super.onOptionsItemSelected(item)
     }
 
     private fun registerForHandshakeEvents() {
@@ -132,7 +153,7 @@ class NewHandshakeActivity : SimpleActivity() {
             newShoutRelationshipHolder.visibility = View.GONE
             verificationHolder.visibility = View.VISIBLE
 
-            finishedVerificationButton.setOnClickListener {
+            binding.theyMatchButton.setOnClickListener {
                 launchChatActivity(viewModel.phoneNumber!!, "")
             }
         }
@@ -142,12 +163,12 @@ class NewHandshakeActivity : SimpleActivity() {
         intent.apply {
             val name = getStringExtra(THREAD_TITLE).toString()
             val phoneNumber = getStringExtra(EXTRA_PHONE_NUMBER).toString()
-            val sessionIdExtra = getLongExtra(SESSION_ID_EXTRA, -1)
+            val sessionIdExtra = getLongExtra(EXTRA_SESSION_ID, -1)
             val isInvitingParty = getBooleanExtra(EXTRA_IS_INVITING_PARTY, true)
 
             val sessionIdValue = if (sessionIdExtra > -1) {
                 sessionIdExtra
-            } else null
+            } else null                                 // Null is only OK if you are the inviter. TODO: Maybe inviter should create session earlier
 
             viewModel.setupFromExtras(
                 name = name,
@@ -194,5 +215,16 @@ class NewHandshakeActivity : SimpleActivity() {
         print("Handling incoming handshake UI event: ${newEvent.toString()}")
         viewModel.handleIncomingUIEvent(newEvent)
     }
-}
 
+    private fun setupBackButton() {
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                HandshakeCancellationWarningFragment().show(
+                    supportFragmentManager,
+                    "CANCELLATION_WARNING_ALPHA_DIALOG"
+                )
+            }
+        })
+    }
+
+}

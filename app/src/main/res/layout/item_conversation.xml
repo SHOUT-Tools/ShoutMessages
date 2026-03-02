@@ -59,7 +59,7 @@
             android:textAlignment="viewStart"
             android:textDirection="locale"
             android:textSize="@dimen/big_text_size"
-            tools:text="John" />
+            tools:text="..." />
 
         <TextView
             android:id="@+id/draft_indicator"
@@ -85,7 +85,7 @@
             android:layout_below="@+id/conversation_address"
             android:layout_toEndOf="@+id/draft_indicator"
             android:ellipsize="end"
-            android:maxLines="1"
+            android:maxLines="2"
             android:paddingStart="0dp"
             android:paddingEnd="@dimen/activity_margin"
             android:textAlignment="viewStart"

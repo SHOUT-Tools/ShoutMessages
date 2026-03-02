@@ -122,21 +122,37 @@
         android:orientation="vertical"
         android:visibility="gone"
     >
-        <TextView
+        <ImageView
+            android:id="@+id/mock_verification_image"
+            android:src="@drawable/mock_verification"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:padding="20dp"
-            android:textSize="24sp"
-            android:foregroundTint="@android:color/black"
-            android:text="Verification goes here."
+        />
+
+        <TextView
+            android:id="@+id/verification_caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@android:color/black"
+            android:textSize="22dp"
+            android:text="Check to see if the emojis match the emojis shown to your chat partner."
         />
 
         <Button
-            android:id="@+id/finished_verification_button"
+            android:id="@+id/they_match_button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="All set!"
+            android:text="They Match"
         />
+
+        <Button
+            android:id="@+id/they_dont_match_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="They Don't Match"
+        />
+
 
     </LinearLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

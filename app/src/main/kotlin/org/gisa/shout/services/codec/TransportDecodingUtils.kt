@@ -138,7 +138,7 @@ class TransportDecodingUtils(private val context: Context) {
         deletePartsWeUsedToAssemblePayload(meta.bufferId)
 
         if (seemsLikeHandshake(completePayloadString)) {
-            incomingHandshakeMessagesUtils.handleMessageBody(completePayloadString, sessionId, phoneNumber)
+            incomingHandshakeMessagesUtils.handleMessageBody(completePayloadString, sessionId, phoneNumber, threadId)
         }
         else {
             if (sessionId == null) { throw Error("We received an encrypted message but had no session ID available to decrypt with") }

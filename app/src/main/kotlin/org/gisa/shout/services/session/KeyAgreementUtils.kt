@@ -3,6 +3,8 @@ import org.fossify.messages.extensions.keyUtils
 import org.fossify.messages.extensions.securePrefs
 import org.gisa.shout.Constants
 import org.gisa.shout.models.ShoutSessionId
+import org.operatorfoundation.madh.Curve25519KeyPair
+import org.operatorfoundation.madh.MADH
 import java.nio.charset.StandardCharsets
 import java.security.KeyPair
 import java.security.KeyPairGenerator
@@ -25,7 +27,7 @@ class KeyAgreementUtils(val context: Context) {
     val keyUtils = context.keyUtils
     val securePrefs = context.securePrefs
 
-    fun issueAndStashKeys(sessionId: ShoutSessionId): KeyPair {
+    fun issueAndStashKeys(sessionId: ShoutSessionId): Curve25519KeyPair {
         val newKeyPair = issuePublicAndPrivateKeysForHandshake()
         newKeyPair?.let {
             securePrefs.putLongtermKeypairForConvo(it, sessionId)
@@ -35,10 +37,14 @@ class KeyAgreementUtils(val context: Context) {
         return newKeyPair!!
     }
 
-    fun issuePublicAndPrivateKeysForHandshake(): KeyPair? {
-        val keyPairGenerator = KeyPairGenerator.getInstance(ELLIPTIC_CURVE_DIFFIE_HELLMAN, "BC")
-        val pair = keyPairGenerator.generateKeyPair()
-        return pair
+//    fun issuePublicAndPrivateKeysForHandshake(): KeyPair? {
+//        val keyPairGenerator = KeyPairGenerator.getInstance(ELLIPTIC_CURVE_DIFFIE_HELLMAN, "BC")
+//        val pair = keyPairGenerator.generateKeyPair()
+//        return pair
+//    }
+
+    fun issuePublicAndPrivateKeysForHandshake(): Curve25519KeyPair {
+        return MADH.generateKeypair()
     }
 
     fun hashPublicKeyForSessionInvitation(publicKey: PublicKey): ByteArray {

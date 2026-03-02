@@ -1,11 +1,13 @@
 package org.gisa.shout.services.codec.models
 
+import android.widget.GridLayout.spec
 import org.fossify.messages.messaging.MessagingUtils
 import org.gisa.shout.Constants.UUID_BYTE_LENGTH
 import org.gisa.shout.services.content.handlers.EncodableShoutMessage
 import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
+import org.operatorfoundation.madh.Curve25519PublicKey
 import java.security.KeyFactory
 import java.security.PublicKey
 import java.security.spec.X509EncodedKeySpec
@@ -66,11 +68,11 @@ sealed class ShoutEncodableHandshakeMessage(): EncodableShoutMessage {
 
     }
 
-    class AcceptShoutInvitationAndSharePublicKey(val key: PublicKey, val sessionId: UUID): EncodableShoutMessage, ShoutEncodableHandshakeMessage() {
+    class AcceptShoutInvitationAndSharePublicKey(val key: Curve25519PublicKey, val sessionId: UUID): EncodableShoutMessage, ShoutEncodableHandshakeMessage() {
         val metaByte = byteArrayOf(ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY.byteValue)
 
         override fun toBytes(): ByteArray {
-            val encodedKeyBytes = key.encoded
+            val encodedKeyBytes = key.bytes
             val sessionIdBytes = sessionId.toString().encodeToByteArray()   // TODO: Correct?
             return metaByte + encodedKeyBytes + sessionIdBytes
         }
@@ -79,9 +81,11 @@ sealed class ShoutEncodableHandshakeMessage(): EncodableShoutMessage {
 
             fun decode(byteArray: ByteArray): ShoutEncodableHandshakeMessage {
                 val uuidBytes = byteArray.takeLast(UUID_BYTE_LENGTH).toByteArray()
-                val keyBytes = byteArray.dropLast(UUID_BYTE_LENGTH).toByteArray()
-                val spec = X509EncodedKeySpec(keyBytes)
-                val key = KeyFactory.getInstance("X25519").generatePublic(spec) as PublicKey
+//                val keyBytes = byteArray.dropLast(UUID_BYTE_LENGTH).toByteArray()
+                val keyBytes = byteArray.take(32).toByteArray()
+//                val spec = X509EncodedKeySpec(keyBytes)
+//                val key = KeyFactory.getInstance("X25519").generatePublic(spec) as PublicKey
+                val key = Curve25519PublicKey(keyBytes) // <--- issue came from here
                 val uuid = UUID.nameUUIDFromBytes(uuidBytes)
                 return ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey(key, uuid)
             }
@@ -89,19 +93,20 @@ sealed class ShoutEncodableHandshakeMessage(): EncodableShoutMessage {
         }
     }
 
-    class CompleteHandshakeSharingOtherPublicKey(val key: PublicKey): EncodableShoutMessage, ShoutEncodableHandshakeMessage() {
+    class CompleteHandshakeSharingOtherPublicKey(val key: Curve25519PublicKey): EncodableShoutMessage, ShoutEncodableHandshakeMessage() {
         val metaByte = byteArrayOf(ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY.byteValue)
 
         override fun toBytes(): ByteArray {
-            val encodedKeyBytes = key.encoded
+            val encodedKeyBytes = key.bytes
             return metaByte + encodedKeyBytes
         }
 
         companion object {
 
             fun decode(byteArray: ByteArray): ShoutEncodableHandshakeMessage {
-                val spec = X509EncodedKeySpec(byteArray)
-                val key = KeyFactory.getInstance("X25519").generatePublic(spec) as PublicKey
+//                val spec = X509EncodedKeySpec(byteArray)
+//                val key = KeyFactory.getInstance("X25519").generatePublic(spec) as PublicKey
+                val key = Curve25519PublicKey(byteArray)
                 return ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey(key)
             }
 

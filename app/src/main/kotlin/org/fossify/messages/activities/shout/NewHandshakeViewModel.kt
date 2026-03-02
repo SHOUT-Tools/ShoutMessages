@@ -89,11 +89,10 @@ class NewHandshakeViewModel: ViewModel() {
         acceptanceState.haveAcceptedInvitation = true
 
         viewModelScope.launch(Dispatchers.IO) {
-            val newSessionId = ShoutSession.establishWithContact(context, false, phoneNumber!!)
-            session = getSession(newSessionId!!) ?: throw Error("Could not retrieve freshly created Shout session for handshake")
             sendPublicKey()
-                acceptanceState.haveAcceptedInvitation = true
-            }
+            acceptanceState.haveAcceptedInvitation = true
+            updateSessionAsAccepted()
+        }
     }
 
     private val initialUiStateForInviting = HandshakeUiState(
@@ -135,7 +134,7 @@ class NewHandshakeViewModel: ViewModel() {
     fun setupFromExtras(
         name: String?,
         phoneNumber: String,
-        sessionId: ShoutSessionId?,
+        sessionId: ShoutSessionId?,         // TODO: Think about making this mandatory for inviter as well as invitee
         isInvitingParty: Boolean,
         context: Context
     ) {
@@ -145,6 +144,12 @@ class NewHandshakeViewModel: ViewModel() {
 
         this.isInvitingParty = isInvitingParty
         shoutSessionDb = context.shoutSessionsDb
+
+        sessionId?.also {
+            viewModelScope.launch(Dispatchers.IO) {
+                session = shoutSessionDb!!.getShoutSession(it)
+            }
+        }
 
         if (!isInvitingParty) {
             _uiState.value = initialUiStateForAccepting
@@ -286,11 +291,9 @@ class NewHandshakeViewModel: ViewModel() {
             newSubheadline = "Just one more thing"
             newBlurb = "You shared your secret code, now we just need theirs."
             // You have sent your public key.
-            isFinishedBool = true
-            isWaitingBool = false
+            isFinishedBool = false
+            isWaitingBool = true
         }
-
-        val isVerifying = isFinishedBool
 
         _uiState.update { currentState ->
             currentState.copy(
@@ -403,6 +406,14 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
+    private fun updateSessionAsAccepted() {
+        val updatedSession = session?.copy(
+            localUserHasAcceptedInvitation = true
+        )
+        updatedSession?.also {
+            shoutSessionDb?.insertOrUpdate(it)
+        } ?: Log.d("SHOUT", "Could not update the session to mark it as accepted")
+    }
 
 
 
@@ -418,4 +429,6 @@ class NewHandshakeViewModel: ViewModel() {
     private fun handleIncomingRepeatInvitation() {
         // TODO: Handle situation where a redundant invitation has come in. Do the keys change? They shouldn't.
     }
+
+
 }
