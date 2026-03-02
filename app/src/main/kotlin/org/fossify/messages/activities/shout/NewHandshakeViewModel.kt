@@ -41,6 +41,7 @@ data class HandshakeUiState (
 
     var hasFinishedHandshake: Boolean = false,
     var isVerifying: Boolean = false
+    var spinnyWheel: Boolean = false
 )
 
 // The three steps before we are done.
@@ -108,7 +109,8 @@ class NewHandshakeViewModel: ViewModel() {
                 buttonAction = buttonInvitationAction,
                 buttonIsVisible = true,
                 isSending = false,
-                hasFinishedHandshake = false
+                hasFinishedHandshake = false,
+                spinnyWheel = false
             )
         }
         else {
@@ -120,7 +122,8 @@ class NewHandshakeViewModel: ViewModel() {
                 buttonAction = buttonAcceptingAction,
                 buttonIsVisible = true,
                 isSending = false,
-                hasFinishedHandshake = false
+                hasFinishedHandshake = false,
+                spinnyWheel = false
             )
         }
     }
@@ -145,7 +148,9 @@ class NewHandshakeViewModel: ViewModel() {
     val BLURB_INVITE = "Invite $name to a private chat."
     val BLURB_ACCEPT_INVITE = "Press the button to accept this invitation to an encrypted Shout chat."
     val BLURB_INVITE_SENT = "You've started a secure chat with $name. Waiting for $name to accept the invite."
-    val BLURB_PROCESSING = "$name accepted your invite. This won't take long..."
+
+    val BLURB_PROCESSING_INVITER = "$name accepted your invite. This won't take long..."
+    val BLURB_PROCESSING_INVITEE = "You've accepted $name's invite. This won't take long..."
     val BLURB_VERIFY = "Check to see if the emojis match the emojis shown to $name."
 
     fun setupFromExtras(
@@ -208,8 +213,7 @@ class NewHandshakeViewModel: ViewModel() {
         _uiState.update { currentState ->
 
             currentState.copy(
-                headline = HEADLINE_PROCESSING,
-                blurb = BLURB_PROCESSING,
+                spinnyWheel = true,
                 buttonIsVisible = false,
                 progress = getProgressPercentage(),
                 isSending = true
@@ -244,7 +248,7 @@ class NewHandshakeViewModel: ViewModel() {
             _uiState.update { currentState ->
                 currentState.copy(
                     headline = HEADLINE_PROCESSING,
-                    blurb = BLURB_PROCESSING,
+                    blurb = BLURB_PROCESSING_INVITER,
                     progress = getProgressPercentage(),
                     hasFinishedHandshake = false,
                     isSending = true,
@@ -260,6 +264,8 @@ class NewHandshakeViewModel: ViewModel() {
 
         _uiState.update { currentState ->
             currentState.copy(
+                headline = HEADLINE_PROCESSING,
+                blurb = BLURB_PROCESSING_INVITEE,
                 hasFinishedHandshake = true,
                 isWaitingForOtherUser = false,
                 isVerifying = true
@@ -277,48 +283,46 @@ class NewHandshakeViewModel: ViewModel() {
 
         incrementProgress()
 
-        var isFinishedBool: Boolean? = null
-        var isWaitingBool: Boolean? = null
-
-        var newHeadline: String = "New subheadline"
-        var newBlurb: String = "New blurb"
-
-        if (isInvitingParty!!) {
-            // If we just sent our invitation...
-            if (!invitationState.haveSentPublicKey) {
-                newHeadline = HEADLINE_PROCESSING
-                newBlurb = BLURB_PROCESSING
-
-                isFinishedBool = false
-                isWaitingBool = true
-            } else {
-
-            // If we just sent our public key...
-                newHeadline = HEADLINE_PROCESSING
-                newBlurb = BLURB_PROCESSING
-                isFinishedBool = true
-                isWaitingBool = false
-            }
-        }
-        else {
-            newHeadline = HEADLINE_PROCESSING
-            newBlurb = BLURB_PROCESSING
-            // You have sent your public key.
-            isFinishedBool = false
-            isWaitingBool = true
-        }
-
-        _uiState.update { currentState ->
-            currentState.copy(
-                headline = newHeadline,
-                blurb = newBlurb,
-                progress = getProgressPercentage(),
-                hasFinishedHandshake = isFinishedBool,
-                isSending = false,
-                isWaitingForOtherUser = isWaitingBool,
-                isVerifying = isFinishedBool
-            )
-        }
+//        var isFinishedBool: Boolean? = null
+//        var isWaitingBool: Boolean? = null
+//        var spinnyWheelBool: Boolean? = null
+//
+//        var newHeadline: String = "New subheadline"
+//        var newBlurb: String = "New blurb"
+//
+//        if (isInvitingParty!!) {
+//            // If we just sent our invitation...
+//            if (!invitationState.haveSentPublicKey) {
+//                spinnyWheelBool = true
+//                isFinishedBool = false
+//                isWaitingBool = true
+//            } else {
+//
+//            // If we just sent our public key...
+//                spinnyWheelBool = true
+//                isFinishedBool = true
+//                isWaitingBool = false
+//            }
+//        }
+//        else {
+//            newHeadline = HEADLINE_PROCESSING
+//            newBlurb = BLURB_PROCESSING
+//            // You have sent your public key.
+//            isFinishedBool = false
+//            isWaitingBool = true
+//        }
+//
+//        _uiState.update { currentState ->
+//            currentState.copy(
+//                headline = newHeadline,
+//                blurb = newBlurb,
+//                progress = getProgressPercentage(),
+//                hasFinishedHandshake = isFinishedBool,
+//                isSending = false,
+//                isWaitingForOtherUser = isWaitingBool,
+//                isVerifying = isFinishedBool
+//            )
+//        }
     }
 
     // The SMS threadID is not available reliably until after the first message has been sent.
@@ -451,7 +455,7 @@ class NewHandshakeViewModel: ViewModel() {
             session?.also {
                 it.isVerified = true
                 shoutSessionDb?.insertOrUpdate(it)
-            }
+            } ?: Log.d("SHOUT", "Could not update the session to mark it as verified")
         }
     }
 }
