@@ -22,6 +22,7 @@ import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 import androidx.core.net.toUri
 import org.fossify.messages.extensions.getSessionId
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
+import org.fossify.messages.extensions.shoutSessionsDb
 import org.gisa.shout.handshake.HandshakeUIEvent
 import org.greenrobot.eventbus.EventBus
 
@@ -40,7 +41,7 @@ class OutgoingShoutUtils(val context: Context) {
     val transportDecodingUtils = context.transportDecodingUtils
     val messagingUtils = context.messagingUtils
     val chatMessageUtils = context.chatMessageUtils
-    val incomingHandshakeMessagesUtils = context.incomingHandshakeMessagesUtils
+    val shoutSessionsDb = context.shoutSessionsDb
 
     val settings = context.getSendMessageSettings()
 
@@ -57,6 +58,7 @@ class OutgoingShoutUtils(val context: Context) {
         if (isShout) {
             return sendChatMessageAsShout(
                 text,
+                threadId,
                 addresses,
                 subscriptionId,
                 attachments,
@@ -77,15 +79,16 @@ class OutgoingShoutUtils(val context: Context) {
 
     private suspend fun sendChatMessageAsShout(
         text: String,
+        threadId: ThreadId,
         addresses: Set<String>,
         subId: Int,
         attachments: List<Attachment>,
         messageId: Long? = null,                // TODO: Understand if needed
         shoutSmsCategory: ShoutSMSCategory
     ): ThreadId {
-
-        val address = addresses.elementAt(0)
-        val sessionId = context.getSessionId(address) ?: throw Error("Could not retrieve session ID for $address")
+        if (threadId < 0) { throw Error("No valid threadId available when trying to send Shout message") }
+        val session = shoutSessionsDb.getShoutSessionWithThreadId(threadId) ?: throw Error("Could not get shout session for outgoing shout message.")
+        val sessionId = session.id ?: throw Error("Could not get shout session ID for outgoing shout message.")
 
         // TODO: Bundle both text and attachment into one Shout sequence. Right now we just do one or the other, text or data message.
 
@@ -111,9 +114,6 @@ class OutgoingShoutUtils(val context: Context) {
         }
 
         // TODO: If a Shout failed to send, show in UI with, e.g., error badge and greyed-out block
-
-        // Most trustworthy source of thread ID
-        val threadId = messagingUtils.getThreadIdForLastSentMessage() ?: throw Error("Could not find threadID from last sent Shout SMS")
 
         if (text.isNotEmpty()) {
             insertNewShoutForSentChatMessage(text, threadId, addresses.first())
