@@ -196,6 +196,9 @@ class NewHandshakeViewModel: ViewModel() {
                 if (fetchedSession != null) {
                     _uiState.value = getUIState(fetchedSession)
                 }
+                else {
+                    throw Error("Could not find session needed for handshake")
+                }
             }
         }
 

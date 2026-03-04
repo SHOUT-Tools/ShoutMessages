@@ -329,48 +329,53 @@ class NewConversationActivity : SimpleActivity() {
                 }
                 val newSessionId = ShoutSession.establishWithContact(applicationContext, true, phoneNumber) ?: throw Error("Could not create new session ID for invitation")
                 session = shoutSessionsDb.getShoutSession(newSessionId) ?: throw Error("Could not retrieve Shout session for handshake")
+                hideKeyboard()
+                launchNewShoutSessionActivity(phoneNumber, name, session)
+                return@launch
             }
         }
+        else {
+            hideKeyboard()
+            val numbers = phoneNumber.split(";").toSet()
+            val number = if (numbers.size == 1) phoneNumber else Gson().toJson(numbers)
 
-        hideKeyboard()
-        val numbers = phoneNumber.split(";").toSet()
-        val number = if (numbers.size == 1) phoneNumber else Gson().toJson(numbers)
+            val threadId = getThreadId(numbers)
 
-        val threadId = getThreadId(numbers)
+            Intent(this, ThreadActivity::class.java).apply {
+                putExtra(THREAD_ID, threadId)
+                putExtra(THREAD_TITLE, name)
+                putExtra(THREAD_TEXT, body.ifEmpty { intent.getStringExtra(Intent.EXTRA_TEXT) })
+                putExtra(THREAD_NUMBER, number)
+                session?.let { putExtra(EXTRA_SESSION_ID, it.id) }
+                putExtra(EXTRA_IS_SHOUT, areInShoutMode)
 
-        Intent(this, ThreadActivity::class.java).apply {
-            putExtra(THREAD_ID, threadId)
-            putExtra(THREAD_TITLE, name)
-            putExtra(THREAD_TEXT, body.ifEmpty { intent.getStringExtra(Intent.EXTRA_TEXT) })
-            putExtra(THREAD_NUMBER, number)
-            session?.let { putExtra(EXTRA_SESSION_ID, it.id) }
-            putExtra(EXTRA_IS_SHOUT, areInShoutMode)
+                if (intent.action == Intent.ACTION_SEND && intent.extras?.containsKey(Intent.EXTRA_STREAM) == true) {
+                    val uri = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
+                    putExtra(THREAD_ATTACHMENT_URI, uri?.toString())
+                } else if (intent.action == Intent.ACTION_SEND_MULTIPLE && intent.extras?.containsKey(
+                        Intent.EXTRA_STREAM
+                    ) == true
+                ) {
+                    val uris = intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)
+                    putExtra(THREAD_ATTACHMENT_URIS, uris)
+                }
 
-            if (intent.action == Intent.ACTION_SEND && intent.extras?.containsKey(Intent.EXTRA_STREAM) == true) {
-                val uri = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
-                putExtra(THREAD_ATTACHMENT_URI, uri?.toString())
-            } else if (intent.action == Intent.ACTION_SEND_MULTIPLE && intent.extras?.containsKey(
-                    Intent.EXTRA_STREAM
-                ) == true
-            ) {
-                val uris = intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)
-                putExtra(THREAD_ATTACHMENT_URIS, uris)
+                finish()
+                startActivity(this)
             }
-
-            finish()
-            startActivity(this)
         }
     }
 
     // Sets up a wizard for Shout public key exchange.
     // TODO: Figure out if we need any of the non-default intent actions. I think they're just for attachments
-    private fun launchNewShoutSessionActivity(phoneNumber: String, name: String, body: String = "") {
+    private fun launchNewShoutSessionActivity(phoneNumber: String, name: String, session: ShoutSession, body: String = "") {
         val numbers = phoneNumber.split(";").toSet()
         val number = if (numbers.size == 1) phoneNumber else Gson().toJson(numbers)
 
         val newIntent = Intent(this, NewHandshakeActivity::class.java).apply {
-            putExtra(EXTRA_IS_SHOUT, areInShoutMode)
+            putExtra(EXTRA_IS_SHOUT, true)
             putExtra(EXTRA_PHONE_NUMBER, phoneNumber)
+            putExtra(EXTRA_SESSION_ID, session.id)
         }
 
         startActivity(newIntent)
