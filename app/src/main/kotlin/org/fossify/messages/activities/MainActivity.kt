@@ -556,7 +556,7 @@ class MainActivity : SimpleActivity() {
             val isShout = (session != null)
 
             if (isShout && session.isUnfinishedInvitation()) {
-                startHandshake(conversation, session)
+                startOrResumeHandshake(conversation, session)
                 return@launch
             }
             else {
@@ -846,12 +846,12 @@ class MainActivity : SimpleActivity() {
 
     // TODO: Put this in a util so it is not repeated from NotificationUtils
 
-    private fun startHandshake(conversation: Conversation, session: ShoutSession) {
+    private fun startOrResumeHandshake(conversation: Conversation, session: ShoutSession) {
 
         val intent = Intent(applicationContext, NewHandshakeActivity::class.java).apply {
             putExtra(EXTRA_PHONE_NUMBER, conversation.phoneNumber)        // TODO: Right?
             putExtra(THREAD_TITLE, conversation.title)
-            putExtra(EXTRA_IS_INVITING_PARTY, false)
+            putExtra(EXTRA_IS_INVITING_PARTY, session.localUserIsInviter)
             putExtra(EXTRA_SESSION_ID, session.id)
         }
         startActivity(intent)

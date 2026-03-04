@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.interfaces.ShoutSessionsDao
@@ -99,35 +100,43 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-    private fun getInitialUiState(isInvitingParty: Boolean): HandshakeUiState {
+    private fun getInitialUIState(isInvitingParty: Boolean): HandshakeUiState {
         if (isInvitingParty) {
-            return HandshakeUiState(
-                headline=HEADLINE_INVITE,
-                blurb=BLURB_INVITE,
-                progress = 0,
-                isWaitingForOtherUser = false,
-                buttonAction = buttonInvitationAction,
-                buttonIsVisible = true,
-                isSending = false,
-                hasFinishedHandshake = false,
-                spinnyWheel = false
-            )
-        }
-        else {
-            return HandshakeUiState(
-                headline=HEADLINE_ACCEPT_INVITE,
-                blurb=BLURB_ACCEPT_INVITE,
-                progress = 0,
-                isWaitingForOtherUser = false,
-                buttonAction = buttonAcceptingAction,
-                buttonIsVisible = true,
-                isSending = false,
-                hasFinishedHandshake = false,
-                spinnyWheel = false
-            )
+            return getInitialInvitingUIState()
+        } else {
+            return getInitialInviteeUIState()
         }
     }
-    private val _uiState = MutableStateFlow(getInitialUiState(true))
+
+    private fun getInitialInvitingUIState(): HandshakeUiState {
+        return HandshakeUiState(
+            headline=HEADLINE_INVITE,
+            blurb=BLURB_INVITE,
+            progress = 0,                           // TODO: Resume this.
+            isWaitingForOtherUser = session!!.remoteUserHasSentPublicKey,          // TODO: Make this smart.
+            buttonAction = buttonInvitationAction,
+            buttonIsVisible = true,
+            isSending = false,
+            hasFinishedHandshake = false,
+            spinnyWheel = false
+        )
+    }
+
+    private fun getInitialInviteeUIState(): HandshakeUiState {
+        return HandshakeUiState(
+            headline=HEADLINE_ACCEPT_INVITE,
+            blurb=BLURB_ACCEPT_INVITE,
+            progress = 0,
+            isWaitingForOtherUser = false,
+            buttonAction = buttonAcceptingAction,
+            buttonIsVisible = true,
+            isSending = false,
+            hasFinishedHandshake = false,
+            spinnyWheel = false
+        )
+    }
+
+    private val _uiState = MutableStateFlow(getInitialUIState(true))
 
     val uiState: StateFlow<HandshakeUiState> = _uiState.asStateFlow()
 
@@ -146,7 +155,7 @@ class NewHandshakeViewModel: ViewModel() {
     val HEADLINE_VERIFY = "Verify"
 
     val BLURB_INVITE = "Invite $name to a private chat."
-    val BLURB_ACCEPT_INVITE = "Press the button to accept this invitation to an encrypted Shout chat."
+    val BLURB_ACCEPT_INVITE = "Press the button to accept this invitation to a secure Shout chat."
     val BLURB_INVITE_SENT = "You've started a secure chat with $name. Waiting for $name to accept the invite."
 
     val BLURB_PROCESSING_INVITER = "$name accepted your invite. This won't take long..."
@@ -169,18 +178,20 @@ class NewHandshakeViewModel: ViewModel() {
         this.isInvitingParty = isInvitingParty
         shoutSessionDb = context.shoutSessionsDb
 
-        sessionId?.also {
-            viewModelScope.launch(Dispatchers.IO) {
-                session = shoutSessionDb!!.getShoutSession(it)
+        viewModelScope.launch {
+            sessionId?.also {
+                val fetchedSession = withContext(Dispatchers.IO) {
+                    shoutSessionDb?.getShoutSession(sessionId)
+                }
+                session = fetchedSession
+                _uiState.value = getInitialUIState(isInvitingParty)
             }
         }
-
-        _uiState.value = getInitialUiState(isInvitingParty)
 
     }
 
     suspend fun reset() {
-        _uiState.value = getInitialUiState(isInvitingParty!!)
+        _uiState.value = getInitialUIState(isInvitingParty!!)
 
         // TODO: Any needed viewModel resets
     }
