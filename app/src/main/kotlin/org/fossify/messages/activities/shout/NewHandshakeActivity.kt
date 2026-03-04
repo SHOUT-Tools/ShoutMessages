@@ -167,14 +167,10 @@ class NewHandshakeActivity : SimpleActivity() {
             val sessionIdExtra = getLongExtra(EXTRA_SESSION_ID, -1)
             val isInvitingParty = getBooleanExtra(EXTRA_IS_INVITING_PARTY, true)
 
-            val sessionIdValue = if (sessionIdExtra > -1) {
-                sessionIdExtra
-            } else null                                 // Null is only OK if you are the inviter. TODO: Maybe inviter should create session earlier
-
             viewModel.setupFromExtras(
                 name = name,
                 phoneNumber = phoneNumber,
-                sessionId = sessionIdValue,             // For resuming an ongoing handshake
+                sessionId = sessionIdExtra,             // For resuming an ongoing handshake
                 isInvitingParty = isInvitingParty,
                 context = applicationContext
             )

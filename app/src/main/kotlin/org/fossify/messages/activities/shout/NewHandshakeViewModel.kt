@@ -74,17 +74,11 @@ class NewHandshakeViewModel: ViewModel() {
         if (phoneNumber == null) { throw Error("No phone number was available when trying to send a handshake invitation") }
 
         viewModelScope.launch(Dispatchers.IO) {
-            if (session != null) {
-                deletePreexistingSession(session)  // TODO: Later we can resume and all of that jazz
-            }
-
-            if (session == null) {
-                val newSessionId = ShoutSession.establishWithContact(context, true, phoneNumber!!) ?: throw Error("Could not create new session ID for invitation")
-                session = getSession(newSessionId) ?: throw Error("Could not retrieve Shout session for handshake")
-                sendInvitation()
-                invitationState.haveInvited = true
-            }
+            sendInvitation()
+            invitationState.haveInvited = true
         }
+
+
     }
 
     val buttonAcceptingAction: (Context) -> Unit = { context: Context ->
@@ -100,20 +94,36 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-    private fun getInitialUIState(isInvitingParty: Boolean): HandshakeUiState {
-        if (isInvitingParty) {
-            return getInitialInvitingUIState()
+    private fun getInitialUiState(): HandshakeUiState {
+        val isInviter = true
+
+        return HandshakeUiState(
+            headline= (if (isInviter) { HEADLINE_INVITE } else { HEADLINE_ACCEPT_INVITE }),
+            blurb = (if (isInviter) { BLURB_INVITE } else { BLURB_ACCEPT_INVITE }),
+            progress = 0,                           // TODO: Make this resumable
+            isWaitingForOtherUser = false,          // TODO: Make this smart.
+            buttonAction = (if (isInviter) { buttonInvitationAction} else { buttonAcceptingAction }),
+            buttonIsVisible = true,
+            isSending = false,
+            hasFinishedHandshake = false,
+            spinnyWheel = false
+        )
+    }
+
+    private fun getUIState(session: ShoutSession): HandshakeUiState {
+        return if (isInvitingParty!!) {
+            getInvitingUIState(session)
         } else {
-            return getInitialInviteeUIState()
+            getInviteeUIState(session)
         }
     }
 
-    private fun getInitialInvitingUIState(): HandshakeUiState {
+    private fun getInvitingUIState(session: ShoutSession): HandshakeUiState {
         return HandshakeUiState(
             headline=HEADLINE_INVITE,
             blurb=BLURB_INVITE,
             progress = 0,                           // TODO: Resume this.
-            isWaitingForOtherUser = session!!.remoteUserHasSentPublicKey,          // TODO: Make this smart.
+            isWaitingForOtherUser = session.isWaitingForOtherUser(),          // TODO: Make this smart.
             buttonAction = buttonInvitationAction,
             buttonIsVisible = true,
             isSending = false,
@@ -122,7 +132,7 @@ class NewHandshakeViewModel: ViewModel() {
         )
     }
 
-    private fun getInitialInviteeUIState(): HandshakeUiState {
+    private fun getInviteeUIState(session: ShoutSession): HandshakeUiState {
         return HandshakeUiState(
             headline=HEADLINE_ACCEPT_INVITE,
             blurb=BLURB_ACCEPT_INVITE,
@@ -136,8 +146,7 @@ class NewHandshakeViewModel: ViewModel() {
         )
     }
 
-    private val _uiState = MutableStateFlow(getInitialUIState(true))
-
+    private var _uiState: MutableStateFlow<HandshakeUiState> = MutableStateFlow(getInitialUiState())
     val uiState: StateFlow<HandshakeUiState> = _uiState.asStateFlow()
 
     val invitationState = InvitationState()
@@ -165,7 +174,7 @@ class NewHandshakeViewModel: ViewModel() {
     fun setupFromExtras(
         name: String?,
         phoneNumber: String,
-        sessionId: ShoutSessionId?,         // TODO: Think about making this mandatory for inviter as well as invitee
+        sessionId: ShoutSessionId,
         isInvitingParty: Boolean,
         context: Context
     ) {
@@ -179,19 +188,21 @@ class NewHandshakeViewModel: ViewModel() {
         shoutSessionDb = context.shoutSessionsDb
 
         viewModelScope.launch {
-            sessionId?.also {
+            sessionId.also {
                 val fetchedSession = withContext(Dispatchers.IO) {
                     shoutSessionDb?.getShoutSession(sessionId)
                 }
                 session = fetchedSession
-                _uiState.value = getInitialUIState(isInvitingParty)
+                if (fetchedSession != null) {
+                    _uiState.value = getUIState(fetchedSession)
+                }
             }
         }
 
     }
 
     suspend fun reset() {
-        _uiState.value = getInitialUIState(isInvitingParty!!)
+        _uiState.value = getUIState(session!!)
 
         // TODO: Any needed viewModel resets
     }
@@ -407,11 +418,6 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
 
-    private suspend fun deletePreexistingSession(oldSession: ShoutSession?) {
-        oldSession?.id?.also {
-            shoutSessionDb?.deleteShoutSession(it)
-        }
-    }
 
     private fun updateSessionAsAcceptedInDB() {
         val updatedSession = session?.copy(

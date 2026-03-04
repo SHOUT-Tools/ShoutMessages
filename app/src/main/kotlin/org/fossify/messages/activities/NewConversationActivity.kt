@@ -66,14 +66,12 @@ class NewConversationActivity : SimpleActivity() {
     private var allContacts = ArrayList<SimpleContact>()
     private var privateContacts = ArrayList<SimpleContact>()
 
-    // In prototype this is set with a switch. TODO: Make smart
-    private var shouldUseShoutEncryption = true
+    private var areInShoutMode: Boolean = true
 
     // In prototype mode this is false. We use a demo cipher.
     private var shouldUseRealShoutHandshake = true
 
     private val binding by viewBinding(ActivityNewConversationBinding::inflate)
-
 
     override fun onCreate(savedInstanceState: Bundle?) {
         isMaterialActivity = true
@@ -165,7 +163,7 @@ class NewConversationActivity : SimpleActivity() {
     // For prototype mode.
     private fun setupCheckboxToggle() {
         binding.shoutToggle.setOnCheckedChangeListener { _, newState ->
-            shouldUseShoutEncryption = newState
+            areInShoutMode = newState
         }
     }
 
@@ -321,15 +319,18 @@ class NewConversationActivity : SimpleActivity() {
     }
 
     private fun launchNextActivity(phoneNumber: String, name: String, body: String = "") {
-        // In prototype mode we don't go through the fixed handshake.
+        var session: ShoutSession? = null
 
-        var shoutSession: ShoutSession? = null
-
-        if (shouldUseShoutEncryption && shouldUseRealShoutHandshake) {
-            launchNewShoutSessionActivity(phoneNumber, name, body)
-            return
+        if (areInShoutMode) {
+            lifecycleScope.launch(Dispatchers.IO) {
+                val preexistingSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
+                if (preexistingSession != null) {
+                    deletePreexistingSession(preexistingSession)  // TODO: Later we can resume and all of that jazz
+                }
+                val newSessionId = ShoutSession.establishWithContact(applicationContext, true, phoneNumber) ?: throw Error("Could not create new session ID for invitation")
+                session = shoutSessionsDb.getShoutSession(newSessionId) ?: throw Error("Could not retrieve Shout session for handshake")
+            }
         }
-
 
         hideKeyboard()
         val numbers = phoneNumber.split(";").toSet()
@@ -342,8 +343,8 @@ class NewConversationActivity : SimpleActivity() {
             putExtra(THREAD_TITLE, name)
             putExtra(THREAD_TEXT, body.ifEmpty { intent.getStringExtra(Intent.EXTRA_TEXT) })
             putExtra(THREAD_NUMBER, number)
-            shoutSession?.let { putExtra(EXTRA_SESSION_ID, it.id) }
-            putExtra(EXTRA_IS_SHOUT, shouldUseShoutEncryption)
+            session?.let { putExtra(EXTRA_SESSION_ID, it.id) }
+            putExtra(EXTRA_IS_SHOUT, areInShoutMode)
 
             if (intent.action == Intent.ACTION_SEND && intent.extras?.containsKey(Intent.EXTRA_STREAM) == true) {
                 val uri = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
@@ -368,10 +369,17 @@ class NewConversationActivity : SimpleActivity() {
         val number = if (numbers.size == 1) phoneNumber else Gson().toJson(numbers)
 
         val newIntent = Intent(this, NewHandshakeActivity::class.java).apply {
-            putExtra(EXTRA_IS_SHOUT, shouldUseShoutEncryption)
+            putExtra(EXTRA_IS_SHOUT, areInShoutMode)
             putExtra(EXTRA_PHONE_NUMBER, phoneNumber)
         }
 
         startActivity(newIntent)
+    }
+
+
+    private suspend fun deletePreexistingSession(oldSession: ShoutSession?) {
+        oldSession?.id?.also {
+            shoutSessionsDb.deleteShoutSession(it)
+        }
     }
 }

@@ -59,6 +59,19 @@ data class ShoutSession (
         return !isVerified
     }
 
+    fun isInviter(): Boolean {
+        return localUserIsInviter
+    }
+
+    fun isWaitingForOtherUser(): Boolean {
+        if (isInviter()) {
+            return (localUserHasSentInvitation && !remoteUserHasSentPublicKey)
+        }
+        else {
+            return (localUserHasAcceptedInvitation && !remoteUserHasSentPublicKey)
+        }
+    }
+
     fun getSnippetMessage(name: String? = "User"): String {
         if (!isVerified) {
             return getHandshakeStatusMessage(name!!)
@@ -70,10 +83,10 @@ data class ShoutSession (
 
     fun getHandshakeStatusMessage(name: String): String {
         if (localUserIsInviter) {
-            return getHandshakeStatusMessageInviter(name!!)
+            return getHandshakeStatusMessageInviter(name)
         }
         else {
-            return getHandshakeStatusMessageInvitee(name!!)
+            return getHandshakeStatusMessageInvitee(name)
         }
     }
 
@@ -107,6 +120,8 @@ data class ShoutSession (
     companion object {
 
         // TODO: Keep an eye out for places to set ThreadId early!
+        // TODO: This is possibly a premature place to establish the UUIDs? Wait until handshake messages are created?
+
         suspend fun establishWithContact(context: Context, isInviter: Boolean, phoneNumber: String, invitationHash: String? = null, threadId: ThreadId? = null): ShoutSessionId? {
 
             val newSession = ShoutSession(
