@@ -76,7 +76,7 @@ class NewHandshakeActivity : SimpleActivity() {
             }
         }
 
-        setupBackButton()
+//        setupBackButton()
 
     }
 

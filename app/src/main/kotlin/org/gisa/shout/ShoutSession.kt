@@ -11,6 +11,7 @@ import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.UtilMisc
 import java.util.UUID
+import kotlin.io.path.Path
 
 /**
  * PublicKey
@@ -54,8 +55,48 @@ data class ShoutSession (
 
     ) {
 
-    fun isFreshInvitation(): Boolean {
-        return (!localUserIsInviter && !localUserHasAcceptedInvitation && !isVerified)
+    fun getSnippetMessage(name: String? = "User"): String {
+        if (!isVerified) {
+            return getHandshakeStatusMessage(name!!)
+        }
+        else {
+            return snippet ?: "Secure chat"
+        }
+    }
+
+    fun getHandshakeStatusMessage(name: String): String {
+        if (localUserIsInviter) {
+            return getHandshakeStatusMessageInviter(name!!)
+        }
+        else {
+            return getHandshakeStatusMessageInvitee(name!!)
+        }
+    }
+
+    private fun getHandshakeStatusMessageInvitee(name: String): String {
+        if (!localUserHasAcceptedInvitation) {
+            return "$name has invited you to a secure chat. Tap to accept."
+        }
+        if (!localUserHasSentPublicKey || !remoteUserHasSentPublicKey) {
+            return "Working on setting up your secure chat."
+        }
+        if (!isVerified) {
+            return "You need to verify your secure chat with $name."
+        }
+        return "Secure chat."
+    }
+
+    private fun getHandshakeStatusMessageInviter(name: String): String {
+        if (!localUserHasSentInvitation) {
+            return "Waiting for you to send an invitation to a secure chat."
+        }
+        if (!remoteUserHasSentPublicKey) {
+            return "Waiting for $name to accept your invitation to a secure chat."
+        }
+        if (!isVerified) {
+            return "You need to verify your secure chat with $name."
+        }
+        return "Secure chat."
     }
 
 

@@ -94,7 +94,7 @@ class NewHandshakeViewModel: ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             sendPublicKey()
             acceptanceState.haveAcceptedInvitation = true
-            updateSessionAsAccepted()
+            updateSessionAsAcceptedInDB()
             updateHandshakeUIAsAccepted()
         }
     }
@@ -233,6 +233,7 @@ class NewHandshakeViewModel: ViewModel() {
             handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY, sessionId, phone)
             acceptanceState.haveSentPublicKey = true
         }
+        updatePublicKeyAsSentInDB()
         outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent)
     }
 
@@ -255,13 +256,14 @@ class NewHandshakeViewModel: ViewModel() {
                     isWaitingForOtherUser = false
                 )
             }
+            updateRemoteUserHasSentPublicKeyInDB()
             sendPublicKey()
         }
     }
 
     private suspend fun handleIncomingReciprocalPublicKey() {
         incrementProgress()
-
+        updateRemoteUserHasSentPublicKeyInDB()
         _uiState.update { currentState ->
             currentState.copy(
                 headline = HEADLINE_PROCESSING,
@@ -400,13 +402,40 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-    private fun updateSessionAsAccepted() {
+    private fun updateSessionAsAcceptedInDB() {
         val updatedSession = session?.copy(
             localUserHasAcceptedInvitation = true
         )
-        updatedSession?.also {
+        updateSession(updatedSession)
+    }
+
+    private fun updatePublicKeyAsSentInDB() {
+        val updatedSession = session?.copy(
+            localUserHasSentPublicKey = true
+        )
+        updateSession(updatedSession)
+    }
+
+    private fun updateRemoteUserHasSentPublicKeyInDB() {
+        val updatedSession = session?.copy(
+            remoteUserHasSentPublicKey = true
+        )
+        updateSession(updatedSession)
+    }
+
+    private fun updateLocalUserHasSentInviteInDB() {
+        val updatedSession = session?.copy(
+            localUserHasSentInvitation = true
+        )
+        updateSession(updatedSession)
+    }
+
+    private fun updateSession(updatedSession: ShoutSession?) {
+        if (updatedSession == null) { throw Error("Could not get session needed to update handshake state in DB") }
+
+        updatedSession.also {
             shoutSessionDb?.insertOrUpdate(it)
-        } ?: Log.d("SHOUT", "Could not update the session to mark it as accepted")
+        } ?: throw Error("Could not update the session DB to manage handshake status")
     }
 
     private fun updateHandshakeUIAsAccepted() {

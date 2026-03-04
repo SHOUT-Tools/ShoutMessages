@@ -30,7 +30,6 @@ import org.gisa.shout.models.ShoutMessagePart
 import org.gisa.shout.models.ShoutSession
 
 // TODO: Think about using dependency injection or another way to make our Shout migrations optional extensions of Fossify.
-// TODO: Change fallback for production.
 
 @Database(
     entities = [

@@ -31,8 +31,6 @@ class OutgoingHandshakeUtils(val context: Context) {
     private val keyAgreementUtils = context.keyAgreementUtils
     private val outgoingShoutUtils = context.outgoingShoutUtils
     private val securePrefs = context.securePrefs
-    private val sessionDb = context.shoutSessionsDb
-
 
 
     suspend fun performHandshakeAction(event: ShoutHandshakeAction) {

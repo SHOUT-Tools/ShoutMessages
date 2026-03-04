@@ -89,10 +89,8 @@ import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import org.gisa.shout.models.ShoutSession
 import org.fossify.messages.models.shout.ThreadId
-import org.gisa.shout.Constants.EXTRA_INVITATION_HASH
 import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
-import org.gisa.shout.Constants.EXTRA_SENDER
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.gisa.shout.dialogs.SecurityWarningAlphaFragment
 
@@ -555,7 +553,7 @@ class MainActivity : SimpleActivity() {
             val conversation = any as Conversation
             val session = getShoutSessionForThreadId(conversation.threadId)
             val isShout = (session != null)
-            if (isShout && session.isFreshInvitation()) {
+            if (isShout && session.isUnfinishedInvitation()) {
                 startHandshake(conversation, session)
                 return@launch
             }
