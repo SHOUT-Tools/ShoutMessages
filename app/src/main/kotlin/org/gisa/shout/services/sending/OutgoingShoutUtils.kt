@@ -192,6 +192,7 @@ class OutgoingShoutUtils(val context: Context) {
             requireDeliveryReport = false
         )
 
+        // TODO: And update session snippet?
     }
 
 

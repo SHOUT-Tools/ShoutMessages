@@ -551,13 +551,16 @@ class MainActivity : SimpleActivity() {
 
         lifecycleScope.launch(Dispatchers.IO) {
             val conversation = any as Conversation
+
             val session = getShoutSessionForThreadId(conversation.threadId)
             val isShout = (session != null)
+
             if (isShout && session.isUnfinishedInvitation()) {
                 startHandshake(conversation, session)
                 return@launch
             }
             else {
+                // Go to conversation
                 newIntent.apply {
                     putExtra(THREAD_ID, conversation.threadId)
                     putExtra(THREAD_TITLE, conversation.title)

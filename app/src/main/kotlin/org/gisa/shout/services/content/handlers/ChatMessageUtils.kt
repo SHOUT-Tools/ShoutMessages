@@ -54,20 +54,4 @@ class ChatMessageUtils(val context: Context): IShoutDecryptHandler {
         }
     }
 
-    // TODO: Create fresh new Shout Session for the prototype if something comes in and we don't expect it.
-
-
-    // TODO: Move to a content utils function.
-    fun getLengthFromPlaintext(plaintext: String): Int {
-        // First byte, per Operator Spec tells us how many bytes to grab for length.
-
-        // val numBytes = getNumberOfLengthBytes(plaintext)
-        // val allLengthBytes = getLengthBytesFromPlaintext(plaintext, numBytes)
-        // val length = parseLengthBytes(allLengthBytes)
-        TODO("Implement length bytes detection")
-    }
-
-    private fun getNumberOfLengthBytes(plaintext: String): Int {
-        TODO("Not implemented yet")
-    }
 }

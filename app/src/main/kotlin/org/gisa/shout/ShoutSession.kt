@@ -49,11 +49,15 @@ data class ShoutSession (
 
     @ColumnInfo(name="message_num") var messageNumber: Int?,
 
-    @ColumnInfo("snippet") var snippet: String? = null,
+    @ColumnInfo("snippet") var snippet: String? = "Secure chat",
 
     @ColumnInfo("is_verified") var isVerified: Boolean = false
 
     ) {
+
+    fun isUnfinishedInvitation(): Boolean {
+        return !isVerified
+    }
 
     fun getSnippetMessage(name: String? = "User"): String {
         if (!isVerified) {
