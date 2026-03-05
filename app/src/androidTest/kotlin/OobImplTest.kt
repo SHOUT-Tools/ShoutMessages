@@ -50,16 +50,16 @@ class OobImplTest {
 
     @Test
     fun testOobComputation() {
-        val sessionId = "0".encodeToByteArray()
-        val incomingSessionId = "0".encodeToByteArray()
+        val aliceSessionId = "0".encodeToByteArray()
+        val bobSessionId = "0".encodeToByteArray()
         val longTermIdentificationPublicKey = "00000000000000000000000000000000".encodeToByteArray()
         val incomingLongTermIdentificationPublicKey = "00000000000000000000000000000000".encodeToByteArray()
 
         val expected = "6566062"
         val output = OOBImpl.getOobCalculation(
             context = context,
-            sessionId = sessionId,
-            incomingSessionId = incomingSessionId,
+            aliceSessionId = aliceSessionId,
+            bobSessionId = bobSessionId,
             longTermIdentificationPublicKey = Curve25519PublicKey(longTermIdentificationPublicKey),
             incomingLongTermIdentificationPublicKey = Curve25519PublicKey(incomingLongTermIdentificationPublicKey),
         )
