@@ -12,13 +12,13 @@ object OOBImpl {
 
     fun getOobCalculation(
         context: Context,
-        sessionId: ByteArray,
-        incomingSessionId: ByteArray,
+        aliceSessionId: ByteArray = "00000000000000000000000000000000".toByteArray(),
+        bobSessionId: ByteArray,
         longTermIdentificationPublicKey: Curve25519PublicKey,
         incomingLongTermIdentificationPublicKey: Curve25519PublicKey
     ) : String {
-        val hashIda = context.hash256(sessionId)
-        val hashIdb = context.hash256(incomingSessionId)
+        val hashIda = context.hash256(aliceSessionId)
+        val hashIdb = context.hash256(bobSessionId)
         val hashLongTIPK = context.hash256(longTermIdentificationPublicKey.bytes)
         val hashIncomingLongTIPK = context.hash256(incomingLongTermIdentificationPublicKey.bytes)
         val inputHash = context.hash256(
