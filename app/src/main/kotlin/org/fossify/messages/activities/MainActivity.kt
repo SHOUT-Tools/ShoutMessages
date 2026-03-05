@@ -18,7 +18,6 @@ import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.crashlytics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import org.fossify.commons.dialogs.PermissionRequiredDialog
 import org.fossify.commons.extensions.adjustAlpha
 import org.fossify.commons.extensions.appLaunched
@@ -555,7 +554,7 @@ class MainActivity : SimpleActivity() {
             val session = getShoutSessionForPhoneNumber(conversation.phoneNumber)
             val isShout = (session != null)
 
-            if (isShout && session.isUnfinishedInvitation()) {
+            if (isShout && session.isStillInHandshake()) {
                 startOrResumeHandshake(conversation, session)
                 return@launch
             }

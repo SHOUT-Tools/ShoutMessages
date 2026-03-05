@@ -11,7 +11,6 @@ import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.UtilMisc
 import java.util.UUID
-import kotlin.io.path.Path
 
 /**
  * PublicKey
@@ -55,7 +54,7 @@ data class ShoutSession (
 
     ) {
 
-    fun isUnfinishedInvitation(): Boolean {
+    fun isStillInHandshake(): Boolean {
         return !isVerified
     }
 
@@ -93,8 +92,8 @@ data class ShoutSession (
         if (!localUserHasAcceptedInvitation) {
             return "$name has invited you to a secure chat. Tap to accept."
         }
-        if (!localUserHasSentPublicKey || !remoteUserHasSentPublicKey) {
-            return "Working on setting up your secure chat."
+        if (!remoteUserHasSentPublicKey) {
+            return "You have accepted an invitation to a secure chat with $name."
         }
         if (!isVerified) {
             return "You need to verify your secure chat with $name."

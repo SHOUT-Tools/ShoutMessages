@@ -160,7 +160,7 @@ class NewHandshakeViewModel: ViewModel() {
     // From extras
     var name = "User"
     var phoneNumber: String? = null
-    var session: ShoutSession? = null
+    lateinit var session: ShoutSession
 
     val HEADLINE_INVITE = "Invite"
     val HEADLINE_INVITE_SENT = "Invite Sent"
@@ -196,14 +196,9 @@ class NewHandshakeViewModel: ViewModel() {
             sessionId.also {
                 val fetchedSession = withContext(Dispatchers.IO) {
                     shoutSessionDb?.getShoutSession(sessionId)
-                }
+                } ?: throw Error("Could not fetch session from DB")
                 session = fetchedSession
-                if (fetchedSession != null) {
-                    _uiState.value = getUIState(fetchedSession)
-                }
-                else {
-                    throw Error("Could not find session needed for handshake")
-                }
+                _uiState.value = getUIState(fetchedSession)
             }
         }
 
@@ -336,8 +331,9 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
     // The SMS threadID is not available reliably until after the first message has been sent.
+    // TODO: Is this the place to set the invited / accepted vars? It seems to undo those.
     fun bindThreadIdToSession(newThreadId: ThreadId) {
-        val updatedSession = session?.copy(
+        val updatedSession = session.copy(
             threadId = newThreadId
         )
         updateSession(updatedSession)
@@ -431,37 +427,39 @@ class NewHandshakeViewModel: ViewModel() {
     // Begin: DB updates.
 
     private fun updateSessionAsAcceptedInDB() {
-        val updatedSession = session?.copy(
+        val updatedSession = session.copy(
             localUserHasAcceptedInvitation = true
         )
         updateSession(updatedSession)
     }
 
     private fun updatePublicKeyAsSentInDB() {
-        val updatedSession = session?.copy(
+        val updatedSession = session.copy(
             localUserHasSentPublicKey = true
         )
         updateSession(updatedSession)
     }
 
     private fun updateRemoteUserHasSentPublicKeyInDB() {
-        val updatedSession = session?.copy(
+        val updatedSession = session.copy(
             remoteUserHasSentPublicKey = true
         )
         updateSession(updatedSession)
     }
 
     private fun updateLocalUserHasSentInviteInDB() {
-        val updatedSession = session?.copy(
+        val updatedSession = session.copy(
             localUserHasSentInvitation = true
         )
         updateSession(updatedSession)
     }
 
-    private fun updateSession(updatedSession: ShoutSession?) {
-        updatedSession!!.also {
-            shoutSessionDb!!.insertOrUpdate(it)
-            Log.d("SHOUT", it.getSnippetMessage())
+    private fun updateSession(updatedSession: ShoutSession) {
+        this.session = updatedSession
+
+        viewModelScope.launch(Dispatchers.IO) {
+            shoutSessionDb!!.insertOrUpdate(updatedSession)
+            Log.d("SHOUT", "DB Updated. Snippet: ${updatedSession.getSnippetMessage()}")
         }
     }
 
@@ -493,12 +491,8 @@ class NewHandshakeViewModel: ViewModel() {
     // TODO: Localize
 
     fun markSessionAsReadyToChat() {
-        viewModelScope.launch(Dispatchers.IO) {
-            session?.also {
-                it.isVerified = true
-                shoutSessionDb?.insertOrUpdate(it)
-            } ?: Log.d("SHOUT", "Could not update the session to mark it as verified")
-        }
+        val updatedSession = session.copy(isVerified = true)
+        updateSession(updatedSession)
     }
 
 }
