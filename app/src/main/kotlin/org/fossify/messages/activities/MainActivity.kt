@@ -18,6 +18,7 @@ import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.crashlytics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.fossify.commons.dialogs.PermissionRequiredDialog
 import org.fossify.commons.extensions.adjustAlpha
 import org.fossify.commons.extensions.appLaunched
@@ -149,7 +150,6 @@ class MainActivity : SimpleActivity() {
 
         setupTabSwitching()
 
-        updateShoutSessions()
         initMessenger()
 
         getOrCreateConversationsAdapter().apply {
@@ -552,7 +552,8 @@ class MainActivity : SimpleActivity() {
         lifecycleScope.launch(Dispatchers.IO) {
             val conversation = any as Conversation
 
-            val session = getShoutSessionForThreadId(conversation.threadId)
+//            val session = getShoutSessionForThreadId(conversation.threadId)
+            val session = getShoutSessionForPhoneNumber(conversation.phoneNumber)
             val isShout = (session != null)
 
             if (isShout && session.isUnfinishedInvitation()) {
@@ -795,7 +796,9 @@ class MainActivity : SimpleActivity() {
 
     private fun filterConversationsForOnesWithShoutSessions(conversations: ArrayList<Conversation>): List<Conversation> {
         return if (isShoutModeOn) {
-            conversations.filter { getShoutThreadIds().contains(it.threadId) } as ArrayList<Conversation>
+            conversations.filter {
+                getShoutPhoneNumbers().contains(it.phoneNumber)
+            } as ArrayList<Conversation>
         } else {
             conversations
         }
@@ -827,14 +830,20 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun updateShoutSessions() {
-        ensureBackgroundThread {
+        // TODO: Improve coroutine strategy here.
+
+        runBlocking(Dispatchers.IO) {
             shoutSessions = shoutSessionsDb.getAll()
         }
     }
 
-
     private suspend fun getShoutSessionForThreadId(threadId: ThreadId): ShoutSession? {
         val foundSession = shoutSessionsDb.getShoutSessionWithThreadId(threadId)
+        return foundSession
+    }
+
+    private suspend fun getShoutSessionForPhoneNumber(phoneNumber: String): ShoutSession? {
+        val foundSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
         return foundSession
     }
 

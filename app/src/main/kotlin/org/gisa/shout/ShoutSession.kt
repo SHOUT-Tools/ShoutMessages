@@ -82,11 +82,10 @@ data class ShoutSession (
     }
 
     fun getHandshakeStatusMessage(name: String): String {
-        if (localUserIsInviter) {
-            return getHandshakeStatusMessageInviter(name)
-        }
-        else {
-            return getHandshakeStatusMessageInvitee(name)
+        return if (localUserIsInviter) {
+            getHandshakeStatusMessageInviter(name)
+        } else {
+            getHandshakeStatusMessageInvitee(name)
         }
     }
 

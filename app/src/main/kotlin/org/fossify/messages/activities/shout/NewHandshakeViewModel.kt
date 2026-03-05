@@ -1,6 +1,7 @@
 package org.fossify.messages.activities.shout
 
 import android.content.Context
+import android.os.Debug
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -458,9 +459,10 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
     private fun updateSession(updatedSession: ShoutSession?) {
-        updatedSession?.also {
-            shoutSessionDb?.insertOrUpdate(it)
-        } ?: throw Error("Could not update the session DB to manage handshake status")
+        updatedSession!!.also {
+            shoutSessionDb!!.insertOrUpdate(it)
+            Log.d("SHOUT", it.getSnippetMessage())
+        }
     }
 
     // End of DB status updates
