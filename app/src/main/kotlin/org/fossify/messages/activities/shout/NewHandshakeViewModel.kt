@@ -60,6 +60,7 @@ val USE_DEBUG_MESSAGES = false  // TODO: For debugging the handshake, show detai
 
 // TODO: For better resumability, we need cleaner enum-based state
 // TODO: DRY
+// TODO: We might want to just stash progress in Prefs
 
 
 class NewHandshakeViewModel: ViewModel() {
@@ -79,7 +80,6 @@ class NewHandshakeViewModel: ViewModel() {
             sendInvitation()
             invitationState.haveInvited = true
         }
-
 
     }
 
@@ -154,7 +154,7 @@ class NewHandshakeViewModel: ViewModel() {
     val invitationState = InvitationState()
     val acceptanceState = AcceptanceState()
 
-    // From extras😫
+    // From extras
     var name = "User"
     var phoneNumber: String? = null
     var session: ShoutSession? = null
@@ -230,6 +230,8 @@ class NewHandshakeViewModel: ViewModel() {
         val sessionId = session?.id ?: throw Exception("No session ID was available when sending an invitation")
         val phone = phoneNumber ?: throw Exception("No phone number was available when sending an invitation")
 
+        updateLocalUserHasSentInviteInDB()
+        
         val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, sessionId, phone)
         outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent)
     }
@@ -423,6 +425,7 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
 
+    // Begin: DB updates.
 
     private fun updateSessionAsAcceptedInDB() {
         val updatedSession = session?.copy(
@@ -453,12 +456,12 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
     private fun updateSession(updatedSession: ShoutSession?) {
-        if (updatedSession == null) { throw Error("Could not get session needed to update handshake state in DB") }
-
-        updatedSession.also {
+        updatedSession?.also {
             shoutSessionDb?.insertOrUpdate(it)
         } ?: throw Error("Could not update the session DB to manage handshake status")
     }
+
+    // End of DB status updates
 
     private fun updateHandshakeUIAsAccepted() {
         _uiState.update { currentState ->
@@ -493,4 +496,5 @@ class NewHandshakeViewModel: ViewModel() {
             } ?: Log.d("SHOUT", "Could not update the session to mark it as verified")
         }
     }
+
 }
