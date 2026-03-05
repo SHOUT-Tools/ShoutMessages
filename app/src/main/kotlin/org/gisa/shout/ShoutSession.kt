@@ -37,13 +37,13 @@ data class ShoutSession (
     @ColumnInfo(name="remote_uuid") var remoteSessionUuid: String?,
     @ColumnInfo(name="phone_number") var phoneNumber: String,
 
-    @ColumnInfo(name="local_user_sent_invitation") val localUserHasSentInvitation: Boolean = false,
+    @ColumnInfo(name="local_user_sent_invitation") var localUserHasSentInvitation: Boolean = false,
 
-    @ColumnInfo(name="local_user_sent_public_key") val localUserHasSentPublicKey: Boolean = false,
+    @ColumnInfo(name="local_user_sent_public_key") var localUserHasSentPublicKey: Boolean = false,
 
-    @ColumnInfo(name="local_user_has_accepted_invitation") val localUserHasAcceptedInvitation: Boolean = false,
+    @ColumnInfo(name="local_user_has_accepted_invitation") var localUserHasAcceptedInvitation: Boolean = false,
 
-    @ColumnInfo(name="remote_user_sent_key") val remoteUserHasSentPublicKey: Boolean = false,
+    @ColumnInfo(name="remote_user_sent_key") var remoteUserHasSentPublicKey: Boolean = false,
 
     @ColumnInfo(name="error_state") val errorState: Boolean = false,
 

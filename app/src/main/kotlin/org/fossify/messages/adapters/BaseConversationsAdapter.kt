@@ -219,7 +219,7 @@ abstract class BaseConversationsAdapter(
         if (shoutSessions == null) { return null }
 
         val sessions = shoutSessions?.filter { session ->
-            session.threadId == conversation.threadId
+            session.phoneNumber == conversation.phoneNumber
         }
         sessions?.let {
             if (it.isEmpty()) { return null }

@@ -336,11 +336,11 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
     // The SMS threadID is not available reliably until after the first message has been sent.
-    fun bindThreadIdToSession(threadId: ThreadId) {
-        session?.threadId = threadId
-        session?.also {
-            shoutSessionDb?.insertOrUpdate(it)
-        }
+    fun bindThreadIdToSession(newThreadId: ThreadId) {
+        val updatedSession = session?.copy(
+            threadId = newThreadId
+        )
+        updateSession(updatedSession)     
     }
 
     // Potentially called from @Subscribe in activity
