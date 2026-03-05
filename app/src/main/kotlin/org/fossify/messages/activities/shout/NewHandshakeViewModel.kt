@@ -58,7 +58,9 @@ data class AcceptanceState(
 
 val USE_DEBUG_MESSAGES = false  // TODO: For debugging the handshake, show detailed Toasts of what is happening in the public key exchange.
 
+// TODO: For better resumability, we need cleaner enum-based state
 // TODO: DRY
+
 
 class NewHandshakeViewModel: ViewModel() {
     val MAX_RETRIES = 3     // TODO: #lowpriority implement
@@ -100,7 +102,7 @@ class NewHandshakeViewModel: ViewModel() {
         return HandshakeUiState(
             headline= (if (isInviter) { HEADLINE_INVITE } else { HEADLINE_ACCEPT_INVITE }),
             blurb = (if (isInviter) { BLURB_INVITE } else { BLURB_ACCEPT_INVITE }),
-            progress = 0,                           // TODO: Make this resumable
+            progress = 0,                           // TODO: Make this resumable, it really ought to be state based
             isWaitingForOtherUser = false,          // TODO: Make this smart.
             buttonAction = (if (isInviter) { buttonInvitationAction} else { buttonAcceptingAction }),
             buttonIsVisible = true,
@@ -125,9 +127,9 @@ class NewHandshakeViewModel: ViewModel() {
             progress = 0,                           // TODO: Resume this.
             isWaitingForOtherUser = session.isWaitingForOtherUser(),          // TODO: Make this smart.
             buttonAction = buttonInvitationAction,
-            buttonIsVisible = true,
+            buttonIsVisible = !session.localUserHasSentInvitation,
             isSending = false,
-            hasFinishedHandshake = false,
+            hasFinishedHandshake = session.isVerified,
             spinnyWheel = false
         )
     }
@@ -139,7 +141,7 @@ class NewHandshakeViewModel: ViewModel() {
             progress = 0,
             isWaitingForOtherUser = false,
             buttonAction = buttonAcceptingAction,
-            buttonIsVisible = true,
+            buttonIsVisible = !session.localUserHasAcceptedInvitation,
             isSending = false,
             hasFinishedHandshake = false,
             spinnyWheel = false
