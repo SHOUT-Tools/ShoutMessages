@@ -1,11 +1,13 @@
 package org.gisa.shout.handshake
 
 import android.content.Context
+import org.fossify.commons.extensions.toInt
 import org.gisa.shout.extensions.bytesToDecimal
 import org.gisa.shout.extensions.hash256
 import org.gisa.shout.extensions.secureCopy
 import org.gisa.shout.models.ShoutSessionId
 import org.operatorfoundation.madh.Curve25519PublicKey
+import kotlin.experimental.and
 
 object OOBImpl {
 
@@ -16,7 +18,7 @@ object OOBImpl {
         bobSessionId: ByteArray,
         longTermIdentificationPublicKey: Curve25519PublicKey,
         incomingLongTermIdentificationPublicKey: Curve25519PublicKey
-    ) : String {
+    ) : ByteArray {
         val hashIda = context.hash256(aliceSessionId)
         val hashIdb = context.hash256(bobSessionId)
         val hashLongTIPK = context.hash256(longTermIdentificationPublicKey.bytes)
@@ -27,7 +29,31 @@ object OOBImpl {
                 hashLongTIPK +
                 hashIncomingLongTIPK
         )
-        val oob = context.secureCopy(inputHash, 24 / 8) // 24 bits = 3 bytes
-        return context.bytesToDecimal(oob)
+        return context.secureCopy(inputHash, 24 / 8) // 24 bits = 3 bytes
+    }
+    val baseEmojis = listOf(
+        "😀","😃","😄","😁","😊","🙂","😉","😋","😎","🥳",
+        "🐶","🐱","🐭","🐹","🐰","🦊","🐻","🐼","🐨","🐯",
+        "🦁","🐮","🐷","🐸","🐵","🐔","🐧","🐦","🐤","🦄",
+        "🍎","🍊","🍋","🍉","🍇","🍓","🍒","🍍","🥝","🍑",
+        "🍔","🍟","🍕","🌭","🍿","🧁","🍪","🍩","🍦","🍰",
+        "⚽","🏀","🏈","⚾","🎾","🎲","🧩","🪀","🎯","🎮",
+        "🚗","🚕","🚌","🚲","🚀","✈️","⛵","🚂","🚜","🚁",
+        "🌈","⭐","🌟","☀️","🌤️","⛅","🌸","🌼","🌻","🌺",
+        "🌳","🌴","🍀","🌵","🌷","🌹","🦋","🐞","🐝","🐢"
+    )
+
+    val intToEmoji: Array<String> = Array(256) { index ->
+        baseEmojis[index % baseEmojis.size]
+    }
+
+    fun getEmojis(input : ByteArray) : String {
+        return input.run {
+            var emojis = ""
+            this.forEach { byte ->
+                emojis += intToEmoji[byte.toInt() and 0xFF]
+            }
+            emojis
+        }
     }
 }

@@ -1,5 +1,6 @@
 import android.content.Context
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
+import org.gisa.shout.extensions.bytesToDecimal
 import org.gisa.shout.extensions.hash256
 import org.gisa.shout.extensions.secureCopy
 import org.gisa.shout.handshake.OOBImpl
@@ -64,6 +65,13 @@ class OobImplTest {
             incomingLongTermIdentificationPublicKey = Curve25519PublicKey(incomingLongTermIdentificationPublicKey),
         )
 
-        assertEquals(expected, output)
+        assertEquals(expected, context.bytesToDecimal(output))
+    }
+
+    @Test
+    fun testEmojis() {
+        val emojisExpected = "😀😀😀"
+        val emojisOutput = OOBImpl.getEmojis(byteArrayOf(0, 0, 0))
+        assertEquals(emojisExpected, emojisOutput)
     }
 }
