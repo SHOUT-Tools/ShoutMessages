@@ -130,7 +130,8 @@ class NewHandshakeViewModel: ViewModel() {
             buttonIsVisible = !session.localUserHasSentInvitation,
             isSending = false,
             hasFinishedHandshake = session.isVerified,
-            spinnyWheel = false
+            spinnyWheel = false,
+            isVerifying = (session.localUserHasSentPublicKey && !session.isVerified)
         )
     }
 
@@ -144,7 +145,8 @@ class NewHandshakeViewModel: ViewModel() {
             buttonIsVisible = !session.localUserHasAcceptedInvitation,
             isSending = false,
             hasFinishedHandshake = false,
-            spinnyWheel = false
+            spinnyWheel = false,
+            isVerifying = (session.remoteUserHasSentPublicKey && !session.isVerified)
         )
     }
 
@@ -231,7 +233,7 @@ class NewHandshakeViewModel: ViewModel() {
         val phone = phoneNumber ?: throw Exception("No phone number was available when sending an invitation")
 
         updateLocalUserHasSentInviteInDB()
-        
+
         val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, sessionId, phone)
         outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent)
     }
