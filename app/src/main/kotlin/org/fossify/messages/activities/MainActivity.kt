@@ -332,9 +332,9 @@ class MainActivity : SimpleActivity() {
     private fun initMessenger() {
         checkWhatsNewDialog()
         storeStateVariables()
-        updateShoutSessions()
         getCachedConversations()
         clearSystemDrafts()
+
         binding.noConversationsPlaceholder2.setOnClickListener {
             launchNewConversation()
         }
@@ -346,6 +346,8 @@ class MainActivity : SimpleActivity() {
 
     private fun getCachedConversations() {
         ensureBackgroundThread {
+            shoutSessions = shoutSessionsDb.getAll()
+
             val conversations = try {
                 conversationsDB.getNonArchived().toMutableList() as ArrayList<Conversation>
             } catch (_: Exception) {
@@ -359,8 +361,6 @@ class MainActivity : SimpleActivity() {
             }
 
             updateUnreadCountBadge(conversations)
-
-            updateShoutSessions()
 
             runOnUiThread {
                 setupConversations(conversations, cached = true)
@@ -471,7 +471,6 @@ class MainActivity : SimpleActivity() {
         conversations: ArrayList<Conversation>,
         cached: Boolean = false,
     ) {
-        updateShoutSessions()
 
         val conversationsFilteredForShout = filterConversationsForOnesWithShoutSessions(conversations)
 
@@ -826,14 +825,6 @@ class MainActivity : SimpleActivity() {
     private fun getShoutPhoneNumbers(): List<String> {
         return shoutSessions.map { session ->
             session.phoneNumber
-        }
-    }
-
-    private fun updateShoutSessions() {
-        // TODO: Improve coroutine strategy here.
-
-        runBlocking(Dispatchers.IO) {
-            shoutSessions = shoutSessionsDb.getAll()
         }
     }
 

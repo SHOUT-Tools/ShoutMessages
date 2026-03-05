@@ -340,7 +340,7 @@ class NewHandshakeViewModel: ViewModel() {
         val updatedSession = session?.copy(
             threadId = newThreadId
         )
-        updateSession(updatedSession)     
+        updateSession(updatedSession)
     }
 
     // Potentially called from @Subscribe in activity
