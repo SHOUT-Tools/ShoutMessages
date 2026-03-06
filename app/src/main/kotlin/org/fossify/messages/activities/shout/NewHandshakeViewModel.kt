@@ -290,7 +290,9 @@ class NewHandshakeViewModel: ViewModel() {
 
     private suspend fun handleIncomingReciprocalPublicKey() {
         incrementProgress()
+
         updateRemoteUserHasSentPublicKeyInDB()
+
         _uiState.update { currentState ->
             currentState.copy(
                 headline = HEADLINE_PROCESSING,

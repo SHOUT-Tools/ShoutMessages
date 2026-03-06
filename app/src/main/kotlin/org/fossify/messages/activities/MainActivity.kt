@@ -394,7 +394,7 @@ class MainActivity : SimpleActivity() {
                 val isConversationDeleted = !conversations.map { it.threadId }.contains(threadId)
                 if (isConversationDeleted && !isTemporaryThread) {
                     conversationsDB.deleteThreadId(threadId)
-                    shoutSessionsDb.deleteShoutSessionWithThreadId(threadId)
+                    shoutSessionsDb.deleteShoutSessionWithPhoneNumber(cachedConversation.phoneNumber)
                 }
 
                 val newConversation =
