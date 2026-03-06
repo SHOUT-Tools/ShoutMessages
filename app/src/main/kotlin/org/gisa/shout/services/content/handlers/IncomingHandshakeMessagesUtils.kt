@@ -186,7 +186,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         ShoutSessionId: ShoutSessionId,
         salt: ByteArray,
     ) {
-        val localPrivateKey = securePrefs.getLongtermPrivatekeyForConvo(ShoutSessionId)
+        val localPrivateKey = securePrefs.getLongtermPrivateKeyForConvo(ShoutSessionId)
         val messageKey = handshakeKeyUtils.combineKeysIntoSharedSecret(
             localPrivateKey, remotePublicKey, salt, Constants.COMBINE_LOCAL_AND_REMOTE_KEYS_INFO)
         if (messageKey == null) {

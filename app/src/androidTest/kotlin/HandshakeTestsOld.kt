@@ -38,11 +38,11 @@ class HandshakeTestsOld() {
 
         val alicePublicKey = prefs.getLongtermLocalPublicKeyForConvo(THREAD_ID_ON_ALICES_PHONE)
 
-        val alicePrivateKey = prefs.getLongtermPrivatekeyForConvo(THREAD_ID_ON_ALICES_PHONE)
+        val alicePrivateKey = prefs.getLongtermPrivateKeyForConvo(THREAD_ID_ON_ALICES_PHONE)
 
         val bobPublicKey = prefs.getLongtermLocalPublicKeyForConvo(THREAD_ID_ON_BOBS_PHONE)
 
-        val bobPrivateKey = prefs.getLongtermPrivatekeyForConvo(THREAD_ID_ON_BOBS_PHONE)
+        val bobPrivateKey = prefs.getLongtermPrivateKeyForConvo(THREAD_ID_ON_BOBS_PHONE)
 
         val info = "SetupAliceAndBobKeysOK".encodeToByteArray()
         val salt = "SHOUT v1.5".encodeToByteArray() + alicePublicKey.bytes + bobPublicKey.bytes

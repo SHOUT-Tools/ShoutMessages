@@ -56,9 +56,6 @@ class SecureStorageUtils(val context: Context) {
     }
 
     private fun putKeyBytes(identifier: ShoutKeyType, keyMaterial: ByteArray, sessionId: ShoutSessionId) {
-//        identifier.byteLengthRequirement?.let {
-//            keyUtils.validateByteLength(identifier, keyMaterial.size)
-//        }
         val base64string = keyUtils.bytesToBase64String(keyMaterial)
         putKeyString(identifier, base64string, sessionId)
     }
@@ -87,12 +84,12 @@ class SecureStorageUtils(val context: Context) {
         return Curve25519PublicKey(decoded)
     }
 
-    fun putLongtermRemotePublicKeyForConvo(key: Curve25519PublicKey, sessionId: ShoutSessionId) {
-        val bytes = key.bytes
+    fun putLongtermRemotePublicKeyForConvo(publicKey: Curve25519PublicKey, sessionId: ShoutSessionId) {
+        val bytes = publicKey.bytes
         putKeyBytes(ShoutKeyType.PUBLIC_KEY_REMOTE_LONGTERM, bytes, sessionId)
     }
 
-    fun getLongtermPrivatekeyForConvo(sessionId: ShoutSessionId): Curve25519PrivateKey {
+    fun getLongtermPrivateKeyForConvo(sessionId: ShoutSessionId): Curve25519PrivateKey {
         val privateEncodedBase64 =
             getKeyString(ShoutKeyType.PRIVATE_KEY_LONGTERM, sessionId) ?: throw Error("Could not retrieve base64 private key, it was blank.")
         val decoded = keyUtils.decode(privateEncodedBase64)

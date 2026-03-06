@@ -28,11 +28,11 @@ class TestUtils(context: Context) {
 
         val alicePublicKey = prefs.getLongtermLocalPublicKeyForConvo(aliceThreadId)
 
-        val alicePrivateKey = prefs.getLongtermPrivatekeyForConvo(aliceThreadId)
+        val alicePrivateKey = prefs.getLongtermPrivateKeyForConvo(aliceThreadId)
 
         val bobPublicKey = prefs.getLongtermLocalPublicKeyForConvo(bobThreadId)
 
-        val bobPrivateKey = prefs.getLongtermPrivatekeyForConvo(bobThreadId)
+        val bobPrivateKey = prefs.getLongtermPrivateKeyForConvo(bobThreadId)
 
 //        val aliceMessageKey = handshakeUtils.combineKeysIntoSharedSecret(alicePrivateKey, bobPublicKey) as PBEKey
 //        val bobMessageKey = handshakeUtils.combineKeysIntoSharedSecret(bobPrivateKey, alicePublicKey) as PBEKey

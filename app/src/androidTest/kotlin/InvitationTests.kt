@@ -81,14 +81,14 @@ class InvitationTests {
         val bobsPublicKey = (bobAcceptanceMessage as ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey).key
 
         val alicesPublicKey = (aliceSealsTheDealWithHerOwnPublicKey as ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey).key
-        val alicesPrivateKey = prefs.getLongtermPrivatekeyForConvo(SESSION_ID_ON_ALICES_PHONE)
+        val alicesPrivateKey = prefs.getLongtermPrivateKeyForConvo(SESSION_ID_ON_ALICES_PHONE)
 
         val info = "encodesAndDecodesInvitation".encodeToByteArray()
         val salt = "".encodeToByteArray()
         val aliceMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(
             alicesPrivateKey, bobsPublicKey, salt,info,)
 
-        val bobsPrivateKey = prefs.getLongtermPrivatekeyForConvo(SESSION_ID_ON_BOBS_PHONE)
+        val bobsPrivateKey = prefs.getLongtermPrivateKeyForConvo(SESSION_ID_ON_BOBS_PHONE)
         val bobsMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(
             bobsPrivateKey, alicesPublicKey, salt,info)
 
