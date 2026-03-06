@@ -1,18 +1,15 @@
 package org.gisa.shout.handshake
 
 import android.content.Context
-import org.fossify.commons.extensions.toInt
-import org.gisa.shout.extensions.bytesToDecimal
 import org.gisa.shout.extensions.hash256
 import org.gisa.shout.extensions.secureCopy
-import org.gisa.shout.models.ShoutSessionId
 import org.operatorfoundation.madh.Curve25519PublicKey
-import kotlin.experimental.and
 
 object OOBImpl {
 
     fun getOobCalculation(
         context: Context,
+        isInviter: Boolean,
         aliceSessionId: ByteArray = "00000000000000000000000000000000".toByteArray(),
         bobSessionId: ByteArray,
         longTermIdentificationPublicKey: Curve25519PublicKey,
@@ -20,13 +17,26 @@ object OOBImpl {
     ) : ByteArray {
         val hashIda = context.hash256(aliceSessionId)
         val hashIdb = context.hash256(bobSessionId)
-        val hashLongTIPK = context.hash256(longTermIdentificationPublicKey.bytes)
-        val hashIncomingLongTIPK = context.hash256(incomingLongTermIdentificationPublicKey.bytes)
+
+        val longTIPK1 = if (isInviter) {
+            longTermIdentificationPublicKey
+        } else {
+            incomingLongTermIdentificationPublicKey
+        }
+        val longTIPK2 = if (isInviter) {
+            incomingLongTermIdentificationPublicKey
+        } else {
+            longTermIdentificationPublicKey
+        }
+
+        val hashLongTIPK1 = context.hash256(longTIPK1.bytes)
+        val hashLongTIPK2 = context.hash256(longTIPK2.bytes)
+
         val inputHash = context.hash256(
             hashIda +
                 hashIdb +
-                hashLongTIPK +
-                hashIncomingLongTIPK
+                hashLongTIPK1 +
+                hashLongTIPK2
         )
         return context.secureCopy(inputHash, 24 / 8) // 24 bits = 3 bytes
     }

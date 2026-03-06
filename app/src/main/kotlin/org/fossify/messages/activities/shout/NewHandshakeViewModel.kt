@@ -506,7 +506,7 @@ class NewHandshakeViewModel: ViewModel() {
     fun getOobConfirmationCode(context: Context): String {
         val sessionId = session.id
         require(sessionId != null) { "Missing session ID needed to get confirmation code" }
-        return incomingHandshakeUtils!!.getVerificationCode(sessionId)
+        return incomingHandshakeUtils!!.getVerificationCode(sessionId, isInvitingParty!!)
     }
 
 }

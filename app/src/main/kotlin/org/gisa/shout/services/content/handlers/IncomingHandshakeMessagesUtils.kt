@@ -216,21 +216,20 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
     // Begin verification code
 
-    fun getVerificationCode(sessionId: ShoutSessionId): String {
+    fun getVerificationCode(sessionId: ShoutSessionId, isInviter: Boolean): String {
         val dummySessionId = "0".encodeToByteArray()        // TODO: Real session IDs coming soon
         val localPublicKey = securePrefs.getLongtermLocalPublicKeyForConvo(sessionId)
         val remotePublicKey = securePrefs.getLongtermRemotePublicKeyForConvo(sessionId)
 
         val calculation = OOBImpl.getOobCalculation(
             context = context,
+            isInviter = isInviter,
             bobSessionId = dummySessionId,
             longTermIdentificationPublicKey = localPublicKey,
             incomingLongTermIdentificationPublicKey = remotePublicKey
         )
 
-        return context.bytesToDecimal(calculation)
-
-//        return OOBImpl.getEmojis(calculation)
+        return OOBImpl.getEmojis(calculation)
     }
 
 
