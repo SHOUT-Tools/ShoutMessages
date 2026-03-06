@@ -4,7 +4,6 @@ import android.content.Context
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.outgoingShoutUtils
 import org.fossify.messages.extensions.securePrefs
-import org.fossify.messages.extensions.shoutSessionsDb
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
@@ -78,19 +77,19 @@ class OutgoingHandshakeUtils(val context: Context) {
     }
 
     fun buildInvitationMessage(sessionId: ShoutSessionId): ShoutEncodableHandshakeMessage {
-        val publicKeyForHash = securePrefs.getLongtermPublicKeyForConvo(sessionId)
+        val publicKeyForHash = securePrefs.getLongtermLocalPublicKeyForConvo(sessionId)
         val invitationHash = keyAgreementUtils.hashPublicKeyForSessionInvitation(publicKeyForHash)
         return ShoutEncodableHandshakeMessage.InvitationToShout(invitationHash)
     }
 
     fun buildAcceptWithPublicKeyMessage(sessionId: ShoutSessionId): ShoutEncodableHandshakeMessage {
-        val publicKey = securePrefs.getLongtermPublicKeyForConvo(sessionId)
+        val publicKey = securePrefs.getLongtermLocalPublicKeyForConvo(sessionId)
         val newSessionId = UUID.randomUUID()
         return ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey(publicKey, newSessionId)
     }
 
     fun buildReciprocateWithOtherPublicKeyMessage(sessionId: ShoutSessionId): ShoutEncodableHandshakeMessage {
-        val publicKey = securePrefs.getLongtermPublicKeyForConvo(sessionId)
+        val publicKey = securePrefs.getLongtermLocalPublicKeyForConvo(sessionId)
         return ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey(publicKey)
     }
 

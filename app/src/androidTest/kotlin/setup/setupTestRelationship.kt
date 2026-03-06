@@ -5,8 +5,6 @@ import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.models.shout.ThreadId
-import org.junit.Assert
-import javax.crypto.interfaces.PBEKey
 
 
 class TestUtils(context: Context) {
@@ -28,11 +26,11 @@ class TestUtils(context: Context) {
 
         prefs.putLongtermKeypairForConvo(bobKeyPair!!, bobThreadId)
 
-        val alicePublicKey = prefs.getLongtermPublicKeyForConvo(aliceThreadId)
+        val alicePublicKey = prefs.getLongtermLocalPublicKeyForConvo(aliceThreadId)
 
         val alicePrivateKey = prefs.getLongtermPrivatekeyForConvo(aliceThreadId)
 
-        val bobPublicKey = prefs.getLongtermPublicKeyForConvo(bobThreadId)
+        val bobPublicKey = prefs.getLongtermLocalPublicKeyForConvo(bobThreadId)
 
         val bobPrivateKey = prefs.getLongtermPrivatekeyForConvo(bobThreadId)
 

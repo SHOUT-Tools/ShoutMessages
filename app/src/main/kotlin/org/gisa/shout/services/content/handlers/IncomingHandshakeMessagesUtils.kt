@@ -8,8 +8,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
-import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.notificationUtils
 import org.fossify.messages.extensions.securePrefs
@@ -25,7 +23,6 @@ import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
 import org.greenrobot.eventbus.EventBus
 import org.operatorfoundation.madh.Curve25519PublicKey
-import java.security.PublicKey
 import java.util.UUID
 
 
@@ -108,7 +105,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     // For invitee: They have sent us their public key
     private suspend fun handleCompletionOfHandshake(message: ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey, shoutSession: ShoutSession, phoneNumber: String) {
         if (!shoutSession.localUserIsInviter) {
-            val localPublicKey = securePrefs.getLongtermPublicKeyForConvo(shoutSession.id!!)
+            val localPublicKey = securePrefs.getLongtermLocalPublicKeyForConvo(shoutSession.id!!)
             val salt = "SHOUT v1.5".encodeToByteArray() + localPublicKey.bytes + message.key.bytes
             stashReciprocalKeyAndAgreeOnSecret(message.key, shoutSession.id!!, salt)
             postPublicKeyCameIn()
@@ -161,25 +158,27 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
     // Begin: Bookkeeping of keys
 
-    private fun stashRemoteKeyAndAgreeOnSecret(key: Curve25519PublicKey, incomingSessionId: UUID, shoutSession: ShoutSession) {
-//        if (shoutSession.remoteSessionUuid != null) {
-//            if (shoutSession.remoteSessionUuid != incomingSessionId.toString()) {
-//                throw Error("Tried to assign a session ID but there was a different one already")
-//            }
-//            print("Warning: The session ID was somehow assigned already but a repeated ID came in.")
-//        }
+    // TODO: Stash session UUIDS.
 
-        val localPublicKey = securePrefs.getLongtermPublicKeyForConvo(shoutSession.id!!)
+    private fun stashRemoteKeyAndAgreeOnSecret(key: Curve25519PublicKey, incomingSessionUUID: UUID, shoutSession: ShoutSession) {
+        val sessionId = shoutSession.id
+        require(sessionId != null) { "Missing session ID while trying to stash remote key"}
+
+        securePrefs.putLongtermRemotePublicKeyForConvo(key, sessionId)
+
+        val localPublicKey = securePrefs.getLongtermLocalPublicKeyForConvo(sessionId)
         val salt = "SHOUT v1.5".encodeToByteArray() + localPublicKey.bytes + key.bytes
-        combineRemoteAndLocalKeysIntoSharedSecret(key, shoutSession.id!!, salt)
+        combineRemoteAndLocalKeysIntoSharedSecret(key, sessionId, salt)
     }
 
+    // TODO: DRY from above function.
     private fun stashReciprocalKeyAndAgreeOnSecret(
         remotePublicKey: Curve25519PublicKey,
-        ShoutSessionId: ShoutSessionId,
+        sessionId: ShoutSessionId,
         salt: ByteArray
     ) {
-        combineRemoteAndLocalKeysIntoSharedSecret(remotePublicKey, ShoutSessionId, salt)
+        securePrefs.putLongtermRemotePublicKeyForConvo(remotePublicKey, sessionId)
+        combineRemoteAndLocalKeysIntoSharedSecret(remotePublicKey, sessionId, salt)
     }
 
     private fun combineRemoteAndLocalKeysIntoSharedSecret(
@@ -218,8 +217,8 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
     fun getVerificationCode(sessionId: ShoutSessionId): String {
         val dummySessionId = "00000000000000000000000000000000".encodeToByteArray()        // TODO: Real session IDs coming soon
-        val localPublicKey = securePrefs.getLongtermPublicKeyForConvo(sessionId)
-        val remotePublicKey = securePrefs.getLongtermPublicKeyForConvo(sessionId)
+        val localPublicKey = securePrefs.getLongtermLocalPublicKeyForConvo(sessionId)
+        val remotePublicKey = securePrefs.getLongtermRemotePublicKeyForConvo(sessionId)
 
         val calculation = OOBImpl.getOobCalculation(
             context = context,

@@ -4,19 +4,12 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
 import androidx.core.content.edit
-import org.bouncycastle.math.ec.custom.djb.Curve25519
 import org.fossify.commons.extensions.getSharedPrefs
 import org.gisa.shout.Constants
 import org.gisa.shout.models.ShoutSessionId
 import org.operatorfoundation.madh.Curve25519KeyPair
 import org.operatorfoundation.madh.Curve25519PrivateKey
 import org.operatorfoundation.madh.Curve25519PublicKey
-import java.security.KeyFactory
-import java.security.KeyPair
-import java.security.PrivateKey
-import java.security.PublicKey
-import java.security.spec.PKCS8EncodedKeySpec
-import java.security.spec.X509EncodedKeySpec
 import javax.crypto.SecretKey
 import javax.crypto.spec.SecretKeySpec
 
@@ -81,22 +74,23 @@ class SecureStorageUtils(val context: Context) {
         putKeyBytes(ShoutKeyType.PRIVATE_KEY_LONGTERM, private, sessionId)
     }
 
-    fun getLongtermPublicKeyForConvo(sessionId: ShoutSessionId): Curve25519PublicKey {
+    fun getLongtermLocalPublicKeyForConvo(sessionId: ShoutSessionId): Curve25519PublicKey {
         val publicEncodedBase64 =
             getKeyString(ShoutKeyType.PUBLIC_KEY_LOCAL_LONGTERM, sessionId) ?: throw Error("Could not retrieve base64 public key, it was blank.")
         val decoded = keyUtils.decode(publicEncodedBase64)
-//        val spec = X509EncodedKeySpec(decoded)
-//        return KeyFactory.getInstance("X25519").generatePublic(spec) as PublicKey
         return Curve25519PublicKey(decoded)
     }
 
-//    fun getLongtermPublicKeyForConvo(sessionId: ShoutSessionId): PublicKey {
-//        val publicEncodedBase64 =
-//            getKeyString(ShoutKeyType.PUBLIC_KEY_LOCAL_LONGTERM, sessionId) ?: throw Error("Could not retrieve base64 public key, it was blank.")
-//        val decoded = keyUtils.decode(publicEncodedBase64)
-//        val spec = X509EncodedKeySpec(decoded)
-//        return KeyFactory.getInstance("X25519").generatePublic(spec) as PublicKey
-//    }
+    fun getLongtermRemotePublicKeyForConvo(sessionId: ShoutSessionId): Curve25519PublicKey {
+        val publicEncodedBase64 = getKeyString(ShoutKeyType.PUBLIC_KEY_REMOTE_LONGTERM, sessionId) ?: throw Error("Could not retrieve base64 public key, it was blank.")
+        val decoded = keyUtils.decode(publicEncodedBase64)
+        return Curve25519PublicKey(decoded)
+    }
+
+    fun putLongtermRemotePublicKeyForConvo(key: Curve25519PublicKey, sessionId: ShoutSessionId) {
+        val bytes = key.bytes
+        putKeyBytes(ShoutKeyType.PUBLIC_KEY_REMOTE_LONGTERM, bytes, sessionId)
+    }
 
     fun getLongtermPrivatekeyForConvo(sessionId: ShoutSessionId): Curve25519PrivateKey {
         val privateEncodedBase64 =

@@ -1,4 +1,3 @@
-import android.util.Log
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import org.bouncycastle.jce.provider.BouncyCastleProvider
 //import org.bouncycastle.jce.provider.BouncyCastleProvider
@@ -37,11 +36,11 @@ class HandshakeTestsOld() {
 
         prefs.putLongtermKeypairForConvo(bobKeyPair!!, THREAD_ID_ON_BOBS_PHONE)
 
-        val alicePublicKey = prefs.getLongtermPublicKeyForConvo(THREAD_ID_ON_ALICES_PHONE)
+        val alicePublicKey = prefs.getLongtermLocalPublicKeyForConvo(THREAD_ID_ON_ALICES_PHONE)
 
         val alicePrivateKey = prefs.getLongtermPrivatekeyForConvo(THREAD_ID_ON_ALICES_PHONE)
 
-        val bobPublicKey = prefs.getLongtermPublicKeyForConvo(THREAD_ID_ON_BOBS_PHONE)
+        val bobPublicKey = prefs.getLongtermLocalPublicKeyForConvo(THREAD_ID_ON_BOBS_PHONE)
 
         val bobPrivateKey = prefs.getLongtermPrivatekeyForConvo(THREAD_ID_ON_BOBS_PHONE)
 
