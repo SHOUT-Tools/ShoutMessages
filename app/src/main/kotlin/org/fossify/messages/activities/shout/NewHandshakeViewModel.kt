@@ -172,13 +172,13 @@ class NewHandshakeViewModel: ViewModel() {
     val HEADLINE_PROCESSING = "Processing..."
     val HEADLINE_VERIFY = "Verify"
 
-    val BLURB_INVITE = "Invite $name to a private chat."
+    val BLURB_INVITE get() = "Invite $name to a private chat."
     val BLURB_ACCEPT_INVITE = "Press the button to accept this invitation to a secure Shout chat."
-    val BLURB_INVITE_SENT = "You've started a secure chat with $name. Waiting for $name to accept the invite."
+    val BLURB_INVITE_SENT get() = "You've started a secure chat with $name. Waiting for them to accept the invite."
 
-    val BLURB_PROCESSING_INVITER = "$name accepted your invite. This won't take long..."
-    val BLURB_PROCESSING_INVITEE = "You've accepted $name's invite. This won't take long..."
-    val BLURB_VERIFY = "Check to see if the emojis match the emojis shown to $name."
+    val BLURB_PROCESSING_INVITER get() = "$name accepted your invite. This won't take long..."
+    val BLURB_PROCESSING_INVITEE get() = "You've accepted $name's invite. This won't take long..."
+    val BLURB_VERIFY get() = "Check to see if the emojis match the emojis shown to $name."
 
     fun setupFromExtras(
         name: String?,
