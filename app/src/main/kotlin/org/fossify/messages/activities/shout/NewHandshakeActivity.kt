@@ -148,6 +148,11 @@ class NewHandshakeActivity : SimpleActivity() {
 
     private fun setupVerificationUI(state: HandshakeUiState) {
 
+        val oob = viewModel.getOobConfirmationCode()
+
+        // TODO: Calculate OOB and turn into emojis. What have we got for this now?
+
+
         binding.apply {
             newShoutRelationshipHolder.visibility = View.GONE
             verificationHolder.visibility = View.VISIBLE

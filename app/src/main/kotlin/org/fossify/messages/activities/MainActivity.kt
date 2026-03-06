@@ -827,11 +827,6 @@ class MainActivity : SimpleActivity() {
         }
     }
 
-    private suspend fun getShoutSessionForThreadId(threadId: ThreadId): ShoutSession? {
-        val foundSession = shoutSessionsDb.getShoutSessionWithThreadId(threadId)
-        return foundSession
-    }
-
     private suspend fun getShoutSessionForPhoneNumber(phoneNumber: String): ShoutSession? {
         val foundSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
         return foundSession

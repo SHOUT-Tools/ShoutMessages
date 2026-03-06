@@ -11,7 +11,6 @@ import kotlin.experimental.and
 
 object OOBImpl {
 
-
     fun getOobCalculation(
         context: Context,
         aliceSessionId: ByteArray = "00000000000000000000000000000000".toByteArray(),
@@ -67,7 +66,7 @@ object OOBImpl {
     )
     val byteToEmoji = Array(256) { i -> baseEmojis[i] }
 
-    fun emojiFromByte(b: Byte): String {
+    private fun emojiFromByte(b: Byte): String {
         return byteToEmoji[b.toInt() and 0xFF]
     }
 

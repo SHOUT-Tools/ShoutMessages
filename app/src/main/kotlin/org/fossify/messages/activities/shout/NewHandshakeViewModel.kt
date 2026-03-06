@@ -17,8 +17,10 @@ import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.handshake.HandshakeUIEvent
+import org.gisa.shout.handshake.OOBImpl
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
+import org.gisa.shout.services.content.handlers.IncomingHandshakeMessagesUtils
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 import org.gisa.shout.services.content.handlers.ShoutHandshakeAction
@@ -69,6 +71,7 @@ class NewHandshakeViewModel: ViewModel() {
 
     var shoutSessionDb: ShoutSessionsDao? = null
     var outgoingHandshakeUtils: OutgoingHandshakeUtils? = null
+    var incomingHandshakeUtils: IncomingHandshakeMessagesUtils? = null
 
     var isInvitingParty: Boolean? = null
     var progressStep = 0
@@ -495,6 +498,14 @@ class NewHandshakeViewModel: ViewModel() {
     fun markSessionAsReadyToChat() {
         val updatedSession = session.copy(isVerified = true)
         updateSession(updatedSession)
+    }
+
+    // Begin: Verification
+
+    fun getOobConfirmationCode(context: Context): String {
+        val sessionId = session.id
+        require(sessionId != null) { "Missing session ID needed to get confirmation code" }
+        return incomingHandshakeUtils!!.getVerificationCode(sessionId)
     }
 
 }

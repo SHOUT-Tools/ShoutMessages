@@ -135,6 +135,7 @@
             android:id="@+id/they_match_button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:gravity="left|center_vertical"
             android:text="They Match"
         />
 
@@ -142,6 +143,7 @@
             android:id="@+id/they_dont_match_button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:gravity="left|center_vertical"
             android:text="They Don't Match"
         />
 
