@@ -466,7 +466,6 @@ class NewHandshakeViewModel: ViewModel() {
 
         viewModelScope.launch(Dispatchers.IO) {
             shoutSessionDb!!.insertOrUpdate(updatedSession)
-            Log.d("SHOUT", "DB Updated. Snippet: ${updatedSession.getSnippetMessage()}")
         }
     }
 

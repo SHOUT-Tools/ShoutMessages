@@ -11,6 +11,7 @@ import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
 import android.provider.Telephony
 import android.text.TextUtils
+import android.util.Log
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.lifecycle.lifecycleScope
@@ -544,13 +545,12 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun handleConversationClick(any: Any) {
-
         val newIntent = Intent(this, ThreadActivity::class.java)
 
         lifecycleScope.launch(Dispatchers.IO) {
             val conversation = any as Conversation
+            Log.d("SHOUT", conversation.title)
 
-//            val session = getShoutSessionForThreadId(conversation.threadId)
             val session = getShoutSessionForPhoneNumber(conversation.phoneNumber)
             val isShout = (session != null)
 
@@ -559,7 +559,7 @@ class MainActivity : SimpleActivity() {
                 return@launch
             }
             else {
-                // Go to conversation
+                // Go to conversation, not handshake.
                 newIntent.apply {
                     putExtra(THREAD_ID, conversation.threadId)
                     putExtra(THREAD_TITLE, conversation.title)

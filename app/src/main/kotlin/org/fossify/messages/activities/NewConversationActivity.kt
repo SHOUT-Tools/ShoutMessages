@@ -68,9 +68,6 @@ class NewConversationActivity : SimpleActivity() {
 
     private var areInShoutMode: Boolean = true
 
-    // In prototype mode this is false. We use a demo cipher.
-    private var shouldUseRealShoutHandshake = true
-
     private val binding by viewBinding(ActivityNewConversationBinding::inflate)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -373,6 +370,7 @@ class NewConversationActivity : SimpleActivity() {
         val number = if (numbers.size == 1) phoneNumber else Gson().toJson(numbers)
 
         val newIntent = Intent(this, NewHandshakeActivity::class.java).apply {
+            putExtra(THREAD_TITLE, name)
             putExtra(EXTRA_IS_SHOUT, true)
             putExtra(EXTRA_PHONE_NUMBER, phoneNumber)
             putExtra(EXTRA_SESSION_ID, session.id)

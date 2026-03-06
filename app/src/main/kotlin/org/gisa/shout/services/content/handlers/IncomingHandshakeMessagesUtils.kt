@@ -15,6 +15,7 @@ import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants
+import org.gisa.shout.extensions.bytesToDecimal
 import org.gisa.shout.handshake.HandshakeUIEvent
 import org.gisa.shout.handshake.OOBImpl
 import org.gisa.shout.models.ShoutSession
@@ -216,19 +217,20 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     // Begin verification code
 
     fun getVerificationCode(sessionId: ShoutSessionId): String {
-        val dummySessionId = "00000000000000000000000000000000".encodeToByteArray()        // TODO: Real session IDs coming soon
+        val dummySessionId = "0".encodeToByteArray()        // TODO: Real session IDs coming soon
         val localPublicKey = securePrefs.getLongtermLocalPublicKeyForConvo(sessionId)
         val remotePublicKey = securePrefs.getLongtermRemotePublicKeyForConvo(sessionId)
 
         val calculation = OOBImpl.getOobCalculation(
             context = context,
-            aliceSessionId = dummySessionId,
             bobSessionId = dummySessionId,
             longTermIdentificationPublicKey = localPublicKey,
             incomingLongTermIdentificationPublicKey = remotePublicKey
         )
 
-        return OOBImpl.getEmojis(calculation)
+        return context.bytesToDecimal(calculation)
+
+//        return OOBImpl.getEmojis(calculation)
     }
 
 
