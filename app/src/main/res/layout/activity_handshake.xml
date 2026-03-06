@@ -114,11 +114,11 @@
         android:orientation="vertical"
         android:visibility="gone"
     >
-        <ImageView
-            android:id="@+id/mock_verification_image"
-            android:src="@drawable/mock_verification"
+        <TextView
+            android:id="@+id/verification_text_view"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:textSize="36sp"
             android:padding="20dp"
         />
 
