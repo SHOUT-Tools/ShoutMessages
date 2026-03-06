@@ -217,7 +217,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     // Begin verification code
 
     fun getVerificationCode(sessionId: ShoutSessionId): String {
-        val dummySessionId = "0".encodeToByteArray()        // TODO: Real session IDs coming soon
+        val dummySessionId = "00000000000000000000000000000000".encodeToByteArray()        // TODO: Real session IDs coming soon
         val localPublicKey = securePrefs.getLongtermPublicKeyForConvo(sessionId)
         val remotePublicKey = securePrefs.getLongtermPublicKeyForConvo(sessionId)
 
