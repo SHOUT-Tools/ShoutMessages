@@ -211,9 +211,11 @@ class OutgoingShoutUtils(val context: Context) {
 
         // TODO: Handshake validation.
 
+        val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeE164PhoneNumber(address)
+
         messagingUtils.sendSmsMessage(
             text = encodedHandshakeMessage,
-            addresses = setOf(address),
+            addresses = setOf(standardizedPhoneNumber),
             subId = subId,
             requireDeliveryReport = false
         )
