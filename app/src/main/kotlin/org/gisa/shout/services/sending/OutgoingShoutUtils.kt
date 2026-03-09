@@ -21,6 +21,7 @@ import org.gisa.shout.services.content.handlers.ShoutConversationRecord
 import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 import org.fossify.messages.extensions.getSessionId
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
+import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.gisa.shout.handshake.HandshakeUIEvent
 import org.gisa.shout.models.ShoutSessionId
@@ -42,12 +43,12 @@ class OutgoingShoutUtils(val context: Context) {
     val messagingUtils = context.messagingUtils
     val chatMessageUtils = context.chatMessageUtils
     val shoutSessionsDb = context.shoutSessionsDb
+    val standardizedPhoneNumberUtils = context.phoneNumberUtils
 
     val settings = context.getSendMessageSettings()
 
     suspend fun sendMessageNormallyOrViaShout(
                                       text: String,
-                                      sessionId: ShoutSessionId?,
                                       addresses: Set<String>,
                                       subscriptionId: Int,
                                       attachments: List<Attachment>,
@@ -56,11 +57,9 @@ class OutgoingShoutUtils(val context: Context) {
                                       ): ThreadId? {
 
         if (isShout) {
-            require(sessionId != null) { "Needed to send Shout message but couldn't find a session ID" }
 
             return sendChatMessageAsShout(
                 text,
-                sessionId,
                 addresses,
                 subscriptionId,
                 attachments,
@@ -81,20 +80,23 @@ class OutgoingShoutUtils(val context: Context) {
 
     private suspend fun sendChatMessageAsShout(
         text: String,
-        sessionId: ShoutSessionId,
         addresses: Set<String>,
         subId: Int,
         attachments: List<Attachment>,
         messageId: Long? = null,                // TODO: Understand if needed
         shoutSmsCategory: ShoutSMSCategory
     ): ThreadId {
-        val session = shoutSessionsDb.getShoutSession(sessionId) ?: throw Error("Could not get session for outgoing shout message with shout session ID $sessionId.")
+        val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeE164PhoneNumber(addresses.first())
+        val session = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber) ?: throw Error("Could not get session for outgoing shout message with phone number ${standardizedPhoneNumber}d.")
+
+        // TODO: Validate phone numbe
+
         require(session.id != null) { "Session was missing the ID we needed for sending" }
 
         // TODO: Bundle both text and attachment into one Shout sequence. Right now we just do one or the other, text or data message.
 
         if (text.isNotEmpty()) {
-            val textAsSMSParts = transportEncodingUtils.encodeAndEncrypt(text, shoutSmsCategory, sessionId)
+            val textAsSMSParts = transportEncodingUtils.encodeAndEncrypt(text, shoutSmsCategory, session.id)
 
             for (text in textAsSMSParts) {
 
