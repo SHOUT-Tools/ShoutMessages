@@ -10,6 +10,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.notificationUtils
+import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.helpers.refreshMessages
@@ -44,6 +45,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     val notificationUtils = context.notificationUtils
     val shoutSessionsDb = context.shoutSessionsDb
     val securePrefs = context.securePrefs
+    val phoneNumberUtils = context.phoneNumberUtils
     val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob()) // Per https://stackoverflow.com/questions/68164790/how-to-get-coroutine-scope-in-lower-level-manager-class
 
     val isPrototypeMode = Constants.PROTOTYPE_MODE
@@ -79,9 +81,10 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
     // They have sent us a hash of their public key that we will use later to authenticate the whole public key.
     private fun handleIncomingInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, session: ShoutSession?, phoneNumber: String, threadId: ThreadId) {
+        val standardizedPhoneNumber = phoneNumberUtils.standardizeE164PhoneNumber(phoneNumber)
 
         coroutineScope.launch {
-            val newSessionId = ShoutSession.establishWithContact(context, false, phoneNumber, threadId = threadId)
+            val newSessionId = ShoutSession.establishWithContact(context, false, standardizedPhoneNumber, threadId = threadId)
             require(newSessionId != null) { "We tried to create a shout session with $phoneNumber but no session ID came back" }
             refreshMessages()
             notifyInvitee(message, phoneNumber, newSessionId)

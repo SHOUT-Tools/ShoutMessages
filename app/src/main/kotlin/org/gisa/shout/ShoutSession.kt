@@ -120,7 +120,9 @@ data class ShoutSession (
         // TODO: Keep an eye out for places to set ThreadId early!
         // TODO: This is possibly a premature place to establish the UUIDs? Wait until handshake messages are created
 
-        suspend fun establishWithContact(context: Context, isInviter: Boolean, phoneNumber: String, invitationHash: String? = null, threadId: ThreadId? = null): ShoutSessionId? {
+        suspend fun establishWithContact(context: Context, isInviter: Boolean, normalizedPhoneNumber: String, invitationHash: String? = null, threadId: ThreadId? = null): ShoutSessionId? {
+
+            // TODO: Validate phone numbers to make sure that only E.164 goes in and out here.
 
             val newSession = ShoutSession(
                 id = null,
@@ -131,7 +133,7 @@ data class ShoutSession (
                 localSessionUuid = UUID.randomUUID().toString(),
                 remoteSessionUuid = null,
                 messageNumber = 0,
-                phoneNumber = phoneNumber
+                phoneNumber = normalizedPhoneNumber
             )
             var newId: Long?
 

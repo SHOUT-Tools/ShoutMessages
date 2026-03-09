@@ -58,6 +58,7 @@ import org.fossify.messages.messaging.isShortCodeWithLetters
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.gisa.shout.models.ShoutSession
+import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
 import java.net.URLDecoder
 import java.util.Locale
 
@@ -68,9 +69,13 @@ class NewConversationActivity : SimpleActivity() {
 
     private var isInShoutMode: Boolean = true
 
+    private lateinit var phoneNumberUtils: StandardizedPhoneNumberUtils
+
     private val binding by viewBinding(ActivityNewConversationBinding::inflate)
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        phoneNumberUtils = StandardizedPhoneNumberUtils(applicationContext)
+
         isMaterialActivity = true
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
@@ -324,7 +329,8 @@ class NewConversationActivity : SimpleActivity() {
                 if (preexistingSession != null) {
                     deletePreexistingSession(preexistingSession)  // TODO: Later we can resume and all of that jazz
                 }
-                val newSessionId = ShoutSession.establishWithContact(applicationContext, true, phoneNumber) ?: throw Error("Could not create new session ID for invitation")
+                val standardizedPhoneNumber = phoneNumberUtils.standardizeE164PhoneNumber(phoneNumber)
+                val newSessionId = ShoutSession.establishWithContact(applicationContext, true, standardizedPhoneNumber) ?: throw Error("Could not create new session ID for invitation")
                 session = shoutSessionsDb.getShoutSession(newSessionId) ?: throw Error("Could not retrieve Shout session for handshake")
                 hideKeyboard()
                 launchNewShoutSessionActivity(phoneNumber, name, session)

@@ -159,6 +159,7 @@ dependencies {
     implementation(libs.bundles.room)
     implementation(libs.googlecode.libphonenumber)
 
+
     ksp(libs.androidx.room.compiler)
 
     // Operator Foundation encryption libraries

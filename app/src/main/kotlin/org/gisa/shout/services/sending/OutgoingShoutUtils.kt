@@ -1,7 +1,6 @@
 package org.gisa.shout.services.sending
 
 import android.content.Context
-import android.provider.Telephony.Threads
 import com.klinker.android.send_message.Settings
 import org.fossify.commons.R
 import org.fossify.commons.extensions.showErrorToast
@@ -22,6 +21,7 @@ import org.gisa.shout.services.content.handlers.ShoutConversationRecord
 import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 import org.fossify.messages.extensions.getSessionId
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
+import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.gisa.shout.handshake.HandshakeUIEvent
 import org.gisa.shout.models.ShoutSessionId
@@ -43,12 +43,12 @@ class OutgoingShoutUtils(val context: Context) {
     val messagingUtils = context.messagingUtils
     val chatMessageUtils = context.chatMessageUtils
     val shoutSessionsDb = context.shoutSessionsDb
+    val standardizedPhoneNumberUtils = context.phoneNumberUtils
 
     val settings = context.getSendMessageSettings()
 
     suspend fun sendMessageNormallyOrViaShout(
                                       text: String,
-                                      threadId: ThreadId?,
                                       addresses: Set<String>,
                                       subscriptionId: Int,
                                       attachments: List<Attachment>,
@@ -60,7 +60,6 @@ class OutgoingShoutUtils(val context: Context) {
 
             return sendChatMessageAsShout(
                 text,
-                threadId,
                 addresses,
                 subscriptionId,
                 attachments,
@@ -81,18 +80,17 @@ class OutgoingShoutUtils(val context: Context) {
 
     private suspend fun sendChatMessageAsShout(
         text: String,
-        threadId: ThreadId?,
         addresses: Set<String>,
         subId: Int,
         attachments: List<Attachment>,
         messageId: Long? = null,                // TODO: Understand if needed
         shoutSmsCategory: ShoutSMSCategory
     ): ThreadId {
+        val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeE164PhoneNumber(addresses.first())
+        val session = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber) ?: throw Error("Could not get session for outgoing shout message with phone number ${standardizedPhoneNumber}d.")
 
-        val session = lookupSession(
-            threadId = threadId,
-            addresses = addresses
-        ) ?: throw Error("Could not get session for outgoing shout message to $addresses[0].")
+        // TODO: Validate phone number
+
         require(session.id != null) { "Session was missing the ID we needed for sending" }
 
         // TODO: Bundle both text and attachment into one Shout sequence. Right now we just do one or the other, text or data message.
@@ -119,11 +117,12 @@ class OutgoingShoutUtils(val context: Context) {
         }
 
         // TODO: If a Shout failed to send, show in UI with, e.g., error badge and greyed-out block
+//        val threadId = session.threadId ?: lookupThreadIdForNumber(addresses)
 
-        val reliableThreadId = threadId ?: Threads.getOrCreateThreadId(context, addresses)
+        val threadId = lookupThreadIdForNumber(addresses)
 
         if (text.isNotEmpty()) {
-            insertNewShoutForSentChatMessage(text, reliableThreadId, addresses.first())
+            insertNewShoutForSentChatMessage(text, threadId, addresses.first())
         }
         if (attachments.isNotEmpty()) {
             // TODO: Insert new shout for sent image.
@@ -134,35 +133,21 @@ class OutgoingShoutUtils(val context: Context) {
 
 
     // TODO: Put this into a utils function. It's like the one in Context but it is equipped with E.164
-    private fun lookupSession(threadId: ThreadId?, addresses: Set<String>): ShoutSession {
-        var shoutSession: ShoutSession?
+    private fun lookupThreadIdForNumber(addresses: Set<String>): ThreadId {
+        var phoneNumber: String? = null
 
         for (address in addresses) {
-            if (address != null) {
-                val foundSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(address)
-                if (foundSession != null) {
-                    return foundSession
-                }
-            }
+            if (address != null) { phoneNumber = address }
         }
 
-        if (threadId != null) {
-            val foundSessionFromKnownThreadId = shoutSessionsDb.getShoutSessionWithThreadId(threadId)
-            if (foundSessionFromKnownThreadId != null) {
-                return foundSessionFromKnownThreadId
-            }
-        }
-
-        val normalizedThreadId = Threads.getOrCreateThreadId(context, addresses)
-        val foundSessionFromNormalizedThreadId = shoutSessionsDb.getShoutSessionWithThreadId(normalizedThreadId)
-
-        if (foundSessionFromNormalizedThreadId != null) {
-            return foundSessionFromNormalizedThreadId
-        }
         // TODO. E164ify the number.
 
-        throw Exception("Could not look up threadID for number $addresses[0]")
+        phoneNumber?.also {
+            val threadId = context.getThreadId(it)
+            return threadId
+        }
 
+        throw Exception("Could not look up threadID for number $phoneNumber")
     }
 
     // If a Shout conversation has just started we may need to retrieve this
@@ -226,9 +211,11 @@ class OutgoingShoutUtils(val context: Context) {
 
         // TODO: Handshake validation.
 
+        val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeE164PhoneNumber(address)
+
         messagingUtils.sendSmsMessage(
             text = encodedHandshakeMessage,
-            addresses = setOf(address),
+            addresses = setOf(standardizedPhoneNumber),
             subId = subId,
             requireDeliveryReport = false
         )
