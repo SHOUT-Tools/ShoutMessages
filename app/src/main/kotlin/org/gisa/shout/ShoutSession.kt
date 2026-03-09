@@ -118,7 +118,7 @@ data class ShoutSession (
     companion object {
 
         // TODO: Keep an eye out for places to set ThreadId early!
-        // TODO: This is possibly a premature place to establish the UUIDs? Wait until handshake messages are created?
+        // TODO: This is possibly a premature place to establish the UUIDs? Wait until handshake messages are created
 
         suspend fun establishWithContact(context: Context, isInviter: Boolean, phoneNumber: String, invitationHash: String? = null, threadId: ThreadId? = null): ShoutSessionId? {
 

@@ -66,7 +66,7 @@ class NewConversationActivity : SimpleActivity() {
     private var allContacts = ArrayList<SimpleContact>()
     private var privateContacts = ArrayList<SimpleContact>()
 
-    private var areInShoutMode: Boolean = true
+    private var isInShoutMode: Boolean = true
 
     private val binding by viewBinding(ActivityNewConversationBinding::inflate)
 
@@ -160,7 +160,7 @@ class NewConversationActivity : SimpleActivity() {
     // For prototype mode.
     private fun setupCheckboxToggle() {
         binding.shoutToggle.setOnCheckedChangeListener { _, newState ->
-            areInShoutMode = newState
+            isInShoutMode = newState
         }
     }
 
@@ -318,7 +318,7 @@ class NewConversationActivity : SimpleActivity() {
     private fun launchNextActivity(phoneNumber: String, name: String, body: String = "") {
         var session: ShoutSession? = null
 
-        if (areInShoutMode) {
+        if (isInShoutMode) {
             lifecycleScope.launch(Dispatchers.IO) {
                 val preexistingSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
                 if (preexistingSession != null) {
@@ -344,7 +344,7 @@ class NewConversationActivity : SimpleActivity() {
                 putExtra(THREAD_TEXT, body.ifEmpty { intent.getStringExtra(Intent.EXTRA_TEXT) })
                 putExtra(THREAD_NUMBER, number)
                 session?.let { putExtra(EXTRA_SESSION_ID, it.id) }
-                putExtra(EXTRA_IS_SHOUT, areInShoutMode)
+                putExtra(EXTRA_IS_SHOUT, isInShoutMode)
 
                 if (intent.action == Intent.ACTION_SEND && intent.extras?.containsKey(Intent.EXTRA_STREAM) == true) {
                     val uri = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
