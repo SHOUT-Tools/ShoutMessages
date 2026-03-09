@@ -1,6 +1,7 @@
 package org.gisa.shout.services.sending
 
 import android.content.Context
+import android.provider.Telephony.Threads
 import com.klinker.android.send_message.Settings
 import org.fossify.commons.R
 import org.fossify.commons.extensions.showErrorToast
@@ -47,7 +48,7 @@ class OutgoingShoutUtils(val context: Context) {
 
     suspend fun sendMessageNormallyOrViaShout(
                                       text: String,
-                                      sessionId: ShoutSessionId?,
+                                      threadId: ThreadId?,
                                       addresses: Set<String>,
                                       subscriptionId: Int,
                                       attachments: List<Attachment>,
@@ -56,11 +57,10 @@ class OutgoingShoutUtils(val context: Context) {
                                       ): ThreadId? {
 
         if (isShout) {
-            require(sessionId != null) { "Needed to send Shout message but couldn't find a session ID" }
 
             return sendChatMessageAsShout(
                 text,
-                sessionId,
+                threadId,
                 addresses,
                 subscriptionId,
                 attachments,
@@ -81,20 +81,24 @@ class OutgoingShoutUtils(val context: Context) {
 
     private suspend fun sendChatMessageAsShout(
         text: String,
-        sessionId: ShoutSessionId,
+        threadId: ThreadId?,
         addresses: Set<String>,
         subId: Int,
         attachments: List<Attachment>,
         messageId: Long? = null,                // TODO: Understand if needed
         shoutSmsCategory: ShoutSMSCategory
     ): ThreadId {
-        val session = shoutSessionsDb.getShoutSession(sessionId) ?: throw Error("Could not get session for outgoing shout message with shout session ID $sessionId.")
+
+        val session = lookupSession(
+            threadId = threadId,
+            addresses = addresses
+        ) ?: throw Error("Could not get session for outgoing shout message to $addresses[0].")
         require(session.id != null) { "Session was missing the ID we needed for sending" }
 
         // TODO: Bundle both text and attachment into one Shout sequence. Right now we just do one or the other, text or data message.
 
         if (text.isNotEmpty()) {
-            val textAsSMSParts = transportEncodingUtils.encodeAndEncrypt(text, shoutSmsCategory, sessionId)
+            val textAsSMSParts = transportEncodingUtils.encodeAndEncrypt(text, shoutSmsCategory, session.id)
 
             for (text in textAsSMSParts) {
 
@@ -115,12 +119,11 @@ class OutgoingShoutUtils(val context: Context) {
         }
 
         // TODO: If a Shout failed to send, show in UI with, e.g., error badge and greyed-out block
-//        val threadId = session.threadId ?: lookupThreadIdForNumber(addresses)
 
-        val threadId = lookupThreadIdForNumber(addresses)
+        val reliableThreadId = threadId ?: Threads.getOrCreateThreadId(context, addresses)
 
         if (text.isNotEmpty()) {
-            insertNewShoutForSentChatMessage(text, threadId, addresses.first())
+            insertNewShoutForSentChatMessage(text, reliableThreadId, addresses.first())
         }
         if (attachments.isNotEmpty()) {
             // TODO: Insert new shout for sent image.
@@ -131,21 +134,35 @@ class OutgoingShoutUtils(val context: Context) {
 
 
     // TODO: Put this into a utils function. It's like the one in Context but it is equipped with E.164
-    private fun lookupThreadIdForNumber(addresses: Set<String>): ThreadId {
-        var phoneNumber: String? = null
+    private fun lookupSession(threadId: ThreadId?, addresses: Set<String>): ShoutSession {
+        var shoutSession: ShoutSession?
 
         for (address in addresses) {
-            if (address != null) { phoneNumber = address }
+            if (address != null) {
+                val foundSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(address)
+                if (foundSession != null) {
+                    return foundSession
+                }
+            }
         }
 
+        if (threadId != null) {
+            val foundSessionFromKnownThreadId = shoutSessionsDb.getShoutSessionWithThreadId(threadId)
+            if (foundSessionFromKnownThreadId != null) {
+                return foundSessionFromKnownThreadId
+            }
+        }
+
+        val normalizedThreadId = Threads.getOrCreateThreadId(context, addresses)
+        val foundSessionFromNormalizedThreadId = shoutSessionsDb.getShoutSessionWithThreadId(normalizedThreadId)
+
+        if (foundSessionFromNormalizedThreadId != null) {
+            return foundSessionFromNormalizedThreadId
+        }
         // TODO. E164ify the number.
 
-        phoneNumber?.also {
-            val threadId = context.getThreadId(it)
-            return threadId
-        }
+        throw Exception("Could not look up threadID for number $addresses[0]")
 
-        throw Exception("Could not look up threadID for number $phoneNumber")
     }
 
     // If a Shout conversation has just started we may need to retrieve this
