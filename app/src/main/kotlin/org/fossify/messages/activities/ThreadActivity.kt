@@ -24,6 +24,7 @@ import android.text.format.DateUtils
 import android.text.format.DateUtils.FORMAT_NO_YEAR
 import android.text.format.DateUtils.FORMAT_SHOW_DATE
 import android.text.format.DateUtils.FORMAT_SHOW_TIME
+import android.util.Log
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.KeyEvent
@@ -1681,7 +1682,7 @@ class ThreadActivity : SimpleActivity() {
             sendScheduledMessage(text, subscriptionId)
         } else {
             val threadId = sendImmediateMessage(text, subscriptionId)
-            if (threadId != null) {
+            if (threadId != null && sessionId != null) {
                 bindThreadToShout(threadId, sessionId)
             }
         }
@@ -2346,7 +2347,11 @@ class ThreadActivity : SimpleActivity() {
         return shoutSessionDb.getShoutSession(sessionId)
     }
 
-    private fun bindThreadToShout(newThreadId: ThreadId, sessionId: ShoutSessionId) {
+    private fun bindThreadToShout(newThreadId: ThreadId, sessionId: ShoutSessionId?) {
+        if (sessionId == null) {
+            Log.d("SHOUT", "Warning: Tried to bind thread to Shout, but the sessionID was null.")
+            return
+        }
         lifecycleScope.launch(Dispatchers.IO) {
             assignThreadIdToShoutSession(newThreadId, sessionId)
         }

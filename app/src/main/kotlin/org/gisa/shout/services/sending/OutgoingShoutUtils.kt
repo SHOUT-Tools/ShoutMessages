@@ -47,7 +47,7 @@ class OutgoingShoutUtils(val context: Context) {
 
     suspend fun sendMessageNormallyOrViaShout(
                                       text: String,
-                                      sessionId: ShoutSessionId,
+                                      sessionId: ShoutSessionId?,
                                       addresses: Set<String>,
                                       subscriptionId: Int,
                                       attachments: List<Attachment>,
@@ -56,6 +56,8 @@ class OutgoingShoutUtils(val context: Context) {
                                       ): ThreadId? {
 
         if (isShout) {
+            require(sessionId != null) { "Needed to send Shout message but couldn't find a session ID" }
+
             return sendChatMessageAsShout(
                 text,
                 sessionId,
