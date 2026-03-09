@@ -97,6 +97,7 @@ import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.services.encryption.SecureStorageUtils
 import org.gisa.shout.services.images.ImageUtils
 import org.gisa.shout.services.notifications.NotificationUtils
+import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
 import org.gisa.shout.services.sending.OutgoingShoutUtils
 
 val Context.config: Config
