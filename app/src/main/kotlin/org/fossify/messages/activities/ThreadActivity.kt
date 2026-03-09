@@ -228,7 +228,7 @@ class ThreadActivity : SimpleActivity() {
     private val SCROLL_TO_BOTTOM_FAB_LIMIT = 20
 
     private var threadId = 0L
-    private var sessionId = 0L
+    private var sessionId: ShoutSessionId? = null
     private var shoutSession: ShoutSession? = null
 
     private var currentSIMCardIndex = 0
@@ -312,7 +312,7 @@ class ThreadActivity : SimpleActivity() {
         }
 
         threadId = intent.getLongExtra(THREAD_ID, 0L)
-        sessionId = intent.getLongExtra(EXTRA_SESSION_ID, 0L)
+        sessionId = intent.getLongExtra(EXTRA_SESSION_ID, -1L)
 
         intent.getStringExtra(THREAD_TITLE)?.let {
             binding.threadToolbar.title = it
