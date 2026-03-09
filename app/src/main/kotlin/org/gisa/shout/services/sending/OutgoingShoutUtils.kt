@@ -89,7 +89,7 @@ class OutgoingShoutUtils(val context: Context) {
         val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeE164PhoneNumber(addresses.first())
         val session = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber) ?: throw Error("Could not get session for outgoing shout message with phone number ${standardizedPhoneNumber}d.")
 
-        // TODO: Validate phone numbe
+        // TODO: Validate phone number
 
         require(session.id != null) { "Session was missing the ID we needed for sending" }
 
