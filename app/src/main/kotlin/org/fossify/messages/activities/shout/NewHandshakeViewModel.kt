@@ -230,7 +230,7 @@ class NewHandshakeViewModel: ViewModel() {
             )
         }
 
-        val sessionId = session?.id ?: throw Exception("No session ID was available when sending an invitation")
+        val sessionId = session.id ?: throw Exception("No session ID was available when sending an invitation")
         val phone = phoneNumber ?: throw Exception("No phone number was available when sending an invitation")
 
         updateLocalUserHasSentInviteInDB()
@@ -252,7 +252,7 @@ class NewHandshakeViewModel: ViewModel() {
             )
         }
 
-        val sessionId = session?.id ?: throw Exception("No session ID was available when sending a public key")
+        val sessionId = session.id ?: throw Exception("No session ID was available when sending a public key")
         val phone = phoneNumber ?: throw Exception("No phone number was available when sending a public key")
 
         var handshakeEvent: ShoutHandshakeAction?
@@ -314,7 +314,7 @@ class NewHandshakeViewModel: ViewModel() {
         threadId?.also {
             bindThreadIdToSession(it)
         } ?: {
-            Log.d("SHOUT", "Did not have a thread ID handy for binding in the activity")
+            Log.d("SHOUT", "Tried to bind a thread to the session, but it came in null.")
         }
 
         incrementProgress()
@@ -338,7 +338,6 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
     // The SMS threadID is not available reliably until after the first message has been sent.
-    // TODO: Is this the place to set the invited / accepted vars? It seems to undo those.
     fun bindThreadIdToSession(newThreadId: ThreadId) {
         val updatedSession = session.copy(
             threadId = newThreadId

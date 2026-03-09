@@ -23,6 +23,7 @@ import org.fossify.messages.extensions.getSessionId
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.gisa.shout.handshake.HandshakeUIEvent
+import org.gisa.shout.models.ShoutSessionId
 import org.greenrobot.eventbus.EventBus
 
 /**
@@ -46,7 +47,7 @@ class OutgoingShoutUtils(val context: Context) {
 
     suspend fun sendMessageNormallyOrViaShout(
                                       text: String,
-                                      threadId: ThreadId,
+                                      sessionId: ShoutSessionId,
                                       addresses: Set<String>,
                                       subscriptionId: Int,
                                       attachments: List<Attachment>,
@@ -57,7 +58,7 @@ class OutgoingShoutUtils(val context: Context) {
         if (isShout) {
             return sendChatMessageAsShout(
                 text,
-                threadId,
+                sessionId,
                 addresses,
                 subscriptionId,
                 attachments,
@@ -78,16 +79,15 @@ class OutgoingShoutUtils(val context: Context) {
 
     private suspend fun sendChatMessageAsShout(
         text: String,
-        threadId: ThreadId,
+        sessionId: ShoutSessionId,
         addresses: Set<String>,
         subId: Int,
         attachments: List<Attachment>,
         messageId: Long? = null,                // TODO: Understand if needed
         shoutSmsCategory: ShoutSMSCategory
     ): ThreadId {
-        if (threadId < 0) { throw Error("No valid threadId available when trying to send Shout message") }
-        val session = shoutSessionsDb.getShoutSessionWithThreadId(threadId) ?: throw Error("Could not get shout session for outgoing shout message.")
-        val sessionId = session.id ?: throw Error("Could not get shout session ID for outgoing shout message.")
+        val session = shoutSessionsDb.getShoutSession(sessionId) ?: throw Error("Could not get session for outgoing shout message.")
+        require(session.id != null) { "Session was missing the ID we needed for sending" }
 
         // TODO: Bundle both text and attachment into one Shout sequence. Right now we just do one or the other, text or data message.
 
@@ -122,6 +122,23 @@ class OutgoingShoutUtils(val context: Context) {
         }
 
         return threadId
+    }
+
+    private fun lookupShoutSession( threadId: ThreadId,
+                                    addresses: Set<String>): ShoutSession {
+        for (address in addresses) {
+            if (address.isNotEmpty()) {
+                val foundSession: ShoutSession? = shoutSessionsDb.getShoutSessionWithPhoneNumber(address)
+                if (foundSession != null) {
+                    return foundSession
+                }
+            }
+        }
+        val foundSession = shoutSessionsDb.getShoutSessionWithThreadId(threadId)
+        if (foundSession != null) {
+            return foundSession
+        }
+        throw Error("Could not look up shout session for outgoing message.")
     }
 
     // If a Shout conversation has just started we may need to retrieve this

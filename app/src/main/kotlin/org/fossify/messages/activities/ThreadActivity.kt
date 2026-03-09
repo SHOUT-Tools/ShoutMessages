@@ -1766,14 +1766,14 @@ class ThreadActivity : SimpleActivity() {
             refreshedSinceSent = false
 
             // Begin Shout hook. This is where we hook in and offer a switch between normal and Shout sending.
+            // TODO: Fix switch.
 
             lifecycleScope.launch(Dispatchers.IO) {
-                val threadId = outgoingShoutUtils.sendMessageNormallyOrViaShout(
-                    text, threadId, addresses.toSet(), subscriptionId, attachments, messageToResend, isSendingShoutMessages
+
+                outgoingShoutUtils.sendMessageNormallyOrViaShout(
+                    text, sessionId, addresses.toSet(), subscriptionId, attachments, messageToResend, isSendingShoutMessages
                 )
-//                if (threadId != null) {
-//                    potentialThreadIdNeededForShoutBinding = threadId
-//                }
+
             }
 
             // End Shout hook
@@ -1963,11 +1963,6 @@ class ThreadActivity : SimpleActivity() {
 
         val lastMaxId = messages.filterNot { it.isScheduled }.maxByOrNull { it.id }?.id ?: 0L
         val newThreadId = getThreadId(participants.getAddresses().toSet())
-
-        // TODO: I don't think we need this anymore because it is handled in handshake.
-//        if (shoutSession != null) {
-//            bindThreadToShout(newThreadId, sessionId)
-//        }
 
         val newMessages =
             getMessages(newThreadId, getImageResolutions = true, includeScheduledMessages = false)
