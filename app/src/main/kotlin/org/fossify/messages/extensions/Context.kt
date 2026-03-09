@@ -155,6 +155,9 @@ val Context.incomingHandshakeMessagesUtils
 val Context.outgoingHandshakeUtils
     get() = OutgoingHandshakeUtils(this)
 
+val Context.phoneNumberUtils
+    get() = StandardizedPhoneNumberUtils(this)
+
 val Context.errorMessageUtils
     get() = ErrorMessageUtils(this)
 
