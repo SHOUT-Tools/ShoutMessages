@@ -801,7 +801,8 @@ class MainActivity : SimpleActivity() {
     private fun filterConversationsForOnesWithShoutSessions(conversations: ArrayList<Conversation>): List<Conversation> {
         return if (isShoutModeOn) {
             conversations.filter {
-                getShoutPhoneNumbers().contains(it.phoneNumber)
+                val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeE164PhoneNumber(it.phoneNumber)
+                getShoutPhoneNumbers().contains(standardizedPhoneNumber)
             } as ArrayList<Conversation>
         } else {
             conversations
@@ -810,21 +811,6 @@ class MainActivity : SimpleActivity() {
 
     private fun getAllThreadIds(conversations: List<Conversation>): List<ThreadId> {
         return conversations.map { it.threadId }
-    }
-
-
-    private fun getShoutSessionsWithNoMessagesYet(conversations: ArrayList<Conversation>): List<ShoutSession> {
-        val allThreadIds = getAllThreadIds(conversations)
-        val noMessagesYetSessions = shoutSessions.filter {
-            allThreadIds.contains(it.threadId)
-        }
-        return noMessagesYetSessions
-    }
-
-    private fun getShoutThreadIds(): List<Long> {
-        return shoutSessions.mapNotNull { session ->
-            session.threadId
-        }
     }
 
     private fun getShoutPhoneNumbers(): List<String> {

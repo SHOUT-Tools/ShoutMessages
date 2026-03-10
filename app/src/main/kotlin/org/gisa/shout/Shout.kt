@@ -82,6 +82,7 @@ data class Shout(
             photoUri: String? = null,
             attachment: MessageAttachment? = null,
             context: Context, isReceived: Boolean): Shout {
+
             val phoneNumber = shoutConversation.phoneNumber
             val threadId = shoutConversation.threadId
             val sessionId = shoutConversation.session?.id ?: throw Error("No Shout session ID found for message from ${phoneNumber} in thread ${threadId}.")

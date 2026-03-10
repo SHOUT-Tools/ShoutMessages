@@ -8,7 +8,6 @@ class ShoutConversationRecord(
     val threadId: ThreadId,
     val phoneNumber: String,
     val session: ShoutSession?
-    // TODO: Any other unique ID that can be used as index
 ) {
 }
 

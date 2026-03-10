@@ -20,13 +20,8 @@ import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.services.codec.Ciphertext
 import org.gisa.shout.services.content.handlers.ShoutConversationRecord
 import org.gisa.shout.services.content.handlers.ShoutSMSCategory
-import org.fossify.messages.extensions.getSessionId
-import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.shoutSessionsDb
-import org.gisa.shout.handshake.HandshakeUIEvent
-import org.gisa.shout.models.ShoutSessionId
-import org.greenrobot.eventbus.EventBus
 
 /**
  * These functions add Shoutified encrypted text and data and control messages to the default sending functions in Messaging.
@@ -122,7 +117,7 @@ class OutgoingShoutUtils(val context: Context) {
         val threadId = Threads.getOrCreateThreadId(context, standardizedPhoneNumber)
 
         if (text.isNotEmpty()) {
-            insertNewShoutForSentChatMessage(text, threadId, addresses.first())
+            insertNewShoutForSentChatMessage(text, threadId, standardizedPhoneNumber)
         }
         if (attachments.isNotEmpty()) {
             // TODO: Insert new shout for sent image.
@@ -132,32 +127,14 @@ class OutgoingShoutUtils(val context: Context) {
     }
 
 
-    // TODO: Put this into a utils function. It's like the one in Context but it is equipped with E.164
-    private fun lookupThreadIdForNumber(addresses: Set<String>): ThreadId {
-        var phoneNumber: String? = null
-
-        for (address in addresses) {
-            if (address != null) { phoneNumber = address }
-        }
-
-        // TODO. E164ify the number.
-
-        phoneNumber?.also {
-            val threadId = context.getThreadId(it)
-            return threadId
-        }
-
-        throw Exception("Could not look up threadID for number $phoneNumber")
-    }
-
     // If a Shout conversation has just started we may need to retrieve this
 
-    suspend fun insertNewShoutForSentChatMessage(text: String, threadId: ThreadId, phoneNumber: String) {
-        val session = ShoutSession.attemptToFindExistingShoutSession(threadId, phoneNumber, context) ?: throw Error("Could not find Shout session when creating a new Shout ")
+    suspend fun insertNewShoutForSentChatMessage(text: String, threadId: ThreadId, standardizedPhoneNumber: String) {
+        val session = ShoutSession.attemptToFindExistingShoutSession(threadId, standardizedPhoneNumber, context) ?: throw Error("Could not find Shout session when creating a new Shout ")
 
         val newShoutConversation = ShoutConversationRecord(
             threadId,
-            phoneNumber,
+            standardizedPhoneNumber,
             session
         )
 
@@ -257,10 +234,3 @@ class OutgoingShoutUtils(val context: Context) {
         val newMessagePart = transportDecodingUtils.bodyTextToMessagePart(outgoingString, message=null, phoneNumber=phoneNumber)
         return (newMessagePart != null)
     }
-
-
-
-    // TODO: DRY, is there a good utility class for this?
-
-
-}

@@ -60,7 +60,6 @@ class DecryptedMessageUtils(val context: Context) {
 
         val session = ShoutSession.attemptToFindExistingShoutSession(threadId, phoneNumber, context)
 
-        var newSessionId: ShoutSessionId? = null
         var newSession: ShoutSession? = null
 
         if (session == null) {
