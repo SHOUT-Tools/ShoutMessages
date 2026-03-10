@@ -94,6 +94,7 @@ import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.gisa.shout.dialogs.SecurityWarningAlphaFragment
+import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
 
 
 class MainActivity : SimpleActivity() {
@@ -105,6 +106,7 @@ class MainActivity : SimpleActivity() {
     private var bus: EventBus? = null
     private var shoutSessions: List<ShoutSession> = emptyList()
     private var isShoutModeOn: Boolean = true
+    private lateinit var standardizedPhoneNumberUtils: StandardizedPhoneNumberUtils
 
     private val binding by viewBinding(ActivityMainBinding::inflate)
 
@@ -114,6 +116,8 @@ class MainActivity : SimpleActivity() {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
         appLaunched(BuildConfig.APPLICATION_ID)
+
+        standardizedPhoneNumberUtils = StandardizedPhoneNumberUtils(applicationContext)
         setupOptionsMenu()
         refreshMenuItems()
 
@@ -353,6 +357,8 @@ class MainActivity : SimpleActivity() {
             } catch (_: Exception) {
                 ArrayList()
             }
+
+
 
             val archived = try {
                 conversationsDB.getAllArchived()
@@ -828,7 +834,8 @@ class MainActivity : SimpleActivity() {
     }
 
     private suspend fun getShoutSessionForPhoneNumber(phoneNumber: String): ShoutSession? {
-        val foundSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
+        val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeE164PhoneNumber(phoneNumber)
+        val foundSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
         return foundSession
     }
 

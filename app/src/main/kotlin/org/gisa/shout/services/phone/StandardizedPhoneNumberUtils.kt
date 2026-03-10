@@ -71,5 +71,5 @@ class StandardizedPhoneNumberUtils(val context: Context) {
         val phoneNumber = phoneNumberUtil.parse(address, getDefaultRegion())
         return phoneNumberUtil.isValidNumber(phoneNumber)
     }
-    
+
 }
