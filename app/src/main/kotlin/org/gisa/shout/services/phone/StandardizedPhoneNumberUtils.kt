@@ -65,4 +65,11 @@ class StandardizedPhoneNumberUtils(val context: Context) {
         }
         return address
     }
+
+    fun isValidNumber(address: String): Boolean {
+        val phoneNumberUtil = PhoneNumberUtil.getInstance()
+        val phoneNumber = phoneNumberUtil.parse(address, getDefaultRegion())
+        return phoneNumberUtil.isValidNumber(phoneNumber)
+    }
+    
 }

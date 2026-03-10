@@ -1,6 +1,7 @@
 package org.gisa.shout.services.sending
 
 import android.content.Context
+import android.provider.Telephony.Threads
 import com.klinker.android.send_message.Settings
 import org.fossify.commons.R
 import org.fossify.commons.extensions.showErrorToast
@@ -117,9 +118,8 @@ class OutgoingShoutUtils(val context: Context) {
         }
 
         // TODO: If a Shout failed to send, show in UI with, e.g., error badge and greyed-out block
-//        val threadId = session.threadId ?: lookupThreadIdForNumber(addresses)
 
-        val threadId = lookupThreadIdForNumber(addresses)
+        val threadId = Threads.getOrCreateThreadId(context, standardizedPhoneNumber)
 
         if (text.isNotEmpty()) {
             insertNewShoutForSentChatMessage(text, threadId, addresses.first())
