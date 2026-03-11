@@ -237,6 +237,7 @@ class NewHandshakeViewModel: ViewModel() {
 
         val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, sessionId, phone)
         outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent)
+
     }
 
     suspend fun sendPublicKey() {

@@ -8,6 +8,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import org.fossify.commons.extensions.toast
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.notificationUtils
 import org.fossify.messages.extensions.phoneNumberUtils
@@ -152,6 +153,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
     private fun postPublicKeyCameIn() {
         val newEvent = HandshakeUIEvent.PublicKeyCameIn()
+        context.toast("A public key came in.")
         postToEventBus(newEvent)
     }
 

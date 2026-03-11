@@ -16,10 +16,6 @@ interface ShoutSessionsDao {
     @Query("SELECT * FROM shout_sessions")
     fun getAll(): List<ShoutSession>
 
-    // TODO: Deprecate in favor of phone
-    @Query("SELECT * FROM shout_sessions WHERE thread_id=:threadId")
-    fun getShoutSessionWithThreadId(threadId: ThreadId): ShoutSession?
-
     @Query("SELECT * FROM shout_sessions WHERE phone_number=:phoneNumber")
     fun getShoutSessionWithPhoneNumber(phoneNumber: String): ShoutSession?
 
@@ -32,8 +28,5 @@ interface ShoutSessionsDao {
     @Query("DELETE FROM shout_sessions WHERE phone_number=:phoneNumber")
     fun deleteShoutSessionWithPhoneNumber(phoneNumber: String)
 
-//    @Query("DELETE FROM shout_sessions WHERE thread_id=:threadId")
-//    fun deleteShoutSessionWithThreadId(threadId: ThreadId)
-//
 
 }

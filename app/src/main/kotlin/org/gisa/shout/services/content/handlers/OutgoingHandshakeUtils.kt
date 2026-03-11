@@ -1,6 +1,7 @@
 package org.gisa.shout.services.content.handlers
 
 import android.content.Context
+import org.fossify.commons.extensions.toast
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.outgoingShoutUtils
 import org.fossify.messages.extensions.securePrefs
@@ -75,6 +76,12 @@ class OutgoingHandshakeUtils(val context: Context) {
             readytoSendWithShoutTransport,
             address = event.phoneNumber
         )
+
+        context.toast(when(action) {
+            ShoutHandshakeCode.INVITE_TO_SHOUT -> "You sent an invite to Shout."
+            ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY -> "You accepted and sent your public key."
+            ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY -> "You reciprocated by sending your public key."
+        })
 
 
     }
