@@ -430,42 +430,34 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
 
-    // Begin: DB updates.
+    // Session state updates for this screen (DB updates are hung off of Main Activity)
 
     private fun updateSessionAsAcceptedInDB() {
-        val updatedSession = session.copy(
+        session = session.copy(
             localUserHasAcceptedInvitation = true
         )
-        updateSession(updatedSession)
     }
 
     private fun updatePublicKeyAsSentInDB() {
-        val updatedSession = session.copy(
+        session = session.copy(
             localUserHasSentPublicKey = true
         )
-        updateSession(updatedSession)
     }
 
     private fun updateRemoteUserHasSentPublicKeyInDB() {
-        val updatedSession = session.copy(
+        session = session.copy(
             remoteUserHasSentPublicKey = true
         )
-        updateSession(updatedSession)
     }
 
     private fun updateLocalUserHasSentInviteInDB() {
-        val updatedSession = session.copy(
+        session = session.copy(
             localUserHasSentInvitation = true
         )
-        updateSession(updatedSession)
     }
 
     private fun updateSession(updatedSession: ShoutSession) {
         this.session = updatedSession
-
-        viewModelScope.launch(Dispatchers.IO) {
-            shoutSessionDb!!.insertOrUpdate(updatedSession)
-        }
     }
 
     // End of DB status updates

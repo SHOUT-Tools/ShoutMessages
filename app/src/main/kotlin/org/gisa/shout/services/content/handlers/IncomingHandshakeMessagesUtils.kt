@@ -35,7 +35,6 @@ enum class ShoutHandshakeCode(val byteValue: Byte) {
 }
 
 
-// TODO: Get contact name passed in, not just number. Or look up in DB
 // TODO: Resync, retry
 
 
@@ -162,7 +161,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
     // Begin: Bookkeeping of keys
 
-    // TODO: Stash session UUIDS.
+    // TODO: Stash both session UUIDS.
 
     private fun stashRemoteKeyAndAgreeOnSecret(key: Curve25519PublicKey, incomingSessionUUID: UUID, shoutSession: ShoutSession) {
         val sessionId = shoutSession.id
@@ -175,7 +174,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         combineRemoteAndLocalKeysIntoSharedSecret(key, sessionId, salt)
     }
 
-    // TODO: DRY from above function.
+    // TODO: DRY from above function, since these are both identical public key + UUID messages
     private fun stashReciprocalKeyAndAgreeOnSecret(
         remotePublicKey: Curve25519PublicKey,
         sessionId: ShoutSessionId,
@@ -187,16 +186,16 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
     private fun combineRemoteAndLocalKeysIntoSharedSecret(
         remotePublicKey: Curve25519PublicKey,
-        ShoutSessionId: ShoutSessionId,
+        shoutSessionId: ShoutSessionId,
         salt: ByteArray,
     ) {
-        val localPrivateKey = securePrefs.getLongtermPrivateKeyForConvo(ShoutSessionId)
+        val localPrivateKey = securePrefs.getLongtermPrivateKeyForConvo(shoutSessionId)
         val messageKey = handshakeKeyUtils.combineKeysIntoSharedSecret(
             localPrivateKey, remotePublicKey, salt, Constants.COMBINE_LOCAL_AND_REMOTE_KEYS_INFO)
         if (messageKey == null) {
             throw Error("Trouble combining keys into shared secret")
         } else {
-            securePrefs.putLatestMessageKey(messageKey, ShoutSessionId)
+            securePrefs.putLatestMessageKey(messageKey, shoutSessionId)
         }
     }
 

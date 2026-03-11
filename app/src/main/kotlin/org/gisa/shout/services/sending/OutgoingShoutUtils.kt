@@ -44,13 +44,13 @@ class OutgoingShoutUtils(val context: Context) {
     val settings = context.getSendMessageSettings()
 
     suspend fun sendMessageNormallyOrViaShout(
-                                      text: String,
-                                      addresses: Set<String>,
-                                      subscriptionId: Int,
-                                      attachments: List<Attachment>,
-                                      messageId: Long? = null,
-                                      isShout: Boolean
-                                      ): ThreadId? {
+        text: String,
+        addresses: Set<String>,
+        subscriptionId: Int,
+        attachments: List<Attachment>,
+        messageId: Long? = null,
+        isShout: Boolean
+    ): ThreadId? {
 
         if (isShout) {
 
@@ -62,14 +62,14 @@ class OutgoingShoutUtils(val context: Context) {
                 messageId,
                 ShoutSMSCategory.CONTENT_UNCOMPRESSED
             )
-        }
-        else {
+        } else {
             context.sendMessageCompat(
                 text,
                 addresses.toList(),
                 subscriptionId,
                 attachments,
-                messageId)
+                messageId
+            )
             return null
         }
     }
@@ -83,7 +83,8 @@ class OutgoingShoutUtils(val context: Context) {
         shoutSmsCategory: ShoutSMSCategory
     ): ThreadId {
         val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeE164PhoneNumber(addresses.first())
-        val session = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber) ?: throw Error("Could not get session for outgoing shout message with phone number ${standardizedPhoneNumber}d.")
+        val session = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
+            ?: throw Error("Could not get session for outgoing shout message with phone number ${standardizedPhoneNumber}d.")
 
         // TODO: Validate phone number
 
@@ -130,7 +131,8 @@ class OutgoingShoutUtils(val context: Context) {
     // If a Shout conversation has just started we may need to retrieve this
 
     suspend fun insertNewShoutForSentChatMessage(text: String, threadId: ThreadId, standardizedPhoneNumber: String) {
-        val session = ShoutSession.attemptToFindExistingShoutSession(threadId, standardizedPhoneNumber, context) ?: throw Error("Could not find Shout session when creating a new Shout ")
+        val session = ShoutSession.attemptToFindExistingShoutSession(threadId, standardizedPhoneNumber, context)
+            ?: throw Error("Could not find Shout session when creating a new Shout ")
 
         val newShoutConversation = ShoutConversationRecord(
             threadId,
@@ -147,11 +149,13 @@ class OutgoingShoutUtils(val context: Context) {
     // TODO: Support more than one attachment.
 
 
-    fun sendAttachmentsAsSMSParts(text: String,
-                                  addresses: Set<String>,
-                                  subId: Int,
-                                  attachments: List<Attachment>,
-                                  messageId: Long? = null) {
+    fun sendAttachmentsAsSMSParts(
+        text: String,
+        addresses: Set<String>,
+        subId: Int,
+        attachments: List<Attachment>,
+        messageId: Long? = null
+    ) {
 
         try {
             val attachment = attachments[0] // TODO: More than one attachment goes out
@@ -201,7 +205,6 @@ class OutgoingShoutUtils(val context: Context) {
     }
 
 
-
     fun sendRatchetMessage() {
 
     }
@@ -231,6 +234,8 @@ class OutgoingShoutUtils(val context: Context) {
     }
 
     private fun canFormValidMessagePart(outgoingString: String, phoneNumber: String): Boolean {
-        val newMessagePart = transportDecodingUtils.bodyTextToMessagePart(outgoingString, message=null, phoneNumber=phoneNumber)
+        val newMessagePart = transportDecodingUtils.bodyTextToMessagePart(outgoingString, message = null, phoneNumber = phoneNumber)
         return (newMessagePart != null)
     }
+
+}

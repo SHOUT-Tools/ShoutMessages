@@ -1413,11 +1413,12 @@ class ThreadActivity : SimpleActivity() {
         var prevSIMId = -2
         var hadUnreadItems = false
 
-        val chatMessages = if (isShowingShoutMessages) shouts.map { it.toMessage() } else messages
-        val cnt = chatMessages.size
+        val messagesReadyForRecyclerView = if (isShowingShoutMessages) shouts.map { it.toMessage() } else messages
+
+        val cnt = messagesReadyForRecyclerView.size
 
         for (i in 0 until cnt) {
-            val message = chatMessages.getOrNull(i) ?: continue
+            val message = messagesReadyForRecyclerView.getOrNull(i) ?: continue
             // do not show the date/time above every message, only if the difference between the 2 messages is at least MIN_DATE_TIME_DIFF_SECS,
             // or if the message is sent from a different SIM
             val isSentFromDifferentKnownSIM =
@@ -1681,10 +1682,11 @@ class ThreadActivity : SimpleActivity() {
         if (isScheduledMessage) {
             sendScheduledMessage(text, subscriptionId)
         } else {
-            val threadId = sendImmediateMessage(text, subscriptionId)
-            if (threadId != null && sessionId != null) {
-                bindThreadToShout(threadId, sessionId)
-            }
+            sendImmediateMessage(text, subscriptionId)
+
+//            if (threadId != null && sessionId != null) {
+//                bindThreadToShout(threadId, sessionId)
+//            }
         }
 
         scrollToBottom()
@@ -2357,7 +2359,6 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-    // A reified thread ID comes in from the SMS database. TODO: Make this happen early as possible
     private suspend fun assignThreadIdToShoutSession(newThreadId: ThreadId, sessionId: ShoutSessionId) {
         val session = getShoutSession(sessionId) ?: return
 
