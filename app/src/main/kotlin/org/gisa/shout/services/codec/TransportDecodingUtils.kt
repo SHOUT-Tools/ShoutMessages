@@ -92,10 +92,10 @@ class TransportDecodingUtils(private val context: Context) {
 
 
             // TODO: As soon as we create the session, make sure we are sticking this ThreadId onto it!
-            val sessionId = getSessionIdForThreadId(threadId)   // Needed in all cases except invitation to Shout.
+            val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
 
             when (completionState) {
-                ShoutMessageCompletionStatus.COMPLETE -> decodeMessageUsingShoutTransportMeta(transportMeta, phoneNumber, sessionId, threadId)
+                ShoutMessageCompletionStatus.COMPLETE -> decodeMessageUsingShoutTransportMeta(transportMeta, phoneNumber, session?.id, threadId)
                 is ShoutMessageCompletionStatus.INCOMPLETE_FINISHED_WITH_MISSING_PARTS -> handleIncompleteMessage(bufferId)
                 is ShoutMessageCompletionStatus.INCOMPLETE_NO_TERMINAL_YET -> return // Still waiting for remaining parts
                 else -> { return }
@@ -105,13 +105,6 @@ class TransportDecodingUtils(private val context: Context) {
         }
     }
 
-    private suspend fun getSessionIdForThreadId(threadId: ThreadId): ShoutSessionId? {
-        var session: ShoutSession?
-
-        session = sessionsDb.getShoutSessionWithThreadId(threadId)
-
-        return session?.id
-    }
 
     private fun handleIncompleteMessage(bufferId: BufferId) {
         // TODO: Any other steps here
