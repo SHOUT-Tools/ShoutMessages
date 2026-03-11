@@ -131,8 +131,7 @@ class OutgoingShoutUtils(val context: Context) {
     // If a Shout conversation has just started we may need to retrieve this
 
     suspend fun insertNewShoutForSentChatMessage(text: String, threadId: ThreadId, standardizedPhoneNumber: String) {
-        val session = ShoutSession.attemptToFindExistingShoutSession(threadId, standardizedPhoneNumber, context)
-            ?: throw Error("Could not find Shout session when creating a new Shout ")
+        val session = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber) ?: throw Error("Could not find Shout session when creating a new Shout ")
 
         val newShoutConversation = ShoutConversationRecord(
             threadId,

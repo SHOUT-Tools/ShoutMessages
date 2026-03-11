@@ -6,6 +6,7 @@ import org.fossify.messages.extensions.dataMessageUtils
 import org.fossify.messages.extensions.errorMessageUtils
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.shoutSessionsDb
+import org.fossify.messages.extensions.shoutsDB
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants
 import org.gisa.shout.models.ShoutSession
@@ -47,6 +48,7 @@ fun ShoutSMSCategory.getCategory(byte: Byte): ShoutSMSCategory? {
 
 class DecryptedMessageUtils(val context: Context) {
     val incomingHandshakeMessageUtils = context.incomingHandshakeMessagesUtils
+    val shoutSessionsDb = context.shoutSessionsDb
     val errorMessageUtils = context.errorMessageUtils
     val dataMessageUtils = context.dataMessageUtils
     val contentMessageUtils = context.chatMessageUtils
@@ -58,20 +60,15 @@ class DecryptedMessageUtils(val context: Context) {
 
         val category = contentMeta.category
 
-        val session = ShoutSession.attemptToFindExistingShoutSession(threadId, phoneNumber, context)
-
-        var newSession: ShoutSession? = null
-
-        if (session == null) {
-            throw Error("A Shout message came in but we couldn't find a session to handle it")
-        }
+        val session =
+            shoutSessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
 
         val payloadBytes = decryptedBytes.drop(2) .toByteArray()
         
         val shoutConversation = ShoutConversationRecord(
             threadId = threadId,
             phoneNumber = phoneNumber,
-            session = session ?: newSession     // The only time a blank session is OK is if we are still handshaking.
+            session = session     // The only time a blank session is OK is if we are still handshaking.
         )
 
         if (isPrototypeMode && shoutConversation.session == null) {

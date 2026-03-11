@@ -16,7 +16,7 @@ interface ShoutSessionsDao {
     @Query("SELECT * FROM shout_sessions")
     fun getAll(): List<ShoutSession>
 
-    // TODO: Deprecate in favor of session ID
+    // TODO: Deprecate in favor of phone
     @Query("SELECT * FROM shout_sessions WHERE thread_id=:threadId")
     fun getShoutSessionWithThreadId(threadId: ThreadId): ShoutSession?
 

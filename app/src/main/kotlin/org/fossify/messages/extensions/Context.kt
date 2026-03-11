@@ -1122,10 +1122,6 @@ suspend fun Context.getSessionId(address: String): ShoutSessionId? {
     return shoutSessionsDb.getShoutSessionWithPhoneNumber(address)?.id
 }
 
-suspend fun Context.getSessionId(threadId: ThreadId): ShoutSessionId? {
-    return shoutSessionsDb.getShoutSessionWithThreadId(threadId)?.id
-}
-
 // End: Shout stuff
 
 fun Context.showReceivedMessageNotification(
