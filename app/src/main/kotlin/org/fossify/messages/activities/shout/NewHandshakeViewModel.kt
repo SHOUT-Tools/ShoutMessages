@@ -15,6 +15,7 @@ import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.interfaces.ShoutSessionsDao
+import org.fossify.messages.models.Events
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.handshake.HandshakeUIEvent
 import org.gisa.shout.models.ShoutSession
@@ -23,9 +24,13 @@ import org.gisa.shout.services.content.handlers.IncomingHandshakeMessagesUtils
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 import org.gisa.shout.services.content.handlers.ShoutHandshakeAction
+import org.gisa.shout.services.session.ShoutHandshakeMessage
+import org.gisa.shout.services.session.ShoutVerificationEvent
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import kotlin.math.ceil
+import org.greenrobot.eventbus.EventBus
+
 
 
 typealias HandshakeButtonAction = (Context) -> Unit
@@ -437,14 +442,8 @@ class NewHandshakeViewModel: ViewModel() {
 
     // TODO: Move this into an Event Bus event where it can outlive the viewModel
     fun markSessionAsReadyToChat() {
-        viewModelScope.launch(Dispatchers.IO) {
-            require(session.id != null) { "Did not have session ID for marking a chat as verified" }
-            val oldShoutSession = shoutSessionDb!!.getShoutSession(session.id!!)
-            oldShoutSession?.also {
-                val updated = it.copy(isVerified = true)
-                shoutSessionDb!!.insertOrUpdate(updated)
-            }
-        }
+        val verifyChatEvent = ShoutVerificationEvent(session.id!!, phoneNumber!!)
+        EventBus.getDefault().post(verifyChatEvent)
     }
 
     // Begin: Verification

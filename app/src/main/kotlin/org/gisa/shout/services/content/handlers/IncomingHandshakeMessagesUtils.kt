@@ -88,8 +88,6 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
             val newSessionId = ShoutSession.establishWithContact(context, false, standardizedPhoneNumber, threadId = threadId)
             require(newSessionId != null) { "We tried to create a shout session with $phoneNumber but no session ID came back" }
 
-            // TODO: Resume our work here after picking up Clara and Ellie...
-
             refreshMessages()
             notifyInvitee(message, phoneNumber, newSessionId)
         }
@@ -104,7 +102,9 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     private suspend fun handleAcceptanceFromOtherEnd(message: ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey, shoutSession: ShoutSession, phoneNumber: String) {
         if (shoutSession.localUserIsInviter) {
             stashRemoteKeyAndAgreeOnSecret(message.key, message.sessionId, shoutSession!!)
+            updateSessionWithPublicKeyCameIn(shoutSession)
             postPublicKeyCameIn()
+
         } else {
             throw Exception("The handshake is out of order. The Shout Relationship was not in a valid handshake state when the first public key came in.")
         }
@@ -116,10 +116,19 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
             val localPublicKey = securePrefs.getLongtermLocalPublicKeyForConvo(shoutSession.id!!)
             val salt = "SHOUT v1.5".encodeToByteArray() + localPublicKey.bytes + message.key.bytes
             stashReciprocalKeyAndAgreeOnSecret(message.key, shoutSession.id!!, salt)
+            updateSessionWithPublicKeyCameIn(shoutSession)
             postPublicKeyCameIn()
         } else {
             throw Exception("The handshake is out of order. A reciprocating public key message came in, but we as the inviters are supposed to be the ones sending that.")
         }
+    }
+
+    private suspend fun updateSessionWithPublicKeyCameIn(shoutSession: ShoutSession) {
+        shoutSessionsDb.insertOrUpdate(
+            shoutSession.copy(
+                remoteUserHasSentPublicKey = true
+            )
+        )
     }
 
 

@@ -17,7 +17,4 @@ interface ShoutHandshakeUIEventHandler {
 class ShoutSessionUtils(val context: Context) {
 
 
-
-
-
 }

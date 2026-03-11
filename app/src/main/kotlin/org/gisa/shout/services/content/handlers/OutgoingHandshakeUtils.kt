@@ -77,7 +77,6 @@ class OutgoingHandshakeUtils(val context: Context) {
         )
 
 
-
     }
 
     fun buildInvitationMessage(sessionId: ShoutSessionId): ShoutEncodableHandshakeMessage {
