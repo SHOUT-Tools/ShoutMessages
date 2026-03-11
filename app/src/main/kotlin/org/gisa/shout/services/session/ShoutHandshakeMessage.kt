@@ -12,4 +12,4 @@ sealed class ShoutHandshakeMessage {
     class LocalUserVerifiedMatchingOOBCodes(): ShoutHandshakeMessage()
 }
 
-class ShoutVerificationEvent(sessionId: ShoutSessionId, val phoneNumber: String)
+class ShoutVerificationEvent(val sessionId: ShoutSessionId, val phoneNumber: String)

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import org.fossify.messages.extensions.shoutSessionsDb
 import org.gisa.shout.handshake.HandshakeUIEvent
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
@@ -15,6 +16,12 @@ interface ShoutHandshakeUIEventHandler {
 }
 
 class ShoutSessionUtils(val context: Context) {
+    val shoutSessionDb = context.shoutSessionsDb
 
-
+    fun markSessionAsVerified(event: ShoutVerificationEvent) {
+        val old = shoutSessionDb.getShoutSession(event.sessionId)
+        shoutSessionDb.insertOrUpdate(old.copy(
+            isVerified = true
+        ))
+    }
 }

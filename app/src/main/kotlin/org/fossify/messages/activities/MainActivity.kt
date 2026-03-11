@@ -101,6 +101,7 @@ import org.gisa.shout.handshake.HandshakeUIEvent
 import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
 import org.gisa.shout.services.session.ShoutHandshakeUIEventHandler
 import org.gisa.shout.services.session.ShoutSessionUtils
+import org.gisa.shout.services.session.ShoutVerificationEvent
 
 
 class MainActivity : SimpleActivity() {
@@ -784,9 +785,15 @@ class MainActivity : SimpleActivity() {
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
-    fun refreshMessages(event: Events.RefreshMessages) {
-        initMessenger()
+    fun refreshMessages(event: Any) {
+        when(event) {
+            is Events.RefreshMessages -> initMessenger()
+            is ShoutVerificationEvent -> sessionUtils.markSessionAsVerified(event)
+        }
     }
+
+
+
 
 //    @Subscribe(threadMode = ThreadMode.MAIN)
 //    fun handleInvitations(event: HandshakeUIEvent) {
