@@ -1,7 +1,6 @@
 package org.fossify.messages.activities.shout
 
 import android.content.Context
-import android.os.Debug
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -18,7 +17,6 @@ import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.handshake.HandshakeUIEvent
-import org.gisa.shout.handshake.OOBImpl
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.content.handlers.IncomingHandshakeMessagesUtils
@@ -96,7 +94,7 @@ class NewHandshakeViewModel: ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             sendPublicKey()
             acceptanceState.haveAcceptedInvitation = true
-            updateSessionAsAcceptedInDB()
+            updateSessionAsAccepted()
             updateHandshakeUIAsAccepted()
         }
     }
@@ -233,7 +231,7 @@ class NewHandshakeViewModel: ViewModel() {
         val sessionId = session.id ?: throw Exception("No session ID was available when sending an invitation")
         val phone = phoneNumber ?: throw Exception("No phone number was available when sending an invitation")
 
-        updateLocalUserHasSentInviteInDB()
+        updateLocalUserHasSentInvite()
 
         val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, sessionId, phone)
         outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent)
@@ -265,7 +263,7 @@ class NewHandshakeViewModel: ViewModel() {
             handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY, sessionId, phone)
             acceptanceState.haveSentPublicKey = true
         }
-        updatePublicKeyAsSentInDB()
+        updatePublicKeyAsSent()
         outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent)
     }
 
@@ -288,7 +286,7 @@ class NewHandshakeViewModel: ViewModel() {
                     isWaitingForOtherUser = false
                 )
             }
-            updateRemoteUserHasSentPublicKeyInDB()
+            updateRemoteUserHasSentPublicKey()
             sendPublicKey()
         }
     }
@@ -296,7 +294,7 @@ class NewHandshakeViewModel: ViewModel() {
     private suspend fun handleIncomingReciprocalPublicKey() {
         incrementProgress()
 
-        updateRemoteUserHasSentPublicKeyInDB()
+        updateRemoteUserHasSentPublicKey()
 
         _uiState.update { currentState ->
             currentState.copy(
@@ -338,6 +336,8 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
     // The SMS threadID is not available reliably until after the first message has been sent.
+    // TODO: Determine whether we still need this. In general let us rely less on threadId binding and more on Threads.getOrCreateThreadId() + E.164
+
     fun bindThreadIdToSession(newThreadId: ThreadId) {
         val updatedSession = session.copy(
             threadId = newThreadId
@@ -353,10 +353,6 @@ class NewHandshakeViewModel: ViewModel() {
     // Potentially called from @Subscribe in activity
     fun handleSMSMessageError() {
 
-    }
-
-    suspend fun getSession(sessionId: ShoutSessionId): ShoutSession? {
-        return shoutSessionDb?.getShoutSession(sessionId)
     }
 
     fun getProgressPercentage(): Int {
@@ -432,25 +428,25 @@ class NewHandshakeViewModel: ViewModel() {
 
     // Session state updates for this screen (DB updates are hung off of Main Activity)
 
-    private fun updateSessionAsAcceptedInDB() {
+    private fun updateSessionAsAccepted() {
         session = session.copy(
             localUserHasAcceptedInvitation = true
         )
     }
 
-    private fun updatePublicKeyAsSentInDB() {
+    private fun updatePublicKeyAsSent() {
         session = session.copy(
             localUserHasSentPublicKey = true
         )
     }
 
-    private fun updateRemoteUserHasSentPublicKeyInDB() {
+    private fun updateRemoteUserHasSentPublicKey() {
         session = session.copy(
             remoteUserHasSentPublicKey = true
         )
     }
 
-    private fun updateLocalUserHasSentInviteInDB() {
+    private fun updateLocalUserHasSentInvite() {
         session = session.copy(
             localUserHasSentInvitation = true
         )

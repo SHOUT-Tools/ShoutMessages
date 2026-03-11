@@ -15,6 +15,7 @@ import android.util.Log
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.viewModelScope
 import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.crashlytics
 import kotlinx.coroutines.Dispatchers
@@ -77,6 +78,8 @@ import org.fossify.messages.extensions.getConversations
 import org.fossify.messages.extensions.getMessages
 import org.fossify.messages.extensions.insertOrUpdateConversation
 import org.fossify.messages.extensions.messagesDB
+import org.fossify.messages.extensions.phoneNumberUtils
+import org.fossify.messages.extensions.sessionUtils
 import org.fossify.messages.extensions.updateUnreadCountBadge
 import org.fossify.messages.helpers.SEARCHED_MESSAGE_ID
 import org.fossify.messages.helpers.THREAD_ID
@@ -94,7 +97,10 @@ import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.gisa.shout.dialogs.SecurityWarningAlphaFragment
+import org.gisa.shout.handshake.HandshakeUIEvent
 import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
+import org.gisa.shout.services.session.ShoutHandshakeUIEventHandler
+import org.gisa.shout.services.session.ShoutSessionUtils
 
 
 class MainActivity : SimpleActivity() {
@@ -107,6 +113,7 @@ class MainActivity : SimpleActivity() {
     private var shoutSessions: List<ShoutSession> = emptyList()
     private var isShoutModeOn: Boolean = true
     private lateinit var standardizedPhoneNumberUtils: StandardizedPhoneNumberUtils
+    private lateinit var shoutSessionUtils: ShoutSessionUtils
 
     private val binding by viewBinding(ActivityMainBinding::inflate)
 
@@ -117,9 +124,12 @@ class MainActivity : SimpleActivity() {
         setContentView(binding.root)
         appLaunched(BuildConfig.APPLICATION_ID)
 
-        standardizedPhoneNumberUtils = StandardizedPhoneNumberUtils(applicationContext)
+        standardizedPhoneNumberUtils = applicationContext.phoneNumberUtils
+        shoutSessionUtils = applicationContext.sessionUtils
+
         setupOptionsMenu()
         refreshMenuItems()
+
 
         updateMaterialActivityViews(
             mainCoordinatorLayout = binding.mainCoordinator,
@@ -843,4 +853,6 @@ class MainActivity : SimpleActivity() {
         }
         startActivity(intent)
     }
+
+
 }

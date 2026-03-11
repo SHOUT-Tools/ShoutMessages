@@ -4,6 +4,7 @@ import android.content.Context
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.outgoingShoutUtils
 import org.fossify.messages.extensions.securePrefs
+import org.fossify.messages.extensions.shoutSessionsDb
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
@@ -30,12 +31,14 @@ class OutgoingHandshakeUtils(val context: Context) {
     private val keyAgreementUtils = context.keyAgreementUtils
     private val outgoingShoutUtils = context.outgoingShoutUtils
     private val securePrefs = context.securePrefs
+    private val sessionsDb = context.shoutSessionsDb
 
 
     suspend fun performHandshakeAction(event: ShoutHandshakeAction) {
 
         if (event is ShoutHandshakeAction.OutgoingHandshakeEvent) {
             sendHandshakeMessage(event)
+            updateShoutSession(event)
         }
         else {
             // Incoming handshake event, handled elsewhere
@@ -61,7 +64,8 @@ class OutgoingHandshakeUtils(val context: Context) {
         val handshakeHitchedToContentMetadata = ContentMeta.hitchUpToPlainbytes(encodedHandshakeMessage, ShoutSMSCategory.HANDSHAKE)
         val handshakeHitchedToContentMetadataAsSendableBase64Text = Base64.getEncoder().encodeToString(handshakeHitchedToContentMetadata)
 
-        val shoutPseudoPrefix = "]00000"    // So it is correctly detected as Shout-related. TODO: Handle this in a more sophisticated way.
+        // TODO: Hide pseudo-prefix in production for security and entropy
+        val shoutPseudoPrefix = "]00000"    // So it is correctly detected as Shout-related.
 
         val readytoSendWithShoutTransport = "$shoutPseudoPrefix$handshakeHitchedToContentMetadataAsSendableBase64Text"
 
@@ -71,6 +75,8 @@ class OutgoingHandshakeUtils(val context: Context) {
             readytoSendWithShoutTransport,
             address = event.phoneNumber
         )
+
+
 
     }
 
@@ -91,9 +97,32 @@ class OutgoingHandshakeUtils(val context: Context) {
         return ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey(publicKey)
     }
 
-
     suspend fun resend(text: String, address: String) {
         outgoingShoutUtils.sendHandshakeMessage(text, address)
+    }
+
+    private fun updateShoutSession(event: ShoutHandshakeAction.OutgoingHandshakeEvent) {
+        val oldSession = sessionsDb.getShoutSession(event.sessionId) ?: throw Error("Could not retrieve session for updating")
+
+        val updatedSession = when(event.action) {
+            ShoutHandshakeCode.INVITE_TO_SHOUT -> {
+                oldSession.copy(
+                    localUserHasSentInvitation = true
+                )
+            }
+            ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY -> {
+                oldSession.copy(
+                    localUserHasAcceptedInvitation = true
+                )
+            }
+            ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY -> {
+                oldSession.copy(
+                    localUserHasSentPublicKey = true
+                )
+            }
+        }
+
+        sessionsDb.insertOrUpdate(updatedSession)
     }
 
 }
