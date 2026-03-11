@@ -442,6 +442,11 @@ class NewHandshakeViewModel: ViewModel() {
 
     // TODO: Move this into an Event Bus event where it can outlive the viewModel
     fun markSessionAsReadyToChat() {
+        _uiState.update { currentState ->
+            currentState.copy(
+                hasFinishedHandshake = true
+            )
+        }
         val verifyChatEvent = ShoutVerificationEvent(session.id!!, phoneNumber!!)
         EventBus.getDefault().post(verifyChatEvent)
     }
@@ -454,11 +459,5 @@ class NewHandshakeViewModel: ViewModel() {
         return incomingHandshakeUtils!!.getVerificationCode(sessionId, isInvitingParty!!)
     }
 
-    //    fun bindThreadIdToSession(newThreadId: ThreadId) {
-//        val updatedSession = session.copy(
-//            threadId = newThreadId
-//        )
-//        updateSession(updatedSession)
-//    }
 
 }

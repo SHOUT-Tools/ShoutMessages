@@ -19,7 +19,7 @@ class ShoutSessionUtils(val context: Context) {
     val shoutSessionDb = context.shoutSessionsDb
 
     fun markSessionAsVerified(event: ShoutVerificationEvent) {
-        val old = shoutSessionDb.getShoutSession(event.sessionId)
+        val old = shoutSessionDb.getShoutSession(event.sessionId) ?: throw Error("Could not retrieve session to verify")
         shoutSessionDb.insertOrUpdate(old.copy(
             isVerified = true
         ))

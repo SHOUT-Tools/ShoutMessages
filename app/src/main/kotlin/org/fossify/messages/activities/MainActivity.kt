@@ -788,7 +788,11 @@ class MainActivity : SimpleActivity() {
     fun refreshMessages(event: Any) {
         when(event) {
             is Events.RefreshMessages -> initMessenger()
-            is ShoutVerificationEvent -> sessionUtils.markSessionAsVerified(event)
+            is ShoutVerificationEvent -> {
+                sessionUtils.markSessionAsVerified(event)
+                initMessenger()
+            }
+            // else: other situations?
         }
     }
 
