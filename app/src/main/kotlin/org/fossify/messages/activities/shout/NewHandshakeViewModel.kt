@@ -94,7 +94,6 @@ class NewHandshakeViewModel: ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             sendPublicKey()
             acceptanceState.haveAcceptedInvitation = true
-            updateSessionAsAccepted()
             updateHandshakeUIAsAccepted()
         }
     }
@@ -231,8 +230,6 @@ class NewHandshakeViewModel: ViewModel() {
         val sessionId = session.id ?: throw Exception("No session ID was available when sending an invitation")
         val phone = phoneNumber ?: throw Exception("No phone number was available when sending an invitation")
 
-        updateLocalUserHasSentInvite()
-
         val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, sessionId, phone)
         outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent)
     }
@@ -263,7 +260,6 @@ class NewHandshakeViewModel: ViewModel() {
             handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY, sessionId, phone)
             acceptanceState.haveSentPublicKey = true
         }
-        updatePublicKeyAsSent()
         outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent)
     }
 
@@ -286,15 +282,12 @@ class NewHandshakeViewModel: ViewModel() {
                     isWaitingForOtherUser = false
                 )
             }
-            updateRemoteUserHasSentPublicKey()
             sendPublicKey()
         }
     }
 
     private suspend fun handleIncomingReciprocalPublicKey() {
         incrementProgress()
-
-        updateRemoteUserHasSentPublicKey()
 
         _uiState.update { currentState ->
             currentState.copy(
@@ -310,7 +303,7 @@ class NewHandshakeViewModel: ViewModel() {
     // Called from @Subscribe in activity
     fun handleSMSMessageFinishedSending(threadId: ThreadId?) {
         threadId?.also {
-            bindThreadIdToSession(it)
+//            bindThreadIdToSession(it)
         } ?: {
             Log.d("SHOUT", "Tried to bind a thread to the session, but it came in null.")
         }
@@ -335,15 +328,6 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-    // The SMS threadID is not available reliably until after the first message has been sent.
-    // TODO: Determine whether we still need this. In general let us rely less on threadId binding and more on Threads.getOrCreateThreadId() + E.164
-
-    fun bindThreadIdToSession(newThreadId: ThreadId) {
-        val updatedSession = session.copy(
-            threadId = newThreadId
-        )
-        updateSession(updatedSession)
-    }
 
     // Potentially called from @Subscribe in activity
     fun handleSMSMessageWasRead() {
@@ -426,38 +410,6 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
 
-    // Session state updates for this screen (DB updates are hung off of Main Activity)
-
-    private fun updateSessionAsAccepted() {
-        session = session.copy(
-            localUserHasAcceptedInvitation = true
-        )
-    }
-
-    private fun updatePublicKeyAsSent() {
-        session = session.copy(
-            localUserHasSentPublicKey = true
-        )
-    }
-
-    private fun updateRemoteUserHasSentPublicKey() {
-        session = session.copy(
-            remoteUserHasSentPublicKey = true
-        )
-    }
-
-    private fun updateLocalUserHasSentInvite() {
-        session = session.copy(
-            localUserHasSentInvitation = true
-        )
-    }
-
-    private fun updateSession(updatedSession: ShoutSession) {
-        this.session = updatedSession
-    }
-
-    // End of DB status updates
-
     private fun updateHandshakeUIAsAccepted() {
         _uiState.update { currentState ->
             currentState.copy(
@@ -466,7 +418,6 @@ class NewHandshakeViewModel: ViewModel() {
             )
         }
     }
-
 
     // Begin: Edge cases
 
@@ -483,9 +434,17 @@ class NewHandshakeViewModel: ViewModel() {
 
     // TODO: Localize
 
+
+    // TODO: Move this into an Event Bus event where it can outlive the viewModel
     fun markSessionAsReadyToChat() {
-        val updatedSession = session.copy(isVerified = true)
-        updateSession(updatedSession)
+        viewModelScope.launch(Dispatchers.IO) {
+            require(session.id != null) { "Did not have session ID for marking a chat as verified" }
+            val oldShoutSession = shoutSessionDb!!.getShoutSession(session.id!!)
+            oldShoutSession?.also {
+                val updated = it.copy(isVerified = true)
+                shoutSessionDb!!.insertOrUpdate(updated)
+            }
+        }
     }
 
     // Begin: Verification
@@ -495,5 +454,12 @@ class NewHandshakeViewModel: ViewModel() {
         require(sessionId != null) { "Missing session ID needed to get confirmation code" }
         return incomingHandshakeUtils!!.getVerificationCode(sessionId, isInvitingParty!!)
     }
+
+    //    fun bindThreadIdToSession(newThreadId: ThreadId) {
+//        val updatedSession = session.copy(
+//            threadId = newThreadId
+//        )
+//        updateSession(updatedSession)
+//    }
 
 }

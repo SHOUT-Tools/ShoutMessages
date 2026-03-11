@@ -47,6 +47,8 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     val phoneNumberUtils = context.phoneNumberUtils
     val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob()) // Per https://stackoverflow.com/questions/68164790/how-to-get-coroutine-scope-in-lower-level-manager-class
 
+    private val sessionsDb = context.shoutSessionsDb
+
     val isPrototypeMode = Constants.PROTOTYPE_MODE
 
     // Starting point for incoming handshake messages
@@ -85,6 +87,9 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         coroutineScope.launch {
             val newSessionId = ShoutSession.establishWithContact(context, false, standardizedPhoneNumber, threadId = threadId)
             require(newSessionId != null) { "We tried to create a shout session with $phoneNumber but no session ID came back" }
+
+            // TODO: Resume our work here after picking up Clara and Ellie...
+
             refreshMessages()
             notifyInvitee(message, phoneNumber, newSessionId)
         }
@@ -233,6 +238,8 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
         return OOBImpl.getEmojis(calculation)
     }
+
+
 
 
 }
