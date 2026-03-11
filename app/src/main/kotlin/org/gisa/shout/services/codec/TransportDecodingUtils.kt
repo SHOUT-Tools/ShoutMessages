@@ -91,7 +91,6 @@ class TransportDecodingUtils(private val context: Context) {
             }
 
 
-            // TODO: As soon as we create the session, make sure we are sticking this ThreadId onto it!
             val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
 
             when (completionState) {
