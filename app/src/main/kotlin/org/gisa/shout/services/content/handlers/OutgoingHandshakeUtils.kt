@@ -95,7 +95,7 @@ class OutgoingHandshakeUtils(val context: Context) {
     fun buildAcceptWithPublicKeyMessage(sessionId: ShoutSessionId): ShoutEncodableHandshakeMessage {
         val publicKey = securePrefs.getLongtermLocalPublicKeyForConvo(sessionId)
         val newSessionId = UUID.randomUUID()
-        return ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey(publicKey, newSessionId)
+        return ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID(publicKey, newSessionId)
     }
 
     fun buildReciprocateWithOtherPublicKeyMessage(sessionId: ShoutSessionId): ShoutEncodableHandshakeMessage {

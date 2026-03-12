@@ -63,7 +63,7 @@ class InvitationTests {
         Assert.assertTrue(transportDecodingUtils.seemsLikeHandshake(bobAcceptanceText))
 
         val aliceDecodesAcceptance = ShoutEncodableHandshakeMessage.decode(bobAcceptanceBytes)
-        Assert.assertTrue(aliceDecodesAcceptance is ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey)
+        Assert.assertTrue(aliceDecodesAcceptance is ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID)
 
         val aliceSealsTheDealWithHerOwnPublicKey = outgoingHandshakeUtils.buildReciprocateWithOtherPublicKeyMessage(SESSION_ID_ON_ALICES_PHONE)
         val aliceSealsTheDealBytes = aliceSealsTheDealWithHerOwnPublicKey.toBytes()
@@ -78,7 +78,7 @@ class InvitationTests {
 
         // Next assert that we can extract the right keys and perform a handshake.
 
-        val bobsPublicKey = (bobAcceptanceMessage as ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey).key
+        val bobsPublicKey = (bobAcceptanceMessage as ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID).key
 
         val alicesPublicKey = (aliceSealsTheDealWithHerOwnPublicKey as ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey).key
         val alicesPrivateKey = prefs.getLongtermPrivateKeyForConvo(SESSION_ID_ON_ALICES_PHONE)
