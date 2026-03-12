@@ -54,16 +54,15 @@ data class HandshakeUiState (
 )
 
 // The three steps before we are done.
-data class InvitationState(
-    var haveInvited: Boolean = false,
-    var haveBeenAccepted: Boolean = false,
-    var haveSentPublicKey: Boolean = false      // Needed?
-)
-
-data class AcceptanceState(
-    var haveSentPublicKey: Boolean = false,
-    var haveAcceptedInvitation: Boolean = false
-)
+//data class InvitationState(
+//    var haveInvited: Boolean = false,
+//    var haveBeenAccepted: Boolean = false,
+//)
+//
+//data class AcceptanceState(
+//    var haveSentPublicKey: Boolean = false,
+//    var haveAcceptedInvitation: Boolean = false
+//)
 
 val USE_DEBUG_MESSAGES = false  // TODO: For debugging the handshake, show detailed Toasts of what is happening in the public key exchange.
 
@@ -88,7 +87,6 @@ class NewHandshakeViewModel: ViewModel() {
 
         viewModelScope.launch(Dispatchers.IO) {
             sendInvitation()
-            invitationState.haveInvited = true
         }
 
     }
@@ -96,11 +94,8 @@ class NewHandshakeViewModel: ViewModel() {
     val buttonAcceptingAction: (Context) -> Unit = { context: Context ->
         if (phoneNumber == null) { throw Error("No phone number was available when trying to send a handshake invitation") }
 
-        acceptanceState.haveAcceptedInvitation = true
-
         viewModelScope.launch(Dispatchers.IO) {
             sendPublicKey()
-            acceptanceState.haveAcceptedInvitation = true
             updateHandshakeUIAsAccepted()
         }
     }
@@ -162,8 +157,6 @@ class NewHandshakeViewModel: ViewModel() {
     private var _uiState: MutableStateFlow<HandshakeUiState> = MutableStateFlow(getInitialUiState())
     val uiState: StateFlow<HandshakeUiState> = _uiState.asStateFlow()
 
-    val invitationState = InvitationState()
-    val acceptanceState = AcceptanceState()
 
     // From extras
     var name = "User"
@@ -240,6 +233,8 @@ class NewHandshakeViewModel: ViewModel() {
         val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, sessionId, phone)
         outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent, isInvitingParty!!)
 
+        session.localUserHasSentInvitation = true
+        shoutSessionDb!!.insertOrUpdate(session)
     }
 
     suspend fun sendPublicKey() {
@@ -275,8 +270,12 @@ class NewHandshakeViewModel: ViewModel() {
 
         handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.OFFER_PUBLIC_KEY, sessionId, phone)
 
-        if (!isInvitingParty!!) { acceptanceState.haveSentPublicKey = true }
-        outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent, isInvitingParty!!)
+        if (!isInvitingParty!!) {
+            outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent, isInvitingParty!!)
+            session.localUserHasSentPublicKey = true
+            shoutSessionDb!!.insertOrUpdate(session)
+        }
+
     }
 
 
@@ -285,20 +284,15 @@ class NewHandshakeViewModel: ViewModel() {
 
         incrementProgress()
 
-        if (!invitationState.haveBeenAccepted) {
-            invitationState.haveBeenAccepted = true
-
-            _uiState.update { currentState ->
-                currentState.copy(
-                    headline = HEADLINE_PROCESSING,
-                    blurb = BLURB_PROCESSING_INVITER,
-                    progress = getProgressPercentage(),
-                    hasFinishedHandshake = false,
-                    isSending = true,
-                    isWaitingForOtherUser = false
-                )
-            }
-            sendPublicKey()
+        _uiState.update { currentState ->
+            currentState.copy(
+                headline = HEADLINE_PROCESSING,
+                blurb = BLURB_PROCESSING_INVITER,
+                progress = getProgressPercentage(),
+                hasFinishedHandshake = false,
+                isSending = true,
+                isWaitingForOtherUser = false
+            )
         }
     }
 
@@ -320,7 +314,7 @@ class NewHandshakeViewModel: ViewModel() {
     fun handleSMSMessageFinishedSending() {
         incrementProgress()
 
-        if (!isInvitingParty!! || !invitationState.haveSentPublicKey) {
+        if (!isInvitingParty!! || session.localUserHasSentPublicKey) {
             return
         }
 
@@ -369,27 +363,9 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-    // TODO: Invitation wheels?
-    suspend fun handleSmsWasRead() {
-        val newBlurb = if (isInvitingParty!!) {
-            if (invitationState.haveSentPublicKey) {
-                "They have received your secret code"
-            } else {
-                "They have received your invitation"
-            }
-        } else {
-            "They have received your secret code"
-        }
-
-        _uiState.update { currentState ->
-            currentState.copy(
-                blurb = newBlurb
-            )
-        }
-    }
-
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun handleIncomingUIEvent(event: HandshakeUIEvent) {
+        refreshSession()
         viewModelScope.launch(Dispatchers.IO) {
             when (event) {
                 is HandshakeUIEvent.PublicKeyCameIn -> {
@@ -462,6 +438,18 @@ class NewHandshakeViewModel: ViewModel() {
         val sessionId = session.id
         require(sessionId != null) { "Missing session ID needed to get confirmation code" }
         return incomingHandshakeUtils!!.getVerificationCode(sessionId, isInvitingParty!!)
+    }
+
+    private fun refreshSession() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val sessionId = session.id
+            if (sessionId != null) {
+                val updatedSession = shoutSessionDb!!.getShoutSession(sessionId)
+                if (updatedSession != null) {
+                    session = updatedSession
+                }
+            }
+        }
     }
 
 
