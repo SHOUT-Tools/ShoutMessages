@@ -31,7 +31,7 @@ sealed class ShoutEncodableHandshakeMessage(): EncodableShoutMessage {
                     OfferPublicKeyAndSessionUUID.decode(payload)
                 }
 
-                null -> throw Exception("Could not categorize incoming Shout handshake")
+                null -> throw Error("Could not categorize incoming Shout handshake")
             }
         }
     }
@@ -68,10 +68,7 @@ sealed class ShoutEncodableHandshakeMessage(): EncodableShoutMessage {
 
             fun decode(byteArray: ByteArray): ShoutEncodableHandshakeMessage {
                 val uuidBytes = byteArray.takeLast(UUID_BYTE_LENGTH).toByteArray()
-//                val keyBytes = byteArray.dropLast(UUID_BYTE_LENGTH).toByteArray()
                 val keyBytes = byteArray.take(32).toByteArray()
-//                val spec = X509EncodedKeySpec(keyBytes)
-//                val key = KeyFactory.getInstance("X25519").generatePublic(spec) as PublicKey
                 val key = Curve25519PublicKey(keyBytes) // <--- issue came from here
                 val uuid = UUID.nameUUIDFromBytes(uuidBytes)
                 return ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID(key, uuid)

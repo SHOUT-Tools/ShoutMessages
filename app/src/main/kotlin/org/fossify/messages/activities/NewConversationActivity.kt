@@ -4,7 +4,6 @@ import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.net.Uri
 import android.os.Bundle
-import android.view.View
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
@@ -80,7 +79,7 @@ class NewConversationActivity : SimpleActivity() {
         isMaterialActivity = true
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
-        title = getActivityTitle()
+        setupDynamicTitle()
 
         updateTextColors(binding.newConversationHolder)
 
@@ -117,6 +116,7 @@ class NewConversationActivity : SimpleActivity() {
         binding.noContactsPlaceholder2.setTextColor(getProperPrimaryColor())
         binding.noContactsPlaceholder2.underlineText()
         binding.suggestionsLabel.setTextColor(getProperPrimaryColor())
+        setupDynamicTitle()
     }
 
     private fun isShoutEnabled(): Boolean {
@@ -124,11 +124,10 @@ class NewConversationActivity : SimpleActivity() {
     }
 
     private fun setupShoutFeatures() {
-        setupCheckboxToggle()
+        isInShoutMode = true
     }
 
     private fun hideShoutFeatures() {
-        binding.shoutToggle.visibility = View.GONE
         isInShoutMode = false
     }
 
@@ -402,15 +401,16 @@ class NewConversationActivity : SimpleActivity() {
         startActivity(newIntent)
     }
 
-    private fun getActivityTitle(): String {
-        return if (isShoutEnabled()) {
-            "New Shout Conversation"
+    private fun setupDynamicTitle() {
+        val newTitle = if (isShoutEnabled()) {
+            "New Private Conversation"
         }
         else {
             getString(R.string.new_conversation)
-
         }
 
+        title = newTitle
+        binding.newConversationToolbar.title = newTitle
     }
 
 
