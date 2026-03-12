@@ -99,6 +99,7 @@ import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.gisa.shout.dialogs.SecurityWarningAlphaFragment
 import org.gisa.shout.handshake.HandshakeUIEvent
+import org.gisa.shout.services.content.handlers.ShoutHandshakeAction
 import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
 import org.gisa.shout.services.session.ShoutSessionUtils
 import org.gisa.shout.services.session.ShoutVerificationEvent
@@ -796,11 +797,12 @@ class MainActivity : SimpleActivity() {
                     initMessenger()
                 }
             }
-            is HandshakeUIEvent.PublicKeyCameIn -> {
-                lifecycleScope.launch(Dispatchers.IO) {
-                    outgoingHandshakeUtils.inviterSendsPublicKey(event.phoneNumber)
+            is HandshakeUIEvent -> {
+                lifecycleScope.launch {
+                    outgoingHandshakeUtils.handleHandshakeEvent(event)
                 }
             }
+
             // else: other situations?
         }
     }

@@ -188,8 +188,8 @@ class NewHandshakeViewModel: ViewModel() {
             this.name = it
         }
         this.phoneNumber = phoneNumber
-        this.incomingHandshakeUtils = context.incomingHandshakeMessagesUtils
-        this.outgoingHandshakeUtils = context.outgoingHandshakeUtils
+        incomingHandshakeUtils = context.incomingHandshakeMessagesUtils
+        outgoingHandshakeUtils = context.outgoingHandshakeUtils
 
         this.isInvitingParty = isInvitingParty
         shoutSessionDb = context.shoutSessionsDb
@@ -207,7 +207,7 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
     suspend fun reset() {
-        _uiState.value = getUIState(session!!)
+        _uiState.value = getUIState(session)
 
         // TODO: Any needed viewModel resets
     }
@@ -332,7 +332,6 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-
     // Potentially called from @Subscribe in activity
     fun handleSMSMessageWasRead() {
 
@@ -366,6 +365,7 @@ class NewHandshakeViewModel: ViewModel() {
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun handleIncomingUIEvent(event: HandshakeUIEvent) {
         refreshSession()
+
         viewModelScope.launch(Dispatchers.IO) {
             when (event) {
                 is HandshakeUIEvent.PublicKeyCameIn -> {

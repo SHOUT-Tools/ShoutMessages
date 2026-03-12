@@ -62,7 +62,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         Log.d("SHOUT", "Received incoming handshake event: $message")
 
         when (message) {
-            is ShoutEncodableHandshakeMessage.InvitationToShout ->  handleIncomingInvitation(message, shoutSession, phoneNumber, threadId)
+            is ShoutEncodableHandshakeMessage.InvitationToShout ->  handleIncomingInvitation(message, phoneNumber)
             is ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID -> handleIncomingPublicKey(message, shoutSession!!)
             null -> throw Exception("Could not categorize incoming encoded handshake step")
         }
@@ -73,11 +73,11 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     ***********************************************************************************/
 
     // They have sent us a hash of their public key that we will use later to authenticate the whole public key.
-    private fun handleIncomingInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, session: ShoutSession?, phoneNumber: String, threadId: ThreadId) {
+    private fun handleIncomingInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String) {
         val standardizedPhoneNumber = phoneNumberUtils.standardizeE164PhoneNumber(phoneNumber)
 
         coroutineScope.launch {
-            val newSessionId = ShoutSession.establishWithContact(context, false, standardizedPhoneNumber, threadId = threadId)
+            val newSessionId = ShoutSession.establishWithContact(context, false, standardizedPhoneNumber)
             require(newSessionId != null) { "We tried to create a shout session with $phoneNumber but no session ID came back" }
 
             refreshMessages()
@@ -167,6 +167,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         salt: ByteArray,
     ) {
         val localPrivateKey = securePrefs.getLongtermPrivateKeyForConvo(shoutSessionId)
+
         val messageKey = handshakeKeyUtils.combineKeysIntoSharedSecret(
             localPrivateKey, remotePublicKey, salt, Constants.COMBINE_LOCAL_AND_REMOTE_KEYS_INFO)
             securePrefs.putLatestMessageKey(messageKey, shoutSessionId)

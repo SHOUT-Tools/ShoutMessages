@@ -1,15 +1,21 @@
 package org.gisa.shout.services.content.handlers
 
 import android.content.Context
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import org.fossify.commons.extensions.toast
 import org.fossify.messages.extensions.keyAgreementUtils
+import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.outgoingShoutUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.shoutSessionsDb
+import org.gisa.shout.handshake.HandshakeUIEvent
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
 import org.gisa.shout.services.session.ShoutHandshakeMessage
+import org.greenrobot.eventbus.EventBus
 import java.util.Base64
 import java.util.UUID
 
@@ -88,6 +94,8 @@ class OutgoingHandshakeUtils(val context: Context) {
             }
         })
 
+        EventBus.getDefault().post(event)
+
 
     }
 
@@ -132,6 +140,17 @@ class OutgoingHandshakeUtils(val context: Context) {
             require(session.id != null) { "No session ID for sending public key out" }
             val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.OFFER_PUBLIC_KEY, session.id, phoneNumber)
             performHandshakeAction(handshakeEvent, isInviter = true)
+        }
+    }
+
+    suspend fun handleHandshakeEvent(event: HandshakeUIEvent) {
+        when(event) {
+            is HandshakeUIEvent.PublicKeyCameIn -> {
+                inviterSendsPublicKey(event.phoneNumber)
+            }
+            else -> { //
+
+            }
         }
     }
 }
