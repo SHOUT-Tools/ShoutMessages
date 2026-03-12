@@ -798,7 +798,7 @@ class MainActivity : SimpleActivity() {
                 }
             }
             is HandshakeUIEvent -> {
-                lifecycleScope.launch {
+                lifecycleScope.launch(Dispatchers.IO) {
                     outgoingHandshakeUtils.handleHandshakeEvent(event)
                 }
             }

@@ -58,6 +58,7 @@ class OobImplTest {
 
         val expected = "6566062"
         val output = OOBImpl.getOobCalculation(
+            isInviter = true,
             context = context,
             aliceSessionId = aliceSessionId,
             bobSessionId = bobSessionId,
