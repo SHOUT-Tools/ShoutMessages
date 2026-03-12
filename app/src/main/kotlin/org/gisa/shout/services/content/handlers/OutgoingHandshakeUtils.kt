@@ -146,6 +146,7 @@ class OutgoingHandshakeUtils(val context: Context) {
     suspend fun handleHandshakeEvent(event: HandshakeUIEvent) {
         when(event) {
             is HandshakeUIEvent.PublicKeyCameIn -> {
+                context.toast("They sent their public key so we are sending ours")
                 inviterSendsPublicKey(event.phoneNumber)
             }
             else -> { //

@@ -15,8 +15,6 @@ import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.interfaces.ShoutSessionsDao
-import org.fossify.messages.models.Events
-import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.handshake.HandshakeUIEvent
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
@@ -24,7 +22,6 @@ import org.gisa.shout.services.content.handlers.IncomingHandshakeMessagesUtils
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 import org.gisa.shout.services.content.handlers.ShoutHandshakeAction
-import org.gisa.shout.services.session.ShoutHandshakeMessage
 import org.gisa.shout.services.session.ShoutVerificationEvent
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
@@ -135,7 +132,7 @@ class NewHandshakeViewModel: ViewModel() {
             isSending = false,
             hasFinishedHandshake = session.isVerified,
             spinnyWheel = false,
-            isVerifying = (session.localUserHasSentPublicKey && !session.isVerified)
+            isVerifying = (session.remoteUserHasSentPublicKey && session.localUserHasSentPublicKey && !session.isVerified)
         )
     }
 
@@ -310,11 +307,42 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
+    private fun haveFinishedExchangingKeys(): Boolean {
+
+        if (isInvitingParty!!) {
+            if (!session.localUserHasSentInvitation) {
+                Log.d("SHOUT", "You still haven't sent an invite.")
+                return false
+            }
+            if (!session.remoteUserHasSentPublicKey) {
+                Log.d("SHOUT", "Still waiting for remote public key.")
+                return false
+            }
+            if (!session.localUserHasSentPublicKey) {
+                Log.d("SHOUT", "You still haven't sent your public key.")
+                return false
+            }
+            return true
+        }
+        if (!isInvitingParty!!) {
+            if (!session.localUserHasSentPublicKey) {
+                Log.d("SHOUT", "You still haven't sent your public key.")
+                return false
+            }
+            if (!session.remoteUserHasSentPublicKey) {
+                Log.d("SHOUT", "The remote user still hasn't sent their public key.")
+                return false
+            }
+            return true
+        }
+    }
+
+
     // Called from @Subscribe in activity
     fun handleSMSMessageFinishedSending() {
         incrementProgress()
 
-        if (!isInvitingParty!! || session.localUserHasSentPublicKey) {
+        if (!haveFinishedExchangingKeys()) {
             return
         }
 
