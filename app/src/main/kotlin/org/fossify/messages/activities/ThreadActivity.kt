@@ -487,7 +487,6 @@ class ThreadActivity : SimpleActivity() {
 
 
         binding.messageHolder.checkboxSendAsShout.setOnCheckedChangeListener { _, isChecked ->
-            isSendingShoutMessages = isChecked
             showOrHideAdvancedMessageOptions(isChecked)
         }
     }
