@@ -36,15 +36,11 @@ data class ShoutSession (
     @ColumnInfo(name="remote_uuid") var remoteSessionUuid: String?,
     @ColumnInfo(name="phone_number") var phoneNumber: String,
 
-
     @ColumnInfo(name="local_user_sent_invitation") var localUserHasSentInvitation: Boolean = false,
 
     @ColumnInfo(name="local_user_sent_public_key") var localUserHasSentPublicKey: Boolean = false,
 
-    @ColumnInfo(name="local_user_has_accepted_invitation") var localUserHasAcceptedInvitation: Boolean = false,
-
-    @ColumnInfo(name="remote_user_sent_key") var remoteUserHasSentPublicKey: Boolean = false,
-
+    @ColumnInfo(name="remote_user_sent_public_key") var remoteUserHasSentPublicKey: Boolean = false,
 
     @ColumnInfo(name="error_state") val errorState: Boolean = false,
 
@@ -69,7 +65,7 @@ data class ShoutSession (
             return (localUserHasSentInvitation && !remoteUserHasSentPublicKey)
         }
         else {
-            return (localUserHasAcceptedInvitation && !remoteUserHasSentPublicKey)
+            return (localUserHasSentPublicKey && !remoteUserHasSentPublicKey)
         }
     }
 
@@ -91,7 +87,7 @@ data class ShoutSession (
     }
 
     private fun getHandshakeStatusMessageInvitee(name: String): String {
-        if (!localUserHasAcceptedInvitation) {
+        if (!localUserHasSentPublicKey) {
             return "$name has invited you to a secure chat. Tap to accept."
         }
         if (!remoteUserHasSentPublicKey) {
@@ -152,8 +148,7 @@ data class ShoutSession (
             return existingRelationship != null
         }
 
-
-
+        
     }
 }
 

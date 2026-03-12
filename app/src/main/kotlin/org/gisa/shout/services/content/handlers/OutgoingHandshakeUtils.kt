@@ -54,8 +54,7 @@ class OutgoingHandshakeUtils(val context: Context) {
         val action = event.action
         val handshakeMessage = when(action) {
             ShoutHandshakeCode.INVITE_TO_SHOUT -> buildInvitationMessage(event.sessionId)
-            ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY -> buildAcceptWithPublicKeyMessage(event.sessionId)
-            ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY -> buildReciprocateWithOtherPublicKeyMessage(event.sessionId)
+            ShoutHandshakeCode.OFFER_PUBLIC_KEY -> buildOfferPublicKey(event.sessionid)
         }
 
         val encodedHandshakeMessage = handshakeMessage.toBytes()
@@ -79,8 +78,14 @@ class OutgoingHandshakeUtils(val context: Context) {
 
         context.toast(when(action) {
             ShoutHandshakeCode.INVITE_TO_SHOUT -> "You sent an invite to Shout."
-            ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY -> "You accepted and sent your public key."
-            ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY -> "You reciprocated by sending your public key."
+            ShoutHandshakeCode.OFFER_PUBLIC_KEY -> {
+                if (!isInvitingParty) {
+                    "You accepted the invite and sent your public key."
+                }
+                else {
+                    "You completed the public key exchange."
+                }
+            }
         })
 
 
@@ -92,15 +97,10 @@ class OutgoingHandshakeUtils(val context: Context) {
         return ShoutEncodableHandshakeMessage.InvitationToShout(invitationHash)
     }
 
-    fun buildAcceptWithPublicKeyMessage(sessionId: ShoutSessionId): ShoutEncodableHandshakeMessage {
+    fun buildOfferPublicKey(sessionId: ShoutSessionId): ShoutEncodableHandshakeMessage {
         val publicKey = securePrefs.getLongtermLocalPublicKeyForConvo(sessionId)
         val newSessionId = UUID.randomUUID()
         return ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID(publicKey, newSessionId)
-    }
-
-    fun buildReciprocateWithOtherPublicKeyMessage(sessionId: ShoutSessionId): ShoutEncodableHandshakeMessage {
-        val publicKey = securePrefs.getLongtermLocalPublicKeyForConvo(sessionId)
-        return ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey(publicKey)
     }
 
     suspend fun resend(text: String, address: String) {
@@ -116,12 +116,7 @@ class OutgoingHandshakeUtils(val context: Context) {
                     localUserHasSentInvitation = true
                 )
             }
-            ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY -> {
-                oldSession.copy(
-                    localUserHasAcceptedInvitation = true
-                )
-            }
-            ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY -> {
+            ShoutHandshakeCode.OFFER_PUBLIC_KEY -> {
                 oldSession.copy(
                     localUserHasSentPublicKey = true
                 )
