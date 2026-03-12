@@ -8,7 +8,10 @@ import org.gisa.shout.ratchets.Ratchets
 import org.gisa.shout.ratchets.serialize
 import org.gisa.shout.ratchets.toOperatorCiphertext
 import org.junit.After
-import org.junit.Assert
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Before
 import org.junit.Test
 import org.operatorfoundation.aes.Ciphertext
@@ -49,7 +52,7 @@ class RatchetTest {
 
     @After
     fun reset() {
-        Keystore.Companion.clear(context)
+        Keystore.clear(context)
     }
 
     @Test
@@ -63,10 +66,18 @@ class RatchetTest {
         )
 
         val ciphertext = aliceRatchets.forSending(originalMessage)
-        Assert.assertNotNull(ciphertext)
-
+        assertNotNull(ciphertext)
         val outputMessage = bobRatchets.forReceiving(ciphertext!!)
-        Assert.assertEquals(originalMessage, outputMessage)
+
+        assertEquals(originalMessage, outputMessage)
+
+        val ciphertext1 = bobRatchets.forSending(originalMessage)
+        assertNotNull(ciphertext1)
+        assertNotEquals(ciphertext, ciphertext1)
+
+        val outputMessage1 = aliceRatchets.forReceiving(ciphertext1!!)
+
+        assertEquals(originalMessage, outputMessage1)
     }
 
     @Test
@@ -79,8 +90,8 @@ class RatchetTest {
         val output = Base64.encodeToString(ByteArray(32) + expected.serialize(), Base64.DEFAULT)
             .toOperatorCiphertext()
 
-        Assert.assertArrayEquals(expected.nonce.bytes, output.second.nonce.bytes)
-        Assert.assertArrayEquals(expected.encrypted, output.second.encrypted)
-        Assert.assertArrayEquals(expected.tag, output.second.tag)
+        assertArrayEquals(expected.nonce.bytes, output.second.nonce.bytes)
+        assertArrayEquals(expected.encrypted, output.second.encrypted)
+        assertArrayEquals(expected.tag, output.second.tag)
     }
 }
