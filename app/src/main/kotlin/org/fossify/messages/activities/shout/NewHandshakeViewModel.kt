@@ -436,15 +436,15 @@ class NewHandshakeViewModel: ViewModel() {
     // TODO: Localize
 
 
-    // TODO: Move this into an Event Bus event where it can outlive the viewModel
     fun markSessionAsReadyToChat() {
+        val verifyChatEvent = ShoutVerificationEvent(session.id!!, phoneNumber!!)
+        EventBus.getDefault().post(verifyChatEvent)
+
         _uiState.update { currentState ->
             currentState.copy(
                 hasFinishedHandshake = true
             )
         }
-        val verifyChatEvent = ShoutVerificationEvent(session.id!!, phoneNumber!!)
-        EventBus.getDefault().post(verifyChatEvent)
     }
 
     // Begin: Verification

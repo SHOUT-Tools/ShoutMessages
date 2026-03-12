@@ -335,6 +335,7 @@ class NewConversationActivity : SimpleActivity() {
                 val newSessionId = ShoutSession.establishWithContact(applicationContext, true, standardizedPhoneNumber) ?: throw Error("Could not create new session ID for invitation")
                 session = shoutSessionsDb.getShoutSession(newSessionId) ?: throw Error("Could not retrieve Shout session for handshake")
                 hideKeyboard()
+                finish()
                 launchNewShoutSessionActivity(phoneNumber, name, session)
                 return@launch
             }

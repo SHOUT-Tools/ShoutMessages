@@ -789,8 +789,11 @@ class MainActivity : SimpleActivity() {
         when(event) {
             is Events.RefreshMessages -> initMessenger()
             is ShoutVerificationEvent -> {
-                sessionUtils.markSessionAsVerified(event)
-                initMessenger()
+                Log.d("SHOUT", "Shout verification")
+                lifecycleScope.launch(Dispatchers.IO) {
+                    sessionUtils.markSessionAsVerified(event)
+                    initMessenger()
+                }
             }
             // else: other situations?
         }
