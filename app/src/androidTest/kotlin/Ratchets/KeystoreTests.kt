@@ -1,6 +1,8 @@
+package Ratchets
+
 import android.content.Context
-import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
-import junit.framework.TestCase.assertEquals
+import androidx.test.platform.app.InstrumentationRegistry
+import junit.framework.TestCase
 import org.gisa.shout.handshake.Keystore
 import org.junit.Before
 import org.junit.Test
@@ -12,7 +14,7 @@ class KeystoreTests {
 
     @Before
     fun setup() {
-        context = getInstrumentation().targetContext
+        context = InstrumentationRegistry.getInstrumentation().targetContext
     }
 
     @Test
@@ -32,8 +34,8 @@ class KeystoreTests {
 
         expectedKeystore.save(context)
 
-        val outputKeystore = Keystore.get(context, sessionId)
+        val outputKeystore = Keystore.Companion.get(context, sessionId)
 
-        assertEquals(expectedKeystore, outputKeystore)
+        TestCase.assertEquals(expectedKeystore, outputKeystore)
     }
 }

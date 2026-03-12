@@ -1,17 +1,14 @@
-package setup
+package Ratchets
 
-import android.R.id.message
 import android.content.Context
 import android.util.Base64
-import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
-import junit.framework.TestCase.assertEquals
-import junit.framework.TestCase.assertNotNull
+import androidx.test.platform.app.InstrumentationRegistry
 import org.gisa.shout.handshake.Keystore
 import org.gisa.shout.ratchets.Ratchets
 import org.gisa.shout.ratchets.serialize
 import org.gisa.shout.ratchets.toOperatorCiphertext
 import org.junit.After
-import org.junit.Assert.assertArrayEquals
+import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
 import org.operatorfoundation.aes.Ciphertext
@@ -32,7 +29,7 @@ class RatchetTest {
 
     @Before
     fun setup() {
-        context = getInstrumentation().targetContext
+        context = InstrumentationRegistry.getInstrumentation().targetContext
         Keystore(
             sessionId = aliceSessionId,
             address = bobAddress,
@@ -52,7 +49,7 @@ class RatchetTest {
 
     @After
     fun reset() {
-        Keystore.clear(context)
+        Keystore.Companion.clear(context)
     }
 
     @Test
@@ -66,10 +63,10 @@ class RatchetTest {
         )
 
         val ciphertext = aliceRatchets.forSending(originalMessage)
-        assertNotNull(ciphertext)
+        Assert.assertNotNull(ciphertext)
 
         val outputMessage = bobRatchets.forReceiving(ciphertext!!)
-        assertEquals(originalMessage, outputMessage)
+        Assert.assertEquals(originalMessage, outputMessage)
     }
 
     @Test
@@ -78,12 +75,12 @@ class RatchetTest {
         val encrypted = "encrypted".encodeToByteArray()
         val tag = ByteArray(16)
 
-        val expected = Ciphertext(nonce=nonce, encrypted=encrypted, tag=tag)
+        val expected = Ciphertext(nonce = nonce, encrypted = encrypted, tag = tag)
         val output = Base64.encodeToString(ByteArray(32) + expected.serialize(), Base64.DEFAULT)
             .toOperatorCiphertext()
 
-        assertArrayEquals(expected.nonce.bytes, output.second.nonce.bytes)
-        assertArrayEquals(expected.encrypted, output.second.encrypted)
-        assertArrayEquals(expected.tag, output.second.tag)
+        Assert.assertArrayEquals(expected.nonce.bytes, output.second.nonce.bytes)
+        Assert.assertArrayEquals(expected.encrypted, output.second.encrypted)
+        Assert.assertArrayEquals(expected.tag, output.second.tag)
     }
 }
