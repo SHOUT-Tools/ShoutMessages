@@ -185,7 +185,6 @@ class NewHandshakeActivity : SimpleActivity() {
     }
 
     // New intent
-    // TODO: Replace with more reliable event bus
 
     private fun launchChatActivity(phoneNumber: String, name: String, body: String = "") {
         hideKeyboard()
@@ -226,7 +225,7 @@ class NewHandshakeActivity : SimpleActivity() {
             override fun handleOnBackPressed() {
                 HandshakeCancellationWarningFragment().show(
                     supportFragmentManager,
-                    "CANCELLATION_WARNING_ALPHA_DIALOG"
+                    "CANCELLATION_WARNING_DIALOG"
                 )
             }
         })

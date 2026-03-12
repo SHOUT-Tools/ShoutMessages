@@ -259,7 +259,7 @@ class ThreadActivity : SimpleActivity() {
     private lateinit var scheduledDateTime: DateTime
 
     private var isShowingShoutMessages: Boolean = true           // from the user
-    private var isSendingShoutMessages: Boolean = true
+    private var isSendingShoutMessages: Boolean = false
 
     private var isAttachmentPickerVisible = false
 
@@ -464,8 +464,8 @@ class ThreadActivity : SimpleActivity() {
 
         shoutSessionDb = this.applicationContext.shoutSessionsDb
 
-        val shoutRelationshipExistsForThisContact = intent.getBooleanExtra(EXTRA_IS_SHOUT, false)
-        if (shoutRelationshipExistsForThisContact) {
+        val shouldUseShout = intent.getBooleanExtra(EXTRA_IS_SHOUT, false)
+        if (shouldUseShout) {
             setupShoutSwitches()
             setupHandshakeStatusAlert()
         } else {
@@ -488,6 +488,7 @@ class ThreadActivity : SimpleActivity() {
 
     fun hideShoutFeatures() {
         binding.switchContainer.visibility = View.GONE
+        binding.messageHolder.checkboxSendAsShout.visibility = View.GONE
         isShowingShoutMessages = false
     }
 
@@ -1683,10 +1684,6 @@ class ThreadActivity : SimpleActivity() {
             sendScheduledMessage(text, subscriptionId)
         } else {
             sendImmediateMessage(text, subscriptionId)
-
-//            if (threadId != null && sessionId != null) {
-//                bindThreadToShout(threadId, sessionId)
-//            }
         }
 
         scrollToBottom()

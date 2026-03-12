@@ -323,6 +323,8 @@ class NewConversationActivity : SimpleActivity() {
     private fun launchNextActivity(phoneNumber: String, name: String, body: String = "") {
         var session: ShoutSession? = null
 
+        hideKeyboard()
+
         if (isInShoutMode) {
             lifecycleScope.launch(Dispatchers.IO) {
                 val preexistingSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
@@ -338,7 +340,6 @@ class NewConversationActivity : SimpleActivity() {
             }
         }
         else {
-            hideKeyboard()
             val numbers = phoneNumber.split(";").toSet()
             val number = if (numbers.size == 1) phoneNumber else Gson().toJson(numbers)
 
@@ -350,7 +351,7 @@ class NewConversationActivity : SimpleActivity() {
                 putExtra(THREAD_TEXT, body.ifEmpty { intent.getStringExtra(Intent.EXTRA_TEXT) })
                 putExtra(THREAD_NUMBER, number)
                 session?.let { putExtra(EXTRA_SESSION_ID, it.id) }
-                putExtra(EXTRA_IS_SHOUT, isInShoutMode)
+                putExtra(EXTRA_IS_SHOUT, false)
 
                 if (intent.action == Intent.ACTION_SEND && intent.extras?.containsKey(Intent.EXTRA_STREAM) == true) {
                     val uri = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)

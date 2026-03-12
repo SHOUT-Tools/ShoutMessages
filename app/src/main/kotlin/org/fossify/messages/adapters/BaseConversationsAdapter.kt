@@ -211,6 +211,8 @@ abstract class BaseConversationsAdapter(
     override fun onChange(position: Int) = currentList.getOrNull(position)?.title ?: ""
 
     private fun getAppropriateTextSnippet(conversation: Conversation): String {
+        if (shoutSessions == null) { return conversation.snippet }
+
         val shoutSnippet = getShoutSnippetForConversation(conversation)
         return shoutSnippet ?: conversation.snippet
     }
