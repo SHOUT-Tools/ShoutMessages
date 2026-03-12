@@ -148,7 +148,7 @@ data class ShoutSession (
             return existingRelationship != null
         }
 
-        
+
     }
 }
 

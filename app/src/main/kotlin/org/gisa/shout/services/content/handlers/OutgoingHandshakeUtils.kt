@@ -35,10 +35,10 @@ class OutgoingHandshakeUtils(val context: Context) {
     private val sessionsDb = context.shoutSessionsDb
 
 
-    suspend fun performHandshakeAction(event: ShoutHandshakeAction) {
+    suspend fun performHandshakeAction(event: ShoutHandshakeAction, isInviter: Boolean) {
 
         if (event is ShoutHandshakeAction.OutgoingHandshakeEvent) {
-            sendHandshakeMessage(event)
+            sendHandshakeMessage(event, isInviter)
             updateShoutSession(event)
         }
         else {
@@ -50,11 +50,11 @@ class OutgoingHandshakeUtils(val context: Context) {
 
     // Setting up and dispatching typesafe encoded handshake messages.
 
-    private suspend fun sendHandshakeMessage(event: ShoutHandshakeAction.OutgoingHandshakeEvent) {
+    private suspend fun sendHandshakeMessage(event: ShoutHandshakeAction.OutgoingHandshakeEvent, isInviter: Boolean) {
         val action = event.action
         val handshakeMessage = when(action) {
             ShoutHandshakeCode.INVITE_TO_SHOUT -> buildInvitationMessage(event.sessionId)
-            ShoutHandshakeCode.OFFER_PUBLIC_KEY -> buildOfferPublicKey(event.sessionid)
+            ShoutHandshakeCode.OFFER_PUBLIC_KEY -> buildPublicKeyMessage(event.sessionId)
         }
 
         val encodedHandshakeMessage = handshakeMessage.toBytes()
@@ -79,7 +79,7 @@ class OutgoingHandshakeUtils(val context: Context) {
         context.toast(when(action) {
             ShoutHandshakeCode.INVITE_TO_SHOUT -> "You sent an invite to Shout."
             ShoutHandshakeCode.OFFER_PUBLIC_KEY -> {
-                if (!isInvitingParty) {
+                if (!isInviter) {
                     "You accepted the invite and sent your public key."
                 }
                 else {
@@ -97,7 +97,7 @@ class OutgoingHandshakeUtils(val context: Context) {
         return ShoutEncodableHandshakeMessage.InvitationToShout(invitationHash)
     }
 
-    fun buildOfferPublicKey(sessionId: ShoutSessionId): ShoutEncodableHandshakeMessage {
+    fun buildPublicKeyMessage(sessionId: ShoutSessionId): ShoutEncodableHandshakeMessage {
         val publicKey = securePrefs.getLongtermLocalPublicKeyForConvo(sessionId)
         val newSessionId = UUID.randomUUID()
         return ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID(publicKey, newSessionId)

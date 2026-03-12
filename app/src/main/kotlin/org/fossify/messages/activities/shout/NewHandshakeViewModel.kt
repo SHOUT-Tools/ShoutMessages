@@ -236,7 +236,7 @@ class NewHandshakeViewModel: ViewModel() {
         val phone = phoneNumber ?: throw Exception("No phone number was available when sending an invitation")
 
         val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, sessionId, phone)
-        outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent)
+        outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent, isInvitingParty!!)
 
     }
 
@@ -266,7 +266,7 @@ class NewHandshakeViewModel: ViewModel() {
             handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY, sessionId, phone)
             acceptanceState.haveSentPublicKey = true
         }
-        outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent)
+        outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent, isInvitingParty!!)
     }
 
 
