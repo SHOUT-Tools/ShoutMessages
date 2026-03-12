@@ -152,6 +152,7 @@ import org.fossify.messages.extensions.restoreAllMessagesFromRecycleBinForConver
 import org.fossify.messages.extensions.restoreMessageFromRecycleBin
 import org.fossify.messages.extensions.saveSmsDraft
 import org.fossify.messages.extensions.outgoingShoutUtils
+import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.extensions.showWithAnimation
 import org.fossify.messages.extensions.subscriptionManagerCompat
@@ -230,7 +231,6 @@ class ThreadActivity : SimpleActivity() {
 
     private var threadId = 0L
     private var sessionId: ShoutSessionId? = null
-    private var shoutSession: ShoutSession? = null
 
     private var currentSIMCardIndex = 0
     private var isActivityVisible = false
@@ -259,7 +259,9 @@ class ThreadActivity : SimpleActivity() {
     private lateinit var scheduledDateTime: DateTime
 
     private var isShowingShoutMessages: Boolean = true           // from the user
+
     private var isSendingShoutMessages: Boolean = false
+
 
     private var isAttachmentPickerVisible = false
 
@@ -464,13 +466,17 @@ class ThreadActivity : SimpleActivity() {
 
         shoutSessionDb = this.applicationContext.shoutSessionsDb
 
-        val shouldUseShout = intent.getBooleanExtra(EXTRA_IS_SHOUT, false)
-        if (shouldUseShout) {
+        if (shouldUseShout()) {
             setupShoutSwitches()
             setupHandshakeStatusAlert()
         } else {
             hideShoutFeatures()
         }
+    }
+
+    // TODO: Check if this gets reset on other intents.
+    private fun shouldUseShout(): Boolean {
+        return intent.getBooleanExtra(EXTRA_IS_SHOUT, false)
     }
 
     fun setupShoutSwitches() {
@@ -481,7 +487,6 @@ class ThreadActivity : SimpleActivity() {
 
 
         binding.messageHolder.checkboxSendAsShout.setOnCheckedChangeListener { _, isChecked ->
-            isSendingShoutMessages = isChecked
             showOrHideAdvancedMessageOptions(isChecked)
         }
     }
@@ -952,7 +957,7 @@ class ThreadActivity : SimpleActivity() {
                 val messageLength = SmsMessage.calculateLength(messageString, false)
                 @SuppressLint("SetTextI18n")
 
-                if (isSendingShoutMessages) {
+                if (isSendingShoutMessages()) {
                     val numMessages = transportEncodingUtils.getNumShoutParts(messageString)
 
                     val textNumberRequired = resources.getQuantityString(R.plurals.messages_required, numMessages, numMessages)
@@ -1014,7 +1019,7 @@ class ThreadActivity : SimpleActivity() {
                         .show(WindowInsetsCompat.Type.ime())
                 } else {
                     isAttachmentPickerVisible = true
-                    showOrHideAdvancedMessageOptions(isSendingShoutMessages)
+                    showOrHideAdvancedMessageOptions(isSendingShoutMessages())
                     showOrHideAttachmentPicker()
                     WindowCompat.getInsetsController(window, threadTypeMessage)
                         .hide(WindowInsetsCompat.Type.ime())
@@ -2415,6 +2420,10 @@ class ThreadActivity : SimpleActivity() {
         // TODO: Find where to update this on screen.
     }
 
+    private fun isSendingShoutMessages(): Boolean {
+        if (!shouldUseShout()) { return false }
+        return binding.messageHolder.checkboxSendAsShout.isChecked
+    }
 
-
+    
 }
