@@ -80,7 +80,8 @@ class NewConversationActivity : SimpleActivity() {
         isMaterialActivity = true
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
-        title = getString(R.string.new_conversation)
+        title = getActivityTitle()
+
         updateTextColors(binding.newConversationHolder)
 
         updateMaterialActivityViews(
@@ -182,11 +183,6 @@ class NewConversationActivity : SimpleActivity() {
     }
 
     // For prototype mode.
-    private fun setupCheckboxToggle() {
-        binding.shoutToggle.setOnCheckedChangeListener { _, newState ->
-            isInShoutMode = newState
-        }
-    }
 
     private fun isThirdPartyIntent(): Boolean {
         val result = SmsIntentParser.parse(intent)
@@ -404,6 +400,17 @@ class NewConversationActivity : SimpleActivity() {
         }
 
         startActivity(newIntent)
+    }
+
+    private fun getActivityTitle(): String {
+        return if (isShoutEnabled()) {
+            "New Shout Conversation"
+        }
+        else {
+            getString(R.string.new_conversation)
+
+        }
+
     }
 
 

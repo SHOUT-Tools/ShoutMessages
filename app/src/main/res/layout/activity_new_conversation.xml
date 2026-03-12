@@ -64,14 +64,6 @@
             android:layout_below="@+id/add_contact_divider"
             >
 
-            <CheckBox
-                android:id="@+id/shout_toggle"
-                android:text="Yes, I want to use Shout encryption for this conversation"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:checked="true"
-           />
-
         </LinearLayout>
 
         <!-- Shout UI ends !-->
