@@ -207,7 +207,4 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         return OOBImpl.getEmojis(calculation)
     }
 
-
-
-
 }
