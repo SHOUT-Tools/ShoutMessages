@@ -15,7 +15,6 @@ import android.util.Log
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.viewModelScope
 import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.crashlytics
 import kotlinx.coroutines.Dispatchers
@@ -97,9 +96,7 @@ import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.gisa.shout.dialogs.SecurityWarningAlphaFragment
-import org.gisa.shout.handshake.HandshakeUIEvent
 import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
-import org.gisa.shout.services.session.ShoutHandshakeUIEventHandler
 import org.gisa.shout.services.session.ShoutSessionUtils
 import org.gisa.shout.services.session.ShoutVerificationEvent
 
@@ -569,9 +566,9 @@ class MainActivity : SimpleActivity() {
             Log.d("SHOUT", conversation.title)
 
             val session = getShoutSessionForPhoneNumber(conversation.phoneNumber)
-            val isShout = (session != null)
+            val isOnShoutTab = tabIsInShoutMode()
 
-            if (isShout && session.isStillInHandshake()) {
+            if (isOnShoutTab && session != null && session.isStillInHandshake()) {
                 startOrResumeHandshake(conversation, session)
                 return@launch
             }
@@ -580,7 +577,7 @@ class MainActivity : SimpleActivity() {
                 newIntent.apply {
                     putExtra(THREAD_ID, conversation.threadId)
                     putExtra(THREAD_TITLE, conversation.title)
-                    if (isShout) {
+                    if (isOnShoutTab) {
                         putExtra(EXTRA_IS_SHOUT, true)
                     }
                     startActivity(this)
@@ -869,5 +866,8 @@ class MainActivity : SimpleActivity() {
         startActivity(intent)
     }
 
+    private fun tabIsInShoutMode(): Boolean {
+        return binding.tabLayout.selectedTabPosition == 0
+    }
 
 }
