@@ -30,7 +30,7 @@ import java.util.UUID
 
 enum class ShoutHandshakeCode(val byteValue: Byte) {
     INVITE_TO_SHOUT(0x49),                          // "I"
-    OFFER_PUBLIC_KEY(0x50)                          // "P"
+    OFFER_PUBLIC_KEY(0x50)                          // "R"
 }
 
 

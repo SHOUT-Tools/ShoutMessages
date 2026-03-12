@@ -592,6 +592,7 @@ class MainActivity : SimpleActivity() {
     private fun launchNewConversation() {
         hideKeyboard()
         Intent(this, NewConversationActivity::class.java).apply {
+            putExtra(EXTRA_IS_SHOUT, (binding.tabLayout.selectedTabPosition == 0))
             startActivity(this)
         }
     }

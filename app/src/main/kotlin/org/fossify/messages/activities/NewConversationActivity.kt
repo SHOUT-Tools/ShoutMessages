@@ -4,6 +4,7 @@ import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.net.Uri
 import android.os.Bundle
+import android.view.View
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
@@ -101,7 +102,12 @@ class NewConversationActivity : SimpleActivity() {
             initContacts()
         }
 
-        setupCheckboxToggle()
+        if (isShoutEnabled()) {
+            setupShoutFeatures()
+        }
+        else {
+            hideShoutFeatures()
+        }
     }
 
     override fun onResume() {
@@ -110,6 +116,19 @@ class NewConversationActivity : SimpleActivity() {
         binding.noContactsPlaceholder2.setTextColor(getProperPrimaryColor())
         binding.noContactsPlaceholder2.underlineText()
         binding.suggestionsLabel.setTextColor(getProperPrimaryColor())
+    }
+
+    private fun isShoutEnabled(): Boolean {
+        return intent.getBooleanExtra(EXTRA_IS_SHOUT, false)
+    }
+
+    private fun setupShoutFeatures() {
+        setupCheckboxToggle()
+    }
+
+    private fun hideShoutFeatures() {
+        binding.shoutToggle.visibility = View.GONE
+        isInShoutMode = false
     }
 
     private fun initContacts() {
