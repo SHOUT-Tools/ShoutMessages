@@ -28,12 +28,8 @@ sealed class ShoutEncodableHandshakeMessage(): EncodableShoutMessage {
                     InvitationToShout.decode(payload)
                 }
 
-                ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY -> {
+                ShoutHandshakeCode.OFFER_PUBLIC_KEY -> {
                     OfferPublicKeyAndSessionUUID.decode(payload)
-                }
-
-                ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY -> {
-                    CompleteHandshakeSharingOtherPublicKey.decode(payload)
                 }
 
                 null -> throw Exception("Could not categorize incoming Shout handshake")
