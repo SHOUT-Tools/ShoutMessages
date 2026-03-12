@@ -1,12 +1,8 @@
 package org.gisa.shout.services.content.handlers
 
 import android.content.Context
-import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import org.fossify.commons.extensions.toast
 import org.fossify.messages.extensions.keyAgreementUtils
-import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.outgoingShoutUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.shoutSessionsDb
@@ -134,12 +130,14 @@ class OutgoingHandshakeUtils(val context: Context) {
         sessionsDb.insertOrUpdate(updatedSession)
     }
 
-    suspend fun inviterSendsPublicKey(phoneNumber: String) {
+    suspend fun sendPublicKeyIfInviter(phoneNumber: String) {
         val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber) ?: throw Exception("Public key came in but could not find a session for it")
         if (session.isInviter()) {
             require(session.id != null) { "No session ID for sending public key out" }
             val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.OFFER_PUBLIC_KEY, session.id, phoneNumber)
             performHandshakeAction(handshakeEvent, isInviter = true)
+            session.localUserHasSentPublicKey = true
+            sessionsDb.insertOrUpdate(session)
         }
     }
 
@@ -147,7 +145,7 @@ class OutgoingHandshakeUtils(val context: Context) {
         when(event) {
             is HandshakeUIEvent.PublicKeyCameIn -> {
                 context.toast("They sent their public key so we are sending ours")
-                inviterSendsPublicKey(event.phoneNumber)
+                sendPublicKeyIfInviter(event.phoneNumber)
             }
             else -> { //
 

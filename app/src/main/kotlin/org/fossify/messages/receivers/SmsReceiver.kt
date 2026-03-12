@@ -144,7 +144,6 @@ class SmsReceiver : BroadcastReceiver() {
                         context.showReceivedMessageNotification(newMessageId, address, body, threadId, bitmap)
                     }
                     else {
-                        Log.d("SHOUT", "A potential Shout message came in.")
                         // TODO: Separately identify handshakes so that we don't need a placeholder to mock the Shout transport preamble
                         handlePotentialShoutMessage(message, phoneNumberString, threadId)
                     }

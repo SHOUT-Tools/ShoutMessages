@@ -312,7 +312,7 @@ class NewHandshakeViewModel: ViewModel() {
     fun handleSMSMessageFinishedSending() {
         incrementProgress()
 
-        if (!haveFinishedExchangingKeys()) {
+        if (!session.haveFinishedExchangingKeys(isInvitingParty!!)) {
             return
         }
 
