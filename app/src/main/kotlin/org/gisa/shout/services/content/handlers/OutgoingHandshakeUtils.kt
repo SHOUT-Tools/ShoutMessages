@@ -35,10 +35,10 @@ class OutgoingHandshakeUtils(val context: Context) {
     private val sessionsDb = context.shoutSessionsDb
 
 
-    suspend fun performHandshakeAction(event: ShoutHandshakeAction) {
+    suspend fun performHandshakeAction(event: ShoutHandshakeAction, isInviter: Boolean) {
 
         if (event is ShoutHandshakeAction.OutgoingHandshakeEvent) {
-            sendHandshakeMessage(event)
+            sendHandshakeMessage(event, isInviter)
             updateShoutSession(event)
         }
         else {
@@ -50,12 +50,11 @@ class OutgoingHandshakeUtils(val context: Context) {
 
     // Setting up and dispatching typesafe encoded handshake messages.
 
-    private suspend fun sendHandshakeMessage(event: ShoutHandshakeAction.OutgoingHandshakeEvent) {
+    private suspend fun sendHandshakeMessage(event: ShoutHandshakeAction.OutgoingHandshakeEvent, isInviter: Boolean) {
         val action = event.action
         val handshakeMessage = when(action) {
             ShoutHandshakeCode.INVITE_TO_SHOUT -> buildInvitationMessage(event.sessionId)
-            ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY -> buildAcceptWithPublicKeyMessage(event.sessionId)
-            ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY -> buildReciprocateWithOtherPublicKeyMessage(event.sessionId)
+            ShoutHandshakeCode.OFFER_PUBLIC_KEY -> buildPublicKeyMessage(event.sessionId)
         }
 
         val encodedHandshakeMessage = handshakeMessage.toBytes()
@@ -68,19 +67,25 @@ class OutgoingHandshakeUtils(val context: Context) {
         // TODO: Hide pseudo-prefix in production for security and entropy
         val shoutPseudoPrefix = "]00000"    // So it is correctly detected as Shout-related.
 
-        val readytoSendWithShoutTransport = "$shoutPseudoPrefix$handshakeHitchedToContentMetadataAsSendableBase64Text"
+        val readyToSendWithShoutTransport = "$shoutPseudoPrefix$handshakeHitchedToContentMetadataAsSendableBase64Text"
 
         // TODO: Any obfuscation
 
         outgoingShoutUtils.sendHandshakeMessage(
-            readytoSendWithShoutTransport,
+            readyToSendWithShoutTransport,
             address = event.phoneNumber
         )
 
         context.toast(when(action) {
             ShoutHandshakeCode.INVITE_TO_SHOUT -> "You sent an invite to Shout."
-            ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY -> "You accepted and sent your public key."
-            ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY -> "You reciprocated by sending your public key."
+            ShoutHandshakeCode.OFFER_PUBLIC_KEY -> {
+                if (!isInviter) {
+                    "You accepted the invite and sent your public key."
+                }
+                else {
+                    "You completed the public key exchange."
+                }
+            }
         })
 
 
@@ -92,15 +97,10 @@ class OutgoingHandshakeUtils(val context: Context) {
         return ShoutEncodableHandshakeMessage.InvitationToShout(invitationHash)
     }
 
-    fun buildAcceptWithPublicKeyMessage(sessionId: ShoutSessionId): ShoutEncodableHandshakeMessage {
+    fun buildPublicKeyMessage(sessionId: ShoutSessionId): ShoutEncodableHandshakeMessage {
         val publicKey = securePrefs.getLongtermLocalPublicKeyForConvo(sessionId)
         val newSessionId = UUID.randomUUID()
-        return ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey(publicKey, newSessionId)
-    }
-
-    fun buildReciprocateWithOtherPublicKeyMessage(sessionId: ShoutSessionId): ShoutEncodableHandshakeMessage {
-        val publicKey = securePrefs.getLongtermLocalPublicKeyForConvo(sessionId)
-        return ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey(publicKey)
+        return ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID(publicKey, newSessionId)
     }
 
     suspend fun resend(text: String, address: String) {
@@ -116,12 +116,7 @@ class OutgoingHandshakeUtils(val context: Context) {
                     localUserHasSentInvitation = true
                 )
             }
-            ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY -> {
-                oldSession.copy(
-                    localUserHasAcceptedInvitation = true
-                )
-            }
-            ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY -> {
+            ShoutHandshakeCode.OFFER_PUBLIC_KEY -> {
                 oldSession.copy(
                     localUserHasSentPublicKey = true
                 )

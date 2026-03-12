@@ -149,7 +149,7 @@ class NewHandshakeViewModel: ViewModel() {
             progress = 0,
             isWaitingForOtherUser = false,
             buttonAction = buttonAcceptingAction,
-            buttonIsVisible = !session.localUserHasAcceptedInvitation,
+            buttonIsVisible = !session.localUserHasSentPublicKey,
             isSending = false,
             hasFinishedHandshake = false,
             spinnyWheel = false,
@@ -236,7 +236,7 @@ class NewHandshakeViewModel: ViewModel() {
         val phone = phoneNumber ?: throw Exception("No phone number was available when sending an invitation")
 
         val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, sessionId, phone)
-        outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent)
+        outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent, isInvitingParty!!)
 
     }
 
@@ -258,15 +258,10 @@ class NewHandshakeViewModel: ViewModel() {
 
         var handshakeEvent: ShoutHandshakeAction?
 
-        if (isInvitingParty!!) {
-            handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY, sessionId, phone)
-            invitationState.haveSentPublicKey = true
-        }
-        else {
-            handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY, sessionId, phone)
-            acceptanceState.haveSentPublicKey = true
-        }
-        outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent)
+        handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.OFFER_PUBLIC_KEY, sessionId, phone)
+
+        if (isInvitingParty!!) { invitationState.haveSentPublicKey = true } else { acceptanceState.haveSentPublicKey = true }
+        outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent, isInvitingParty!!)
     }
 
 
@@ -441,15 +436,15 @@ class NewHandshakeViewModel: ViewModel() {
     // TODO: Localize
 
 
-    // TODO: Move this into an Event Bus event where it can outlive the viewModel
     fun markSessionAsReadyToChat() {
+        val verifyChatEvent = ShoutVerificationEvent(session.id!!, phoneNumber!!)
+        EventBus.getDefault().post(verifyChatEvent)
+
         _uiState.update { currentState ->
             currentState.copy(
                 hasFinishedHandshake = true
             )
         }
-        val verifyChatEvent = ShoutVerificationEvent(session.id!!, phoneNumber!!)
-        EventBus.getDefault().post(verifyChatEvent)
     }
 
     // Begin: Verification

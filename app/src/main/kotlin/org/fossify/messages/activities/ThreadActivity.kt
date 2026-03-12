@@ -152,6 +152,7 @@ import org.fossify.messages.extensions.restoreAllMessagesFromRecycleBinForConver
 import org.fossify.messages.extensions.restoreMessageFromRecycleBin
 import org.fossify.messages.extensions.saveSmsDraft
 import org.fossify.messages.extensions.outgoingShoutUtils
+import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.extensions.showWithAnimation
 import org.fossify.messages.extensions.subscriptionManagerCompat
@@ -230,7 +231,6 @@ class ThreadActivity : SimpleActivity() {
 
     private var threadId = 0L
     private var sessionId: ShoutSessionId? = null
-    private var shoutSession: ShoutSession? = null
 
     private var currentSIMCardIndex = 0
     private var isActivityVisible = false
@@ -259,7 +259,7 @@ class ThreadActivity : SimpleActivity() {
     private lateinit var scheduledDateTime: DateTime
 
     private var isShowingShoutMessages: Boolean = true           // from the user
-    private var isSendingShoutMessages: Boolean = true
+
 
     private var isAttachmentPickerVisible = false
 
@@ -464,8 +464,7 @@ class ThreadActivity : SimpleActivity() {
 
         shoutSessionDb = this.applicationContext.shoutSessionsDb
 
-        val shoutRelationshipExistsForThisContact = intent.getBooleanExtra(EXTRA_IS_SHOUT, false)
-        if (shoutRelationshipExistsForThisContact) {
+        if (isShoutEnabled()) {
             setupShoutSwitches()
             setupHandshakeStatusAlert()
         } else {
@@ -473,6 +472,13 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
+    private fun isShoutEnabled(): Boolean {
+        return intent.getBooleanExtra(EXTRA_IS_SHOUT, false)
+    }
+
+    private fun shouldUserSendAsShout(): Boolean {
+        return isShoutEnabled() && binding.messageHolder.checkboxSendAsShout.isChecked
+    }
     fun setupShoutSwitches() {
         binding.allMessagesToggle.setOnCheckedChangeListener { _, isChecked ->
             isShowingShoutMessages = isChecked
@@ -481,13 +487,13 @@ class ThreadActivity : SimpleActivity() {
 
 
         binding.messageHolder.checkboxSendAsShout.setOnCheckedChangeListener { _, isChecked ->
-            isSendingShoutMessages = isChecked
             showOrHideAdvancedMessageOptions(isChecked)
         }
     }
 
     fun hideShoutFeatures() {
         binding.switchContainer.visibility = View.GONE
+        binding.messageHolder.checkboxSendAsShout.visibility = View.GONE
         isShowingShoutMessages = false
     }
 
@@ -951,7 +957,7 @@ class ThreadActivity : SimpleActivity() {
                 val messageLength = SmsMessage.calculateLength(messageString, false)
                 @SuppressLint("SetTextI18n")
 
-                if (isSendingShoutMessages) {
+                if (isSendingShoutMessages()) {
                     val numMessages = transportEncodingUtils.getNumShoutParts(messageString)
 
                     val textNumberRequired = resources.getQuantityString(R.plurals.messages_required, numMessages, numMessages)
@@ -1013,7 +1019,7 @@ class ThreadActivity : SimpleActivity() {
                         .show(WindowInsetsCompat.Type.ime())
                 } else {
                     isAttachmentPickerVisible = true
-                    showOrHideAdvancedMessageOptions(isSendingShoutMessages)
+                    showOrHideAdvancedMessageOptions(isSendingShoutMessages())
                     showOrHideAttachmentPicker()
                     WindowCompat.getInsetsController(window, threadTypeMessage)
                         .hide(WindowInsetsCompat.Type.ime())
@@ -1683,10 +1689,6 @@ class ThreadActivity : SimpleActivity() {
             sendScheduledMessage(text, subscriptionId)
         } else {
             sendImmediateMessage(text, subscriptionId)
-
-//            if (threadId != null && sessionId != null) {
-//                bindThreadToShout(threadId, sessionId)
-//            }
         }
 
         scrollToBottom()
@@ -1773,8 +1775,9 @@ class ThreadActivity : SimpleActivity() {
 
             lifecycleScope.launch(Dispatchers.IO) {
 
+
                 outgoingShoutUtils.sendMessageNormallyOrViaShout(
-                    text, addresses.toSet(), subscriptionId, attachments, messageToResend, isSendingShoutMessages
+                    text, addresses.toSet(), subscriptionId, attachments, messageToResend, shouldUserSendAsShout()
                 )
 
             }
@@ -2202,7 +2205,7 @@ class ThreadActivity : SimpleActivity() {
         ).forEach { it.setTextColor(textColor) }
 
         choosePhoto.setOnClickListener {
-            if (!isSendingShoutMessages) {
+            if (!isSendingShoutMessages()) {
                 launchGetContentIntent(arrayOf("image/*"), PICK_PHOTO_INTENT)
             }
             else {
@@ -2418,6 +2421,10 @@ class ThreadActivity : SimpleActivity() {
         // TODO: Find where to update this on screen.
     }
 
+    private fun isSendingShoutMessages(): Boolean {
+        if (!isShoutEnabled()) { return false }
+        return binding.messageHolder.checkboxSendAsShout.isChecked
+    }
 
-
+    
 }

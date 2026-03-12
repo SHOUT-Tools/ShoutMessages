@@ -17,7 +17,6 @@ import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants
-import org.gisa.shout.extensions.bytesToDecimal
 import org.gisa.shout.handshake.HandshakeUIEvent
 import org.gisa.shout.handshake.OOBImpl
 import org.gisa.shout.models.ShoutSession
@@ -30,9 +29,8 @@ import java.util.UUID
 
 
 enum class ShoutHandshakeCode(val byteValue: Byte) {
-    INVITE_TO_SHOUT(0x49),                          // "I", decimal 73
-    ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY(0x41),   // "A", decimal 65
-    RECIPROCATE_WITH_PUBLIC_KEY(0x52)               // "R", decimal 82
+    INVITE_TO_SHOUT(0x49),                          // "I"
+    OFFER_PUBLIC_KEY(0x50)                          // "P"
 }
 
 
@@ -48,8 +46,6 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     val phoneNumberUtils = context.phoneNumberUtils
     val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob()) // Per https://stackoverflow.com/questions/68164790/how-to-get-coroutine-scope-in-lower-level-manager-class
 
-    val isPrototypeMode = Constants.PROTOTYPE_MODE
-
     // Starting point for incoming handshake messages
     // The sessionID is optional only if it is an initial invitation message
     suspend fun handleMessageBody(body: String, sessionId: ShoutSessionId?, phoneNumber: String, threadId: ThreadId) {
@@ -57,19 +53,17 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
         val handshakePayload = ContentMeta.unhitchFromPlainbytes(bytes)
         val message = ShoutEncodableHandshakeMessage.decode(handshakePayload)
-        var shoutSession: ShoutSession? = null
+        val shoutSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
 
         if (message !is ShoutEncodableHandshakeMessage.InvitationToShout) {
-            if (sessionId == null) { throw Error("Couldn't find the session ID needed to handle a handshake message") }
-            shoutSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
+            require(shoutSession?.id != null) { throw Error("Couldn't find the session ID needed to handle a handshake message") }
         }
 
         Log.d("SHOUT", "Received incoming handshake event: $message")
 
         when (message) {
             is ShoutEncodableHandshakeMessage.InvitationToShout ->  handleIncomingInvitation(message, shoutSession, phoneNumber, threadId)
-            is ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey -> handleAcceptanceFromOtherEnd(message, shoutSession!!)
-            is ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey -> handleCompletionOfHandshake(message, shoutSession!!)
+            is ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID -> handleIncomingPublicKey(message, shoutSession!!)
             null -> throw Exception("Could not categorize incoming encoded handshake step")
         }
     }
@@ -77,7 +71,6 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     /**********************************************************************************
     // Begin: Handlers for different kinds of handshake strings that have just come in
     ***********************************************************************************/
-
 
     // They have sent us a hash of their public key that we will use later to authenticate the whole public key.
     private fun handleIncomingInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, session: ShoutSession?, phoneNumber: String, threadId: ThreadId) {
@@ -94,32 +87,13 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
 
     /**
-     * Handle the event in which a public key comes in
+     * Handle the event in which a public key comes in, along with UUID.
      */
 
-    // For inviter: They have sent us their public key and their session ID.
-    private suspend fun handleAcceptanceFromOtherEnd(message: ShoutEncodableHandshakeMessage.AcceptShoutInvitationAndSharePublicKey, shoutSession: ShoutSession) {
-        if (shoutSession.localUserIsInviter) {
-            stashRemoteKeyAndAgreeOnSecret(message.key, message.sessionId, shoutSession)
-            updateSessionWithPublicKeyCameIn(shoutSession)
-            postPublicKeyCameIn()
-
-        } else {
-            throw Exception("The handshake is out of order. The Shout Relationship was not in a valid handshake state when the first public key came in.")
-        }
-    }
-
-    // For invitee: They have sent us their public key
-    private suspend fun handleCompletionOfHandshake(message: ShoutEncodableHandshakeMessage.CompleteHandshakeSharingOtherPublicKey, shoutSession: ShoutSession) {
-        if (!shoutSession.localUserIsInviter) {
-            val localPublicKey = securePrefs.getLongtermLocalPublicKeyForConvo(shoutSession.id!!)
-            val salt = "SHOUT v1.5".encodeToByteArray() + localPublicKey.bytes + message.key.bytes
-            stashReciprocalKeyAndAgreeOnSecret(message.key, shoutSession.id!!, salt)
-            updateSessionWithPublicKeyCameIn(shoutSession)
-            postPublicKeyCameIn()
-        } else {
-            throw Exception("The handshake is out of order. A reciprocating public key message came in, but we as the inviters are supposed to be the ones sending that.")
-        }
+    private suspend fun handleIncomingPublicKey(message: ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID, shoutSession: ShoutSession) {
+        stashRemoteKeyAndAgreeOnSecret(message.key, message.sessionId, shoutSession)
+        updateSessionWithPublicKeyCameIn(shoutSession)
+        postPublicKeyCameIn()
     }
 
     private suspend fun updateSessionWithPublicKeyCameIn(shoutSession: ShoutSession) {
@@ -129,7 +103,6 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
             )
         )
     }
-
 
     // TODO: Think about how to handle situations where there is already a handshake in progress.
 
@@ -182,21 +155,11 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         require(sessionId != null) { "Missing session ID while trying to stash remote key"}
 
         securePrefs.putLongtermRemotePublicKeyForConvo(key, sessionId)
-
         val localPublicKey = securePrefs.getLongtermLocalPublicKeyForConvo(sessionId)
         val salt = "SHOUT v1.5".encodeToByteArray() + localPublicKey.bytes + key.bytes
         combineRemoteAndLocalKeysIntoSharedSecret(key, sessionId)
     }
 
-    // TODO: DRY from above function, since these are both identical public key + UUID messages
-    private fun stashReciprocalKeyAndAgreeOnSecret(
-        remotePublicKey: Curve25519PublicKey,
-        sessionId: ShoutSessionId,
-        salt: ByteArray
-    ) {
-        securePrefs.putLongtermRemotePublicKeyForConvo(remotePublicKey, sessionId)
-        combineRemoteAndLocalKeysIntoSharedSecret(remotePublicKey, sessionId)
-    }
 
     private fun combineRemoteAndLocalKeysIntoSharedSecret(
         remotePublicKey: Curve25519PublicKey,
@@ -209,7 +172,6 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
             throw Error("Trouble combining keys into shared secret")
         } else {
             securePrefs.putLatestMessageKey(messageKey, shoutSessionId)
-        }
     }
 
     // Begin: Edge cases
@@ -246,8 +208,5 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
         return OOBImpl.getEmojis(calculation)
     }
-
-
-
 
 }
