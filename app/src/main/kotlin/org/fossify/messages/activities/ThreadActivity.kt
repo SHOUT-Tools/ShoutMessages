@@ -260,8 +260,6 @@ class ThreadActivity : SimpleActivity() {
 
     private var isShowingShoutMessages: Boolean = true           // from the user
 
-    private var isSendingShoutMessages: Boolean = false
-
 
     private var isAttachmentPickerVisible = false
 
@@ -466,7 +464,7 @@ class ThreadActivity : SimpleActivity() {
 
         shoutSessionDb = this.applicationContext.shoutSessionsDb
 
-        if (shouldUseShout()) {
+        if (isShoutEnabled()) {
             setupShoutSwitches()
             setupHandshakeStatusAlert()
         } else {
@@ -474,11 +472,13 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-    // TODO: Check if this gets reset on other intents.
-    private fun shouldUseShout(): Boolean {
+    private fun isShoutEnabled(): Boolean {
         return intent.getBooleanExtra(EXTRA_IS_SHOUT, false)
     }
 
+    private fun shouldUserSendAsShout(): Boolean {
+        return isShoutEnabled() && binding.messageHolder.checkboxSendAsShout.isChecked
+    }
     fun setupShoutSwitches() {
         binding.allMessagesToggle.setOnCheckedChangeListener { _, isChecked ->
             isShowingShoutMessages = isChecked
@@ -487,6 +487,7 @@ class ThreadActivity : SimpleActivity() {
 
 
         binding.messageHolder.checkboxSendAsShout.setOnCheckedChangeListener { _, isChecked ->
+            isSendingShoutMessages = isChecked
             showOrHideAdvancedMessageOptions(isChecked)
         }
     }
@@ -1775,8 +1776,9 @@ class ThreadActivity : SimpleActivity() {
 
             lifecycleScope.launch(Dispatchers.IO) {
 
+
                 outgoingShoutUtils.sendMessageNormallyOrViaShout(
-                    text, addresses.toSet(), subscriptionId, attachments, messageToResend, isSendingShoutMessages
+                    text, addresses.toSet(), subscriptionId, attachments, messageToResend, shouldUserSendAsShout()
                 )
 
             }
@@ -2204,7 +2206,7 @@ class ThreadActivity : SimpleActivity() {
         ).forEach { it.setTextColor(textColor) }
 
         choosePhoto.setOnClickListener {
-            if (!isSendingShoutMessages) {
+            if (!isSendingShoutMessages()) {
                 launchGetContentIntent(arrayOf("image/*"), PICK_PHOTO_INTENT)
             }
             else {
@@ -2421,7 +2423,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun isSendingShoutMessages(): Boolean {
-        if (!shouldUseShout()) { return false }
+        if (!isShoutEnabled()) { return false }
         return binding.messageHolder.checkboxSendAsShout.isChecked
     }
 
