@@ -36,6 +36,8 @@ import org.greenrobot.eventbus.EventBus
 typealias HandshakeButtonAction = (Context) -> Unit
 
 
+// TODO: Try to rely on single source of truth for the public key situation
+
 data class HandshakeUiState (
     var headline: String? = null,
     var blurb: String? = null,
@@ -55,7 +57,7 @@ data class HandshakeUiState (
 data class InvitationState(
     var haveInvited: Boolean = false,
     var haveBeenAccepted: Boolean = false,
-    var haveSentPublicKey: Boolean = false
+    var haveSentPublicKey: Boolean = false      // Needed?
 )
 
 data class AcceptanceState(
@@ -259,7 +261,9 @@ class NewHandshakeViewModel: ViewModel() {
         if (isInvitingParty!!) {
             return
         }
-        inviteePerformsSendPublicKey()
+        else {
+            inviteePerformsSendPublicKey()
+        }
     }
 
     // The inviter will do this automatically from the incoming util.
@@ -271,7 +275,7 @@ class NewHandshakeViewModel: ViewModel() {
 
         handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.OFFER_PUBLIC_KEY, sessionId, phone)
 
-        if (isInvitingParty!!) { invitationState.haveSentPublicKey = true } else { acceptanceState.haveSentPublicKey = true }
+        if (!isInvitingParty!!) { acceptanceState.haveSentPublicKey = true }
         outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent, isInvitingParty!!)
     }
 
@@ -313,13 +317,7 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
     // Called from @Subscribe in activity
-    fun handleSMSMessageFinishedSending(threadId: ThreadId?) {
-        threadId?.also {
-//            bindThreadIdToSession(it)
-        } ?: {
-            Log.d("SHOUT", "Tried to bind a thread to the session, but it came in null.")
-        }
-
+    fun handleSMSMessageFinishedSending() {
         incrementProgress()
 
         if (!isInvitingParty!! || !invitationState.haveSentPublicKey) {
@@ -403,7 +401,7 @@ class NewHandshakeViewModel: ViewModel() {
                 }
 
                 is HandshakeUIEvent.SmsSent -> {
-                    handleSMSMessageFinishedSending(event.threadId)
+                    handleSMSMessageFinishedSending()
                 }
 
                 is HandshakeUIEvent.SmsRead -> {

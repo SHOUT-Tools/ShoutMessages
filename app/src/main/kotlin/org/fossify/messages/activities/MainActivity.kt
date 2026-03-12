@@ -77,6 +77,8 @@ import org.fossify.messages.extensions.getConversations
 import org.fossify.messages.extensions.getMessages
 import org.fossify.messages.extensions.insertOrUpdateConversation
 import org.fossify.messages.extensions.messagesDB
+import org.fossify.messages.extensions.outgoingHandshakeUtils
+import org.fossify.messages.extensions.outgoingShoutUtils
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.sessionUtils
 import org.fossify.messages.extensions.updateUnreadCountBadge
@@ -96,6 +98,7 @@ import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.gisa.shout.dialogs.SecurityWarningAlphaFragment
+import org.gisa.shout.handshake.HandshakeUIEvent
 import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
 import org.gisa.shout.services.session.ShoutSessionUtils
 import org.gisa.shout.services.session.ShoutVerificationEvent
@@ -783,7 +786,7 @@ class MainActivity : SimpleActivity() {
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
-    fun refreshMessages(event: Any) {
+    fun handleEvent(event: Any) {
         when(event) {
             is Events.RefreshMessages -> initMessenger()
             is ShoutVerificationEvent -> {
@@ -791,6 +794,11 @@ class MainActivity : SimpleActivity() {
                 lifecycleScope.launch(Dispatchers.IO) {
                     sessionUtils.markSessionAsVerified(event)
                     initMessenger()
+                }
+            }
+            is HandshakeUIEvent.PublicKeyCameIn -> {
+                lifecycleScope.launch(Dispatchers.IO) {
+                    outgoingHandshakeUtils.inviterSendsPublicKey(event.phoneNumber)
                 }
             }
             // else: other situations?
