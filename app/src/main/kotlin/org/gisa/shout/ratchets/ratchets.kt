@@ -1,5 +1,6 @@
 package org.gisa.shout.ratchets
 
+import android.R.attr.tag
 import android.content.Context
 import android.util.Base64
 import androidx.room.Entity
@@ -24,14 +25,17 @@ fun Ciphertext.serialize() : ByteArray {
     return this.nonce.bytes + encrypted + tag
 }
 
-fun String.toOperatorCiphertext() : Ciphertext {
+fun String.toOperatorCiphertext() : Pair<Curve25519PublicKey, Ciphertext> {
     // ciphertext = nonce (12 bytes), encrypted(variable), tag(16 bytes)
-    val data = this.encodeToByteArray()
-    return Ciphertext(
+    var data = Base64.decode(this, Base64.DEFAULT)
+    val publicKey = Curve25519PublicKey(data.take(32).toByteArray())
+    data = data.copyOfRange(32, data.size)
+    val ciphertext = Ciphertext(
         nonce = Nonce(data.take(12).toByteArray()),
-        encrypted = data.copyOfRange(12, data.size - 12 - 16),
+        encrypted = data.copyOfRange(12, data.size - 16),
         tag = data.takeLast(16).toByteArray()
     )
+    return Pair(publicKey, ciphertext)
 }
 
 class Ratchets(
@@ -63,21 +67,24 @@ class Ratchets(
     }
 
     fun forSending(msg: PlaintextMessage) : String? {
-        val state = state ?: stateInit
-        val result = Ratchet.ratchetForSend(state)
+        val result = Ratchet.ratchetForSend(state ?: stateInit)
         val cipherText = Ratchet.encrypt(result.state.messageKey!!, msg)
-        CoroutineScope(Dispatchers.IO).launch {
-            saveStates(context, result.state)
+        val content = result.ephemeralPublicKeyToSend.bytes + cipherText.serialize()
+        return Base64.encodeToString( content, Base64.DEFAULT ).also {
+            CoroutineScope(Dispatchers.IO).launch {
+                saveStates(context, result.state)
+            }
         }
-        return Base64.encodeToString(cipherText.serialize(), Base64.DEFAULT)
     }
 
-    fun forReceiving(msg: String, incomingEphemeralKey: Curve25519PublicKey) : PlaintextMessage {
+    fun forReceiving(msg: String) : PlaintextMessage {
         val state = state ?: stateInit
-        val newState = Ratchet.ratchetForReceive(state, incomingEphemeralKey)
-        CoroutineScope(Dispatchers.IO).launch {
-            saveStates(context, newState)
+        val (publicKey, ciphertext) = msg.toOperatorCiphertext()
+        val newState = Ratchet.ratchetForReceive(state, publicKey)
+        return Ratchet.decrypt(newState.messageKey!!, ciphertext).also {
+            CoroutineScope(Dispatchers.IO).launch {
+                saveStates(context, newState)
+            }
         }
-        return Ratchet.decrypt(newState.messageKey!!, msg.toOperatorCiphertext())
     }
 }

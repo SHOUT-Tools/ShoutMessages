@@ -23,6 +23,7 @@ data class Keystore(
         TODO("Called when ratchet begins")
     }
 
+
     fun save(context: Context) {
         return MessagesDatabase.getInstance(context).KeystoreDAO()
             .insertOrUpdate(this)
@@ -32,6 +33,10 @@ data class Keystore(
         fun get(context: Context, sessionId: Int): Keystore? {
             return MessagesDatabase.getInstance(context).KeystoreDAO()
                 .fetch(sessionId)
+        }
+
+        fun clear(context: Context) {
+            return MessagesDatabase.getInstance(context).KeystoreDAO().clear()
         }
     }
 
