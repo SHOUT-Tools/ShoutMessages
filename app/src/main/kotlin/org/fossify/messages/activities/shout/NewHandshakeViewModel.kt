@@ -409,7 +409,7 @@ class NewHandshakeViewModel: ViewModel() {
                 }
 
                 is HandshakeUIEvent.SmsFailedToSend -> {
-                    handleSmsFailedSending(event.text, event.address)
+                    handleSmsFailedSending(event.text, event.phoneNumber)
                 }
 
                 else -> {

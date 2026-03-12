@@ -235,8 +235,7 @@ class MessagingUtils(val context: Context) {
         coroutineScope.launch {
             val newEvent = (
                 if (type == Sms.MESSAGE_TYPE_SENT) {
-                    val threadId = getThreadIdForLastSentMessage()
-                    HandshakeUIEvent.SmsSent(threadId)
+                    HandshakeUIEvent.SmsSent()
                 }
                 else {
                     HandshakeUIEvent.SmsFailedToSend()

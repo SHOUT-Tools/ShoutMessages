@@ -93,7 +93,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     private suspend fun handleIncomingPublicKey(message: ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID, shoutSession: ShoutSession) {
         stashRemoteKeyAndAgreeOnSecret(message.key, message.sessionId, shoutSession)
         updateSessionWithPublicKeyCameIn(shoutSession)
-        postPublicKeyCameIn()
+        postPublicKeyCameIn(shoutSession.phoneNumber)
     }
 
     private suspend fun updateSessionWithPublicKeyCameIn(shoutSession: ShoutSession) {
@@ -124,8 +124,8 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         EventBus.getDefault().post(newEvent)
     }
 
-    private fun postPublicKeyCameIn() {
-        val newEvent = HandshakeUIEvent.PublicKeyCameIn()
+    private fun postPublicKeyCameIn(phoneNumber: String) {
+        val newEvent = HandshakeUIEvent.PublicKeyCameIn(phoneNumber)
         context.toast("A public key came in.")
         postToEventBus(newEvent)
     }
