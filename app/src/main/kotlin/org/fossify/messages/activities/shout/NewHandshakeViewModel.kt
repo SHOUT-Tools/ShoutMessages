@@ -253,6 +253,17 @@ class NewHandshakeViewModel: ViewModel() {
             )
         }
 
+        // The invitee sends a public key via a button press, but the inviter does it passively
+        // and may not necessarily be on this screen. See IncomingHandshakeUtils
+
+        if (isInvitingParty!!) {
+            return
+        }
+        inviteePerformsSendPublicKey()
+    }
+
+    // The inviter will do this automatically from the incoming util.
+    private suspend fun inviteePerformsSendPublicKey() {
         val sessionId = session.id ?: throw Exception("No session ID was available when sending a public key")
         val phone = phoneNumber ?: throw Exception("No phone number was available when sending a public key")
 

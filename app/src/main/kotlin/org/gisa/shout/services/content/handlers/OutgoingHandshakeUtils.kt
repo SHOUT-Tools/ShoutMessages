@@ -126,4 +126,15 @@ class OutgoingHandshakeUtils(val context: Context) {
         sessionsDb.insertOrUpdate(updatedSession)
     }
 
+    suspend fun inviterSendsPublicKey() {
+        val sessionId = session.id ?: throw Exception("No session ID was available when sending a public key")
+        val phone = phoneNumber ?: throw Exception("No phone number was available when sending a public key")
+
+        var handshakeEvent: ShoutHandshakeAction?
+
+        handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.OFFER_PUBLIC_KEY, sessionId, phone)
+
+        if (isInvitingParty!!) { invitationState.haveSentPublicKey = true } else { acceptanceState.haveSentPublicKey = true }
+        outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent, isInvitingParty!!)
+    }
 }
