@@ -1,6 +1,7 @@
 package org.gisa.shout.models
 
 import android.content.Context
+import android.util.Log
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
@@ -112,6 +113,36 @@ data class ShoutSession (
         return "Secure chat."
     }
 
+    fun haveFinishedExchangingKeys(isInvitingParty: Boolean): Boolean {
+
+        if (isInvitingParty) {
+            if (!localUserHasSentInvitation) {
+                Log.d("SHOUT", "You still haven't sent an invite.")
+                return false
+            }
+            if (!remoteUserHasSentPublicKey) {
+                Log.d("SHOUT", "Still waiting for remote public key.")
+                return false
+            }
+            if (!localUserHasSentPublicKey) {
+                Log.d("SHOUT", "You still haven't sent your public key.")
+                return false
+            }
+            return true
+        }
+        else {
+            if (!this.localUserHasSentPublicKey) {
+                Log.d("SHOUT", "You still haven't sent your public key.")
+                return false
+            }
+            if (!this.remoteUserHasSentPublicKey) {
+                Log.d("SHOUT", "The remote user still hasn't sent their public key.")
+                return false
+            }
+            return true
+        }
+    }
+
 
     companion object {
 
@@ -143,6 +174,8 @@ data class ShoutSession (
             val existingRelationship = context.shoutSessionsDb.getShoutSession(newSessionId)
             return existingRelationship != null
         }
+
+
 
 
     }

@@ -307,36 +307,6 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-    private fun haveFinishedExchangingKeys(): Boolean {
-
-        if (isInvitingParty!!) {
-            if (!session.localUserHasSentInvitation) {
-                Log.d("SHOUT", "You still haven't sent an invite.")
-                return false
-            }
-            if (!session.remoteUserHasSentPublicKey) {
-                Log.d("SHOUT", "Still waiting for remote public key.")
-                return false
-            }
-            if (!session.localUserHasSentPublicKey) {
-                Log.d("SHOUT", "You still haven't sent your public key.")
-                return false
-            }
-            return true
-        }
-        if (!isInvitingParty!!) {
-            if (!session.localUserHasSentPublicKey) {
-                Log.d("SHOUT", "You still haven't sent your public key.")
-                return false
-            }
-            if (!session.remoteUserHasSentPublicKey) {
-                Log.d("SHOUT", "The remote user still hasn't sent their public key.")
-                return false
-            }
-            return true
-        }
-    }
-
 
     // Called from @Subscribe in activity
     fun handleSMSMessageFinishedSending() {
