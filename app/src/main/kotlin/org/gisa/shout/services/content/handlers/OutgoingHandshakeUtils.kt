@@ -67,12 +67,12 @@ class OutgoingHandshakeUtils(val context: Context) {
         // TODO: Hide pseudo-prefix in production for security and entropy
         val shoutPseudoPrefix = "]00000"    // So it is correctly detected as Shout-related.
 
-        val readytoSendWithShoutTransport = "$shoutPseudoPrefix$handshakeHitchedToContentMetadataAsSendableBase64Text"
+        val readyToSendWithShoutTransport = "$shoutPseudoPrefix$handshakeHitchedToContentMetadataAsSendableBase64Text"
 
         // TODO: Any obfuscation
 
         outgoingShoutUtils.sendHandshakeMessage(
-            readytoSendWithShoutTransport,
+            readyToSendWithShoutTransport,
             address = event.phoneNumber
         )
 

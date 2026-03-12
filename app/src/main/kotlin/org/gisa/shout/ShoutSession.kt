@@ -151,7 +151,3 @@ data class ShoutSession (
 
     }
 }
-
-enum class ShoutHandshakeRole {
-    INVITER, INVITEE
-}

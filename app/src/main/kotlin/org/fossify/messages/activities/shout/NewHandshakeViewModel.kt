@@ -149,7 +149,7 @@ class NewHandshakeViewModel: ViewModel() {
             progress = 0,
             isWaitingForOtherUser = false,
             buttonAction = buttonAcceptingAction,
-            buttonIsVisible = !session.localUserHasAcceptedInvitation,
+            buttonIsVisible = !session.localUserHasSentPublicKey,
             isSending = false,
             hasFinishedHandshake = false,
             spinnyWheel = false,
@@ -258,14 +258,9 @@ class NewHandshakeViewModel: ViewModel() {
 
         var handshakeEvent: ShoutHandshakeAction?
 
-        if (isInvitingParty!!) {
-            handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.RECIPROCATE_WITH_PUBLIC_KEY, sessionId, phone)
-            invitationState.haveSentPublicKey = true
-        }
-        else {
-            handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.ACCEPT_INVITATION_AND_OFFER_PUBLIC_KEY, sessionId, phone)
-            acceptanceState.haveSentPublicKey = true
-        }
+        handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.OFFER_PUBLIC_KEY, sessionId, phone)
+
+        if (isInvitingParty!!) { invitationState.haveSentPublicKey = true } else { acceptanceState.haveSentPublicKey = true }
         outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent, isInvitingParty!!)
     }
 
