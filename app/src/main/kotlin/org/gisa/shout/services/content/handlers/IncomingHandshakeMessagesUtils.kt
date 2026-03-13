@@ -73,16 +73,19 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     ***********************************************************************************/
 
     // They have sent us a hash of their public key that we will use later to authenticate the whole public key.
-    private fun handleIncomingInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String) {
+    private suspend fun handleIncomingInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String) {
         val standardizedPhoneNumber = phoneNumberUtils.standardizeE164PhoneNumber(phoneNumber)
-
-        coroutineScope.launch {
-            val newSessionId = ShoutSession.establishWithContact(context, false, standardizedPhoneNumber)
-            require(newSessionId != null) { "We tried to create a shout session with $phoneNumber but no session ID came back" }
-
-            refreshMessages()
-            notifyInvitee(message, phoneNumber, newSessionId)
+        val existingSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
+        if (existingSession != null) {
+            Log.d("SHOUT", "Deleted an existing shout session that we found. TODO: Handle this more gracefully")
+            shoutSessionsDb.deleteShoutSession(existingSession.id!!)
         }
+
+        val newSessionId = ShoutSession.establishWithContact(context, false, standardizedPhoneNumber)
+        require(newSessionId != null) { "We tried to create a shout session with $phoneNumber but no session ID came back" }
+
+        refreshMessages()
+        notifyInvitee(message, phoneNumber, newSessionId)
     }
 
 

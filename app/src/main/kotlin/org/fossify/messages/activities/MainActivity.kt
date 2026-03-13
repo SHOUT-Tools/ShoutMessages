@@ -77,6 +77,7 @@ import org.fossify.messages.extensions.getConversations
 import org.fossify.messages.extensions.getMessages
 import org.fossify.messages.extensions.insertOrUpdateConversation
 import org.fossify.messages.extensions.messagesDB
+import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.sessionUtils
 import org.fossify.messages.extensions.updateUnreadCountBadge
@@ -796,7 +797,8 @@ class MainActivity : SimpleActivity() {
             }
             is HandshakeEvent -> {
                 lifecycleScope.launch(Dispatchers.IO) {
-                    shoutSessionUtils.handleHandshakeEvent(event)
+                    shoutSessionUtils.updateSessionToRememberEvent(event)
+                    outgoingHandshakeUtils.respondToHandshakeEvents(event)
                 }
             }
 

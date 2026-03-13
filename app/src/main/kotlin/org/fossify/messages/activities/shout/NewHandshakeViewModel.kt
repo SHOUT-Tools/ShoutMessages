@@ -119,7 +119,6 @@ class NewHandshakeViewModel: ViewModel() {
         )
     }
 
-
     // From extras
     var name = "User"
     var phoneNumber: String? = null
@@ -262,7 +261,7 @@ class NewHandshakeViewModel: ViewModel() {
 
         viewModelScope.launch(Dispatchers.IO) {
             require (session.id != null) { "Missing session ID "}
-            session.id?.also {
+            session.id!!.also {
                 val updatedSession = shoutSessionDb!!.getShoutSession(it)
                 if (updatedSession != null) {
                     session = updatedSession
@@ -270,22 +269,10 @@ class NewHandshakeViewModel: ViewModel() {
             }
         }
 
-        _uiState.update { currentState ->
-            getNewUIStateForSession(session, currentState)
+        _uiState.update {
+            getNewUIState(session.getSessionState())
         }
 
-    }
-
-    // TODO: Just handle all UI State here eventually
-    private fun getNewUIStateForSession(session: ShoutSession, currentState: HandshakeUiState): HandshakeUiState {
-
-        session.also {
-
-            return currentState.copy(
-                isVerifying = session.isVerifying(),
-                hasFinished = session.haveFinishedExchangingKeys(isInvitingParty!!)
-            )
-        }
     }
 
     private fun getHeadlineForState(state: ShoutSession.SessionState): String {
