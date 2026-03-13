@@ -98,6 +98,18 @@ class OutgoingHandshakeUtils(val context: Context) {
             address = event.phoneNumber
         )
 
+        when(action) {
+            ShoutHandshakeCode.OFFER_PUBLIC_KEY -> {
+                val latest = sessionsDb.getShoutSession(event.sessionId)
+                latest!!.localUserHasSentPublicKey = true
+                sessionsDb.insertOrUpdate(latest)
+
+            }
+            else -> {
+
+            }
+        }
+
         context.toast(when(action) {
             ShoutHandshakeCode.INVITE_TO_SHOUT -> "You sent an invite to Shout."
             ShoutHandshakeCode.OFFER_PUBLIC_KEY -> {
@@ -110,7 +122,6 @@ class OutgoingHandshakeUtils(val context: Context) {
             }
         })
 
-        EventBus.getDefault().post(event)
     }
 
     fun buildInvitationMessage(sessionId: ShoutSessionId): ShoutEncodableHandshakeMessage {

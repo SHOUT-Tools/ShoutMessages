@@ -53,13 +53,13 @@ class ShoutSessionUtils(val context: Context) {
         sessionsDb.insertOrUpdate(session)
     }
 
-    private suspend fun markSessionAsVerified(event: ShoutVerificationEvent) {
+    suspend fun markSessionAsVerified(event: ShoutVerificationEvent) {
         val latest = sessionsDb.getShoutSession(event.sessionId) ?: throw Error("Could not retrieve session to verify")
         latest.isVerified = true
         sessionsDb.insertOrUpdate(latest)
     }
 
-    
+
 
     private fun markRetryNeeded(sessionId: ShoutSessionId) {
         // TODO
