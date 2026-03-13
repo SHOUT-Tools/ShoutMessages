@@ -1,7 +1,6 @@
 package org.fossify.messages.activities.shout
 
 import android.content.Context
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -47,25 +46,25 @@ data class HandshakeUiState (
     var isSending: Boolean = false,
     var hasFinishedHandshake: Boolean = false,
     var isVerifying: Boolean = false,
-    var spinnyWheel: Boolean = false
+    var spinnyWheel: Boolean = false,
 )
 
-// The three steps before we are done.
-//data class InvitationState(
-//    var haveInvited: Boolean = false,
-//    var haveBeenAccepted: Boolean = false,
-//)
-//
-//data class AcceptanceState(
-//    var haveSentPublicKey: Boolean = false,
-//    var haveAcceptedInvitation: Boolean = false
-//)
 
 val USE_DEBUG_MESSAGES = false  // TODO: For debugging the handshake, show detailed Toasts of what is happening in the public key exchange.
 
-// TODO: For better resumability, we need cleaner enum-based state
-// TODO: DRY
-// TODO: We might want to just stash progress in Prefs
+// TODO: Retry button
+
+// TODO: For better resumability, we need cleaner enum-based state. It should
+// come directly from the Session. The stuff below is just confusing. The
+// code should be something like
+//
+// refreshSession()
+// get new UI state based on that session
+//
+// rather than making assumptions based on things like "message just sent"
+//
+// in fact we could start with just moving that SMS Sent responsibility into
+// session parsing
 
 
 class NewHandshakeViewModel: ViewModel() {
@@ -132,7 +131,7 @@ class NewHandshakeViewModel: ViewModel() {
             isSending = false,
             hasFinishedHandshake = session.isVerified,
             spinnyWheel = false,
-            isVerifying = (session.remoteUserHasSentPublicKey && session.localUserHasSentPublicKey && !session.isVerified)
+            isVerifying = (session.isVerifying())
         )
     }
 
@@ -307,15 +306,7 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-
-    // Called from @Subscribe in activity
-    fun handleSMSMessageFinishedSending() {
-        incrementProgress()
-
-        if (!session.haveFinishedExchangingKeys(isInvitingParty!!)) {
-            return
-        }
-
+    fun beginVerificationModeUI() {
         _uiState.update { currentState ->
             currentState.copy(
                 headline = HEADLINE_VERIFY,
@@ -328,6 +319,21 @@ class NewHandshakeViewModel: ViewModel() {
                 isVerifying = true
             )
         }
+    }
+
+    // Called from @Subscribe in activity
+    fun handleSMSMessageFinishedSending() {
+        incrementProgress()
+        refreshSessionAndUI()
+
+        // TODO: need Start Verification Mdoe
+
+        if (!session.haveFinishedExchangingKeys(isInvitingParty!!)) {
+            return
+        }
+
+        beginVerificationModeUI()
+
     }
 
     // Potentially called from @Subscribe in activity
@@ -362,7 +368,7 @@ class NewHandshakeViewModel: ViewModel() {
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun handleIncomingUIEvent(event: HandshakeUIEvent) {
-        refreshSession()
+        refreshSessionAndUI()
 
         viewModelScope.launch(Dispatchers.IO) {
             when (event) {
@@ -438,7 +444,7 @@ class NewHandshakeViewModel: ViewModel() {
         return incomingHandshakeUtils!!.getVerificationCode(sessionId, isInvitingParty!!)
     }
 
-    private fun refreshSession() {
+    private fun refreshSessionAndUI() {
         viewModelScope.launch(Dispatchers.IO) {
             val sessionId = session.id
             if (sessionId != null) {
@@ -448,7 +454,22 @@ class NewHandshakeViewModel: ViewModel() {
                 }
             }
         }
+
+        _uiState.update { currentState ->
+            getNewUIStateForSession(session, currentState)
+        }
+
     }
 
+    // TODO: Just handle all UI State here eventually
+    private fun getNewUIStateForSession(session: ShoutSession, currentState: HandshakeUiState): HandshakeUiState {
+
+        session.also {
+
+            return currentState.copy(
+                isVerifying = session.isVerifying()
+            )
+        }
+    }
 
 }

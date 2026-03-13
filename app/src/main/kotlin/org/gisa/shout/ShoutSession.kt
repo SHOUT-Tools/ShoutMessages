@@ -57,6 +57,11 @@ data class ShoutSession (
         return !isVerified
     }
 
+    fun isVerifying(): Boolean {
+        return remoteUserHasSentPublicKey && localUserHasSentPublicKey && !isVerified
+
+    }
+
     fun isInviter(): Boolean {
         return localUserIsInviter
     }
