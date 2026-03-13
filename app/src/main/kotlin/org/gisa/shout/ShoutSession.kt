@@ -53,6 +53,56 @@ data class ShoutSession (
 
     ) {
 
+    enum class SessionState {
+        INVITER_NEEDS_TO_SEND_INVITE,
+        INVITEE_NEEDS_TO_ACCEPT_INVITE,
+
+        INVITER_WAITING_FOR_ACCEPTANCE,
+        INVITEE_WAITING_FOR_PUBLIC_KEY,
+
+        INVITER_NEEDS_TO_SEND_PUBLIC_KEY,
+
+        NEEDS_VERIFICATION,
+        VERIFIED
+
+
+    }
+
+    fun getSessionState(): SessionState {
+        return if (isInviter()) {
+            getInviterSessionState()
+        } else {
+            getInviteeSessionState()
+        }
+    }
+
+    fun getInviterSessionState(): SessionState {
+        if (!localUserHasSentInvitation) {
+            return SessionState.INVITER_NEEDS_TO_SEND_INVITE
+        }
+        if (!remoteUserHasSentPublicKey) {
+            return SessionState.INVITER_WAITING_FOR_ACCEPTANCE
+        }
+        if (!localUserHasSentPublicKey) {
+            return SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY
+        }
+        return getVerificationState()
+    }
+
+    fun getInviteeSessionState(): SessionState {
+        if (!localUserHasSentPublicKey) {
+            return SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE
+        }
+        if (!remoteUserHasSentPublicKey) {
+            return SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY
+        }
+        return getVerificationState()
+    }
+
+    fun getVerificationState(): SessionState {
+        if (isVerified) { return SessionState.VERIFIED } else { return SessionState.NEEDS_VERIFICATION }
+    }
+
     fun isStillInHandshake(): Boolean {
         return !isVerified
     }

@@ -68,9 +68,9 @@ val USE_DEBUG_MESSAGES = false  // TODO: For debugging the handshake, show detai
 
 
 class NewHandshakeViewModel: ViewModel() {
-    private var _uiState: MutableStateFlow<HandshakeUiState> = MutableStateFlow(getInitialUiState())
+    private var _uiState: MutableStateFlow<HandshakeUiState> = MutableStateFlow(getBlankUiState())
     val uiState: StateFlow<HandshakeUiState> = _uiState.asStateFlow()
-    
+
     var shoutSessionDb: ShoutSessionsDao? = null
     var outgoingHandshakeUtils: OutgoingHandshakeUtils? = null
     var incomingHandshakeUtils: IncomingHandshakeMessagesUtils? = null
@@ -97,7 +97,7 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-    private fun getInitialUiState(): HandshakeUiState {
+    private fun getBlankUiState(): HandshakeUiState {
         val isInviter = true
 
         return HandshakeUiState(
