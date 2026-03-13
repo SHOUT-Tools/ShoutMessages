@@ -17,17 +17,6 @@ class ShoutSessionUtils(val context: Context) {
 
     // Begin: All events that modify the Session in DB.
 
-    suspend fun markSessionAsVerified(event: ShoutVerificationEvent) {
-        val old = sessionsDb.getShoutSession(event.sessionId) ?: throw Error("Could not retrieve session to verify")
-        sessionsDb.insertOrUpdate(old.copy(
-            isVerified = true
-        ))
-    }
-
-
-
-
-
     // Main function for handling changes to Session
     suspend fun updateSessionToRememberEvent(event: HandshakeEvent) {
 
@@ -52,17 +41,25 @@ class ShoutSessionUtils(val context: Context) {
         }
     }
 
-    private fun markPublicKeyReceived(sessionId: ShoutSessionId) {
+    private suspend fun markPublicKeyReceived(sessionId: ShoutSessionId) {
         val session = sessionsDb.getShoutSession(sessionId)
         session!!.remoteUserHasSentPublicKey = true
         sessionsDb.insertOrUpdate(session)
     }
 
-    private fun markInvitationSent(sessionId: ShoutSessionId) {
+    private suspend fun markInvitationSent(sessionId: ShoutSessionId) {
         val session = sessionsDb.getShoutSession(sessionId)
         session!!.localUserHasSentInvitation = true
         sessionsDb.insertOrUpdate(session)
     }
+
+    private suspend fun markSessionAsVerified(event: ShoutVerificationEvent) {
+        val latest = sessionsDb.getShoutSession(event.sessionId) ?: throw Error("Could not retrieve session to verify")
+        latest.isVerified = true
+        sessionsDb.insertOrUpdate(latest)
+    }
+
+    
 
     private fun markRetryNeeded(sessionId: ShoutSessionId) {
         // TODO
