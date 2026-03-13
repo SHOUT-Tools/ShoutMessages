@@ -806,21 +806,6 @@ class MainActivity : SimpleActivity() {
         }
     }
 
-
-
-
-//    @Subscribe(threadMode = ThreadMode.MAIN)
-//    fun handleInvitations(event: HandshakeUIEvent) {
-//        when(event) {
-//            HandshakeUIEvent.INVITATION_CAME_IN -> handleShoutInvitation()
-//            else -> return
-//        }
-//    }
-//
-//    private fun handleShoutInvitation() {
-//
-//    }
-
     private fun checkWhatsNewDialog() {
         arrayListOf<Release>().apply {
             checkWhatsNew(this, BuildConfig.VERSION_CODE)

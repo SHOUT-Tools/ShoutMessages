@@ -160,12 +160,9 @@ class NewHandshakeViewModel: ViewModel() {
         shoutSessionDb = context.shoutSessionsDb
 
         viewModelScope.launch {
-            sessionId.also {
-                val fetchedSession = withContext(Dispatchers.IO) {
-                    shoutSessionDb?.getShoutSession(sessionId)
-                } ?: throw Error("Could not fetch session from DB")
-                session = fetchedSession
-                _uiState.value = getNewUIState(fetchedSession.getSessionState())
+            shoutSessionDb?.watchSession(sessionId)?.collect { updated ->
+                session = updated
+                _uiState.value = getNewUIState(updated.getSessionState())
             }
         }
 
@@ -176,16 +173,18 @@ class NewHandshakeViewModel: ViewModel() {
         val sessionId = session.id ?: throw Exception("No session ID was available when sending an invitation")
         val phone = phoneNumber ?: throw Exception("No phone number was available when sending an invitation")
 
+        session.localUserHasSentInvitation = true
+        shoutSessionDb?.insertOrUpdate(session)
+
         val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, sessionId, phone)
         outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent, isInvitingParty!!)
-
-        session.localUserHasSentInvitation = true
-        shoutSessionDb!!.insertOrUpdate(session)
     }
 
     suspend fun sendPublicKey() {
         // The invitee sends a public key via a button press, but the inviter does it passively
         // and may not necessarily be on this screen. See IncomingHandshakeUtils
+        session.localUserHasSentPublicKey = true
+        shoutSessionDb?.insertOrUpdate(session)
 
         if (isInvitingParty!!) {
             return
@@ -200,6 +199,10 @@ class NewHandshakeViewModel: ViewModel() {
         if (isInvitingParty!!) { return }
 
         require(session.id != null && phoneNumber != null) { "Missing session or phone number when sending public key "}
+        session.localUserHasSentPublicKey = true
+        withContext(Dispatchers.IO) {
+            shoutSessionDb?.insertOrUpdate(session)
+        }
 
         val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.OFFER_PUBLIC_KEY, session.id!!, phoneNumber!!)
         outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent, isInvitingParty!!)
@@ -250,26 +253,7 @@ class NewHandshakeViewModel: ViewModel() {
         return incomingHandshakeUtils!!.getVerificationCode(sessionId, isInvitingParty!!)
     }
 
-    private fun refreshSessionAndUI(context: Context) {
-
-        viewModelScope.launch(Dispatchers.IO) {
-            require (session.id != null) { "Missing session ID "}
-            session.id!!.also {
-                val updatedSession = shoutSessionDb!!.getShoutSession(it)
-                if (updatedSession != null) {
-                    session = updatedSession
-                }
-            }
-        }
-
-        _uiState.update {
-            val newSessionState = session.getSessionState()
-            context.toast(newSessionState.toString())
-            getNewUIState(newSessionState)
-        }
-
-    }
-
+    
     private fun getHeadlineForState(state: ShoutSession.SessionState): String {
         return when(state) {
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> HEADLINE_INVITE

@@ -4,6 +4,7 @@ import android.content.Context
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.models.ShoutSession
+import org.gisa.shout.models.ShoutSessionId
 
 // TODO: Interface to make sure the same events are supported here as in the handshake viewModel.
 
@@ -33,11 +34,11 @@ class ShoutSessionUtils(val context: Context) {
         when(event) {
             is HandshakeEvent.PublicKeyCameIn -> {
                 val session = event.session
-                markPublicKeyReceived(session)
+                markPublicKeyReceived(session.id!!)
             }
             is HandshakeEvent.InvitationCameIn -> {
                 val session = event.session
-                markInvitationSent(session)
+                markInvitationSent(session.id!!)
             }
             is HandshakeEvent.SmsFailedToSend -> {
 //                markRetryNeeded(session)
@@ -51,17 +52,19 @@ class ShoutSessionUtils(val context: Context) {
         }
     }
 
-    private fun markPublicKeyReceived(session: ShoutSession) {
-        session.remoteUserHasSentPublicKey = true
+    private fun markPublicKeyReceived(sessionId: ShoutSessionId) {
+        val session = sessionsDb.getShoutSession(sessionId)
+        session!!.remoteUserHasSentPublicKey = true
         sessionsDb.insertOrUpdate(session)
     }
 
-    private fun markInvitationSent(session: ShoutSession) {
-        session.localUserHasSentInvitation = true
+    private fun markInvitationSent(sessionId: ShoutSessionId) {
+        val session = sessionsDb.getShoutSession(sessionId)
+        session!!.localUserHasSentInvitation = true
         sessionsDb.insertOrUpdate(session)
     }
 
-    private fun markRetryNeeded(session: ShoutSession) {
+    private fun markRetryNeeded(sessionId: ShoutSessionId) {
         // TODO
 //        session.errorState = true
 //        sessionsDb.insertOrUpdate(session)

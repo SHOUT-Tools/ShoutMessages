@@ -77,7 +77,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         val standardizedPhoneNumber = phoneNumberUtils.standardizeE164PhoneNumber(phoneNumber)
         val existingSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
         if (existingSession != null) {
-            Log.d("SHOUT", "Deleted an existing shout session that we found. TODO: Handle this more gracefully")
+            Log.d("SHOUT", "Deleted an existing shout session that we found.")
             shoutSessionsDb.deleteShoutSession(existingSession.id!!)
         }
 
@@ -100,8 +100,10 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     }
 
     private suspend fun updateSessionWithPublicKeyCameIn(shoutSession: ShoutSession) {
+        val latestSession = shoutSessionsDb.getShoutSession(shoutSession.id!!) ?: shoutSession
+
         shoutSessionsDb.insertOrUpdate(
-            shoutSession.copy(
+            latestSession.copy(
                 remoteUserHasSentPublicKey = true
             )
         )

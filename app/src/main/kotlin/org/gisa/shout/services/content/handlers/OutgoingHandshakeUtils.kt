@@ -111,8 +111,6 @@ class OutgoingHandshakeUtils(val context: Context) {
         })
 
         EventBus.getDefault().post(event)
-
-
     }
 
     fun buildInvitationMessage(sessionId: ShoutSessionId): ShoutEncodableHandshakeMessage {
@@ -134,10 +132,11 @@ class OutgoingHandshakeUtils(val context: Context) {
     suspend fun sendPublicKey(session: ShoutSession) {
         require(session.id != null) { "Session ID was null "}
 
-        val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.OFFER_PUBLIC_KEY, session.id, session.phoneNumber)
-        performHandshakeAction(handshakeEvent, true)
         session.localUserHasSentPublicKey = true                // TODO: DRY with the above
         sessionsDb.insertOrUpdate(session)
+
+        val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.OFFER_PUBLIC_KEY, session.id, session.phoneNumber)
+        performHandshakeAction(handshakeEvent, true)
 
     }
 

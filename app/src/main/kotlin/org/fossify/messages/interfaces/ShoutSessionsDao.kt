@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
@@ -28,5 +29,7 @@ interface ShoutSessionsDao {
     @Query("DELETE FROM shout_sessions WHERE phone_number=:phoneNumber")
     fun deleteShoutSessionWithPhoneNumber(phoneNumber: String)
 
+    @Query("SELECT * FROM shout_sessions WHERE id = :sessionId")
+    fun watchSession(sessionId: Long): Flow<ShoutSession>
 
 }
