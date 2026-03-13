@@ -77,8 +77,6 @@ import org.fossify.messages.extensions.getConversations
 import org.fossify.messages.extensions.getMessages
 import org.fossify.messages.extensions.insertOrUpdateConversation
 import org.fossify.messages.extensions.messagesDB
-import org.fossify.messages.extensions.outgoingHandshakeUtils
-import org.fossify.messages.extensions.outgoingShoutUtils
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.sessionUtils
 import org.fossify.messages.extensions.updateUnreadCountBadge
@@ -98,8 +96,7 @@ import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.gisa.shout.dialogs.SecurityWarningAlphaFragment
-import org.gisa.shout.handshake.HandshakeUIEvent
-import org.gisa.shout.services.content.handlers.ShoutHandshakeAction
+import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
 import org.gisa.shout.services.session.ShoutSessionUtils
 import org.gisa.shout.services.session.ShoutVerificationEvent
@@ -797,9 +794,9 @@ class MainActivity : SimpleActivity() {
                     initMessenger()
                 }
             }
-            is HandshakeUIEvent -> {
+            is HandshakeEvent -> {
                 lifecycleScope.launch(Dispatchers.IO) {
-                    outgoingHandshakeUtils.handleHandshakeEvent(event)
+                    shoutSessionUtils.handleHandshakeEvent(event)
                 }
             }
 

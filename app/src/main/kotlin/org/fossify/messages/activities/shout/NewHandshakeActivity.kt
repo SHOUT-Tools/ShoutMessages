@@ -30,7 +30,7 @@ import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.gisa.shout.dialogs.HandshakeCancellationWarningFragment
-import org.gisa.shout.handshake.HandshakeUIEvent
+import org.gisa.shout.handshake.HandshakeEvent
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
@@ -212,7 +212,7 @@ class NewHandshakeActivity : SimpleActivity() {
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
-    fun handleIncomingUIEvent(newEvent: HandshakeUIEvent) {
+    fun handleIncomingUIEvent(newEvent: HandshakeEvent) {
         print("Handling incoming handshake UI event: ${newEvent.toString()}")
         viewModel.handleIncomingUIEvent(newEvent)
     }

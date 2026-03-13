@@ -43,7 +43,7 @@ data class ShoutSession (
 
     @ColumnInfo(name="remote_user_sent_public_key") var remoteUserHasSentPublicKey: Boolean = false,
 
-    @ColumnInfo(name="error_state") val errorState: Boolean = false,
+    @ColumnInfo(name="error_state") var errorState: Boolean = false,
 
     @ColumnInfo(name="message_num") var messageNumber: Int?,
 
@@ -65,11 +65,15 @@ data class ShoutSession (
         NEEDS_VERIFICATION,
         VERIFIED,
 
-        RETRY_SENDING_PUBLIC_KEY
+        NEEDS_RETRY
 
     }
 
     fun getSessionState(): SessionState {
+        if (errorState) {
+            return SessionState.NEEDS_RETRY
+        }
+
         return if (isInviter()) {
             getInviterSessionState()
         } else {

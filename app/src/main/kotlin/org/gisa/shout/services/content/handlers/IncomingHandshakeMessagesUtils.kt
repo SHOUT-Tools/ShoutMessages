@@ -17,7 +17,7 @@ import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants
-import org.gisa.shout.handshake.HandshakeUIEvent
+import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.handshake.OOBImpl
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
@@ -93,7 +93,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     private suspend fun handleIncomingPublicKey(message: ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID, shoutSession: ShoutSession) {
         stashRemoteKeyAndAgreeOnSecret(message.key, message.sessionId, shoutSession)
         updateSessionWithPublicKeyCameIn(shoutSession)
-        postPublicKeyCameIn(shoutSession.phoneNumber)
+        postPublicKeyCameIn(shoutSession)
     }
 
     private suspend fun updateSessionWithPublicKeyCameIn(shoutSession: ShoutSession) {
@@ -118,19 +118,13 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
     // Begin: Inform UI of updates
 
-    private fun postInviteCameIn() {
-        // TODO: Handle situation where you are already in some other handshake
-        val newEvent = HandshakeUIEvent.InvitationCameIn()
-        EventBus.getDefault().post(newEvent)
-    }
-
-    private fun postPublicKeyCameIn(phoneNumber: String) {
-        val newEvent = HandshakeUIEvent.PublicKeyCameIn(phoneNumber)
+    private fun postPublicKeyCameIn(session: ShoutSession) {
+        val newEvent = HandshakeEvent.PublicKeyCameIn(session)
         context.toast("A public key came in.")
         postToEventBus(newEvent)
     }
 
-    private fun postToEventBus(event: HandshakeUIEvent) {
+    private fun postToEventBus(event: HandshakeEvent) {
         EventBus.getDefault().post(event)
     }
 

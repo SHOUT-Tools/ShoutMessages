@@ -16,12 +16,13 @@ import org.fossify.messages.models.Attachment
 import org.fossify.messages.models.shout.Shout
 import org.fossify.messages.models.shout.ShoutTransportMeta
 import org.fossify.messages.models.shout.ThreadId
-import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.services.codec.Ciphertext
 import org.gisa.shout.services.content.handlers.ShoutConversationRecord
 import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.shoutSessionsDb
+import org.gisa.shout.services.content.handlers.ShoutHandshakeAction
+import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 
 /**
  * These functions add Shoutified encrypted text and data and control messages to the default sending functions in Messaging.
@@ -38,7 +39,7 @@ class OutgoingShoutUtils(val context: Context) {
     val transportDecodingUtils = context.transportDecodingUtils
     val messagingUtils = context.messagingUtils
     val chatMessageUtils = context.chatMessageUtils
-    val shoutSessionsDb = context.shoutSessionsDb
+    val sessionsDb = context.shoutSessionsDb
     val standardizedPhoneNumberUtils = context.phoneNumberUtils
 
     val settings = context.getSendMessageSettings()
@@ -83,7 +84,7 @@ class OutgoingShoutUtils(val context: Context) {
         shoutSmsCategory: ShoutSMSCategory
     ): ThreadId {
         val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeE164PhoneNumber(addresses.first())
-        val session = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
+        val session = sessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
             ?: throw Error("Could not get session for outgoing shout message with phone number ${standardizedPhoneNumber}.")
 
         // TODO: Validate phone number
@@ -131,7 +132,7 @@ class OutgoingShoutUtils(val context: Context) {
     // If a Shout conversation has just started we may need to retrieve this
 
     suspend fun insertNewShoutForSentChatMessage(text: String, threadId: ThreadId, standardizedPhoneNumber: String) {
-        val session = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber) ?: throw Error("Could not find Shout session when creating a new Shout ")
+        val session = sessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber) ?: throw Error("Could not find Shout session when creating a new Shout ")
 
         val newShoutConversation = ShoutConversationRecord(
             threadId,
@@ -236,5 +237,6 @@ class OutgoingShoutUtils(val context: Context) {
         val newMessagePart = transportDecodingUtils.bodyTextToMessagePart(outgoingString, message = null, phoneNumber = phoneNumber)
         return (newMessagePart != null)
     }
+
 
 }

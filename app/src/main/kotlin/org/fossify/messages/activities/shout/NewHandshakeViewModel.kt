@@ -15,7 +15,7 @@ import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.interfaces.ShoutSessionsDao
-import org.gisa.shout.handshake.HandshakeUIEvent
+import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.content.handlers.IncomingHandshakeMessagesUtils
@@ -195,18 +195,19 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-    // The inviter will do this automatically from the incoming util.
+    // This is for invitee. The inviter will do this automatically from the incoming util.
     private suspend fun sendPublicKeyFromButton() {
+        if (isInvitingParty!!) { return }
+
         val sessionId = session.id ?: throw Exception("No session ID was available when sending a public key")
         val phone = phoneNumber ?: throw Exception("No phone number was available when sending a public key")
 
         val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.OFFER_PUBLIC_KEY, sessionId, phone)
 
-        if (!isInvitingParty!!) {
-            outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent, isInvitingParty!!)
-            session.localUserHasSentPublicKey = true
-            shoutSessionDb!!.insertOrUpdate(session)
-        }
+        outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent, isInvitingParty!!)
+
+        session.localUserHasSentPublicKey = true
+        shoutSessionDb!!.insertOrUpdate(session)
 
     }
 
@@ -222,7 +223,7 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
-    fun handleIncomingUIEvent(event: HandshakeUIEvent) {
+    fun handleIncomingUIEvent(event: HandshakeEvent) {
         refreshSessionAndUI()
     }
 
@@ -296,7 +297,7 @@ class NewHandshakeViewModel: ViewModel() {
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY -> HEADLINE_PROCESSING
             ShoutSession.SessionState.NEEDS_VERIFICATION -> HEADLINE_VERIFY
             ShoutSession.SessionState.VERIFIED -> HEADLINE_VERIFY
-            ShoutSession.SessionState.RETRY_SENDING_PUBLIC_KEY -> HEADLINE_RETRY
+            ShoutSession.SessionState.NEEDS_RETRY -> HEADLINE_RETRY
         }
     }
 
@@ -309,7 +310,7 @@ class NewHandshakeViewModel: ViewModel() {
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY -> BLURB_PROCESSING_INVITER
             ShoutSession.SessionState.NEEDS_VERIFICATION -> BLURB_VERIFY
             ShoutSession.SessionState.VERIFIED -> BLURB_VERIFY
-            ShoutSession.SessionState.RETRY_SENDING_PUBLIC_KEY -> BLURB_RETRY
+            ShoutSession.SessionState.NEEDS_RETRY -> BLURB_RETRY
         }
     }
 
@@ -322,7 +323,7 @@ class NewHandshakeViewModel: ViewModel() {
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY -> 2
             ShoutSession.SessionState.NEEDS_VERIFICATION -> 3
             ShoutSession.SessionState.VERIFIED -> 4
-            ShoutSession.SessionState.RETRY_SENDING_PUBLIC_KEY -> 2
+            ShoutSession.SessionState.NEEDS_RETRY -> 2
         }
         return getProgressPercentage(numSteps)
     }
@@ -344,7 +345,7 @@ class NewHandshakeViewModel: ViewModel() {
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY -> false
             ShoutSession.SessionState.NEEDS_VERIFICATION -> false
             ShoutSession.SessionState.VERIFIED -> false
-            ShoutSession.SessionState.RETRY_SENDING_PUBLIC_KEY -> true
+            ShoutSession.SessionState.NEEDS_RETRY -> true
         }
     }
 
@@ -357,7 +358,7 @@ class NewHandshakeViewModel: ViewModel() {
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY -> null
             ShoutSession.SessionState.NEEDS_VERIFICATION -> null
             ShoutSession.SessionState.VERIFIED -> null
-            ShoutSession.SessionState.RETRY_SENDING_PUBLIC_KEY -> buttonRetrySendingPublicKeyAction
+            ShoutSession.SessionState.NEEDS_RETRY -> buttonRetrySendingPublicKeyAction
         }
     }
 

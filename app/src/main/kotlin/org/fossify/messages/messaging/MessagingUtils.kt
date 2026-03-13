@@ -30,7 +30,7 @@ import org.fossify.messages.models.Attachment
 import org.fossify.messages.models.shout.ThreadId
 import org.fossify.messages.receivers.MmsSentReceiver
 import org.fossify.messages.receivers.SendStatusReceiver
-import org.gisa.shout.handshake.HandshakeUIEvent
+import org.gisa.shout.handshake.HandshakeEvent
 import org.greenrobot.eventbus.EventBus
 
 class MessagingUtils(val context: Context) {
@@ -235,10 +235,10 @@ class MessagingUtils(val context: Context) {
         coroutineScope.launch {
             val newEvent = (
                 if (type == Sms.MESSAGE_TYPE_SENT) {
-                    HandshakeUIEvent.SmsSent()
+                    HandshakeEvent.SmsSent()
                 }
                 else {
-                    HandshakeUIEvent.SmsFailedToSend()
+                    HandshakeEvent.SmsFailedToSend()
                 }
             )
             EventBus.getDefault().post(newEvent)
@@ -265,7 +265,7 @@ class MessagingUtils(val context: Context) {
     }
 
     private fun letShoutKnowAboutFailedSend(text: String, address: String) {
-        val newEvent = HandshakeUIEvent.SmsFailedToSend(text, address)
+        val newEvent = HandshakeEvent.SmsFailedToSend(text, address)
         EventBus.getDefault().post(newEvent)
     }
 
