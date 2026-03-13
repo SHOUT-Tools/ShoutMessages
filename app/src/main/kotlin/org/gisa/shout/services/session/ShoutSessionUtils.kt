@@ -59,14 +59,22 @@ class ShoutSessionUtils(val context: Context) {
         sessionsDb.insertOrUpdate(latest)
     }
 
-
-
     private fun markRetryNeeded(sessionId: ShoutSessionId) {
         // TODO
 //        session.errorState = true
 //        sessionsDb.insertOrUpdate(session)
     }
 
+    suspend fun clearShoutSession(phoneNumber: String) {
+        val oldSession = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
+        if (oldSession != null) {
+            throw Error("Could not find old session to dispose of")
+        }
+        else {
+            sessionsDb.deleteShoutSessionWithPhoneNumber(phoneNumber)
+        }
+
+    }
 
     // TODO: DRY with the other public key sending routine
 

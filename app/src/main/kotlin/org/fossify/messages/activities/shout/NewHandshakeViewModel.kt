@@ -97,9 +97,6 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-
-    // TODO: Consolidate with session-based state below
-
     private fun getNewUIState(session: ShoutSession): HandshakeUiState {
 
         val state = session.getSessionState()
