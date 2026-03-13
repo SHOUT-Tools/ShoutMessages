@@ -198,16 +198,10 @@ class NewHandshakeViewModel: ViewModel() {
     private suspend fun sendPublicKeyFromButton() {
         if (isInvitingParty!!) { return }
 
-        val sessionId = session.id ?: throw Exception("No session ID was available when sending a public key")
-        val phone = phoneNumber ?: throw Exception("No phone number was available when sending a public key")
+        require(session.id != null && phoneNumber != null) { "Missing session or phone number when sending public key "}
 
-        val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.OFFER_PUBLIC_KEY, sessionId, phone)
-
+        val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.OFFER_PUBLIC_KEY, session.id!!, phoneNumber!!)
         outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent, isInvitingParty!!)
-
-        session.localUserHasSentPublicKey = true
-        shoutSessionDb!!.insertOrUpdate(session)
-
     }
 
 
