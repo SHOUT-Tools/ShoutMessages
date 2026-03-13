@@ -136,7 +136,7 @@ class OutgoingHandshakeUtils(val context: Context) {
 
         val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.OFFER_PUBLIC_KEY, session.id, session.phoneNumber)
         performHandshakeAction(handshakeEvent, true)
-        session.localUserHasSentPublicKey = true
+        session.localUserHasSentPublicKey = true                // TODO: DRY with the above
         sessionsDb.insertOrUpdate(session)
 
     }

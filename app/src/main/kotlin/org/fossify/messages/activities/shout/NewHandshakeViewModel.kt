@@ -53,18 +53,6 @@ val USE_DEBUG_MESSAGES = false  // TODO: For debugging the handshake, show detai
 
 // TODO: Retry button
 
-// TODO: For better resumability, we need cleaner enum-based state. It should
-// come directly from the Session. The stuff below is just confusing. The
-// code should be something like
-//
-// refreshSession()
-// get new UI state based on that session
-//
-// rather than making assumptions based on things like "message just sent"
-//
-// in fact we could start with just moving that SMS Sent responsibility into
-// session parsing
-
 
 class NewHandshakeViewModel: ViewModel() {
     private var _uiState: MutableStateFlow<HandshakeUiState> = MutableStateFlow(getLoadingUIState())
@@ -80,6 +68,7 @@ class NewHandshakeViewModel: ViewModel() {
     val buttonInvitationAction: HandshakeButtonAction = { context: Context ->
         if (phoneNumber == null) { throw Error("No phone number was available when trying to send a handshake invitation") }
 
+        hideButton()
         viewModelScope.launch(Dispatchers.IO) {
             sendInvitation()
         }
@@ -89,6 +78,7 @@ class NewHandshakeViewModel: ViewModel() {
     val buttonAcceptingAction: HandshakeButtonAction = { context: Context ->
         if (phoneNumber == null) { throw Error("No phone number was available when trying to send a handshake invitation") }
 
+        hideButton()
         viewModelScope.launch(Dispatchers.IO) {
             sendPublicKey()
         }
@@ -96,7 +86,16 @@ class NewHandshakeViewModel: ViewModel() {
 
     val buttonRetrySendingPublicKeyAction: HandshakeButtonAction = { context: Context ->
         viewModelScope.launch(Dispatchers.IO) {
+            hideButton()
             sendPublicKey()
+        }
+    }
+
+    private fun hideButton() {
+        _uiState.update { currentState ->
+            currentState.copy(
+                buttonIsVisible = false
+            )
         }
     }
 
@@ -133,13 +132,14 @@ class NewHandshakeViewModel: ViewModel() {
 
     val BLURB_INVITE get() = "Invite $name to a private chat."
     val BLURB_ACCEPT_INVITE = "Press the button to accept this invitation to a secure Shout chat."
-    val BLURB_INVITE_SENT get() = "You've started a secure chat with $name. Waiting for them to accept the invite."
+    val BLURB_INVITER_WAITING get() = "You've started a secure chat with $name. Waiting for them to accept the invite."
 
     val BLURB_PROCESSING_INVITER get() = "$name accepted your invite. This won't take long..."
     val BLURB_PROCESSING_INVITEE get() = "You've accepted $name's invite. This won't take long..."
     val BLURB_VERIFY get() = "Check to see if the emojis match the emojis shown to $name."
 
     val BLURB_RETRY get() = "Having some trouble sending."
+    val BLURB_LOADING = ""
 
     fun setupFromExtras(
         name: String?,
@@ -286,7 +286,7 @@ class NewHandshakeViewModel: ViewModel() {
         return when(state) {
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> BLURB_INVITE
             ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> BLURB_ACCEPT_INVITE
-            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> BLURB_PROCESSING_INVITER
+            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> BLURB_INVITER_WAITING
             ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY -> BLURB_PROCESSING_INVITEE
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY -> BLURB_PROCESSING_INVITER
             ShoutSession.SessionState.NEEDS_VERIFICATION -> BLURB_VERIFY
@@ -355,7 +355,7 @@ class NewHandshakeViewModel: ViewModel() {
 
         return HandshakeUiState(
             headline= (if (isInviter) { HEADLINE_INVITE } else { HEADLINE_ACCEPT_INVITE }),
-            blurb = (if (isInviter) { BLURB_INVITE } else { BLURB_ACCEPT_INVITE }),
+            blurb = BLURB_LOADING,
             progress = 0,                           // TODO: Make this resumable, it really ought to be state based
             isWaitingForOtherUser = false,          // TODO: Make this smart.
             buttonAction = (if (isInviter) { buttonInvitationAction} else { buttonAcceptingAction }),

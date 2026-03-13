@@ -42,7 +42,9 @@ class ShoutSessionUtils(val context: Context) {
             is HandshakeEvent.SmsFailedToSend -> {
 //                markRetryNeeded(session)
             }
-            is HandshakeEvent.SmsSent -> TODO()
+            is HandshakeEvent.SmsSent -> {
+
+            }
             else -> {
                 // Nothing as yet
             }
