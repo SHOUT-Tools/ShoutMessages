@@ -33,7 +33,6 @@ import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.gisa.shout.dialogs.HandshakeCancellationWarningFragment
 import org.gisa.shout.handshake.HandshakeEvent
 import org.greenrobot.eventbus.EventBus
-import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import kotlin.getValue
 
@@ -80,13 +79,11 @@ class NewHandshakeActivity : SimpleActivity() {
 
     override fun onStart() {
         super.onStart()
-        registerForHandshakeEvents()
 
     }
 
     override fun onStop() {
         super.onStop()
-        unregisterFromHandshakeEvents()
     }
 
     override fun onResume() {
@@ -106,14 +103,6 @@ class NewHandshakeActivity : SimpleActivity() {
             }
         }
         return super.onOptionsItemSelected(item)
-    }
-
-    private fun registerForHandshakeEvents() {
-        EventBus.getDefault().register(this)
-    }
-
-    private fun unregisterFromHandshakeEvents() {
-        EventBus.getDefault().unregister(this)
     }
 
     private fun setupHandshakeUI(state: HandshakeUiState) {
@@ -210,12 +199,6 @@ class NewHandshakeActivity : SimpleActivity() {
             finish()
             startActivity(this)
         }
-    }
-
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun handleIncomingUIEvent(newEvent: HandshakeEvent) {
-        Log.d("SHOUT", "Handling incoming handshake UI event: ${newEvent.toString()}")
-        viewModel.handleIncomingUIEvent(newEvent, applicationContext)
     }
 
     private fun setupBackButton() {

@@ -218,10 +218,6 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-    fun handleIncomingUIEvent(event: HandshakeEvent, context: Context) {
-//        refreshSessionAndUI(context)
-    }
-
 
 
     // Begin: Edge cases
