@@ -75,7 +75,6 @@ class NewHandshakeViewModel: ViewModel() {
     var incomingHandshakeUtils: IncomingHandshakeMessagesUtils? = null
 
     var isInvitingParty: Boolean? = null
-    var progressStep = 0
 
 
     val buttonInvitationAction: HandshakeButtonAction = { context: Context ->
@@ -96,32 +95,11 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
     val buttonRetrySendingPublicKeyAction: HandshakeButtonAction = { context: Context ->
-
         viewModelScope.launch(Dispatchers.IO) {
             sendPublicKey()
         }
     }
 
-    private fun getLoadingUIState(): HandshakeUiState {
-        val isInviter = true
-
-        return HandshakeUiState(
-            headline= (if (isInviter) { HEADLINE_INVITE } else { HEADLINE_ACCEPT_INVITE }),
-            blurb = (if (isInviter) { BLURB_INVITE } else { BLURB_ACCEPT_INVITE }),
-            progress = 0,                           // TODO: Make this resumable, it really ought to be state based
-            isWaitingForOtherUser = false,          // TODO: Make this smart.
-            buttonAction = (if (isInviter) { buttonInvitationAction} else { buttonAcceptingAction }),
-            buttonIsVisible = true,
-            isSending = false,
-            hasFinished = false,
-            spinnyWheel = false
-        )
-    }
-
-    private fun getRoleBasedUIState(session: ShoutSession): HandshakeUiState {
-        val state = session.getSessionState()
-        return getNewUIState(state)
-    }
 
     // TODO: Consolidate with session-based state below
 
@@ -141,23 +119,6 @@ class NewHandshakeViewModel: ViewModel() {
         )
     }
 
-    // TODO: Consolidate with session-based state below
-
-    private fun getInviteeUIState(session: ShoutSession): HandshakeUiState {
-        return HandshakeUiState(
-            headline=HEADLINE_ACCEPT_INVITE,
-            blurb=BLURB_ACCEPT_INVITE,
-            progress = 0,
-            isWaitingForOtherUser = false,
-            buttonAction = buttonAcceptingAction,
-            buttonIsVisible = !session.localUserHasSentPublicKey,
-            isSending = false,
-            hasFinished = false,
-            spinnyWheel = false,
-            isVerifying = (session.remoteUserHasSentPublicKey && !session.isVerified)
-        )
-    }
-
 
     // From extras
     var name = "User"
@@ -169,6 +130,7 @@ class NewHandshakeViewModel: ViewModel() {
     val HEADLINE_ACCEPT_INVITE = "Accept Invite"
     val HEADLINE_PROCESSING = "Processing..."
     val HEADLINE_VERIFY = "Verify"
+    val HEADLINE_RETRY = "Retry"
 
     val BLURB_INVITE get() = "Invite $name to a private chat."
     val BLURB_ACCEPT_INVITE = "Press the button to accept this invitation to a secure Shout chat."
@@ -177,6 +139,8 @@ class NewHandshakeViewModel: ViewModel() {
     val BLURB_PROCESSING_INVITER get() = "$name accepted your invite. This won't take long..."
     val BLURB_PROCESSING_INVITEE get() = "You've accepted $name's invite. This won't take long..."
     val BLURB_VERIFY get() = "Check to see if the emojis match the emojis shown to $name."
+
+    val BLURB_RETRY get() = "Having some trouble sending."
 
     fun setupFromExtras(
         name: String?,
@@ -201,33 +165,14 @@ class NewHandshakeViewModel: ViewModel() {
                     shoutSessionDb?.getShoutSession(sessionId)
                 } ?: throw Error("Could not fetch session from DB")
                 session = fetchedSession
-                _uiState.value = getRoleBasedUIState(fetchedSession)
+                _uiState.value = getNewUIState(fetchedSession.getSessionState())
             }
         }
 
     }
 
-    suspend fun reset() {
-        _uiState.value = getRoleBasedUIState(session)
-
-        // TODO: Any needed viewModel resets
-    }
-
     // Button actions
     suspend fun sendInvitation() {
-        incrementProgress()
-
-        _uiState.update { currentState ->
-
-            currentState.copy(
-                headline = HEADLINE_INVITE_SENT,
-                blurb = BLURB_INVITE_SENT,
-                buttonIsVisible = false,
-                progress = getProgressPercentage(),
-                isSending = true
-            )
-        }
-
         val sessionId = session.id ?: throw Exception("No session ID was available when sending an invitation")
         val phone = phoneNumber ?: throw Exception("No phone number was available when sending an invitation")
 
@@ -266,58 +211,8 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
 
-    fun beginVerificationModeUI() {
-        _uiState.update { currentState ->
-            currentState.copy(
-                headline = HEADLINE_VERIFY,
-                blurb = BLURB_VERIFY,
-                progress = getProgressPercentage(),
-                hasFinished = true,
-                spinnyWheel = false,
-                isSending = false,
-                isWaitingForOtherUser = false,
-                isVerifying = true
-            )
-        }
-    }
 
-    // Called from @Subscribe in activity
-    fun handleSMSMessageFinishedSending() {
-        incrementProgress()
-        refreshSessionAndUI()
-
-        if (!session.haveFinishedExchangingKeys(isInvitingParty!!)) {
-            return
-        }
-
-        beginVerificationModeUI()
-    }
-
-    // Potentially called from @Subscribe in activity
-    fun handleSMSMessageWasRead() {
-
-    }
-
-    // Potentially called from @Subscribe in activity
-    fun handleSMSMessageError() {
-
-    }
-
-    fun getProgressPercentage(): Int {
-        val maxSteps = 4.0
-        val steps = progressStep.toFloat()
-        val fraction = steps / maxSteps
-        val percentageNumber = fraction * 100
-        return ceil(percentageNumber).toInt()
-    }
-
-
-    private fun incrementProgress() {
-        progressStep += 1
-    }
-
-
-    // TODO: Support error state
+    // TODO: Support error state but do this outside the view Model.
     suspend fun handleSmsFailedSending(text: String?, address: String?) {
         // TODO: Crashlytics report
         Log.d("SHOUT", "SMS failed to send, resending")
@@ -329,34 +224,6 @@ class NewHandshakeViewModel: ViewModel() {
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun handleIncomingUIEvent(event: HandshakeUIEvent) {
         refreshSessionAndUI()
-
-        viewModelScope.launch(Dispatchers.IO) {
-            when (event) {
-                is HandshakeUIEvent.PublicKeyCameIn -> {
-                    if (isInvitingParty!!) {
-                        handleIncomingAcceptanceOfInvite()
-                    } else {
-                        handleIncomingReciprocalPublicKey()
-                    }
-                }
-
-                is HandshakeUIEvent.SmsSent -> {
-                    handleSMSMessageFinishedSending()
-                }
-
-                is HandshakeUIEvent.SmsRead -> {
-                    handleSMSMessageWasRead()
-                }
-
-                is HandshakeUIEvent.SmsFailedToSend -> {
-                    handleSmsFailedSending(event.text, event.phoneNumber)
-                }
-
-                else -> {
-                    TODO("Not supported yet")
-                }
-            }
-        }
     }
 
 
@@ -377,15 +244,9 @@ class NewHandshakeViewModel: ViewModel() {
     // TODO: Localize
 
 
-    fun markSessionAsReadyToChat() {
+    fun userAcceptedVerification() {
         val verifyChatEvent = ShoutVerificationEvent(session.id!!, phoneNumber!!)
         EventBus.getDefault().post(verifyChatEvent)
-
-        _uiState.update { currentState ->
-            currentState.copy(
-                hasFinished = true
-            )
-        }
     }
 
     // Begin: Verification
@@ -397,10 +258,11 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
     private fun refreshSessionAndUI() {
+
         viewModelScope.launch(Dispatchers.IO) {
-            val sessionId = session.id
-            if (sessionId != null) {
-                val updatedSession = shoutSessionDb!!.getShoutSession(sessionId)
+            require (session.id != null) { "Missing session ID "}
+            session.id?.also {
+                val updatedSession = shoutSessionDb!!.getShoutSession(it)
                 if (updatedSession != null) {
                     session = updatedSession
                 }
@@ -427,68 +289,99 @@ class NewHandshakeViewModel: ViewModel() {
 
     private fun getHeadlineForState(state: ShoutSession.SessionState): String {
         return when(state) {
-            ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> TODO()
-            ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> TODO()
-            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> TODO()
-            ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY -> TODO()
-            ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY -> TODO()
-            ShoutSession.SessionState.NEEDS_VERIFICATION -> TODO()
-            ShoutSession.SessionState.VERIFIED -> TODO()
-            ShoutSession.SessionState.RETRY_SENDING_PUBLIC_KEY -> TODO()
+            ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> HEADLINE_INVITE
+            ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> HEADLINE_ACCEPT_INVITE
+            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> HEADLINE_PROCESSING
+            ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY -> HEADLINE_PROCESSING
+            ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY -> HEADLINE_PROCESSING
+            ShoutSession.SessionState.NEEDS_VERIFICATION -> HEADLINE_VERIFY
+            ShoutSession.SessionState.VERIFIED -> HEADLINE_VERIFY
+            ShoutSession.SessionState.RETRY_SENDING_PUBLIC_KEY -> HEADLINE_RETRY
         }
     }
 
     private fun getBlurbForState(state: ShoutSession.SessionState): String {
         return when(state) {
-            ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> TODO()
-            ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> TODO()
-            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> TODO()
-            ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY -> TODO()
-            ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY -> TODO()
-            ShoutSession.SessionState.NEEDS_VERIFICATION -> TODO()
-            ShoutSession.SessionState.VERIFIED -> TODO()
-            ShoutSession.SessionState.RETRY_SENDING_PUBLIC_KEY -> TODO()
+            ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> BLURB_INVITE
+            ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> BLURB_ACCEPT_INVITE
+            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> BLURB_PROCESSING_INVITER
+            ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY -> BLURB_PROCESSING_INVITEE
+            ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY -> BLURB_PROCESSING_INVITER
+            ShoutSession.SessionState.NEEDS_VERIFICATION -> BLURB_VERIFY
+            ShoutSession.SessionState.VERIFIED -> BLURB_VERIFY
+            ShoutSession.SessionState.RETRY_SENDING_PUBLIC_KEY -> BLURB_RETRY
         }
     }
 
     private fun getProgressForState(state: ShoutSession.SessionState): Int {
-        when(state) {
-            ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> TODO()
-            ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> TODO()
-            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> TODO()
-            ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY -> TODO()
-            ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY -> TODO()
-            ShoutSession.SessionState.NEEDS_VERIFICATION -> TODO()
-            ShoutSession.SessionState.VERIFIED -> TODO()
-            ShoutSession.SessionState.RETRY_SENDING_PUBLIC_KEY -> TODO()
+        val numSteps:Int = when(state) {
+            ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> 0
+            ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> 0
+            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> 1
+            ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY -> 1
+            ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY -> 2
+            ShoutSession.SessionState.NEEDS_VERIFICATION -> 3
+            ShoutSession.SessionState.VERIFIED -> 4
+            ShoutSession.SessionState.RETRY_SENDING_PUBLIC_KEY -> 2
         }
+        return getProgressPercentage(numSteps)
+    }
+
+    fun getProgressPercentage(numSteps: Int): Int {
+        val maxSteps = 4.0
+        val steps = numSteps.toFloat()
+        val fraction = steps / maxSteps
+        val percentageNumber = fraction * 100
+        return ceil(percentageNumber).toInt()
     }
 
     private fun getButtonVisibilityForState(state: ShoutSession.SessionState): Boolean {
-        when(state) {
-            ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> TODO()
-            ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> TODO()
-            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> TODO()
-            ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY -> TODO()
-            ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY -> TODO()
-            ShoutSession.SessionState.NEEDS_VERIFICATION -> TODO()
-            ShoutSession.SessionState.VERIFIED -> TODO()
-            ShoutSession.SessionState.RETRY_SENDING_PUBLIC_KEY -> TODO()
+        return when(state) {
+            ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> true
+            ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> true
+            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> false
+            ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY -> false
+            ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY -> false
+            ShoutSession.SessionState.NEEDS_VERIFICATION -> false
+            ShoutSession.SessionState.VERIFIED -> false
+            ShoutSession.SessionState.RETRY_SENDING_PUBLIC_KEY -> true
         }
     }
 
-    private fun getButtonActionForState(state: ShoutSession.SessionState): HandshakeButtonAction {
-        when(state) {
-            ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> TODO()
-            ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> TODO()
-            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> TODO()
-            ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY -> TODO()
-            ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY -> TODO()
-            ShoutSession.SessionState.NEEDS_VERIFICATION -> TODO()
-            ShoutSession.SessionState.VERIFIED -> TODO()
-            ShoutSession.SessionState.RETRY_SENDING_PUBLIC_KEY -> TODO()
+    private fun getButtonActionForState(state: ShoutSession.SessionState): HandshakeButtonAction? {
+        return when(state) {
+            ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> buttonInvitationAction
+            ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> buttonAcceptingAction
+            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> null
+            ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY -> null
+            ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY -> null
+            ShoutSession.SessionState.NEEDS_VERIFICATION -> null
+            ShoutSession.SessionState.VERIFIED -> null
+            ShoutSession.SessionState.RETRY_SENDING_PUBLIC_KEY -> buttonRetrySendingPublicKeyAction
         }
     }
 
+    private fun getSpinnyWheelState(state: ShoutSession.SessionState): Boolean {
+        return false // TODO: Improve
+    }
+
+
+
+    // For before the session is available. TODO: Pass session in upon instantiation?
+    private fun getLoadingUIState(): HandshakeUiState {
+        val isInviter = true
+
+        return HandshakeUiState(
+            headline= (if (isInviter) { HEADLINE_INVITE } else { HEADLINE_ACCEPT_INVITE }),
+            blurb = (if (isInviter) { BLURB_INVITE } else { BLURB_ACCEPT_INVITE }),
+            progress = 0,                           // TODO: Make this resumable, it really ought to be state based
+            isWaitingForOtherUser = false,          // TODO: Make this smart.
+            buttonAction = (if (isInviter) { buttonInvitationAction} else { buttonAcceptingAction }),
+            buttonIsVisible = true,
+            isSending = false,
+            hasFinished = false,
+            spinnyWheel = false
+        )
+    }
 
 }
