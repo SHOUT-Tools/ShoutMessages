@@ -1,6 +1,7 @@
 package org.fossify.messages.activities.shout
 
 import android.content.Context
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -32,7 +33,6 @@ import org.greenrobot.eventbus.EventBus
 typealias HandshakeButtonAction = (Context) -> Unit
 
 
-// TODO: Try to rely on single source of truth for the public key situation
 
 data class HandshakeUiState (
     var headline: String? = null,
@@ -44,7 +44,7 @@ data class HandshakeUiState (
     var buttonIsVisible: Boolean = true,
     var buttonAction:HandshakeButtonAction? = null,
     var isSending: Boolean = false,
-    var hasFinishedHandshake: Boolean = false,
+    var hasFinishedKeyExchange: Boolean = false,
     var isVerifying: Boolean = false,
     var spinnyWheel: Boolean = false,
 )
@@ -68,8 +68,9 @@ val USE_DEBUG_MESSAGES = false  // TODO: For debugging the handshake, show detai
 
 
 class NewHandshakeViewModel: ViewModel() {
-    val MAX_RETRIES = 3     // TODO: #lowpriority implement
-
+    private var _uiState: MutableStateFlow<HandshakeUiState> = MutableStateFlow(getInitialUiState())
+    val uiState: StateFlow<HandshakeUiState> = _uiState.asStateFlow()
+    
     var shoutSessionDb: ShoutSessionsDao? = null
     var outgoingHandshakeUtils: OutgoingHandshakeUtils? = null
     var incomingHandshakeUtils: IncomingHandshakeMessagesUtils? = null
@@ -107,18 +108,20 @@ class NewHandshakeViewModel: ViewModel() {
             buttonAction = (if (isInviter) { buttonInvitationAction} else { buttonAcceptingAction }),
             buttonIsVisible = true,
             isSending = false,
-            hasFinishedHandshake = false,
+            hasFinishedKeyExchange = false,
             spinnyWheel = false
         )
     }
 
-    private fun getUIState(session: ShoutSession): HandshakeUiState {
+    private fun getRoleBasedUIState(session: ShoutSession): HandshakeUiState {
         return if (isInvitingParty!!) {
             getInvitingUIState(session)
         } else {
             getInviteeUIState(session)
         }
     }
+
+    // TODO: Consolidate with session-based state below
 
     private fun getInvitingUIState(session: ShoutSession): HandshakeUiState {
         return HandshakeUiState(
@@ -129,11 +132,13 @@ class NewHandshakeViewModel: ViewModel() {
             buttonAction = buttonInvitationAction,
             buttonIsVisible = !session.localUserHasSentInvitation,
             isSending = false,
-            hasFinishedHandshake = session.isVerified,
+            hasFinishedKeyExchange = session.isVerified,
             spinnyWheel = false,
             isVerifying = (session.isVerifying())
         )
     }
+
+    // TODO: Consolidate with session-based state below
 
     private fun getInviteeUIState(session: ShoutSession): HandshakeUiState {
         return HandshakeUiState(
@@ -144,14 +149,11 @@ class NewHandshakeViewModel: ViewModel() {
             buttonAction = buttonAcceptingAction,
             buttonIsVisible = !session.localUserHasSentPublicKey,
             isSending = false,
-            hasFinishedHandshake = false,
+            hasFinishedKeyExchange = false,
             spinnyWheel = false,
             isVerifying = (session.remoteUserHasSentPublicKey && !session.isVerified)
         )
     }
-
-    private var _uiState: MutableStateFlow<HandshakeUiState> = MutableStateFlow(getInitialUiState())
-    val uiState: StateFlow<HandshakeUiState> = _uiState.asStateFlow()
 
 
     // From extras
@@ -196,14 +198,14 @@ class NewHandshakeViewModel: ViewModel() {
                     shoutSessionDb?.getShoutSession(sessionId)
                 } ?: throw Error("Could not fetch session from DB")
                 session = fetchedSession
-                _uiState.value = getUIState(fetchedSession)
+                _uiState.value = getRoleBasedUIState(fetchedSession)
             }
         }
 
     }
 
     suspend fun reset() {
-        _uiState.value = getUIState(session)
+        _uiState.value = getRoleBasedUIState(session)
 
         // TODO: Any needed viewModel resets
     }
@@ -285,7 +287,7 @@ class NewHandshakeViewModel: ViewModel() {
                 headline = HEADLINE_PROCESSING,
                 blurb = BLURB_PROCESSING_INVITER,
                 progress = getProgressPercentage(),
-                hasFinishedHandshake = false,
+                hasFinishedKeyExchange = false,
                 isSending = true,
                 isWaitingForOtherUser = false
             )
@@ -299,7 +301,7 @@ class NewHandshakeViewModel: ViewModel() {
             currentState.copy(
                 headline = HEADLINE_PROCESSING,
                 blurb = BLURB_PROCESSING_INVITEE,
-                hasFinishedHandshake = true,
+                hasFinishedKeyExchange = true,
                 isWaitingForOtherUser = false,
                 isVerifying = true
             )
@@ -312,7 +314,7 @@ class NewHandshakeViewModel: ViewModel() {
                 headline = HEADLINE_VERIFY,
                 blurb = BLURB_VERIFY,
                 progress = getProgressPercentage(),
-                hasFinishedHandshake = true,
+                hasFinishedKeyExchange = true,
                 spinnyWheel = false,
                 isSending = false,
                 isWaitingForOtherUser = false,
@@ -326,14 +328,11 @@ class NewHandshakeViewModel: ViewModel() {
         incrementProgress()
         refreshSessionAndUI()
 
-        // TODO: need Start Verification Mdoe
-
         if (!session.haveFinishedExchangingKeys(isInvitingParty!!)) {
             return
         }
 
         beginVerificationModeUI()
-
     }
 
     // Potentially called from @Subscribe in activity
@@ -360,7 +359,10 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
 
+    // TODO: Support error state
     suspend fun handleSmsFailedSending(text: String?, address: String?) {
+        // TODO: Crashlytics report
+        Log.d("SHOUT", "SMS failed to send, resending")
         if (text != null && address != null) {
             outgoingHandshakeUtils!!.resend(text, address)
         }
@@ -431,7 +433,7 @@ class NewHandshakeViewModel: ViewModel() {
 
         _uiState.update { currentState ->
             currentState.copy(
-                hasFinishedHandshake = true
+                hasFinishedKeyExchange = true
             )
         }
     }
@@ -467,7 +469,8 @@ class NewHandshakeViewModel: ViewModel() {
         session.also {
 
             return currentState.copy(
-                isVerifying = session.isVerifying()
+                isVerifying = session.isVerifying(),
+                hasFinishedKeyExchange = session.haveFinishedExchangingKeys(isInvitingParty!!)
             )
         }
     }
