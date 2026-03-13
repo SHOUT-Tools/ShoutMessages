@@ -63,8 +63,9 @@ data class ShoutSession (
         INVITER_NEEDS_TO_SEND_PUBLIC_KEY,
 
         NEEDS_VERIFICATION,
-        VERIFIED
+        VERIFIED,
 
+        RETRY_SENDING_PUBLIC_KEY
 
     }
 
@@ -76,7 +77,7 @@ data class ShoutSession (
         }
     }
 
-    fun getInviterSessionState(): SessionState {
+    private fun getInviterSessionState(): SessionState {
         if (!localUserHasSentInvitation) {
             return SessionState.INVITER_NEEDS_TO_SEND_INVITE
         }
@@ -89,7 +90,7 @@ data class ShoutSession (
         return getVerificationState()
     }
 
-    fun getInviteeSessionState(): SessionState {
+    private fun getInviteeSessionState(): SessionState {
         if (!localUserHasSentPublicKey) {
             return SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE
         }
@@ -99,7 +100,7 @@ data class ShoutSession (
         return getVerificationState()
     }
 
-    fun getVerificationState(): SessionState {
+    private fun getVerificationState(): SessionState {
         if (isVerified) { return SessionState.VERIFIED } else { return SessionState.NEEDS_VERIFICATION }
     }
 
