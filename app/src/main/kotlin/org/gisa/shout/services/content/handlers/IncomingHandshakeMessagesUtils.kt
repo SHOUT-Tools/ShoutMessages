@@ -101,12 +101,8 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
     private suspend fun updateSessionWithPublicKeyCameIn(shoutSession: ShoutSession) {
         val latestSession = shoutSessionsDb.getShoutSession(shoutSession.id!!) ?: shoutSession
-
-        shoutSessionsDb.insertOrUpdate(
-            latestSession.copy(
-                remoteUserHasSentPublicKey = true
-            )
-        )
+        latestSession.remoteUserHasSentPublicKey = true
+        shoutSessionsDb.insertOrUpdate(latestSession)
     }
 
     // TODO: Think about how to handle situations where there is already a handshake in progress.

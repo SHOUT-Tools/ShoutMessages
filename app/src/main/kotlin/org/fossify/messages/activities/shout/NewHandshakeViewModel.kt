@@ -219,7 +219,7 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
     fun handleIncomingUIEvent(event: HandshakeEvent, context: Context) {
-        refreshSessionAndUI(context)
+//        refreshSessionAndUI(context)
     }
 
 
@@ -253,7 +253,7 @@ class NewHandshakeViewModel: ViewModel() {
         return incomingHandshakeUtils!!.getVerificationCode(sessionId, isInvitingParty!!)
     }
 
-    
+
     private fun getHeadlineForState(state: ShoutSession.SessionState): String {
         return when(state) {
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> HEADLINE_INVITE
