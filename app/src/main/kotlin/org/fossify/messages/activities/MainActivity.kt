@@ -798,7 +798,7 @@ class MainActivity : SimpleActivity() {
             is HandshakeEvent -> {
                 lifecycleScope.launch(Dispatchers.IO) {
                     shoutSessionUtils.updateSessionToRememberEvent(event)
-                    outgoingHandshakeUtils.respondToHandshakeEvents(event)
+                    outgoingHandshakeUtils.replyIfNeeded(event)
                 }
             }
 

@@ -37,7 +37,7 @@ class ShoutSessionUtils(val context: Context) {
             }
             is HandshakeEvent.InvitationCameIn -> {
                 val session = event.session
-                markInvitationReceived(session)
+                markInvitationSent(session)
             }
             is HandshakeEvent.SmsFailedToSend -> {
 //                markRetryNeeded(session)
@@ -56,7 +56,7 @@ class ShoutSessionUtils(val context: Context) {
         sessionsDb.insertOrUpdate(session)
     }
 
-    private fun markInvitationReceived(session: ShoutSession) {
+    private fun markInvitationSent(session: ShoutSession) {
         session.localUserHasSentInvitation = true
         sessionsDb.insertOrUpdate(session)
     }
