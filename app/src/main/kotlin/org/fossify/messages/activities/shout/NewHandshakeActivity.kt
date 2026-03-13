@@ -4,6 +4,7 @@ import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
@@ -213,8 +214,8 @@ class NewHandshakeActivity : SimpleActivity() {
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun handleIncomingUIEvent(newEvent: HandshakeEvent) {
-        print("Handling incoming handshake UI event: ${newEvent.toString()}")
-        viewModel.handleIncomingUIEvent(newEvent)
+        Log.d("SHOUT", "Handling incoming handshake UI event: ${newEvent.toString()}")
+        viewModel.handleIncomingUIEvent(newEvent, applicationContext)
     }
 
     private fun setupBackButton() {

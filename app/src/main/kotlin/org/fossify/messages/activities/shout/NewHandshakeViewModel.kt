@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.fossify.commons.extensions.toast
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.shoutSessionsDb
@@ -49,7 +50,7 @@ data class HandshakeUiState (
 )
 
 
-val USE_DEBUG_MESSAGES = false  // TODO: For debugging the handshake, show detailed Toasts of what is happening in the public key exchange.
+val USE_DEBUG_MESSAGES = false
 
 // TODO: Retry button
 
@@ -205,7 +206,6 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
 
-
     // TODO: Support error state but do this outside the view Model.
     suspend fun handleSmsFailedSending(text: String?, address: String?) {
         // TODO: Crashlytics report
@@ -215,9 +215,8 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun handleIncomingUIEvent(event: HandshakeEvent) {
-        refreshSessionAndUI()
+    fun handleIncomingUIEvent(event: HandshakeEvent, context: Context) {
+        refreshSessionAndUI(context)
     }
 
 
@@ -251,7 +250,7 @@ class NewHandshakeViewModel: ViewModel() {
         return incomingHandshakeUtils!!.getVerificationCode(sessionId, isInvitingParty!!)
     }
 
-    private fun refreshSessionAndUI() {
+    private fun refreshSessionAndUI(context: Context) {
 
         viewModelScope.launch(Dispatchers.IO) {
             require (session.id != null) { "Missing session ID "}
@@ -264,7 +263,9 @@ class NewHandshakeViewModel: ViewModel() {
         }
 
         _uiState.update {
-            getNewUIState(session.getSessionState())
+            val newSessionState = session.getSessionState()
+            context.toast(newSessionState.toString())
+            getNewUIState(newSessionState)
         }
 
     }
