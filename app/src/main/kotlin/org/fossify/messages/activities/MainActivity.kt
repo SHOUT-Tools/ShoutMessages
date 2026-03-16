@@ -99,7 +99,6 @@ import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.gisa.shout.dialogs.SecurityWarningAlphaFragment
 import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
-import org.gisa.shout.services.session.ShoutSessionUtils
 import org.gisa.shout.services.session.ShoutVerificationEvent
 
 
@@ -113,7 +112,6 @@ class MainActivity : SimpleActivity() {
     private var shoutSessions: List<ShoutSession> = emptyList()
     private var isShoutModeOn: Boolean = true
     private lateinit var standardizedPhoneNumberUtils: StandardizedPhoneNumberUtils
-    private lateinit var shoutSessionUtils: ShoutSessionUtils
 
     private val binding by viewBinding(ActivityMainBinding::inflate)
 
@@ -790,13 +788,13 @@ class MainActivity : SimpleActivity() {
             is ShoutVerificationEvent -> {
                 Log.d("SHOUT", "Shout verification")
                 lifecycleScope.launch(Dispatchers.IO) {
-                    sessionUtils.markSessionAsVerified(event)
+                    updateSessionAsVerified(event)
                     initMessenger()
                 }
             }
             is HandshakeEvent -> {
                 lifecycleScope.launch(Dispatchers.IO) {
-                    shoutSessionUtils.updateSessionToRememberEvent(event)
+                    updateSessionToRememberEvent(event)
                     outgoingHandshakeUtils.replyIfNeeded(event)
                 }
             }
@@ -805,6 +803,36 @@ class MainActivity : SimpleActivity() {
         }
     }
 
+    private fun updateSessionToRememberEvent(event: HandshakeEvent) {
+
+        when(event) {
+            is HandshakeEvent.PublicKeyCameIn -> {
+                val session = event.session
+                session.remoteUserHasSentPublicKey = true
+                shoutSessionsDb.insertOrUpdate(session)
+            }
+            is HandshakeEvent.InvitationCameIn -> {
+                val session = event.session
+                session.localUserHasSentInvitation = true
+                shoutSessionsDb.insertOrUpdate(session)
+            }
+            is HandshakeEvent.SmsFailedToSend -> {
+//                markRetryNeeded(session)  // TODO
+            }
+            is HandshakeEvent.SmsSent -> {
+                //
+            }
+            else -> {
+                //
+            }
+        }
+
+    }
+
+    private fun updateSessionAsVerified(event: ShoutVerificationEvent) {
+        val session = event.session
+
+    }
     private fun checkWhatsNewDialog() {
         arrayListOf<Release>().apply {
             checkWhatsNew(this, BuildConfig.VERSION_CODE)

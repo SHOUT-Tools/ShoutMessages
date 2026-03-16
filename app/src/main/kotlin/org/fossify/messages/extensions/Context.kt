@@ -102,7 +102,6 @@ import org.gisa.shout.services.images.ImageUtils
 import org.gisa.shout.services.notifications.NotificationUtils
 import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
 import org.gisa.shout.services.sending.OutgoingShoutUtils
-import org.gisa.shout.services.session.ShoutSessionUtils
 
 val Context.config: Config
     get() = Config.newInstance(applicationContext)
@@ -162,9 +161,6 @@ val Context.outgoingHandshakeUtils
 
 val Context.phoneNumberUtils
     get() = StandardizedPhoneNumberUtils(this)
-
-val Context.sessionUtils
-    get() = ShoutSessionUtils(this)
 
 val Context.errorMessageUtils
     get() = ErrorMessageUtils(this)
