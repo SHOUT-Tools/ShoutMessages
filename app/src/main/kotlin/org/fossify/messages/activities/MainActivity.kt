@@ -79,7 +79,6 @@ import org.fossify.messages.extensions.insertOrUpdateConversation
 import org.fossify.messages.extensions.messagesDB
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.phoneNumberUtils
-import org.fossify.messages.extensions.sessionUtils
 import org.fossify.messages.extensions.updateUnreadCountBadge
 import org.fossify.messages.helpers.SEARCHED_MESSAGE_ID
 import org.fossify.messages.helpers.THREAD_ID
@@ -123,7 +122,6 @@ class MainActivity : SimpleActivity() {
         appLaunched(BuildConfig.APPLICATION_ID)
 
         standardizedPhoneNumberUtils = applicationContext.phoneNumberUtils
-        shoutSessionUtils = applicationContext.sessionUtils
 
         setupOptionsMenu()
         refreshMenuItems()
@@ -830,9 +828,11 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun updateSessionAsVerified(event: ShoutVerificationEvent) {
-        val session = event.session
-
+        val latest = shoutSessionsDb.getShoutSession(event.sessionId) ?: throw Error("Could not retrieve session to verify")
+        latest.isVerified = true
+        shoutSessionsDb.insertOrUpdate(latest)
     }
+
     private fun checkWhatsNewDialog() {
         arrayListOf<Release>().apply {
             checkWhatsNew(this, BuildConfig.VERSION_CODE)

@@ -42,7 +42,7 @@ class OutgoingShoutUtils(val context: Context) {
     val sessionsDb by lazy { context.shoutSessionsDb }
     val standardizedPhoneNumberUtils by lazy { context.phoneNumberUtils }
 
-    val settings = context.getSendMessageSettings()
+    val settings by lazy { context.getSendMessageSettings() }
 
     suspend fun sendMessageNormallyOrViaShout(
         text: String,
@@ -82,7 +82,6 @@ class OutgoingShoutUtils(val context: Context) {
         messageId: Long? = null,
         shoutSmsCategory: ShoutSMSCategory
     ): ThreadId {
-//        val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeE164PhoneNumber(addresses.first())
         val phoneNumber = addresses.first()
         val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
             ?: throw Error("Could not get session for outgoing shout message with phone number ${phoneNumber}.")
@@ -94,13 +93,13 @@ class OutgoingShoutUtils(val context: Context) {
         if (text.isNotEmpty()) {
             val textAsSMSParts = transportEncodingUtils.encodeAndEncrypt(text, shoutSmsCategory, session.id)
 
-            for (text in textAsSMSParts) {
+            for (smsText in textAsSMSParts) {
 
 //                validateOutgoingMessage(text, addresses.first())
 
                 messagingUtils.sendSmsMessage(
-                    text = text,
-                    addresses = addresses.toSet(),
+                    text = smsText,
+                    addresses = setOf(phoneNumber),
                     subId = settings.subscriptionId,
                     requireDeliveryReport = settings.deliveryReports,
                     messageId = messageId
