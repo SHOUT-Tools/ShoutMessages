@@ -54,7 +54,6 @@ class OutgoingShoutUtils(val context: Context) {
     ): ThreadId? {
 
         if (isShout) {
-
             return sendChatMessageAsShout(
                 text,
                 addresses,
@@ -80,16 +79,14 @@ class OutgoingShoutUtils(val context: Context) {
         addresses: Set<String>,
         subId: Int,
         attachments: List<Attachment>,
-        messageId: Long? = null,                // TODO: Understand if needed
+        messageId: Long? = null,
         shoutSmsCategory: ShoutSMSCategory
     ): ThreadId {
-        val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeE164PhoneNumber(addresses.first())
-        val session = sessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
+//        val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeE164PhoneNumber(addresses.first())
+        val session = sessionsDb.getShoutSessionWithPhoneNumber(addresses.first())
             ?: throw Error("Could not get session for outgoing shout message with phone number ${standardizedPhoneNumber}.")
 
-        // TODO: Validate phone number
-
-        require(session.id != null) { "Session was missing the ID we needed for sending" }
+        require(session.id != null) { "Session was missing the ID we needed for sending an encrypted message" }
 
         // TODO: Bundle both text and attachment into one Shout sequence. Right now we just do one or the other, text or data message.
 
@@ -98,7 +95,7 @@ class OutgoingShoutUtils(val context: Context) {
 
             for (text in textAsSMSParts) {
 
-                validateOutgoingMessage(text, addresses.first())
+//                validateOutgoingMessage(text, addresses.first())
 
                 messagingUtils.sendSmsMessage(
                     text = text,

@@ -1775,7 +1775,6 @@ class ThreadActivity : SimpleActivity() {
 
             lifecycleScope.launch(Dispatchers.IO) {
 
-
                 outgoingShoutUtils.sendMessageNormallyOrViaShout(
                     text, addresses.toSet(), subscriptionId, attachments, messageToResend, shouldUserSendAsShout()
                 )

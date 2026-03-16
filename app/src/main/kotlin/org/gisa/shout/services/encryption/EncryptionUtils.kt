@@ -27,8 +27,6 @@ typealias EncryptedStringChunk = String
 class EncryptionUtils(val context: Context) {
 
     private val MAX_CONTENT_LENGTH_PER_PART = Constants.ENCODED_SMS_SPLIT_LEN
-    private var shoutRelationshipDb: ShoutSessionsDao = context.shoutSessionsDb
-
     private val VALID_MESSAGE_TYPES = listOf<Int>(0, 1, 2)
 
 
