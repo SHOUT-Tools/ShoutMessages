@@ -83,8 +83,9 @@ class OutgoingShoutUtils(val context: Context) {
         shoutSmsCategory: ShoutSMSCategory
     ): ThreadId {
 //        val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeE164PhoneNumber(addresses.first())
-        val session = sessionsDb.getShoutSessionWithPhoneNumber(addresses.first())
-            ?: throw Error("Could not get session for outgoing shout message with phone number ${standardizedPhoneNumber}.")
+        val phoneNumber = addresses.first()
+        val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
+            ?: throw Error("Could not get session for outgoing shout message with phone number ${phoneNumber}.")
 
         require(session.id != null) { "Session was missing the ID we needed for sending an encrypted message" }
 
@@ -113,10 +114,10 @@ class OutgoingShoutUtils(val context: Context) {
 
         // TODO: If a Shout failed to send, show in UI with, e.g., error badge and greyed-out block
 
-        val threadId = Threads.getOrCreateThreadId(context, standardizedPhoneNumber)
+        val threadId = Threads.getOrCreateThreadId(context, phoneNumber)
 
         if (text.isNotEmpty()) {
-            insertNewShoutForSentChatMessage(text, threadId, standardizedPhoneNumber)
+            insertNewShoutForSentChatMessage(text, threadId, phoneNumber)
         }
         if (attachments.isNotEmpty()) {
             // TODO: Insert new shout for sent image.
