@@ -35,12 +35,12 @@ import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 
 class OutgoingShoutUtils(val context: Context) {
 
-    val transportEncodingUtils = context.transportEncodingUtils
-    val transportDecodingUtils = context.transportDecodingUtils
-    val messagingUtils = context.messagingUtils
-    val chatMessageUtils = context.chatMessageUtils
-    val sessionsDb = context.shoutSessionsDb
-    val standardizedPhoneNumberUtils = context.phoneNumberUtils
+    val transportEncodingUtils by lazy { context.transportEncodingUtils }
+    val transportDecodingUtils by lazy { context.transportDecodingUtils }
+    val messagingUtils by lazy { context.messagingUtils }
+    val chatMessageUtils by lazy { context.chatMessageUtils }
+    val sessionsDb by lazy { context.shoutSessionsDb }
+    val standardizedPhoneNumberUtils by lazy { context.phoneNumberUtils }
 
     val settings = context.getSendMessageSettings()
 
