@@ -21,6 +21,7 @@ import org.gisa.shout.services.content.handlers.ShoutConversationRecord
 import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.shoutSessionsDb
+import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.services.content.handlers.ShoutHandshakeAction
 import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 
@@ -116,7 +117,7 @@ class OutgoingShoutUtils(val context: Context) {
         val threadId = Threads.getOrCreateThreadId(context, phoneNumber)
 
         if (text.isNotEmpty()) {
-            insertNewShoutForSentChatMessage(text, threadId, phoneNumber)
+            insertNewShoutForSentChatMessage(text, threadId, phoneNumber, session)
         }
         if (attachments.isNotEmpty()) {
             // TODO: Insert new shout for sent image.
@@ -128,8 +129,7 @@ class OutgoingShoutUtils(val context: Context) {
 
     // If a Shout conversation has just started we may need to retrieve this
 
-    suspend fun insertNewShoutForSentChatMessage(text: String, threadId: ThreadId, standardizedPhoneNumber: String) {
-        val session = sessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber) ?: throw Error("Could not find Shout session when creating a new Shout ")
+    suspend fun insertNewShoutForSentChatMessage(text: String, threadId: ThreadId, standardizedPhoneNumber: String, session: ShoutSession) {
 
         val newShoutConversation = ShoutConversationRecord(
             threadId,
