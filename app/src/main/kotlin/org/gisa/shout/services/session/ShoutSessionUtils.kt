@@ -44,7 +44,7 @@ class ShoutSessionUtils(val context: Context) {
     private suspend fun markPublicKeyReceived(sessionId: ShoutSessionId) {
         sessionsDb.getShoutSession(sessionId)?.also {
             if (!it.remoteUserHasSentPublicKey) {
-                it.remoteUserHasSentPublicKey = true)
+                it.remoteUserHasSentPublicKey = true
                 sessionsDb.insertOrUpdate(it)
             }
         }
@@ -53,7 +53,7 @@ class ShoutSessionUtils(val context: Context) {
     private suspend fun markInvitationSent(sessionId: ShoutSessionId) {
         sessionsDb.getShoutSession(sessionId)?.also {
             if (!it.localUserHasSentInvitation) {
-                it.localUserHasSentInvitation = true)
+                it.localUserHasSentInvitation = true
                 sessionsDb.insertOrUpdate(it)
             }
         }
