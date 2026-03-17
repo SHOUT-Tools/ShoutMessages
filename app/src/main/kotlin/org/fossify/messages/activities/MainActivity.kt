@@ -79,10 +79,12 @@ import org.fossify.messages.extensions.insertOrUpdateConversation
 import org.fossify.messages.extensions.messagesDB
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.phoneNumberUtils
+import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.extensions.updateUnreadCountBadge
 import org.fossify.messages.helpers.SEARCHED_MESSAGE_ID
 import org.fossify.messages.helpers.THREAD_ID
 import org.fossify.messages.helpers.THREAD_TITLE
+import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.models.Conversation
 import org.fossify.messages.models.Events
 import org.fossify.messages.models.Message
@@ -98,6 +100,7 @@ import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.gisa.shout.dialogs.SecurityWarningAlphaFragment
 import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
+import org.gisa.shout.services.session.ShoutSessionUtils
 import org.gisa.shout.services.session.ShoutVerificationEvent
 
 
@@ -110,6 +113,8 @@ class MainActivity : SimpleActivity() {
     private var bus: EventBus? = null
     private var shoutSessions: List<ShoutSession> = emptyList()
     private var isShoutModeOn: Boolean = true
+    private lateinit var shoutSessionsDb: ShoutSessionsDao
+    private lateinit var shoutSessionUtils: ShoutSessionUtils
     private lateinit var standardizedPhoneNumberUtils: StandardizedPhoneNumberUtils
 
     private val binding by viewBinding(ActivityMainBinding::inflate)
@@ -120,6 +125,10 @@ class MainActivity : SimpleActivity() {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
         appLaunched(BuildConfig.APPLICATION_ID)
+
+
+        shoutSessionsDb = applicationContext.shoutSessionsDb
+        shoutSessionUtils = applicationContext.shoutSessionUtils
 
         standardizedPhoneNumberUtils = applicationContext.phoneNumberUtils
 
@@ -363,7 +372,6 @@ class MainActivity : SimpleActivity() {
             } catch (_: Exception) {
                 ArrayList()
             }
-
 
 
             val archived = try {
@@ -781,8 +789,13 @@ class MainActivity : SimpleActivity() {
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun handleEvent(event: Any) {
+        Log.d("SHOUT", "** Event")
+        Log.d("SHOUT", event.toString())
+
         when(event) {
-            is Events.RefreshMessages -> initMessenger()
+            is Events.RefreshMessages -> {
+                initMessenger()
+            }
             is ShoutVerificationEvent -> {
                 Log.d("SHOUT", "Shout verification")
                 lifecycleScope.launch(Dispatchers.IO) {
@@ -792,40 +805,14 @@ class MainActivity : SimpleActivity() {
             }
             is HandshakeEvent -> {
                 lifecycleScope.launch(Dispatchers.IO) {
-                    updateSessionToRememberEvent(event)
+                    shoutSessionUtils.updateSessionToRememberEvent(event)
                     outgoingHandshakeUtils.replyIfNeeded(event)
                 }
             }
-
             // else: other situations?
         }
     }
 
-    private fun updateSessionToRememberEvent(event: HandshakeEvent) {
-
-        when(event) {
-            is HandshakeEvent.PublicKeyCameIn -> {
-                val session = event.session
-                session.remoteUserHasSentPublicKey = true
-                shoutSessionsDb.insertOrUpdate(session)
-            }
-            is HandshakeEvent.InvitationCameIn -> {
-                val session = event.session
-                session.localUserHasSentInvitation = true
-                shoutSessionsDb.insertOrUpdate(session)
-            }
-            is HandshakeEvent.SmsFailedToSend -> {
-//                markRetryNeeded(session)  // TODO
-            }
-            is HandshakeEvent.SmsSent -> {
-                //
-            }
-            else -> {
-                //
-            }
-        }
-
-    }
 
     private fun updateSessionAsVerified(event: ShoutVerificationEvent) {
         val latest = shoutSessionsDb.getShoutSession(event.sessionId) ?: throw Error("Could not retrieve session to verify")
@@ -850,10 +837,6 @@ class MainActivity : SimpleActivity() {
         } else {
             conversations
         }
-    }
-
-    private fun getAllThreadIds(conversations: List<Conversation>): List<ThreadId> {
-        return conversations.map { it.threadId }
     }
 
     private fun getShoutPhoneNumbers(): List<String> {

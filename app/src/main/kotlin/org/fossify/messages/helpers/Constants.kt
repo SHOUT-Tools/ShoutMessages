@@ -95,10 +95,15 @@ const val PICK_CONTACT_INTENT = 48
 const val BLOCKED_KEYWORDS_EXPORT_DELIMITER = ","
 const val BLOCKED_KEYWORDS_EXPORT_EXTENSION = ".txt"
 
-
+private const val REFRESH_DEBOUNCE_MS = 2000L
+private var lastRefreshTime = 0L
 
 fun refreshMessages() {
-    EventBus.getDefault().post(Events.RefreshMessages())
+    val now = System.currentTimeMillis()
+    if (now - lastRefreshTime > REFRESH_DEBOUNCE_MS) {
+        lastRefreshTime = now
+        EventBus.getDefault().post(Events.RefreshMessages())
+    }
 }
 
 /** Not to be used with real messages persisted in the telephony db. This is for internal use only (e.g. scheduled messages, notification ids etc). */

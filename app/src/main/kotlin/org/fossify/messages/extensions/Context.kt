@@ -102,6 +102,7 @@ import org.gisa.shout.services.images.ImageUtils
 import org.gisa.shout.services.notifications.NotificationUtils
 import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
 import org.gisa.shout.services.sending.OutgoingShoutUtils
+import org.gisa.shout.services.session.ShoutSessionUtils
 
 val Context.config: Config
     get() = Config.newInstance(applicationContext)
@@ -113,6 +114,9 @@ val Context.conversationsDB: ConversationsDao
 
 val Context.shoutSessionsDb: ShoutSessionsDao
     get() = getMessagesDB().ShoutSessionsDao()
+
+val Context.shoutSessionUtils: ShoutSessionUtils
+    get() = ShoutSessionUtils(this)
 
 val Context.attachmentsDB: AttachmentsDao
     get() = getMessagesDB().AttachmentsDao()
