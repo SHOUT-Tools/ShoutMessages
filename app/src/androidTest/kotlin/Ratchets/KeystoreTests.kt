@@ -1,0 +1,41 @@
+package Ratchets
+
+import android.content.Context
+import androidx.test.platform.app.InstrumentationRegistry
+import junit.framework.TestCase
+import org.gisa.shout.handshake.Keystore
+import org.junit.Before
+import org.junit.Test
+import org.operatorfoundation.madh.MADH
+
+class KeystoreTests {
+
+    private lateinit var context: Context
+
+    @Before
+    fun setup() {
+        context = InstrumentationRegistry.getInstrumentation().targetContext
+    }
+
+    @Test
+    fun storeAndRetrieve() {
+        val aliceKeypair = MADH.generateKeypair()
+        val bobKeypair = MADH.generateKeypair()
+
+        val sessionId = 0
+
+        val expectedKeystore = Keystore(
+            sessionId = sessionId,
+            address = "+123456789",
+            publicKey = aliceKeypair.publicKey.bytes,
+            privateKey = aliceKeypair.privateKey.bytes,
+            remotePublicKey = bobKeypair.publicKey.bytes
+        )
+
+        expectedKeystore.save(context)
+
+        val outputKeystore = Keystore.Companion.get(context, sessionId)
+
+        TestCase.assertEquals(expectedKeystore, outputKeystore)
+    }
+}
