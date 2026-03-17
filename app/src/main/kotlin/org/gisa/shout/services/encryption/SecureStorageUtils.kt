@@ -75,7 +75,7 @@ class SecureStorageUtils(val context: Context) {
     }
 
     fun getLongtermRemotePublicKeyForConvo(sessionId: ShoutSessionId): Curve25519PublicKey {
-        val publicEncodedBase64 = getKeyString(ShoutKeyType.PUBLIC_KEY_REMOTE_LONGTERM, sessionId) ?: throw Error("Could not retrieve base64 public key, it was blank.")
+        val publicEncodedBase64 = getKeyString(ShoutKeyType.PUBLIC_KEY_REMOTE_LONGTERM, sessionId) ?: throw Error("Could not retrieve the remote base64 public key, it was blank.")
         val decoded = keyUtils.decode(publicEncodedBase64)
         return Curve25519PublicKey(decoded)
     }

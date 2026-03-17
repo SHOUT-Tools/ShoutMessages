@@ -38,11 +38,8 @@ class TransportEncodingUtils(context: Context) {
     }
 
     fun encodeAndEncryptData(plainBytes: ByteArray, category: ShoutSMSCategory, sessionId: ShoutSessionId): List<SendableShoutString> {
-
         val plainBytesWithContentMetadata = ContentMeta.hitchUpToPlainbytes(plainBytes, category)
-
-        validatePlainBytesWithContentMetadata(plainBytesWithContentMetadata)
-
+//        validatePlainBytesWithContentMetadata(plainBytesWithContentMetadata)
         val ciphertext = encryptionUtils.encryptWithCipher(plainBytesWithContentMetadata, sessionId)
 
         // Note: For demo purposes we've disabled the nonce + auth that

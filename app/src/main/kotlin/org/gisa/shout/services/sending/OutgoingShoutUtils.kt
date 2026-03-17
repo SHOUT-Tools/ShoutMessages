@@ -16,12 +16,14 @@ import org.fossify.messages.models.Attachment
 import org.fossify.messages.models.shout.Shout
 import org.fossify.messages.models.shout.ShoutTransportMeta
 import org.fossify.messages.models.shout.ThreadId
-import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.services.codec.Ciphertext
 import org.gisa.shout.services.content.handlers.ShoutConversationRecord
 import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.shoutSessionsDb
+import org.gisa.shout.models.ShoutSession
+import org.gisa.shout.services.content.handlers.ShoutHandshakeAction
+import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 
 /**
  * These functions add Shoutified encrypted text and data and control messages to the default sending functions in Messaging.
@@ -34,14 +36,14 @@ import org.fossify.messages.extensions.shoutSessionsDb
 
 class OutgoingShoutUtils(val context: Context) {
 
-    val transportEncodingUtils = context.transportEncodingUtils
-    val transportDecodingUtils = context.transportDecodingUtils
-    val messagingUtils = context.messagingUtils
-    val chatMessageUtils = context.chatMessageUtils
-    val shoutSessionsDb = context.shoutSessionsDb
-    val standardizedPhoneNumberUtils = context.phoneNumberUtils
+    val transportEncodingUtils by lazy { context.transportEncodingUtils }
+    val transportDecodingUtils by lazy { context.transportDecodingUtils }
+    val messagingUtils by lazy { context.messagingUtils }
+    val chatMessageUtils by lazy { context.chatMessageUtils }
+    val sessionsDb by lazy { context.shoutSessionsDb }
+    val standardizedPhoneNumberUtils by lazy { context.phoneNumberUtils }
 
-    val settings = context.getSendMessageSettings()
+    val settings by lazy { context.getSendMessageSettings() }
 
     suspend fun sendMessageNormallyOrViaShout(
         text: String,
@@ -53,7 +55,6 @@ class OutgoingShoutUtils(val context: Context) {
     ): ThreadId? {
 
         if (isShout) {
-
             return sendChatMessageAsShout(
                 text,
                 addresses,
@@ -79,29 +80,27 @@ class OutgoingShoutUtils(val context: Context) {
         addresses: Set<String>,
         subId: Int,
         attachments: List<Attachment>,
-        messageId: Long? = null,                // TODO: Understand if needed
+        messageId: Long? = null,
         shoutSmsCategory: ShoutSMSCategory
     ): ThreadId {
-        val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeE164PhoneNumber(addresses.first())
-        val session = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
-            ?: throw Error("Could not get session for outgoing shout message with phone number ${standardizedPhoneNumber}d.")
+        val phoneNumber = addresses.first()
+        val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
+            ?: throw Error("Could not get session for outgoing shout message with phone number ${phoneNumber}.")
 
-        // TODO: Validate phone number
-
-        require(session.id != null) { "Session was missing the ID we needed for sending" }
+        require(session.id != null) { "Session was missing the ID we needed for sending an encrypted message" }
 
         // TODO: Bundle both text and attachment into one Shout sequence. Right now we just do one or the other, text or data message.
 
         if (text.isNotEmpty()) {
             val textAsSMSParts = transportEncodingUtils.encodeAndEncrypt(text, shoutSmsCategory, session.id)
 
-            for (text in textAsSMSParts) {
+            for (smsText in textAsSMSParts) {
 
-                validateOutgoingMessage(text, addresses.first())
+//                validateOutgoingMessage(text, addresses.first())
 
                 messagingUtils.sendSmsMessage(
-                    text = text,
-                    addresses = addresses.toSet(),
+                    text = smsText,
+                    addresses = setOf(phoneNumber),
                     subId = settings.subscriptionId,
                     requireDeliveryReport = settings.deliveryReports,
                     messageId = messageId
@@ -115,10 +114,10 @@ class OutgoingShoutUtils(val context: Context) {
 
         // TODO: If a Shout failed to send, show in UI with, e.g., error badge and greyed-out block
 
-        val threadId = Threads.getOrCreateThreadId(context, standardizedPhoneNumber)
+        val threadId = Threads.getOrCreateThreadId(context, phoneNumber)
 
         if (text.isNotEmpty()) {
-            insertNewShoutForSentChatMessage(text, threadId, standardizedPhoneNumber)
+            insertNewShoutForSentChatMessage(text, threadId, phoneNumber, session)
         }
         if (attachments.isNotEmpty()) {
             // TODO: Insert new shout for sent image.
@@ -130,8 +129,7 @@ class OutgoingShoutUtils(val context: Context) {
 
     // If a Shout conversation has just started we may need to retrieve this
 
-    suspend fun insertNewShoutForSentChatMessage(text: String, threadId: ThreadId, standardizedPhoneNumber: String) {
-        val session = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber) ?: throw Error("Could not find Shout session when creating a new Shout ")
+    suspend fun insertNewShoutForSentChatMessage(text: String, threadId: ThreadId, standardizedPhoneNumber: String, session: ShoutSession) {
 
         val newShoutConversation = ShoutConversationRecord(
             threadId,
@@ -236,5 +234,6 @@ class OutgoingShoutUtils(val context: Context) {
         val newMessagePart = transportDecodingUtils.bodyTextToMessagePart(outgoingString, message = null, phoneNumber = phoneNumber)
         return (newMessagePart != null)
     }
+
 
 }

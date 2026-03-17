@@ -23,10 +23,13 @@ import android.provider.Telephony.ThreadsColumns
 import android.telephony.SubscriptionManager
 import android.text.TextUtils
 import androidx.core.net.toUri
+import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.request.RequestOptions
 import com.google.android.mms.pdu_alt.PduHeaders
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import me.leolin.shortcutbadger.ShortcutBadger
 import org.fossify.commons.extensions.areDigitsOnly
 import org.fossify.commons.extensions.getBlockedNumbers
@@ -112,6 +115,9 @@ val Context.conversationsDB: ConversationsDao
 val Context.shoutSessionsDb: ShoutSessionsDao
     get() = getMessagesDB().ShoutSessionsDao()
 
+val Context.shoutSessionUtils: ShoutSessionUtils
+    get() = ShoutSessionUtils(this)
+
 val Context.attachmentsDB: AttachmentsDao
     get() = getMessagesDB().AttachmentsDao()
 
@@ -159,9 +165,6 @@ val Context.outgoingHandshakeUtils
 
 val Context.phoneNumberUtils
     get() = StandardizedPhoneNumberUtils(this)
-
-val Context.sessionUtils
-    get() = ShoutSessionUtils(this)
 
 val Context.errorMessageUtils
     get() = ErrorMessageUtils(this)
@@ -923,6 +926,7 @@ fun Context.removeAllArchivedConversations(callback: (() -> Unit)? = null) {
     }
 }
 
+
 fun Context.deleteConversation(threadId: Long) {
     var uri = Sms.CONTENT_URI
     val selection = "${Sms.THREAD_ID} = ?"
@@ -940,8 +944,15 @@ fun Context.deleteConversation(threadId: Long) {
         e.printStackTrace()
     }
 
+    val phoneNumber = conversationsDB.getConversationWithThreadId(threadId)?.phoneNumber
     conversationsDB.deleteThreadId(threadId)
     messagesDB.deleteThreadMessages(threadId)
+
+    phoneNumber?.also {
+        shoutSessionsDb.deleteShoutSessionWithPhoneNumber(it)
+    }
+
+
 
     if (config.customNotifications.contains(threadId.toString())) {
         config.removeCustomNotificationsByThreadId(threadId)

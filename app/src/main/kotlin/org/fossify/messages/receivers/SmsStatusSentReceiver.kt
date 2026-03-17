@@ -7,17 +7,12 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.provider.Telephony.Sms
-import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
-import kotlinx.coroutines.coroutineScope
 import org.fossify.commons.extensions.getMyContactsCursor
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.*
 import org.fossify.messages.helpers.refreshMessages
-import org.fossify.messages.models.shout.ThreadId
-import org.gisa.shout.handshake.HandshakeUIEvent
-import org.greenrobot.eventbus.EventBus
 
 /** Handles updating databases and states when a SMS message is sent. */
 

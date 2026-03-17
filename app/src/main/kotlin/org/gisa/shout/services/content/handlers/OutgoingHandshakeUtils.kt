@@ -6,10 +6,13 @@ import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.outgoingShoutUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.shoutSessionsDb
+import org.gisa.shout.handshake.HandshakeEvent
+import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
 import org.gisa.shout.services.session.ShoutHandshakeMessage
+import org.greenrobot.eventbus.EventBus
 import java.util.Base64
 import java.util.UUID
 
@@ -35,16 +38,35 @@ class OutgoingHandshakeUtils(val context: Context) {
     private val sessionsDb = context.shoutSessionsDb
 
 
-    suspend fun performHandshakeAction(event: ShoutHandshakeAction, isInviter: Boolean) {
+    suspend fun performHandshakeAction(action: ShoutHandshakeAction, isInviter: Boolean) {
 
-        if (event is ShoutHandshakeAction.OutgoingHandshakeEvent) {
-            sendHandshakeMessage(event, isInviter)
-            updateShoutSession(event)
+        if (action is ShoutHandshakeAction.OutgoingHandshakeEvent) {
+            sendHandshakeMessage(action, isInviter)
+            updateShoutSessionToRememberOutgoingHandshakeEvent(action)
         }
         else {
             // Incoming handshake event, handled elsewhere
             return
         }
+    }
+
+    fun updateShoutSessionToRememberOutgoingHandshakeEvent(event: ShoutHandshakeAction.OutgoingHandshakeEvent) {
+        val oldSession = sessionsDb.getShoutSession(event.sessionId) ?: throw Error("Could not retrieve session for updating")
+
+        val updatedSession = when(event.action) {
+            ShoutHandshakeCode.INVITE_TO_SHOUT -> {
+                oldSession.copy(
+                    localUserHasSentInvitation = true
+                )
+            }
+            ShoutHandshakeCode.OFFER_PUBLIC_KEY -> {
+                oldSession.copy(
+                    localUserHasSentPublicKey = true
+                )
+            }
+        }
+
+        sessionsDb.insertOrUpdate(updatedSession)
     }
 
 
@@ -76,6 +98,18 @@ class OutgoingHandshakeUtils(val context: Context) {
             address = event.phoneNumber
         )
 
+        when(action) {
+            ShoutHandshakeCode.OFFER_PUBLIC_KEY -> {
+                val latest = sessionsDb.getShoutSession(event.sessionId)
+                latest!!.localUserHasSentPublicKey = true
+                sessionsDb.insertOrUpdate(latest)
+
+            }
+            else -> {
+
+            }
+        }
+
         context.toast(when(action) {
             ShoutHandshakeCode.INVITE_TO_SHOUT -> "You sent an invite to Shout."
             ShoutHandshakeCode.OFFER_PUBLIC_KEY -> {
@@ -87,7 +121,6 @@ class OutgoingHandshakeUtils(val context: Context) {
                 }
             }
         })
-
 
     }
 
@@ -107,23 +140,26 @@ class OutgoingHandshakeUtils(val context: Context) {
         outgoingShoutUtils.sendHandshakeMessage(text, address)
     }
 
-    private fun updateShoutSession(event: ShoutHandshakeAction.OutgoingHandshakeEvent) {
-        val oldSession = sessionsDb.getShoutSession(event.sessionId) ?: throw Error("Could not retrieve session for updating")
+    suspend fun sendPublicKey(session: ShoutSession) {
+        require(session.id != null) { "Session ID was null "}
 
-        val updatedSession = when(event.action) {
-            ShoutHandshakeCode.INVITE_TO_SHOUT -> {
-                oldSession.copy(
-                    localUserHasSentInvitation = true
-                )
+        session.localUserHasSentPublicKey = true                // TODO: DRY with the above
+        sessionsDb.insertOrUpdate(session)
+
+        val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.OFFER_PUBLIC_KEY, session.id, session.phoneNumber)
+        performHandshakeAction(handshakeEvent, true)
+
+    }
+
+    suspend fun replyIfNeeded(event: HandshakeEvent) {
+        when(event) {
+            is HandshakeEvent.PublicKeyCameIn -> {
+                if (event.session.isInviter() && !event.session.localUserHasSentPublicKey) {
+                    sendPublicKey(event.session)
+                }
             }
-            ShoutHandshakeCode.OFFER_PUBLIC_KEY -> {
-                oldSession.copy(
-                    localUserHasSentPublicKey = true
-                )
-            }
+            else -> return
         }
-
-        sessionsDb.insertOrUpdate(updatedSession)
     }
 
 }

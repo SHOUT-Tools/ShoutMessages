@@ -17,7 +17,7 @@ import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants
-import org.gisa.shout.handshake.HandshakeUIEvent
+import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.handshake.OOBImpl
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
@@ -62,7 +62,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         Log.d("SHOUT", "Received incoming handshake event: $message")
 
         when (message) {
-            is ShoutEncodableHandshakeMessage.InvitationToShout ->  handleIncomingInvitation(message, shoutSession, phoneNumber, threadId)
+            is ShoutEncodableHandshakeMessage.InvitationToShout ->  handleIncomingInvitation(message, phoneNumber)
             is ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID -> handleIncomingPublicKey(message, shoutSession!!)
             null -> throw Exception("Could not categorize incoming encoded handshake step")
         }
@@ -73,16 +73,19 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     ***********************************************************************************/
 
     // They have sent us a hash of their public key that we will use later to authenticate the whole public key.
-    private fun handleIncomingInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, session: ShoutSession?, phoneNumber: String, threadId: ThreadId) {
+    private suspend fun handleIncomingInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String) {
         val standardizedPhoneNumber = phoneNumberUtils.standardizeE164PhoneNumber(phoneNumber)
-
-        coroutineScope.launch {
-            val newSessionId = ShoutSession.establishWithContact(context, false, standardizedPhoneNumber, threadId = threadId)
-            require(newSessionId != null) { "We tried to create a shout session with $phoneNumber but no session ID came back" }
-
-            refreshMessages()
-            notifyInvitee(message, phoneNumber, newSessionId)
+        val existingSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
+        if (existingSession != null) {
+//            Log.d("SHOUT", "Deleted an existing shout session that we found.")
+//            shoutSessionsDb.deleteShoutSession(existingSession.id!!)
         }
+
+        val newSessionId = ShoutSession.establishWithContact(context, false, standardizedPhoneNumber)
+        require(newSessionId != null) { "We tried to create a shout session with $phoneNumber but no session ID came back" }
+
+        refreshMessages()
+        notifyInvitee(message, phoneNumber, newSessionId)
     }
 
 
@@ -92,16 +95,15 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
     private suspend fun handleIncomingPublicKey(message: ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID, shoutSession: ShoutSession) {
         stashRemoteKeyAndAgreeOnSecret(message.key, message.sessionId, shoutSession)
-        updateSessionWithPublicKeyCameIn(shoutSession)
-        postPublicKeyCameIn()
+        val updatedSession = updateSessionWithPublicKeyCameIn(shoutSession)
+        postPublicKeyCameIn(updatedSession)
     }
 
-    private suspend fun updateSessionWithPublicKeyCameIn(shoutSession: ShoutSession) {
-        shoutSessionsDb.insertOrUpdate(
-            shoutSession.copy(
-                remoteUserHasSentPublicKey = true
-            )
-        )
+    private suspend fun updateSessionWithPublicKeyCameIn(shoutSession: ShoutSession): ShoutSession {
+        val latestSession = shoutSessionsDb.getShoutSession(shoutSession.id!!) ?: shoutSession
+        latestSession.remoteUserHasSentPublicKey = true
+        shoutSessionsDb.insertOrUpdate(latestSession)
+        return latestSession
     }
 
     // TODO: Think about how to handle situations where there is already a handshake in progress.
@@ -118,19 +120,13 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
     // Begin: Inform UI of updates
 
-    private fun postInviteCameIn() {
-        // TODO: Handle situation where you are already in some other handshake
-        val newEvent = HandshakeUIEvent.InvitationCameIn()
-        EventBus.getDefault().post(newEvent)
-    }
-
-    private fun postPublicKeyCameIn() {
-        val newEvent = HandshakeUIEvent.PublicKeyCameIn()
+    private fun postPublicKeyCameIn(session: ShoutSession) {
+        val newEvent = HandshakeEvent.PublicKeyCameIn(session)
         context.toast("A public key came in.")
         postToEventBus(newEvent)
     }
 
-    private fun postToEventBus(event: HandshakeUIEvent) {
+    private fun postToEventBus(event: HandshakeEvent) {
         EventBus.getDefault().post(event)
     }
 
@@ -166,6 +162,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         shoutSessionId: ShoutSessionId,
     ) {
         val localPrivateKey = securePrefs.getLongtermPrivateKeyForConvo(shoutSessionId)
+
         val messageKey = handshakeKeyUtils.combineKeysIntoSharedSecret(
             localPrivateKey, remotePublicKey)
         if (messageKey == null) {

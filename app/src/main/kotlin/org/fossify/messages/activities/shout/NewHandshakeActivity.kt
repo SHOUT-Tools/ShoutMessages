@@ -4,9 +4,9 @@ import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import androidx.activity.OnBackPressedCallback
-import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -20,7 +20,6 @@ import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.activities.ThreadActivity
 import org.fossify.messages.databinding.ActivityHandshakeBinding
-import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URI
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URIS
@@ -32,10 +31,8 @@ import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.gisa.shout.dialogs.HandshakeCancellationWarningFragment
-import org.gisa.shout.dialogs.SecurityWarningAlphaFragment
-import org.gisa.shout.handshake.HandshakeUIEvent
+import org.gisa.shout.handshake.HandshakeEvent
 import org.greenrobot.eventbus.EventBus
-import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import kotlin.getValue
 
@@ -82,13 +79,11 @@ class NewHandshakeActivity : SimpleActivity() {
 
     override fun onStart() {
         super.onStart()
-        registerForHandshakeEvents()
 
     }
 
     override fun onStop() {
         super.onStop()
-        unregisterFromHandshakeEvents()
     }
 
     override fun onResume() {
@@ -108,14 +103,6 @@ class NewHandshakeActivity : SimpleActivity() {
             }
         }
         return super.onOptionsItemSelected(item)
-    }
-
-    private fun registerForHandshakeEvents() {
-        EventBus.getDefault().register(this)
-    }
-
-    private fun unregisterFromHandshakeEvents() {
-        EventBus.getDefault().unregister(this)
     }
 
     private fun setupHandshakeUI(state: HandshakeUiState) {
@@ -158,7 +145,7 @@ class NewHandshakeActivity : SimpleActivity() {
 
             binding.theyMatchButton.setOnClickListener {
                 // TODO: We should arrive at the shared secret key here, _after_ the OOB step and not before.
-                viewModel.markSessionAsReadyToChat()
+                viewModel.userAcceptedVerification()
                 launchChatActivity(viewModel.phoneNumber!!, "")
             }
             binding.theyDontMatchButton.setOnClickListener {
@@ -196,7 +183,7 @@ class NewHandshakeActivity : SimpleActivity() {
             putExtra(THREAD_TITLE, name)
             putExtra(THREAD_TEXT, body.ifEmpty { intent.getStringExtra(Intent.EXTRA_TEXT) })
             putExtra(THREAD_NUMBER, number)
-            putExtra(EXTRA_SESSION_ID, viewModel.session.id)
+            putExtra(EXTRA_SESSION_ID, viewModel.sessionId)
             putExtra(EXTRA_IS_SHOUT, true)
 
             if (intent.action == Intent.ACTION_SEND && intent.extras?.containsKey(Intent.EXTRA_STREAM) == true) {
@@ -212,12 +199,6 @@ class NewHandshakeActivity : SimpleActivity() {
             finish()
             startActivity(this)
         }
-    }
-
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun handleIncomingUIEvent(newEvent: HandshakeUIEvent) {
-        print("Handling incoming handshake UI event: ${newEvent.toString()}")
-        viewModel.handleIncomingUIEvent(newEvent)
     }
 
     private fun setupBackButton() {

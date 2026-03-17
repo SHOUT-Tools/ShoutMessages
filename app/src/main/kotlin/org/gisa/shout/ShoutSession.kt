@@ -1,6 +1,7 @@
 package org.gisa.shout.models
 
 import android.content.Context
+import android.util.Log
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
@@ -42,7 +43,7 @@ data class ShoutSession (
 
     @ColumnInfo(name="remote_user_sent_public_key") var remoteUserHasSentPublicKey: Boolean = false,
 
-    @ColumnInfo(name="error_state") val errorState: Boolean = false,
+    @ColumnInfo(name="error_state") var errorState: Boolean = false,
 
     @ColumnInfo(name="message_num") var messageNumber: Int?,
 
@@ -52,8 +53,68 @@ data class ShoutSession (
 
     ) {
 
+    enum class SessionState {
+        INVITER_NEEDS_TO_SEND_INVITE,
+        INVITEE_NEEDS_TO_ACCEPT_INVITE,
+
+        INVITER_WAITING_FOR_ACCEPTANCE,
+        INVITEE_WAITING_FOR_PUBLIC_KEY,
+
+        INVITER_NEEDS_TO_SEND_PUBLIC_KEY,
+
+        NEEDS_VERIFICATION,
+        VERIFIED,
+
+        NEEDS_RETRY
+
+    }
+
+    fun getSessionState(): SessionState {
+        if (errorState) {
+            return SessionState.NEEDS_RETRY
+        }
+
+        return if (isInviter()) {
+            getInviterSessionState()
+        } else {
+            getInviteeSessionState()
+        }
+    }
+
+    private fun getInviterSessionState(): SessionState {
+        if (!localUserHasSentInvitation) {
+            return SessionState.INVITER_NEEDS_TO_SEND_INVITE
+        }
+        if (!remoteUserHasSentPublicKey) {
+            return SessionState.INVITER_WAITING_FOR_ACCEPTANCE
+        }
+        if (!localUserHasSentPublicKey) {
+            return SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY
+        }
+        return getVerificationState()
+    }
+
+    private fun getInviteeSessionState(): SessionState {
+        if (!localUserHasSentPublicKey) {
+            return SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE
+        }
+        if (!remoteUserHasSentPublicKey) {
+            return SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY
+        }
+        return getVerificationState()
+    }
+
+    private fun getVerificationState(): SessionState {
+        if (isVerified) { return SessionState.VERIFIED } else { return SessionState.NEEDS_VERIFICATION }
+    }
+
     fun isStillInHandshake(): Boolean {
         return !isVerified
+    }
+
+    fun isVerifying(): Boolean {
+        return remoteUserHasSentPublicKey && localUserHasSentPublicKey && !isVerified
+
     }
 
     fun isInviter(): Boolean {
@@ -112,19 +173,45 @@ data class ShoutSession (
         return "Secure chat."
     }
 
+    fun haveFinishedExchangingKeys(isInvitingParty: Boolean): Boolean {
+
+        if (isInvitingParty) {
+            if (!localUserHasSentInvitation) {
+                Log.d("SHOUT", "You still haven't sent an invite.")
+                return false
+            }
+            if (!remoteUserHasSentPublicKey) {
+                Log.d("SHOUT", "Still waiting for remote public key.")
+                return false
+            }
+            if (!localUserHasSentPublicKey) {
+                Log.d("SHOUT", "You still haven't sent your public key.")
+                return false
+            }
+            return true
+        }
+        else {
+            if (!this.localUserHasSentPublicKey) {
+                Log.d("SHOUT", "You still haven't sent your public key.")
+                return false
+            }
+            if (!this.remoteUserHasSentPublicKey) {
+                Log.d("SHOUT", "The remote user still hasn't sent their public key.")
+                return false
+            }
+            return true
+        }
+    }
+
 
     companion object {
 
-        // TODO: Keep an eye out for places to set ThreadId early!
-        // TODO: This is possibly a premature place to establish the UUIDs? Wait until handshake messages are created
-
-        suspend fun establishWithContact(context: Context, isInviter: Boolean, standardizedPhoneNumber: String, invitationHash: String? = null, threadId: ThreadId? = null): ShoutSessionId? {
+        suspend fun establishWithContact(context: Context, isInviter: Boolean, standardizedPhoneNumber: String, invitationHash: String? = null): ShoutSessionId? {
 
             // TODO: Validate phone numbers to make sure that only E.164 goes in and out here.
 
             val newSession = ShoutSession(
                 id = null,
-                threadId = threadId,
                 createdAt = UtilMisc.timestamp().toInt(),
                 localUserIsInviter = isInviter,
                 invitationHash = invitationHash,
@@ -147,6 +234,8 @@ data class ShoutSession (
             val existingRelationship = context.shoutSessionsDb.getShoutSession(newSessionId)
             return existingRelationship != null
         }
+
+
 
 
     }

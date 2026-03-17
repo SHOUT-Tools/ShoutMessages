@@ -79,7 +79,8 @@ class NewConversationActivity : SimpleActivity() {
         isMaterialActivity = true
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
-        title = getString(R.string.new_conversation)
+        setupDynamicTitle()
+
         updateTextColors(binding.newConversationHolder)
 
         updateMaterialActivityViews(
@@ -101,7 +102,12 @@ class NewConversationActivity : SimpleActivity() {
             initContacts()
         }
 
-        setupCheckboxToggle()
+        if (isShoutEnabled()) {
+            setupShoutFeatures()
+        }
+        else {
+            hideShoutFeatures()
+        }
     }
 
     override fun onResume() {
@@ -110,6 +116,19 @@ class NewConversationActivity : SimpleActivity() {
         binding.noContactsPlaceholder2.setTextColor(getProperPrimaryColor())
         binding.noContactsPlaceholder2.underlineText()
         binding.suggestionsLabel.setTextColor(getProperPrimaryColor())
+        setupDynamicTitle()
+    }
+
+    private fun isShoutEnabled(): Boolean {
+        return intent.getBooleanExtra(EXTRA_IS_SHOUT, false)
+    }
+
+    private fun setupShoutFeatures() {
+        isInShoutMode = true
+    }
+
+    private fun hideShoutFeatures() {
+        isInShoutMode = false
     }
 
     private fun initContacts() {
@@ -163,11 +182,6 @@ class NewConversationActivity : SimpleActivity() {
     }
 
     // For prototype mode.
-    private fun setupCheckboxToggle() {
-        binding.shoutToggle.setOnCheckedChangeListener { _, newState ->
-            isInShoutMode = newState
-        }
-    }
 
     private fun isThirdPartyIntent(): Boolean {
         val result = SmsIntentParser.parse(intent)
@@ -385,6 +399,18 @@ class NewConversationActivity : SimpleActivity() {
         }
 
         startActivity(newIntent)
+    }
+
+    private fun setupDynamicTitle() {
+        val newTitle = if (isShoutEnabled()) {
+            "New Private Conversation"
+        }
+        else {
+            getString(R.string.new_conversation)
+        }
+
+        title = newTitle
+        binding.newConversationToolbar.title = newTitle
     }
 
 
