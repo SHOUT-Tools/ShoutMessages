@@ -365,7 +365,7 @@ class MainActivity : SimpleActivity() {
 
     private fun getCachedConversations() {
         ensureBackgroundThread {
-            val sessions = shoutSessionsDb.getAll()
+            // val sessions = shoutSessionsDb.getAll()
 
             val conversations = try {
                 conversationsDB.getNonArchived().toMutableList() as ArrayList<Conversation>
@@ -383,7 +383,8 @@ class MainActivity : SimpleActivity() {
             updateUnreadCountBadge(conversations)
 
             runOnUiThread {
-                setupConversations(conversations, sessions, cached = true)
+                setupConversations(conversations, cached = true)
+//                setupConversations(conversations, sessions, cached = true)
                 getNewConversations(
                     (conversations + archived).toMutableList() as ArrayList<Conversation>
                 )
@@ -449,11 +450,10 @@ class MainActivity : SimpleActivity() {
             val allConversations = conversationsDB.getNonArchived() as ArrayList<Conversation>
 
             // TODO: Avoid double DB hit
-            val allSessions = shoutSessionsDb.getAll()
-
+//            val allSessions = shoutSessionsDb.getAll()
 
             runOnUiThread {
-                setupConversations(allConversations, allSessions)
+                setupConversations(allConversations)
             }
 
             if (config.appRunCount == 1) {
@@ -492,9 +492,9 @@ class MainActivity : SimpleActivity() {
 
     private fun setupConversations(
         conversations: ArrayList<Conversation>,
-        sessions: List<ShoutSession>,
         cached: Boolean = false,
     ) {
+        val sessions = shoutSessionsDb.getAll()
         val conversationsFilteredForShout = filterConversationsForOnesWithShoutSessions(conversations, sessions)
 
         val sortedConversations = conversationsFilteredForShout
