@@ -4,6 +4,7 @@ import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
@@ -66,7 +67,6 @@ import java.util.Locale
 class NewConversationActivity : SimpleActivity() {
     private var allContacts = ArrayList<SimpleContact>()
     private var privateContacts = ArrayList<SimpleContact>()
-
     private var isInShoutMode: Boolean = true
 
     private lateinit var phoneNumberUtils: StandardizedPhoneNumberUtils
@@ -341,11 +341,14 @@ class NewConversationActivity : SimpleActivity() {
 
         if (isInShoutMode) {
             lifecycleScope.launch(Dispatchers.IO) {
-                val preexistingSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
+                val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
+                val preexistingSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
+
                 if (preexistingSession != null) {
-                    deletePreexistingSession(preexistingSession)  // TODO: Later we can resume and all of that jazz
+                    Log.d("SHOUT", "Tried to start a Shout session with $standardizedPhoneNumber but one was there already")
+                    returnToPreexistingSession(preexistingSession)
                 }
-                val standardizedPhoneNumber = phoneNumberUtils.standardizeE164PhoneNumber(phoneNumber)
+
                 val newSessionId = ShoutSession.establishWithContact(applicationContext, true, standardizedPhoneNumber) ?: throw Error("Could not create new session ID for invitation")
                 session = shoutSessionsDb.getShoutSession(newSessionId) ?: throw Error("Could not retrieve Shout session for handshake")
                 hideKeyboard()
@@ -411,6 +414,15 @@ class NewConversationActivity : SimpleActivity() {
 
         title = newTitle
         binding.newConversationToolbar.title = newTitle
+    }
+
+    private fun returnToPreexistingSession(oldSession: ShoutSession) {
+        if (!oldSession.isVerified) {
+            // Go finish your handshake. Including resetting if necessary.
+        }
+        else {
+            // Go back to your chat.
+        }
     }
 
 
