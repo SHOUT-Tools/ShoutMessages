@@ -4,6 +4,7 @@ import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.net.Uri
 import android.os.Bundle
+import android.provider.Telephony.Threads
 import android.util.Log
 import android.view.WindowManager
 import android.widget.Toast
@@ -360,7 +361,7 @@ class NewConversationActivity : SimpleActivity() {
 
             val threadId = getThreadId(numbers)
 
-            launchChatActivity(number)
+            launchChatActivity(number, name, null)
 
         }
     }
@@ -378,12 +379,14 @@ class NewConversationActivity : SimpleActivity() {
         startActivity(newIntent)
     }
 
-    private fun launchChatActivity(threadId: ThreadId, name: String, session: ShoutSession? = null, body: String? = null, number: String) {
+    private fun launchChatActivity(phoneNumber: String, name: String, session: ShoutSession?) {
+        val threadId = Threads.getOrCreateThreadId(applicationContext, phoneNumber)
+
         Intent(this, ThreadActivity::class.java).apply {
             putExtra(THREAD_ID, threadId)
             putExtra(THREAD_TITLE, name)
-            putExtra(THREAD_TEXT, body.ifEmpty { intent.getStringExtra(Intent.EXTRA_TEXT) })
-            putExtra(THREAD_NUMBER, number)
+//            putExtra(THREAD_TEXT, body.ifEmpty { intent.getStringExtra(Intent.EXTRA_TEXT) })
+            putExtra(THREAD_NUMBER, phoneNumber)
             session?.let { putExtra(EXTRA_SESSION_ID, it.id) }
             putExtra(EXTRA_IS_SHOUT, false)
 
@@ -400,6 +403,7 @@ class NewConversationActivity : SimpleActivity() {
 
             finish()
             startActivity(this)
+         }
         }
 
         private fun setupDynamicTitle() {
@@ -419,10 +423,9 @@ class NewConversationActivity : SimpleActivity() {
                     launchNewShoutSessionActivity(oldSession, name)
                 }
                 else {
-                    launchChatActivity(oldSession, name)
+                    launchChatActivity(oldSession.phoneNumber, name, oldSession)
                 }
         }
-
 
 
         private suspend fun deletePreexistingSession(oldSession: ShoutSession?) {
