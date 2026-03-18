@@ -206,7 +206,7 @@ data class ShoutSession (
 
     companion object {
 
-        suspend fun establishWithContact(context: Context, isInviter: Boolean, standardizedPhoneNumber: String, invitationHash: String? = null): ShoutSessionId? {
+        suspend fun establishWithContact(context: Context, isInviter: Boolean, standardizedPhoneNumber: String, invitationHash: String? = null): ShoutSession? {
 
             // TODO: Validate phone numbers to make sure that only E.164 goes in and out here.
 
@@ -220,14 +220,15 @@ data class ShoutSession (
                 messageNumber = 0,
                 phoneNumber = standardizedPhoneNumber
             )
-            var newId: Long?
+
+            var newlyCreatedSession: ShoutSession?
 
             withContext(Dispatchers.IO) {
-                newId = context.shoutSessionsDb.insertOrUpdate(newSession)
-                context.keyAgreementUtils.issueAndStashKeys(newId)
+                newlyCreatedSession = context.shoutSessionsDb.insertOrUpdate(newSession)
+                context.keyAgreementUtils.issueAndStashKeys(newlyCreatedSession.id!!)
             }
 
-            return newId
+            return newlyCreatedSession
         }
 
         private fun doesSessionExistAlready(newSessionId: ShoutSessionId, context: Context): Boolean {

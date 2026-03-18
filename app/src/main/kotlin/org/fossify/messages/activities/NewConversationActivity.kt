@@ -56,12 +56,14 @@ import org.fossify.messages.helpers.THREAD_NUMBER
 import org.fossify.messages.helpers.THREAD_TEXT
 import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.messaging.isShortCodeWithLetters
+import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
 import java.net.URLDecoder
 import java.util.Locale
+import kotlin.text.ifEmpty
 
 
 class NewConversationActivity : SimpleActivity() {
@@ -180,8 +182,6 @@ class NewConversationActivity : SimpleActivity() {
         binding.contactsLetterFastscrollerThumb.textColor = properPrimaryColor.getContrastColor()
         binding.contactsLetterFastscrollerThumb.thumbColor = properPrimaryColor.getColorStateList()
     }
-
-    // For prototype mode.
 
     private fun isThirdPartyIntent(): Boolean {
         val result = SmsIntentParser.parse(intent)
@@ -346,15 +346,12 @@ class NewConversationActivity : SimpleActivity() {
 
                 if (preexistingSession != null) {
                     Log.d("SHOUT", "Tried to start a Shout session with $standardizedPhoneNumber but one was there already")
-                    returnToPreexistingSession(preexistingSession)
+                    returnToPreexistingSession(preexistingSession, name)
                 }
 
-                val newSessionId = ShoutSession.establishWithContact(applicationContext, true, standardizedPhoneNumber) ?: throw Error("Could not create new session ID for invitation")
-                session = shoutSessionsDb.getShoutSession(newSessionId) ?: throw Error("Could not retrieve Shout session for handshake")
-                hideKeyboard()
-                finish()
-                launchNewShoutSessionActivity(phoneNumber, name, session)
-                return@launch
+                val newSession = ShoutSession.establishWithContact(applicationContext, true, standardizedPhoneNumber) ?: throw Error("Could not create new session ID for invitation")
+
+                launchNewShoutSessionActivity(newSession, name)
             }
         }
         else {
@@ -363,72 +360,75 @@ class NewConversationActivity : SimpleActivity() {
 
             val threadId = getThreadId(numbers)
 
-            Intent(this, ThreadActivity::class.java).apply {
-                putExtra(THREAD_ID, threadId)
-                putExtra(THREAD_TITLE, name)
-                putExtra(THREAD_TEXT, body.ifEmpty { intent.getStringExtra(Intent.EXTRA_TEXT) })
-                putExtra(THREAD_NUMBER, number)
-                session?.let { putExtra(EXTRA_SESSION_ID, it.id) }
-                putExtra(EXTRA_IS_SHOUT, false)
+            launchChatActivity(number)
 
-                if (intent.action == Intent.ACTION_SEND && intent.extras?.containsKey(Intent.EXTRA_STREAM) == true) {
-                    val uri = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
-                    putExtra(THREAD_ATTACHMENT_URI, uri?.toString())
-                } else if (intent.action == Intent.ACTION_SEND_MULTIPLE && intent.extras?.containsKey(
-                        Intent.EXTRA_STREAM
-                    ) == true
-                ) {
-                    val uris = intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)
-                    putExtra(THREAD_ATTACHMENT_URIS, uris)
-                }
-
-                finish()
-                startActivity(this)
-            }
         }
     }
 
     // Sets up a wizard for Shout public key exchange.
     // TODO: Figure out if we need any of the non-default intent actions. I think they're just for attachments
-    private fun launchNewShoutSessionActivity(phoneNumber: String, name: String, session: ShoutSession, body: String = "") {
-        val numbers = phoneNumber.split(";").toSet()
-        val number = if (numbers.size == 1) phoneNumber else Gson().toJson(numbers)
-
+    private fun launchNewShoutSessionActivity(session: ShoutSession, name: String?) {
         val newIntent = Intent(this, NewHandshakeActivity::class.java).apply {
             putExtra(THREAD_TITLE, name)
             putExtra(EXTRA_IS_SHOUT, true)
-            putExtra(EXTRA_PHONE_NUMBER, phoneNumber)
+            putExtra(EXTRA_PHONE_NUMBER, session.phoneNumber)
             putExtra(EXTRA_SESSION_ID, session.id)
         }
-
+        finish()
         startActivity(newIntent)
     }
 
-    private fun setupDynamicTitle() {
-        val newTitle = if (isShoutEnabled()) {
-            "New Private Conversation"
-        }
-        else {
-            getString(R.string.new_conversation)
+    private fun launchChatActivity(threadId: ThreadId, name: String, session: ShoutSession? = null, body: String? = null, number: String) {
+        Intent(this, ThreadActivity::class.java).apply {
+            putExtra(THREAD_ID, threadId)
+            putExtra(THREAD_TITLE, name)
+            putExtra(THREAD_TEXT, body.ifEmpty { intent.getStringExtra(Intent.EXTRA_TEXT) })
+            putExtra(THREAD_NUMBER, number)
+            session?.let { putExtra(EXTRA_SESSION_ID, it.id) }
+            putExtra(EXTRA_IS_SHOUT, false)
+
+            if (intent.action == Intent.ACTION_SEND && intent.extras?.containsKey(Intent.EXTRA_STREAM) == true) {
+                val uri = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
+                putExtra(THREAD_ATTACHMENT_URI, uri?.toString())
+            } else if (intent.action == Intent.ACTION_SEND_MULTIPLE && intent.extras?.containsKey(
+                    Intent.EXTRA_STREAM
+                ) == true
+            ) {
+                val uris = intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)
+                putExtra(THREAD_ATTACHMENT_URIS, uris)
+            }
+
+            finish()
+            startActivity(this)
         }
 
-        title = newTitle
-        binding.newConversationToolbar.title = newTitle
+        private fun setupDynamicTitle() {
+                val newTitle = if (isShoutEnabled()) {
+                    "New Private Conversation"
+                }
+                else {
+                    getString(R.string.new_conversation)
+                }
+
+                title = newTitle
+                binding.newConversationToolbar.title = newTitle
+        }
+
+        private fun returnToPreexistingSession(oldSession: ShoutSession, name: String) {
+                if (!oldSession.isVerified) {
+                    launchNewShoutSessionActivity(oldSession, name)
+                }
+                else {
+                    launchChatActivity(oldSession, name)
+                }
+        }
+
+
+
+        private suspend fun deletePreexistingSession(oldSession: ShoutSession?) {
+                oldSession?.id?.also {
+                    shoutSessionsDb.deleteShoutSession(it)
+                }
+        }
+
     }
-
-    private fun returnToPreexistingSession(oldSession: ShoutSession) {
-        if (!oldSession.isVerified) {
-            // Go finish your handshake. Including resetting if necessary.
-        }
-        else {
-            // Go back to your chat.
-        }
-    }
-
-
-    private suspend fun deletePreexistingSession(oldSession: ShoutSession?) {
-        oldSession?.id?.also {
-            shoutSessionsDb.deleteShoutSession(it)
-        }
-    }
-}
