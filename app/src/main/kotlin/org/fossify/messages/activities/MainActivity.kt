@@ -111,7 +111,7 @@ class MainActivity : SimpleActivity() {
     private var storedFontSize = 0
     private var lastSearchedText = ""
     private var bus: EventBus? = null
-    private var shoutSessions: List<ShoutSession> = emptyList()
+//    private var shoutSessions: List<ShoutSession> = emptyList()
     private var isShoutModeOn: Boolean = true
     private lateinit var shoutSessionsDb: ShoutSessionsDao
     private lateinit var shoutSessionUtils: ShoutSessionUtils
@@ -365,7 +365,7 @@ class MainActivity : SimpleActivity() {
 
     private fun getCachedConversations() {
         ensureBackgroundThread {
-            shoutSessions = shoutSessionsDb.getAll()
+            val sessions = shoutSessionsDb.getAll()
 
             val conversations = try {
                 conversationsDB.getNonArchived().toMutableList() as ArrayList<Conversation>
@@ -383,7 +383,7 @@ class MainActivity : SimpleActivity() {
             updateUnreadCountBadge(conversations)
 
             runOnUiThread {
-                setupConversations(conversations, cached = true)
+                setupConversations(conversations, sessions, cached = true)
                 getNewConversations(
                     (conversations + archived).toMutableList() as ArrayList<Conversation>
                 )
@@ -448,8 +448,12 @@ class MainActivity : SimpleActivity() {
 
             val allConversations = conversationsDB.getNonArchived() as ArrayList<Conversation>
 
+            // TODO: Avoid double DB hit
+            val allSessions = shoutSessionsDb.getAll()
+
+
             runOnUiThread {
-                setupConversations(allConversations)
+                setupConversations(allConversations, allSessions)
             }
 
             if (config.appRunCount == 1) {
@@ -488,10 +492,10 @@ class MainActivity : SimpleActivity() {
 
     private fun setupConversations(
         conversations: ArrayList<Conversation>,
+        sessions: List<ShoutSession>,
         cached: Boolean = false,
     ) {
-
-        val conversationsFilteredForShout = filterConversationsForOnesWithShoutSessions(conversations)
+        val conversationsFilteredForShout = filterConversationsForOnesWithShoutSessions(conversations, sessions)
 
         val sortedConversations = conversationsFilteredForShout
             .sortedWith(
@@ -511,7 +515,7 @@ class MainActivity : SimpleActivity() {
 
         try {
             getOrCreateConversationsAdapter().apply {
-                updateConversations(sortedConversations, shoutSessions) {
+                updateConversations(sortedConversations, sessions) {
                     if (!cached) {
                         showOrHidePlaceholder(currentList.isEmpty())
                     }
@@ -828,19 +832,19 @@ class MainActivity : SimpleActivity() {
 
     // MARK: Shout features
 
-    private fun filterConversationsForOnesWithShoutSessions(conversations: ArrayList<Conversation>): List<Conversation> {
+    private fun filterConversationsForOnesWithShoutSessions(conversations: ArrayList<Conversation>, sessions: List<ShoutSession>): List<Conversation> {
         return if (isShoutModeOn) {
             conversations.filter {
                 val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeE164PhoneNumber(it.phoneNumber)
-                getShoutPhoneNumbers().contains(standardizedPhoneNumber)
+                getShoutPhoneNumbers(sessions).contains(standardizedPhoneNumber)
             } as ArrayList<Conversation>
         } else {
             conversations
         }
     }
 
-    private fun getShoutPhoneNumbers(): List<String> {
-        return shoutSessions.map { session ->
+    private fun getShoutPhoneNumbers(sessions: List<ShoutSession>): List<String> {
+        return sessions.map { session ->
             session.phoneNumber
         }
     }
