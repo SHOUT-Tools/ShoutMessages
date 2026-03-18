@@ -12,7 +12,7 @@ import org.gisa.shout.models.ShoutSessionId
 @Dao
 interface ShoutSessionsDao {
     @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
-    fun insertOrUpdate(shoutSession: ShoutSession): ShoutSession
+    fun insertOrUpdate(shoutSession: ShoutSession): ShoutSessionId
 
     @Query("SELECT * FROM shout_sessions")
     fun getAll(): List<ShoutSession>

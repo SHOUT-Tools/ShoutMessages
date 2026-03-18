@@ -61,6 +61,7 @@ import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.gisa.shout.models.ShoutSession
+import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
 import java.net.URLDecoder
 import java.util.Locale
@@ -350,9 +351,8 @@ class NewConversationActivity : SimpleActivity() {
                     returnToPreexistingSession(preexistingSession, name)
                 }
 
-                val newSession = ShoutSession.establishWithContact(applicationContext, true, standardizedPhoneNumber) ?: throw Error("Could not create new session ID for invitation")
-
-                launchNewShoutSessionActivity(newSession, name)
+                val newSessionId = ShoutSession.establishWithContact(applicationContext, true, standardizedPhoneNumber) ?: throw Error("Could not create new session ID for invitation")
+                launchNewShoutSessionActivity(newSessionId, phoneNumber, name)
             }
         }
         else {
@@ -368,12 +368,12 @@ class NewConversationActivity : SimpleActivity() {
 
     // Sets up a wizard for Shout public key exchange.
     // TODO: Figure out if we need any of the non-default intent actions. I think they're just for attachments
-    private fun launchNewShoutSessionActivity(session: ShoutSession, name: String?) {
+    private fun launchNewShoutSessionActivity(sessionId: ShoutSessionId, phoneNumber: String, name: String?) {
         val newIntent = Intent(this, NewHandshakeActivity::class.java).apply {
             putExtra(THREAD_TITLE, name)
             putExtra(EXTRA_IS_SHOUT, true)
-            putExtra(EXTRA_PHONE_NUMBER, session.phoneNumber)
-            putExtra(EXTRA_SESSION_ID, session.id)
+            putExtra(EXTRA_PHONE_NUMBER, phoneNumber)
+            putExtra(EXTRA_SESSION_ID, sessionId)
         }
         finish()
         startActivity(newIntent)
@@ -420,7 +420,7 @@ class NewConversationActivity : SimpleActivity() {
 
         private fun returnToPreexistingSession(oldSession: ShoutSession, name: String) {
                 if (!oldSession.isVerified) {
-                    launchNewShoutSessionActivity(oldSession, name)
+                    launchNewShoutSessionActivity(oldSession.id!!, oldSession.phoneNumber, name)
                 }
                 else {
                     launchChatActivity(oldSession.phoneNumber, name, oldSession)

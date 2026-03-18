@@ -80,12 +80,12 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 //            shoutSessionsDb.deleteShoutSession(existingSession.id!!)
         }
 
-        val newSession = ShoutSession.establishWithContact(context, false, standardizedPhoneNumber)
-        require(newSession != null) { "We tried to create a shout session with $phoneNumber but no session came back" }
+        val newSessionId = ShoutSession.establishWithContact(context, false, standardizedPhoneNumber)
+        require(newSessionId != null) { "We tried to create a shout session with $phoneNumber but no session came back" }
 
         refreshMessages()
 
-        notifyInvitee(message, phoneNumber, newSession.id!!)
+        notifyInvitee(message, phoneNumber, newSessionId)
     }
 
 
