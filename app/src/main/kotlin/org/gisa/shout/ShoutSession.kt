@@ -227,7 +227,8 @@ data class ShoutSession (
 
             withContext(Dispatchers.IO) {
                 newSessionId = context.shoutSessionsDb.insertOrUpdate(newSession)
-                context.keyAgreementUtils.issueAndStashKeys(sessionId)
+                context.keyAgreementUtils.issueAndStashKeys(newSessionId)
+                return@withContext (newSessionId)
             }
 
             return newSessionId

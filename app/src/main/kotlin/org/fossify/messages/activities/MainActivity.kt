@@ -793,8 +793,8 @@ class MainActivity : SimpleActivity() {
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun handleEvent(event: Any) {
-        Log.d("SHOUT", "** Event")
-        Log.d("SHOUT", event.toString())
+//        Log.d("SHOUT", "** Event")
+//        Log.d("SHOUT", event.toString())
 
         when(event) {
             is Events.RefreshMessages -> {
@@ -818,7 +818,7 @@ class MainActivity : SimpleActivity() {
     }
 
 
-    private fun updateSessionAsVerified(event: ShoutVerificationEvent) {
+    private suspend fun updateSessionAsVerified(event: ShoutVerificationEvent) {
         val latest = shoutSessionsDb.getShoutSession(event.sessionId) ?: throw Error("Could not retrieve session to verify")
         latest.isVerified = true
         shoutSessionsDb.insertOrUpdate(latest)

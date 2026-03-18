@@ -337,8 +337,6 @@ class NewConversationActivity : SimpleActivity() {
     }
 
     private fun launchNextActivity(phoneNumber: String, name: String, body: String = "") {
-        var session: ShoutSession? = null
-
         hideKeyboard()
 
         if (isInShoutMode) {
