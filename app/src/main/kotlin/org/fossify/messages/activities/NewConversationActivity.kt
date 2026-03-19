@@ -346,11 +346,13 @@ class NewConversationActivity : SimpleActivity() {
                 val preexistingSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
 
                 if (preexistingSession != null) {
-                    Log.d("SHOUT", "Tried to start a Shout session with $standardizedPhoneNumber but one was there already")
                     returnToPreexistingSession(preexistingSession, name)
+
+                    askToReplaceSession(preexistingSession)
+                    Log.d("SHOUT", "Tried to start a Shout session with $standardizedPhoneNumber but one was there already")
                 }
 
-                val newSessionId = shoutSessionUtils.establishWithContact(applicationContext, true, standardizedPhoneNumber) ?: throw Error("Could not create new session ID for invitation")
+                val newSessionId = shoutSessionUtils.establishWithContact(true,  standardizedPhoneNumber) ?: throw Error("Could not create new session ID for invitation")
                 launchNewShoutSessionActivity(newSessionId, phoneNumber, name)
             }
         }
@@ -423,6 +425,10 @@ class NewConversationActivity : SimpleActivity() {
             else {
                 launchChatActivity(oldSession.phoneNumber, name, oldSession)
             }
+    }
+
+    private fun askToReplacePreexistingSession() {
+
     }
 
 
