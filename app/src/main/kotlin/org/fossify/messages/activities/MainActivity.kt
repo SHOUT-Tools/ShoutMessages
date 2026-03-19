@@ -93,7 +93,6 @@ import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import org.gisa.shout.models.ShoutSession
-import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
@@ -111,7 +110,7 @@ class MainActivity : SimpleActivity() {
     private var storedFontSize = 0
     private var lastSearchedText = ""
     private var bus: EventBus? = null
-    private var shoutSessions: List<ShoutSession> = emptyList()
+//    private var shoutSessions: List<ShoutSession> = emptyList()
     private var isShoutModeOn: Boolean = true
     private lateinit var shoutSessionsDb: ShoutSessionsDao
     private lateinit var shoutSessionUtils: ShoutSessionUtils
@@ -365,7 +364,9 @@ class MainActivity : SimpleActivity() {
 
     private fun getCachedConversations() {
         ensureBackgroundThread {
-            shoutSessions = shoutSessionsDb.getAll()
+
+            // We do this here because it's right before we go back to the UI thread
+            val sessions = shoutSessionsDb.getAll()
 
             val conversations = try {
                 conversationsDB.getNonArchived().toMutableList() as ArrayList<Conversation>
@@ -383,7 +384,7 @@ class MainActivity : SimpleActivity() {
             updateUnreadCountBadge(conversations)
 
             runOnUiThread {
-                setupConversations(conversations, cached = true)
+                setupConversations(conversations, sessions, cached = true)
                 getNewConversations(
                     (conversations + archived).toMutableList() as ArrayList<Conversation>
                 )
@@ -448,8 +449,11 @@ class MainActivity : SimpleActivity() {
 
             val allConversations = conversationsDB.getNonArchived() as ArrayList<Conversation>
 
+            // TODO: Avoid double DB hit
+            val allSessions = shoutSessionsDb.getAll()
+
             runOnUiThread {
-                setupConversations(allConversations)
+                setupConversations(allConversations, allSessions)
             }
 
             if (config.appRunCount == 1) {
@@ -488,10 +492,10 @@ class MainActivity : SimpleActivity() {
 
     private fun setupConversations(
         conversations: ArrayList<Conversation>,
+        sessions: List<ShoutSession>,
         cached: Boolean = false,
     ) {
-
-        val conversationsFilteredForShout = filterConversationsForOnesWithShoutSessions(conversations)
+        val conversationsFilteredForShout = filterConversationsForOnesWithShoutSessions(conversations, sessions)
 
         val sortedConversations = conversationsFilteredForShout
             .sortedWith(
@@ -511,7 +515,7 @@ class MainActivity : SimpleActivity() {
 
         try {
             getOrCreateConversationsAdapter().apply {
-                updateConversations(sortedConversations, shoutSessions) {
+                updateConversations(sortedConversations, sessions) {
                     if (!cached) {
                         showOrHidePlaceholder(currentList.isEmpty())
                     }
@@ -789,8 +793,8 @@ class MainActivity : SimpleActivity() {
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun handleEvent(event: Any) {
-        Log.d("SHOUT", "** Event")
-        Log.d("SHOUT", event.toString())
+//        Log.d("SHOUT", "** Event")
+//        Log.d("SHOUT", event.toString())
 
         when(event) {
             is Events.RefreshMessages -> {
@@ -814,7 +818,7 @@ class MainActivity : SimpleActivity() {
     }
 
 
-    private fun updateSessionAsVerified(event: ShoutVerificationEvent) {
+    private suspend fun updateSessionAsVerified(event: ShoutVerificationEvent) {
         val latest = shoutSessionsDb.getShoutSession(event.sessionId) ?: throw Error("Could not retrieve session to verify")
         latest.isVerified = true
         shoutSessionsDb.insertOrUpdate(latest)
@@ -828,25 +832,25 @@ class MainActivity : SimpleActivity() {
 
     // MARK: Shout features
 
-    private fun filterConversationsForOnesWithShoutSessions(conversations: ArrayList<Conversation>): List<Conversation> {
+    private fun filterConversationsForOnesWithShoutSessions(conversations: ArrayList<Conversation>, sessions: List<ShoutSession>): List<Conversation> {
         return if (isShoutModeOn) {
             conversations.filter {
-                val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeE164PhoneNumber(it.phoneNumber)
-                getShoutPhoneNumbers().contains(standardizedPhoneNumber)
+                val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeIntoE164(it.phoneNumber)
+                getShoutPhoneNumbers(sessions).contains(standardizedPhoneNumber)
             } as ArrayList<Conversation>
         } else {
             conversations
         }
     }
 
-    private fun getShoutPhoneNumbers(): List<String> {
-        return shoutSessions.map { session ->
+    private fun getShoutPhoneNumbers(sessions: List<ShoutSession>): List<String> {
+        return sessions.map { session ->
             session.phoneNumber
         }
     }
 
     private suspend fun getShoutSessionForPhoneNumber(phoneNumber: String): ShoutSession? {
-        val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeE164PhoneNumber(phoneNumber)
+        val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeIntoE164(phoneNumber)
         val foundSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
         return foundSession
     }

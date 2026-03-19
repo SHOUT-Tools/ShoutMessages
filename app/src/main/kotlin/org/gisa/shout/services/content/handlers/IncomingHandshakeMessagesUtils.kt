@@ -7,7 +7,6 @@ import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
 import org.fossify.commons.extensions.toast
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.notificationUtils
@@ -74,18 +73,26 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
     // They have sent us a hash of their public key that we will use later to authenticate the whole public key.
     private suspend fun handleIncomingInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String) {
-        val standardizedPhoneNumber = phoneNumberUtils.standardizeE164PhoneNumber(phoneNumber)
+        val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
         val existingSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
         if (existingSession != null) {
-//            Log.d("SHOUT", "Deleted an existing shout session that we found.")
+            returnToExistingHandshakeUI(
+                message = TODO(),
+                session = TODO(),
+                phoneNumber = TODO()
+            )
+
+        //            Log.d("SHOUT", "Deleted an existing shout session that we found.")
 //            shoutSessionsDb.deleteShoutSession(existingSession.id!!)
         }
 
         val newSessionId = ShoutSession.establishWithContact(context, false, standardizedPhoneNumber)
-        require(newSessionId != null) { "We tried to create a shout session with $phoneNumber but no session ID came back" }
+        require(newSessionId != null) { "We tried to create a shout session with $phoneNumber but no session came back" }
 
         refreshMessages()
-        notifyInvitee(message, phoneNumber, newSessionId)
+
+        val name = standardizedPhoneNumber // TODO: Better idea for this?
+        notifyInvitee(message, phoneNumber, newSessionId, name)
     }
 
 
@@ -108,11 +115,13 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
     // TODO: Think about how to handle situations where there is already a handshake in progress.
 
-    private fun notifyUserOfInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, sessionId: ShoutSessionId) {
+    private fun notifyUserOfInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, sessionId: ShoutSessionId, name: String) {
+
         print("Notifying user of invitation to Shout")
         notificationUtils.notifyUserOfInvitationToShout(
             message,
             phoneNumber,
+            name,
             sessionId
         )
 
@@ -134,9 +143,8 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     // Begin: Notifications
 
 
-    // TODO: Potentially take the user there automatically if they are not already in a handshake
-    private fun notifyInvitee(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, sessionId: ShoutSessionId) {
-        notifyUserOfInvitation(message, phoneNumber, sessionId) // with notification action for entering handshake activity
+    private fun notifyInvitee(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, sessionId: ShoutSessionId, name: String) {
+        notifyUserOfInvitation(message, phoneNumber, sessionId, name) // with notification action for entering handshake activity
 
     // TODO: And also, likewise, show in the main activity UI that this contact on our list is now trying to start Shout?
     }

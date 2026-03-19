@@ -67,9 +67,12 @@ class NotificationUtils(val context: Context) {
     }
 
     // TODO: Add name parameter
+    // TODO: If you're already in a session? If it's validated, don't send the notification.
+
     fun notifyUserOfInvitationToShout(
             message: ShoutEncodableHandshakeMessage.InvitationToShout,
             phoneNumber: String,
+            name: String,
             sessionId: ShoutSessionId?
         ) {
         Log.d("Shout", "Notifying user of invitation to Shout")
