@@ -75,6 +75,7 @@ class NotificationUtils(val context: Context) {
             name: String,
             sessionId: ShoutSessionId?
         ) {
+
         Log.d("Shout", "Notifying user of invitation to Shout")
         val sender = phoneNumber // TODO: Make this smarter
         val channelId = Constants.SHOUT_HANDSHAKE_CHANNEL
@@ -119,7 +120,6 @@ class NotificationUtils(val context: Context) {
     // Incrementing notification ID
 
     private fun getNotificationId(): Int {
-        val now = Date()
         val id = System.currentTimeMillis().toInt()
         return id
     }

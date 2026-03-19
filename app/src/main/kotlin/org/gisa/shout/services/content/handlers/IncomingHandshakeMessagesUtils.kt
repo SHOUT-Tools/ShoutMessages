@@ -76,14 +76,12 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
         val existingSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
         if (existingSession != null) {
+
             returnToExistingHandshakeUI(
                 message = TODO(),
                 session = TODO(),
                 phoneNumber = TODO()
             )
-
-        //            Log.d("SHOUT", "Deleted an existing shout session that we found.")
-//            shoutSessionsDb.deleteShoutSession(existingSession.id!!)
         }
 
         val newSessionId = ShoutSession.establishWithContact(context, false, standardizedPhoneNumber)
@@ -92,7 +90,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         refreshMessages()
 
         val name = standardizedPhoneNumber // TODO: Better idea for this?
-        notifyInvitee(message, phoneNumber, newSessionId, name)
+        notifyUserOfInvitation(message, phoneNumber, newSessionId, name) // with notification action for entering handshake activity
     }
 
 
@@ -143,13 +141,6 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     // Begin: Notifications
 
 
-    private fun notifyInvitee(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, sessionId: ShoutSessionId, name: String) {
-        notifyUserOfInvitation(message, phoneNumber, sessionId, name) // with notification action for entering handshake activity
-
-    // TODO: And also, likewise, show in the main activity UI that this contact on our list is now trying to start Shout?
-    }
-
-
     // Begin: Bookkeeping of keys
 
     // TODO: Stash both session UUIDS.
@@ -177,6 +168,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
             throw Error("Trouble combining keys into shared secret")
         } else {
             securePrefs.putLatestMessageKey(messageKey, shoutSessionId)
+        }
     }
 
     // Begin: Edge cases

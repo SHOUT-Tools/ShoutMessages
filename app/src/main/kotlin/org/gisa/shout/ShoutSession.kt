@@ -208,6 +208,12 @@ data class ShoutSession (
 
         suspend fun establishWithContact(context: Context, isInviter: Boolean, standardizedPhoneNumber: String, invitationHash: String? = null): ShoutSessionId? {
 
+            val preexistingSession = getPreexistingSession(standardizedPhoneNumber, context)
+            if (preexistingSession != null) {
+                Log.d("SHOUT", "Tried to start a Shout conversation but a session existed already.")
+                return null
+            }
+
             var newSessionId: ShoutSessionId? = null
 
             // TODO: Validate phone numbers to make sure that only E.164 goes in and out here.
@@ -235,9 +241,9 @@ data class ShoutSession (
 
         }
 
-        private fun doesSessionExistAlready(newSessionId: ShoutSessionId, context: Context): Boolean {
-            val existingRelationship = context.shoutSessionsDb.getShoutSession(newSessionId)
-            return existingRelationship != null
+        private fun getPreexistingSession(standardizedPhoneNumber: String, context: Context): ShoutSession? {
+            val existingSession = context.shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
+            return existingSession
         }
 
 
