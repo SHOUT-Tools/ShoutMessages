@@ -25,6 +25,7 @@ import org.fossify.messages.R
 import org.fossify.messages.activities.shout.NewHandshakeActivity
 import org.fossify.messages.extensions.getNameFromAddress
 import org.fossify.messages.extensions.notificationHelper
+import org.fossify.messages.helpers.THREAD_TITLE
 import org.gisa.shout.Constants
 import org.gisa.shout.Constants.EXTRA_ADDRESS
 import org.gisa.shout.Constants.EXTRA_INVITATION_HASH
@@ -90,6 +91,7 @@ class NotificationUtils(val context: Context) {
             putExtra(EXTRA_INVITATION_HASH, message.invitationHash)
             putExtra(EXTRA_IS_INVITING_PARTY, false)
             putExtra(EXTRA_SESSION_ID, sessionId)
+            putExtra(THREAD_TITLE, name)
         }
 
         val pendingIntent = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
@@ -139,5 +141,7 @@ class NotificationUtils(val context: Context) {
             context.notificationManager.createNotificationChannel(this)
         }
     }
+
+
 
 }

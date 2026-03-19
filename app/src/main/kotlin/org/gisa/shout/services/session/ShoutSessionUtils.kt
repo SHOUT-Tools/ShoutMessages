@@ -1,10 +1,23 @@
 package org.gisa.shout.services.session
 
 import android.content.Context
+import android.content.Intent
+import android.content.Intent.EXTRA_PHONE_NUMBER
+import android.util.Log
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.fossify.messages.activities.shout.NewHandshakeActivity
+import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.shoutSessionsDb
+import org.fossify.messages.helpers.THREAD_TITLE
+import org.fossify.messages.models.Conversation
+import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
+import org.gisa.shout.Constants.EXTRA_SESSION_ID
+import org.gisa.shout.UtilMisc
 import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
+import java.util.UUID
 
 // TODO: Interface to make sure the same events are supported here as in the handshake viewModel.
 
@@ -74,4 +87,54 @@ class ShoutSessionUtils(val context: Context) {
 //        sessionsDb.insertOrUpdate(session)
     }
 
+    suspend fun establishWithContact(context: Context, isInviter: Boolean, standardizedPhoneNumber: String, invitationHash: String? = null): ShoutSessionId? {
+
+        val preexistingSession = getPreexistingSession(standardizedPhoneNumber, context)
+        if (preexistingSession != null) {
+            Log.d("SHOUT", "Tried to start a Shout conversation but a session existed already.")
+            return null
+        }
+
+        var newSessionId: ShoutSessionId? = null
+
+        // TODO: Validate phone numbers to make sure that only E.164 goes in and out here.
+
+        val newSession = ShoutSession(
+            id = null,
+            createdAt = UtilMisc.timestamp().toInt(),
+            localUserIsInviter = isInviter,
+            invitationHash = invitationHash,
+            localSessionUuid = UUID.randomUUID().toString(),
+            remoteSessionUuid = null,
+            messageNumber = 0,
+            phoneNumber = standardizedPhoneNumber
+        )
+
+        var newlyCreatedSession: ShoutSession?
+
+        withContext(Dispatchers.IO) {
+            newSessionId = context.shoutSessionsDb.insertOrUpdate(newSession)
+            context.keyAgreementUtils.issueAndStashKeys(newSessionId)
+            return@withContext (newSessionId)
+        }
+
+        return newSessionId
+
+    }
+
+    private fun getPreexistingSession(standardizedPhoneNumber: String, context: Context): ShoutSession? {
+        val existingSession = context.shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
+        return existingSession
+    }
+
+    fun startOrResumeHandshake(conversation: Conversation, session: ShoutSession)
+    {
+        val intent = Intent(context, NewHandshakeActivity::class.java).apply {
+            putExtra(EXTRA_PHONE_NUMBER, conversation.phoneNumber)        // TODO: Right?
+            putExtra(THREAD_TITLE, conversation.title)
+            putExtra(EXTRA_IS_INVITING_PARTY, session.localUserIsInviter)
+            putExtra(EXTRA_SESSION_ID, session.id)
+        }
+        context.startActivity(intent)
+    }
 }

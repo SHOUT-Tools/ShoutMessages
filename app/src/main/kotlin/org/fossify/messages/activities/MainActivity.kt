@@ -578,7 +578,7 @@ class MainActivity : SimpleActivity() {
             val isOnShoutTab = tabIsInShoutMode()
 
             if (isOnShoutTab && session != null && session.isStillInHandshake()) {
-                startOrResumeHandshake(conversation, session)
+                shoutSessionUtils.startOrResumeHandshake(conversation, session)
                 return@launch
             }
             else {
@@ -863,16 +863,7 @@ class MainActivity : SimpleActivity() {
 
     // TODO: Put this in a util so it is not repeated from NotificationUtils
 
-    private fun startOrResumeHandshake(conversation: Conversation, session: ShoutSession) {
-
-        val intent = Intent(applicationContext, NewHandshakeActivity::class.java).apply {
-            putExtra(EXTRA_PHONE_NUMBER, conversation.phoneNumber)        // TODO: Right?
-            putExtra(THREAD_TITLE, conversation.title)
-            putExtra(EXTRA_IS_INVITING_PARTY, session.localUserIsInviter)
-            putExtra(EXTRA_SESSION_ID, session.id)
-        }
-        startActivity(intent)
-    }
+    notificationUtils.startOrResumeHandshake(conversation: Conversation, session: ShoutSession)
 
     private fun tabIsInShoutMode(): Boolean {
         return binding.tabLayout.selectedTabPosition == 0
