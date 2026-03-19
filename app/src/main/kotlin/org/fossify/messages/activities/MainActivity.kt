@@ -3,7 +3,6 @@ package org.fossify.messages.activities
 import android.annotation.SuppressLint
 import android.app.role.RoleManager
 import android.content.Intent
-import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
@@ -862,8 +861,6 @@ class MainActivity : SimpleActivity() {
     }
 
     // TODO: Put this in a util so it is not repeated from NotificationUtils
-
-    notificationUtils.startOrResumeHandshake(conversation: Conversation, session: ShoutSession)
 
     private fun tabIsInShoutMode(): Boolean {
         return binding.tabLayout.selectedTabPosition == 0

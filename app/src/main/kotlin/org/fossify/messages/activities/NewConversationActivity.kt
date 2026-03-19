@@ -48,6 +48,7 @@ import org.fossify.messages.databinding.ActivityNewConversationBinding
 import org.fossify.messages.databinding.ItemSuggestedContactBinding
 import org.fossify.messages.extensions.getSuggestedContacts
 import org.fossify.messages.extensions.getThreadId
+import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.helpers.SmsIntentParser
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URI
@@ -349,7 +350,7 @@ class NewConversationActivity : SimpleActivity() {
                     returnToPreexistingSession(preexistingSession, name)
                 }
 
-                val newSessionId = ShoutSession.establishWithContact(applicationContext, true, standardizedPhoneNumber) ?: throw Error("Could not create new session ID for invitation")
+                val newSessionId = shoutSessionUtils.establishWithContact(applicationContext, true, standardizedPhoneNumber) ?: throw Error("Could not create new session ID for invitation")
                 launchNewShoutSessionActivity(newSessionId, phoneNumber, name)
             }
         }

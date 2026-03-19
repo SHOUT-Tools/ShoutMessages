@@ -87,7 +87,7 @@ class ShoutSessionUtils(val context: Context) {
 //        sessionsDb.insertOrUpdate(session)
     }
 
-    suspend fun establishWithContact(context: Context, isInviter: Boolean, standardizedPhoneNumber: String, invitationHash: String? = null): ShoutSessionId? {
+    suspend fun establishWithContact(isInviter: Boolean, standardizedPhoneNumber: String, invitationHash: String? = null): ShoutSessionId? {
 
         val preexistingSession = getPreexistingSession(standardizedPhoneNumber, context)
         if (preexistingSession != null) {

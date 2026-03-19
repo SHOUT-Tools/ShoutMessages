@@ -12,16 +12,17 @@ import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.notificationUtils
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.securePrefs
+import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.shout.ThreadId
-import org.gisa.shout.Constants
 import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.handshake.OOBImpl
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
+import org.gisa.shout.services.session.SessionEvents
 import org.greenrobot.eventbus.EventBus
 import org.operatorfoundation.madh.Curve25519PublicKey
 import java.util.UUID
@@ -43,7 +44,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     val shoutSessionsDb = context.shoutSessionsDb
     val securePrefs = context.securePrefs
     val phoneNumberUtils = context.phoneNumberUtils
-    val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob()) // Per https://stackoverflow.com/questions/68164790/how-to-get-coroutine-scope-in-lower-level-manager-class
+    val shoutSessionUtils = context.shoutSessionUtils
 
     // Starting point for incoming handshake messages
     // The sessionID is optional only if it is an initial invitation message
@@ -76,21 +77,25 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
         val existingSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
         if (existingSession != null) {
-
-            returnToExistingHandshakeUI(
-                message = TODO(),
-                session = TODO(),
-                phoneNumber = TODO()
-            )
+            resetAndBeginNewSession(message, phoneNumber, existingSession)
         }
 
-        val newSessionId = ShoutSession.establishWithContact(context, false, standardizedPhoneNumber)
+        val newSessionId = shoutSessionUtils.establishWithContact(false, standardizedPhoneNumber)
         require(newSessionId != null) { "We tried to create a shout session with $phoneNumber but no session came back" }
 
         refreshMessages()
 
         val name = standardizedPhoneNumber // TODO: Better idea for this?
         notifyUserOfInvitation(message, phoneNumber, newSessionId, name) // with notification action for entering handshake activity
+    }
+
+    private suspend fun resetAndBeginNewSession(message : ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, existingSession: ShoutSession) {
+        Log.d("SHOUT", "Resetting and beginning a new session.")
+        existingSession.id?.also {
+            shoutSessionsDb.deleteShoutSession(it)
+        }
+        shoutSessionUtils.establishWithContact(false, phoneNumber)
+        postResetEvent()
     }
 
 
@@ -204,6 +209,10 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         )
 
         return OOBImpl.getEmojis(calculation)
+    }
+
+    private fun postResetEvent() {
+        EventBus.getDefault().post(SessionEvents.InvalidateSession())
     }
 
 }
