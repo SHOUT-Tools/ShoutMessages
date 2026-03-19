@@ -1,4 +1,7 @@
+import android.R.attr.phoneNumber
+import android.content.Context
 import android.graphics.ColorSpace.match
+import android.telephony.SubscriptionManager
 import android.view.View
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.UiController
@@ -25,6 +28,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import junit.framework.TestCase.assertNotNull
+import junit.framework.TestCase.fail
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -33,6 +37,10 @@ import kotlinx.coroutines.test.setMain
 import org.fossify.messages.R
 import org.fossify.messages.activities.MainActivity
 import org.fossify.messages.activities.shout.NewHandshakeActivity
+import org.fossify.messages.extensions.showReceivedMessageNotification
+import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
+import org.gisa.shout.services.content.handlers.IncomingHandshakeMessagesUtils
+import org.gisa.shout.services.notifications.NotificationUtils
 import org.hamcrest.Matcher
 import org.junit.After
 import org.junit.Before
@@ -50,40 +58,13 @@ class HandshakeUITests() {
 
     val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
 
-    val address = "+237690663592"
+    val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
 
-    @OptIn(ExperimentalCoroutinesApi::class)
+//    val addresses = arrayOf("+15555215556", "+15555215558")
+//    val address = "+15551234567"
+
     @Before
     fun setup() {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
-//        Intents.init()
-    }
-
-    @OptIn(ExperimentalCoroutinesApi::class)
-    @After
-    fun tearDown() {
-        Dispatchers.resetMain()
-    }
-
-    fun waitForView(viewMatcher: Matcher<View>, timeout: Long = 5000): ViewInteraction {
-        val startTime = System.currentTimeMillis()
-        val endTime = startTime + timeout
-
-        do {
-            try {
-                val interaction = onView(viewMatcher)
-                interaction.check(matches(isDisplayed()))
-                return interaction // Found it!
-            } catch (e: Exception) {
-                Thread.sleep(100) // Small polling interval
-            }
-        } while (System.currentTimeMillis() < endTime)
-
-        throw Exception("Timed out waiting for view $viewMatcher")
-    }
-
-    @Test
-    fun handshakeInvitationTest() {
         val defaultSmsDialog = device.wait(
             Until.hasObject(By.textContains("Set Messages_debug as your default SMS app?")),
             3000
@@ -104,6 +85,13 @@ class HandshakeUITests() {
         if(securityDialog) {
             onView(withText("OK, I understand")).perform(click())
         }
+    }
+
+
+    @Test
+    fun handshakeInvitationTest() {
+        val address = getEmulatorPhoneNumber(context)
+//        val address = addresses.filterNot{  myNumber == it }.first()
 
         onView(withId(R.id.no_conversations_placeholder_2))
             .perform(click())
@@ -121,10 +109,61 @@ class HandshakeUITests() {
             .check(matches(isDisplayed()))
             .perform(click())
 
-        waitForView(withText("Processing..."), timeout = 5000)
         onView(withText("Processing...")).check(matches(isDisplayed()))
         onView(withText("You've started a secure chat with $address. Waiting for them to accept the invite."))
             .check(matches(isDisplayed()))
+
+        Thread.sleep(5000)
     }
+
+    @Test
+    fun handshakeAcceptanceTest() {
+        val expectedTitle = "Invitation to a secure Shout chat"
+        val expectedText = "has invited you to set up a private conversation."
+
+//        val handshakePayload = ByteArray(64)
+//        val message = ShoutEncodableHandshakeMessage.decode(handshakePayload)
+//        val address = getEmulatorPhoneNumber(context)
+//        IncomingHandshakeMessagesUtils(context).handleMessageBody()
+
+        val timeout = 20000L // 10 seconds
+
+        device.openNotification()
+
+        val notificationFound = device.wait(
+            Until.hasObject(By.textContains(expectedTitle)),
+            timeout
+        )
+
+        if (notificationFound) {
+            val notification = device.findObject(By.textContains(expectedText))
+            notification.click()
+
+            onView(withText("Accept Invite"))
+                .check(matches(isDisplayed()))
+            onView(withText("Press the button to accept this invitation to a secure Shout chat."))
+                .check(matches(isDisplayed()))
+            onView(withText("Accept invitation"))
+                .check(matches(isDisplayed()))
+                .perform(click())
+        } else {
+            fail("Notification with text '$expectedTitle' did not appear within $timeout ms")
+        }
+    }
+
+    fun getEmulatorPhoneNumber(context: Context): String? {
+        val subscriptionManager = context.getSystemService(Context.TELEPHONY_SUBSCRIPTION_SERVICE) as SubscriptionManager
+        try {
+            val info = subscriptionManager.activeSubscriptionInfoList
+            if (info != null && info.isNotEmpty()) {
+                return info[0].number
+            }
+        } catch (e: SecurityException) {
+            e.printStackTrace()
+        }
+
+        return "Number Not Found"
+    }
+
 
 }
