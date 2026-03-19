@@ -365,7 +365,6 @@ class NewConversationActivity : SimpleActivity() {
     }
 
     // Sets up a wizard for Shout public key exchange.
-    // TODO: Figure out if we need any of the non-default intent actions. I think they're just for attachments
     private fun launchNewShoutSessionActivity(sessionId: ShoutSessionId, phoneNumber: String, name: String?) {
         val newIntent = Intent(this, NewHandshakeActivity::class.java).apply {
             putExtra(THREAD_TITLE, name)
@@ -404,32 +403,32 @@ class NewConversationActivity : SimpleActivity() {
          }
         }
 
-        private fun setupDynamicTitle() {
-                val newTitle = if (isShoutEnabled()) {
-                    "New Private Conversation"
-                }
-                else {
-                    getString(R.string.new_conversation)
-                }
+    private fun setupDynamicTitle() {
+            val newTitle = if (isShoutEnabled()) {
+                "New Private Conversation"
+            }
+            else {
+                getString(R.string.new_conversation)
+            }
 
-                title = newTitle
-                binding.newConversationToolbar.title = newTitle
-        }
-
-        private fun returnToPreexistingSession(oldSession: ShoutSession, name: String) {
-                if (!oldSession.isVerified) {
-                    launchNewShoutSessionActivity(oldSession.id!!, oldSession.phoneNumber, name)
-                }
-                else {
-                    launchChatActivity(oldSession.phoneNumber, name, oldSession)
-                }
-        }
-
-
-        private suspend fun deletePreexistingSession(oldSession: ShoutSession?) {
-                oldSession?.id?.also {
-                    shoutSessionsDb.deleteShoutSession(it)
-                }
-        }
-
+            title = newTitle
+            binding.newConversationToolbar.title = newTitle
     }
+
+    private fun returnToPreexistingSession(oldSession: ShoutSession, name: String) {
+            if (!oldSession.isVerified) {
+                launchNewShoutSessionActivity(oldSession.id!!, oldSession.phoneNumber, name)
+            }
+            else {
+                launchChatActivity(oldSession.phoneNumber, name, oldSession)
+            }
+    }
+
+
+    private suspend fun deletePreexistingSession(oldSession: ShoutSession?) {
+            oldSession?.id?.also {
+                shoutSessionsDb.deleteShoutSession(it)
+            }
+    }
+
+}

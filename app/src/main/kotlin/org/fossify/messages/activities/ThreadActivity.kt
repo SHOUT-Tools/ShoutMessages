@@ -1950,9 +1950,9 @@ class ThreadActivity : SimpleActivity() {
 
     @Subscribe(threadMode = ThreadMode.ASYNC)
     fun refreshMessages(event: Any) {
-//        if (event !is Events.RefreshMessages) {
-//            return
-//        }
+        if (event !is Events.RefreshMessages) {
+            return
+        }
 
         if (isRecycleBin) {
             return
@@ -2372,19 +2372,17 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun refreshShouts() {
-        lifecycleScope.launch(Dispatchers.IO) {
-            val newShouts = getShoutsForConversation()
-            newShouts?.let {
-                shouts = it
-                runOnUiThread {
-                    scrollToBottom() // TODO: Depending on mode?
-                }
+        val newShouts = getShoutsForConversation()
+        newShouts?.let {
+            shouts = it
+            runOnUiThread {
+                scrollToBottom() // TODO: Depending on mode?
             }
         }
         updateEstimatedNumShoutsUI()
     }
 
-    private suspend fun getShoutsForConversation(): ArrayList<Shout>? {
+    private fun getShoutsForConversation(): ArrayList<Shout>? {
         try {
             if (threadId == 0L) {       // Thread not assigned yet.
                 return null
@@ -2415,7 +2413,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun updateEstimatedNumShoutsUI() {
-        binding.messageHolder
+//        binding.messageHolder
         // TODO: Estimate num for text.
         // TODO: Find where to update this on screen.
     }

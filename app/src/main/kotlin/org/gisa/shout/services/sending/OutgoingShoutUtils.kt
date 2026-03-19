@@ -94,8 +94,6 @@ class OutgoingShoutUtils(val context: Context) {
 
             for (smsText in textAsSMSParts) {
 
-//                validateOutgoingMessage(text, addresses.first())
-
                 messagingUtils.sendSmsMessage(
                     text = smsText,
                     addresses = setOf(phoneNumber),
@@ -200,14 +198,6 @@ class OutgoingShoutUtils(val context: Context) {
     }
 
 
-    fun sendRatchetMessage() {
-
-    }
-
-    fun sendErrorMessage() {
-
-    }
-
     // MARK: Validation
 
     private fun validateOutgoingMessage(outgoingString: String, phoneNumber: String) {
@@ -232,6 +222,5 @@ class OutgoingShoutUtils(val context: Context) {
         val newMessagePart = transportDecodingUtils.bodyTextToMessagePart(outgoingString, message = null, phoneNumber = phoneNumber)
         return (newMessagePart != null)
     }
-
 
 }

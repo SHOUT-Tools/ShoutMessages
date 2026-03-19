@@ -76,7 +76,13 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
         val existingSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
         if (existingSession != null) {
-//            Log.d("SHOUT", "Deleted an existing shout session that we found.")
+            returnToExistingHandshakeUI(
+                message = TODO(),
+                session = TODO(),
+                phoneNumber = TODO()
+            )
+
+        //            Log.d("SHOUT", "Deleted an existing shout session that we found.")
 //            shoutSessionsDb.deleteShoutSession(existingSession.id!!)
         }
 
