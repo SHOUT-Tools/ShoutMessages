@@ -28,6 +28,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import junit.framework.TestCase.assertNotNull
+import junit.framework.TestCase.assertTrue
 import junit.framework.TestCase.fail
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -47,6 +48,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.Mockito.timeout
 import kotlin.jvm.java
 
 
@@ -59,6 +61,9 @@ class HandshakeUITests() {
     val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
 
     val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
+    val notificationExpectedText = "has invited you to set up a private conversation."
+    val notificationExpectedTitle = "Invitation to a secure Shout chat"
+    val notificationExpectedTimeout = 20000L // 10 seconds
 
 //    val addresses = arrayOf("+15555215556", "+15555215558")
 //    val address = "+15551234567"
@@ -114,29 +119,14 @@ class HandshakeUITests() {
             .check(matches(isDisplayed()))
 
         Thread.sleep(5000)
+        assertTrue(canSeeNotification())
     }
 
     @Test
     fun handshakeAcceptanceTest() {
-        val expectedTitle = "Invitation to a secure Shout chat"
-        val expectedText = "has invited you to set up a private conversation."
-
-//        val handshakePayload = ByteArray(64)
-//        val message = ShoutEncodableHandshakeMessage.decode(handshakePayload)
-//        val address = getEmulatorPhoneNumber(context)
-//        IncomingHandshakeMessagesUtils(context).handleMessageBody()
-
-        val timeout = 20000L // 10 seconds
-
-        device.openNotification()
-
-        val notificationFound = device.wait(
-            Until.hasObject(By.textContains(expectedTitle)),
-            timeout
-        )
-
+        val notificationFound = canSeeNotification()
         if (notificationFound) {
-            val notification = device.findObject(By.textContains(expectedText))
+            val notification = device.findObject(By.textContains(notificationExpectedText))
             notification.click()
 
             onView(withText("Accept Invite"))
@@ -147,8 +137,23 @@ class HandshakeUITests() {
                 .check(matches(isDisplayed()))
                 .perform(click())
         } else {
-            fail("Notification with text '$expectedTitle' did not appear within $timeout ms")
+            fail("Notification with text '$notificationExpectedTitle' did not appear within $notificationExpectedTimeout ms")
         }
+    }
+
+    fun canSeeNotification() : Boolean {
+//        val handshakePayload = ByteArray(64)
+//        val message = ShoutEncodableHandshakeMessage.decode(handshakePayload)
+//        val address = getEmulatorPhoneNumber(context)
+//        IncomingHandshakeMessagesUtils(context).handleMessageBody()
+
+
+        device.openNotification()
+
+        return device.wait(
+            Until.hasObject(By.textContains(notificationExpectedTitle)),
+            notificationExpectedTimeout
+        )
     }
 
     fun getEmulatorPhoneNumber(context: Context): String? {
