@@ -22,7 +22,6 @@ import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
-import org.gisa.shout.services.session.SessionEvents
 import org.greenrobot.eventbus.EventBus
 import org.operatorfoundation.madh.Curve25519PublicKey
 import java.util.UUID
@@ -93,9 +92,9 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         Log.d("SHOUT", "Resetting and beginning a new session.")
         existingSession.id?.also {
             shoutSessionsDb.deleteShoutSession(it)
+            shoutSessionUtils.establishWithContact(false, phoneNumber)
+            postResetEvent(it)
         }
-        shoutSessionUtils.establishWithContact(false, phoneNumber)
-        postResetEvent()
     }
 
 
@@ -211,8 +210,8 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         return OOBImpl.getEmojis(calculation)
     }
 
-    private fun postResetEvent() {
-        EventBus.getDefault().post(SessionEvents.InvalidateSession())
+    private fun postResetEvent(sessionId: ShoutSessionId) {
+        EventBus.getDefault().post(HandshakeEvent.InvalidateSession(sessionId))
     }
 
 }

@@ -48,7 +48,7 @@ class ShoutSessionUtils(val context: Context) {
             is HandshakeEvent.SmsSent -> {
 
             }
-            is HandshakeEvent.Verification -> {
+            is HandshakeEvent.SessionWasVerified -> {
                 updateSessionAsVerified(event)
             }
             else -> {
@@ -57,7 +57,7 @@ class ShoutSessionUtils(val context: Context) {
         }
     }
 
-    private suspend fun updateSessionAsVerified(event: HandshakeEvent.Verification) {
+    private suspend fun updateSessionAsVerified(event: HandshakeEvent.SessionWasVerified) {
         val latest = sessionsDb.getShoutSession(event.sessionId) ?: throw Error("Could not retrieve session to verify")
         latest.isVerified = true
         sessionsDb.insertOrUpdate(latest)
@@ -81,7 +81,7 @@ class ShoutSessionUtils(val context: Context) {
         }
     }
 
-    suspend fun markSessionAsVerified(event: HandshakeEvent.Verification) {
+    suspend fun markSessionAsVerified(event: HandshakeEvent.SessionWasVerified) {
         sessionsDb.getShoutSession(event.sessionId)?.also {
             if (!it.isVerified) {
                 it.isVerified = true
@@ -144,6 +144,7 @@ class ShoutSessionUtils(val context: Context) {
             putExtra(EXTRA_IS_INVITING_PARTY, session.localUserIsInviter)
             putExtra(EXTRA_SESSION_ID, session.id)
         }
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         context.startActivity(intent)
     }
 }

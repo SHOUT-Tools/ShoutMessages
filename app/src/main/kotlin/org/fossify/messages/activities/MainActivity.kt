@@ -72,6 +72,7 @@ import org.fossify.messages.extensions.clearExpiredScheduledMessages
 import org.fossify.messages.extensions.clearSystemDrafts
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.conversationsDB
+import org.fossify.messages.extensions.eventUtils
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.extensions.getConversations
 import org.fossify.messages.extensions.getMessages
@@ -113,8 +114,7 @@ class MainActivity : SimpleActivity() {
     private lateinit var standardizedPhoneNumberUtils: StandardizedPhoneNumberUtils
     private lateinit var eventUtils: EventUtils
 
-    private val viewModel: MainActivityViewModel by viewModels()
-
+//    private val viewModel: MainActivityViewModel by viewModels()
 
     private val binding by viewBinding(ActivityMainBinding::inflate)
 
@@ -127,6 +127,7 @@ class MainActivity : SimpleActivity() {
 
         shoutSessionsDb = applicationContext.shoutSessionsDb
         shoutSessionUtils = applicationContext.shoutSessionUtils
+        eventUtils = applicationContext.eventUtils
 
         standardizedPhoneNumberUtils = applicationContext.phoneNumberUtils
 

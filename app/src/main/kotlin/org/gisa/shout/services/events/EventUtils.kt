@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.shoutSessionUtils
 import org.gisa.shout.handshake.HandshakeEvent
@@ -16,9 +17,10 @@ class EventUtils(val context: Context) {
     suspend fun handleEvent(event: Any, callback: ()->Unit) {
         when (event) {
             is HandshakeEvent -> {
-                // TODO: Update to reflect verification too.
-                shoutSessionUtils.updateSessionForEvent(event)
-                outgoingHandshakeUtils.replyIfNeeded(event)
+                withContext(Dispatchers.IO) {
+                    shoutSessionUtils.updateSessionForEvent(event)
+                    outgoingHandshakeUtils.replyIfNeeded(event)
+                }
                 callback()
             }
 

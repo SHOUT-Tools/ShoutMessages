@@ -10,7 +10,7 @@ sealed class HandshakeEvent() {
     class SmsFailedToSend(val text: String? = null, val phoneNumber: String? = null): HandshakeEvent()
     class SmsRead(phoneNumber: String) : HandshakeEvent()
     class InvalidateSession(val sessionId: ShoutSessionId)
-    class Verification(val sessionId: ShoutSessionId, val phoneNumber: String)
+    class SessionWasVerified(val sessionId: ShoutSessionId, val phoneNumber: String)
 
 }
 

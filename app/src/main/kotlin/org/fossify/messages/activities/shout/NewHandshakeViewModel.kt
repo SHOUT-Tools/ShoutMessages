@@ -15,13 +15,13 @@ import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.interfaces.ShoutSessionsDao
+import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.content.handlers.IncomingHandshakeMessagesUtils
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 import org.gisa.shout.services.content.handlers.ShoutHandshakeAction
-import org.gisa.shout.services.session.ShoutVerificationEvent
 import kotlin.math.ceil
 import org.greenrobot.eventbus.EventBus
 
@@ -232,7 +232,7 @@ class NewHandshakeViewModel: ViewModel() {
 
 
     fun userAcceptedVerification() {
-        val verifyChatEvent = ShoutVerificationEvent(sessionId!!, phoneNumber!!)
+        val verifyChatEvent = HandshakeEvent.SessionWasVerified(sessionId!!, phoneNumber!!)
         EventBus.getDefault().post(verifyChatEvent)
     }
 
