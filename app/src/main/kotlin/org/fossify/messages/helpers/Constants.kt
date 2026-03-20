@@ -1,5 +1,6 @@
 package org.fossify.messages.helpers
 
+import android.util.Log
 import org.fossify.messages.models.Events
 import org.greenrobot.eventbus.EventBus
 import org.joda.time.DateTime
@@ -99,6 +100,7 @@ private const val REFRESH_DEBOUNCE_MS = 2000L
 private var lastRefreshTime = 0L
 
 fun refreshMessages() {
+    Log.d("SHOUT", "Constants::refreshMessages" )
     val now = System.currentTimeMillis()
     if (now - lastRefreshTime > REFRESH_DEBOUNCE_MS) {
         lastRefreshTime = now

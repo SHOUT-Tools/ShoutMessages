@@ -370,6 +370,7 @@ class ThreadActivity : SimpleActivity() {
     override fun onPause() {
         super.onPause()
         saveDraftMessage()
+        Log.d("SHOUT", "On pause :: refresh messages")
         bus?.post(Events.RefreshMessages())
         isActivityVisible = false
     }
@@ -1373,6 +1374,7 @@ class ThreadActivity : SimpleActivity() {
             markThreadMessagesUnread(threadId)
             runOnUiThread {
                 finish()
+                Log.d("SHOUT", "Mark as unread")
                 bus?.post(Events.RefreshMessages())
             }
         }
@@ -1449,7 +1451,12 @@ class ThreadActivity : SimpleActivity() {
             if (!message.read) {
                 hadUnreadItems = true
                 ensureBackgroundThread {
-                    markMessageRead(message.id, message.isMMS)
+                    if (!isShowingShoutMessages) {
+                        markMessageRead(message.id, message.isMMS)
+                    }
+                    else {
+                        shoutsDB.markRead(message.id)
+                    }
                     conversationsDB.markRead(threadId)
                 }
             }
@@ -1466,6 +1473,7 @@ class ThreadActivity : SimpleActivity() {
         }
 
         if (hadUnreadItems) {
+            Log.d("SHOUT", "had unread items :: refreshMessages")
             bus?.post(Events.RefreshMessages())
         }
 
