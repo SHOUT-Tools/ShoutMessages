@@ -61,10 +61,10 @@ import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.gisa.shout.dialogs.CancelHandshakeWarningFragment
 import org.gisa.shout.dialogs.RestartSessionWarningFragment
+import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
-import org.gisa.shout.services.session.SessionEvents
 import org.greenrobot.eventbus.EventBus
 import java.net.URLDecoder
 import java.util.Locale
@@ -450,7 +450,7 @@ class NewConversationActivity : SimpleActivity() {
     }
 
     private fun postResetEvent(sessionId: ShoutSessionId) {
-        val newEvent = SessionEvents.InvalidateSession(sessionId)
+        val newEvent = HandshakeEvent.InvalidateSession(sessionId)
         EventBus.getDefault().post(newEvent)
     }
 

@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.provider.Telephony
 import android.text.TextUtils
 import android.util.Log
+import androidx.activity.viewModels
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.lifecycle.lifecycleScope
@@ -61,7 +62,7 @@ import org.fossify.commons.models.FAQItem
 import org.fossify.commons.models.Release
 import org.fossify.messages.BuildConfig
 import org.fossify.messages.R
-import org.fossify.messages.activities.shout.NewHandshakeActivity
+import org.fossify.messages.activities.shout.MainActivityViewModel
 import org.fossify.messages.adapters.ConversationsAdapter
 import org.fossify.messages.adapters.SearchResultsAdapter
 import org.fossify.messages.databinding.ActivityMainBinding
@@ -76,7 +77,6 @@ import org.fossify.messages.extensions.getConversations
 import org.fossify.messages.extensions.getMessages
 import org.fossify.messages.extensions.insertOrUpdateConversation
 import org.fossify.messages.extensions.messagesDB
-import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.extensions.updateUnreadCountBadge
@@ -92,14 +92,10 @@ import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import org.gisa.shout.models.ShoutSession
-import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
-import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.gisa.shout.dialogs.SecurityWarningAlphaFragment
-import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.services.events.EventUtils
 import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
-import org.gisa.shout.services.session.ShoutHandshakeMessage
 import org.gisa.shout.services.session.ShoutSessionUtils
 
 
@@ -117,6 +113,9 @@ class MainActivity : SimpleActivity() {
     private lateinit var standardizedPhoneNumberUtils: StandardizedPhoneNumberUtils
     private lateinit var eventUtils: EventUtils
 
+    private val viewModel: MainActivityViewModel by viewModels()
+
+
     private val binding by viewBinding(ActivityMainBinding::inflate)
 
     @SuppressLint("InlinedApi")
@@ -125,7 +124,6 @@ class MainActivity : SimpleActivity() {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
         appLaunched(BuildConfig.APPLICATION_ID)
-
 
         shoutSessionsDb = applicationContext.shoutSessionsDb
         shoutSessionUtils = applicationContext.shoutSessionUtils
@@ -348,6 +346,7 @@ class MainActivity : SimpleActivity() {
         }
     }
 
+    @Synchronized
     private fun initMessenger() {
         checkWhatsNewDialog()
         storeStateVariables()
@@ -363,6 +362,7 @@ class MainActivity : SimpleActivity() {
         }
     }
 
+    @Synchronized
     private fun getCachedConversations() {
         ensureBackgroundThread {
 
@@ -799,7 +799,7 @@ class MainActivity : SimpleActivity() {
 
         when(event) {
             is Events.RefreshMessages -> {
-                initMessenger()
+                    initMessenger()
             }
             else -> {
                 lifecycleScope.launch {
@@ -810,8 +810,6 @@ class MainActivity : SimpleActivity() {
             }
         }
     }
-
-
 
     private fun checkWhatsNewDialog() {
         arrayListOf<Release>().apply {
@@ -855,5 +853,7 @@ class MainActivity : SimpleActivity() {
     private fun tabIsInShoutMode(): Boolean {
         return binding.tabLayout.selectedTabPosition == 0
     }
+
+
 
 }
