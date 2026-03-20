@@ -1479,7 +1479,8 @@ class ThreadActivity : SimpleActivity() {
 
         if (!allMessagesFetched && messages.size >= MESSAGES_LIMIT) {
             val threadLoading = ThreadLoading(generateRandomId())
-            items.add(0, threadLoading)
+            // TODO: Reenable when we can make this work with Shout
+//            items.add(0, threadLoading)
         }
 
         return items

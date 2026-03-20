@@ -349,7 +349,6 @@ class MainActivity : SimpleActivity() {
 
     @Synchronized
     private fun initMessenger() {
-        applicationContext.toast("Init Messenger")
         checkWhatsNewDialog()
         storeStateVariables()
         getCachedConversations()
