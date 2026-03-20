@@ -55,18 +55,17 @@ import org.fossify.messages.helpers.THREAD_ATTACHMENT_URI
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URIS
 import org.fossify.messages.helpers.THREAD_ID
 import org.fossify.messages.helpers.THREAD_NUMBER
-import org.fossify.messages.helpers.THREAD_TEXT
 import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.messaging.isShortCodeWithLetters
-import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
+import org.gisa.shout.dialogs.CancelHandshakeWarningFragment
+import org.gisa.shout.dialogs.RestartSessionWarningFragment
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
 import java.net.URLDecoder
 import java.util.Locale
-import kotlin.text.ifEmpty
 
 
 class NewConversationActivity : SimpleActivity() {
@@ -346,9 +345,8 @@ class NewConversationActivity : SimpleActivity() {
                 val preexistingSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
 
                 if (preexistingSession != null) {
-                    returnToPreexistingSession(preexistingSession, name)
-
-                    askToReplaceSession(preexistingSession)
+//                    returnToPreexistingSession(preexistingSession, name)
+                    askToReplaceSession(preexistingSession, name)
                     Log.d("SHOUT", "Tried to start a Shout session with $standardizedPhoneNumber but one was there already")
                 }
 
@@ -427,15 +425,27 @@ class NewConversationActivity : SimpleActivity() {
             }
     }
 
-    private fun askToReplacePreexistingSession() {
+    private fun askToReplaceSession(session: ShoutSession, name: String) {
+        val dialog = RestartSessionWarningFragment()
+        dialog.name = name
+        dialog.sessionId = session.id ?: throw Error("Could not get session ID")
+        dialog.show(supportFragmentManager, "INVALIDATE")
 
+        // TODO: Summon dialogue to ask if you want to go ahead and do this.
+    }
+
+    private suspend fun proceedWithReplacingPreexistingSession(sessionId: ShoutSessionId) {
+        deletePreexistingSession(sessionId)
+        postResetEvent()
     }
 
 
-    private suspend fun deletePreexistingSession(oldSession: ShoutSession?) {
-            oldSession?.id?.also {
-                shoutSessionsDb.deleteShoutSession(it)
-            }
+    private suspend fun deletePreexistingSession(sessionId: ShoutSessionId) {
+        shoutSessionsDb.deleteShoutSession(sessionId)
+    }
+
+    private fun postResetEvent() {
+
     }
 
 }

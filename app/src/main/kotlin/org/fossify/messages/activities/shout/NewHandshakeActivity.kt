@@ -4,7 +4,6 @@ import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.net.Uri
 import android.os.Bundle
-import android.util.Log
 import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
@@ -30,10 +29,7 @@ import org.fossify.messages.helpers.THREAD_TITLE
 import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
-import org.gisa.shout.dialogs.HandshakeCancellationWarningFragment
-import org.gisa.shout.handshake.HandshakeEvent
-import org.greenrobot.eventbus.EventBus
-import org.greenrobot.eventbus.ThreadMode
+import org.gisa.shout.dialogs.CancelHandshakeWarningFragment
 import kotlin.getValue
 
 
@@ -204,7 +200,7 @@ class NewHandshakeActivity : SimpleActivity() {
     private fun setupBackButton() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                HandshakeCancellationWarningFragment().show(
+                CancelHandshakeWarningFragment().show(
                     supportFragmentManager,
                     "CANCELLATION_WARNING_DIALOG"
                 )
