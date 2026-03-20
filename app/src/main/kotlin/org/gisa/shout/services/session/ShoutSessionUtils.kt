@@ -31,7 +31,7 @@ class ShoutSessionUtils(val context: Context) {
     // Begin: All events that modify the Session in DB.
 
     // Main function for handling changes to Session
-    suspend fun updateSessionToRememberEvent(event: HandshakeEvent) {
+    suspend fun updateSessionForEvent(event: HandshakeEvent) {
 
         when(event) {
             is HandshakeEvent.PublicKeyCameIn -> {
@@ -48,10 +48,19 @@ class ShoutSessionUtils(val context: Context) {
             is HandshakeEvent.SmsSent -> {
 
             }
+            is HandshakeEvent.Verification -> {
+                updateSessionAsVerified(event)
+            }
             else -> {
                 // Nothing as yet
             }
         }
+    }
+
+    private suspend fun updateSessionAsVerified(event: HandshakeEvent.Verification) {
+        val latest = sessionsDb.getShoutSession(event.sessionId) ?: throw Error("Could not retrieve session to verify")
+        latest.isVerified = true
+        sessionsDb.insertOrUpdate(latest)
     }
 
     private suspend fun markPublicKeyReceived(sessionId: ShoutSessionId) {
@@ -72,7 +81,7 @@ class ShoutSessionUtils(val context: Context) {
         }
     }
 
-    suspend fun markSessionAsVerified(event: ShoutVerificationEvent) {
+    suspend fun markSessionAsVerified(event: HandshakeEvent.Verification) {
         sessionsDb.getShoutSession(event.sessionId)?.also {
             if (!it.isVerified) {
                 it.isVerified = true

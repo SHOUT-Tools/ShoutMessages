@@ -157,6 +157,9 @@ val Context.chatMessageUtils
 val Context.dataMessageUtils
     get() = DataMessageUtils(this)
 
+val Context.eventUtils
+    get() = EventUtils(this)
+
 val Context.incomingHandshakeMessagesUtils
     get() = IncomingHandshakeMessagesUtils(this)
 

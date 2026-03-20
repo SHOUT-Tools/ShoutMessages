@@ -97,9 +97,10 @@ import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.gisa.shout.dialogs.SecurityWarningAlphaFragment
 import org.gisa.shout.handshake.HandshakeEvent
+import org.gisa.shout.services.events.EventUtils
 import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
+import org.gisa.shout.services.session.ShoutHandshakeMessage
 import org.gisa.shout.services.session.ShoutSessionUtils
-import org.gisa.shout.services.session.ShoutVerificationEvent
 
 
 class MainActivity : SimpleActivity() {
@@ -114,6 +115,7 @@ class MainActivity : SimpleActivity() {
     private lateinit var shoutSessionsDb: ShoutSessionsDao
     private lateinit var shoutSessionUtils: ShoutSessionUtils
     private lateinit var standardizedPhoneNumberUtils: StandardizedPhoneNumberUtils
+    private lateinit var eventUtils: EventUtils
 
     private val binding by viewBinding(ActivityMainBinding::inflate)
 
@@ -799,30 +801,17 @@ class MainActivity : SimpleActivity() {
             is Events.RefreshMessages -> {
                 initMessenger()
             }
-            is ShoutVerificationEvent -> {
-                Log.d("SHOUT", "Shout verification")
-                lifecycleScope.launch(Dispatchers.IO) {
-                    updateSessionAsVerified(event)
-                    initMessenger()
+            else -> {
+                lifecycleScope.launch {
+                    eventUtils.handleEvent(event) {
+                        initMessenger()
+                    }
                 }
             }
-            is HandshakeEvent -> {
-                lifecycleScope.launch(Dispatchers.IO) {
-                    shoutSessionUtils.updateSessionToRememberEvent(event)
-                    outgoingHandshakeUtils.replyIfNeeded(event)
-                }
-            }
-
-            // else: other situations?
         }
     }
 
 
-    private suspend fun updateSessionAsVerified(event: ShoutVerificationEvent) {
-        val latest = shoutSessionsDb.getShoutSession(event.sessionId) ?: throw Error("Could not retrieve session to verify")
-        latest.isVerified = true
-        shoutSessionsDb.insertOrUpdate(latest)
-    }
 
     private fun checkWhatsNewDialog() {
         arrayListOf<Release>().apply {
