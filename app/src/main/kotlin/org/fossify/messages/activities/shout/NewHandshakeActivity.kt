@@ -140,7 +140,7 @@ class NewHandshakeActivity : SimpleActivity() {
             binding.verificationTextView.text = verificationCode
 
             binding.theyMatchButton.setOnClickListener {
-                // TODO: We should arrive at the shared secret key here, _after_ the OOB step and not before.
+                // TODO: Following the Operator design, we should arrive at the shared secret key here, _after_ the OOB step and not before.
                 viewModel.userAcceptedVerification()
                 launchChatActivity(viewModel.phoneNumber!!, "")
             }

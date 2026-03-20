@@ -23,12 +23,10 @@ class EventUtils(val context: Context) {
                 }
                 callback()
             }
-
             else -> {
-                Log.d("SHOUT", "Unhandled event")
+                Log.d("SHOUT", "** Unhandled event")
                 Log.d("SHOUT", event.toString())
             }
-
         }
     }
 

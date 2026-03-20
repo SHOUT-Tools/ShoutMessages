@@ -795,12 +795,12 @@ class MainActivity : SimpleActivity() {
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun handleEvent(event: Any) {
-//        Log.d("SHOUT", "** Event")
-//        Log.d("SHOUT", event.toString())
+        Log.d("SHOUT", "** Event")
+        Log.d("SHOUT", event.toString())
 
         when(event) {
             is Events.RefreshMessages -> {
-                    initMessenger()
+                initMessenger()
             }
             else -> {
                 lifecycleScope.launch {

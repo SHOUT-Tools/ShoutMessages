@@ -4,7 +4,7 @@ import android.Manifest
 import java.util.Arrays
 
 object Constants {
-    val PROTOTYPE_MODE = true
+    val PROTOTYPE_MODE = false
     val COMBINE_LOCAL_AND_REMOTE_KEYS_INFO = "SHOUT P2P DR v1.5".encodeToByteArray()
 
 
