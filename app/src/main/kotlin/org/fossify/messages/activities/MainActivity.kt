@@ -812,6 +812,7 @@ class MainActivity : SimpleActivity() {
                     outgoingHandshakeUtils.replyIfNeeded(event)
                 }
             }
+
             // else: other situations?
         }
     }

@@ -64,6 +64,8 @@ import org.gisa.shout.dialogs.RestartSessionWarningFragment
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
+import org.gisa.shout.services.session.SessionEvents
+import org.greenrobot.eventbus.EventBus
 import java.net.URLDecoder
 import java.util.Locale
 
@@ -429,14 +431,17 @@ class NewConversationActivity : SimpleActivity() {
         val dialog = RestartSessionWarningFragment()
         dialog.name = name
         dialog.sessionId = session.id ?: throw Error("Could not get session ID")
+        dialog.buttonAction = ::proceedWithRestart
         dialog.show(supportFragmentManager, "INVALIDATE")
 
         // TODO: Summon dialogue to ask if you want to go ahead and do this.
     }
 
-    private suspend fun proceedWithReplacingPreexistingSession(sessionId: ShoutSessionId) {
-        deletePreexistingSession(sessionId)
-        postResetEvent()
+    private fun proceedWithRestart(sessionId: ShoutSessionId) {
+        lifecycleScope.launch {
+            deletePreexistingSession(sessionId)
+            postResetEvent(sessionId)
+        }
     }
 
 
@@ -444,8 +449,9 @@ class NewConversationActivity : SimpleActivity() {
         shoutSessionsDb.deleteShoutSession(sessionId)
     }
 
-    private fun postResetEvent() {
-
+    private fun postResetEvent(sessionId: ShoutSessionId) {
+        val newEvent = SessionEvents.InvalidateSession(sessionId)
+        EventBus.getDefault().post(newEvent)
     }
 
 }
