@@ -90,11 +90,7 @@ class KeyAgreementUtils(val context: Context) {
 
     fun combineKeysIntoSharedSecret(
         localPrivateKey: Curve25519PrivateKey,
-        remotePublicKey: Curve25519PublicKey,
-        salt: ByteArray,
-        info: ByteArray,
-        outputLength: Int = 32,
-    ): ByteArray {
+        remotePublicKey: Curve25519PublicKey, ): ByteArray {
 //        val ka = KeyAgreement.getInstance("X25519", "BC")
 //        ka.init(localPrivateKey)
 //
@@ -109,16 +105,7 @@ class KeyAgreementUtils(val context: Context) {
 //
 //        return SecretKeySpec(keyBytes, "AES")
 
-        val sk = ecdh(localPrivateKey, remotePublicKey)
-        val params = HKDFParameters(sk, salt, info)
-
-        val generator = HKDFBytesGenerator(SHA224Digest())
-        generator.init(params)
-
-        val skBuffer = ByteArray(outputLength)
-        generator.generateBytes(skBuffer, 0, outputLength)
-
-        return skBuffer
+        return ecdh(localPrivateKey, remotePublicKey)
     }
 
     // TODO: Use the digest described in the design specs

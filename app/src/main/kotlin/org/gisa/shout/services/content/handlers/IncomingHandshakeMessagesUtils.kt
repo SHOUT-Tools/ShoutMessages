@@ -151,22 +151,18 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         require(sessionId != null) { "Missing session ID while trying to stash remote key"}
 
         securePrefs.putLongtermRemotePublicKeyForConvo(key, sessionId)
-        val localPublicKey = securePrefs.getLongtermLocalPublicKeyForConvo(sessionId)
-        val salt = "SHOUT v1.5".encodeToByteArray() + localPublicKey.bytes + key.bytes
-        combineRemoteAndLocalKeysIntoSharedSecret(key, sessionId, salt)
+        combineRemoteAndLocalKeysIntoSharedSecret(key, sessionId)
     }
 
 
     private fun combineRemoteAndLocalKeysIntoSharedSecret(
         remotePublicKey: Curve25519PublicKey,
         shoutSessionId: ShoutSessionId,
-        salt: ByteArray,
     ) {
         val localPrivateKey = securePrefs.getLongtermPrivateKeyForConvo(shoutSessionId)
 
-        val messageKey = handshakeKeyUtils.combineKeysIntoSharedSecret(
-            localPrivateKey, remotePublicKey, salt, Constants.COMBINE_LOCAL_AND_REMOTE_KEYS_INFO)
-            securePrefs.putLatestMessageKey(messageKey, shoutSessionId)
+        val messageKey = handshakeKeyUtils.combineKeysIntoSharedSecret( localPrivateKey, remotePublicKey)
+        securePrefs.putLatestMessageKey(messageKey, shoutSessionId)
     }
 
     // Begin: Edge cases

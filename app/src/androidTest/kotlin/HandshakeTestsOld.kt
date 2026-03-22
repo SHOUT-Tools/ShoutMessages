@@ -44,12 +44,10 @@ class HandshakeTestsOld() {
 
         val bobPrivateKey = prefs.getLongtermPrivateKeyForConvo(THREAD_ID_ON_BOBS_PHONE)
 
-        val info = "SetupAliceAndBobKeysOK".encodeToByteArray()
-        val salt = "SHOUT v1.5".encodeToByteArray() + alicePublicKey.bytes + bobPublicKey.bytes
         val aliceMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(
-            alicePrivateKey, bobPublicKey, salt, info)
+            alicePrivateKey, bobPublicKey)
         val bobMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(
-            bobPrivateKey, alicePublicKey, salt, info)
+            bobPrivateKey, alicePublicKey)
 
         Assert.assertArrayEquals(aliceMessageKey, bobMessageKey)
 

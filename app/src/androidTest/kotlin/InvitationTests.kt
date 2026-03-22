@@ -86,11 +86,11 @@ class InvitationTests {
         val info = "encodesAndDecodesInvitation".encodeToByteArray()
         val salt = "".encodeToByteArray()
         val aliceMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(
-            alicesPrivateKey, bobsPublicKey, salt,info,)
+            alicesPrivateKey, bobsPublicKey)
 
         val bobsPrivateKey = prefs.getLongtermPrivateKeyForConvo(SESSION_ID_ON_BOBS_PHONE)
         val bobsMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(
-            bobsPrivateKey, alicesPublicKey, salt,info)
+            bobsPrivateKey, alicesPublicKey)
 
 //        val aliceKeyEncoded = aliceMessageKey!!.encoded
 //        val bobKeyEncoded = bobsMessageKey!!.encoded

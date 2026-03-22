@@ -30,8 +30,11 @@ import androidx.test.uiautomator.Until
 import junit.framework.TestCase.assertNotNull
 import junit.framework.TestCase.assertTrue
 import junit.framework.TestCase.fail
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -63,13 +66,15 @@ class HandshakeUITests() {
     val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
     val notificationExpectedText = "has invited you to set up a private conversation."
     val notificationExpectedTitle = "Invitation to a secure Shout chat"
-    val notificationExpectedTimeout = 20000L // 10 seconds
+    val notificationExpectedTimeout = 30000L
 
-//    val addresses = arrayOf("+15555215556", "+15555215558")
+    val addresses = arrayOf("+15555215554", "+15555215556")
 //    val address = "+15551234567"
 
     @Before
     fun setup() {
+        swipeUpNotifications()
+
         val defaultSmsDialog = device.wait(
             Until.hasObject(By.textContains("Set Messages_debug as your default SMS app?")),
             3000
@@ -94,7 +99,7 @@ class HandshakeUITests() {
 
 
     @Test
-    fun handshakeInvitationTest() {
+    fun handshakeInvitationTestSingle() {
         val address = getEmulatorPhoneNumber(context)
 //        val address = addresses.filterNot{  myNumber == it }.first()
 
@@ -118,36 +123,65 @@ class HandshakeUITests() {
         onView(withText("You've started a secure chat with $address. Waiting for them to accept the invite."))
             .check(matches(isDisplayed()))
 
-        Thread.sleep(5000)
-        assertTrue(canSeeNotification())
+        assertTrue(hasInvitationNotification())
     }
 
     @Test
-    fun handshakeAcceptanceTest() {
-        val notificationFound = canSeeNotification()
-        if (notificationFound) {
-            val notification = device.findObject(By.textContains(notificationExpectedText))
-            notification.click()
+    fun handshakeInvitationTestDouble() {
+        val myNumber = getEmulatorPhoneNumber(context)
+        val address = addresses.filterNot{  myNumber == it }.first()
 
-            onView(withText("Accept Invite"))
+        if(addresses.first() == myNumber) {
+            onView(withId(R.id.no_conversations_placeholder_2))
+                .perform(click())
+            onView(withId(R.id.new_conversation_address))
+                .perform(typeText(address), closeSoftKeyboard())
+
+            onView(withId(R.id.new_conversation_confirm))
+                .check(matches(isClickable()))
+                .perform(click())
+
+            onView(withText("Invite $address to a private chat."))
                 .check(matches(isDisplayed()))
-            onView(withText("Press the button to accept this invitation to a secure Shout chat."))
-                .check(matches(isDisplayed()))
-            onView(withText("Accept invitation"))
+
+            onView(withId(R.id.proceed_button))
                 .check(matches(isDisplayed()))
                 .perform(click())
-        } else {
-            fail("Notification with text '$notificationExpectedTitle' did not appear within $notificationExpectedTimeout ms")
+
+            onView(withText("Processing...")).check(matches(isDisplayed()))
+            onView(withText("You've started a secure chat with $address. Waiting for them to accept the invite."))
+                .check(matches(isDisplayed()))
+
+            while(true){}
+        }
+        else {
+            if(hasInvitationNotification()) {
+                val notification = device.findObject(By.textContains(notificationExpectedText))
+                notification.click()
+
+                onView(withText("Accept Invite"))
+                    .check(matches(isDisplayed()))
+                onView(withText("Press the button to accept this invitation to a secure Shout chat."))
+                    .check(matches(isDisplayed()))
+                onView(withText("Accept invitation"))
+                    .check(matches(isDisplayed()))
+                    .perform(click())
+                while(true){}
+            } else {
+                fail("Notification failed to come")
+            }
         }
     }
 
-    fun canSeeNotification() : Boolean {
-//        val handshakePayload = ByteArray(64)
-//        val message = ShoutEncodableHandshakeMessage.decode(handshakePayload)
-//        val address = getEmulatorPhoneNumber(context)
-//        IncomingHandshakeMessagesUtils(context).handleMessageBody()
+    fun hasAcceptanceNotification() : Boolean {
+        device.openNotification()
 
-
+        return device.wait(
+            Until.hasObject(By.textContains(notificationExpectedTitle)),
+            notificationExpectedTimeout
+        )
+    }
+    fun hasInvitationNotification() : Boolean {
         device.openNotification()
 
         return device.wait(
@@ -168,6 +202,16 @@ class HandshakeUITests() {
         }
 
         return "Number Not Found"
+    }
+
+    fun swipeUpNotifications() {
+        val width = device.displayWidth
+        val height = device.displayHeight
+        val startX = width / 2
+        val startY = (height * 0.8).toInt()
+        val endY = (height * 0.2).toInt()
+
+        device.swipe(startX, startY, startX, endY, 10)
     }
 
 

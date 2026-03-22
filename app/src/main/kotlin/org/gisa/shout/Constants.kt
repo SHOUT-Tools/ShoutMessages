@@ -5,8 +5,6 @@ import java.util.Arrays
 
 object Constants {
     val PROTOTYPE_MODE = true
-    val COMBINE_LOCAL_AND_REMOTE_KEYS_INFO = "SHOUT P2P DR v1.5".encodeToByteArray()
-
 
     // Absolutely do not ever use this in real-world situations.
     val PROTOTYPE_MESSAGE_KEY = "ky3d2zK6DGomYLZHHWPfNkCaoka1bTYMVsUF6RgXa/g="
