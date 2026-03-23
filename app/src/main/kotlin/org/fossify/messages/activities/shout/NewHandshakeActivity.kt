@@ -69,7 +69,7 @@ class NewHandshakeActivity : SimpleActivity() {
             }
         }
 
-//        setupBackButton()
+        setupBackButton()
 
     }
 
@@ -200,10 +200,11 @@ class NewHandshakeActivity : SimpleActivity() {
     private fun setupBackButton() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                CancelHandshakeWarningFragment().show(
-                    supportFragmentManager,
-                    "CANCELLATION_WARNING_DIALOG"
-                )
+                finish()
+//                CancelHandshakeWarningFragment().show(
+//                    supportFragmentManager,
+//                    "CANCELLATION_WARNING_DIALOG"
+//                )
             }
         })
     }
