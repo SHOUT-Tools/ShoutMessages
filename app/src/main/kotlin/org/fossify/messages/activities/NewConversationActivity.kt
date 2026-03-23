@@ -438,12 +438,11 @@ class NewConversationActivity : SimpleActivity() {
     }
 
     private fun proceedWithRestart(sessionId: ShoutSessionId) {
-        lifecycleScope.launch {
+        lifecycleScope.launch(Dispatchers.IO) {
             deletePreexistingSession(sessionId)
             postResetEvent(sessionId)
         }
     }
-
 
     private suspend fun deletePreexistingSession(sessionId: ShoutSessionId) {
         shoutSessionsDb.deleteShoutSession(sessionId)

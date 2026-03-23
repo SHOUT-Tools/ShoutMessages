@@ -213,6 +213,7 @@ import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
+import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.TransportDecodingUtils
@@ -1958,11 +1959,19 @@ class ThreadActivity : SimpleActivity() {
     }
 
     @Subscribe(threadMode = ThreadMode.ASYNC)
-    fun refreshMessages(event: Any) {
-        if (event !is Events.RefreshMessages) {
-            return
+    fun handleEvent(event: Any) {
+        when(event) {
+            is Events.RefreshMessages -> refreshMessages()
+            is HandshakeEvent.InvalidateSession -> {
+                val sessionId = event.sessionId
+                if (sessionId == this.sessionId) {
+                    handleInvalidationOfSession()
+                }
+            }
         }
+    }
 
+    fun refreshMessages() {
         if (isRecycleBin) {
             return
         }
@@ -2430,6 +2439,11 @@ class ThreadActivity : SimpleActivity() {
     private fun isSendingShoutMessages(): Boolean {
         if (!isShoutEnabled()) { return false }
         return binding.messageHolder.checkboxSendAsShout.isChecked
+    }
+
+    private fun handleInvalidationOfSession() {
+        finish()
+        // TODO: And then where do you end up?
     }
 
     
