@@ -64,8 +64,6 @@ class HandshakeUITests() {
     val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
 
     val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
-    val notificationExpectedText = "has invited you to set up a private conversation."
-    val notificationExpectedTitle = "Invitation to a secure Shout chat"
     val notificationExpectedTimeout = 30000L
 
     val addresses = arrayOf("+15555215554", "+15555215556")
@@ -98,6 +96,15 @@ class HandshakeUITests() {
     }
 
 
+    /**
+     * This provides a handshake initiation test only.
+     *
+     * It tests by sending the handshake to the emulator and checking for the notification.
+     * The outcomes of the test are if expected behaviour leading to sending a request and the request themselves
+     * happen as expected.
+     *
+     * Allows running on any SDK version.
+     */
     @Test
     fun handshakeInvitationTestSingle() {
         val address = getEmulatorPhoneNumber(context)
@@ -126,6 +133,20 @@ class HandshakeUITests() {
         assertTrue(hasInvitationNotification())
     }
 
+
+    /**
+     * This provides a handshake and acceptance test.
+     * It requires 2 devices fitting the emulator phone number category (+155-521-555x).
+     *
+     * It tests by sending emulator-0 sending a handshake request to emulator-1.
+     * Next it test for received notifications in emulator and proceeds to accept request.
+     * Accepting the request also test if the acceptance windows matches what's required.
+     *
+     * The outcomes of the test are if expected behaviour leading to sending a request and the request themselves
+     * happen as expected. Second outcome is receiving request behaviour works as ideally expected.
+     *
+     * Allows running on any SDK version but for full simulations SDK <= 29 should be used.
+     */
     @Test
     fun handshakeInvitationTestDouble() {
         val myNumber = getEmulatorPhoneNumber(context)
@@ -156,6 +177,7 @@ class HandshakeUITests() {
         }
         else {
             if(hasInvitationNotification()) {
+                val notificationExpectedText = "has invited you to set up a private conversation."
                 val notification = device.findObject(By.textContains(notificationExpectedText))
                 notification.click()
 
@@ -174,6 +196,7 @@ class HandshakeUITests() {
     }
 
     fun hasAcceptanceNotification() : Boolean {
+        val notificationExpectedTitle = "Invitation to a secure Shout chat"
         device.openNotification()
 
         return device.wait(
@@ -181,7 +204,9 @@ class HandshakeUITests() {
             notificationExpectedTimeout
         )
     }
+
     fun hasInvitationNotification() : Boolean {
+        val notificationExpectedTitle = "Invitation to a secure Shout chat"
         device.openNotification()
 
         return device.wait(
