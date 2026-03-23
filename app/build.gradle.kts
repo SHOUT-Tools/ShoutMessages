@@ -141,8 +141,13 @@ android {
 
     testOptions {
         animationsDisabled = true
+        unitTests.all {
+
+        }
     }
+
 }
+
 
 detekt {
     baseline = file("detekt-baseline.xml")
