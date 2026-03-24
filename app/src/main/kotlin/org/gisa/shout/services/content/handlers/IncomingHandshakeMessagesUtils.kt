@@ -156,8 +156,6 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         require(sessionId != null) { "Missing session ID while trying to stash remote key"}
 
         securePrefs.putLongtermRemotePublicKeyForConvo(key, sessionId)
-        val localPublicKey = securePrefs.getLongtermLocalPublicKeyForConvo(sessionId)
-        val salt = "SHOUT v1.5".encodeToByteArray() + localPublicKey.bytes + key.bytes
         combineRemoteAndLocalKeysIntoSharedSecret(key, sessionId)
     }
 

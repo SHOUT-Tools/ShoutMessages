@@ -11,7 +11,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.gson.Gson
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.fossify.commons.extensions.hideKeyboard
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.commons.helpers.NavigationIcon
@@ -60,10 +62,12 @@ class NewHandshakeActivity : SimpleActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect {
-                    if (it.isVerifying) {
-                        setupVerificationUI(it)
-                    } else {
-                        setupHandshakeUI(it)
+                    runOnUiThread{
+                        if (it.isVerifying) {
+                            setupVerificationUI(it)
+                        } else {
+                            setupHandshakeUI(it)
+                        }
                     }
                 }
             }

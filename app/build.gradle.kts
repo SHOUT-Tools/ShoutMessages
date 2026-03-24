@@ -1,4 +1,5 @@
 import com.google.firebase.appdistribution.gradle.firebaseAppDistribution
+import org.gradle.kotlin.dsl.androidTestImplementation
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import org.jetbrains.kotlin.konan.properties.Properties
@@ -138,7 +139,16 @@ android {
             enableSplit = false
         }
     }
+
+    testOptions {
+        animationsDisabled = true
+        unitTests.all {
+
+        }
+    }
+
 }
+
 
 detekt {
     baseline = file("detekt-baseline.xml")
@@ -197,6 +207,13 @@ dependencies {
     implementation("androidx.security:security-crypto:1.1.0")
     implementation("org.bouncycastle:bcprov-jdk18on:1.78")
 
+    androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")
+    androidTestImplementation("androidx.test:runner:1.7.0")
+    androidTestImplementation("androidx.test:rules:1.7.0")
+
+    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
+    androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
+    androidTestImplementation("androidx.test.espresso:espresso-intents:3.5.1")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.10.0")
 }
 

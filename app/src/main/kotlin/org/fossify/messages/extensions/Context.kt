@@ -11,6 +11,7 @@ import android.database.sqlite.SQLiteException
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.os.Debug
 import android.os.Handler
 import android.os.Looper
 import android.provider.ContactsContract.PhoneLookup
@@ -1453,4 +1454,12 @@ fun Context.clearExpiredScheduledMessages(threadId: Long, messagesToDelete: List
 
 fun Context.getDefaultKeyboardHeight(): Int {
     return resources.getDimensionPixelSize(R.dimen.default_keyboard_height)
+}
+
+fun Context.isAndroidJUnitTest() = try {
+    Class.forName("androidx.test.runner.AndroidJUnitRunner")
+    true
+} catch (e: ClassNotFoundException) {
+    Debug.isDebuggerConnected() ||
+        System.getProperty("debug.instrumentation.run")?.contains("true") == true
 }

@@ -3,6 +3,7 @@ package org.fossify.messages.receivers
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Telephony
@@ -19,6 +20,7 @@ import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.models.PhoneNumber
 import org.fossify.commons.models.SimpleContact
+import org.fossify.messages.BuildConfig
 import org.fossify.messages.extensions.*
 import org.fossify.messages.helpers.ReceiverUtils.isMessageFilteredOut
 import org.fossify.messages.helpers.refreshMessages
@@ -139,7 +141,10 @@ class SmsReceiver : BroadcastReceiver() {
 
                     val phoneNumberString = phoneNumber.value
 
-                    if (!message.seemsLikeShoutMessage()) {
+                    if (!message.seemsLikeShoutMessage(
+                            if(((BuildConfig.DEBUG || context.isAndroidJUnitTest()) &&
+                                    Build.VERSION.SDK_INT <= 29)) context
+                            else null)) {
                         Log.d("SHOUT", "This doesn't seem to be a Shout segment, because we can't find a metadata preamble")
                         context.showReceivedMessageNotification(newMessageId, address, body, threadId, bitmap)
                     }

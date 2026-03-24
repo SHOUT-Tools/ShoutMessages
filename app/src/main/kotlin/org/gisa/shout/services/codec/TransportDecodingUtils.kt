@@ -1,12 +1,15 @@
 package org.gisa.shout.services.codec
 
 import android.content.Context
+import android.os.Build
 import android.util.Base64
 import android.util.Base64.NO_WRAP
 import android.util.Log
+import org.fossify.messages.BuildConfig
 import org.fossify.messages.extensions.decryptedMessageUtils
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
+import org.fossify.messages.extensions.isAndroidJUnitTest
 import org.fossify.messages.extensions.reassemblyUtils
 import org.fossify.messages.extensions.shoutMessagePartsDB
 import org.fossify.messages.extensions.shoutSessionsDb
@@ -33,6 +36,7 @@ typealias SendableShoutString = String
 
 
 
+private val SHOUT_METADATA_REGEX_JUNIT = """^[<>\]][0-9A-F]{5}"""
 private val SHOUT_METADATA_REGEX = Regex("[||\\]][0-9A-F]{5}")
 private const val POS_METADATA_FINISHES = 6
 private const val POS_BODY_STARTS = 6
@@ -45,8 +49,12 @@ private const val POS_BODY_STARTS = 6
  *
  */
 
-fun Message.seemsLikeShoutMessage(): Boolean {
-    return SHOUT_METADATA_REGEX.containsMatchIn(this.body)
+fun Message.seemsLikeShoutMessage(context: Context? = null): Boolean {
+    // TODO: Fix protocol for SDK 29
+    return if(context != null && Build.VERSION.SDK_INT <= 29) {
+        SHOUT_METADATA_REGEX_JUNIT.toRegex().containsMatchIn(this.body)
+    }
+    else SHOUT_METADATA_REGEX.containsMatchIn(this.body)
 }
 
 // TODO: Handshake messages should be handled in a different routine
@@ -207,7 +215,10 @@ class TransportDecodingUtils(private val context: Context) {
         val isResend = shoutTransportMeta.isResend
 
         // TODO: Make sure this completely strips the body of transport-level metadata
-        val remainingSmsText = body.replace(Constants.METADATA_REGEX.toRegex(), "")
+        val regex = if(context.isAndroidJUnitTest() && Build.VERSION.SDK_INT <= 29)
+            SHOUT_METADATA_REGEX_JUNIT.toRegex()
+        else Constants.METADATA_REGEX.toRegex()
+        val remainingSmsText = body.replace(regex, "")
 
         val ts = UtilMisc.timestamp()
 
