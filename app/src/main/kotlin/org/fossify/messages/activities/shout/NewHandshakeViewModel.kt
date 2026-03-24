@@ -15,6 +15,8 @@ import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.interfaces.ShoutSessionsDao
+import org.gisa.shout.debugging.KEY_HANDSHAKE_STATE
+import org.gisa.shout.debugging.LoggingUtils
 import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
@@ -59,6 +61,7 @@ class NewHandshakeViewModel: ViewModel() {
     var shoutSessionDb: ShoutSessionsDao? = null
     var outgoingHandshakeUtils: OutgoingHandshakeUtils? = null
     var incomingHandshakeUtils: IncomingHandshakeMessagesUtils? = null
+    var loggingUtils: LoggingUtils? = null
 
     var isInvitingParty: Boolean? = null
 
@@ -100,6 +103,8 @@ class NewHandshakeViewModel: ViewModel() {
     private fun getNewUIState(session: ShoutSession): HandshakeUiState {
 
         val state = session.getSessionState()
+
+        loggingUtils.setStringKey(KEY_HANDSHAKE_STATE, state.name)
 
         return HandshakeUiState(
             headline = getHeadlineForState(state),

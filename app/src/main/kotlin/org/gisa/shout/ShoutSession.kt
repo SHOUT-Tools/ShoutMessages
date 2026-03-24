@@ -27,8 +27,7 @@ typealias ShoutSessionId = Long
 @Entity(tableName = "shout_sessions")
 data class ShoutSession (
     @PrimaryKey(autoGenerate = true)
-        @ColumnInfo("id")
-        val id: ShoutSessionId?,
+    @ColumnInfo("id") val id: ShoutSessionId?,
     @ColumnInfo(name="thread_id") var threadId: ThreadId? = null,          // Assigned after handshake. So it is a var.
     @ColumnInfo(name="created_at") val createdAt: Int,
     @ColumnInfo(name="local_user_is_inviter") val localUserIsInviter: Boolean,

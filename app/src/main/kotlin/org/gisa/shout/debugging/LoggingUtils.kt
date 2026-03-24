@@ -5,10 +5,20 @@ import android.util.Log
 import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.crashlytics
 
+val KEY_HANDSHAKE_STATE = "handshake_state"
+
 class LoggingUtils(context: Context) {
 
     fun logHandshakeStep(text: String) {
         Log.d("HANDSHAKE", text)
         Firebase.crashlytics.log(text)
+    }
+
+    fun setStringKey(keyName: String, value: String) {
+        Firebase.crashlytics.setCustomKey(keyName, value)
+    }
+
+    fun setBoolKey(keyName: String, value: Boolean) {
+        Firebase.crashlytics.setCustomKey(keyName, value)
     }
 }
