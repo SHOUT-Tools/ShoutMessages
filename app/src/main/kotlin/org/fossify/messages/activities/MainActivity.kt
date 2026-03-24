@@ -124,6 +124,9 @@ class MainActivity : SimpleActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         isMaterialActivity = true
         super.onCreate(savedInstanceState)
+
+        viewModel.setup(applicationContext)
+
         setContentView(binding.root)
         appLaunched(BuildConfig.APPLICATION_ID)
 

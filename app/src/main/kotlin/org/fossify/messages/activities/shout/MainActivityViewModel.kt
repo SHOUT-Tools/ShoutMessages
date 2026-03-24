@@ -23,26 +23,26 @@ class MainActivityViewModel: ViewModel() {
         loggingUtils = context.loggingUtils
         outgoingHandshakeUtils = context.outgoingHandshakeUtils
 
-        handleUnfinishedBusiness()
+        viewModelScope.launch(Dispatchers.IO) {
+            handleUnfinishedBusiness()
+        }
     }
 
     // For responding to handshake messages that came in while the app was asleep
-    fun handleUnfinishedBusiness() {
+    suspend fun handleUnfinishedBusiness() {
         sessionsDb.getAll().also {
             it.forEach { session ->
-                updateSessionIfWeMissedSomething(session)
+                replyToMissedHandshakes(session)
             }
         }
     }
 
     // TODO: Gate this with a timestamp to make sure we don't duplicate sending a public key
-    fun updateSessionIfWeMissedSomething(session: ShoutSession) {
+    suspend fun replyToMissedHandshakes(session: ShoutSession) {
         if (session.localUserIsInviter && session.remoteUserHasSentPublicKey && !session.localUserHasSentPublicKey) {
             loggingUtils.logHandshakeStep("While we were asleep, a public key came in.")
 
-            viewModelScope.launch(Dispatchers.IO) {
-                outgoingHandshakeUtils.sendPublicKey(session)
-            }
+            outgoingHandshakeUtils.sendPublicKey(session)
 
         }
     }
