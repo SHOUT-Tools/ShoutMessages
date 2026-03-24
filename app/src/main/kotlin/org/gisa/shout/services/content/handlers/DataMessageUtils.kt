@@ -6,7 +6,7 @@ import android.graphics.BitmapFactory
 //import org.apache.tika.config.TikaConfig
 import org.fossify.messages.models.shout.Shout
 import org.fossify.messages.extensions.conversationsDB
-import org.fossify.messages.extensions.shoutSessionsDb
+import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutsDB
 import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.Attachment
@@ -27,7 +27,7 @@ import java.util.UUID
 
 class DataMessageUtils(val context: Context): IShoutDecryptHandler {
 
-    private val sessionsDb = context.shoutSessionsDb
+    private val sessionsDb = context.sessionsDb
 
     override suspend fun handleDecryptedMessage(bytes: ByteArray, shoutConversation: ShoutConversationRecord) {
         val inputStream = ByteArrayInputStream(bytes)

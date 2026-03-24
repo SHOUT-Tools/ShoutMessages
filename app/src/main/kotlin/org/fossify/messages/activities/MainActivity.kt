@@ -10,7 +10,6 @@ import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
 import android.provider.Telephony
 import android.text.TextUtils
-import android.util.Log
 import androidx.activity.viewModels
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.coordinatorlayout.widget.CoordinatorLayout
@@ -73,7 +72,7 @@ import org.fossify.messages.extensions.clearSystemDrafts
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.conversationsDB
 import org.fossify.messages.extensions.eventUtils
-import org.fossify.messages.extensions.shoutSessionsDb
+import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.getConversations
 import org.fossify.messages.extensions.getMessages
 import org.fossify.messages.extensions.insertOrUpdateConversation
@@ -117,7 +116,7 @@ class MainActivity : SimpleActivity() {
     private lateinit var eventUtils: EventUtils
     private lateinit var loggingUtils: LoggingUtils
 
-//    private val viewModel: MainActivityViewModel by viewModels()
+    private val viewModel: MainActivityViewModel by viewModels()
 
     private val binding by viewBinding(ActivityMainBinding::inflate)
 
@@ -128,7 +127,7 @@ class MainActivity : SimpleActivity() {
         setContentView(binding.root)
         appLaunched(BuildConfig.APPLICATION_ID)
 
-        shoutSessionsDb = applicationContext.shoutSessionsDb
+        shoutSessionsDb = applicationContext.sessionsDb
         shoutSessionUtils = applicationContext.shoutSessionUtils
         eventUtils = applicationContext.eventUtils
         loggingUtils = applicationContext.loggingUtils  

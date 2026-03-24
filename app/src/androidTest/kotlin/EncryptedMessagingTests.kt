@@ -1,6 +1,6 @@
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import org.fossify.messages.extensions.securePrefs
-import org.fossify.messages.extensions.shoutSessionsDb
+import org.fossify.messages.extensions.sessionsDb
 import org.gisa.shout.services.codec.TransportDecodingUtils
 import org.gisa.shout.services.codec.TransportEncodingUtils
 import org.gisa.shout.services.content.handlers.ShoutSMSCategory
@@ -18,7 +18,7 @@ class EncryptedMessagingTests {
     val transportDecodingUtils = TransportDecodingUtils(context)
     val testUtils = TestUtils(context)
     val prefs = context.securePrefs
-    val relationshipsDb = context.shoutSessionsDb
+    val relationshipsDb = context.sessionsDb
 
     val aliceSessionId = 9999.toLong()
     val bobSessionId = 10000.toLong()

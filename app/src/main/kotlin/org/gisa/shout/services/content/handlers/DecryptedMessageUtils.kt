@@ -5,11 +5,9 @@ import org.fossify.messages.extensions.chatMessageUtils
 import org.fossify.messages.extensions.dataMessageUtils
 import org.fossify.messages.extensions.errorMessageUtils
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
-import org.fossify.messages.extensions.shoutSessionsDb
-import org.fossify.messages.extensions.shoutsDB
+import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants
-import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.models.ContentMeta
 import kotlin.ByteArray
@@ -48,7 +46,7 @@ fun ShoutSMSCategory.getCategory(byte: Byte): ShoutSMSCategory? {
 
 class DecryptedMessageUtils(val context: Context) {
     val incomingHandshakeMessageUtils = context.incomingHandshakeMessagesUtils
-    val shoutSessionsDb = context.shoutSessionsDb
+    val shoutSessionsDb = context.sessionsDb
     val errorMessageUtils = context.errorMessageUtils
     val dataMessageUtils = context.dataMessageUtils
     val contentMessageUtils = context.chatMessageUtils

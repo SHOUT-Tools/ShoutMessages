@@ -2,7 +2,7 @@ package org.gisa.shout.services.content.handlers
 
 import android.content.Context
 import org.fossify.messages.extensions.conversationsDB
-import org.fossify.messages.extensions.shoutSessionsDb
+import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutsDB
 import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.shout.Shout
@@ -18,7 +18,7 @@ import org.fossify.messages.models.shout.Shout
 class ChatMessageUtils(val context: Context): IShoutDecryptHandler {
     val conversationsDb = context.conversationsDB
     val shoutsDb = context.shoutsDB
-    val sessionsDb = context.shoutSessionsDb
+    val sessionsDb = context.sessionsDb
 
 
     override suspend fun handleDecryptedMessage(bytes: ByteArray, shoutConversation: ShoutConversationRecord) {

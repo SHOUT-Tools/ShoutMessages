@@ -14,7 +14,7 @@ import kotlinx.coroutines.withContext
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.outgoingHandshakeUtils
-import org.fossify.messages.extensions.shoutSessionsDb
+import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.gisa.shout.debugging.KEY_HANDSHAKE_STATE
 import org.gisa.shout.debugging.LoggingUtils
@@ -159,7 +159,7 @@ class NewHandshakeViewModel: ViewModel() {
         loggingUtils = context.loggingUtils
 
         this.isInvitingParty = isInvitingParty
-        shoutSessionDb = context.shoutSessionsDb
+        shoutSessionDb = context.sessionsDb
 
         viewModelScope.launch {
             shoutSessionDb?.watchSession(sessionId)?.collect { updated ->

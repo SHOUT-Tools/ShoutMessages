@@ -9,7 +9,7 @@ import kotlinx.coroutines.withContext
 import org.fossify.messages.activities.shout.NewHandshakeActivity
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.loggingUtils
-import org.fossify.messages.extensions.shoutSessionsDb
+import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.models.Conversation
 import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
@@ -27,7 +27,7 @@ interface ShoutHandshakeUIEventHandler {
 }
 
 class ShoutSessionUtils(val context: Context) {
-    val sessionsDb = context.shoutSessionsDb
+    val sessionsDb = context.sessionsDb
     val loggingUtils = context.loggingUtils
 
     // Begin: All events that modify the Session in DB.
@@ -117,7 +117,7 @@ class ShoutSessionUtils(val context: Context) {
         var newlyCreatedSession: ShoutSession?
 
         withContext(Dispatchers.IO) {
-            newSessionId = context.shoutSessionsDb.insertOrUpdate(newSession)
+            newSessionId = context.sessionsDb.insertOrUpdate(newSession)
             context.keyAgreementUtils.issueAndStashKeys(newSessionId)
             return@withContext (newSessionId)
         }
@@ -127,7 +127,7 @@ class ShoutSessionUtils(val context: Context) {
     }
 
     private fun getPreexistingSession(standardizedPhoneNumber: String, context: Context): ShoutSession? {
-        val existingSession = context.shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
+        val existingSession = context.sessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
         return existingSession
     }
 

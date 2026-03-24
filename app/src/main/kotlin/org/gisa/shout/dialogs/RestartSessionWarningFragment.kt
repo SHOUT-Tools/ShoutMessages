@@ -4,9 +4,6 @@ import android.app.AlertDialog
 import android.app.Dialog
 import android.os.Bundle
 import androidx.fragment.app.DialogFragment
-import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.launch
-import org.fossify.messages.extensions.shoutSessionsDb
 import org.gisa.shout.models.ShoutSessionId
 
 class RestartSessionWarningFragment: DialogFragment() {

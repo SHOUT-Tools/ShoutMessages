@@ -24,13 +24,10 @@ import android.provider.Telephony.ThreadsColumns
 import android.telephony.SubscriptionManager
 import android.text.TextUtils
 import androidx.core.net.toUri
-import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.request.RequestOptions
 import com.google.android.mms.pdu_alt.PduHeaders
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import me.leolin.shortcutbadger.ShortcutBadger
 import org.fossify.commons.extensions.areDigitsOnly
 import org.fossify.commons.extensions.getBlockedNumbers
@@ -86,7 +83,6 @@ import java.io.FileNotFoundException
 import org.fossify.messages.interfaces.ShoutsDao
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutMessagePartsDao
-import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.debugging.LoggingUtils
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.TransportEncodingUtils
@@ -115,7 +111,7 @@ fun Context.getMessagesDB() = MessagesDatabase.getInstance(this)
 val Context.conversationsDB: ConversationsDao
     get() = getMessagesDB().ConversationsDao()
 
-val Context.shoutSessionsDb: ShoutSessionsDao
+val Context.sessionsDb: ShoutSessionsDao
     get() = getMessagesDB().ShoutSessionsDao()
 
 val Context.shoutSessionUtils: ShoutSessionUtils
@@ -958,7 +954,7 @@ fun Context.deleteConversation(threadId: Long) {
     messagesDB.deleteThreadMessages(threadId)
 
     phoneNumber?.also {
-        shoutSessionsDb.deleteShoutSessionWithPhoneNumber(it)
+        sessionsDb.deleteShoutSessionWithPhoneNumber(it)
     }
 
 
@@ -1139,7 +1135,7 @@ fun Context.getThreadId(addresses: Set<String>): Long {
 
 // Begin: Shout stuff
 suspend fun Context.getSessionId(address: String): ShoutSessionId? {
-    return shoutSessionsDb.getShoutSessionWithPhoneNumber(address)?.id
+    return sessionsDb.getShoutSessionWithPhoneNumber(address)?.id
 }
 
 // End: Shout stuff

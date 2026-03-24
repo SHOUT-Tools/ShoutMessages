@@ -20,7 +20,7 @@ import org.gisa.shout.services.codec.Ciphertext
 import org.gisa.shout.services.content.handlers.ShoutConversationRecord
 import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 import org.fossify.messages.extensions.phoneNumberUtils
-import org.fossify.messages.extensions.shoutSessionsDb
+import org.fossify.messages.extensions.sessionsDb
 import org.gisa.shout.models.ShoutSession
 
 /**
@@ -38,7 +38,7 @@ class OutgoingShoutUtils(val context: Context) {
     val transportDecodingUtils by lazy { context.transportDecodingUtils }
     val messagingUtils by lazy { context.messagingUtils }
     val chatMessageUtils by lazy { context.chatMessageUtils }
-    val sessionsDb by lazy { context.shoutSessionsDb }
+    val sessionsDb by lazy { context.sessionsDb }
     val standardizedPhoneNumberUtils by lazy { context.phoneNumberUtils }
 
     val settings by lazy { context.getSendMessageSettings() }

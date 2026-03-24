@@ -152,8 +152,7 @@ import org.fossify.messages.extensions.restoreAllMessagesFromRecycleBinForConver
 import org.fossify.messages.extensions.restoreMessageFromRecycleBin
 import org.fossify.messages.extensions.saveSmsDraft
 import org.fossify.messages.extensions.outgoingShoutUtils
-import org.fossify.messages.extensions.securePrefs
-import org.fossify.messages.extensions.shoutSessionsDb
+import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.showWithAnimation
 import org.fossify.messages.extensions.subscriptionManagerCompat
 import org.fossify.messages.extensions.toArrayList
@@ -181,7 +180,6 @@ import org.fossify.messages.helpers.THREAD_NUMBER
 import org.fossify.messages.helpers.THREAD_TEXT
 import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.helpers.generateRandomId
-import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.messaging.cancelScheduleSendPendingIntent
 import org.fossify.messages.messaging.isLongMmsMessage
 import org.fossify.messages.messaging.isShortCodeWithLetters
@@ -464,7 +462,7 @@ class ThreadActivity : SimpleActivity() {
         transportEncodingUtils = this.applicationContext.transportEncodingUtils
         imageUtils = this.applicationContext.imageUtils
 
-        shoutSessionDb = this.applicationContext.shoutSessionsDb
+        shoutSessionDb = this.applicationContext.sessionsDb
 
         if (isShoutEnabled()) {
             setupShoutSwitches()

@@ -1,17 +1,10 @@
 package org.gisa.shout.models
 
-import android.content.Context
 import android.util.Log
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import org.fossify.messages.extensions.keyAgreementUtils
-import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.models.shout.ThreadId
-import org.gisa.shout.UtilMisc
-import java.util.UUID
 
 /**
  * PublicKey

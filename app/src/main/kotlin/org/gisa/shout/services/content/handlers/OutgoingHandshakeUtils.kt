@@ -2,21 +2,19 @@ package org.gisa.shout.services.content.handlers
 
 import android.content.Context
 import android.os.Build
-import android.os.Debug
 import org.fossify.commons.extensions.toast
 import org.fossify.messages.extensions.isAndroidJUnitTest
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.outgoingShoutUtils
 import org.fossify.messages.extensions.securePrefs
-import org.fossify.messages.extensions.shoutSessionsDb
+import org.fossify.messages.extensions.sessionsDb
 import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
 import org.gisa.shout.services.session.ShoutHandshakeMessage
-import org.greenrobot.eventbus.EventBus
 import java.util.Base64
 import java.util.UUID
 
@@ -39,7 +37,7 @@ class OutgoingHandshakeUtils(val context: Context) {
     private val keyAgreementUtils = context.keyAgreementUtils
     private val outgoingShoutUtils = context.outgoingShoutUtils
     private val securePrefs = context.securePrefs
-    private val sessionsDb = context.shoutSessionsDb
+    private val sessionsDb = context.sessionsDb
     private val loggingUtils = context.loggingUtils
 
 
@@ -161,7 +159,6 @@ class OutgoingHandshakeUtils(val context: Context) {
         when(event) {
             is HandshakeEvent.PublicKeyCameIn -> {
                 loggingUtils.logHandshakeStep("I'd better reply to this public key that came in.")
-
                 if (event.session.isInviter() && !event.session.localUserHasSentPublicKey) {
                     sendPublicKey(event.session)
                 }
@@ -169,5 +166,6 @@ class OutgoingHandshakeUtils(val context: Context) {
             else -> return
         }
     }
+
 
 }

@@ -49,7 +49,7 @@ import org.fossify.messages.databinding.ItemSuggestedContactBinding
 import org.fossify.messages.extensions.getSuggestedContacts
 import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.shoutSessionUtils
-import org.fossify.messages.extensions.shoutSessionsDb
+import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.helpers.SmsIntentParser
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URI
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URIS
@@ -59,7 +59,6 @@ import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.messaging.isShortCodeWithLetters
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
-import org.gisa.shout.dialogs.CancelHandshakeWarningFragment
 import org.gisa.shout.dialogs.RestartSessionWarningFragment
 import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.models.ShoutSession
@@ -344,7 +343,7 @@ class NewConversationActivity : SimpleActivity() {
         if (isInShoutMode) {
             lifecycleScope.launch(Dispatchers.IO) {
                 val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
-                val preexistingSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
+                val preexistingSession = sessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
 
                 if (preexistingSession != null) {
 //                    returnToPreexistingSession(preexistingSession, name)
@@ -445,7 +444,7 @@ class NewConversationActivity : SimpleActivity() {
     }
 
     private suspend fun deletePreexistingSession(sessionId: ShoutSessionId) {
-        shoutSessionsDb.deleteShoutSession(sessionId)
+        sessionsDb.deleteShoutSession(sessionId)
     }
 
     private fun postResetEvent(sessionId: ShoutSessionId) {
