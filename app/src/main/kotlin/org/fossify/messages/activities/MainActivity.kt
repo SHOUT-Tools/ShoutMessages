@@ -77,6 +77,7 @@ import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.extensions.getConversations
 import org.fossify.messages.extensions.getMessages
 import org.fossify.messages.extensions.insertOrUpdateConversation
+import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.messagesDB
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.shoutSessionUtils
@@ -94,6 +95,7 @@ import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
+import org.gisa.shout.debugging.LoggingUtils
 import org.gisa.shout.dialogs.SecurityWarningAlphaFragment
 import org.gisa.shout.services.events.EventUtils
 import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
@@ -113,6 +115,7 @@ class MainActivity : SimpleActivity() {
     private lateinit var shoutSessionUtils: ShoutSessionUtils
     private lateinit var standardizedPhoneNumberUtils: StandardizedPhoneNumberUtils
     private lateinit var eventUtils: EventUtils
+    private lateinit var loggingUtils: LoggingUtils
 
 //    private val viewModel: MainActivityViewModel by viewModels()
 
@@ -128,7 +131,7 @@ class MainActivity : SimpleActivity() {
         shoutSessionsDb = applicationContext.shoutSessionsDb
         shoutSessionUtils = applicationContext.shoutSessionUtils
         eventUtils = applicationContext.eventUtils
-
+        loggingUtils = applicationContext.loggingUtils
         standardizedPhoneNumberUtils = applicationContext.phoneNumberUtils
 
         setupOptionsMenu()
@@ -574,8 +577,6 @@ class MainActivity : SimpleActivity() {
 
         lifecycleScope.launch(Dispatchers.IO) {
             val conversation = any as Conversation
-            Log.d("SHOUT", conversation.title)
-
             val session = getShoutSessionForPhoneNumber(conversation.phoneNumber)
             val isOnShoutTab = tabIsInShoutMode()
 
@@ -795,14 +796,12 @@ class MainActivity : SimpleActivity() {
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun handleEvent(event: Any) {
-        Log.d("SHOUT", "** Event")
-        Log.d("SHOUT", event.toString())
-
         when(event) {
             is Events.RefreshMessages -> {
                 initMessenger()
             }
             else -> {
+                loggingUtils.logHandshakeStep(event.toString())
                 lifecycleScope.launch {
                     eventUtils.handleEvent(event) {
                         initMessenger()

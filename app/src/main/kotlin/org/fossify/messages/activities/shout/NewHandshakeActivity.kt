@@ -201,13 +201,8 @@ class NewHandshakeActivity : SimpleActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 finish()
-//                CancelHandshakeWarningFragment().show(
-//                    supportFragmentManager,
-//                    "CANCELLATION_WARNING_DIALOG"
-//                )
             }
         })
     }
-
 
 }

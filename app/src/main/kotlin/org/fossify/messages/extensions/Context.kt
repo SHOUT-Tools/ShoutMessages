@@ -86,6 +86,7 @@ import org.fossify.messages.interfaces.ShoutsDao
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutMessagePartsDao
 import org.fossify.messages.models.shout.ThreadId
+import org.gisa.shout.debugging.LoggingUtils
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.TransportEncodingUtils
 import org.gisa.shout.services.codec.ReassemblyUtils
@@ -178,6 +179,9 @@ val Context.keyUtils
 
 val Context.decryptedMessageUtils
     get() = DecryptedMessageUtils(this)
+
+val Context.loggingUtils
+    get() = LoggingUtils(this)
 
 //val Context.resendUtils
 //    get() = RetrySendingUtils(this)

@@ -4,11 +4,9 @@ import android.content.Context
 import android.util.Base64
 import android.util.Base64.NO_WRAP
 import android.util.Log
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import org.fossify.commons.extensions.toast
 import org.fossify.messages.extensions.keyAgreementUtils
+import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.notificationUtils
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.securePrefs
@@ -44,6 +42,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     val securePrefs = context.securePrefs
     val phoneNumberUtils = context.phoneNumberUtils
     val shoutSessionUtils = context.shoutSessionUtils
+    val loggingUtils = context.loggingUtils
 
     // Starting point for incoming handshake messages
     // The sessionID is optional only if it is an initial invitation message
@@ -58,7 +57,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
             require(shoutSession?.id != null) { throw Error("Couldn't find the session ID needed to handle a handshake message") }
         }
 
-        Log.d("SHOUT", "Received incoming handshake event: $message")
+        loggingUtils.logHandshakeStep("Received incoming handshake event: $message")
 
         when (message) {
             is ShoutEncodableHandshakeMessage.InvitationToShout ->  handleIncomingInvitation(message, phoneNumber)
@@ -86,10 +85,12 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
         val name = standardizedPhoneNumber // TODO: Better idea for this?
         notifyUserOfInvitation(message, phoneNumber, newSessionId, name) // with notification action for entering handshake activity
+
+        loggingUtils.logHandshakeStep("Received invitation.")
     }
 
     private suspend fun resetAndBeginNewSession(message : ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, existingSession: ShoutSession) {
-        Log.d("SHOUT", "Resetting and beginning a new session.")
+        loggingUtils.logHandshakeStep("Resetting and beginning a new session.")
         existingSession.id?.also {
             shoutSessionsDb.deleteShoutSession(it)
             shoutSessionUtils.establishWithContact(false, phoneNumber)
@@ -105,7 +106,9 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     private suspend fun handleIncomingPublicKey(message: ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID, shoutSession: ShoutSession) {
         stashRemoteKeyAndAgreeOnSecret(message.key, message.sessionId, shoutSession)
         val updatedSession = updateSessionWithPublicKeyCameIn(shoutSession)
+        loggingUtils.logHandshakeStep("Received public key.")
         postPublicKeyCameIn(updatedSession)
+
     }
 
     private suspend fun updateSessionWithPublicKeyCameIn(shoutSession: ShoutSession): ShoutSession {
@@ -118,8 +121,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     // TODO: Think about how to handle situations where there is already a handshake in progress.
 
     private fun notifyUserOfInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, sessionId: ShoutSessionId, name: String) {
-
-        print("Notifying user of invitation to Shout")
+        loggingUtils.logHandshakeStep("Notifying user of invitation to Shout")
         notificationUtils.notifyUserOfInvitationToShout(
             message,
             phoneNumber,
@@ -183,9 +185,9 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
 
     private fun handleRedundantHandshake(message: ShoutEncodableHandshakeMessage.InvitationToShout, session: ShoutSession, phoneNumber: String) {
-        print("Warning: We received an invite to start a Shout relationship, but we already had one. It might be a repeat.")
+        loggingUtils.logHandshakeStep("Warning: We received an invite to start a Shout relationship, but we already had one. It might be a repeat.")
         if (session.localUserIsInviter) {
-            print("Warning: We initiated a handshake but now the other party is trying to initiate.")
+            loggingUtils.logHandshakeStep("Warning: We initiated a handshake but now the other party is trying to initiate.")
             // TODO: Work out situation with both parties trying to be Alice. Do we defer to the other user?
             return
         }

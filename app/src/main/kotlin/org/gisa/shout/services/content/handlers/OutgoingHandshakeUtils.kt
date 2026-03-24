@@ -3,6 +3,7 @@ package org.gisa.shout.services.content.handlers
 import android.content.Context
 import org.fossify.commons.extensions.toast
 import org.fossify.messages.extensions.keyAgreementUtils
+import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.outgoingShoutUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.shoutSessionsDb
@@ -36,6 +37,7 @@ class OutgoingHandshakeUtils(val context: Context) {
     private val outgoingShoutUtils = context.outgoingShoutUtils
     private val securePrefs = context.securePrefs
     private val sessionsDb = context.shoutSessionsDb
+    private val loggingUtils = context.loggingUtils
 
 
     suspend fun performHandshakeAction(action: ShoutHandshakeAction, isInviter: Boolean) {
@@ -154,6 +156,8 @@ class OutgoingHandshakeUtils(val context: Context) {
     suspend fun replyIfNeeded(event: HandshakeEvent) {
         when(event) {
             is HandshakeEvent.PublicKeyCameIn -> {
+                loggingUtils.logHandshakeStep("I'd better reply to this public key that came in.")
+
                 if (event.session.isInviter() && !event.session.localUserHasSentPublicKey) {
                     sendPublicKey(event.session)
                 }
