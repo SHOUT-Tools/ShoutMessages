@@ -131,7 +131,7 @@ class MainActivity : SimpleActivity() {
         shoutSessionsDb = applicationContext.shoutSessionsDb
         shoutSessionUtils = applicationContext.shoutSessionUtils
         eventUtils = applicationContext.eventUtils
-        loggingUtils = applicationContext.loggingUtils
+        loggingUtils = applicationContext.loggingUtils  
         standardizedPhoneNumberUtils = applicationContext.phoneNumberUtils
 
         setupOptionsMenu()
