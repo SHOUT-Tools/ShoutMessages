@@ -106,7 +106,7 @@ data class ShoutTransportMeta(
         fun getOngoingStatusFromBody(body: String): ShoutOngoingStatus? {
             val char = body[ONGOING_STATUS_POS]
             return when(char) {
-                ShoutOngoingStatus.MESSAGE_CONCLUDES.value -> ShoutOngoingStatus.MESSAGE_CONCLUDES
+                ShoutOngoingStatus.MESSAGE_CONCLUDES.value, '>' -> ShoutOngoingStatus.MESSAGE_CONCLUDES
                 ShoutOngoingStatus.MESSAGE_CONTINUES.value -> ShoutOngoingStatus.MESSAGE_CONTINUES
                 else -> throw Exception("Invalid Shout preamble")
             }
