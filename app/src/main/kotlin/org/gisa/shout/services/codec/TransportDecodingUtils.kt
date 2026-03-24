@@ -133,6 +133,7 @@ class TransportDecodingUtils(private val context: Context) {
             incomingHandshakeMessagesUtils.handleMessageBody(completePayloadString, sessionId, phoneNumber, threadId)
         }
         else {
+
             if (sessionId == null) { throw Error("We received an encrypted message but had no session ID available to decrypt with") }
             val decryptedBytes = decryptReassembledString(completePayloadString, sessionId)
             decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedBytes, phoneNumber, threadId, sessionId)

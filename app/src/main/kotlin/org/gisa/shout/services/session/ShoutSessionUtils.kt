@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.fossify.messages.activities.shout.NewHandshakeActivity
 import org.fossify.messages.extensions.keyAgreementUtils
+import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.models.Conversation
@@ -27,6 +28,7 @@ interface ShoutHandshakeUIEventHandler {
 
 class ShoutSessionUtils(val context: Context) {
     val sessionsDb = context.shoutSessionsDb
+    val loggingUtils = context.loggingUtils
 
     // Begin: All events that modify the Session in DB.
 
@@ -80,16 +82,7 @@ class ShoutSessionUtils(val context: Context) {
             }
         }
     }
-
-    suspend fun markSessionAsVerified(event: HandshakeEvent.SessionWasVerified) {
-        sessionsDb.getShoutSession(event.sessionId)?.also {
-            if (!it.isVerified) {
-                it.isVerified = true
-                sessionsDb.insertOrUpdate(it)
-            }
-        }
-    }
-
+    
     private fun markRetryNeeded(sessionId: ShoutSessionId) {
         // TODO
 //        session.errorState = true
@@ -97,6 +90,8 @@ class ShoutSessionUtils(val context: Context) {
     }
 
     suspend fun establishWithContact(isInviter: Boolean, standardizedPhoneNumber: String, invitationHash: String? = null): ShoutSessionId? {
+        loggingUtils.logHandshakeStep("Establishing Shout session with $standardizedPhoneNumber")
+        loggingUtils.logHandshakeStep("Are we the inviter? $isInviter")
 
         val preexistingSession = getPreexistingSession(standardizedPhoneNumber, context)
         if (preexistingSession != null) {
