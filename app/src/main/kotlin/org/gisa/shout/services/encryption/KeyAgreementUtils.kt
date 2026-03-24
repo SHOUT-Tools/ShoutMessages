@@ -90,21 +90,8 @@ class KeyAgreementUtils(val context: Context) {
 
     fun combineKeysIntoSharedSecret(
         localPrivateKey: Curve25519PrivateKey,
-        remotePublicKey: Curve25519PublicKey, ): ByteArray {
-//        val ka = KeyAgreement.getInstance("X25519", "BC")
-//        ka.init(localPrivateKey)
-//
-//        //calculate DH secret from my private and received public
-//        ka.doPhase(remotePublicKey, true)
-//
-//        val sharedSecret = ka.generateSecret()
-//
-//        val keyBytes = MessageDigest
-//            .getInstance("SHA-256")
-//            .digest(sharedSecret)
-//
-//        return SecretKeySpec(keyBytes, "AES")
-
+        remotePublicKey: Curve25519PublicKey,
+    ): ByteArray {
         return ecdh(localPrivateKey, remotePublicKey)
     }
 

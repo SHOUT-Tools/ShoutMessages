@@ -22,8 +22,6 @@ import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.gisa.shout.models.ShoutSession
-import org.gisa.shout.services.content.handlers.ShoutHandshakeAction
-import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 
 /**
  * These functions add Shoutified encrypted text and data and control messages to the default sending functions in Messaging.
@@ -95,8 +93,6 @@ class OutgoingShoutUtils(val context: Context) {
             val textAsSMSParts = transportEncodingUtils.encodeAndEncrypt(text, shoutSmsCategory, session.id)
 
             for (smsText in textAsSMSParts) {
-
-//                validateOutgoingMessage(text, addresses.first())
 
                 messagingUtils.sendSmsMessage(
                     text = smsText,
@@ -189,7 +185,7 @@ class OutgoingShoutUtils(val context: Context) {
 
         // TODO: Handshake validation.
 
-        val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeE164PhoneNumber(address)
+        val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeIntoE164(address)
 
         messagingUtils.sendSmsMessage(
             text = encodedHandshakeMessage,
@@ -201,14 +197,6 @@ class OutgoingShoutUtils(val context: Context) {
         // TODO: And update session snippet?
     }
 
-
-    fun sendRatchetMessage() {
-
-    }
-
-    fun sendErrorMessage() {
-
-    }
 
     // MARK: Validation
 
@@ -234,6 +222,5 @@ class OutgoingShoutUtils(val context: Context) {
         val newMessagePart = transportDecodingUtils.bodyTextToMessagePart(outgoingString, message = null, phoneNumber = phoneNumber)
         return (newMessagePart != null)
     }
-
 
 }

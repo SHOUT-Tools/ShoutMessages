@@ -128,7 +128,7 @@ class MessagingUtils(val context: Context) {
                 )
             } catch (e: Exception) {
                 updateSmsMessageSendingStatus(messageUri, Sms.Outbox.MESSAGE_TYPE_FAILED)
-                letShoutKnowAboutFailedSend(text, address)
+//                letShoutKnowAboutFailedSend(text, address)
                 throw e // propagate error to caller
             }
         }

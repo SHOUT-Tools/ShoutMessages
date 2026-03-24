@@ -11,5 +11,3 @@ sealed class ShoutHandshakeMessage {
     class ReciprocatingWithOwnPublicKey(val publicKey: PublicKey): ShoutHandshakeMessage()
     class LocalUserVerifiedMatchingOOBCodes(): ShoutHandshakeMessage()
 }
-
-class ShoutVerificationEvent(val sessionId: ShoutSessionId, val phoneNumber: String)

@@ -1,6 +1,7 @@
 package org.fossify.messages.databases
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -26,9 +27,13 @@ import org.fossify.messages.models.MessageAttachment
 import org.fossify.messages.models.RecycleBinMessage
 import org.fossify.messages.models.shout.Shout
 import org.gisa.shout.encryption.KeystoreHelpers.getDatabasePassword
+import org.gisa.shout.handshake.Keystore
+import org.gisa.shout.handshake.KeystoreDAO
 import org.gisa.shout.models.Secret
 import org.gisa.shout.models.ShoutMessagePart
 import org.gisa.shout.models.ShoutSession
+import org.gisa.shout.ratchets.RatchetsStates
+import org.gisa.shout.ratchets.RatchetsStatesDao
 
 // TODO: Think about using dependency injection or another way to make our Shout migrations optional extensions of Fossify.
 
@@ -44,8 +49,11 @@ import org.gisa.shout.models.ShoutSession
         Shout::class,
         ShoutSession::class,
         Secret::class,
+        Keystore::class,
+        RatchetsStates::class,
     ],
-    version = 1
+    version = 2,
+    autoMigrations = [AutoMigration(1, 2)]
 )
 @TypeConverters(Converters::class)
 abstract class MessagesDatabase : RoomDatabase() {
@@ -69,6 +77,9 @@ abstract class MessagesDatabase : RoomDatabase() {
     abstract fun ShoutsDao(): ShoutsDao
 
     abstract fun DraftsDao(): DraftsDao
+
+    abstract fun KeystoreDAO(): KeystoreDAO
+    abstract fun RatchetsStatesDao(): RatchetsStatesDao
 
     companion object {
         private var db: MessagesDatabase? = null

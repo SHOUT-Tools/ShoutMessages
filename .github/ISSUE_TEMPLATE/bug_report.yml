@@ -16,18 +16,6 @@ body:
       options:
         - label: "I can reproduce the bug with the latest version given [here](https://github.com/FossifyOrg/Messages/releases/latest)."
           required: true
-        - label: "I made sure that there are **no existing issues** - [open](https://github.com/FossifyOrg/Messages/issues) or [closed](https://github.com/FossifyOrg/Messages/issues?q=is%3Aissue+is%3Aclosed) - to which I could contribute my information."
-          required: true
-        - label: "I made sure that there are **no existing discussions** - [open](https://github.com/FossifyOrg/Messages/discussions) or [closed](https://github.com/FossifyOrg/Messages/discussions?discussions_q=is%3Aclosed) - to which I could contribute my information."
-          required: true
-        - label: "I have read the FAQs inside the app (Menu -> About -> FAQs) and my problem isn't listed."
-          required: true
-        - label: "**I have taken the time to fill in all the required details. I understand that the bug report will be dismissed otherwise.**"
-          required: true
-        - label: "This issue contains only one bug."
-          required: true
-        - label: "I have read and understood the [contribution guidelines](https://github.com/FossifyOrg/Messages/blob/master/CONTRIBUTING.md)."
-          required: true
 
   - type: input
     id: app-version
@@ -36,7 +24,7 @@ body:
       description: "Which app version were you using when you found the bug?"
       placeholder: "x.x.x - Go to App Main Menu > About > Version."
     validations:
-      required: true
+      required: false
 
   - type: input
     id: device-os-info
@@ -46,7 +34,7 @@ body:
         What operating system and version were you using when you encounter the bug?
       placeholder: "Example: Android 12 / LineageOS 18.1"
     validations:
-      required: true
+      required: false
 
   - type: input
     id: device-model-info
@@ -56,18 +44,8 @@ body:
         What device model were you using when you encountered the bug?
       placeholder: "Example: Pixel 8 Pro / Samsung Galaxy S20"
     validations:
-      required: true
+      required: false
 
-  - type: dropdown
-    id: download
-    attributes:
-      label: How did you install the app?
-      options:
-        - F-Droid / IzzyOnDroid
-        - Google Play Store
-        - GitHub releases
-        - Built from source
-        - Third-party website
 
   - type: textarea
     id: steps-to-reproduce
@@ -76,16 +54,12 @@ body:
       description: |
         What did you do for the bug to show up?
 
-        If you can't cause the bug to show up again reliably (and hence don't have a proper set of steps to give us), please still try to give as many details as possible on how you think you encountered the bug.
-
-        ⚠️ Please **DO NOT** add links to SimpleMobileTools issues as they can be deleted at any time. Instead, copy-paste any useful information or instructions manually.
-
       placeholder: |
         1. Go to '...'
         2. Click on '....'
         3. Scroll down to '....'
     validations:
-      required: true
+      required: false
 
   - type: textarea
     id: expected-behavior

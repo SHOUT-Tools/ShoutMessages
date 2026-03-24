@@ -158,7 +158,7 @@ class OutgoingHandshakeUtils(val context: Context) {
     suspend fun replyIfNeeded(event: HandshakeEvent) {
         when(event) {
             is HandshakeEvent.PublicKeyCameIn -> {
-                if (event.session.isInviter()) {
+                if (event.session.isInviter() && !event.session.localUserHasSentPublicKey) {
                     sendPublicKey(event.session)
                 }
             }

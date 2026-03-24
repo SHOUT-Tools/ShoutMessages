@@ -204,39 +204,5 @@ data class ShoutSession (
     }
 
 
-    companion object {
 
-        suspend fun establishWithContact(context: Context, isInviter: Boolean, standardizedPhoneNumber: String, invitationHash: String? = null): ShoutSessionId? {
-
-            // TODO: Validate phone numbers to make sure that only E.164 goes in and out here.
-
-            val newSession = ShoutSession(
-                id = null,
-                createdAt = UtilMisc.timestamp().toInt(),
-                localUserIsInviter = isInviter,
-                invitationHash = invitationHash,
-                localSessionUuid = UUID.randomUUID().toString(),
-                remoteSessionUuid = null,
-                messageNumber = 0,
-                phoneNumber = standardizedPhoneNumber
-            )
-            var newId: Long?
-
-            withContext(Dispatchers.IO) {
-                newId = context.shoutSessionsDb.insertOrUpdate(newSession)
-                context.keyAgreementUtils.issueAndStashKeys(newId)
-            }
-
-            return newId
-        }
-
-        private fun doesSessionExistAlready(newSessionId: ShoutSessionId, context: Context): Boolean {
-            val existingRelationship = context.shoutSessionsDb.getShoutSession(newSessionId)
-            return existingRelationship != null
-        }
-
-
-
-
-    }
 }

@@ -25,7 +25,7 @@ class StandardizedPhoneNumberUtils(val context: Context) {
     }
 
 
-    fun standardizeE164PhoneNumber(address: String): String {
+    fun standardizeIntoE164(address: String): String {
         var address = address
         val isoRegion = getDefaultRegion()
         if(address.startsWith("0"))

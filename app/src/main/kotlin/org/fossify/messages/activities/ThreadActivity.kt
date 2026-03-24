@@ -213,6 +213,7 @@ import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
+import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.TransportDecodingUtils
@@ -370,6 +371,7 @@ class ThreadActivity : SimpleActivity() {
     override fun onPause() {
         super.onPause()
         saveDraftMessage()
+        Log.d("SHOUT", "On pause :: refresh messages")
         bus?.post(Events.RefreshMessages())
         isActivityVisible = false
     }
@@ -1373,6 +1375,7 @@ class ThreadActivity : SimpleActivity() {
             markThreadMessagesUnread(threadId)
             runOnUiThread {
                 finish()
+                Log.d("SHOUT", "Mark as unread")
                 bus?.post(Events.RefreshMessages())
             }
         }
@@ -1449,7 +1452,12 @@ class ThreadActivity : SimpleActivity() {
             if (!message.read) {
                 hadUnreadItems = true
                 ensureBackgroundThread {
-                    markMessageRead(message.id, message.isMMS)
+                    if (!isShowingShoutMessages) {
+                        markMessageRead(message.id, message.isMMS)
+                    }
+                    else {
+                        shoutsDB.markRead(message.id)
+                    }
                     conversationsDB.markRead(threadId)
                 }
             }
@@ -1466,12 +1474,14 @@ class ThreadActivity : SimpleActivity() {
         }
 
         if (hadUnreadItems) {
+            Log.d("SHOUT", "had unread items :: refreshMessages")
             bus?.post(Events.RefreshMessages())
         }
 
         if (!allMessagesFetched && messages.size >= MESSAGES_LIMIT) {
             val threadLoading = ThreadLoading(generateRandomId())
-            items.add(0, threadLoading)
+            // TODO: Reenable when we can make this work with Shout
+//            items.add(0, threadLoading)
         }
 
         return items
@@ -1949,11 +1959,19 @@ class ThreadActivity : SimpleActivity() {
     }
 
     @Subscribe(threadMode = ThreadMode.ASYNC)
-    fun refreshMessages(event: Any) {
-//        if (event !is Events.RefreshMessages) {
-//            return
-//        }
+    fun handleEvent(event: Any) {
+        when(event) {
+            is Events.RefreshMessages -> refreshMessages()
+            is HandshakeEvent.InvalidateSession -> {
+                val sessionId = event.sessionId
+                if (sessionId == this.sessionId) {
+                    handleInvalidationOfSession()
+                }
+            }
+        }
+    }
 
+    fun refreshMessages() {
         if (isRecycleBin) {
             return
         }
@@ -2372,19 +2390,17 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun refreshShouts() {
-        lifecycleScope.launch(Dispatchers.IO) {
-            val newShouts = getShoutsForConversation()
-            newShouts?.let {
-                shouts = it
-                runOnUiThread {
-                    scrollToBottom() // TODO: Depending on mode?
-                }
+        val newShouts = getShoutsForConversation()
+        newShouts?.let {
+            shouts = it
+            runOnUiThread {
+                scrollToBottom() // TODO: Depending on mode?
             }
         }
         updateEstimatedNumShoutsUI()
     }
 
-    private suspend fun getShoutsForConversation(): ArrayList<Shout>? {
+    private fun getShoutsForConversation(): ArrayList<Shout>? {
         try {
             if (threadId == 0L) {       // Thread not assigned yet.
                 return null
@@ -2415,7 +2431,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun updateEstimatedNumShoutsUI() {
-        binding.messageHolder
+//        binding.messageHolder
         // TODO: Estimate num for text.
         // TODO: Find where to update this on screen.
     }
@@ -2423,6 +2439,11 @@ class ThreadActivity : SimpleActivity() {
     private fun isSendingShoutMessages(): Boolean {
         if (!isShoutEnabled()) { return false }
         return binding.messageHolder.checkboxSendAsShout.isChecked
+    }
+
+    private fun handleInvalidationOfSession() {
+        finish()
+        // TODO: And then where do you end up?
     }
 
     

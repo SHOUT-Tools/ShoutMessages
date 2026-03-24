@@ -3,7 +3,6 @@ package org.fossify.messages.activities
 import android.annotation.SuppressLint
 import android.app.role.RoleManager
 import android.content.Intent
-import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
@@ -12,6 +11,7 @@ import android.os.Bundle
 import android.provider.Telephony
 import android.text.TextUtils
 import android.util.Log
+import androidx.activity.viewModels
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.lifecycle.lifecycleScope
@@ -62,7 +62,7 @@ import org.fossify.commons.models.FAQItem
 import org.fossify.commons.models.Release
 import org.fossify.messages.BuildConfig
 import org.fossify.messages.R
-import org.fossify.messages.activities.shout.NewHandshakeActivity
+import org.fossify.messages.activities.shout.MainActivityViewModel
 import org.fossify.messages.adapters.ConversationsAdapter
 import org.fossify.messages.adapters.SearchResultsAdapter
 import org.fossify.messages.databinding.ActivityMainBinding
@@ -72,17 +72,19 @@ import org.fossify.messages.extensions.clearExpiredScheduledMessages
 import org.fossify.messages.extensions.clearSystemDrafts
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.conversationsDB
+import org.fossify.messages.extensions.eventUtils
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.extensions.getConversations
 import org.fossify.messages.extensions.getMessages
 import org.fossify.messages.extensions.insertOrUpdateConversation
 import org.fossify.messages.extensions.messagesDB
-import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.phoneNumberUtils
+import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.extensions.updateUnreadCountBadge
 import org.fossify.messages.helpers.SEARCHED_MESSAGE_ID
 import org.fossify.messages.helpers.THREAD_ID
 import org.fossify.messages.helpers.THREAD_TITLE
+import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.models.Conversation
 import org.fossify.messages.models.Events
 import org.fossify.messages.models.Message
@@ -91,14 +93,11 @@ import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import org.gisa.shout.models.ShoutSession
-import org.fossify.messages.models.shout.ThreadId
-import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
-import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.gisa.shout.dialogs.SecurityWarningAlphaFragment
-import org.gisa.shout.handshake.HandshakeEvent
+import org.gisa.shout.services.events.EventUtils
 import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
-import org.gisa.shout.services.session.ShoutVerificationEvent
+import org.gisa.shout.services.session.ShoutSessionUtils
 
 
 class MainActivity : SimpleActivity() {
@@ -108,9 +107,14 @@ class MainActivity : SimpleActivity() {
     private var storedFontSize = 0
     private var lastSearchedText = ""
     private var bus: EventBus? = null
-    private var shoutSessions: List<ShoutSession> = emptyList()
+//    private var shoutSessions: List<ShoutSession> = emptyList()
     private var isShoutModeOn: Boolean = true
+    private lateinit var shoutSessionsDb: ShoutSessionsDao
+    private lateinit var shoutSessionUtils: ShoutSessionUtils
     private lateinit var standardizedPhoneNumberUtils: StandardizedPhoneNumberUtils
+    private lateinit var eventUtils: EventUtils
+
+//    private val viewModel: MainActivityViewModel by viewModels()
 
     private val binding by viewBinding(ActivityMainBinding::inflate)
 
@@ -120,6 +124,10 @@ class MainActivity : SimpleActivity() {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
         appLaunched(BuildConfig.APPLICATION_ID)
+
+        shoutSessionsDb = applicationContext.shoutSessionsDb
+        shoutSessionUtils = applicationContext.shoutSessionUtils
+        eventUtils = applicationContext.eventUtils
 
         standardizedPhoneNumberUtils = applicationContext.phoneNumberUtils
 
@@ -339,6 +347,7 @@ class MainActivity : SimpleActivity() {
         }
     }
 
+    @Synchronized
     private fun initMessenger() {
         checkWhatsNewDialog()
         storeStateVariables()
@@ -354,16 +363,18 @@ class MainActivity : SimpleActivity() {
         }
     }
 
+    @Synchronized
     private fun getCachedConversations() {
         ensureBackgroundThread {
-            shoutSessions = shoutSessionsDb.getAll()
+
+            // We do this here because it's right before we go back to the UI thread
+            val sessions = shoutSessionsDb.getAll()
 
             val conversations = try {
                 conversationsDB.getNonArchived().toMutableList() as ArrayList<Conversation>
             } catch (_: Exception) {
                 ArrayList()
             }
-
 
 
             val archived = try {
@@ -375,7 +386,7 @@ class MainActivity : SimpleActivity() {
             updateUnreadCountBadge(conversations)
 
             runOnUiThread {
-                setupConversations(conversations, cached = true)
+                setupConversations(conversations, sessions, cached = true)
                 getNewConversations(
                     (conversations + archived).toMutableList() as ArrayList<Conversation>
                 )
@@ -440,8 +451,11 @@ class MainActivity : SimpleActivity() {
 
             val allConversations = conversationsDB.getNonArchived() as ArrayList<Conversation>
 
+            // TODO: Avoid double DB hit
+            val allSessions = shoutSessionsDb.getAll()
+
             runOnUiThread {
-                setupConversations(allConversations)
+                setupConversations(allConversations, allSessions)
             }
 
             if (config.appRunCount == 1) {
@@ -480,10 +494,10 @@ class MainActivity : SimpleActivity() {
 
     private fun setupConversations(
         conversations: ArrayList<Conversation>,
+        sessions: List<ShoutSession>,
         cached: Boolean = false,
     ) {
-
-        val conversationsFilteredForShout = filterConversationsForOnesWithShoutSessions(conversations)
+        val conversationsFilteredForShout = filterConversationsForOnesWithShoutSessions(conversations, sessions)
 
         val sortedConversations = conversationsFilteredForShout
             .sortedWith(
@@ -503,7 +517,7 @@ class MainActivity : SimpleActivity() {
 
         try {
             getOrCreateConversationsAdapter().apply {
-                updateConversations(sortedConversations, shoutSessions) {
+                updateConversations(sortedConversations, sessions) {
                     if (!cached) {
                         showOrHidePlaceholder(currentList.isEmpty())
                     }
@@ -566,7 +580,7 @@ class MainActivity : SimpleActivity() {
             val isOnShoutTab = tabIsInShoutMode()
 
             if (isOnShoutTab && session != null && session.isStillInHandshake()) {
-                startOrResumeHandshake(conversation, session)
+                shoutSessionUtils.startOrResumeHandshake(conversation, session)
                 return@launch
             }
             else {
@@ -781,56 +795,21 @@ class MainActivity : SimpleActivity() {
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun handleEvent(event: Any) {
-        when(event) {
-            is Events.RefreshMessages -> initMessenger()
-            is ShoutVerificationEvent -> {
-                Log.d("SHOUT", "Shout verification")
-                lifecycleScope.launch(Dispatchers.IO) {
-                    updateSessionAsVerified(event)
-                    initMessenger()
-                }
-            }
-            is HandshakeEvent -> {
-                lifecycleScope.launch(Dispatchers.IO) {
-                    updateSessionToRememberEvent(event)
-                    outgoingHandshakeUtils.replyIfNeeded(event)
-                }
-            }
-
-            // else: other situations?
-        }
-    }
-
-    private fun updateSessionToRememberEvent(event: HandshakeEvent) {
+        Log.d("SHOUT", "** Event")
+        Log.d("SHOUT", event.toString())
 
         when(event) {
-            is HandshakeEvent.PublicKeyCameIn -> {
-                val session = event.session
-                session.remoteUserHasSentPublicKey = true
-                shoutSessionsDb.insertOrUpdate(session)
-            }
-            is HandshakeEvent.InvitationCameIn -> {
-                val session = event.session
-                session.localUserHasSentInvitation = true
-                shoutSessionsDb.insertOrUpdate(session)
-            }
-            is HandshakeEvent.SmsFailedToSend -> {
-//                markRetryNeeded(session)  // TODO
-            }
-            is HandshakeEvent.SmsSent -> {
-                //
+            is Events.RefreshMessages -> {
+                initMessenger()
             }
             else -> {
-                //
+                lifecycleScope.launch {
+                    eventUtils.handleEvent(event) {
+                        initMessenger()
+                    }
+                }
             }
         }
-
-    }
-
-    private fun updateSessionAsVerified(event: ShoutVerificationEvent) {
-        val latest = shoutSessionsDb.getShoutSession(event.sessionId) ?: throw Error("Could not retrieve session to verify")
-        latest.isVerified = true
-        shoutSessionsDb.insertOrUpdate(latest)
     }
 
     private fun checkWhatsNewDialog() {
@@ -841,29 +820,25 @@ class MainActivity : SimpleActivity() {
 
     // MARK: Shout features
 
-    private fun filterConversationsForOnesWithShoutSessions(conversations: ArrayList<Conversation>): List<Conversation> {
+    private fun filterConversationsForOnesWithShoutSessions(conversations: ArrayList<Conversation>, sessions: List<ShoutSession>): List<Conversation> {
         return if (isShoutModeOn) {
             conversations.filter {
-                val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeE164PhoneNumber(it.phoneNumber)
-                getShoutPhoneNumbers().contains(standardizedPhoneNumber)
+                val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeIntoE164(it.phoneNumber)
+                getShoutPhoneNumbers(sessions).contains(standardizedPhoneNumber)
             } as ArrayList<Conversation>
         } else {
             conversations
         }
     }
 
-    private fun getAllThreadIds(conversations: List<Conversation>): List<ThreadId> {
-        return conversations.map { it.threadId }
-    }
-
-    private fun getShoutPhoneNumbers(): List<String> {
-        return shoutSessions.map { session ->
+    private fun getShoutPhoneNumbers(sessions: List<ShoutSession>): List<String> {
+        return sessions.map { session ->
             session.phoneNumber
         }
     }
 
     private suspend fun getShoutSessionForPhoneNumber(phoneNumber: String): ShoutSession? {
-        val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeE164PhoneNumber(phoneNumber)
+        val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeIntoE164(phoneNumber)
         val foundSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
         return foundSession
     }
@@ -876,19 +851,10 @@ class MainActivity : SimpleActivity() {
 
     // TODO: Put this in a util so it is not repeated from NotificationUtils
 
-    private fun startOrResumeHandshake(conversation: Conversation, session: ShoutSession) {
-
-        val intent = Intent(applicationContext, NewHandshakeActivity::class.java).apply {
-            putExtra(EXTRA_PHONE_NUMBER, conversation.phoneNumber)        // TODO: Right?
-            putExtra(THREAD_TITLE, conversation.title)
-            putExtra(EXTRA_IS_INVITING_PARTY, session.localUserIsInviter)
-            putExtra(EXTRA_SESSION_ID, session.id)
-        }
-        startActivity(intent)
-    }
-
     private fun tabIsInShoutMode(): Boolean {
         return binding.tabLayout.selectedTabPosition == 0
     }
+
+
 
 }

@@ -99,10 +99,12 @@ import org.gisa.shout.services.content.handlers.ErrorMessageUtils
 import org.gisa.shout.services.content.handlers.IncomingHandshakeMessagesUtils
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.services.encryption.SecureStorageUtils
+import org.gisa.shout.services.events.EventUtils
 import org.gisa.shout.services.images.ImageUtils
 import org.gisa.shout.services.notifications.NotificationUtils
 import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
 import org.gisa.shout.services.sending.OutgoingShoutUtils
+import org.gisa.shout.services.session.ShoutSessionUtils
 
 val Context.config: Config
     get() = Config.newInstance(applicationContext)
@@ -114,6 +116,9 @@ val Context.conversationsDB: ConversationsDao
 
 val Context.shoutSessionsDb: ShoutSessionsDao
     get() = getMessagesDB().ShoutSessionsDao()
+
+val Context.shoutSessionUtils: ShoutSessionUtils
+    get() = ShoutSessionUtils(this)
 
 val Context.attachmentsDB: AttachmentsDao
     get() = getMessagesDB().AttachmentsDao()
@@ -153,6 +158,9 @@ val Context.chatMessageUtils
 
 val Context.dataMessageUtils
     get() = DataMessageUtils(this)
+
+val Context.eventUtils
+    get() = EventUtils(this)
 
 val Context.incomingHandshakeMessagesUtils
     get() = IncomingHandshakeMessagesUtils(this)
