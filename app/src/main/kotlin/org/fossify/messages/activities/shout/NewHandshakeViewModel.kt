@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
+import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.shoutSessionsDb
 import org.fossify.messages.interfaces.ShoutSessionsDao
@@ -61,7 +62,7 @@ class NewHandshakeViewModel: ViewModel() {
     var shoutSessionDb: ShoutSessionsDao? = null
     var outgoingHandshakeUtils: OutgoingHandshakeUtils? = null
     var incomingHandshakeUtils: IncomingHandshakeMessagesUtils? = null
-    var loggingUtils: LoggingUtils? = null
+    lateinit var loggingUtils: LoggingUtils
 
     var isInvitingParty: Boolean? = null
 
@@ -155,6 +156,7 @@ class NewHandshakeViewModel: ViewModel() {
         this.phoneNumber = phoneNumber
         incomingHandshakeUtils = context.incomingHandshakeMessagesUtils
         outgoingHandshakeUtils = context.outgoingHandshakeUtils
+        loggingUtils = context.loggingUtils
 
         this.isInvitingParty = isInvitingParty
         shoutSessionDb = context.shoutSessionsDb

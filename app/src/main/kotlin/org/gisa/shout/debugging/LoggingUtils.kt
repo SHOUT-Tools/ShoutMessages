@@ -6,11 +6,12 @@ import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.crashlytics
 
 val KEY_HANDSHAKE_STATE = "handshake_state"
+val TAG_HANDSHAKE_STATE = "HANDSHAKE"
 
 class LoggingUtils(context: Context) {
 
     fun logHandshakeStep(text: String) {
-        Log.d("HANDSHAKE", text)
+        Log.d(TAG_HANDSHAKE_STATE, text)
         Firebase.crashlytics.log(text)
     }
 
