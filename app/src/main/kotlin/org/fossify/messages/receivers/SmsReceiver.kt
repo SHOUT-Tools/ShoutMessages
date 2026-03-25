@@ -26,12 +26,14 @@ import org.fossify.messages.helpers.ReceiverUtils.isMessageFilteredOut
 import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.shout.ThreadId
+import org.gisa.shout.debugging.LoggingUtils
 import org.gisa.shout.services.codec.TransportDecodingUtils
 import org.gisa.shout.services.codec.seemsLikeShoutMessage
 
 class SmsReceiver : BroadcastReceiver() {
 
     private lateinit var transportDecodingUtils: TransportDecodingUtils
+    private lateinit var loggingUtils: LoggingUtils
 
     override fun onReceive(context: Context, intent: Intent) {
         this.transportDecodingUtils = context.transportDecodingUtils
@@ -145,7 +147,7 @@ class SmsReceiver : BroadcastReceiver() {
                             if(((BuildConfig.DEBUG || context.isAndroidJUnitTest()) &&
                                     Build.VERSION.SDK_INT <= 29)) context
                             else null)) {
-                        Log.d("SHOUT", "This doesn't seem to be a Shout segment, because we can't find a metadata preamble")
+                        loggingUtils.logShoutProblem("This doesn't seem to be a Shout segment, because we can't find a metadata preamble")
                         context.showReceivedMessageNotification(newMessageId, address, body, threadId, bitmap)
                     }
                     else {

@@ -9,6 +9,7 @@ import org.fossify.messages.extensions.decryptedMessageUtils
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.isAndroidJUnitTest
+import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.reassemblyUtils
 import org.fossify.messages.extensions.shoutMessagePartsDB
 import org.fossify.messages.extensions.sessionsDb
@@ -65,6 +66,7 @@ class TransportDecodingUtils(private val context: Context) {
     private val encryptionUtils = context.encryptionUtils
     private val decryptedMessageUtils = context.decryptedMessageUtils
     private val incomingHandshakeMessagesUtils = context.incomingHandshakeMessagesUtils
+    private val loggingUtils = context.loggingUtils
 
 
 
@@ -96,7 +98,6 @@ class TransportDecodingUtils(private val context: Context) {
                 completionState = getCompletionStatus(bufferId)
             }
 
-
             val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
 
             when (completionState) {
@@ -106,7 +107,11 @@ class TransportDecodingUtils(private val context: Context) {
                 else -> { return }
             }
         } catch(e: Exception) {
-            Log.d("SHOUT", e.message ?: "Something went wrong in decoding this message.")
+            val errText = e.message ?: "Something went wrong in decoding this message."
+
+            loggingUtils.logShoutProblem(errText)
+            loggingUtils.logShoutProblem("Message from $phoneNumber was: $message")
+
         }
     }
 
@@ -132,17 +137,23 @@ class TransportDecodingUtils(private val context: Context) {
     // TODO: Implement the same encoding on the other end.
 
     private suspend fun decodeMessageUsingShoutTransportMeta(meta: ShoutTransportMeta, phoneNumber: String, sessionId: ShoutSessionId?, threadId: ThreadId) {
-        val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.bufferId) ?: throw Error("Could not reassemble string")
-        deletePartsWeUsedToAssemblePayload(meta.bufferId)
+        try {
+            val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.bufferId) ?: throw Error("Could not reassemble string")
+            deletePartsWeUsedToAssemblePayload(meta.bufferId)
 
-        if (seemsLikeHandshake(completePayloadString)) {
-            incomingHandshakeMessagesUtils.handleMessageBody(completePayloadString, sessionId, phoneNumber, threadId)
+            if (seemsLikeHandshake(completePayloadString)) {
+                incomingHandshakeMessagesUtils.handleMessageBody(completePayloadString, sessionId, phoneNumber, threadId)
+            } else {
+
+                if (sessionId == null) {
+                    throw Error("We received an encrypted message but had no session ID available to decrypt with")
+                }
+                val decryptedBytes = decryptReassembledString(completePayloadString, sessionId)
+                decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedBytes, phoneNumber, threadId, sessionId)
+            }
         }
-        else {
+        catch(e: Error) {
 
-            if (sessionId == null) { throw Error("We received an encrypted message but had no session ID available to decrypt with") }
-            val decryptedBytes = decryptReassembledString(completePayloadString, sessionId)
-            decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedBytes, phoneNumber, threadId, sessionId)
         }
 
     }

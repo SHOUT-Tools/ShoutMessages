@@ -7,11 +7,17 @@ import com.google.firebase.crashlytics.crashlytics
 
 const val KEY_HANDSHAKE_STATE = "handshake_state"
 const val TAG_HANDSHAKE_STATE = "HANDSHAKE"
+const val TAG_SHOUT = "SHOUT"
 
 class LoggingUtils(context: Context) {
 
     fun logHandshakeStep(text: String) {
         Log.d(TAG_HANDSHAKE_STATE, text)
+        logShoutProblem(text)
+    }
+
+    fun logShoutProblem(text: String) {
+        Log.d(TAG_SHOUT, text)
         Firebase.crashlytics.log(text)
     }
 
