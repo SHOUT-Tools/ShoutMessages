@@ -90,12 +90,15 @@ class ShoutSessionUtils(val context: Context) {
     }
 
     suspend fun establishWithContact(isInviter: Boolean, standardizedPhoneNumber: String, invitationHash: String? = null): ShoutSessionId? {
-        loggingUtils.logHandshakeStep("Establishing Shout session with $standardizedPhoneNumber")
-        loggingUtils.logHandshakeStep("Are we the inviter? $isInviter")
+        val logText = when(isInviter) {
+            true -> "We are establishing a Shout Session while inviting $standardizedPhoneNumber to chat."
+            false -> "We are establishing a Shout session while accepting an invitation from $standardizedPhoneNumber to chat."
+        }
+        loggingUtils.logHandshakeStep(logText)
 
         val preexistingSession = getPreexistingSession(standardizedPhoneNumber, context)
         if (preexistingSession != null) {
-            Log.d("SHOUT", "Tried to start a Shout conversation but a session existed already.")
+            loggingUtils.logHandshakeStep( "Tried to start a Shout conversation but a session existed already.")
             return null
         }
 
