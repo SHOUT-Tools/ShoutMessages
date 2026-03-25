@@ -5,8 +5,8 @@ import android.util.Log
 import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.crashlytics
 
-val KEY_HANDSHAKE_STATE = "handshake_state"
-val TAG_HANDSHAKE_STATE = "HANDSHAKE"
+const val KEY_HANDSHAKE_STATE = "handshake_state"
+const val TAG_HANDSHAKE_STATE = "HANDSHAKE"
 
 class LoggingUtils(context: Context) {
 
@@ -20,6 +20,14 @@ class LoggingUtils(context: Context) {
     }
 
     fun setBoolKey(keyName: String, value: Boolean) {
+        Firebase.crashlytics.setCustomKey(keyName, value)
+    }
+
+    fun setIntKey(keyName: String, value: Int) {
+        Firebase.crashlytics.setCustomKey(keyName, value)
+    }
+
+    fun setLongKey(keyName: String, value: Int) {
         Firebase.crashlytics.setCustomKey(keyName, value)
     }
 }
