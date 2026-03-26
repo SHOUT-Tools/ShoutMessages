@@ -164,7 +164,7 @@
             android:label="@string/conversation_details"
             android:parentActivityName=".activities.ThreadActivity" />
 
-        <activity android:name=".activities.PrepareImageActivity"
+        <activity android:name=".activities.shout.PrepareImageActivity"
             android:configChanges="orientation"
             android:exported="false"
             android:label="Prepare image for Shout"

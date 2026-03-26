@@ -1,9 +1,7 @@
-package org.fossify.messages.activities
+package org.fossify.messages.activities.shout
 
-import android.app.Activity
 import android.content.Intent
 import android.content.SharedPreferences
-import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
@@ -12,10 +10,12 @@ import android.util.Log
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import androidx.activity.viewModels
 import androidx.annotation.ColorInt
 import org.fossify.commons.extensions.getByteArray
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.messages.R
+import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.databinding.ActivityPrepareImageBinding
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants
@@ -25,23 +25,18 @@ import org.gisa.shout.services.images.ImageUtils
 import java.io.IOException
 import java.text.MessageFormat
 
-// TODO: Cache image
-
 class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListener {
 
+    val viewModel: PrepareImageViewModel by viewModels()
 
     // Activity state vars
-    var imageUri: Uri? = null
-    var quality: Int = 50
-    var scaleFactor: Float = 1.0f
-    var bmpImagePreview: Bitmap? = null
-    var numMessages: Int = 0
-    var sharedPref: SharedPreferences? = null
 
     private val binding by viewBinding(ActivityPrepareImageBinding::inflate)
 
     private lateinit var imageUtils: ImageUtils
     private lateinit var transportEncodingUtils: TransportEncodingUtils
+    private lateinit var sharedPref: SharedPreferences
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,6 +44,7 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
 
         imageUtils = ImageUtils(context)
         transportEncodingUtils = TransportEncodingUtils(context)
+        this.sharedPref = getPreferences(MODE_PRIVATE)
 
         binding.select.setOnClickListener {
             openImagePicker()
@@ -62,7 +58,6 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
         }
 
         setupSpinners()
-        this.sharedPref = getPreferences(MODE_PRIVATE)
 
         val view = binding.root
         setContentView(view)
@@ -96,23 +91,24 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
         }
     }
 
+    // TODO: Have this come from state update
     private fun handleConfirmImage() {
-        if (imageUri != null) {
+        viewModel.imageUri?.also {
 
             val resultIntent = Intent().apply {
-                putExtra(Constants.EXTRA_IMAGE_URI, imageUri.toString())
-                putExtra(Constants.EXTRA_IMAGE_SCALE_FACTOR, scaleFactor)
-                putExtra(Constants.EXTRA_IMAGE_QUALITY, quality)
-                putExtra(Constants.EXTRA_ESTIMATED_NUM_SHOUTS, numMessages)
+                putExtra(Constants.EXTRA_IMAGE_URI, it.toString())
+                putExtra(Constants.EXTRA_IMAGE_SCALE_FACTOR, viewModel.scaleFactor)
+                putExtra(Constants.EXTRA_IMAGE_QUALITY, viewModel.quality)
+                putExtra(Constants.EXTRA_ESTIMATED_NUM_SHOUTS, viewModel.numMessages)
 
             }
-            setResult(Activity.RESULT_OK, resultIntent)
+            setResult(RESULT_OK, resultIntent)
             finish()
         }
     }
 
     private fun handleCancelActivity() {
-        setResult(Activity.RESULT_CANCELED)
+        setResult(RESULT_CANCELED)
         finish()
     }
 
@@ -122,14 +118,14 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
             binding.spinnerQuality.id -> {
                 // Handle quality spinner item selected
                 val qualityValues = r.getIntArray(R.array.qualities)
-                this.quality = qualityValues[pos]
+                viewModel.quality = qualityValues[pos]
                 updatePreview()
             }
 
             binding.spinnerDownscale.id -> {
                 // Handle downscale spinner item selected
                 val downscaleValues = r.getIntArray(R.array.downscales)
-                this.scaleFactor = 1.0f / downscaleValues[pos].toFloat()
+                viewModel.scaleFactor = 1.0f / downscaleValues[pos].toFloat()
                 updatePreview()
             }
         }
@@ -137,8 +133,8 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
     }
 
     fun canSelectImage(): Boolean {
-        return this.numMessages < Constants.MAX_MESSAGES &&
-            this.imageUri != null
+        return viewModel.numMessages < Constants.MAX_MESSAGES &&
+            viewModel.imageUri != null
     }
 
     fun maybeUpdateSelectButton() {
@@ -148,19 +144,22 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
 
     val imageResolution: String
         get() {
-            if (this.bmpImagePreview != null) {
-                val height = this.bmpImagePreview!!.getHeight()
-                val width = this.bmpImagePreview!!.getWidth()
+            viewModel.bmpImagePreview?.also {
+                val height = it.height
+                val width = it.width
                 return String.format("%d x %d", width, height)
-            } else return "?"
+            }
+            return "?"      // TODO: ?
         }
 
+    // TODO: Have this come from state update
+
     fun updatePreview() {
-        if (imageUri != null) {
+        if (viewModel.imageUri != null) {
             try {
-                this.bmpImagePreview = imageUtils.getCompressedScaledBitmap(this.imageUri, this.scaleFactor, quality)
+                viewModel.bmpImagePreview = imageUtils.getCompressedScaledBitmap(this.imageUri, this.scaleFactor, quality)
                 binding.imageView.apply {
-                    setImageBitmap(bmpImagePreview)
+                    setImageBitmap(viewModel.bmpImagePreview)
                 }
                 binding.tvImageCaption.apply {
                     visibility = View.VISIBLE
@@ -175,22 +174,22 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
     @get:ColorInt
     val messageCountTextColor: Int
         get() {
-            val over_limit = this.numMessages > Constants.MAX_MESSAGES
-            val over_warn_limit = this.numMessages >= Constants.WARN_IF_THIS_MANY_MESSAGES
-            if (over_limit) return Color.RED
-            else if (over_warn_limit) return Color.rgb(200, 100, 0)
+            val exceedsLimit = viewModel.numMessages > Constants.MAX_MESSAGES
+            val meritsWarning = viewModel.numMessages >= Constants.WARN_IF_THIS_MANY_MESSAGES
+            if (exceedsLimit) return Color.RED
+            else if (meritsWarning) return Color.rgb(200, 100, 0)
             else return Color.BLACK
         }
 
     fun updateMessageCountEstimate() {
-        if (imageUri != null) {
+        viewModel.imageUri?.also {
             try {
                 binding.tvMessageCount.apply {
                     val bytes = getBytesForImage() ?: return
                     val sendableShoutTexts = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, getSessionId())
-                    numMessages = sendableShoutTexts.count()
-                    val shouldWarnOfTooManyMessages = numMessages > Constants.WARN_IF_THIS_MANY_MESSAGES
-                    val overPasteLimit = numMessages > Constants.PASTE_MESSAGE_LIMIT
+                    viewModel.numMessages = sendableShoutTexts.count()
+                    val shouldWarnOfTooManyMessages = viewModel.numMessages > Constants.WARN_IF_THIS_MANY_MESSAGES
+                    val overPasteLimit = viewModel.numMessages > Constants.PASTE_MESSAGE_LIMIT
                     val messagesText = MessageFormat.format("Approximately {0} messages required", numMessages)
                     binding.tvMessageCount.apply {
                         text = messagesText
@@ -219,7 +218,7 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
         super.onActivityResult(requestCode, resultCode, data)
         if (resultCode == RESULT_OK) {
             if (requestCode == SELECT_IMAGE) {
-                imageUri = data?.data
+                viewModel.imageUri = data?.data
                 updatePreview()
                 this.updateMessageCountEstimate()
             }
@@ -227,14 +226,14 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
     }
 
     private fun getBytesForImage(): ByteArray? {
-        return imageUtils.getCompressedScaledBitmap(imageUri, scaleFactor, quality)?.getByteArray()
+        return imageUtils.getCompressedScaledBitmap(viewModel.imageUri, viewModel.scaleFactor, viewModel.quality)?.getByteArray()
 
     }
 
     fun cleanUpAndHideImage() {
         binding.imageView.setImageResource(0)
         binding.tvImageCaption.visibility = View.INVISIBLE
-        imageUri = null
+        viewModel.clearImage()
         updateMessageCountEstimate()
         maybeUpdateSelectButton()
     }
