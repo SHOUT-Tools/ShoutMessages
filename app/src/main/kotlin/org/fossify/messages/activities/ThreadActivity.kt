@@ -2259,7 +2259,6 @@ class ThreadActivity : SimpleActivity() {
         shoutChoosePhotoLaunch = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == RESULT_OK) {
                 val data = result.data ?: return@registerForActivityResult
-
                 val imageUri = data.getStringExtra(Constants.EXTRA_IMAGE_URI)?.toUri()
                 val quality = data.getIntExtra(Constants.EXTRA_IMAGE_QUALITY, 100)
                 val scaleFactor = data.getFloatExtra(Constants.EXTRA_IMAGE_SCALE_FACTOR, 1f)
