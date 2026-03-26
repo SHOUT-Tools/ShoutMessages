@@ -37,6 +37,7 @@ class SmsReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         this.transportDecodingUtils = context.transportDecodingUtils
+        this.loggingUtils = context.loggingUtils
 
         // TODO: Fine-tune this because it was rejecting legit SMS intents
 //        if (intent.action != "android.provider.Telephony.SMS_RECEIVED") {
