@@ -20,7 +20,6 @@ class ImageUtils(val context: Context) {
     fun saveCompressedImageLocally(filename: String?, bitmap: Bitmap): Uri {
         try {
             val imageUri: Uri?
-            val stream: OutputStream?
             val type = ".jpg" // Or .jpg
             val filenameWithType = filename + type
 
@@ -31,7 +30,7 @@ class ImageUtils(val context: Context) {
 
             imageUri = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues) ?: throw Exception("Could not get imageUri")
 
-            stream = contentResolver.openOutputStream(imageUri)
+            val stream = contentResolver.openOutputStream(imageUri)
 
             bitmap.compress(Bitmap.CompressFormat.JPEG, 100, stream!!)
 

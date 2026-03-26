@@ -50,6 +50,7 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
             openImagePicker()
         }
         binding.tvImageCaption.visibility = View.INVISIBLE
+
         binding.buttonSend.setOnClickListener {
             handleConfirmImage()
         }
@@ -57,14 +58,13 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
             handleCancelActivity()
         }
 
-        setupSpinners()
+        setupValueChoosers()
 
         val view = binding.root
         setContentView(view)
     }
 
-    private fun setupSpinners() {
-        // Set quality spinner options
+    private fun setupValueChoosers() {
         val adapter = ArrayAdapter.createFromResource(
             applicationContext,
             R.array.qualityOptions, android.R.layout.simple_spinner_item
@@ -147,7 +147,7 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
             viewModel.bmpImagePreview?.also {
                 val height = it.height
                 val width = it.width
-                return String.format("%d x %d", width, height)
+                return "$width by $height"
             }
             return "?"      // TODO: ?
         }
@@ -155,18 +155,18 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
     // TODO: Have this come from state update
 
     fun updatePreview() {
-        if (viewModel.imageUri != null) {
+        viewModel.imageUri?.also {
             try {
-                viewModel.bmpImagePreview = imageUtils.getCompressedScaledBitmap(this.imageUri, this.scaleFactor, quality)
+                viewModel.bmpImagePreview = imageUtils.getCompressedScaledBitmap(it, viewModel.scaleFactor, viewModel.quality)
                 binding.imageView.apply {
                     setImageBitmap(viewModel.bmpImagePreview)
                 }
                 binding.tvImageCaption.apply {
                     visibility = View.VISIBLE
-                    setText("Send image with resolution: " + imageResolution)
+                    text = "Send image with resolution $imageResolution"
                 }
             } catch (e: IOException) {
-                e.printStackTrace()
+                throw e
             }
         }
     }
@@ -190,7 +190,7 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
                     viewModel.numMessages = sendableShoutTexts.count()
                     val shouldWarnOfTooManyMessages = viewModel.numMessages > Constants.WARN_IF_THIS_MANY_MESSAGES
                     val overPasteLimit = viewModel.numMessages > Constants.PASTE_MESSAGE_LIMIT
-                    val messagesText = MessageFormat.format("Approximately {0} messages required", numMessages)
+                    val messagesText = MessageFormat.format("Approximately {0} messages required", viewModel.numMessages)
                     binding.tvMessageCount.apply {
                         text = messagesText
                     }
@@ -198,15 +198,15 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
                     return
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
                 Log.e(Constants.TAG, "Problem updating message count!")
+                throw e
             }
         }
         maybeUpdateSelectButton()
     }
 
     override fun onNothingSelected(parent: AdapterView<*>?) {
-        // Another interface callback
+        // Another interface callback, unused
     }
 
     fun openImagePicker() {
@@ -227,7 +227,6 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
 
     private fun getBytesForImage(): ByteArray? {
         return imageUtils.getCompressedScaledBitmap(viewModel.imageUri, viewModel.scaleFactor, viewModel.quality)?.getByteArray()
-
     }
 
     fun cleanUpAndHideImage() {
