@@ -2,6 +2,7 @@ package org.fossify.messages.activities.shout
 
 import android.content.Intent
 import android.content.SharedPreferences
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Bundle
 import android.provider.MediaStore
@@ -50,9 +51,9 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.uiState.collect {
-
+                viewModel.uiState.collect { newState ->
                     // TODO: Update stuff on this page.
+                    // TODO: Do stuff with e.g. the preview
                 }
             }
         }
@@ -137,7 +138,6 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
                 viewModel.setScaleFactor(1.0f / downscaleValues[pos].toFloat())
             }
         }
-        this.updateMessageCountEstimate()
     }
 
     fun canSelectImage(): Boolean {
@@ -153,58 +153,15 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
     // TODO: Have the processing happen in the ViewModel
     // TODO: Have the results come into state update
 
-    fun updatePreview() {
-
-        viewModel.imageUri?.also {
-            try {
-                viewModel.bmpImagePreview = imageUtils.getCompressedScaledBitmap(it, viewModel.scaleFactor, viewModel.quality)
-                binding.imageView.apply {
-                    setImageBitmap(viewModel.bmpImagePreview)
-                }
-
-                val imageResolutionText = viewModel.getImageResolutionText()
-                binding.tvImageCaption.apply {
-                    visibility = View.VISIBLE
-                    text = "Send image with resolution $imageResolutionText"
-                }
-            } catch (e: IOException) {
-                throw e
-            }
-        }
-    }
-
-    @get:ColorInt
-    val messageCountTextColor: Int
-        get() {
-            val exceedsLimit = viewModel.numMessages > Constants.MAX_MESSAGES
-            val meritsWarning = viewModel.numMessages >= Constants.WARN_IF_THIS_MANY_MESSAGES
-            if (exceedsLimit) return Color.RED
-            else if (meritsWarning) return Color.rgb(200, 100, 0)
-            else return Color.BLACK
+    fun updatePreview(newBitmap: Bitmap?, newText: String?) {
+        binding.imageView.apply {
+            setImageBitmap(newBitmap)
         }
 
-    fun updateMessageCountEstimate() {
-        viewModel.imageUri?.also {
-            try {
-                binding.tvMessageCount.apply {
-                    val bytes = getBytesForImage() ?: return
-                    val sendableShoutTexts = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, getSessionId())
-                    viewModel.numMessages = sendableShoutTexts.count()
-                    val shouldWarnOfTooManyMessages = viewModel.numMessages > Constants.WARN_IF_THIS_MANY_MESSAGES
-                    val overPasteLimit = viewModel.numMessages > Constants.PASTE_MESSAGE_LIMIT
-                    val messagesText = MessageFormat.format("Approximately {0} messages required", viewModel.numMessages)
-                    binding.tvMessageCount.apply {
-                        text = messagesText
-                    }
-
-                    return
-                }
-            } catch (e: Exception) {
-                Log.e(Constants.TAG, "Problem updating message count!")
-                throw e
-            }
+        binding.tvImageCaption.apply {
+            visibility = View.VISIBLE
+            text = newText
         }
-        maybeUpdateSelectButton()
     }
 
     override fun onNothingSelected(parent: AdapterView<*>?) {
@@ -222,20 +179,14 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
             if (requestCode == SELECT_IMAGE) {
                 viewModel.setSourceImage(data?.data)
 //                updatePreview()
-                this.updateMessageCountEstimate()
             }
         }
-    }
-
-    private fun getBytesForImage(): ByteArray? {
-        return imageUtils.getCompressedScaledBitmap(viewModel.imageUri, viewModel.scaleFactor, viewModel.quality)?.getByteArray()
     }
 
     fun cleanUpAndHideImage() {
         binding.imageView.setImageResource(0)
         binding.tvImageCaption.visibility = View.INVISIBLE
         viewModel.clearImage()
-        updateMessageCountEstimate()
         maybeUpdateSelectButton()
     }
 
