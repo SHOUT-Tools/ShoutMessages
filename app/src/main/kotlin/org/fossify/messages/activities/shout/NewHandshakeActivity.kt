@@ -11,9 +11,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.gson.Gson
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.fossify.commons.extensions.hideKeyboard
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.commons.helpers.NavigationIcon
@@ -28,10 +26,14 @@ import org.fossify.messages.helpers.THREAD_ID
 import org.fossify.messages.helpers.THREAD_NUMBER
 import org.fossify.messages.helpers.THREAD_TEXT
 import org.fossify.messages.helpers.THREAD_TITLE
+import org.fossify.messages.models.Events
 import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
-import org.gisa.shout.dialogs.CancelHandshakeWarningFragment
+import org.gisa.shout.handshake.HandshakeEvent
+import org.greenrobot.eventbus.EventBus
+import org.greenrobot.eventbus.Subscribe
+import org.greenrobot.eventbus.ThreadMode
 import kotlin.getValue
 
 
@@ -79,11 +81,12 @@ class NewHandshakeActivity : SimpleActivity() {
 
     override fun onStart() {
         super.onStart()
-
+        EventBus.getDefault().register(this)
     }
 
     override fun onStop() {
         super.onStop()
+        EventBus.getDefault().unregister(this)
     }
 
     override fun onResume() {
@@ -208,5 +211,19 @@ class NewHandshakeActivity : SimpleActivity() {
             }
         })
     }
+
+    @Subscribe(threadMode = ThreadMode.ASYNC)
+    fun handleEvent(event: Any) {
+        when(event) {
+            is HandshakeEvent.InvalidateSession -> {
+                viewModel.resetWithNewSessionId(event.sessionId)
+            }
+            else -> {
+                return
+            }
+        }
+    }
+
+
 
 }

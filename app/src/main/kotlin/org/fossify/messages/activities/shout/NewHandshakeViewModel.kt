@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -65,6 +66,8 @@ class NewHandshakeViewModel: ViewModel() {
     lateinit var loggingUtils: LoggingUtils
 
     var isInvitingParty: Boolean? = null
+
+    private var sessionObserverJob: Job? = null
 
 
     val buttonInvitationAction: HandshakeButtonAction = { context: Context ->
@@ -161,12 +164,7 @@ class NewHandshakeViewModel: ViewModel() {
         this.isInvitingParty = isInvitingParty
         shoutSessionDb = context.sessionsDb
 
-        viewModelScope.launch {
-            shoutSessionDb?.watchSession(sessionId)?.collect { updated ->
-                _uiState.value = getNewUIState(updated)
-            }
-        }
-
+        observeSession(sessionId)
     }
 
     // Button actions
@@ -345,6 +343,22 @@ class NewHandshakeViewModel: ViewModel() {
             hasFinished = false,
             spinnyWheel = false
         )
+    }
+
+    fun resetWithNewSessionId(newSessionId: ShoutSessionId) {
+        observeSession(newSessionId)
+    }
+
+    private fun observeSession(sessionId: ShoutSessionId) {
+        sessionObserverJob?.cancel()
+
+        sessionObserverJob = viewModelScope.launch {
+            shoutSessionDb?.watchSession(sessionId)?.collect { updated ->
+                updated?.also {
+                    _uiState.value = getNewUIState(it)
+                }
+            }
+        }
     }
 
 }

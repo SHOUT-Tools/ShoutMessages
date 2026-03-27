@@ -2441,7 +2441,6 @@ class ThreadActivity : SimpleActivity() {
 
     private fun handleInvalidationOfSession() {
         finish()
-        // TODO: And then where do you end up?
     }
 
     

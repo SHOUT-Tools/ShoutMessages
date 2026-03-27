@@ -3,7 +3,6 @@ package org.gisa.shout.services.session
 import android.content.Context
 import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
-import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.fossify.messages.activities.shout.NewHandshakeActivity
@@ -18,6 +17,8 @@ import org.gisa.shout.UtilMisc
 import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
+import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
+import org.greenrobot.eventbus.EventBus
 import java.util.UUID
 
 // TODO: Interface to make sure the same events are supported here as in the handshake viewModel.
@@ -97,9 +98,10 @@ class ShoutSessionUtils(val context: Context) {
         loggingUtils.logHandshakeStep(logText)
 
         val preexistingSession = getPreexistingSession(standardizedPhoneNumber, context)
+
         if (preexistingSession != null) {
             loggingUtils.logHandshakeStep( "Tried to start a Shout conversation but a session existed already.")
-            return null
+            resetAndBeginNewSession(standardizedPhoneNumber, preexistingSession)
         }
 
         var newSessionId: ShoutSessionId? = null
@@ -117,8 +119,6 @@ class ShoutSessionUtils(val context: Context) {
             phoneNumber = standardizedPhoneNumber
         )
 
-        var newlyCreatedSession: ShoutSession?
-
         withContext(Dispatchers.IO) {
             newSessionId = context.sessionsDb.insertOrUpdate(newSession)
             context.keyAgreementUtils.issueAndStashKeys(newSessionId)
@@ -134,7 +134,7 @@ class ShoutSessionUtils(val context: Context) {
         return existingSession
     }
 
-    fun startOrResumeHandshake(conversation: Conversation, session: ShoutSession)
+    fun startOrResumeHandshakeActivity(conversation: Conversation, session: ShoutSession)
     {
         val intent = Intent(context, NewHandshakeActivity::class.java).apply {
             putExtra(EXTRA_PHONE_NUMBER, conversation.phoneNumber)        // TODO: Right?
@@ -142,7 +142,20 @@ class ShoutSessionUtils(val context: Context) {
             putExtra(EXTRA_IS_INVITING_PARTY, session.localUserIsInviter)
             putExtra(EXTRA_SESSION_ID, session.id)
         }
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK;
         context.startActivity(intent)
+    }
+
+    suspend fun resetAndBeginNewSession(phoneNumber: String, existingSession: ShoutSession) {
+        loggingUtils.logHandshakeStep("Resetting and beginning a new session.")
+        existingSession.id?.also {
+            sessionsDb.deleteShoutSession(it)
+            establishWithContact(false, phoneNumber)
+            postResetEvent(it)
+        }
+    }
+
+    private fun postResetEvent(sessionId: ShoutSessionId) {
+        EventBus.getDefault().post(HandshakeEvent.InvalidateSession(sessionId))
     }
 }

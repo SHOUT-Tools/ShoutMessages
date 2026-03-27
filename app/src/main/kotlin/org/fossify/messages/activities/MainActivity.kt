@@ -583,7 +583,7 @@ class MainActivity : SimpleActivity() {
             val isOnShoutTab = tabIsInShoutMode()
 
             if (isOnShoutTab && session != null && session.isStillInHandshake()) {
-                shoutSessionUtils.startOrResumeHandshake(conversation, session)
+                shoutSessionUtils.startOrResumeHandshakeActivity(conversation, session)
                 return@launch
             }
             else {

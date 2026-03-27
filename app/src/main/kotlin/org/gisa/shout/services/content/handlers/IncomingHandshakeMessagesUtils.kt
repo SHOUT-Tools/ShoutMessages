@@ -74,7 +74,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
         val existingSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
         if (existingSession != null) {
-            resetAndBeginNewSession(message, phoneNumber, existingSession)
+            shoutSessionUtils.resetAndBeginNewSession(phoneNumber, existingSession)
         }
 
         val newSessionId = shoutSessionUtils.establishWithContact(false, standardizedPhoneNumber)
@@ -88,14 +88,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         loggingUtils.logHandshakeStep("Received invitation.")
     }
 
-    private suspend fun resetAndBeginNewSession(message : ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, existingSession: ShoutSession) {
-        loggingUtils.logHandshakeStep("Resetting and beginning a new session.")
-        existingSession.id?.also {
-            shoutSessionsDb.deleteShoutSession(it)
-            shoutSessionUtils.establishWithContact(false, phoneNumber)
-            postResetEvent(it)
-        }
-    }
+
 
 
     /**
@@ -209,8 +202,6 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         return OOBImpl.getEmojis(calculation)
     }
 
-    private fun postResetEvent(sessionId: ShoutSessionId) {
-        EventBus.getDefault().post(HandshakeEvent.InvalidateSession(sessionId))
-    }
+
 
 }
