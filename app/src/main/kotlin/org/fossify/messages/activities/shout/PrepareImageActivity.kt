@@ -118,10 +118,7 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
         }
     }
 
-    private fun handleCancelActivity() {
-        setResult(RESULT_CANCELED)
-        finish()
-    }
+
 
     override fun onItemSelected(parent: AdapterView<*>, view: View?, pos: Int, id: Long) {
         val r = resources
@@ -190,6 +187,10 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
         maybeUpdateSelectButton()
     }
 
+    private fun handleCancelActivity() {
+        setResult(RESULT_CANCELED)
+        finish()
+    }
 
     // Begin: From Intent
 

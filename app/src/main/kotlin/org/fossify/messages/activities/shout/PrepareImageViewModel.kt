@@ -43,6 +43,7 @@ class PrepareImageViewModel: ViewModel() {
             currentState.copy(
                 imageUri = imageUri
             )
+            updatePreview()
         }
     }
 
@@ -51,6 +52,7 @@ class PrepareImageViewModel: ViewModel() {
             currentState.copy(
                 imageUri = null
             )
+            updatePreview()
         }
     }
 
@@ -59,6 +61,7 @@ class PrepareImageViewModel: ViewModel() {
             currentState.copy(
                 quality = newQuality
             )
+            updatePreview()
         }
     }
 
@@ -67,6 +70,7 @@ class PrepareImageViewModel: ViewModel() {
             currentState.copy(
                 scaleFactor = newScaleFactor
             )
+            updatePreview()
         }
     }
 
@@ -104,13 +108,14 @@ class PrepareImageViewModel: ViewModel() {
         _uiState.value.imageUri?.also {
             val updatedPreviewImage = imageUtils.getCompressedScaledBitmap(it, _uiState.value.scaleFactor, _uiState.value.quality)
             val updatedResolutionText = getImageResolutionText()
+            val numSMSMessagesRequired = getNumSMSMessages()
 
             _uiState.update { currentState ->
                 currentState.copy(
                     previewBitmap = updatedPreviewImage,
                     resolutionText = updatedResolutionText,
-                    messageColor = getMessageCountTextColor(numMessages),
-                    numMessages = getNumMessages()
+                    messageColor = getMessageCountTextColor(numSMSMessagesRequired),
+                    numMessages = numSMSMessagesRequired
                 )
             }
         }
@@ -124,26 +129,26 @@ class PrepareImageViewModel: ViewModel() {
         else return Color.BLACK
     }
 
-    fun updateMessageCount() {}
-        viewModel.imageUri?.also {
-        try {
-            binding.tvMessageCount.apply {
-                val bytes = getBytesForImage() ?: return
-                val sendableShoutTexts = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, getSessionId())
-                viewModel.numMessages = sendableShoutTexts.count()
-                val shouldWarnOfTooManyMessages = viewModel.numMessages > Constants.WARN_IF_THIS_MANY_MESSAGES
-                val overPasteLimit = viewModel.numMessages > Constants.PASTE_MESSAGE_LIMIT
-                val messagesText = MessageFormat.format("Approximately {0} messages required", viewModel.numMessages)
-                binding.tvMessageCount.apply {
-                    text = messagesText
-                }
-
-                return
-            }
-        } catch (e: Exception) {
-            Log.e(Constants.TAG, "Problem updating message count!")
-            throw e
-        }
+    fun getNumSMSMessages(): Int {
+//        viewModel.imageUri?.also {
+//        try {
+//            binding.tvMessageCount.apply {
+//                val bytes = getBytesForImage() ?: return
+//                val sendableShoutTexts = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, getSessionId())
+//                viewModel.numMessages = sendableShoutTexts.count()
+//                val shouldWarnOfTooManyMessages = viewModel.numMessages > Constants.WARN_IF_THIS_MANY_MESSAGES
+//                val overPasteLimit = viewModel.numMessages > Constants.PASTE_MESSAGE_LIMIT
+//                val messagesText = MessageFormat.format("Approximately {0} messages required", viewModel.numMessages)
+//                binding.tvMessageCount.apply {
+//                    text = messagesText
+//                }
+//
+//                return
+//            }
+//        } catch (e: Exception) {
+//            Log.e(Constants.TAG, "Problem updating message count!")
+//            throw e
+//        }
     }
 
     fun getBytesForImage(): ByteArray? {
