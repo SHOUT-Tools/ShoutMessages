@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -13,9 +12,7 @@ import kotlinx.coroutines.flow.update
 import org.fossify.commons.extensions.getByteArray
 import org.fossify.messages.extensions.imageUtils
 import org.gisa.shout.Constants
-import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 import org.gisa.shout.services.images.ImageUtils
-import java.text.MessageFormat
 
 data class PrepareImageUiState(
     var imageUri: Uri? = null,
@@ -24,7 +21,8 @@ data class PrepareImageUiState(
     var previewBitmap: Bitmap? = null,
     var numMessages: Int = 0,
     var resolutionText: String? = null,
-    var messageColor: Int = 0
+    var messageColor: Int = 0,
+    var imageIsAcceptable: Boolean = false
 )
 
 
@@ -43,8 +41,8 @@ class PrepareImageViewModel: ViewModel() {
             currentState.copy(
                 imageUri = imageUri
             )
-            updatePreview()
         }
+        updatePreview()
     }
 
     fun clearImage() {
@@ -52,8 +50,8 @@ class PrepareImageViewModel: ViewModel() {
             currentState.copy(
                 imageUri = null
             )
-            updatePreview()
         }
+        updatePreview()
     }
 
     fun setQuality(newQuality: Int) {
@@ -61,8 +59,8 @@ class PrepareImageViewModel: ViewModel() {
             currentState.copy(
                 quality = newQuality
             )
-            updatePreview()
         }
+        updatePreview()
     }
 
     fun setScaleFactor(newScaleFactor: Float) {
@@ -70,27 +68,12 @@ class PrepareImageViewModel: ViewModel() {
             currentState.copy(
                 scaleFactor = newScaleFactor
             )
-            updatePreview()
         }
+        updatePreview()
     }
 
-    fun setBmpPreview(newBitmap: Bitmap?) {
-        _uiState.update { currentState ->
-            currentState.copy(
-                previewBitmap = newBitmap
-            )
-        }
-    }
-
-    fun setNumMessages(newNumMessages: Int) {
-        _uiState.update { currentState ->
-            currentState.copy(
-                numMessages = newNumMessages
-            )
-        }
-    }
-
-    fun canSelectImage(): Boolean {
+    // TODO: Include after update
+    fun getIsImageSelectable(): Boolean {
         return uiState.value.numMessages < Constants.MAX_MESSAGES &&
             uiState.value.imageUri != null
     }
@@ -109,13 +92,15 @@ class PrepareImageViewModel: ViewModel() {
             val updatedPreviewImage = imageUtils.getCompressedScaledBitmap(it, _uiState.value.scaleFactor, _uiState.value.quality)
             val updatedResolutionText = getImageResolutionText()
             val numSMSMessagesRequired = getNumSMSMessages()
+            val imageIsAcceptable = getIsImageSelectable()
 
             _uiState.update { currentState ->
                 currentState.copy(
                     previewBitmap = updatedPreviewImage,
                     resolutionText = updatedResolutionText,
                     messageColor = getMessageCountTextColor(numSMSMessagesRequired),
-                    numMessages = numSMSMessagesRequired
+                    numMessages = numSMSMessagesRequired,
+                    imageIsAcceptable = imageIsAcceptable
                 )
             }
         }
@@ -129,6 +114,7 @@ class PrepareImageViewModel: ViewModel() {
         else return Color.BLACK
     }
 
+    // TODO: Might need to be an update function because it's async
     fun getNumSMSMessages(): Int {
 //        viewModel.imageUri?.also {
 //        try {

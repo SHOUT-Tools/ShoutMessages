@@ -3,20 +3,16 @@ package org.fossify.messages.activities.shout
 import android.content.Intent
 import android.content.SharedPreferences
 import android.graphics.Bitmap
-import android.graphics.Color
 import android.os.Bundle
 import android.provider.MediaStore
-import android.util.Log
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import androidx.activity.viewModels
-import androidx.annotation.ColorInt
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.launch
-import org.fossify.commons.extensions.getByteArray
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
@@ -24,10 +20,7 @@ import org.fossify.messages.databinding.ActivityPrepareImageBinding
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants
 import org.gisa.shout.services.codec.TransportEncodingUtils
-import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 import org.gisa.shout.services.images.ImageUtils
-import java.io.IOException
-import java.text.MessageFormat
 
 class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListener {
 
@@ -51,30 +44,82 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.uiState.collect { newState ->
-                    // TODO: Update stuff on this page.
-                    // TODO: Do stuff with e.g. the preview
+                viewModel.uiState.collect { newUiState ->
+
+                    newUiState.previewBitmap?.also {
+                        updatePreview(it)
+                    }
+
+                    newUiState.resolutionText?.also {
+                        updatePreviewCaption(it)
+                    }
+
+                    updateMessageColor(newUiState.messageColor)
+
+                    updateNumMessages(newUiState.numMessages)
+
+                    updateButtonSelectability(newUiState.imageIsAcceptable)
+
                 }
             }
         }
 
-        binding.select.setOnClickListener {
-            openImagePicker()
-        }
-        binding.tvImageCaption.visibility = View.INVISIBLE
-
-        binding.buttonSend.setOnClickListener {
-            handleConfirmImage()
-        }
-        binding.buttonCancel.setOnClickListener {
-            handleCancelActivity()
-        }
-
+        setupInitialUIState()
+        setupClickListeners()
         setupChoosers()
 
         val view = binding.root
         setContentView(view)
     }
+
+    private fun setupInitialUIState() {
+        binding.tvImageCaption.visibility = View.INVISIBLE
+    }
+
+    private fun setupClickListeners() {
+        binding.select.setOnClickListener {
+            launchImagePicker()
+        }
+        binding.buttonSend.setOnClickListener {
+            finishActivityWithConfirmedImage()
+        }
+        binding.buttonCancel.setOnClickListener {
+            finishActivityWithCancel()
+        }
+
+    }
+
+    // Begin: UI update
+
+    fun updatePreview(newBitmap: Bitmap?) {
+        binding.imageView.apply {
+            setImageBitmap(newBitmap)
+        }
+    }
+
+    fun updatePreviewCaption(newString: String?) {
+        binding.tvImageCaption.apply {
+            visibility = if (newString != null) { View.VISIBLE } else { View.INVISIBLE }
+            text = newString
+        }
+    }
+
+    fun updateNumMessages(newTotal: Int) {
+        binding.tvMessageCount.text = newTotal.toString()
+    }
+
+    fun updateMessageColor(newColor: Int) {
+        binding.tvMessageCount.setTextColor(newColor)
+    }
+
+    fun updateButtonSelectability(isSelectable: Boolean) {
+        // TODO: Which button?
+    }
+
+    // End: UI update
+
+
+    // Begin: Choosers
 
     private fun setupChoosers() {
         val adapter = ArrayAdapter.createFromResource(
@@ -103,23 +148,6 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
         }
     }
 
-
-    private fun handleConfirmImage() {
-        viewModel.uiState.value.imageUri?.also {
-            val resultIntent = Intent().apply {
-                putExtra(Constants.EXTRA_IMAGE_URI, it.toString())
-                putExtra(Constants.EXTRA_IMAGE_SCALE_FACTOR, viewModel.uiState.value.scaleFactor)
-                putExtra(Constants.EXTRA_IMAGE_QUALITY, viewModel.uiState.value.quality)
-                putExtra(Constants.EXTRA_ESTIMATED_NUM_SHOUTS, viewModel.uiState.value.numMessages)
-
-            }
-            setResult(RESULT_OK, resultIntent)
-            finish()
-        }
-    }
-
-
-
     override fun onItemSelected(parent: AdapterView<*>, view: View?, pos: Int, id: Long) {
         val r = resources
         when (parent.id) {
@@ -137,60 +165,54 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
         }
     }
 
-    fun canSelectImage(): Boolean {
-        return viewModel.canSelectImage()
-    }
-
-    fun maybeUpdateSelectButton() {
-        val canSelect = this.canSelectImage()
-//        (dialog as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = canSelect
-    }
+    // End: Choosers
 
 
-    // TODO: Have the processing happen in the ViewModel
-    // TODO: Have the results come into state update
 
-    fun updatePreview(newBitmap: Bitmap?, newText: String?) {
-        binding.imageView.apply {
-            setImageBitmap(newBitmap)
-        }
 
-        binding.tvImageCaption.apply {
-            visibility = View.VISIBLE
-            text = newText
-        }
-    }
+    // Begin: Image picker
 
-    override fun onNothingSelected(parent: AdapterView<*>?) {
-        // Another interface callback, unused
-    }
-
-    fun openImagePicker() {
+    fun launchImagePicker() {
         val gallery = Intent(Intent.ACTION_PICK, MediaStore.Images.Media.INTERNAL_CONTENT_URI)
-        startActivityForResult(gallery, SELECT_IMAGE)
+        startActivityForResult(gallery, REQUEST_CODE_SELECT_IMAGE)
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (resultCode == RESULT_OK) {
-            if (requestCode == SELECT_IMAGE) {
+            if (requestCode == REQUEST_CODE_SELECT_IMAGE) {
                 viewModel.setSourceImage(data?.data)
-//                updatePreview()
             }
         }
     }
 
-    fun cleanUpAndHideImage() {
-        binding.imageView.setImageResource(0)
-        binding.tvImageCaption.visibility = View.INVISIBLE
-        viewModel.clearImage()
-        maybeUpdateSelectButton()
-    }
+    override fun onNothingSelected(parent: AdapterView<*>?) {}
 
-    private fun handleCancelActivity() {
+
+    // End: Image picker
+
+    // TODO: When is this needed
+
+
+    private fun finishActivityWithCancel() {
         setResult(RESULT_CANCELED)
         finish()
     }
+
+    private fun finishActivityWithConfirmedImage() {
+        viewModel.uiState.value.imageUri?.also {
+            val resultIntent = Intent().apply {
+                putExtra(Constants.EXTRA_IMAGE_URI, it.toString())
+                putExtra(Constants.EXTRA_IMAGE_SCALE_FACTOR, viewModel.uiState.value.scaleFactor)
+                putExtra(Constants.EXTRA_IMAGE_QUALITY, viewModel.uiState.value.quality)
+                putExtra(Constants.EXTRA_ESTIMATED_NUM_SHOUTS, viewModel.uiState.value.numMessages)
+
+            }
+            setResult(RESULT_OK, resultIntent)
+            finish()
+        }
+    }
+
 
     // Begin: From Intent
 
@@ -200,6 +222,6 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
     }
 
     companion object {
-        private const val SELECT_IMAGE = 100
+        private const val REQUEST_CODE_SELECT_IMAGE = 100
     }
 }
