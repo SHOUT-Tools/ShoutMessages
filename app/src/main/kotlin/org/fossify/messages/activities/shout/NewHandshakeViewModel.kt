@@ -328,7 +328,6 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
 
-
     // For before the session is available. TODO: Pass session in upon instantiation?
     private fun getLoadingUIState(): HandshakeUiState {
         val isInviter = true
