@@ -50,15 +50,13 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
                         updatePreview(it)
                     }
 
-                    newUiState.resolutionText?.also {
+                    newUiState.textResolution?.also {
                         updatePreviewCaption(it)
                     }
 
-                    updateMessageColor(newUiState.messageColor)
-
-                    updateNumMessages(newUiState.numMessages)
-
-                    updateButtonSelectability(newUiState.imageIsAcceptable)
+                    newUiState.isImageAcceptable.also {
+                        updateIsImageAcceptable(it)
+                    }
 
                 }
             }
@@ -86,7 +84,6 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
         binding.buttonCancel.setOnClickListener {
             finishActivityWithCancel()
         }
-
     }
 
     // Begin: UI update
@@ -112,9 +109,17 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
         binding.tvMessageCount.setTextColor(newColor)
     }
 
-    fun updateButtonSelectability(isSelectable: Boolean) {
-        // TODO: Which button?
+    // TODO: Is this the correct button?
+    fun updateIsImageAcceptable(isAcceptableNow: Boolean) {
+        if (isAcceptableNow) {
+            binding.buttonSend.isActivated = true
+        }
+        else {
+            binding.buttonSend.isActivated = false
+        }
     }
+
+
 
     // End: UI update
 

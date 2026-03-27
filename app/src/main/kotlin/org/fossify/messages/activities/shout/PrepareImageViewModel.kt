@@ -5,13 +5,19 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import org.fossify.commons.extensions.getByteArray
 import org.fossify.messages.extensions.imageUtils
+import org.fossify.messages.extensions.transportEncodingUtils
 import org.gisa.shout.Constants
+import org.gisa.shout.models.ShoutSessionId
+import org.gisa.shout.services.codec.TransportEncodingUtils
+import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 import org.gisa.shout.services.images.ImageUtils
 
 data class PrepareImageUiState(
@@ -20,20 +26,25 @@ data class PrepareImageUiState(
     var scaleFactor: Float = 1.0f,
     var previewBitmap: Bitmap? = null,
     var numMessages: Int = 0,
-    var resolutionText: String? = null,
-    var messageColor: Int = 0,
-    var imageIsAcceptable: Boolean = false
+    var textResolution: String? = null,
+    var textColor: Int = 0,
+    var isImageAcceptable: Boolean = false
 )
-
 
 
 class PrepareImageViewModel: ViewModel() {
     private val _uiState = MutableStateFlow(PrepareImageUiState())
     val uiState: StateFlow<PrepareImageUiState> = _uiState.asStateFlow()
     lateinit var imageUtils: ImageUtils
+    lateinit var transportEncodingUtils: TransportEncodingUtils
 
-    fun setup(context: Context) {
+    var sessionIdForEncoding: ShoutSessionId? = null
+
+    fun setup(context: Context, sessionId: ShoutSessionId) {
         imageUtils = context.imageUtils
+        transportEncodingUtils = context.transportEncodingUtils
+
+        sessionIdForEncoding = sessionId
     }
 
     fun setSourceImage(imageUri: Uri?) {
@@ -91,18 +102,21 @@ class PrepareImageViewModel: ViewModel() {
         _uiState.value.imageUri?.also {
             val updatedPreviewImage = imageUtils.getCompressedScaledBitmap(it, _uiState.value.scaleFactor, _uiState.value.quality)
             val updatedResolutionText = getImageResolutionText()
-            val numSMSMessagesRequired = getNumSMSMessages()
-            val imageIsAcceptable = getIsImageSelectable()
+            val isImageAcceptable = getIsImageSelectable()
 
             _uiState.update { currentState ->
                 currentState.copy(
                     previewBitmap = updatedPreviewImage,
-                    resolutionText = updatedResolutionText,
-                    messageColor = getMessageCountTextColor(numSMSMessagesRequired),
-                    numMessages = numSMSMessagesRequired,
-                    imageIsAcceptable = imageIsAcceptable
+                    textResolution = updatedResolutionText,
+                    isImageAcceptable = isImageAcceptable
                 )
             }
+
+            viewModelScope.launch {
+                updateNumSmsMessages()
+            }
+
+
         }
     }
 
@@ -114,31 +128,27 @@ class PrepareImageViewModel: ViewModel() {
         else return Color.BLACK
     }
 
-    // TODO: Might need to be an update function because it's async
-    fun getNumSMSMessages(): Int {
-//        viewModel.imageUri?.also {
-//        try {
-//            binding.tvMessageCount.apply {
-//                val bytes = getBytesForImage() ?: return
-//                val sendableShoutTexts = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, getSessionId())
-//                viewModel.numMessages = sendableShoutTexts.count()
-//                val shouldWarnOfTooManyMessages = viewModel.numMessages > Constants.WARN_IF_THIS_MANY_MESSAGES
-//                val overPasteLimit = viewModel.numMessages > Constants.PASTE_MESSAGE_LIMIT
-//                val messagesText = MessageFormat.format("Approximately {0} messages required", viewModel.numMessages)
-//                binding.tvMessageCount.apply {
-//                    text = messagesText
-//                }
-//
-//                return
-//            }
-//        } catch (e: Exception) {
-//            Log.e(Constants.TAG, "Problem updating message count!")
-//            throw e
-//        }
+    suspend fun updateNumSmsMessages() {
+        if (sessionIdForEncoding != null) { return }
+
+        val bytes = getBytesForEstimate() ?: throw Exception("Could not get bytes for estimate")
+        val texts = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, sessionIdForEncoding!!)
+        val textColor = getMessageCountTextColor(texts.count())
+
+        _uiState.update { currentState ->
+            currentState.copy(
+                numMessages = texts.count(),
+                textColor = textColor
+            )
+
+        }
     }
 
-    fun getBytesForImage(): ByteArray? {
-        return imageUtils.getCompressedScaledBitmap(viewModel.imageUri, viewModel.scaleFactor, viewModel.quality)?.getByteArray()
+    fun getBytesForEstimate(): ByteArray? {
+        _uiState.value.also {
+            return imageUtils.getCompressedScaledBitmap(it.imageUri, it.scaleFactor, it.quality)?.getByteArray()
+        }
+
     }
 
 }
