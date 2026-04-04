@@ -4,7 +4,6 @@ import android.content.Context
 import android.os.Build
 import android.util.Base64
 import android.util.Base64.NO_WRAP
-import android.util.Log
 import org.fossify.messages.extensions.decryptedMessageUtils
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
@@ -148,7 +147,7 @@ class TransportDecodingUtils(private val context: Context) {
                 if (sessionId == null) {
                     throw Error("We received an encrypted message but had no session ID available to decrypt with")
                 }
-                val decryptedBytes = decryptReassembledString(completePayloadString, sessionId)
+                val decryptedBytes = decryptReassembledString(completePayloadString, sessionId, phoneNumber)
                 decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedBytes, phoneNumber, threadId, sessionId)
             }
         }
@@ -158,7 +157,7 @@ class TransportDecodingUtils(private val context: Context) {
 
     }
 
-    fun decryptReassembledString(completeEncryptedString: String, sessionId: ShoutSessionId): ByteArray {
+    fun decryptReassembledString(completeEncryptedString: String, sessionId: ShoutSessionId, address: String): ByteArray {
         val allEncryptedBytes = Base64.decode(completeEncryptedString, NO_WRAP)
 
         // TODO: Reinstate nonce and auth, we've disabled those for testing.
@@ -170,8 +169,8 @@ class TransportDecodingUtils(private val context: Context) {
 
         val ciphertext = allEncryptedBytes
 
-        val decryptedBytes = encryptionUtils.decryptWithSecret(ciphertext, sessionId)
-        return decryptedBytes
+        val decryptedBytes = encryptionUtils.decrypt(ciphertext, sessionId, address)
+        return decryptedBytes.bytes
     }
 
     private fun doStuffWithMessageAuth(auth: ByteArray) {

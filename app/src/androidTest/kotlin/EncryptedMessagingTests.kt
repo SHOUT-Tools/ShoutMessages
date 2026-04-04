@@ -34,7 +34,14 @@ class EncryptedMessagingTests {
 
         val simpleTextAliceIsSending = "Hello. I'm Joe Pera."
 
-        val readyToSend = transportEncodingUtils.encodeAndEncrypt(simpleTextAliceIsSending, ShoutSMSCategory.CONTENT_UNCOMPRESSED, aliceSessionId)
+        val aliceAddress ="+223456789"
+        val bobAddress ="+123456789"
+
+        val readyToSend = transportEncodingUtils.encodeAndEncrypt(
+            simpleTextAliceIsSending,
+            ShoutSMSCategory.CONTENT_UNCOMPRESSED,
+            bobAddress
+        )
 
         // Meanwhile on Bob's phone...
 
@@ -42,7 +49,11 @@ class EncryptedMessagingTests {
 
         val payload = readyToSend[0].drop(6)        // Shaves off transport meta, hopefully
 
-        val decoded = transportDecodingUtils.decryptReassembledString(payload, bobSessionId)
+        val decoded = transportDecodingUtils.decryptReassembledString(
+            payload,
+            bobSessionId,
+            aliceAddress
+        )
 
         // This test will skip the parts reassembly for now. I am improving the API until this can be done smoothly, in individual steps
         // TODO: Shouldn't we be able to grab length and category from first two? Control character = 20
@@ -52,8 +63,6 @@ class EncryptedMessagingTests {
         val text = String(minusContentMetadata.toByteArray(), Charsets.UTF_8)
 
         assert(text == simpleTextAliceIsSending)
-
-
     }
 
     @After

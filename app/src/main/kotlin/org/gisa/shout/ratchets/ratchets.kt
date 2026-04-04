@@ -10,6 +10,8 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import org.checkerframework.checker.units.qual.A
 import org.gisa.shout.handshake.Keystore
+import org.gisa.shout.models.ShoutSession
+import org.gisa.shout.models.ShoutSessionId
 import org.operatorfoundation.aes.Ciphertext
 import org.operatorfoundation.aes.Nonce
 import org.operatorfoundation.madh.Curve25519KeyPair
@@ -25,11 +27,9 @@ fun Ciphertext.serialize() : ByteArray {
     return this.nonce.bytes + encrypted + tag
 }
 
-fun String.toOperatorCiphertext() : Pair<Curve25519PublicKey, Ciphertext> {
-    // ciphertext = nonce (12 bytes), encrypted(variable), tag(16 bytes)
-    var data = Base64.decode(this, Base64.DEFAULT)
-    val publicKey = Curve25519PublicKey(data.take(32).toByteArray())
-    data = data.copyOfRange(32, data.size)
+fun ByteArray.toOperatorCiphertext() : Pair<Curve25519PublicKey, Ciphertext> {
+    val publicKey = Curve25519PublicKey(this.take(32).toByteArray())
+    val data = this.copyOfRange(32, this.size)
     val ciphertext = Ciphertext(
         nonce = Nonce(data.take(12).toByteArray()),
         encrypted = data.copyOfRange(12, data.size - 16),
@@ -41,7 +41,6 @@ fun String.toOperatorCiphertext() : Pair<Curve25519PublicKey, Ciphertext> {
 class Ratchets(
     private val context: Context,
     private val address: String,
-    private val sessionId: Int,
 ) {
     private val state get(): RatchetState? {
         val state = RatchetsStates.fetch(context, address)?.state ?: return null
@@ -49,7 +48,7 @@ class Ratchets(
     }
 
     private val stateInit get(): RatchetState {
-        val keystore = Keystore.get(context, sessionId) ?: throw Exception("No ongoing sessions for id $sessionId")
+        val keystore = Keystore.get(context, address) ?: throw Exception("No ongoing sessions for address $address")
         return Ratchet.newRatchetState(
             Curve25519KeyPair(
                 Curve25519PublicKey(keystore.publicKey!!),
@@ -66,18 +65,21 @@ class Ratchets(
         ).save(context)
     }
 
-    fun forSending(msg: PlaintextMessage) : String? {
+    fun forSending(msg: PlaintextMessage) : ByteArray {
         val result = Ratchet.ratchetForSend(state ?: stateInit)
         val cipherText = Ratchet.encrypt(result.state.messageKey!!, msg)
-        val content = result.ephemeralPublicKeyToSend.bytes + cipherText.serialize()
-        return Base64.encodeToString( content, Base64.DEFAULT ).also {
+        return (result.ephemeralPublicKeyToSend.bytes + cipherText.serialize()).also {
             CoroutineScope(Dispatchers.IO).launch {
                 saveStates(context, result.state)
             }
         }
     }
 
-    fun forReceiving(msg: String) : PlaintextMessage {
+    /**
+     * Expects a ByteArray, the assumption is the message has been decoded
+     * from perhaps Base64.
+     */
+    fun forReceiving(msg: ByteArray) : PlaintextMessage {
         val state = state ?: stateInit
         val (publicKey, ciphertext) = msg.toOperatorCiphertext()
         val newState = Ratchet.ratchetForReceive(state, publicKey)

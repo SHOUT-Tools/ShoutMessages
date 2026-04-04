@@ -33,7 +33,8 @@ class ImageTests {
         val splitMessages = transportEncodingUtils.encodeAndEncryptData(
             bytes,
             ShoutSMSCategory.DATA,
-            0
+            0,
+            TODO()
         )
 
         print(splitMessages)

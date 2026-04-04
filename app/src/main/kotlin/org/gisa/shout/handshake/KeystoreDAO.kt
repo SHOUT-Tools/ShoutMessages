@@ -16,9 +16,6 @@ interface KeystoreDAO {
     @Query("Select * from Keystore where address = :address")
     fun fetch(address: String): Keystore?
 
-    @Query("Select * from Keystore where sessionId = :sessionId")
-    fun fetch(sessionId: Int): Keystore?
-
     @Query("Delete from Keystore")
     fun clear()
 }

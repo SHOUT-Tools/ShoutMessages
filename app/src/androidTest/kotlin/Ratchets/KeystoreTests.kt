@@ -22,7 +22,7 @@ class KeystoreTests {
         val aliceKeypair = MADH.generateKeypair()
         val bobKeypair = MADH.generateKeypair()
 
-        val sessionId = 0
+        val sessionId = 0L
 
         val expectedKeystore = Keystore(
             sessionId = sessionId,

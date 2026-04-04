@@ -5,6 +5,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import org.fossify.messages.databases.MessagesDatabase
 import org.fossify.messages.extensions.messagesDB
+import org.gisa.shout.models.ShoutSessionId
 import org.operatorfoundation.madh.Curve25519KeyPair
 
 
@@ -12,7 +13,7 @@ import org.operatorfoundation.madh.Curve25519KeyPair
 data class Keystore(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
-    val sessionId: Int,
+    val sessionId: Long,
     val address: String,
     val publicKey: ByteArray? = null,
     val privateKey: ByteArray? = null,
@@ -30,9 +31,9 @@ data class Keystore(
     }
 
     companion object {
-        fun get(context: Context, sessionId: Int): Keystore? {
+        fun get(context: Context, address: String): Keystore? {
             return MessagesDatabase.getInstance(context).KeystoreDAO()
-                .fetch(sessionId)
+                .fetch(address)
         }
 
         fun clear(context: Context) {
@@ -55,7 +56,7 @@ data class Keystore(
 
     override fun hashCode(): Int {
         var result = id.hashCode()
-        result = 31 * result + sessionId
+        result = 31 * result + sessionId.hashCode()
         result = 31 * result + address.hashCode()
         result = 31 * result + (publicKey?.contentHashCode() ?: 0)
         result = 31 * result + (privateKey?.contentHashCode() ?: 0)
