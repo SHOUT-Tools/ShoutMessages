@@ -30,12 +30,13 @@ class EncryptedMessagingTests {
     val aliceSessionId = 9999.toLong()
     val bobSessionId = 10000.toLong()
 
-    val aliceKeyPair = MADH.generateKeypair()
-    val bobKeyPair = MADH.generateKeypair()
-
     @Before
     fun setupMockShoutRelationship() {
         testUtils.setupAliceAndBobKeysOK(aliceSessionId, bobSessionId)
+
+        val aliceKeyPair = MADH.generateKeypair()
+        val bobKeyPair = MADH.generateKeypair()
+
         Keystore(
             sessionId = aliceSessionId,
             address = bobAddress,
@@ -69,7 +70,8 @@ class EncryptedMessagingTests {
 
         // TODO: Grab meta.
 
-        val payload = readyToSend[0].drop(6)        // Shaves off transport meta, hopefully
+//        val payload = readyToSend[0].drop(6)        // Shaves off transport meta, hopefully
+        val payload = readyToSend.joinToString("") { it.drop(6) }
 
         val decoded = transportDecodingUtils.decryptReassembledString(
             payload,
