@@ -146,7 +146,7 @@ class SmsReceiver : BroadcastReceiver() {
 
                     if (!message.seemsLikeShoutMessage(
                             if(((BuildConfig.DEBUG || context.isAndroidJUnitTest()) &&
-                                    Build.VERSION.SDK_INT <= 29)) context
+                                    Build.VERSION.SDK_INT <= 30)) context
                             else null)) {
                         loggingUtils.logShoutProblem("This doesn't seem to be a Shout segment, because we can't find a metadata preamble")
                         context.showReceivedMessageNotification(newMessageId, address, body, threadId, bitmap)

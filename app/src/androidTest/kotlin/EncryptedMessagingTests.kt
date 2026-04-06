@@ -1,6 +1,9 @@
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
+import org.fossify.messages.extensions.messagesDB
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.sessionsDb
+import org.fossify.messages.extensions.shoutsDB
+import org.gisa.shout.handshake.Keystore
 import org.gisa.shout.services.codec.TransportDecodingUtils
 import org.gisa.shout.services.codec.TransportEncodingUtils
 import org.gisa.shout.services.content.handlers.ShoutSMSCategory
@@ -8,6 +11,7 @@ import org.junit.After
 import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
+import org.operatorfoundation.madh.MADH
 import setup.TestUtils
 
 
@@ -20,12 +24,33 @@ class EncryptedMessagingTests {
     val prefs = context.securePrefs
     val relationshipsDb = context.sessionsDb
 
+
+    val aliceAddress = "+237123456789"
+    val bobAddress = "+237223456789"
     val aliceSessionId = 9999.toLong()
     val bobSessionId = 10000.toLong()
+
+    val aliceKeyPair = MADH.generateKeypair()
+    val bobKeyPair = MADH.generateKeypair()
 
     @Before
     fun setupMockShoutRelationship() {
         testUtils.setupAliceAndBobKeysOK(aliceSessionId, bobSessionId)
+        Keystore(
+            sessionId = aliceSessionId,
+            address = bobAddress,
+            publicKey = aliceKeyPair.publicKey.bytes,
+            privateKey = aliceKeyPair.privateKey.bytes,
+            remotePublicKey = bobKeyPair.publicKey.bytes
+        ).save(context)
+
+        Keystore(
+            sessionId = bobSessionId,
+            address = aliceAddress,
+            publicKey = bobKeyPair.publicKey.bytes,
+            privateKey = bobKeyPair.privateKey.bytes,
+            remotePublicKey = aliceKeyPair.publicKey.bytes
+        ).save(context)
     }
 
     @Test
@@ -33,9 +58,6 @@ class EncryptedMessagingTests {
         Assert.assertEquals(testUtils.aliceMessageKeyPassword, testUtils.bobMessageKeyPassword)
 
         val simpleTextAliceIsSending = "Hello. I'm Joe Pera."
-
-        val aliceAddress ="+223456789"
-        val bobAddress ="+123456789"
 
         val readyToSend = transportEncodingUtils.encodeAndEncrypt(
             simpleTextAliceIsSending,

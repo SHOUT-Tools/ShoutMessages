@@ -24,9 +24,10 @@ class KeystoreTests {
 
         val sessionId = 0L
 
+        val address = "+123456789"
         val expectedKeystore = Keystore(
             sessionId = sessionId,
-            address = "+123456789",
+            address = address,
             publicKey = aliceKeypair.publicKey.bytes,
             privateKey = aliceKeypair.privateKey.bytes,
             remotePublicKey = bobKeypair.publicKey.bytes
@@ -34,7 +35,7 @@ class KeystoreTests {
 
         expectedKeystore.save(context)
 
-        val outputKeystore = Keystore.Companion.get(context, sessionId)
+        val outputKeystore = Keystore.Companion.get(context, address)
 
         TestCase.assertEquals(expectedKeystore, outputKeystore)
     }

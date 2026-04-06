@@ -57,8 +57,8 @@ class RatchetTest {
 
     @Test
     fun ratchetEncryptDecrypt() {
-        val aliceRatchets = Ratchets(context, aliceAddress, aliceSessionId)
-        val bobRatchets = Ratchets(context, bobAddress, bobSessionId)
+        val aliceRatchets = Ratchets(context, aliceAddress)
+        val bobRatchets = Ratchets(context, bobAddress)
 
         val originalMessage = PlaintextMessage(
             type = PlaintextMessageType.UNCOMPRESSED_TEXT,

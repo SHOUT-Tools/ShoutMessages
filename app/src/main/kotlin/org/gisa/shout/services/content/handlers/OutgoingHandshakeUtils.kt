@@ -3,6 +3,7 @@ package org.gisa.shout.services.content.handlers
 import android.content.Context
 import android.os.Build
 import org.fossify.commons.extensions.toast
+import org.fossify.messages.BuildConfig
 import org.fossify.messages.extensions.isAndroidJUnitTest
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.loggingUtils
@@ -90,7 +91,7 @@ class OutgoingHandshakeUtils(val context: Context) {
         val handshakeHitchedToContentMetadataAsSendableBase64Text = Base64.getEncoder().encodeToString(handshakeHitchedToContentMetadata)
 
         // TODO: Hide pseudo-prefix in production for security and entropy
-        val shoutPseudoPrefix = "${if(context.isAndroidJUnitTest() && Build.VERSION.SDK_INT <= 29) ">" else "]"}00000"    // So it is correctly detected as Shout-related.
+        val shoutPseudoPrefix = "${if(BuildConfig.DEBUG && Build.VERSION.SDK_INT <= 30) ">" else "]"}00000"    // So it is correctly detected as Shout-related.
 //        val shoutPseudoPrefix = "]00000"    // So it is correctly detected as Shout-related.
 
         val readyToSendWithShoutTransport = "$shoutPseudoPrefix$handshakeHitchedToContentMetadataAsSendableBase64Text"
