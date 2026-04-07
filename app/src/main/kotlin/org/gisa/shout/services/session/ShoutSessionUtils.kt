@@ -98,13 +98,17 @@ class ShoutSessionUtils(val context: Context) {
             true -> "We are establishing a Shout Session while inviting $standardizedPhoneNumber to chat."
             false -> "We are establishing a Shout session while accepting an invitation from $standardizedPhoneNumber to chat."
         }
-        loggingUtils.logHandshakeStep(logText)
+        loggingUtils.logHandshake(logText)
 
         val preexistingSession = getPreexistingSession(standardizedPhoneNumber, context)
 
         if (preexistingSession != null) {
-            loggingUtils.logHandshakeStep( "Tried to start a Shout conversation but a session existed already.")
-            resetAndBeginNewSession(standardizedPhoneNumber, preexistingSession)
+            loggingUtils.logHandshake( "Tried to start a Shout conversation but a session existed already.")
+            preexistingSession.id?.also {
+                clearOldSession(it)
+                establishWithContact(isInviter, rawPhoneNumber, invitationHash)
+                invalidateEarlierSession(it)
+            } ?: throw Error("Tried to clear old session but couldn't find an ID for it to work with.")
         }
 
         var newSessionId: ShoutSessionId? = null
@@ -149,16 +153,12 @@ class ShoutSessionUtils(val context: Context) {
         context.startActivity(intent)
     }
 
-    suspend fun resetAndBeginNewSession(phoneNumber: String, existingSession: ShoutSession) {
-        loggingUtils.logHandshakeStep("Resetting and beginning a new session.")
-        existingSession.id?.also {
-            sessionsDb.deleteShoutSession(it)
-            establishWithContact(false, phoneNumber)
-            postResetEvent(it)
-        }
+    suspend fun clearOldSession(oldId: ShoutSessionId) {
+        loggingUtils.logHandshake("Clearing old session.")
+        sessionsDb.deleteShoutSession(oldId)
     }
 
-    private fun postResetEvent(sessionId: ShoutSessionId) {
+    private fun invalidateEarlierSession(sessionId: ShoutSessionId) {
         EventBus.getDefault().post(HandshakeEvent.InvalidateSession(sessionId))
     }
 }

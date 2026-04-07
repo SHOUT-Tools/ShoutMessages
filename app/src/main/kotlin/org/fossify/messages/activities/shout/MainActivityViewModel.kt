@@ -40,7 +40,7 @@ class MainActivityViewModel: ViewModel() {
     // TODO: Gate this with a timestamp to make sure we don't duplicate sending a public key
     suspend fun replyToMissedHandshakes(session: ShoutSession) {
         if (session.localUserIsInviter && session.remoteUserHasSentPublicKey && !session.localUserHasSentPublicKey) {
-            loggingUtils.logHandshakeStep("While we were asleep, a public key came in.")
+            loggingUtils.logHandshake("While we were asleep, a public key came in.")
 
             outgoingHandshakeUtils.sendPublicKey(session)
 
