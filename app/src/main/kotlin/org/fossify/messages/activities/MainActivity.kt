@@ -164,6 +164,8 @@ class MainActivity : SimpleActivity() {
         updateMenuColors()
         refreshMenuItems()
 
+        viewModel.checkForStuckSessions()
+
         // TODO: Determine what here is still helpful
         setupToolbar(
             toolbar = binding.toolbar,

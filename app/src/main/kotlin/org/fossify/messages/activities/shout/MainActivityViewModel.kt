@@ -9,6 +9,7 @@ import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutSessionUtils
+import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.gisa.shout.debugging.LoggingUtils
 import org.gisa.shout.models.ShoutSession
@@ -41,6 +42,12 @@ class MainActivityViewModel: ViewModel() {
         }
     }
 
+    fun checkForStuckSessions() {
+        viewModelScope.launch(Dispatchers.IO) {
+            handleUnfinishedBusiness()
+        }
+    }
+
     // TODO: Gate this with a timestamp to make sure we don't duplicate sending a public key
 
     suspend fun replyToMissedHandshakes(session: ShoutSession) {
@@ -49,5 +56,6 @@ class MainActivityViewModel: ViewModel() {
             loggingUtils.logHandshake("While we were asleep, a public key came in.")
             outgoingHandshakeUtils.sendPublicKey(session)
         }
+        refreshMessages()
     }
 }
