@@ -74,7 +74,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
         val existingSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
         if (existingSession != null) {
-            shoutSessionUtils.clearOldSessionAndBeginNewOne(phoneNumber, existingSession)
+            shoutSessionUtils.clearOldSessionAndBeginNewOne(false, phoneNumber, existingSession.id)
         }
 
         val newSessionId = shoutSessionUtils.establishWithContact(false, standardizedPhoneNumber)

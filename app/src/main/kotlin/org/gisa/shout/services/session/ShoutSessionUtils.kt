@@ -162,4 +162,15 @@ class ShoutSessionUtils(val context: Context) {
         EventBus.getDefault().post(HandshakeEvent.InvalidateSession(sessionId))
     }
 
- }
+    suspend fun clearOldSessionAndBeginNewOne(isInviter: Boolean, standardizedPhoneNumber: String, oldId: ShoutSessionId?, invitationHash: String? = null) {
+
+        oldId?.also {
+            clearOldSession(it)
+            establishWithContact(isInviter, standardizedPhoneNumber, invitationHash)
+            invalidateEarlierSession(it)
+        }
+
+    }
+
+
+}

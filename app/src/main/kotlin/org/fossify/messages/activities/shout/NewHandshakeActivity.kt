@@ -113,10 +113,8 @@ class NewHandshakeActivity : SimpleActivity() {
             val proceedButtonText = if (isInvitingParty) { "Send invitation" } else { "Accept invitation" }
             binding.apply {
                 proceedButton.text = proceedButtonText
-
                 textViewHeadline.text = headline
                 textViewBlurb.text = blurb
-
                 progressBar.progress = progress
 
                 buttonAction?.also { buttonAction ->
