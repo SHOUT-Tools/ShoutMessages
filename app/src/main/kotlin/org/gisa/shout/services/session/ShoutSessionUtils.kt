@@ -161,4 +161,5 @@ class ShoutSessionUtils(val context: Context) {
     private fun invalidateEarlierSession(sessionId: ShoutSessionId) {
         EventBus.getDefault().post(HandshakeEvent.InvalidateSession(sessionId))
     }
-}
+
+ }

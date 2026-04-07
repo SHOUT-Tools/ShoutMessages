@@ -106,20 +106,10 @@ data class ShoutSession (
 
     fun isVerifying(): Boolean {
         return remoteUserHasSentPublicKey && localUserHasSentPublicKey && !isVerified
-
     }
 
     fun isInviter(): Boolean {
         return localUserIsInviter
-    }
-
-    fun isWaitingForOtherUser(): Boolean {
-        if (isInviter()) {
-            return (localUserHasSentInvitation && !remoteUserHasSentPublicKey)
-        }
-        else {
-            return (localUserHasSentPublicKey && !remoteUserHasSentPublicKey)
-        }
     }
 
     fun getSnippetMessage(name: String? = "User"): String {
@@ -194,6 +184,7 @@ data class ShoutSession (
             return true
         }
     }
+
 
 
 }
