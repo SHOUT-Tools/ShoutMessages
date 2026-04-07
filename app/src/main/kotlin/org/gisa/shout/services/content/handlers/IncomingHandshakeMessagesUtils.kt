@@ -83,7 +83,8 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         refreshMessages()
 
         val name = standardizedPhoneNumber // TODO: Better idea for this?
-        notifyUserOfInvitation(message, phoneNumber, newSessionId, name) // with notification action for entering handshake activity
+
+//        notifyUserOfInvitation(message, phoneNumber, newSessionId, name) // with notification action for entering handshake activity
 
         loggingUtils.logHandshake("Received invitation.")
     }
