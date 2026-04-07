@@ -8,6 +8,7 @@ import kotlinx.coroutines.withContext
 import org.fossify.messages.activities.shout.NewHandshakeActivity
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.loggingUtils
+import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.models.Conversation
@@ -17,7 +18,6 @@ import org.gisa.shout.UtilMisc
 import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
-import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
 import org.greenrobot.eventbus.EventBus
 import java.util.UUID
 
@@ -30,6 +30,7 @@ interface ShoutHandshakeUIEventHandler {
 class ShoutSessionUtils(val context: Context) {
     val sessionsDb = context.sessionsDb
     val loggingUtils = context.loggingUtils
+    val phoneNumberUtils = context.phoneNumberUtils
 
     // Begin: All events that modify the Session in DB.
 
@@ -90,7 +91,9 @@ class ShoutSessionUtils(val context: Context) {
 //        sessionsDb.insertOrUpdate(session)
     }
 
-    suspend fun establishWithContact(isInviter: Boolean, standardizedPhoneNumber: String, invitationHash: String? = null): ShoutSessionId? {
+    suspend fun establishWithContact(isInviter: Boolean, rawPhoneNumber: String, invitationHash: String? = null): ShoutSessionId? {
+        val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(rawPhoneNumber)
+
         val logText = when(isInviter) {
             true -> "We are establishing a Shout Session while inviting $standardizedPhoneNumber to chat."
             false -> "We are establishing a Shout session while accepting an invitation from $standardizedPhoneNumber to chat."

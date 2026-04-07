@@ -33,7 +33,7 @@ import org.gisa.shout.services.codec.seemsLikeShoutMessage
 class SmsReceiver : BroadcastReceiver() {
 
     private lateinit var transportDecodingUtils: TransportDecodingUtils
-    private lateinit var loggingUtils: LoggingUtils
+    private var loggingUtils: LoggingUtils? = null
 
     override fun onReceive(context: Context, intent: Intent) {
         this.transportDecodingUtils = context.transportDecodingUtils
@@ -148,7 +148,7 @@ class SmsReceiver : BroadcastReceiver() {
                             if(((BuildConfig.DEBUG || context.isAndroidJUnitTest()) &&
                                     Build.VERSION.SDK_INT <= 29)) context
                             else null)) {
-                        loggingUtils.logShoutProblem("This doesn't seem to be a Shout segment, because we can't find a metadata preamble")
+                        loggingUtils?.logShoutProblem("This doesn't seem to be a Shout segment, because we can't find a metadata preamble")
                         context.showReceivedMessageNotification(newMessageId, address, body, threadId, bitmap)
                     }
                     else {
