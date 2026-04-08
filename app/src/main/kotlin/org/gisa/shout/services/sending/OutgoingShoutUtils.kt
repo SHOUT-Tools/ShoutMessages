@@ -140,7 +140,7 @@ class OutgoingShoutUtils(val context: Context) {
 
     // TODO: Determine whether we need special MMS-style intents afterwards to know that it was sent.
     // TODO: Support more than one attachment.
-
+    // TODO: Support alternative subId if needed
 
     fun sendAttachmentsAsSMSParts(
         text: String,
@@ -152,15 +152,19 @@ class OutgoingShoutUtils(val context: Context) {
 
         try {
             val attachment = attachments[0] // TODO: More than one attachment goes out
-
             val uri = attachment.getUri()
             context.contentResolver.openInputStream(uri)?.use {
                 val bytes = it.readBytes()
-
                 val threadId = context.getThreadId(addresses.toSet()) // Does this get our threadId?
-                val shoutTextsEncodingAttachment = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, threadId)
+                val shoutTexts = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, threadId)
 
-                for (text in shoutTextsEncodingAttachment) {
+                TODO("Sending is not ready yet")
+                // TODO: Show progress in UI -- perhaps offload to some "sending image" progress activity.
+
+
+                // TODO: 5-second delay.
+
+                for (text in shoutTexts) {
                     messagingUtils.sendSmsMessage(
                         text = text,
                         addresses = addresses.toSet(),

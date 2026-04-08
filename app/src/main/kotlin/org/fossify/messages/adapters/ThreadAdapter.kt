@@ -419,8 +419,9 @@ class ThreadAdapter(
             .apply(options)
             .listener(object : RequestListener<Drawable> {
                 override fun onLoadFailed(e: GlideException?, model: Any?, target: Target<Drawable>, isFirstResource: Boolean): Boolean {
-                    threadMessagePlayOutline.beGone()
-                    threadMessageAttachmentsHolder.removeView(imageView.root)
+                    // TODO: Reinstate this if we want
+                    // threadMessagePlayOutline.beGone()
+                    // threadMessageAttachmentsHolder.removeView(imageView.root)
                     return false
                 }
 
@@ -443,6 +444,7 @@ class ThreadAdapter(
         try {
             builder.into(imageView.attachmentImage)
         } catch (ignore: Exception) {
+
         }
 
         imageView.attachmentImage.setOnClickListener {

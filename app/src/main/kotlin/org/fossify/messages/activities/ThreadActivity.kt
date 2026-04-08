@@ -1780,7 +1780,6 @@ class ThreadActivity : SimpleActivity() {
             refreshedSinceSent = false
 
             // Begin Shout hook. This is where we hook in and offer a switch between normal and Shout sending.
-            // TODO: Fix switch.
 
             lifecycleScope.launch(Dispatchers.IO) {
 
@@ -2413,10 +2412,10 @@ class ThreadActivity : SimpleActivity() {
     }
 
     // TODO: Make sure we are the same file size / # messages as during preview.
-    private fun prepareShoutAttachment(bitmap: Bitmap) {
+    private fun prepareShoutAttachment(processedBitmap: Bitmap) {
         try {
             val filename = getShoutImageFilename()
-            val newUri = imageUtils.saveCompressedImageLocally(filename, bitmap)
+            val newUri = imageUtils.saveShoutPreparedImageLocally(filename, processedBitmap)
             addAttachment(newUri)
         }
         catch(e: Exception) {

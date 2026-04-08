@@ -204,7 +204,7 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
     }
 
     private fun finishActivityWithConfirmedImage() {
-        viewModel.uiState.value.imageUri?.also {
+        viewModel.uiState.value.originalImageUri?.also {
             val resultIntent = Intent().apply {
                 putExtra(Constants.EXTRA_IMAGE_URI, it.toString())
                 putExtra(Constants.EXTRA_IMAGE_SCALE_FACTOR, viewModel.uiState.value.scaleFactor)

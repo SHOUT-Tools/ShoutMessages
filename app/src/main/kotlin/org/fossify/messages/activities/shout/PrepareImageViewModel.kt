@@ -21,7 +21,7 @@ import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 import org.gisa.shout.services.images.ImageUtils
 
 data class PrepareImageUiState(
-    var imageUri: Uri? = null,
+    var originalImageUri: Uri? = null,
     var quality: Int = 50,
     var scaleFactor: Float = 1.0f,
     var previewBitmap: Bitmap? = null,
@@ -50,16 +50,7 @@ class PrepareImageViewModel: ViewModel() {
     fun setSourceImage(imageUri: Uri?) {
         _uiState.update { currentState ->
             currentState.copy(
-                imageUri = imageUri
-            )
-        }
-        updatePreview()
-    }
-
-    fun clearImage() {
-        _uiState.update { currentState ->
-            currentState.copy(
-                imageUri = null
+                originalImageUri = imageUri
             )
         }
         updatePreview()
@@ -86,7 +77,7 @@ class PrepareImageViewModel: ViewModel() {
     // TODO: Include after update
     fun getIsImageSelectable(): Boolean {
         return uiState.value.numMessages < Constants.MAX_MESSAGES &&
-            uiState.value.imageUri != null
+            uiState.value.originalImageUri != null
     }
 
     fun getImageResolutionText(): String {
@@ -99,7 +90,7 @@ class PrepareImageViewModel: ViewModel() {
     }
 
     fun updatePreview() {
-        _uiState.value.imageUri?.also {
+        _uiState.value.originalImageUri?.also {
             val updatedPreviewImage = imageUtils.getCompressedScaledBitmap(it, _uiState.value.scaleFactor, _uiState.value.quality)
             val updatedResolutionText = getImageResolutionText()
             val isImageAcceptable = getIsImageSelectable()
@@ -115,8 +106,6 @@ class PrepareImageViewModel: ViewModel() {
             viewModelScope.launch {
                 updateNumSmsMessages()
             }
-
-
         }
     }
 
@@ -146,7 +135,7 @@ class PrepareImageViewModel: ViewModel() {
 
     fun getBytesForEstimate(): ByteArray? {
         _uiState.value.also {
-            return imageUtils.getCompressedScaledBitmap(it.imageUri, it.scaleFactor, it.quality)?.getByteArray()
+            return imageUtils.getCompressedScaledBitmap(it.originalImageUri, it.scaleFactor, it.quality)?.getByteArray()
         }
 
     }
