@@ -220,7 +220,7 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
     // Begin: From Intent
 
     fun getSessionId(): ThreadId {
-        val id = intent.getLongExtra(Constants.EXTRA_SESSION_ID, 0)
+        val id = intent.getLongExtra(Constants.EXTRA_SESSION_ID, -1)
         return id
     }
 

@@ -159,8 +159,9 @@ class OutgoingShoutUtils(val context: Context) {
                 val shoutTexts = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, threadId)
 
                 TODO("Sending is not ready yet")
-                // TODO: Show progress in UI -- perhaps offload to some "sending image" progress activity.
 
+                // TODO: Show progress in UI -- perhaps offload to some "sending image" progress activity.
+                // Or at least have some new kind of IMAGE_SENDING cell show up in the table.
 
                 // TODO: 5-second delay.
 

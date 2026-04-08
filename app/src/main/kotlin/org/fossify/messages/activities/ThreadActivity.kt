@@ -1542,6 +1542,7 @@ class ThreadActivity : SimpleActivity() {
         // TODO: Allow other mimetypes besides images.
 
         val intentPrepareImageActivity= Intent(this, PrepareImageActivity::class.java)
+        intentPrepareImageActivity.putExtra(EXTRA_SESSION_ID, sessionId)
 
         shoutChoosePhotoLaunch?.launch (
             intentPrepareImageActivity
@@ -2362,30 +2363,6 @@ class ThreadActivity : SimpleActivity() {
         return false
     }
 
-    private suspend fun getShoutSession(sessionId: ShoutSessionId): ShoutSession? {
-        return shoutSessionDb.getShoutSession(sessionId)
-    }
-
-    private fun bindThreadToShout(newThreadId: ThreadId, sessionId: ShoutSessionId?) {
-        if (sessionId == null) {
-            Log.d("SHOUT", "Warning: Tried to bind thread to Shout, but the sessionID was null.")
-            return
-        }
-        lifecycleScope.launch(Dispatchers.IO) {
-            assignThreadIdToShoutSession(newThreadId, sessionId)
-        }
-    }
-
-    private suspend fun assignThreadIdToShoutSession(newThreadId: ThreadId, sessionId: ShoutSessionId) {
-        val session = getShoutSession(sessionId) ?: return
-
-        if (session.threadId != newThreadId) {
-            session.threadId = newThreadId
-            shoutSessionDb.insertOrUpdate(session)
-        }
-
-    }
-
     private fun refreshShouts() {
         val newShouts = getShoutsForConversation()
         newShouts?.let {
@@ -2416,6 +2393,9 @@ class ThreadActivity : SimpleActivity() {
         try {
             val filename = getShoutImageFilename()
             val newUri = imageUtils.saveShoutPreparedImageLocally(filename, processedBitmap)
+
+            Log.d("SHOUT", "Preparing Shout attachment $filename")
+
             addAttachment(newUri)
         }
         catch(e: Exception) {

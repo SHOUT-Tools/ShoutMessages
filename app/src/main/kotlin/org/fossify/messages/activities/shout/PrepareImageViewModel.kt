@@ -41,6 +41,8 @@ class PrepareImageViewModel: ViewModel() {
     var sessionIdForEncoding: ShoutSessionId? = null
 
     fun setup(context: Context, sessionId: ShoutSessionId) {
+        if (sessionId < 0) { throw Error("Didn't receive valid session ID for encoding") }
+
         imageUtils = context.imageUtils
         transportEncodingUtils = context.transportEncodingUtils
 
@@ -118,9 +120,10 @@ class PrepareImageViewModel: ViewModel() {
     }
 
     suspend fun updateNumSmsMessages() {
-        if (sessionIdForEncoding != null) { return }
+        if (sessionIdForEncoding != null) { throw Error("No session ID available for calculating number of SMS messages") }
 
-        val bytes = getBytesForEstimate() ?: throw Exception("Could not get bytes for estimate")
+        val bytes = getBytesForEstimate() ?: throw Error("Could not get bytes for estimate")
+
         val texts = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, sessionIdForEncoding!!)
         val textColor = getMessageCountTextColor(texts.count())
 
