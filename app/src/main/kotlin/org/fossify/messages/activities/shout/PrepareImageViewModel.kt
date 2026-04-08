@@ -130,7 +130,7 @@ class PrepareImageViewModel: ViewModel() {
     }
 
     suspend fun updateNumSmsMessages() {
-        if (sessionIdForEncoding != null) { throw Error("No session ID available for calculating number of SMS messages") }
+        require (sessionIdForEncoding != null) { throw Error("No session ID available for calculating number of SMS messages") }
 
         val bytes = getBytesForEstimate() ?: throw Error("Could not get bytes for estimate")
 
