@@ -46,7 +46,7 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 require(getPhoneNumber() != null) { "No phone number for image preparation screen to work with "}
-                viewModel.setup(applicationContext, getPhoneNumber())
+                viewModel.setup(applicationContext, getPhoneNumber()!!)
                 viewModel.uiState.collect { newUiState ->
 
                     newUiState.previewBitmap?.also {

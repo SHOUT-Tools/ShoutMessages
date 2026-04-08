@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.fossify.commons.extensions.getByteArray
 import org.fossify.messages.extensions.imageUtils
+import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.transportEncodingUtils
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.gisa.shout.Constants
@@ -46,6 +47,7 @@ class PrepareImageViewModel: ViewModel() {
     fun setup(context: Context, phoneNumber: String) {
         imageUtils = context.imageUtils
         transportEncodingUtils = context.transportEncodingUtils
+        sessionDb = context.sessionsDb
         setupSessionId(phoneNumber)
     }
 
