@@ -61,6 +61,10 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
                         updateIsImageAcceptable(it)
                     }
 
+                    newUiState.numMessages.also {
+                        updateNumMessages(it)
+                    }
+
                 }
             }
         }
