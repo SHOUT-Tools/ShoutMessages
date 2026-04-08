@@ -32,7 +32,7 @@ class EncryptedMessagingTests {
 
     @Before
     fun setupMockShoutRelationship() {
-        testUtils.setupAliceAndBobKeysOK(aliceSessionId, bobSessionId)
+        testUtils.setupAliceAndBobKeysOK(aliceSessionId, bobSessionId, aliceAddress, bobAddress)
 
         val aliceKeyPair = MADH.generateKeypair()
         val bobKeyPair = MADH.generateKeypair()

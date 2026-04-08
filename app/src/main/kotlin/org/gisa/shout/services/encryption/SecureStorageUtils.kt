@@ -6,6 +6,7 @@ import android.util.Log
 import androidx.core.content.edit
 import org.fossify.commons.extensions.getSharedPrefs
 import org.gisa.shout.Constants
+import org.gisa.shout.handshake.Keystore
 import org.gisa.shout.models.ShoutSessionId
 import org.operatorfoundation.madh.Curve25519KeyPair
 import org.operatorfoundation.madh.Curve25519PrivateKey
@@ -59,30 +60,44 @@ class SecureStorageUtils(val context: Context) {
 
     // Public functions.
 
-    fun putLongtermKeypairForConvo(keyPair: Curve25519KeyPair, sessionId: ShoutSessionId) {
-        val private = keyPair.privateKey.bytes
-        val public = keyPair.publicKey.bytes
-
-        putKeyBytes(ShoutKeyType.PUBLIC_KEY_LOCAL_LONGTERM, public, sessionId)
-        putKeyBytes(ShoutKeyType.PRIVATE_KEY_LONGTERM, private, sessionId)
+    fun putLongtermKeypairForConvo(keyPair: Curve25519KeyPair, sessionId: ShoutSessionId, address: String) {
+        try {
+            Keystore(
+                sessionId = sessionId,
+                address = address,
+                publicKey = keyPair.publicKey.bytes,
+                privateKey = keyPair.privateKey.bytes,
+            ).save(context)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            throw e
+        }
+//        val private = keyPair.privateKey.bytes
+//        val public = keyPair.publicKey.bytes
+//
+//        putKeyBytes(ShoutKeyType.PUBLIC_KEY_LOCAL_LONGTERM, public, sessionId)
+//        putKeyBytes(ShoutKeyType.PRIVATE_KEY_LONGTERM, private, sessionId)
     }
 
     fun getLongtermLocalPublicKeyForConvo(sessionId: ShoutSessionId): Curve25519PublicKey {
-        val publicEncodedBase64 =
-            getKeyString(ShoutKeyType.PUBLIC_KEY_LOCAL_LONGTERM, sessionId) ?: throw Error("Could not retrieve base64 public key, it was blank.")
-        val decoded = keyUtils.decode(publicEncodedBase64)
-        return Curve25519PublicKey(decoded)
+        return Keystore.get(context, sessionId)?.run {
+            Curve25519PublicKey(this.publicKey!!)
+        } ?: throw Exception("Cannot find keystore for session id: $sessionId")
     }
 
     fun getLongtermRemotePublicKeyForConvo(sessionId: ShoutSessionId): Curve25519PublicKey {
-        val publicEncodedBase64 = getKeyString(ShoutKeyType.PUBLIC_KEY_REMOTE_LONGTERM, sessionId) ?: throw Error("Could not retrieve the remote base64 public key, it was blank.")
-        val decoded = keyUtils.decode(publicEncodedBase64)
-        return Curve25519PublicKey(decoded)
+        return Keystore.get(context, sessionId)?.run {
+            Curve25519PublicKey(this.remotePublicKey!!)
+        } ?: throw Exception("Cannot find keystore for session id: $sessionId")
     }
 
     fun putLongtermRemotePublicKeyForConvo(publicKey: Curve25519PublicKey, sessionId: ShoutSessionId) {
-        val bytes = publicKey.bytes
-        putKeyBytes(ShoutKeyType.PUBLIC_KEY_REMOTE_LONGTERM, bytes, sessionId)
+//        val bytes = publicKey.bytes
+//        putKeyBytes(ShoutKeyType.PUBLIC_KEY_REMOTE_LONGTERM, bytes, sessionId)
+        Keystore.get(context, sessionId)?.let {
+            it.remotePublicKey = publicKey.bytes
+            it.save(context)
+        } ?: throw Exception("Cannot find keystore for session id: $sessionId")
     }
 
     fun getLongtermPrivateKeyForConvo(sessionId: ShoutSessionId): Curve25519PrivateKey {

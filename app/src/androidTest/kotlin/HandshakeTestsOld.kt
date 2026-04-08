@@ -25,16 +25,19 @@ class HandshakeTestsOld() {
 
     // Shout 1.5 technique
 
+    val aliceAddress = "+237123456789"
+    val bobAddress = "+237223456789"
+
     @Test
     fun setupAliceAndBobKeysOK() {
 
         val aliceKeyPair = keyAgreementUtils.issuePublicAndPrivateKeysForHandshake()
 
-        prefs.putLongtermKeypairForConvo(aliceKeyPair!!, THREAD_ID_ON_ALICES_PHONE)
+        prefs.putLongtermKeypairForConvo(aliceKeyPair!!, THREAD_ID_ON_ALICES_PHONE, bobAddress)
 
         val bobKeyPair = keyAgreementUtils.issuePublicAndPrivateKeysForHandshake()
 
-        prefs.putLongtermKeypairForConvo(bobKeyPair!!, THREAD_ID_ON_BOBS_PHONE)
+        prefs.putLongtermKeypairForConvo(bobKeyPair!!, THREAD_ID_ON_BOBS_PHONE, aliceAddress)
 
         val alicePublicKey = prefs.getLongtermLocalPublicKeyForConvo(THREAD_ID_ON_ALICES_PHONE)
 
@@ -45,9 +48,9 @@ class HandshakeTestsOld() {
         val bobPrivateKey = prefs.getLongtermPrivateKeyForConvo(THREAD_ID_ON_BOBS_PHONE)
 
         val aliceMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(
-            alicePrivateKey, bobPublicKey)
+            bobPublicKey,THREAD_ID_ON_ALICES_PHONE)
         val bobMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(
-            bobPrivateKey, alicePublicKey)
+            alicePublicKey, THREAD_ID_ON_BOBS_PHONE)
 
         Assert.assertArrayEquals(aliceMessageKey, bobMessageKey)
 

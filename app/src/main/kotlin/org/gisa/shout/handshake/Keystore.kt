@@ -7,6 +7,8 @@ import org.fossify.messages.databases.MessagesDatabase
 import org.fossify.messages.extensions.messagesDB
 import org.gisa.shout.models.ShoutSessionId
 import org.operatorfoundation.madh.Curve25519KeyPair
+import org.operatorfoundation.madh.Curve25519PrivateKey
+import org.operatorfoundation.madh.Curve25519PublicKey
 
 
 @Entity
@@ -17,7 +19,7 @@ data class Keystore(
     val address: String,
     val publicKey: ByteArray? = null,
     val privateKey: ByteArray? = null,
-    val remotePublicKey: ByteArray? = null
+    var remotePublicKey: ByteArray? = null
 ) {
     suspend fun clear() {
         TODO("Called when verification denied")
@@ -31,9 +33,45 @@ data class Keystore(
     }
 
     companion object {
+
+        private fun ecdh(privateKey: Curve25519PrivateKey, publicKey: Curve25519PublicKey): ByteArray
+        {
+            // BouncyCastle X25519 key agreement
+            val privateKeyBytes = privateKey.bytes
+            val publicKeyBytes = publicKey.bytes
+
+            // Ensure we have the correct key sizes
+            require(privateKeyBytes.size == 32) { "Private key must be 32 bytes" }
+            require(publicKeyBytes.size == 32) { "Public key must be 32 bytes" }
+
+            // Perform X25519 scalar multiplication: shared_secret = privateKey * publicKey
+            val sharedSecret = ByteArray(32)
+            org.bouncycastle.math.ec.rfc7748.X25519.scalarMult(
+                privateKeyBytes,
+                0,
+                publicKeyBytes,
+                0,
+                sharedSecret,
+                0
+            )
+
+            return sharedSecret
+        }
+
+        fun computeECDH(context: Context, sessionId: ShoutSessionId, publicKey: Curve25519PublicKey): ByteArray {
+            return MessagesDatabase.getInstance(context).KeystoreDAO()
+                .fetchWithPrivateKey(sessionId)?.run {
+                    ecdh(Curve25519PrivateKey(this.privateKey!!), publicKey)
+                } ?: throw Exception("No private key found for session $sessionId")
+        }
+
+        fun get(context: Context, sessionId: ShoutSessionId): Keystore? {
+            return MessagesDatabase.getInstance(context).KeystoreDAO()
+                .fetchWithoutPrivateKey(sessionId)
+        }
         fun get(context: Context, address: String): Keystore? {
             return MessagesDatabase.getInstance(context).KeystoreDAO()
-                .fetch(address)
+                .fetchWithoutPrivateKey(address)
         }
 
         fun clear(context: Context) {

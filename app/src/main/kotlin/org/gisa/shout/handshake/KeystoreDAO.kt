@@ -13,8 +13,17 @@ interface KeystoreDAO {
     @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
     fun insertOrUpdate(keystore: Keystore)
 
+    @Query("Select id, publicKey, remotePublicKey, sessionId, address from Keystore where sessionId = :sessionId")
+    fun fetchWithoutPrivateKey(sessionId: Long): Keystore?
+
+    @Query("Select id, publicKey, remotePublicKey, sessionId, address from Keystore where sessionId = :address")
+    fun fetchWithoutPrivateKey(address: String): Keystore?
+
+    @Query("Select * from Keystore where sessionId = :sessionId")
+    fun fetchWithPrivateKey(sessionId: Long): Keystore?
+
     @Query("Select * from Keystore where address = :address")
-    fun fetch(address: String): Keystore?
+    fun fetchWithPrivateKey(address: String): Keystore?
 
     @Query("Delete from Keystore")
     fun clear()

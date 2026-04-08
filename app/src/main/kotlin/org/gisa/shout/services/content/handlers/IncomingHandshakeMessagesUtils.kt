@@ -156,10 +156,8 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         remotePublicKey: Curve25519PublicKey,
         shoutSessionId: ShoutSessionId,
     ) {
-        val localPrivateKey = securePrefs.getLongtermPrivateKeyForConvo(shoutSessionId)
-
         val messageKey = handshakeKeyUtils.combineKeysIntoSharedSecret(
-            localPrivateKey, remotePublicKey)
+            remotePublicKey, shoutSessionId)
         if (messageKey == null) {
             throw Error("Trouble combining keys into shared secret")
         } else {

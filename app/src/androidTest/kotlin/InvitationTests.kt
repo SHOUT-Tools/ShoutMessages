@@ -31,11 +31,19 @@ class InvitationTests {
 
     val SESSION_ID_ON_BOBS_PHONE: ShoutSessionId = 10000L
 
+    val aliceAddress = "+237123456789"
+    val bobAddress = "+237223456789"
+
     @Before
     fun setupMockKeys() {
         // TODO: Think about whether we want to overwrite things in storage or guard somehow against repeat writes?
 
-        testUtils.setupAliceAndBobKeysOK(SESSION_ID_ON_ALICES_PHONE, SESSION_ID_ON_BOBS_PHONE)
+        testUtils.setupAliceAndBobKeysOK(
+            SESSION_ID_ON_ALICES_PHONE,
+            SESSION_ID_ON_BOBS_PHONE,
+            aliceAddress,
+            bobAddress
+        )
     }
 
     // TODO: We should set up guardrails in case we try to pass, let's say, a metadata + handshake message to a raw handshake handler without parsing out and removing the content meta first.
@@ -81,22 +89,13 @@ class InvitationTests {
         val bobsPublicKey = (bobAcceptanceMessage as ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID).key
 
         val alicesPublicKey = (aliceSealsTheDealWithHerOwnPublicKey as ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID).key
-        val alicesPrivateKey = prefs.getLongtermPrivateKeyForConvo(SESSION_ID_ON_ALICES_PHONE)
 
-        val info = "encodesAndDecodesInvitation".encodeToByteArray()
-        val salt = "".encodeToByteArray()
         val aliceMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(
-            alicesPrivateKey, bobsPublicKey)
+            bobsPublicKey, SESSION_ID_ON_ALICES_PHONE)
 
-        val bobsPrivateKey = prefs.getLongtermPrivateKeyForConvo(SESSION_ID_ON_BOBS_PHONE)
         val bobsMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(
-            bobsPrivateKey, alicesPublicKey)
+            alicesPublicKey, SESSION_ID_ON_BOBS_PHONE)
 
-//        val aliceKeyEncoded = aliceMessageKey!!.encoded
-//        val bobKeyEncoded = bobsMessageKey!!.encoded
-//
-//
-//        Assert.assertTrue(aliceKeyEncoded.contentEquals(bobKeyEncoded))
         Assert.assertArrayEquals(aliceMessageKey, bobsMessageKey)
     }
 
