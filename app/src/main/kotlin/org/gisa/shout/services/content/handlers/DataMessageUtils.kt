@@ -20,7 +20,7 @@ import java.util.UUID
 /**
  * Data Message utils
  *
- * Handling content messages that are data. Decode images
+ * Handling images and other file attachments.
  *
  */
 

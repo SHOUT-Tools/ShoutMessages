@@ -44,10 +44,11 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.setup(applicationContext, getSessionId())
                 viewModel.uiState.collect { newUiState ->
 
                     newUiState.previewBitmap?.also {
-                        updatePreview(it)
+                        updatePreviewImage(it)
                     }
 
                     newUiState.textResolution?.also {
@@ -88,7 +89,7 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
 
     // Begin: UI update
 
-    fun updatePreview(newBitmap: Bitmap?) {
+    fun updatePreviewImage(newBitmap: Bitmap?) {
         binding.imageView.apply {
             setImageBitmap(newBitmap)
         }
@@ -211,11 +212,10 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
                 putExtra(Constants.EXTRA_IMAGE_SCALE_FACTOR, viewModel.uiState.value.scaleFactor)
                 putExtra(Constants.EXTRA_IMAGE_QUALITY, viewModel.uiState.value.quality)
                 putExtra(Constants.EXTRA_ESTIMATED_NUM_SHOUTS, viewModel.uiState.value.numMessages)
-
             }
             setResult(RESULT_OK, resultIntent)
             finish()
-        }
+        } ?: throw Error("Couldn't find an imageUri.")
     }
 
 
