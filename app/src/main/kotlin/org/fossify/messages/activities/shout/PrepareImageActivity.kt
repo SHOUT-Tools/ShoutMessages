@@ -1,6 +1,7 @@
 package org.fossify.messages.activities.shout
 
 import android.content.Intent
+import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.content.SharedPreferences
 import android.graphics.Bitmap
 import android.os.Bundle
@@ -44,7 +45,8 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.setup(applicationContext, getSessionId())
+                require(getPhoneNumber() != null) { "No phone number for image preparation screen to work with "}
+                viewModel.setup(applicationContext, getPhoneNumber())
                 viewModel.uiState.collect { newUiState ->
 
                     newUiState.previewBitmap?.also {
@@ -216,13 +218,12 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
         } ?: throw Error("Couldn't find an imageUri.")
     }
 
+    private fun getPhoneNumber(): String? {
+        return intent.getStringExtra(EXTRA_PHONE_NUMBER)
+    }
 
     // Begin: From Intent
 
-    fun getSessionId(): ThreadId {
-        val id = intent.getLongExtra(Constants.EXTRA_SESSION_ID, -1)
-        return id
-    }
 
     companion object {
         private const val REQUEST_CODE_SELECT_IMAGE = 100

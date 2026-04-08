@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -282,6 +283,7 @@ class ThreadActivity : SimpleActivity() {
     private lateinit var shoutSessionDb: ShoutSessionsDao
 
     private var shoutChoosePhotoLaunch: ActivityResultLauncher<Intent>? = null
+    private var shoutPartnerPhoneNumber: String? = null
 
     private val viewModel: ThreadActivityViewModel by viewModels()
 
@@ -296,7 +298,6 @@ class ThreadActivity : SimpleActivity() {
         isMaterialActivity = true
         super.onCreate(savedInstanceState)
 
-        viewModel.setup(getPhoneNumbersFromIntent()[0], applicationContext)
 
         setContentView(binding.root)
         setupOptionsMenu()
@@ -1547,7 +1548,7 @@ class ThreadActivity : SimpleActivity() {
         // TODO: Allow other mimetypes besides images.
 
         val intentPrepareImageActivity= Intent(this, PrepareImageActivity::class.java)
-        intentPrepareImageActivity.putExtra(EXTRA_SESSION_ID, viewModel.getShoutSessionId())
+        intentPrepareImageActivity.putExtra(EXTRA_PHONE_NUMBER, participants.getAddresses().first())
 
         shoutChoosePhotoLaunch?.launch (
             intentPrepareImageActivity
@@ -2428,6 +2429,7 @@ class ThreadActivity : SimpleActivity() {
         finish()
         // TODO: And then where do you end up?
     }
+
 
     
 }

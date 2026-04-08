@@ -183,6 +183,7 @@ class NewHandshakeActivity : SimpleActivity() {
             putExtra(THREAD_TITLE, name)
             putExtra(THREAD_TEXT, body.ifEmpty { intent.getStringExtra(Intent.EXTRA_TEXT) })
             putExtra(THREAD_NUMBER, number)
+            putExtra(EXTRA_PHONE_NUMBER, viewModel.phoneNumber)
             putExtra(EXTRA_SESSION_ID, viewModel.sessionId)
             putExtra(EXTRA_IS_SHOUT, true)
 

@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -14,6 +15,7 @@ import kotlinx.coroutines.launch
 import org.fossify.commons.extensions.getByteArray
 import org.fossify.messages.extensions.imageUtils
 import org.fossify.messages.extensions.transportEncodingUtils
+import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.gisa.shout.Constants
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.TransportEncodingUtils
@@ -37,16 +39,22 @@ class PrepareImageViewModel: ViewModel() {
     val uiState: StateFlow<PrepareImageUiState> = _uiState.asStateFlow()
     lateinit var imageUtils: ImageUtils
     lateinit var transportEncodingUtils: TransportEncodingUtils
+    lateinit var sessionDb: ShoutSessionsDao
 
     var sessionIdForEncoding: ShoutSessionId? = null
 
-    fun setup(context: Context, sessionId: ShoutSessionId) {
-        if (sessionId < 0) { throw Error("Didn't receive valid session ID for encoding") }
-
+    fun setup(context: Context, phoneNumber: String) {
         imageUtils = context.imageUtils
         transportEncodingUtils = context.transportEncodingUtils
+        setupSessionId(phoneNumber)
+    }
 
-        sessionIdForEncoding = sessionId
+    private fun setupSessionId(phoneNumber: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val session = sessionDb.getShoutSessionWithPhoneNumber(phoneNumber)
+            require(session != null) { "Couldn't find session for phone number $phoneNumber" }
+            sessionIdForEncoding = session.id
+        }
     }
 
     fun setSourceImage(imageUri: Uri?) {
