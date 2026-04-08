@@ -38,6 +38,7 @@ import android.widget.RelativeLayout
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
 import androidx.annotation.StringRes
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.constraintlayout.widget.ConstraintLayout
@@ -54,6 +55,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.commons.dialogs.FeatureLockedDialog
@@ -109,7 +111,9 @@ import org.fossify.commons.models.SimpleContact
 import org.fossify.commons.views.MyRecyclerView
 import org.fossify.messages.BuildConfig
 import org.fossify.messages.R
+import org.fossify.messages.activities.shout.MainActivityViewModel
 import org.fossify.messages.activities.shout.PrepareImageActivity
+import org.fossify.messages.activities.shout.ThreadActivityViewModel
 import org.fossify.messages.adapters.AttachmentsAdapter
 import org.fossify.messages.adapters.AutoCompleteTextViewAdapter
 import org.fossify.messages.adapters.ThreadAdapter
@@ -213,7 +217,6 @@ import org.gisa.shout.Constants
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.gisa.shout.handshake.HandshakeEvent
-import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.TransportDecodingUtils
 import org.gisa.shout.services.codec.TransportEncodingUtils
@@ -230,7 +233,6 @@ class ThreadActivity : SimpleActivity() {
     private val SCROLL_TO_BOTTOM_FAB_LIMIT = 20
 
     private var threadId = 0L
-    private var sessionId: ShoutSessionId? = null
 
     private var currentSIMCardIndex = 0
     private var isActivityVisible = false
@@ -281,6 +283,7 @@ class ThreadActivity : SimpleActivity() {
 
     private var shoutChoosePhotoLaunch: ActivityResultLauncher<Intent>? = null
 
+    private val viewModel: ThreadActivityViewModel by viewModels()
 
     private val binding by viewBinding(ActivityThreadBinding::inflate)
     override fun onNewIntent(intent: Intent) {
@@ -292,6 +295,9 @@ class ThreadActivity : SimpleActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         isMaterialActivity = true
         super.onCreate(savedInstanceState)
+
+        viewModel.setup(getPhoneNumbersFromIntent()[0], applicationContext)
+
         setContentView(binding.root)
         setupOptionsMenu()
         setupShoutFeatures()
@@ -313,7 +319,6 @@ class ThreadActivity : SimpleActivity() {
         }
 
         threadId = intent.getLongExtra(THREAD_ID, 0L)
-        sessionId = intent.getLongExtra(EXTRA_SESSION_ID, -1L)
 
         intent.getStringExtra(THREAD_TITLE)?.let {
             binding.threadToolbar.title = it
@@ -1533,7 +1538,7 @@ class ThreadActivity : SimpleActivity() {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "*/*"
             putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes)
-            putExtra(Constants.EXTRA_SESSION_ID, sessionId)
+            putExtra(Constants.EXTRA_SESSION_ID, viewModel.getShoutSessionId()) // TODO: Do we need this?
             launchActivityForResult(this, requestCode)
         }
     }
@@ -1542,7 +1547,7 @@ class ThreadActivity : SimpleActivity() {
         // TODO: Allow other mimetypes besides images.
 
         val intentPrepareImageActivity= Intent(this, PrepareImageActivity::class.java)
-        intentPrepareImageActivity.putExtra(EXTRA_SESSION_ID, sessionId)
+        intentPrepareImageActivity.putExtra(EXTRA_SESSION_ID, viewModel.getShoutSessionId())
 
         shoutChoosePhotoLaunch?.launch (
             intentPrepareImageActivity
@@ -1963,7 +1968,7 @@ class ThreadActivity : SimpleActivity() {
             is Events.RefreshMessages -> refreshMessages()
             is HandshakeEvent.InvalidateSession -> {
                 val sessionId = event.sessionId
-                if (sessionId == this.sessionId) {
+                if (sessionId == viewModel.getShoutSessionId()) {
                     handleInvalidationOfSession()
                 }
             }
@@ -2417,6 +2422,7 @@ class ThreadActivity : SimpleActivity() {
         if (!isShoutEnabled()) { return false }
         return binding.messageHolder.checkboxSendAsShout.isChecked
     }
+
 
     private fun handleInvalidationOfSession() {
         finish()
