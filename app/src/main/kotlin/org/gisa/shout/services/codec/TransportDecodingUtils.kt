@@ -101,9 +101,9 @@ class TransportDecodingUtils(private val context: Context) {
             val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
 
             when (completionState) {
-                ShoutMessageCompletionStatus.COMPLETE -> decodeMessageUsingShoutTransportMeta(transportMeta, phoneNumber, session?.id, threadId)
-                is ShoutMessageCompletionStatus.INCOMPLETE_FINISHED_WITH_MISSING_PARTS -> handleIncompleteMessage(bufferId)
-                is ShoutMessageCompletionStatus.INCOMPLETE_NO_TERMINAL_YET -> return // Still waiting for remaining parts
+                ShoutMessageCompletionStatus.CompleteStatus -> decodeMessageUsingShoutTransportMeta(transportMeta, phoneNumber, session?.id, threadId)
+                is ShoutMessageCompletionStatus.IncompleteFinishedWithMissingParts -> handleIncompleteMessage(bufferId)
+                is ShoutMessageCompletionStatus.IncompleteStillAwaitingFinishMarkerStatus -> return // Still waiting for remaining parts
                 else -> { return }
             }
         } catch(e: Exception) {
@@ -126,7 +126,9 @@ class TransportDecodingUtils(private val context: Context) {
     }
 
     private fun getCompletionStatus(bufferId: BufferId): ShoutMessageCompletionStatus {
-        return reassemblyUtils.checkForCompletion(bufferId)
+        val completionState = reassemblyUtils.checkForCompletion(bufferId)
+        Log.d("SHOUT", "Completion state: ${completionState.toString()}")
+        return completionState
     }
 
     // TODO: Move implementation details into ShoutTransportMeta

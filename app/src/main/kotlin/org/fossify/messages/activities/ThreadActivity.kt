@@ -958,7 +958,7 @@ class ThreadActivity : SimpleActivity() {
                 val messageLength = SmsMessage.calculateLength(messageString, false)
                 @SuppressLint("SetTextI18n")
 
-                if (isSendingShoutMessages()) {
+                if (isSendShoutMode()) {
                     val numMessages = transportEncodingUtils.getNumShoutParts(messageString)
 
                     val textNumberRequired = resources.getQuantityString(R.plurals.messages_required, numMessages, numMessages)
@@ -1020,7 +1020,7 @@ class ThreadActivity : SimpleActivity() {
                         .show(WindowInsetsCompat.Type.ime())
                 } else {
                     isAttachmentPickerVisible = true
-                    showOrHideAdvancedMessageOptions(isSendingShoutMessages())
+                    showOrHideAdvancedMessageOptions(isSendShoutMode())
                     showOrHideAttachmentPicker()
                     WindowCompat.getInsetsController(window, threadTypeMessage)
                         .hide(WindowInsetsCompat.Type.ime())
@@ -1541,10 +1541,10 @@ class ThreadActivity : SimpleActivity() {
     private fun launchShoutGetContentIntent(mimeTypes: Array<String>, requestCode: Int) {
         // TODO: Allow other mimetypes besides images.
 
-        val intentPreparePhotoForShout= Intent(this, PrepareImageActivity::class.java)
+        val intentPrepareImageActivity= Intent(this, PrepareImageActivity::class.java)
 
         shoutChoosePhotoLaunch?.launch (
-            intentPreparePhotoForShout
+            intentPrepareImageActivity
         ) ?: throw Error("Could not find launcher for Shout photo picker")
 
     }
@@ -2029,7 +2029,7 @@ class ThreadActivity : SimpleActivity() {
 
     private fun updateMessageType() {
         val text = binding.messageHolder.threadTypeMessage.text.toString()
-        val stringId = if (isMmsMessage(text)) {
+        val stringId = if (isMmsMessage(text) && !isSendShoutMode()) {
             R.string.mms
         } else {
             R.string.sms
@@ -2221,7 +2221,7 @@ class ThreadActivity : SimpleActivity() {
         ).forEach { it.setTextColor(textColor) }
 
         choosePhoto.setOnClickListener {
-            if (!isSendingShoutMessages()) {
+            if (!isSendShoutMode()) {
                 launchGetContentIntent(arrayOf("image/*"), PICK_PHOTO_INTENT)
             }
             else {
@@ -2434,7 +2434,7 @@ class ThreadActivity : SimpleActivity() {
         // TODO: Find where to update this on screen.
     }
 
-    private fun isSendingShoutMessages(): Boolean {
+    private fun isSendShoutMode(): Boolean {
         if (!isShoutEnabled()) { return false }
         return binding.messageHolder.checkboxSendAsShout.isChecked
     }

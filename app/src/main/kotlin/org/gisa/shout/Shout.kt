@@ -105,7 +105,7 @@ data class Shout(
                 attachment = attachment,
                 senderPhoneNumber = senderNumber,
                 senderName = senderNumber,
-                senderPhotoUri = "#",
+                senderPhotoUri = photoUri ?: "#",
                 isScheduled = false,
                 isPlaceholder = false,
                 subscriptionId = 0, // TODO: Figure out what to do with this

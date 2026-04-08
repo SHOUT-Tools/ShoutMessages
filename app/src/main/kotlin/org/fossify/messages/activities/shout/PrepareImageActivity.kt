@@ -197,8 +197,6 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
 
     // End: Image picker
 
-    // TODO: When is this needed
-
 
     private fun finishActivityWithCancel() {
         setResult(RESULT_CANCELED)
