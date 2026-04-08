@@ -100,7 +100,9 @@ abstract class MessagesDatabase : RoomDatabase() {
                     klass = MessagesDatabase::class.java,
                     databaseFile.absolutePath,
                 )
-                    .openHelperFactory(factory)
+                    .also {
+                        if(!BuildConfig.DEBUG) it.openHelperFactory(factory)
+                    }
                     .build()
             }
             return db!!

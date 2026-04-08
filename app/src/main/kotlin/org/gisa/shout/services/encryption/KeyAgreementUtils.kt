@@ -35,14 +35,8 @@ class KeyAgreementUtils(val context: Context) {
     val keyUtils = context.keyUtils
     val securePrefs = context.securePrefs
 
-    fun issueAndStashKeys(sessionId: ShoutSessionId, address: String): Curve25519KeyPair {
-        val newKeyPair = issuePublicAndPrivateKeysForHandshake()
-        newKeyPair?.let {
-            securePrefs.putLongtermKeypairForConvo(it, sessionId, address)
-        } ?: {
-            throw Error("Failed to issue a new keypair for session ID $sessionId")
-        }
-        return newKeyPair!!
+    fun issueAndStashKeys(sessionId: ShoutSessionId, address: String): Keystore {
+        return securePrefs.putLongtermKeypairForConvo(MADH.generateKeypair(), sessionId, address)
     }
 
     fun issuePublicAndPrivateKeysForHandshake(): Curve25519KeyPair {

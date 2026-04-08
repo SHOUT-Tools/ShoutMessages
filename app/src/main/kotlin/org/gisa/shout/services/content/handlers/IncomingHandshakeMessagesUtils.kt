@@ -88,19 +88,14 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         loggingUtils.logHandshakeStep("Received invitation.")
     }
 
-
-
-
     /**
      * Handle the event in which a public key comes in, along with UUID.
      */
-
     private suspend fun handleIncomingPublicKey(message: ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID, shoutSession: ShoutSession) {
         stashRemoteKeyAndAgreeOnSecret(message.key, message.sessionId, shoutSession)
         val updatedSession = updateSessionWithPublicKeyCameIn(shoutSession)
         loggingUtils.logHandshakeStep("Received public key.")
         postPublicKeyCameIn(updatedSession)
-
     }
 
     private suspend fun updateSessionWithPublicKeyCameIn(shoutSession: ShoutSession): ShoutSession {

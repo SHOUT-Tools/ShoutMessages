@@ -1,6 +1,7 @@
 package org.gisa.shout.handshake
 
 import android.content.Context
+import android.util.Log
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import org.fossify.messages.databases.MessagesDatabase
@@ -18,7 +19,7 @@ data class Keystore(
     val sessionId: Long,
     val address: String,
     val publicKey: ByteArray? = null,
-    val privateKey: ByteArray? = null,
+    var privateKey: ByteArray? = null,
     var remotePublicKey: ByteArray? = null
 ) {
     suspend fun clear() {
@@ -26,6 +27,10 @@ data class Keystore(
         TODO("Called when ratchet begins")
     }
 
+    fun update(context: Context) {
+        return MessagesDatabase.getInstance(context).KeystoreDAO()
+            .update(this)
+    }
 
     fun save(context: Context) {
         return MessagesDatabase.getInstance(context).KeystoreDAO()
@@ -74,33 +79,19 @@ data class Keystore(
                 .fetchWithoutPrivateKey(address)
         }
 
+        fun getKeypair(context: Context, address: String): Curve25519KeyPair {
+            return MessagesDatabase.getInstance(context).KeystoreDAO()
+                .fetchWithPrivateKey(address)?.run {
+                    Curve25519KeyPair(
+                        Curve25519PublicKey(this.publicKey!!),
+                        Curve25519PrivateKey(this.privateKey!!)
+                    )
+                } ?: throw Exception("No private key found for address $address")
+        }
+
         fun clear(context: Context) {
             return MessagesDatabase.getInstance(context).KeystoreDAO().clear()
         }
     }
-
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (javaClass != other?.javaClass) return false
-
-        other as Keystore
-
-        if (!publicKey.contentEquals(other.publicKey)) return false
-        if (!privateKey.contentEquals(other.privateKey)) return false
-        if (!remotePublicKey.contentEquals(other.remotePublicKey)) return false
-
-        return true
-    }
-
-    override fun hashCode(): Int {
-        var result = id.hashCode()
-        result = 31 * result + sessionId.hashCode()
-        result = 31 * result + address.hashCode()
-        result = 31 * result + (publicKey?.contentHashCode() ?: 0)
-        result = 31 * result + (privateKey?.contentHashCode() ?: 0)
-        result = 31 * result + (remotePublicKey?.contentHashCode() ?: 0)
-        return result
-    }
-
 }
 

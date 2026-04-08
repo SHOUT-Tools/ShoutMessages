@@ -60,14 +60,16 @@ class SecureStorageUtils(val context: Context) {
 
     // Public functions.
 
-    fun putLongtermKeypairForConvo(keyPair: Curve25519KeyPair, sessionId: ShoutSessionId, address: String) {
-        try {
+    fun putLongtermKeypairForConvo(keyPair: Curve25519KeyPair, sessionId: ShoutSessionId, address: String): Keystore{
+        return try {
             Keystore(
                 sessionId = sessionId,
                 address = address,
                 publicKey = keyPair.publicKey.bytes,
                 privateKey = keyPair.privateKey.bytes,
-            ).save(context)
+            ).also {
+                it.save(context)
+            }
         } catch (e: Exception) {
             e.printStackTrace()
             throw e
@@ -94,9 +96,10 @@ class SecureStorageUtils(val context: Context) {
     fun putLongtermRemotePublicKeyForConvo(publicKey: Curve25519PublicKey, sessionId: ShoutSessionId) {
 //        val bytes = publicKey.bytes
 //        putKeyBytes(ShoutKeyType.PUBLIC_KEY_REMOTE_LONGTERM, bytes, sessionId)
+        Log.d("Keystore", "putLongtermRemotePublicKeyForConvo $sessionId")
         Keystore.get(context, sessionId)?.let {
             it.remotePublicKey = publicKey.bytes
-            it.save(context)
+            it.update(context)
         } ?: throw Exception("Cannot find keystore for session id: $sessionId")
     }
 
