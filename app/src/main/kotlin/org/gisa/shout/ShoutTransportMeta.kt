@@ -1,5 +1,7 @@
 package org.fossify.messages.models.shout
 
+import android.os.Build
+import com.google.firebase.BuildConfig
 import org.gisa.shout.services.codec.BufferId
 import org.gisa.shout.Constants
 import org.gisa.shout.UtilMisc.toHexStringWith
@@ -13,7 +15,8 @@ import org.gisa.shout.UtilMisc.toHexStringWith
 typealias ThreadId = Long
 
 enum class ShoutOngoingStatus(val value: Char) {
-    MESSAGE_CONCLUDES(']'), MESSAGE_CONTINUES('|')
+    MESSAGE_CONCLUDES(if(Build.VERSION.SDK_INT <= 30) '*' else ']'),
+    MESSAGE_CONTINUES('|')
 }
 
 data class ShoutTransportMeta(
