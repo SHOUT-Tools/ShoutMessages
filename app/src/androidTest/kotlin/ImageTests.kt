@@ -17,7 +17,7 @@ class ImageTests {
 
     @Test
     fun sendsAndReconstructsImage() {
-        val id = context.resources.getIdentifier("paddington", "drawable", context.packageName)
+        val id = context.resources.getIdentifier("globe", "drawable", context.packageName)
         val drawable = context.getDrawable(id)
         val bitmap = drawable!!.toBitmap()
         val outputStream = ByteArrayOutputStream()
@@ -28,7 +28,7 @@ class ImageTests {
 
         val utils = dataMessageUtils.saveDecryptedAttachment(bytes)
 
-        // TODO: Actual thread ID
+        // TODO: Actual session ID
 
         val splitMessages = transportEncodingUtils.encodeAndEncryptData(
             bytes,
