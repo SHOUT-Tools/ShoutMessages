@@ -1,6 +1,6 @@
 package org.fossify.messages.models.shout
 
-import org.gisa.shout.services.codec.BufferId
+import org.gisa.shout.services.codec.ParentId
 import org.gisa.shout.Constants
 import org.gisa.shout.UtilMisc.toHexStringWith
 
@@ -18,7 +18,7 @@ enum class ShoutOngoingStatus(val value: Char) {
 
 data class ShoutTransportMeta(
     val ongoingStatus: ShoutOngoingStatus,
-    val bufferId: BufferId,
+    val parentId: ParentId,
     val segmentIndex: Int = 0,
     val isResend: Boolean = false
 ) {
@@ -26,7 +26,7 @@ data class ShoutTransportMeta(
     private val RESEND_FLAG = ">"  // TODO: Is that correct?
 
     init {
-        require (bufferId in 0..255)
+        require (parentId in 0..255)
         require (segmentIndex in 0..4095)
     }
 
@@ -40,7 +40,7 @@ data class ShoutTransportMeta(
 
     override fun toString(): String {
         val ongoingStatusChar = ongoingStatus.value
-        val bufferIdHexified = bufferId.toHexStringWith(2)
+        val bufferIdHexified = parentId.toHexStringWith(2)
         val segmentIdHexified = segmentIndex.toHexStringWith(3)
         val baseMetadata = "${ongoingStatusChar}${bufferIdHexified}${segmentIdHexified}"
         if (baseMetadata.length != BASE_METADATA_LENGTH) {
@@ -115,9 +115,9 @@ data class ShoutTransportMeta(
     }
 
     override fun hashCode(): Int {
-        var result = bufferId
+        var result = parentId
         result = 31 * result + segmentIndex
-        result = 31 * result + bufferId
+        result = 31 * result + parentId
         result = 31 * result + BASE_METADATA_LENGTH
         result = 31 * result + ongoingStatus.hashCode()
         result = 31 * result + RESEND_FLAG.hashCode()

@@ -16,7 +16,7 @@ import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.content.handlers.ShoutConversationRecord
 
-// TODO: Reinstate ThreadItem() to work with recycler view.
+// TODO: Make sure photoUri works correctly. Is this to blame for offputting + icon?
 
 @Entity(tableName = "shouts")
 

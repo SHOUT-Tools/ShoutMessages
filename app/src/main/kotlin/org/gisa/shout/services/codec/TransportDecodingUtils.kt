@@ -27,7 +27,7 @@ import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 
-typealias BufferId = Int
+typealias ParentId = Int
 typealias Ciphertext = String
 
 
@@ -88,21 +88,25 @@ class TransportDecodingUtils(private val context: Context) {
         try {
             val transportMeta = getTransportMetaFromBody(message.body) ?: throw Exception("Could not retrieve transport meta from SMS message body.")
 
+            val index = transportMeta.segmentIndex
+
             val newMessagePart = messageToMessagePart(message) ?: throw Exception("Trouble creating a message part")
             messagePartsDb.insertOrUpdate(newMessagePart)
 
-            val bufferId = newMessagePart.bufferId // Parent ID for the set of all parts we are trying to reassemble
+            val parentId = newMessagePart.parentId // Parent ID for the set of all parts we are trying to reassemble
             var completionState: ShoutMessageCompletionStatus? = null
 
             if (newMessagePart.potentiallyCompletesShoutMessage()) {
-                completionState = getCompletionStatus(bufferId)
+                completionState = getCompletionStatus(parentId)
             }
 
             val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
 
+            Log.d("SHOUT", "Part $index came in of parent message $parentId. Status: ${completionState.toString()}")
+
             when (completionState) {
                 ShoutMessageCompletionStatus.CompleteStatus -> decodeMessageUsingShoutTransportMeta(transportMeta, phoneNumber, session?.id, threadId)
-                is ShoutMessageCompletionStatus.IncompleteFinishedWithMissingParts -> handleIncompleteMessage(bufferId)
+                is ShoutMessageCompletionStatus.IncompleteFinishedWithMissingParts -> handleIncompleteMessage(parentId)
                 is ShoutMessageCompletionStatus.IncompleteStillAwaitingFinishMarkerStatus -> return // Still waiting for remaining parts
                 else -> { return }
             }
@@ -116,18 +120,17 @@ class TransportDecodingUtils(private val context: Context) {
     }
 
 
-    private fun handleIncompleteMessage(bufferId: BufferId) {
+    private fun handleIncompleteMessage(parentId: ParentId) {
         // TODO: Any other steps here
-        requestAnyMissingMessageParts(bufferId)
+        requestAnyMissingMessageParts(parentId)
     }
 
-    private fun requestAnyMissingMessageParts(bufferId: BufferId) {
+    private fun requestAnyMissingMessageParts(parentId: ParentId) {
         TODO("Retry protocol not yet implemented")
     }
 
-    private fun getCompletionStatus(bufferId: BufferId): ShoutMessageCompletionStatus {
-        val completionState = reassemblyUtils.checkForCompletion(bufferId)
-        Log.d("SHOUT", "Completion state: ${completionState.toString()}")
+    private fun getCompletionStatus(parentId: ParentId): ShoutMessageCompletionStatus {
+        val completionState = reassemblyUtils.checkForCompletion(parentId)
         return completionState
     }
 
@@ -140,8 +143,8 @@ class TransportDecodingUtils(private val context: Context) {
 
     private suspend fun decodeMessageUsingShoutTransportMeta(meta: ShoutTransportMeta, phoneNumber: String, sessionId: ShoutSessionId?, threadId: ThreadId) {
         try {
-            val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.bufferId) ?: throw Error("Could not reassemble string")
-            deletePartsWeUsedToAssemblePayload(meta.bufferId)
+            val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.parentId) ?: throw Error("Could not reassemble string")
+            deletePartsWeUsedToAssemblePayload(meta.parentId)
 
             if (seemsLikeHandshake(completePayloadString)) {
                 incomingHandshakeMessagesUtils.handleMessageBody(completePayloadString, sessionId, phoneNumber, threadId)
@@ -213,14 +216,14 @@ class TransportDecodingUtils(private val context: Context) {
         return bodyTextToMessagePart(smsBodyText, message)
     }
 
-    private fun deletePartsWeUsedToAssemblePayload(bufferId: BufferId) {
-        messagePartsDb.deleteMessageParts(bufferId)
+    private fun deletePartsWeUsedToAssemblePayload(parentId: ParentId) {
+        messagePartsDb.deleteMessageParts(parentId)
     }
 
     fun bodyTextToMessagePart(body: String, message: Message?, phoneNumber: String? = null): ShoutMessagePart? {
         val shoutTransportMeta = ShoutTransportMeta.fromString(body) ?: return null
 
-        val bufferId = shoutTransportMeta.bufferId
+        val bufferId = shoutTransportMeta.parentId
         val index = shoutTransportMeta.segmentIndex
         val concludesMessage = shoutTransportMeta.ongoingStatus == ShoutOngoingStatus.MESSAGE_CONCLUDES
         val isResend = shoutTransportMeta.isResend
@@ -240,7 +243,7 @@ class TransportDecodingUtils(private val context: Context) {
         }
 
         val newPart = ShoutMessagePart(
-            bufferId = bufferId,
+            parentId = bufferId,
             index = index,
             concludesMessage = concludesMessage,
             timestamp = ts,

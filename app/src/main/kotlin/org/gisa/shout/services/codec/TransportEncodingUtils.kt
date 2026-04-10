@@ -6,7 +6,6 @@ import android.util.Base64.NO_WRAP
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.models.shout.ShoutOngoingStatus
 import org.fossify.messages.models.shout.ShoutTransportMeta
-import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants
 import org.gisa.shout.Constants.MAX_CONTENT_LENGTH_PER_PART
 import org.gisa.shout.UtilMisc
@@ -69,7 +68,7 @@ class TransportEncodingUtils(context: Context) {
             val ongoingStatus = getOngoingStatusBasedOnLastOneOrNot(i, encryptedChunks.lastIndex)
 
             val newTransportMetadata = ShoutTransportMeta(
-                bufferId = bufferId,
+                parentId = bufferId,
                 segmentIndex = i,
                 ongoingStatus = ongoingStatus
             )
@@ -90,15 +89,15 @@ class TransportEncodingUtils(context: Context) {
     }
 
 
-    fun generateNewBufferId(): BufferId {
+    fun generateNewBufferId(): ParentId {
         print("Warning: We should be checking to make sure we don't have message ID collisions")
         return randomNumberGenerator.nextInt(256)
     }
 
-    fun annotateSingleChunkWithTransportMetadata(messageId: BufferId, index: Int, isLastOne: Boolean, ciphertext: String, phoneNumber: String): String {
+    fun annotateSingleChunkWithTransportMetadata(messageId: ParentId, index: Int, isLastOne: Boolean, ciphertext: String, phoneNumber: String): String {
         val annotated = ShoutMessagePart(
             messageId.toLong(),
-            bufferId = 0, // TODO: Generate incrementing buffer IDs
+            parentId = 0, // TODO: Generate incrementing buffer IDs
             concludesMessage = false,
             timestamp = UtilMisc.timestamp(),
             index = 0,

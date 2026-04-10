@@ -31,6 +31,7 @@ class EncryptionUtils(val context: Context) {
 
     fun encryptWithCipher(plainBytes: ByteArray, sessionId: ShoutSessionId): ByteArray {
         // TODO: Replace this sessionId lookup with ratchet and whatever it requires.
+        // TODO: Guardrails in case we try to encrypt with a nonexistent or bobus session.
 
         val newCipher = AesGcmCipher(sessionId, context)
         return newCipher.doEncrypt(plainBytes)

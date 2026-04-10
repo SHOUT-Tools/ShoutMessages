@@ -26,7 +26,7 @@ import java.util.UUID
  */
 
 
-class DataMessageUtils(val context: Context): IShoutDecryptHandler {
+class DataMessageUtils(val context: Context): IDecryptedContentHandler {
 
     private val sessionsDb = context.sessionsDb
 
@@ -36,7 +36,6 @@ class DataMessageUtils(val context: Context): IShoutDecryptHandler {
             Log.d("SHOUT", "Handling decrypted data message of ${bytes.count()} bytes.")
 
             val inputStream = ByteArrayInputStream(bytes)
-//        val type = getType(inputStream) TODO: Either sniff out type or include mimetype in header.
             val savedFile = saveDecryptedAttachment(bytes)
 
             Log.d("SHOUT", "Saved file to ${savedFile.toString()}")
@@ -45,7 +44,7 @@ class DataMessageUtils(val context: Context): IShoutDecryptHandler {
 
             Log.d("SHOUT", "Working with bitmap of ${bitmap.width} x ${bitmap.height}")
 
-            val caption = ""
+            val caption = "Caption"
 
             val imageAttachment = Attachment(
                 id = 0,
@@ -68,12 +67,13 @@ class DataMessageUtils(val context: Context): IShoutDecryptHandler {
             val conversation = context.conversationsDB.getConversationWithThreadId(threadId)
                 ?: throw Error("Couldn't find conversation for handling decrypted data message in threadId ${shoutConversation.threadId}")
 
-            // TODO: Start thinking about implementing photoUri
+            // TODO: Start thinking about what photoUri is in context of Shout.
+            // TODO: Is photoUri actually not needed in Shout and was mistaken for attachment Uri?
+
             val photoUri = conversation.photoUri
-
-            val newShout = Shout.createNewShout(caption, shoutConversation, null, messageAttachment, context, true)
-
+            val newShout = Shout.createNewShout(caption, shoutConversation, photoUri, messageAttachment, context, true)
             updateDbWithNewShout(newShout)
+
         } catch(e: Error) {
             Log.d("SHOUT", "Data decryption error: ${e.message}")
             throw e
