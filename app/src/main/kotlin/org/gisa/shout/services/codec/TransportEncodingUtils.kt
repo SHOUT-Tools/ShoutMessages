@@ -42,11 +42,6 @@ class TransportEncodingUtils(context: Context) {
 //        validatePlainBytesWithContentMetadata(plainBytesWithContentMetadata)
         val ciphertext = encryptionUtils.encryptWithCipher(plainBytesWithContentMetadata, sessionId)
 
-        // Note: For demo purposes we've disabled the nonce + auth that
-//        val completeEncryptedBytes = encryptionUtils.secureCiphertextWithEntropyAndAuth(ciphertext)
-
-        // TODO: Validate byte array size here? Is it supposed to be padded or what?
-
         val chunks = breakCompleteEncryptedBytesIntoTextChunks(ciphertext)
 
         // A buffer ID represents a single message that can be split up on this phone, sent and then recombined on the other phone. Might rename it to something like parentMessageID, or completeMessageID or recombinedMessageID...

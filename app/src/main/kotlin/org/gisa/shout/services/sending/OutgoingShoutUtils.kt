@@ -8,7 +8,6 @@ import org.fossify.commons.extensions.showErrorToast
 import org.fossify.messages.extensions.chatMessageUtils
 import org.fossify.messages.extensions.transportDecodingUtils
 import org.fossify.messages.extensions.transportEncodingUtils
-import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.messagingUtils
 import org.fossify.messages.messaging.getSendMessageSettings
 import org.fossify.messages.messaging.sendMessageCompat
@@ -82,9 +81,7 @@ class OutgoingShoutUtils(val context: Context) {
         shoutSmsCategory: ShoutSMSCategory
     ): ThreadId {
         val phoneNumber = addresses.first()
-        val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
-            ?: throw Error("Could not get session for outgoing shout message with phone number ${phoneNumber}.")
-
+        val session = getSessionForPhoneNumber(phoneNumber)
         require(session.id != null) { "Session was missing the ID we needed for sending an encrypted message" }
 
         // TODO: Bundle both text and attachment into one Shout sequence. Right now we just do one or the other, text or data message.
@@ -96,7 +93,7 @@ class OutgoingShoutUtils(val context: Context) {
 
                 messagingUtils.sendSmsMessage(
                     text = smsText,
-                    addresses = setOf(phoneNumber),
+                    addresses = setOf(addresses.first()),
                     subId = settings.subscriptionId,
                     requireDeliveryReport = settings.deliveryReports,
                     messageId = messageId
@@ -149,14 +146,17 @@ class OutgoingShoutUtils(val context: Context) {
         attachments: List<Attachment>,
         messageId: Long? = null
     ) {
-
         try {
+            val phoneNumber = addresses.first()
+            val session = getSessionForPhoneNumber(phoneNumber)
+            require(session.id != null) { "Session was missing the ID we needed for sending an encrypted message" }
+
             val attachment = attachments[0] // TODO: More than one attachment goes out
             val uri = attachment.getUri()
             context.contentResolver.openInputStream(uri)?.use {
                 val bytes = it.readBytes()
-                val threadId = context.getThreadId(addresses.toSet()) // Does this get our threadId?
-                val shoutTexts = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, threadId)
+
+                val shoutTexts = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, session.id)
 
                 TODO("Sending is not ready yet")
 
@@ -226,6 +226,12 @@ class OutgoingShoutUtils(val context: Context) {
     private fun canFormValidMessagePart(outgoingString: String, phoneNumber: String): Boolean {
         val newMessagePart = transportDecodingUtils.bodyTextToMessagePart(outgoingString, message = null, phoneNumber = phoneNumber)
         return (newMessagePart != null)
+    }
+
+    private fun getSessionForPhoneNumber(phoneNumber: String): ShoutSession {
+        return sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
+            ?: throw Error("Could not get session for outgoing shout message with phone number ${phoneNumber}.")
+
     }
 
 }

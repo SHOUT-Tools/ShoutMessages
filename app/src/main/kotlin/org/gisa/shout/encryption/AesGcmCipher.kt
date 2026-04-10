@@ -19,7 +19,6 @@ class AesGcmCipher(private val sessionId: ShoutSessionId, context: Context) {
     fun doEncrypt(plaintext: ByteArray): ByteArray {
         try {
             val messageKey = prefs.getLatestMessageKey(sessionId)
-
             val cipher = Cipher.getInstance(CIPHER_ALG)
             cipher.init(Cipher.ENCRYPT_MODE, messageKey)
             val iv = cipher.iv // Initialization vector.
