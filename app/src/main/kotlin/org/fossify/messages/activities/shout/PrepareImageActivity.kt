@@ -109,7 +109,8 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
     }
 
     fun updateNumMessages(newTotal: Int) {
-        binding.tvNumMessages.text = newTotal.toString()
+        binding.tvNumMessages.visibility = View.VISIBLE
+        binding.tvNumMessages.text = "You can send this image using ${newTotal.toString()} SMS messages."
     }
 
     fun updateMessageColor(newColor: Int) {
