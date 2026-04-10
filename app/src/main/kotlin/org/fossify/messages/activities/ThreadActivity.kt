@@ -376,7 +376,6 @@ class ThreadActivity : SimpleActivity() {
     override fun onPause() {
         super.onPause()
         saveDraftMessage()
-        Log.d("SHOUT", "On pause :: refresh messages")
         bus?.post(Events.RefreshMessages())
         isActivityVisible = false
     }
