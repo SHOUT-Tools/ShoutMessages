@@ -109,11 +109,11 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
     }
 
     fun updateNumMessages(newTotal: Int) {
-        binding.tvMessageCount.text = newTotal.toString()
+        binding.tvNumMessages.text = newTotal.toString()
     }
 
     fun updateMessageColor(newColor: Int) {
-        binding.tvMessageCount.setTextColor(newColor)
+        binding.tvNumMessages.setTextColor(newColor)
     }
 
     // TODO: Is this the correct button?

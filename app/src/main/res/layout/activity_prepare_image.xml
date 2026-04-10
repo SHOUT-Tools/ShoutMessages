@@ -43,14 +43,6 @@
                     android:layout_marginTop="10dp"
                     android:adjustViewBounds="true" />
 
-                <TextView
-                    android:id="@+id/tvImageCaption"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Note that the preview above shows the original image, and does not represent the quality reduced image that will be sent.">
-
-                </TextView>
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -94,14 +86,27 @@
                             android:layout_height="wrap_content"
                             android:foregroundTint="@color/hint_black"
                             android:padding="20dp" />
+
                     </LinearLayout>
+
+
                 </LinearLayout>
-                <TextView
-                    android:id="@+id/tvMessageCount"
+
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textAlignment="center"
-                    android:text="--" />
+                    android:orientation="horizontal"
+                    android:padding="20dp"
+                >
+                    <TextView
+                        android:id="@+id/tvNumMessages"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/white"
+                        android:text="Number of messages" />
+
+                </LinearLayout>
+
 
                 <LinearLayout
                     android:id="@+id/sendOrCancel"
