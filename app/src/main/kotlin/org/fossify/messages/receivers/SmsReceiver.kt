@@ -33,7 +33,7 @@ import org.gisa.shout.services.codec.seemsLikeShoutMessage
 class SmsReceiver : BroadcastReceiver() {
 
     private lateinit var transportDecodingUtils: TransportDecodingUtils
-    private lateinit var loggingUtils: LoggingUtils
+    private var loggingUtils: LoggingUtils? = null
 
     override fun onReceive(context: Context, intent: Intent) {
         this.transportDecodingUtils = context.transportDecodingUtils

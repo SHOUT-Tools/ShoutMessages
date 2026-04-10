@@ -56,7 +56,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
             require(shoutSession?.id != null) { throw Error("Couldn't find the session ID needed to handle a handshake message") }
         }
 
-        loggingUtils.logHandshakeStep("Received incoming handshake event: $message")
+        loggingUtils.logHandshake("Received incoming handshake event: $message")
 
         when (message) {
             is ShoutEncodableHandshakeMessage.InvitationToShout ->  handleIncomingInvitation(message, phoneNumber)
@@ -74,7 +74,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
         val existingSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
         if (existingSession != null) {
-            shoutSessionUtils.resetAndBeginNewSession(phoneNumber, existingSession)
+            shoutSessionUtils.clearOldSessionAndBeginNewOne(false, phoneNumber, existingSession.id)
         }
 
         val newSessionId = shoutSessionUtils.establishWithContact(false, standardizedPhoneNumber)
@@ -83,9 +83,10 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         refreshMessages()
 
         val name = standardizedPhoneNumber // TODO: Better idea for this?
-        notifyUserOfInvitation(message, phoneNumber, newSessionId, name) // with notification action for entering handshake activity
 
-        loggingUtils.logHandshakeStep("Received invitation.")
+//        notifyUserOfInvitation(message, phoneNumber, newSessionId, name) // with notification action for entering handshake activity
+
+        loggingUtils.logHandshake("Received invitation.")
     }
 
     /**
@@ -94,7 +95,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     private suspend fun handleIncomingPublicKey(message: ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID, shoutSession: ShoutSession) {
         stashRemoteKeyAndAgreeOnSecret(message.key, message.sessionId, shoutSession)
         val updatedSession = updateSessionWithPublicKeyCameIn(shoutSession)
-        loggingUtils.logHandshakeStep("Received public key.")
+        loggingUtils.logHandshake("Received public key.")
         postPublicKeyCameIn(updatedSession)
     }
 
@@ -108,7 +109,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
     // TODO: Think about how to handle situations where there is already a handshake in progress.
 
     private fun notifyUserOfInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, sessionId: ShoutSessionId, name: String) {
-        loggingUtils.logHandshakeStep("Notifying user of invitation to Shout")
+        loggingUtils.logHandshake("Notifying user of invitation to Shout")
         notificationUtils.notifyUserOfInvitationToShout(
             message,
             phoneNumber,
@@ -168,9 +169,9 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
 
 
     private fun handleRedundantHandshake(message: ShoutEncodableHandshakeMessage.InvitationToShout, session: ShoutSession, phoneNumber: String) {
-        loggingUtils.logHandshakeStep("Warning: We received an invite to start a Shout relationship, but we already had one. It might be a repeat.")
+        loggingUtils.logHandshake("Warning: We received an invite to start a Shout relationship, but we already had one. It might be a repeat.")
         if (session.localUserIsInviter) {
-            loggingUtils.logHandshakeStep("Warning: We initiated a handshake but now the other party is trying to initiate.")
+            loggingUtils.logHandshake("Warning: We initiated a handshake but now the other party is trying to initiate.")
             // TODO: Work out situation with both parties trying to be Alice. Do we defer to the other user?
             return
         }

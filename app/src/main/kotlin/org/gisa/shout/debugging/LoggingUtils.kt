@@ -11,7 +11,7 @@ const val TAG_SHOUT = "SHOUT"
 
 class LoggingUtils(context: Context) {
 
-    fun logHandshakeStep(text: String) {
+    fun logHandshake(text: String) {
         Log.d(TAG_HANDSHAKE_STATE, text)
         logShoutProblem(text)
     }

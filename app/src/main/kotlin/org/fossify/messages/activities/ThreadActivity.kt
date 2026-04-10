@@ -1997,15 +1997,18 @@ class ThreadActivity : SimpleActivity() {
             )
         }
 
-        messages = newMessages.apply {
-            val scheduledMessages = messagesDB.getScheduledThreadMessages(threadId)
-                .filterNot { it.isScheduled && it.millis() < System.currentTimeMillis() }
-            addAll(scheduledMessages)
-            if (config.useRecycleBin) {
-                val recycledMessages = messagesDB.getThreadMessagesFromRecycleBin(threadId).toSet()
-                removeAll(recycledMessages)
+        ensureBackgroundThread {
+            messages = newMessages.apply {
+                val scheduledMessages = messagesDB.getScheduledThreadMessages(threadId)
+                    .filterNot { it.isScheduled && it.millis() < System.currentTimeMillis() }
+                addAll(scheduledMessages)
+                if (config.useRecycleBin) {
+                    val recycledMessages = messagesDB.getThreadMessagesFromRecycleBin(threadId).toSet()
+                    removeAll(recycledMessages)
+                }
             }
         }
+
 
         messages.filter { !it.isScheduled && !it.isReceivedMessage() && it.id > lastMaxId }
             .forEach { latestMessage ->

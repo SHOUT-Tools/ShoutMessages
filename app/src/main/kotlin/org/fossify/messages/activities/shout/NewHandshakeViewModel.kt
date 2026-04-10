@@ -180,6 +180,7 @@ class NewHandshakeViewModel: ViewModel() {
     suspend fun sendPublicKey() {
         // The invitee sends a public key via a button press, but the inviter does it passively
         // and may not necessarily be on this screen. See IncomingHandshakeUtils
+
         val latest = shoutSessionDb?.getShoutSession(sessionId!!)
         latest!!.localUserHasSentPublicKey = true
         shoutSessionDb?.insertOrUpdate(latest)
@@ -328,7 +329,6 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
 
-
     // For before the session is available. TODO: Pass session in upon instantiation?
     private fun getLoadingUIState(): HandshakeUiState {
         val isInviter = true
@@ -360,5 +360,4 @@ class NewHandshakeViewModel: ViewModel() {
             }
         }
     }
-
 }

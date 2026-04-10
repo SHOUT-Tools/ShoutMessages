@@ -5,7 +5,6 @@ import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Telephony.Threads
-import android.util.Log
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
@@ -351,7 +350,7 @@ class NewConversationActivity : SimpleActivity() {
                 if (preexistingSession != null) {
 //                    returnToPreexistingSession(preexistingSession, name)
                     askToReplaceSession(preexistingSession, name)
-                    loggingUtils.logHandshakeStep( "Tried to start a Shout session with $standardizedPhoneNumber but one was there already")
+                    loggingUtils.logHandshake( "Tried to start a Shout session with $standardizedPhoneNumber but one was there already")
                 }
 
                 val newSessionId = shoutSessionUtils.establishWithContact(true,  standardizedPhoneNumber) ?: throw Error("Could not create new session ID for invitation")
