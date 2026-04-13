@@ -18,9 +18,7 @@ import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.transportEncodingUtils
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.gisa.shout.Constants
-import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.TransportEncodingUtils
-import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 import org.gisa.shout.services.images.ImageUtils
 
 data class PrepareImageUiState(
@@ -42,20 +40,18 @@ class PrepareImageViewModel: ViewModel() {
     lateinit var transportEncodingUtils: TransportEncodingUtils
     lateinit var sessionDb: ShoutSessionsDao
 
-    var sessionIdForEncoding: ShoutSessionId? = null
+    var addressForEncoding: String? = null
 
     fun setup(context: Context, phoneNumber: String) {
         imageUtils = context.imageUtils
         transportEncodingUtils = context.transportEncodingUtils
         sessionDb = context.sessionsDb
-        setupSessionId(phoneNumber)
+        setupPhoneNumber(phoneNumber)
     }
 
-    private fun setupSessionId(phoneNumber: String) {
+    private fun setupPhoneNumber(phoneNumber: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            val session = sessionDb.getShoutSessionWithPhoneNumber(phoneNumber)
-            require(session != null) { "Couldn't find session for phone number $phoneNumber" }
-            sessionIdForEncoding = session.id
+            addressForEncoding = phoneNumber
         }
     }
 
@@ -129,17 +125,16 @@ class PrepareImageViewModel: ViewModel() {
         else return Color.BLACK
     }
 
-    suspend fun updateNumSmsMessages() {
-        require (sessionIdForEncoding != null) { throw Error("No session ID available for calculating number of SMS messages") }
-
+    fun updateNumSmsMessages() {
         val bytes = getBytesForEstimate() ?: throw Error("Could not get bytes for estimate")
 
-        val texts = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, sessionIdForEncoding!!)
-        val textColor = getMessageCountTextColor(texts.count())
+        val estimate = transportEncodingUtils.estimateNumTexts(bytes)
+
+        val textColor = getMessageCountTextColor(estimate)
 
         _uiState.update { currentState ->
             currentState.copy(
-                numMessages = texts.count(),
+                numMessages = estimate,
                 textColor = textColor
             )
 

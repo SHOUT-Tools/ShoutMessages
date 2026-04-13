@@ -17,6 +17,7 @@ import org.gisa.shout.services.encryption.EncryptedStringChunk
 import org.operatorfoundation.ratchet.PlaintextMessage
 import org.operatorfoundation.ratchet.PlaintextMessageType
 import kotlin.random.Random
+import kotlin.text.chunked
 
 /**
  * Shout utilities class for encoding tasks, like splitting outgoing messages
@@ -121,8 +122,13 @@ class TransportEncodingUtils(context: Context) {
         return annotated.toReadyToSendString
     }
 
+    fun estimateNumTexts(bytes: ByteArray): Int {
+        return bytes.chunked(MAX_CONTENT_LENGTH_PER_PART) + 1
+    }
+
     fun getNumShoutParts(plaintext: String): Int {
         return (plaintext.length / MAX_CONTENT_LENGTH_PER_PART)
     }
+
 
 }

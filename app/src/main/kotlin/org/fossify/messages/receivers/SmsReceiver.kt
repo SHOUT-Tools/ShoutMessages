@@ -145,7 +145,7 @@ class SmsReceiver : BroadcastReceiver() {
                     val phoneNumberString = phoneNumber.value
 
                     if (message.seemsLikeShoutHandshake()) {
-                        handlePotentialShoutHandshake(message, phoneNumberString, threadId)
+                        handlePotentialShoutHandshake(message, phoneNumberString)
                         refreshMessages()
                         return@ensureBackgroundThread
                     }
@@ -173,10 +173,10 @@ class SmsReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun handlePotentialShoutHandshake(message: Message, phoneNumber: String, threadId: ThreadId) {
+    private fun handlePotentialShoutHandshake(message: Message, phoneNumber: String) {
 
         coroutineScope.launch {
-            incomingHandshakeMessagesUtils.handleHandshakeSMS(message.body, phoneNumber, threadId)
+            incomingHandshakeMessagesUtils.handleHandshakeSMS(message.body, phoneNumber)
         }
 
     }

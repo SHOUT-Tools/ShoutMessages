@@ -6,7 +6,6 @@ import android.util.Base64.NO_WRAP
 import android.util.Log
 import org.fossify.messages.extensions.decryptedMessageUtils
 import org.fossify.messages.extensions.encryptionUtils
-import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.reassemblyUtils
 import org.fossify.messages.extensions.shoutMessagePartsDB
@@ -62,11 +61,6 @@ fun Message.seemsLikeShoutMessage(): Boolean {
     try {
         val potentialHeader = body.take(SHOUT_PREFIX_LENGTH)
         val decoded = Base64.decode(potentialHeader, Base64.DEFAULT).toString()
-
-//        if(context != null && Build.VERSION.SDK_INT <= 30) {
-//            SHOUT_METADATA_REGEX_JUNIT.toRegex().containsMatchIn(decoded)
-//        }
-//
         return SHOUT_METADATA_REGEX.containsMatchIn(decoded)
     }
     catch (e: Error) {
@@ -74,7 +68,6 @@ fun Message.seemsLikeShoutMessage(): Boolean {
     }
 }
 
-// TODO: Handshake messages should be handled in a different routine
 
 class TransportDecodingUtils(private val context: Context) {
     private val messagePartsDb = context.shoutMessagePartsDB
@@ -83,7 +76,6 @@ class TransportDecodingUtils(private val context: Context) {
     private val reassemblyUtils = context.reassemblyUtils
     private val encryptionUtils = context.encryptionUtils
     private val decryptedMessageUtils = context.decryptedMessageUtils
-    private val incomingHandshakeMessagesUtils = context.incomingHandshakeMessagesUtils
     private val loggingUtils = context.loggingUtils
 
 
@@ -101,7 +93,7 @@ class TransportDecodingUtils(private val context: Context) {
             val newMessagePart = messageToMessagePart(message) ?: throw Exception("Trouble creating a message part")
             messagePartsDb.insertOrUpdate(newMessagePart)
 
-            val parentId = newMessagePart.parentId // Parent ID for the set of all parts we are trying to reassemble
+            val parentId = newMessagePart.bufferId // Parent ID for the set of all parts we are trying to reassemble
             var completionState: ShoutMessageCompletionStatus? = null
 
             if (newMessagePart.potentiallyCompletesShoutMessage()) {
@@ -238,7 +230,7 @@ class TransportDecodingUtils(private val context: Context) {
         val ts = UtilMisc.timestamp()
 
         val newPart = ShoutMessagePart(
-            parentId = bufferId,
+            bufferId = bufferId,
             index = index,
             concludesMessage = concludesMessage,
             timestamp = ts,
