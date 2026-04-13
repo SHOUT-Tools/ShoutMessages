@@ -1,14 +1,12 @@
 package org.gisa.shout.services.codec
 
 import android.content.Context
-import android.os.Build
 import android.util.Base64
 import android.util.Base64.NO_WRAP
-import org.fossify.messages.BuildConfig
+import android.util.Log
 import org.fossify.messages.extensions.decryptedMessageUtils
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
-import org.fossify.messages.extensions.isAndroidJUnitTest
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.reassemblyUtils
 import org.fossify.messages.extensions.shoutMessagePartsDB
@@ -27,7 +25,7 @@ import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 
-typealias ParentId = Int
+typealias BufferId = Int
 typealias Ciphertext = String
 
 
@@ -35,10 +33,11 @@ typealias SendableShoutString = String
 
 
 
-private val SHOUT_METADATA_REGEX_JUNIT = """^[<>\]*][0-9A-F]{5}"""
+//private val SHOUT_METADATA_REGEX_JUNIT = """^[<>\]*][0-9A-F]{5}"""
 private val SHOUT_METADATA_REGEX = Regex("[||\\]][0-9A-F]{5}")
 private const val POS_METADATA_FINISHES = 6
 private const val POS_BODY_STARTS = 6
+private const val SHOUT_PREFIX_LENGTH = 6
 
 /**
  * Shout Utils for common Shout decoding tasks like checking
@@ -48,12 +47,31 @@ private const val POS_BODY_STARTS = 6
  *
  */
 
-fun Message.seemsLikeShoutMessage(context: Context? = null): Boolean {
-    // TODO: Fix protocol for SDK 29
-    return if(context != null && Build.VERSION.SDK_INT <= 30) {
-        SHOUT_METADATA_REGEX_JUNIT.toRegex().containsMatchIn(this.body)
+fun Message.seemsLikeShoutHandshake(): Boolean {
+    return try {
+        val bytes = Base64.decode(this.body, Base64.NO_WRAP)
+        val potentialContentMeta = ContentMeta.decodeAtStartOfBody(bytes)
+        val category = potentialContentMeta.category
+        category == ShoutSMSCategory.HANDSHAKE
+    } catch(e: Exception) {
+        false
     }
-    else SHOUT_METADATA_REGEX.containsMatchIn(this.body)
+}
+
+fun Message.seemsLikeShoutMessage(): Boolean {
+    try {
+        val potentialHeader = body.take(SHOUT_PREFIX_LENGTH)
+        val decoded = Base64.decode(potentialHeader, Base64.DEFAULT).toString()
+
+//        if(context != null && Build.VERSION.SDK_INT <= 30) {
+//            SHOUT_METADATA_REGEX_JUNIT.toRegex().containsMatchIn(decoded)
+//        }
+//
+        return SHOUT_METADATA_REGEX.containsMatchIn(decoded)
+    }
+    catch (e: Error) {
+        return false
+    }
 }
 
 // TODO: Handshake messages should be handled in a different routine
@@ -70,24 +88,14 @@ class TransportDecodingUtils(private val context: Context) {
 
 
 
-    // TODO: Placeholder stuff
 
-    fun seemsLikeHandshake(base64text: String): Boolean {
-        return try {
-            val bytes = Base64.decode(base64text, Base64.NO_WRAP)
-            val potentialContentMeta = ContentMeta.decodeAtStartOfBody(bytes)
-            val category = potentialContentMeta.category
-            category == ShoutSMSCategory.HANDSHAKE
-        } catch(e: Exception) {
-            false
-        }
-    }
 
     // Main handler flow for SMS messages that may constitute Shout message parts
+    // TODO: Handle handshake messages separately
+
     suspend fun handleInShoutDecoder(message: Message, phoneNumber: String, threadId: ThreadId) {
         try {
             val transportMeta = getTransportMetaFromBody(message.body) ?: throw Exception("Could not retrieve transport meta from SMS message body.")
-
             val index = transportMeta.segmentIndex
 
             val newMessagePart = messageToMessagePart(message) ?: throw Exception("Trouble creating a message part")
@@ -120,17 +128,17 @@ class TransportDecodingUtils(private val context: Context) {
     }
 
 
-    private fun handleIncompleteMessage(parentId: ParentId) {
+    private fun handleIncompleteMessage(bufferId: BufferId) {
         // TODO: Any other steps here
-        requestAnyMissingMessageParts(parentId)
+        requestAnyMissingMessageParts(bufferId)
     }
 
-    private fun requestAnyMissingMessageParts(parentId: ParentId) {
+    private fun requestAnyMissingMessageParts(bufferId: BufferId) {
         TODO("Retry protocol not yet implemented")
     }
 
-    private fun getCompletionStatus(parentId: ParentId): ShoutMessageCompletionStatus {
-        val completionState = reassemblyUtils.checkForCompletion(parentId)
+    private fun getCompletionStatus(bufferId: BufferId): ShoutMessageCompletionStatus {
+        val completionState = reassemblyUtils.checkForCompletion(bufferId)
         return completionState
     }
 
@@ -143,24 +151,19 @@ class TransportDecodingUtils(private val context: Context) {
 
     private suspend fun decodeMessageUsingShoutTransportMeta(meta: ShoutTransportMeta, phoneNumber: String, sessionId: ShoutSessionId?, threadId: ThreadId) {
         try {
-            val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.parentId) ?: throw Error("Could not reassemble string")
-            deletePartsWeUsedToAssemblePayload(meta.parentId)
+            val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.bufferId) ?: throw Error("Could not reassemble string")
+            deletePartsWeUsedToAssemblePayload(meta.bufferId)
 
-            if (seemsLikeHandshake(completePayloadString)) {
-                incomingHandshakeMessagesUtils.handleMessageBody(completePayloadString, sessionId, phoneNumber, threadId)
-            } else {
-
-                if (sessionId == null) {
-                    throw Error("We received an encrypted message but had no session ID available to decrypt with")
-                }
-                val decryptedBytes = decryptReassembledString(completePayloadString, sessionId, phoneNumber)
-                decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedBytes, phoneNumber, threadId, sessionId)
+            if (sessionId == null) {
+                throw Error("We received an encrypted message but had no session ID available to decrypt with")
             }
+            val decryptedBytes = decryptReassembledString(completePayloadString, sessionId, phoneNumber)
+            decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedBytes, phoneNumber, threadId, sessionId)
+
         }
         catch(e: Error) {
-
+            throw e
         }
-
     }
 
     fun decryptReassembledString(completeEncryptedString: String, sessionId: ShoutSessionId, address: String): ByteArray {
@@ -216,31 +219,23 @@ class TransportDecodingUtils(private val context: Context) {
         return bodyTextToMessagePart(smsBodyText, message)
     }
 
-    private fun deletePartsWeUsedToAssemblePayload(parentId: ParentId) {
-        messagePartsDb.deleteMessageParts(parentId)
+    private fun deletePartsWeUsedToAssemblePayload(bufferId: BufferId) {
+        messagePartsDb.deleteMessageParts(bufferId)
     }
 
     fun bodyTextToMessagePart(body: String, message: Message?, phoneNumber: String? = null): ShoutMessagePart? {
         val shoutTransportMeta = ShoutTransportMeta.fromString(body) ?: return null
 
-        val bufferId = shoutTransportMeta.parentId
+        val bufferId = shoutTransportMeta.bufferId
         val index = shoutTransportMeta.segmentIndex
         val concludesMessage = shoutTransportMeta.ongoingStatus == ShoutOngoingStatus.MESSAGE_CONCLUDES
         val isResend = shoutTransportMeta.isResend
 
         // TODO: Make sure this completely strips the body of transport-level metadata
-        val regex = if(BuildConfig.DEBUG && Build.VERSION.SDK_INT <= 30)
-            SHOUT_METADATA_REGEX_JUNIT.toRegex()
-        else Constants.METADATA_REGEX.toRegex()
+        val regex = Constants.METADATA_REGEX.toRegex()
         val remainingSmsText = body.replace(regex, "")
 
         val ts = UtilMisc.timestamp()
-
-        val senderPhoneNumber = message?.let {
-            it.senderPhoneNumber
-        } ?: {
-            phoneNumber
-        }
 
         val newPart = ShoutMessagePart(
             parentId = bufferId,

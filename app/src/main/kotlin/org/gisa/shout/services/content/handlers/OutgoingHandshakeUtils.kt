@@ -31,7 +31,6 @@ sealed class ShoutHandshakeAction {
 
 
 
-// TODO: Do away with Shout pseudo-prefix
 // TODO: Cleaner API for encoding to base 64
 
 class OutgoingHandshakeUtils(val context: Context) {

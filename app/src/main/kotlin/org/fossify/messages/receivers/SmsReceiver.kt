@@ -3,16 +3,13 @@ package org.fossify.messages.receivers
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Telephony
-import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-
 import org.fossify.commons.extensions.baseConfig
 import org.fossify.commons.extensions.getMyContactsCursor
 import org.fossify.commons.extensions.isNumberBlocked
@@ -20,7 +17,6 @@ import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.models.PhoneNumber
 import org.fossify.commons.models.SimpleContact
-import org.fossify.messages.BuildConfig
 import org.fossify.messages.extensions.*
 import org.fossify.messages.helpers.ReceiverUtils.isMessageFilteredOut
 import org.fossify.messages.helpers.refreshMessages
@@ -28,15 +24,19 @@ import org.fossify.messages.models.Message
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.debugging.LoggingUtils
 import org.gisa.shout.services.codec.TransportDecodingUtils
+import org.gisa.shout.services.codec.seemsLikeShoutHandshake
 import org.gisa.shout.services.codec.seemsLikeShoutMessage
+import org.gisa.shout.services.content.handlers.IncomingHandshakeMessagesUtils
 
 class SmsReceiver : BroadcastReceiver() {
 
     private lateinit var transportDecodingUtils: TransportDecodingUtils
+    private lateinit var incomingHandshakeMessagesUtils: IncomingHandshakeMessagesUtils
     private var loggingUtils: LoggingUtils? = null
 
     override fun onReceive(context: Context, intent: Intent) {
         this.transportDecodingUtils = context.transportDecodingUtils
+        this.incomingHandshakeMessagesUtils = context.incomingHandshakeMessagesUtils
         this.loggingUtils = context.loggingUtils
 
         // TODO: Fine-tune this because it was rejecting legit SMS intents
@@ -144,9 +144,13 @@ class SmsReceiver : BroadcastReceiver() {
 
                     val phoneNumberString = phoneNumber.value
 
-                    if (!message.seemsLikeShoutMessage(
-                            if(BuildConfig.DEBUG && Build.VERSION.SDK_INT <= 30) context else null)) {
-                        loggingUtils.logShoutProblem("This doesn't seem to be a Shout segment, because we can't find a metadata preamble")
+                    if (message.seemsLikeShoutHandshake()) {
+                        handlePotentialShoutHandshake(message, phoneNumberString, threadId)
+                        refreshMessages()
+                        return@ensureBackgroundThread
+                    }
+
+                    if (!message.seemsLikeShoutMessage()) {
                         context.showReceivedMessageNotification(newMessageId, address, body, threadId, bitmap)
                     }
                     else {
@@ -160,13 +164,21 @@ class SmsReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun handlePotentialShoutMessage(message: Message, phoneNumber: String, threadId: ThreadId) {
+    val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
-        val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob()) // Per https://stackoverflow.com/questions/68164790/how-to-get-coroutine-scope-in-lower-level-manager-class
+    private fun handlePotentialShoutMessage(message: Message, phoneNumber: String, threadId: ThreadId) {
 
         coroutineScope.launch {
             transportDecodingUtils.handleInShoutDecoder(message, phoneNumber,threadId)
         }
+    }
+
+    private fun handlePotentialShoutHandshake(message: Message, phoneNumber: String, threadId: ThreadId) {
+
+        coroutineScope.launch {
+            incomingHandshakeMessagesUtils.handleHandshakeSMS(message.body, phoneNumber, threadId)
+        }
+
     }
 
 }

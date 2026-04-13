@@ -3,12 +3,19 @@ package org.fossify.messages.models.shout
 import android.os.Build
 import org.gisa.shout.Constants
 import org.gisa.shout.UtilMisc.toHexStringWith
-import org.gisa.shout.services.codec.ParentId
+import org.gisa.shout.services.codec.BufferId
+import android.util.Base64
 
 /**
  * Shout Transport-Level Metadata
  *
  * Represents what knowledge about a Shout message we can derive from the first five characters.
+ *
+ * Example: "]01004"
+ *
+ * "This SMS message is the fourth part of parent message 01, and there is more to come"
+ *
+ *
  */
 
 typealias ThreadId = Long
@@ -20,7 +27,7 @@ enum class ShoutOngoingStatus(val value: Char) {
 
 data class ShoutTransportMeta(
     val ongoingStatus: ShoutOngoingStatus,
-    val bufferId: ParentId,
+    val bufferId: BufferId,
     val segmentIndex: Int = 0,
     val isResend: Boolean = false
 ) {
@@ -48,11 +55,14 @@ data class ShoutTransportMeta(
         if (baseMetadata.length != BASE_METADATA_LENGTH) {
             throw Exception("Content metadata was supposed to be $BASE_METADATA_LENGTH but instead it was ${baseMetadata.length}")
         }
-        return if (isResend) {
+
+        val ascii = if (isResend) {
             "${RESEND_FLAG}${baseMetadata}"
         } else {
             baseMetadata
         }
+
+        return Base64.encodeToString(ascii.toByteArray(), Base64.DEFAULT)
     }
 
     override fun equals(other: Any?): Boolean {

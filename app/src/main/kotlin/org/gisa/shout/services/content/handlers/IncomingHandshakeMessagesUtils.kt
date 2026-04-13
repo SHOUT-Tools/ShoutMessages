@@ -12,12 +12,10 @@ import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.helpers.refreshMessages
-import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.handshake.OOBImpl
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
-import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
 import org.greenrobot.eventbus.EventBus
 import org.operatorfoundation.madh.Curve25519PublicKey
@@ -45,22 +43,21 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
 
     // Starting point for incoming handshake messages
     // The sessionID is optional only if it is an initial invitation message
-    suspend fun handleMessageBody(body: String, sessionId: ShoutSessionId?, phoneNumber: String, threadId: ThreadId) {
+    suspend fun handleHandshakeSMS(body: String, phoneNumber: String) {
         val bytes = Base64.decode(body, NO_WRAP)
+        val decoded = ShoutEncodableHandshakeMessage.decode(bytes)
 
-        val handshakePayload = ContentMeta.unhitchFromPlainbytes(bytes)
-        val message = ShoutEncodableHandshakeMessage.decode(handshakePayload)
         val shoutSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
 
-        if (message !is ShoutEncodableHandshakeMessage.InvitationToShout) {
+        if (decoded !is ShoutEncodableHandshakeMessage.InvitationToShout) {
             require(shoutSession?.id != null) { throw Error("Couldn't find the session ID needed to handle a handshake message") }
         }
 
-        loggingUtils.logHandshake("Received incoming handshake event: $message")
+        loggingUtils.logHandshake("Received incoming handshake event: $decoded")
 
-        when (message) {
-            is ShoutEncodableHandshakeMessage.InvitationToShout ->  handleIncomingInvitation(message, phoneNumber)
-            is ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID -> handleIncomingPublicKey(message, shoutSession!!)
+        when (decoded) {
+            is ShoutEncodableHandshakeMessage.InvitationToShout ->  handleIncomingInvitation(decoded, phoneNumber)
+            is ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID -> handleIncomingPublicKey(decoded, shoutSession!!)
             null -> throw Exception("Could not categorize incoming encoded handshake step")
         }
     }
