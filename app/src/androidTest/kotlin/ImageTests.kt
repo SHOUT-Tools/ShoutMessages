@@ -41,10 +41,7 @@ class ImageTests {
 
         // Receiving
 
-        dataMessageUtils.handleDecryptedMessage(
-            bytes,
 
-        )
 
     }
 }

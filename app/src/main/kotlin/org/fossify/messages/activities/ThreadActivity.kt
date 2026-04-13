@@ -283,7 +283,6 @@ class ThreadActivity : SimpleActivity() {
     private lateinit var shoutSessionDb: ShoutSessionsDao
 
     private var shoutChoosePhotoLaunch: ActivityResultLauncher<Intent>? = null
-    private var shoutPartnerPhoneNumber: String? = null
 
     private val viewModel: ThreadActivityViewModel by viewModels()
 
@@ -1478,7 +1477,6 @@ class ThreadActivity : SimpleActivity() {
         }
 
         if (hadUnreadItems) {
-            Log.d("SHOUT", "had unread items :: refreshMessages")
             bus?.post(Events.RefreshMessages())
         }
 

@@ -37,6 +37,7 @@ class DataMessageUtils(val context: Context): IDecryptedContentHandler {
 
             val inputStream = ByteArrayInputStream(bytes)
             val savedFile = saveDecryptedAttachment(bytes)
+            val uriString = "file://${savedFile.toString()}"
 
             Log.d("SHOUT", "Saved file to ${savedFile.toString()}")
 
@@ -46,10 +47,12 @@ class DataMessageUtils(val context: Context): IDecryptedContentHandler {
 
             val caption = "Caption"
 
+            val messageId = 0L       // TODO: What messageId should we actually use? How is it used later?
+
             val imageAttachment = Attachment(
                 id = 0,
-                messageId = 0,
-                uriString = savedFile.toString(),
+                messageId = messageId,
+                uriString = uriString,
                 mimetype = "image/jpeg", // TODO: Check
                 width = bitmap.width,
                 height = bitmap.height,
@@ -70,8 +73,7 @@ class DataMessageUtils(val context: Context): IDecryptedContentHandler {
             // TODO: Start thinking about what photoUri is in context of Shout.
             // TODO: Is photoUri actually not needed in Shout and was mistaken for attachment Uri?
 
-            val photoUri = conversation.photoUri
-            val newShout = Shout.createNewShout(caption, shoutConversation, photoUri, messageAttachment, context, true)
+            val newShout = Shout.createNewShout(caption, shoutConversation, conversation.photoUri, messageAttachment, context, true)
             updateDbWithNewShout(newShout)
 
         } catch(e: Error) {
