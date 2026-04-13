@@ -16,23 +16,28 @@ class TestUtils(context: Context) {
     var aliceMessageKeyPassword: String? = null
     var bobMessageKeyPassword: String? = null
 
-    fun setupAliceAndBobKeysOK(aliceThreadId: ThreadId, bobThreadId: ThreadId) {
+    fun setupAliceAndBobKeysOK(
+        aliceThreadId: ThreadId,
+        bobThreadId: ThreadId,
+        aliceAddress: String,
+        bobAddress: String
+    ) {
 
         val aliceKeyPair = handshakeUtils.issuePublicAndPrivateKeysForHandshake()
 
-        prefs.putLongtermKeypairForConvo(aliceKeyPair!!, aliceThreadId)
+        prefs.putLongtermKeypairForConvo(aliceKeyPair!!, aliceThreadId, bobAddress)
 
         val bobKeyPair = handshakeUtils.issuePublicAndPrivateKeysForHandshake()
 
-        prefs.putLongtermKeypairForConvo(bobKeyPair!!, bobThreadId)
+        prefs.putLongtermKeypairForConvo(bobKeyPair!!, bobThreadId, aliceAddress)
 
-        val alicePublicKey = prefs.getLongtermLocalPublicKeyForConvo(aliceThreadId)
-
-        val alicePrivateKey = prefs.getLongtermPrivateKeyForConvo(aliceThreadId)
-
-        val bobPublicKey = prefs.getLongtermLocalPublicKeyForConvo(bobThreadId)
-
-        val bobPrivateKey = prefs.getLongtermPrivateKeyForConvo(bobThreadId)
+//        val alicePublicKey = prefs.getLongtermLocalPublicKeyForConvo(aliceThreadId)
+//
+//        val alicePrivateKey = prefs.getLongtermPrivateKeyForConvo(aliceThreadId)
+//
+//        val bobPublicKey = prefs.getLongtermLocalPublicKeyForConvo(bobThreadId)
+//
+//        val bobPrivateKey = prefs.getLongtermPrivateKeyForConvo(bobThreadId)
 
 //        val aliceMessageKey = handshakeUtils.combineKeysIntoSharedSecret(alicePrivateKey, bobPublicKey) as PBEKey
 //        val bobMessageKey = handshakeUtils.combineKeysIntoSharedSecret(bobPrivateKey, alicePublicKey) as PBEKey

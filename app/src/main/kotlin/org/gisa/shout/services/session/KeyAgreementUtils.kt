@@ -27,16 +27,6 @@ class KeyAgreementUtils(val context: Context) {
     val keyUtils = context.keyUtils
     val securePrefs = context.securePrefs
 
-    fun issueAndStashKeys(sessionId: ShoutSessionId): Curve25519KeyPair {
-        val newKeyPair = issuePublicAndPrivateKeysForHandshake()
-        newKeyPair?.let {
-            securePrefs.putLongtermKeypairForConvo(it, sessionId)
-        } ?: {
-            throw Error("Failed to issue a new keypair for session ID $sessionId")
-        }
-        return newKeyPair!!
-    }
-
 //    fun issuePublicAndPrivateKeysForHandshake(): KeyPair? {
 //        val keyPairGenerator = KeyPairGenerator.getInstance(ELLIPTIC_CURVE_DIFFIE_HELLMAN, "BC")
 //        val pair = keyPairGenerator.generateKeyPair()

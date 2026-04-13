@@ -8,6 +8,7 @@ import org.bouncycastle.crypto.params.HKDFParameters
 import org.fossify.messages.extensions.keyUtils
 import org.fossify.messages.extensions.securePrefs
 import org.gisa.shout.Constants
+import org.gisa.shout.handshake.Keystore
 import org.gisa.shout.models.ShoutSessionId
 import org.operatorfoundation.madh.Curve25519KeyPair
 import org.operatorfoundation.madh.Curve25519PrivateKey
@@ -34,14 +35,8 @@ class KeyAgreementUtils(val context: Context) {
     val keyUtils = context.keyUtils
     val securePrefs = context.securePrefs
 
-    fun issueAndStashKeys(sessionId: ShoutSessionId): Curve25519KeyPair {
-        val newKeyPair = issuePublicAndPrivateKeysForHandshake()
-        newKeyPair?.let {
-            securePrefs.putLongtermKeypairForConvo(it, sessionId)
-        } ?: {
-            throw Error("Failed to issue a new keypair for session ID $sessionId")
-        }
-        return newKeyPair!!
+    fun issueAndStashKeys(sessionId: ShoutSessionId, address: String): Keystore {
+        return securePrefs.putLongtermKeypairForConvo(MADH.generateKeypair(), sessionId, address)
     }
 
     fun issuePublicAndPrivateKeysForHandshake(): Curve25519KeyPair {
@@ -64,35 +59,16 @@ class KeyAgreementUtils(val context: Context) {
      * Borrowed from Operator Ratchet
      * Perform Elliptic Curve Diffie-Hellman key exchange using BouncyCastle
      */
-    private fun ecdh(privateKey: Curve25519PrivateKey, publicKey: Curve25519PublicKey): ByteArray
-    {
-        // BouncyCastle X25519 key agreement
-        val privateKeyBytes = privateKey.bytes
-        val publicKeyBytes = publicKey.bytes
-
-        // Ensure we have the correct key sizes
-        require(privateKeyBytes.size == 32) { "Private key must be 32 bytes" }
-        require(publicKeyBytes.size == 32) { "Public key must be 32 bytes" }
-
-        // Perform X25519 scalar multiplication: shared_secret = privateKey * publicKey
-        val sharedSecret = ByteArray(32)
-        org.bouncycastle.math.ec.rfc7748.X25519.scalarMult(
-            privateKeyBytes,
-            0,
-            publicKeyBytes,
-            0,
-            sharedSecret,
-            0
-        )
-
-        return sharedSecret
-    }
-
     fun combineKeysIntoSharedSecret(
-        localPrivateKey: Curve25519PrivateKey,
         remotePublicKey: Curve25519PublicKey,
+        sessionId: ShoutSessionId,
     ): ByteArray {
-        return ecdh(localPrivateKey, remotePublicKey)
+        return try {
+            Keystore.computeECDH(context, sessionId, remotePublicKey)
+        } catch(e: Exception) {
+            e.printStackTrace()
+            throw e
+        }
     }
 
     // TODO: Use the digest described in the design specs

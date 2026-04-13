@@ -4,7 +4,7 @@ import android.content.Context
 import android.os.Build
 import android.util.Base64
 import android.util.Base64.NO_WRAP
-import android.util.Log
+import org.fossify.messages.BuildConfig
 import org.fossify.messages.extensions.decryptedMessageUtils
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
@@ -35,7 +35,7 @@ typealias SendableShoutString = String
 
 
 
-private val SHOUT_METADATA_REGEX_JUNIT = """^[<>\]][0-9A-F]{5}"""
+private val SHOUT_METADATA_REGEX_JUNIT = """^[<>\]*][0-9A-F]{5}"""
 private val SHOUT_METADATA_REGEX = Regex("[||\\]][0-9A-F]{5}")
 private const val POS_METADATA_FINISHES = 6
 private const val POS_BODY_STARTS = 6
@@ -50,7 +50,7 @@ private const val POS_BODY_STARTS = 6
 
 fun Message.seemsLikeShoutMessage(context: Context? = null): Boolean {
     // TODO: Fix protocol for SDK 29
-    return if(context != null && Build.VERSION.SDK_INT <= 29) {
+    return if(context != null && Build.VERSION.SDK_INT <= 30) {
         SHOUT_METADATA_REGEX_JUNIT.toRegex().containsMatchIn(this.body)
     }
     else SHOUT_METADATA_REGEX.containsMatchIn(this.body)
@@ -148,7 +148,7 @@ class TransportDecodingUtils(private val context: Context) {
                 if (sessionId == null) {
                     throw Error("We received an encrypted message but had no session ID available to decrypt with")
                 }
-                val decryptedBytes = decryptReassembledString(completePayloadString, sessionId)
+                val decryptedBytes = decryptReassembledString(completePayloadString, sessionId, phoneNumber)
                 decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedBytes, phoneNumber, threadId, sessionId)
             }
         }
@@ -158,7 +158,7 @@ class TransportDecodingUtils(private val context: Context) {
 
     }
 
-    fun decryptReassembledString(completeEncryptedString: String, sessionId: ShoutSessionId): ByteArray {
+    fun decryptReassembledString(completeEncryptedString: String, sessionId: ShoutSessionId, address: String): ByteArray {
         val allEncryptedBytes = Base64.decode(completeEncryptedString, NO_WRAP)
 
         // TODO: Reinstate nonce and auth, we've disabled those for testing.
@@ -170,8 +170,8 @@ class TransportDecodingUtils(private val context: Context) {
 
         val ciphertext = allEncryptedBytes
 
-        val decryptedBytes = encryptionUtils.decryptWithSecret(ciphertext, sessionId)
-        return decryptedBytes
+        val decryptedBytes = encryptionUtils.decrypt(ciphertext, address)
+        return decryptedBytes.bytes
     }
 
     private fun doStuffWithMessageAuth(auth: ByteArray) {
@@ -224,7 +224,7 @@ class TransportDecodingUtils(private val context: Context) {
         val isResend = shoutTransportMeta.isResend
 
         // TODO: Make sure this completely strips the body of transport-level metadata
-        val regex = if(context.isAndroidJUnitTest() && Build.VERSION.SDK_INT <= 29)
+        val regex = if(BuildConfig.DEBUG && Build.VERSION.SDK_INT <= 30)
             SHOUT_METADATA_REGEX_JUNIT.toRegex()
         else Constants.METADATA_REGEX.toRegex()
         val remainingSmsText = body.replace(regex, "")

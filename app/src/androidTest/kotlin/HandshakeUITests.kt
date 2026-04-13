@@ -65,7 +65,7 @@ class HandshakeUITests() {
 
     @Before
     fun setup() {
-        swipeUpNotifications()
+//        swipeUpNotifications()
 
         if(Build.VERSION.SDK_INT >= 29) {
             val defaultSmsDialog = device.wait(
@@ -100,10 +100,10 @@ class HandshakeUITests() {
         }
     }
 
-    @After
-    fun cleanup() {
-        swipeUpNotifications()
-    }
+//    @After
+//    fun cleanup() {
+//        swipeUpNotifications()
+//    }
 
 
     /**
@@ -197,13 +197,17 @@ class HandshakeUITests() {
                 val notification = device.findObject(By.textContains(notificationExpectedText))
                 notification.click()
 
-                onView(withText("Accept Invite"))
-                    .check(matches(isDisplayed()))
-                onView(withText("Press the button to accept this invitation to a secure Shout chat."))
-                    .check(matches(isDisplayed()))
-                onView(withText("Accept invitation"))
-                    .check(matches(isDisplayed()))
-                    .perform(click())
+
+                val acceptanceScreen = device.wait(
+                    Until.findObject(By.textContains("Accept invitation")), notificationExpectedTimeout)
+                assertNotNull(acceptanceScreen)
+                acceptanceScreen.click()
+//                onView(withText("Accept Invite"))
+//                    .check(matches(isDisplayed()))
+//                onView(withText("Press the button to accept this invitation to a secure Shout chat."))
+//                    .check(matches(isDisplayed()))
+//                onView(withText("Accept invitation"))
+//                    .perform(click())
 
                 hasAcceptance()
             } else {

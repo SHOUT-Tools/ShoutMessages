@@ -145,10 +145,8 @@ class SmsReceiver : BroadcastReceiver() {
                     val phoneNumberString = phoneNumber.value
 
                     if (!message.seemsLikeShoutMessage(
-                            if(((BuildConfig.DEBUG || context.isAndroidJUnitTest()) &&
-                                    Build.VERSION.SDK_INT <= 29)) context
-                            else null)) {
-                        loggingUtils?.logShoutProblem("This doesn't seem to be a Shout segment, because we can't find a metadata preamble")
+                            if(BuildConfig.DEBUG && Build.VERSION.SDK_INT <= 30) context else null)) {
+                        loggingUtils.logShoutProblem("This doesn't seem to be a Shout segment, because we can't find a metadata preamble")
                         context.showReceivedMessageNotification(newMessageId, address, body, threadId, bitmap)
                     }
                     else {

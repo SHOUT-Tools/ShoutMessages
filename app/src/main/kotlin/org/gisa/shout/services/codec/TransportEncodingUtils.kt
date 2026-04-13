@@ -6,7 +6,6 @@ import android.util.Base64.NO_WRAP
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.models.shout.ShoutOngoingStatus
 import org.fossify.messages.models.shout.ShoutTransportMeta
-import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants
 import org.gisa.shout.Constants.MAX_CONTENT_LENGTH_PER_PART
 import org.gisa.shout.UtilMisc
@@ -15,6 +14,8 @@ import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 import org.gisa.shout.services.encryption.EncryptedStringChunk
+import org.operatorfoundation.ratchet.PlaintextMessage
+import org.operatorfoundation.ratchet.PlaintextMessageType
 import kotlin.random.Random
 
 /**
@@ -30,20 +31,26 @@ class TransportEncodingUtils(context: Context) {
     private var encryptionUtils = context.encryptionUtils
     private val randomNumberGenerator = Random
 
-    // EncodeAndEncrypt() is the starting point for all Shout encoding and encrypting of chat messages (see SendingUtils for handshakes, ratchets, error messages, etc.)
-
-    fun encodeAndEncrypt(untouchedPlaintext: String, category: ShoutSMSCategory, sessionId: ShoutSessionId): List<SendableShoutString> {
+    fun encodeAndEncrypt(
+        untouchedPlaintext: String,
+        category: ShoutSMSCategory,
+        address: String
+    ): List<SendableShoutString> {
         val plainBytes = untouchedPlaintext.toByteArray(Charsets.UTF_8)
-        return encodeAndEncryptData(plainBytes, category, sessionId)
+        return encodeAndEncryptData(plainBytes, category, address)
     }
 
-    fun encodeAndEncryptData(plainBytes: ByteArray, category: ShoutSMSCategory, sessionId: ShoutSessionId): List<SendableShoutString> {
+    fun encodeAndEncryptData(
+        plainBytes: ByteArray,
+        category: ShoutSMSCategory,
+        address: String
+    ): List<SendableShoutString> {
         val plainBytesWithContentMetadata = ContentMeta.hitchUpToPlainbytes(plainBytes, category)
-//        validatePlainBytesWithContentMetadata(plainBytesWithContentMetadata)
-        val ciphertext = encryptionUtils.encryptWithCipher(plainBytesWithContentMetadata, sessionId)
-
-        // Note: For demo purposes we've disabled the nonce + auth that
-//        val completeEncryptedBytes = encryptionUtils.secureCiphertextWithEntropyAndAuth(ciphertext)
+        val plainTextMessage = PlaintextMessage(
+            type = PlaintextMessageType.UNCOMPRESSED_TEXT,
+            bytes = plainBytesWithContentMetadata,
+        )
+        val ciphertext = encryptionUtils.encrypt(plainTextMessage, address)
 
         // TODO: Validate byte array size here? Is it supposed to be padded or what?
 
@@ -51,7 +58,6 @@ class TransportEncodingUtils(context: Context) {
 
         // A buffer ID represents a single message that can be split up on this phone, sent and then recombined on the other phone. Might rename it to something like parentMessageID, or completeMessageID or recombinedMessageID...
         val bufferId = generateNewBufferId() // TODO: Avoid repeats/collisions.
-
         val phoneTextsReadyToSend = annotateTextChunksWithTransportMetadata(chunks, bufferId)
         return phoneTextsReadyToSend
     }

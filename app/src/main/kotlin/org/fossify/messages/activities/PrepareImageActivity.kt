@@ -187,7 +187,7 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
             try {
                 binding.tvMessageCount.apply {
                     val bytes = getBytesForImage() ?: return
-                    val sendableShoutTexts = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, getSessionId())
+                    val sendableShoutTexts = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, TODO())
                     numMessages = sendableShoutTexts.count()
                     val shouldWarnOfTooManyMessages = numMessages > Constants.WARN_IF_THIS_MANY_MESSAGES
                     val overPasteLimit = numMessages > Constants.PASTE_MESSAGE_LIMIT

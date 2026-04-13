@@ -5,19 +5,35 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
+import androidx.room.Update
 import org.fossify.commons.models.contacts.Address
 
 
 @Dao
 interface KeystoreDAO {
+    @Transaction
+    fun update(keystore: Keystore) {
+        fetchWithPrivateKey(keystore.address)?.let {
+            keystore.privateKey = it.privateKey
+            insertOrUpdate(keystore)
+        }
+    }
+
     @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
     fun insertOrUpdate(keystore: Keystore)
 
-    @Query("Select * from Keystore where address = :address")
-    fun fetch(address: String): Keystore?
+    @Query("Select id, publicKey, remotePublicKey, sessionId, address from Keystore where sessionId = :sessionId")
+    fun fetchWithoutPrivateKey(sessionId: Long): Keystore?
+
+    @Query("Select id, publicKey, remotePublicKey, sessionId, address from Keystore where address = :address")
+    fun fetchWithoutPrivateKey(address: String): Keystore?
 
     @Query("Select * from Keystore where sessionId = :sessionId")
-    fun fetch(sessionId: Int): Keystore?
+    fun fetchWithPrivateKey(sessionId: Long): Keystore?
+
+    @Query("Select * from Keystore where address = :address")
+    fun fetchWithPrivateKey(address: String): Keystore?
 
     @Query("Delete from Keystore")
     fun clear()

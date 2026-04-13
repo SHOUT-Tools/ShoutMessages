@@ -128,7 +128,7 @@ class ShoutSessionUtils(val context: Context) {
 
         withContext(Dispatchers.IO) {
             newSessionId = context.sessionsDb.insertOrUpdate(newSession)
-            context.keyAgreementUtils.issueAndStashKeys(newSessionId)
+            context.keyAgreementUtils.issueAndStashKeys(newSessionId, standardizedPhoneNumber)
             return@withContext (newSessionId)
         }
 

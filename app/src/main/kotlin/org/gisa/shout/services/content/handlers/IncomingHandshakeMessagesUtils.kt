@@ -89,19 +89,14 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         loggingUtils.logHandshake("Received invitation.")
     }
 
-
-
-
     /**
      * Handle the event in which a public key comes in, along with UUID.
      */
-
     private suspend fun handleIncomingPublicKey(message: ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID, shoutSession: ShoutSession) {
         stashRemoteKeyAndAgreeOnSecret(message.key, message.sessionId, shoutSession)
         val updatedSession = updateSessionWithPublicKeyCameIn(shoutSession)
         loggingUtils.logHandshake("Received public key.")
         postPublicKeyCameIn(updatedSession)
-
     }
 
     private suspend fun updateSessionWithPublicKeyCameIn(shoutSession: ShoutSession): ShoutSession {
@@ -157,10 +152,8 @@ class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler
         remotePublicKey: Curve25519PublicKey,
         shoutSessionId: ShoutSessionId,
     ) {
-        val localPrivateKey = securePrefs.getLongtermPrivateKeyForConvo(shoutSessionId)
-
         val messageKey = handshakeKeyUtils.combineKeysIntoSharedSecret(
-            localPrivateKey, remotePublicKey)
+            remotePublicKey, shoutSessionId)
         if (messageKey == null) {
             throw Error("Trouble combining keys into shared secret")
         } else {

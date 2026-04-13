@@ -11,6 +11,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.gson.Gson
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.fossify.commons.extensions.hideKeyboard
 import org.fossify.commons.extensions.viewBinding
@@ -64,10 +66,10 @@ class NewHandshakeActivity : SimpleActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect {
-                    runOnUiThread{
-                        if (it.isVerifying) {
-                            setupVerificationUI(it)
-                        } else {
+                    if (it.isVerifying) {
+                        setupVerificationUI(it)
+                    } else {
+                        runOnUiThread {
                             setupHandshakeUI(it)
                         }
                     }
@@ -136,21 +138,25 @@ class NewHandshakeActivity : SimpleActivity() {
 
     private fun setupVerificationUI(state: HandshakeUiState) {
 
-        val verificationCode = viewModel.getOobConfirmationCode(applicationContext)
+        CoroutineScope(Dispatchers.IO).launch {
+            val verificationCode = viewModel.getOobConfirmationCode(applicationContext)
 
-        binding.apply {
-            newShoutRelationshipHolder.visibility = View.GONE
-            verificationHolder.visibility = View.VISIBLE
+            runOnUiThread {
+                binding.apply {
+                    newShoutRelationshipHolder.visibility = View.GONE
+                    verificationHolder.visibility = View.VISIBLE
 
-            binding.verificationTextView.text = verificationCode
+                    binding.verificationTextView.text = verificationCode
 
-            binding.theyMatchButton.setOnClickListener {
-                // TODO: Following the Operator design, we should arrive at the shared secret key here, _after_ the OOB step and not before.
-                viewModel.userAcceptedVerification()
-                launchChatActivity(viewModel.phoneNumber!!, "")
-            }
-            binding.theyDontMatchButton.setOnClickListener {
+                    binding.theyMatchButton.setOnClickListener {
+                        // TODO: Following the Operator design, we should arrive at the shared secret key here, _after_ the OOB step and not before.
+                        viewModel.userAcceptedVerification()
+                        launchChatActivity(viewModel.phoneNumber!!, "")
+                    }
+                    binding.theyDontMatchButton.setOnClickListener {
 
+                    }
+                }
             }
         }
     }
