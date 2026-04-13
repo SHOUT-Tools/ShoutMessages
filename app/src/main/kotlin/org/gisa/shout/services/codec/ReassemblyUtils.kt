@@ -18,18 +18,18 @@ class ReassemblyUtils(val context: Context) {
     var messagePartsDb: ShoutMessagePartsDao = context.shoutMessagePartsDB
 
     // Reassembly
-    fun checkForCompletion(messageId: BufferId): ShoutMessageCompletionStatus {
+    fun checkForCompletion(messageId: ParentId): ShoutMessageCompletionStatus {
         val recentParts = queryRecentPartsOfIncomingMessage(messageId)
         val mostRecentPartTimestamp = recentParts.last().timestamp
         val hasTerminal = recentParts.last().isTerminal()
 
         if (!hasTerminal) {
-            return ShoutMessageCompletionStatus.INCOMPLETE_NO_TERMINAL_YET(recentParts.size, mostRecentPartTimestamp)
+            return ShoutMessageCompletionStatus.IncompleteStillAwaitingFinishMarkerStatus(recentParts.size, mostRecentPartTimestamp)
         }
 
-        val missingPartIndices = getMissingPartsIndices(recentParts) ?: return ShoutMessageCompletionStatus.COMPLETE
+        val missingPartIndices = getMissingPartsIndices(recentParts) ?: return ShoutMessageCompletionStatus.CompleteStatus
 
-        return ShoutMessageCompletionStatus.INCOMPLETE_FINISHED_WITH_MISSING_PARTS(
+        return ShoutMessageCompletionStatus.IncompleteFinishedWithMissingParts(
             numParts = recentParts.size,
             lastPartReceived = mostRecentPartTimestamp,
             missingPartsIndices = missingPartIndices
@@ -48,9 +48,9 @@ class ReassemblyUtils(val context: Context) {
         } else return missingIndices
     }
 
-    fun queryRecentPartsOfIncomingMessage(bufferId: BufferId): List<ShoutMessagePart> {
+    fun queryRecentPartsOfIncomingMessage(parentId: ParentId): List<ShoutMessagePart> {
         val cutoffTime = getCutoffTime()
-        val parts = messagePartsDb.getMessageParts(bufferId)
+        val parts = messagePartsDb.getMessageParts(parentId)
         return parts.filter {
             it.timestamp > cutoffTime
         }
@@ -60,8 +60,8 @@ class ReassemblyUtils(val context: Context) {
         return UtilMisc.timestamp() - 60 * Constants.INCOMING_SMS_RECENT_MINS // Received in last 10 minutes
     }
 
-    fun reassemblePayloadStringFromParts(bufferId: BufferId): String? {
-        val chunks = queryRecentPartsOfIncomingMessage(bufferId).map {
+    fun reassemblePayloadStringFromParts(parentId: ParentId): String? {
+        val chunks = queryRecentPartsOfIncomingMessage(parentId).map {
             it.content
         }
         return chunks.joinToString("")

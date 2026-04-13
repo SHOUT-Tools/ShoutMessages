@@ -5,6 +5,7 @@ import org.gisa.shout.services.codec.TransportEncodingUtils
 import org.gisa.shout.services.content.handlers.DataMessageUtils
 import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 import org.gisa.shout.services.sending.OutgoingShoutUtils
+import org.junit.Assert
 import org.junit.Test
 import java.io.ByteArrayOutputStream
 
@@ -14,21 +15,21 @@ class ImageTests {
     val transportEncodingUtils = TransportEncodingUtils(context)
     val outgoingShoutUtils = OutgoingShoutUtils(context)
 
+    // TODO: Create mock session in @Before
 
     @Test
     fun sendsAndReconstructsImage() {
-        val id = context.resources.getIdentifier("paddington", "drawable", context.packageName)
+        // Sending
+
+        // TODO: Actual dynamic encryption. This has been running in "prototype mode" with a static key.
+
+        val id = context.resources.getIdentifier("globe", "drawable", context.packageName)
         val drawable = context.getDrawable(id)
         val bitmap = drawable!!.toBitmap()
         val outputStream = ByteArrayOutputStream()
         bitmap.compress(Bitmap.CompressFormat.JPEG, 0, outputStream)
         val bytes = outputStream.toByteArray()
-
-//        Assert.assertTrue(bytes.isNotEmpty())
-
-        val utils = dataMessageUtils.saveDecryptedAttachment(bytes)
-
-        // TODO: Actual thread ID
+        dataMessageUtils.saveDecryptedAttachment(bytes)
 
         val splitMessages = transportEncodingUtils.encodeAndEncryptData(
             bytes,
@@ -36,7 +37,11 @@ class ImageTests {
             TODO(),
         )
 
-        print(splitMessages)
+        Assert.assertTrue(splitMessages.isNotEmpty())
+
+        // Receiving
+
+
 
     }
 }

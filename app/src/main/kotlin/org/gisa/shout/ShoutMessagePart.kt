@@ -27,7 +27,7 @@ data class ShoutMessagePart(
     val id: Long = 0,
 
     @ColumnInfo(name = "buffer_id")
-    val bufferId: Int,   // Two-character hex bytes to associate it with other parts of the same message.
+    val parentId: Int,   // Two-character hex bytes to associate it with other parts of the same message.
 
     @ColumnInfo(name = "part_index")
     val index: Int,      // Three-character hex bytes to know which part of the message it is
@@ -55,7 +55,7 @@ data class ShoutMessagePart(
     override fun toString(): String {
         return MessageFormat.format(
             "Part index={0}, message_id={1}, direction={2} {3}",
-            this.index, this.bufferId, this.printDirection(), if (this.concludesMessage) "TERMINAL" else ""
+            this.index, this.parentId, this.printDirection(), if (this.concludesMessage) "TERMINAL" else ""
         )
     }
 
@@ -63,7 +63,7 @@ data class ShoutMessagePart(
         val status = getStatus()
         return ShoutTransportMeta(
             ongoingStatus = status,
-            bufferId = bufferId,
+            parentId = parentId,
             segmentIndex = index,
             isResend = isResend
         )
@@ -75,7 +75,7 @@ data class ShoutMessagePart(
     }
 
     fun primaryKey(): String {
-        return this.phone + "_" + this.bufferId + "_" + this.index + "_" + this.printDirection()
+        return this.phone + "_" + this.parentId + "_" + this.index + "_" + this.printDirection()
     }
 
     fun printDirection(): String {
@@ -99,7 +99,7 @@ data class ShoutMessagePart(
     fun toMetadataString(): String {
         // TODO: And resend symbol?
         val div: String? = if (concludesMessage) Constants.END_SYMBOL else Constants.DIV_SYMBOL
-        return "$div${bufferId.toHexStringWith(2)}${index.toHexStringWith(3)}"
+        return "$div${parentId.toHexStringWith(2)}${index.toHexStringWith(3)}"
     }
 
     fun potentiallyCompletesShoutMessage(): Boolean {

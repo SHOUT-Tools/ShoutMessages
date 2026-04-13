@@ -18,7 +18,7 @@ class AesGcmCipher(private val sessionId: ShoutSessionId, context: Context) {
 
     fun doEncrypt(plaintext: ByteArray): ByteArray {
         try {
-            val messageKey = prefs.getLatestMessageKey(sessionId)
+            val messageKey = prefs.getLatestMessageKey(sessionId) ?: throw Error("No message key found for session $sessionId.")
 
             val cipher = Cipher.getInstance(CIPHER_ALG)
             cipher.init(Cipher.ENCRYPT_MODE, messageKey)

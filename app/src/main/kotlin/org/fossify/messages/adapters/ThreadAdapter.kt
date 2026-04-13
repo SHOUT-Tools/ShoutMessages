@@ -7,6 +7,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
+import android.util.Log
 import android.util.Size
 import android.util.TypedValue
 import android.view.Menu
@@ -419,8 +420,19 @@ class ThreadAdapter(
             .apply(options)
             .listener(object : RequestListener<Drawable> {
                 override fun onLoadFailed(e: GlideException?, model: Any?, target: Target<Drawable>, isFirstResource: Boolean): Boolean {
-                    threadMessagePlayOutline.beGone()
-                    threadMessageAttachmentsHolder.removeView(imageView.root)
+                    e?.also {
+                        Log.e("SHOUT", e.message!!)
+
+                        for (t in e.getRootCauses()) {
+                            Log.e("SHOUT", "Caused by", t)
+                        }
+
+                    }
+
+
+                    // TODO: Reinstate this if we want
+                    // threadMessagePlayOutline.beGone()
+                    // threadMessageAttachmentsHolder.removeView(imageView.root)
                     return false
                 }
 
@@ -443,6 +455,7 @@ class ThreadAdapter(
         try {
             builder.into(imageView.attachmentImage)
         } catch (ignore: Exception) {
+
         }
 
         imageView.attachmentImage.setOnClickListener {

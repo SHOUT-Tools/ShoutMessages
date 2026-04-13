@@ -3,6 +3,7 @@ package org.gisa.shout.services.content.handlers
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.util.Log
 //import org.apache.tika.config.TikaConfig
 import org.fossify.messages.models.shout.Shout
 import org.fossify.messages.extensions.conversationsDB
@@ -20,55 +21,66 @@ import java.util.UUID
 /**
  * Data Message utils
  *
- * Handling content messages that are data. Decode images
+ * Handling images and other file attachments.
  *
  */
 
 
-class DataMessageUtils(val context: Context): IShoutDecryptHandler {
+class DataMessageUtils(val context: Context): IDecryptedContentHandler {
 
     private val sessionsDb = context.sessionsDb
 
     override suspend fun handleDecryptedMessage(bytes: ByteArray, shoutConversation: ShoutConversationRecord) {
-        val inputStream = ByteArrayInputStream(bytes)
-//        val type = getType(inputStream) TODO: Either sniff out type or include mimetype in header.
-        val savedFile = saveDecryptedAttachment(bytes)
+        try {
 
-//        if (!type.isImage()) {
-//            print("Warning: Received a data message but it was not an image and that is all we support for now")
-//            return
-//        }
+            Log.d("SHOUT", "Handling decrypted data message of ${bytes.count()} bytes.")
 
-        val bitmap = getBitmapFromPayload(inputStream) ?: throw Error("Trouble getting bitmap from input stream")
+            val inputStream = ByteArrayInputStream(bytes)
+            val savedFile = saveDecryptedAttachment(bytes)
+            val uriString = "file://${savedFile.toString()}"
 
-        val caption = ""
+            Log.d("SHOUT", "Saved file to ${savedFile.toString()}")
 
-        val imageAttachment = Attachment(
-            id = 0,
-            messageId = 0,
-            uriString = savedFile.toString(),
-            mimetype = "image/jpeg", // TODO: Check
-            width = bitmap.width,
-            height = bitmap.height,
-            filename = savedFile.toString()
-        )
+            val bitmap = getBitmapFromPayload(inputStream) ?: throw Error("Trouble getting bitmap from input stream")
 
-        val messageAttachment = MessageAttachment(
-            id = 0,
-            text = caption,
-            attachments = arrayListOf(imageAttachment)
-        )
+            Log.d("SHOUT", "Working with bitmap of ${bitmap.width} x ${bitmap.height}")
 
-        val threadId = shoutConversation.threadId
-        val conversation = context.conversationsDB.getConversationWithThreadId(threadId)
-            ?: throw Error("Couldn't find conversation for handling decrypted data message in threadId ${shoutConversation.threadId}")
+            val caption = "Caption"
 
-        // TODO: Start thinking about implementing photoUri
-        val photoUri = conversation.photoUri
+            val messageId = 0L       // TODO: What messageId should we actually use? How is it used later?
 
-        val newShout = Shout.createNewShout(caption, shoutConversation, null, messageAttachment, context, true)
+            val imageAttachment = Attachment(
+                id = 0,
+                messageId = messageId,
+                uriString = uriString,
+                mimetype = "image/jpeg", // TODO: Check
+                width = bitmap.width,
+                height = bitmap.height,
+                filename = savedFile.toString()
+            )
 
-        updateDbWithNewShout(newShout)
+            val messageAttachment = MessageAttachment(
+                id = 0,
+                text = caption,
+                attachments = arrayListOf(imageAttachment)
+            )
+
+            val threadId = shoutConversation.threadId
+
+            val conversation = context.conversationsDB.getConversationWithThreadId(threadId)
+                ?: throw Error("Couldn't find conversation for handling decrypted data message in threadId ${shoutConversation.threadId}")
+
+            // TODO: Start thinking about what photoUri is in context of Shout.
+            // TODO: Is photoUri actually not needed in Shout and was mistaken for attachment Uri?
+
+            val newShout = Shout.createNewShout(caption, shoutConversation, conversation.photoUri, messageAttachment, context, true)
+            updateDbWithNewShout(newShout)
+
+        } catch(e: Error) {
+            Log.d("SHOUT", "Data decryption error: ${e.message}")
+            throw e
+        }
+
 
     }
 

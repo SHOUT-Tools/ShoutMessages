@@ -33,7 +33,7 @@ enum class ShoutHandshakeCode(val byteValue: Byte) {
 // TODO: Resync, retry
 
 
-class IncomingHandshakeMessagesUtils(val context: Context): IShoutDecryptHandler {
+class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHandler {
 
     val handshakeKeyUtils = context.keyAgreementUtils
     val notificationUtils = context.notificationUtils

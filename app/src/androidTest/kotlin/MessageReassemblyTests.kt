@@ -64,7 +64,7 @@ class MessageReassemblyTests {
 
         return chunks.mapIndexed { i, chunk ->
             ShoutMessagePart(
-                bufferId = TEST_BUFFER_ID,
+                parentId = TEST_BUFFER_ID,
                 index = i,
                 concludesMessage = ( i == chunks.lastIndex),
                 timestamp = UtilMisc.timestamp(),

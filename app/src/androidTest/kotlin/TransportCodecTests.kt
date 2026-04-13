@@ -32,13 +32,13 @@ class TransportCodecTests {
 
         val testTransportMeta1 = ShoutTransportMeta(
             ShoutOngoingStatus.MESSAGE_CONTINUES,
-            bufferId = messageId,
+            parentId = messageId,
             segmentIndex = 0
         )
 
         val testTransportMeta2 = ShoutTransportMeta(
             ongoingStatus = ShoutOngoingStatus.MESSAGE_CONCLUDES,
-            bufferId = messageId,
+            parentId = messageId,
             segmentIndex = 1
         )
 
