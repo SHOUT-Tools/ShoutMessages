@@ -1,10 +1,9 @@
 package org.fossify.messages.models.shout
 
 import android.os.Build
-import com.google.firebase.BuildConfig
-import org.gisa.shout.services.codec.BufferId
 import org.gisa.shout.Constants
 import org.gisa.shout.UtilMisc.toHexStringWith
+import org.gisa.shout.services.codec.ParentId
 
 /**
  * Shout Transport-Level Metadata
@@ -21,7 +20,7 @@ enum class ShoutOngoingStatus(val value: Char) {
 
 data class ShoutTransportMeta(
     val ongoingStatus: ShoutOngoingStatus,
-    val bufferId: BufferId,
+    val bufferId: ParentId,
     val segmentIndex: Int = 0,
     val isResend: Boolean = false
 ) {
