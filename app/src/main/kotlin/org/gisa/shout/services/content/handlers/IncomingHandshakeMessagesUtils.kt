@@ -114,8 +114,10 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         try {
             require(hash != null) { "We didn't have an invitation hash to verify against the public key"}
 
-            val hashBytes = Base64.decode(hash, Base64.NO_WRAP)
-            return keyAgreementUtils.hashPublicKeyForVerification(key).contentEquals(hashBytes)
+            val originalHash = Base64.decode(hash, Base64.NO_WRAP)
+            val newHash = keyAgreementUtils.hashPublicKeyForVerification(key)
+
+            return newHash.contentEquals(originalHash)
         }
         catch(e: Exception) {
             e.message?.also {
@@ -155,6 +157,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
 
     private fun postVerificationFailure(session: ShoutSession) {
         val newEvent = HandshakeEvent.PublicKeyFailedVerification(session.id!!)
+        loggingUtils.logHandshake("The public key failed authentication")
         context.toast("The public key didn't pass authentication")
         postToEventBus(newEvent)
     }
