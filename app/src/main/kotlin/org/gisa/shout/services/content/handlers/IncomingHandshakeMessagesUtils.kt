@@ -23,7 +23,7 @@ import org.operatorfoundation.madh.Curve25519PublicKey
 import java.util.UUID
 
 
-val HANDSHAKE_IDENTIFIER_CHARS = 2
+val NUM_HANDSHAKE_IDENTIFIER_CHARS = 2
 
 enum class ShoutHandshakeCode(val byteValue: Byte) {
     INVITE_TO_SHOUT(0x49),                          // "I"
@@ -230,16 +230,13 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
 
     fun isShoutHandshake(rawSmsText: String): Boolean {
         try {
-            val potentialHandshakePrefix = rawSmsText.take(HANDSHAKE_IDENTIFIER_CHARS)
+            val potentialHandshakePrefix = rawSmsText.take(NUM_HANDSHAKE_IDENTIFIER_CHARS)
             val potentialIdentifierBytes = Base64.decode(potentialHandshakePrefix, Base64.NO_WRAP)
-            if (potentialIdentifierBytes.first() != ShoutHandshakeCode.HANDSHAKE_DECLARATION.byteValue) {
+            if (potentialIdentifierBytes.first() != HANDSHAKE_DECLARATION_BYTE) {
                 return false
             }
             val potentialHandshakeCategoryByte = potentialIdentifierBytes.get(1)
-            if (potentialHandshakeCategoryByte == ShoutHandshakeCode.INVITE_TO_SHOUT.byteValue || potentialHandshakeCategoryByte == ShoutHandshakeCode.OFFER_PUBLIC_KEY.byteValue) {
-                return true
-            }
-            return false
+            return potentialHandshakeCategoryByte == ShoutHandshakeCode.INVITE_TO_SHOUT.byteValue || potentialHandshakeCategoryByte == ShoutHandshakeCode.OFFER_PUBLIC_KEY.byteValue
         }
         catch(e: Exception) {
             return false

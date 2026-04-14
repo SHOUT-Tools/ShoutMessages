@@ -59,17 +59,17 @@ class InvitationTests {
         val bobDecodesInvitation = ShoutEncodableHandshakeMessage.decodeIncomingHandshakePayload(alicesNewInvitationAsBytes)
         Assert.assertTrue(bobDecodesInvitation is ShoutEncodableHandshakeMessage.InvitationToShout)
 
-//
-//        val bobAcceptanceMessage = outgoingHandshakeUtils.buildPublicKeyMessage(SESSION_ID_ON_BOBS_PHONE)
-//        val bobAcceptanceBytes = bobAcceptanceMessage.toBytesForSending()
-//        val bobAcceptanceWithContentMeta = ContentMeta.hitchUpToPlainbytes(bobAcceptanceBytes, ShoutSMSCategory.HANDSHAKE)
-//        val bobAcceptanceText = Base64.encodeToString(bobAcceptanceWithContentMeta, Base64.NO_WRAP)
-//
-//        Assert.assertTrue(incomingHandshakeMessagesUtils.isShoutHandshake(bobAcceptanceText))
-//
-//        val aliceDecodesAcceptance = ShoutEncodableHandshakeMessage.decodeIncomingHandshakePayload(bobAcceptanceBytes)
-//        Assert.assertTrue(aliceDecodesAcceptance is ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID)
-//
+        val bobAcceptanceMessage = outgoingHandshakeUtils.buildPublicKeyMessage(SESSION_ID_ON_BOBS_PHONE)
+        val bobAcceptanceBytes = bobAcceptanceMessage.toBytesForSending()
+
+        Assert.assertTrue(bobAcceptanceBytes.first() == HANDSHAKE_DECLARATION_BYTE)
+        Assert.assertTrue(bobAcceptanceBytes[1] == ShoutHandshakeCode.OFFER_PUBLIC_KEY.byteValue)
+
+        val aliceDecodesAcceptance = ShoutEncodableHandshakeMessage.decodeIncomingHandshakePayload(bobAcceptanceBytes)
+        Assert.assertTrue(aliceDecodesAcceptance is ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID)
+
+
+
 //        val aliceSealsTheDealWithHerOwnPublicKey = outgoingHandshakeUtils.buildPublicKeyMessage(SESSION_ID_ON_ALICES_PHONE)
 //        val aliceSealsTheDealBytes = aliceSealsTheDealWithHerOwnPublicKey.toBytesForSending()
 //
