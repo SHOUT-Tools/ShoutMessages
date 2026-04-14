@@ -6,6 +6,7 @@ import android.util.Base64.NO_WRAP
 import android.util.Log
 import org.fossify.messages.extensions.decryptedMessageUtils
 import org.fossify.messages.extensions.encryptionUtils
+import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.reassemblyUtils
 import org.fossify.messages.extensions.shoutMessagePartsDB
@@ -46,15 +47,8 @@ private const val SHOUT_PREFIX_LENGTH = 6
  *
  */
 
-fun Message.seemsLikeShoutHandshake(): Boolean {
-    return try {
-        val bytes = Base64.decode(this.body, Base64.NO_WRAP)
-        val potentialContentMeta = ContentMeta.decodeAtStartOfBody(bytes)
-        val category = potentialContentMeta.category
-        category == ShoutSMSCategory.HANDSHAKE
-    } catch(e: Exception) {
-        false
-    }
+fun Message.seemsLikeShoutHandshake(context: Context): Boolean {
+    return context.incomingHandshakeMessagesUtils.isShoutHandshake(this.body)
 }
 
 fun Message.seemsLikeShoutMessage(): Boolean {

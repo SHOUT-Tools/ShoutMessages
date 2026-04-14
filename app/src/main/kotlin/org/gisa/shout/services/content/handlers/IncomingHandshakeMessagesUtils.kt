@@ -16,6 +16,7 @@ import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.handshake.OOBImpl
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
+import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
 import org.greenrobot.eventbus.EventBus
 import org.operatorfoundation.madh.Curve25519PublicKey
@@ -193,6 +194,16 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         return OOBImpl.getEmojis(calculation)
     }
 
-
+    fun isShoutHandshake(smsText: String): Boolean {
+        try {
+            val bytes = Base64.decode(smsText, Base64.NO_WRAP)
+            val potentialContentMeta = ContentMeta.decodeAtStartOfBody(bytes)
+            val category = potentialContentMeta.category
+            return category == ShoutSMSCategory.HANDSHAKE
+        }
+        catch(e: Exception) {
+            return false
+        }
+    }
 
 }

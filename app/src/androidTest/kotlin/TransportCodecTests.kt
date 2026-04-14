@@ -10,7 +10,6 @@ import org.junit.Test
 class TransportCodecTests {
     private lateinit var context: Context
     private lateinit var transportEncodingUtils: TransportEncodingUtils
-    private lateinit var transportDecodingUtils: TransportDecodingUtils
 
     @Before
     fun setup() {
@@ -32,13 +31,13 @@ class TransportCodecTests {
 
         val testTransportMeta1 = ShoutTransportMeta(
             ShoutOngoingStatus.MESSAGE_CONTINUES,
-            parentId = messageId,
+            bufferId = messageId,
             segmentIndex = 0
         )
 
         val testTransportMeta2 = ShoutTransportMeta(
             ongoingStatus = ShoutOngoingStatus.MESSAGE_CONCLUDES,
-            parentId = messageId,
+            bufferId = messageId,
             segmentIndex = 1
         )
 

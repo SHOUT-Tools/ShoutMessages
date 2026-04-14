@@ -20,7 +20,6 @@ class InvitationTests {
 
     val incomingHandshakeMessagesUtils = context.incomingHandshakeMessagesUtils
     val outgoingHandshakeUtils = context.outgoingHandshakeUtils
-    val transportDecodingUtils = context.transportDecodingUtils
 
     val keyAgreementUtils = context.keyAgreementUtils
     val testUtils = TestUtils(context)
@@ -58,7 +57,7 @@ class InvitationTests {
 
         val invitationContentMeta = ContentMeta.decodeAtStartOfBody(newInvitationWithContentMeta)
         Assert.assertTrue(invitationContentMeta.category == ShoutSMSCategory.HANDSHAKE)
-        Assert.assertTrue(transportDecodingUtils.seemsLikeHandshake(newInvitationAsOutgoingText))
+        Assert.assertTrue(incomingHandshakeMessagesUtils.isShoutHandshake(newInvitationAsOutgoingText))
 
         val bobDecodesInvitation = ShoutEncodableHandshakeMessage.decode(alicesNewInvitationAsBytes)
         Assert.assertTrue(bobDecodesInvitation is ShoutEncodableHandshakeMessage.InvitationToShout)
@@ -68,7 +67,7 @@ class InvitationTests {
         val bobAcceptanceWithContentMeta = ContentMeta.hitchUpToPlainbytes(bobAcceptanceBytes, ShoutSMSCategory.HANDSHAKE)
         val bobAcceptanceText = Base64.encodeToString(bobAcceptanceWithContentMeta, Base64.NO_WRAP)
 
-        Assert.assertTrue(transportDecodingUtils.seemsLikeHandshake(bobAcceptanceText))
+        Assert.assertTrue(incomingHandshakeMessagesUtils.isShoutHandshake(bobAcceptanceText))
 
         val aliceDecodesAcceptance = ShoutEncodableHandshakeMessage.decode(bobAcceptanceBytes)
         Assert.assertTrue(aliceDecodesAcceptance is ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID)
@@ -79,7 +78,7 @@ class InvitationTests {
         val aliceSealsTheDealWithContentMeta = ContentMeta.hitchUpToPlainbytes(aliceSealsTheDealBytes, ShoutSMSCategory.HANDSHAKE)
         val aliceSealsTheDealWithContentMetaText = Base64.encodeToString(aliceSealsTheDealWithContentMeta, Base64.NO_WRAP)
 
-        Assert.assertTrue(transportDecodingUtils.seemsLikeHandshake(aliceSealsTheDealWithContentMetaText))
+        Assert.assertTrue(incomingHandshakeMessagesUtils.isShoutHandshake(aliceSealsTheDealWithContentMetaText))
 
         val bobDecodesReciprocatingMessage = ShoutEncodableHandshakeMessage.decode(aliceSealsTheDealBytes)
         Assert.assertTrue(bobDecodesReciprocatingMessage is ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID)

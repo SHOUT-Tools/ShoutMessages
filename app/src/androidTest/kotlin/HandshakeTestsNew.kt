@@ -14,9 +14,6 @@ class HandshakeTestsNew() {
 
     val prefs = context.securePrefs
 
-    val THREAD_ID_ON_ALICES_PHONE: ThreadId = 9999
-    val THREAD_ID_ON_BOBS_PHONE: ThreadId = 10000
-
 
     @Test
     fun setupAliceAndBobKeysOK() {
