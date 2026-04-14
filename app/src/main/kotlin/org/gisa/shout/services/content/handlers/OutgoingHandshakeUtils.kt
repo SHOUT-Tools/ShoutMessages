@@ -88,11 +88,7 @@ class OutgoingHandshakeUtils(val context: Context) {
         val handshakeHitchedToContentMetadata = ContentMeta.hitchUpToPlainbytes(encodedHandshakeMessage, ShoutSMSCategory.HANDSHAKE)
         val handshakeHitchedToContentMetadataAsSendableBase64Text = Base64.getEncoder().encodeToString(handshakeHitchedToContentMetadata)
 
-        // TODO: Hide pseudo-prefix in production for security and entropy
-        val shoutPseudoPrefix = "${if(BuildConfig.DEBUG && Build.VERSION.SDK_INT <= 30) ">" else "]"}00000"    // So it is correctly detected as Shout-related.
-//        val shoutPseudoPrefix = "]00000"    // So it is correctly detected as Shout-related.
-
-        val readyToSendWithShoutTransport = "$shoutPseudoPrefix$handshakeHitchedToContentMetadataAsSendableBase64Text"
+        val readyToSendWithShoutTransport = "$handshakeHitchedToContentMetadataAsSendableBase64Text"
 
         // TODO: Any obfuscation
 

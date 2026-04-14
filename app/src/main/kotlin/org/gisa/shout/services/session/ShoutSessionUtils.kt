@@ -116,11 +116,13 @@ class ShoutSessionUtils(val context: Context) {
 
         var newSessionId: ShoutSessionId? = null
 
+        val invitationHash64 = if (invitationHash != null) { Base64.encodeToString(invitationHash, Base64.NO_WRAP) } else null
+
         val newSession = ShoutSession(
             id = null,
             createdAt = UtilMisc.timestamp().toInt(),
             localUserIsInviter = isInviter,
-            invitationHash = Base64.encodeToString(invitationHash, Base64.NO_WRAP),
+            invitationHash = invitationHash64,
             localSessionUuid = UUID.randomUUID().toString(),
             remoteSessionUuid = null,
             messageNumber = 0,

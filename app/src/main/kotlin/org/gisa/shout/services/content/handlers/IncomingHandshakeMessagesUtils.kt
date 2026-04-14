@@ -149,6 +149,12 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         postToEventBus(newEvent)
     }
 
+    private fun postVerificationFailure(session: ShoutSession) {
+        val newEvent = HandshakeEvent.PublicKeyFailedVerification(session.id!!)
+        context.toast("The public key didn't pass authentication")
+        postToEventBus(newEvent)
+    }
+
     private fun postToEventBus(event: HandshakeEvent) {
         EventBus.getDefault().post(event)
     }
@@ -218,9 +224,9 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         return OOBImpl.getEmojis(calculation)
     }
 
-    fun isShoutHandshake(smsText: String): Boolean {
+    fun isShoutHandshake(rawSmsText: String): Boolean {
         try {
-            val bytes = Base64.decode(smsText, Base64.NO_WRAP)
+            val bytes = Base64.decode(rawSmsText, Base64.NO_WRAP)
             val potentialContentMeta = ContentMeta.decodeAtStartOfBody(bytes)
             val category = potentialContentMeta.category
             return category == ShoutSMSCategory.HANDSHAKE
