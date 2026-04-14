@@ -219,15 +219,25 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
 
     // Begin verification code
 
-    fun getVerificationCode(sessionId: ShoutSessionId, isInviter: Boolean): String {
-        val dummySessionId = "0".encodeToByteArray()        // TODO: Real session IDs coming soon
-        val localPublicKey = securePrefs.getLongtermLocalPublicKeyForConvo(sessionId)
-        val remotePublicKey = securePrefs.getLongtermRemotePublicKeyForConvo(sessionId)
+    fun getVerificationCode(session: ShoutSession, isInviter: Boolean): String {
+        require(session.id != null) { "We need a session ID to work with"}
+        val localPublicKey = securePrefs.getLongtermLocalPublicKeyForConvo(session.id)
+        val remotePublicKey = securePrefs.getLongtermRemotePublicKeyForConvo(session.id)
+
+        val localSessionUUIDbase64 = session.localSessionUuid
+        val remoteSessionUUIDbase64 = session.remoteSessionUuid
+
+        val localSessionUUID = Base64.decode(localSessionUUIDbase64, Base64.NO_WRAP)
+        val remoteSessionUUID = Base64.decode(remoteSessionUUIDbase64, Base64.NO_WRAP)
+
+        val aliceSessionUUID = if (isInviter) { localSessionUUID } else { remoteSessionUUID }
+        val bobSessionUUID = if (isInviter) { remoteSessionUUID } else { localSessionUUID }
 
         val calculation = OOBImpl.getOobCalculation(
             context = context,
             isInviter = isInviter,
-            bobSessionId = dummySessionId,
+            aliceSessionUUID = aliceSessionUUID,
+            bobSessionUUID = bobSessionUUID,
             longTermIdentificationPublicKey = localPublicKey,
             incomingLongTermIdentificationPublicKey = remotePublicKey
         )
