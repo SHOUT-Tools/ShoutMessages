@@ -230,8 +230,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
 
     fun isShoutHandshake(rawSmsText: String): Boolean {
         try {
-            val potentialHandshakePrefix = rawSmsText.take(NUM_HANDSHAKE_IDENTIFIER_CHARS)
-            val potentialIdentifierBytes = Base64.decode(potentialHandshakePrefix, Base64.NO_WRAP)
+            val potentialIdentifierBytes = Base64.decode(rawSmsText, Base64.NO_WRAP)
             if (potentialIdentifierBytes.first() != HANDSHAKE_DECLARATION_BYTE) {
                 return false
             }
