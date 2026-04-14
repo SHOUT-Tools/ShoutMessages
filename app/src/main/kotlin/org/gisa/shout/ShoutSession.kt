@@ -112,6 +112,10 @@ data class ShoutSession (
         return localUserIsInviter
     }
 
+    fun isInvitee(): Boolean {
+        return !isInviter()
+    }
+
     fun getSnippetMessage(name: String? = "User"): String {
         if (!isVerified) {
             return getHandshakeStatusMessage(name!!)

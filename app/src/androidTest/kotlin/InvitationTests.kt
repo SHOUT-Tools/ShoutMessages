@@ -62,6 +62,7 @@ class InvitationTests {
         val bobDecodesInvitation = ShoutEncodableHandshakeMessage.decode(alicesNewInvitationAsBytes)
         Assert.assertTrue(bobDecodesInvitation is ShoutEncodableHandshakeMessage.InvitationToShout)
 
+
         val bobAcceptanceMessage = outgoingHandshakeUtils.buildPublicKeyMessage(SESSION_ID_ON_BOBS_PHONE)
         val bobAcceptanceBytes = bobAcceptanceMessage.toBytes()
         val bobAcceptanceWithContentMeta = ContentMeta.hitchUpToPlainbytes(bobAcceptanceBytes, ShoutSMSCategory.HANDSHAKE)

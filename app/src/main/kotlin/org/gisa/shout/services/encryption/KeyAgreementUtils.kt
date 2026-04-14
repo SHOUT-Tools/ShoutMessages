@@ -1,9 +1,6 @@
 package org.gisa.shout.services.encryption
 
 import android.content.Context
-import org.bouncycastle.crypto.digests.SHA224Digest
-import org.bouncycastle.crypto.generators.HKDFBytesGenerator
-import org.bouncycastle.crypto.params.HKDFParameters
 //import org.bouncycastle.jce.provider.BouncyCastleProvider
 import org.fossify.messages.extensions.keyUtils
 import org.fossify.messages.extensions.securePrefs
@@ -11,20 +8,13 @@ import org.gisa.shout.Constants
 import org.gisa.shout.handshake.Keystore
 import org.gisa.shout.models.ShoutSessionId
 import org.operatorfoundation.madh.Curve25519KeyPair
-import org.operatorfoundation.madh.Curve25519PrivateKey
 import org.operatorfoundation.madh.Curve25519PublicKey
 import org.operatorfoundation.madh.MADH
 import java.nio.charset.StandardCharsets
-import java.security.KeyPair
-import java.security.KeyPairGenerator
 import java.security.MessageDigest
-import java.security.PrivateKey
-import java.security.PublicKey
-import javax.crypto.KeyAgreement
 import javax.crypto.SecretKey
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
-import javax.crypto.spec.SecretKeySpec
 
 class KeyAgreementUtils(val context: Context) {
 
@@ -49,7 +39,7 @@ class KeyAgreementUtils(val context: Context) {
 //        return pair
 //    }
 
-    fun hashPublicKeyForSessionInvitation(publicKey: Curve25519PublicKey): ByteArray {
+    fun hashPublicKeyForVerification(publicKey: Curve25519PublicKey): ByteArray {
         val publicKeyBytes = publicKey.bytes
         val md = MessageDigest.getInstance(MESSAGE_DIGEST_ALGORITHM)
         return md.digest(publicKeyBytes)

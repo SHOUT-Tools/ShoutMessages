@@ -3,6 +3,7 @@ package org.gisa.shout.services.session
 import android.content.Context
 import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
+import android.util.Base64
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.fossify.messages.activities.shout.NewHandshakeActivity
@@ -93,7 +94,7 @@ class ShoutSessionUtils(val context: Context) {
 
 
     // TODO: Potential infinite loop problem here?
-    suspend fun establishWithContact(isInviter: Boolean, rawPhoneNumber: String, invitationHash: String): ShoutSessionId? {
+    suspend fun establishWithContact(isInviter: Boolean, rawPhoneNumber: String, invitationHash: ByteArray? = null): ShoutSessionId? {
         val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(rawPhoneNumber)
 
         val logText = when(isInviter) {
@@ -108,20 +109,18 @@ class ShoutSessionUtils(val context: Context) {
             loggingUtils.logHandshake( "Tried to start a Shout conversation but a session existed already.")
             preexistingSession.id?.also {
                 clearOldSession(it)
-                establishWithContact(isInviter, rawPhoneNumber, invitationHash)
+                establishWithContact(isInviter, rawPhoneNumber)
                 invalidateEarlierSession(it)
             } ?: throw Error("Tried to clear old session but couldn't find an ID for it to work with.")
         }
 
         var newSessionId: ShoutSessionId? = null
 
-        // TODO: Validate phone numbers to make sure that only E.164 goes in and out here.
-
         val newSession = ShoutSession(
             id = null,
             createdAt = UtilMisc.timestamp().toInt(),
             localUserIsInviter = isInviter,
-            invitationHash = invitationHash,
+            invitationHash = Base64.encodeToString(invitationHash, Base64.NO_WRAP),
             localSessionUuid = UUID.randomUUID().toString(),
             remoteSessionUuid = null,
             messageNumber = 0,
@@ -163,7 +162,7 @@ class ShoutSessionUtils(val context: Context) {
         EventBus.getDefault().post(HandshakeEvent.InvalidateSession(sessionId))
     }
 
-    suspend fun clearOldSessionAndBeginNewOne(isInviter: Boolean, standardizedPhoneNumber: String, oldId: ShoutSessionId?, invitationHash: String) {
+    suspend fun clearOldSessionAndBeginNewOne(isInviter: Boolean, standardizedPhoneNumber: String, oldId: ShoutSessionId?, invitationHash: ByteArray) {
 
         oldId?.also {
             clearOldSession(it)

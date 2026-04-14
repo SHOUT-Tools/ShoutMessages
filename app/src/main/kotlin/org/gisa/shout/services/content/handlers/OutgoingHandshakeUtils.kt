@@ -4,7 +4,6 @@ import android.content.Context
 import android.os.Build
 import org.fossify.commons.extensions.toast
 import org.fossify.messages.BuildConfig
-import org.fossify.messages.extensions.isAndroidJUnitTest
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.outgoingShoutUtils
@@ -130,7 +129,7 @@ class OutgoingHandshakeUtils(val context: Context) {
 
     fun buildInvitationMessage(sessionId: ShoutSessionId): ShoutEncodableHandshakeMessage {
         val publicKeyForHash = securePrefs.getLongtermLocalPublicKeyForConvo(sessionId)
-        val invitationHash = keyAgreementUtils.hashPublicKeyForSessionInvitation(publicKeyForHash)
+        val invitationHash = keyAgreementUtils.hashPublicKeyForVerification(publicKeyForHash)
         return ShoutEncodableHandshakeMessage.InvitationToShout(invitationHash)
     }
 

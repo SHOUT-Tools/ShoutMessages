@@ -3,6 +3,7 @@ package org.gisa.shout.services.content.handlers
 import android.content.Context
 import android.util.Base64
 import android.util.Base64.NO_WRAP
+import android.util.Log
 import org.fossify.commons.extensions.toast
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.loggingUtils
@@ -41,6 +42,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
     val phoneNumberUtils = context.phoneNumberUtils
     val shoutSessionUtils = context.shoutSessionUtils
     val loggingUtils = context.loggingUtils
+    val keyAgreementUtils = context.keyAgreementUtils
 
     // Starting point for incoming handshake messages
 
@@ -69,13 +71,13 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
 
     // They have sent us a hash of their public key that we will use later to authenticate the whole public key.
     private suspend fun handleIncomingInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String) {
-        val hashOfForthcomingPublicKey = message.invitationHash
+        val invitationHash = message.invitationHash
         val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber) // TODO: Check if necessary
         val existingSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
         if (existingSession != null) {
-            shoutSessionUtils.clearOldSessionAndBeginNewOne(false, phoneNumber, existingSession.id, hashOfForthcomingPublicKey)
+            shoutSessionUtils.clearOldSessionAndBeginNewOne(false, phoneNumber, existingSession.id, invitationHash)
         }
-        val newSessionId = shoutSessionUtils.establishWithContact(false, standardizedPhoneNumber, hashOfForthcomingPublicKey)
+        val newSessionId = shoutSessionUtils.establishWithContact(false, standardizedPhoneNumber, invitationHash)
         require(newSessionId != null) { "We tried to create a shout session with $phoneNumber but no session came back" }
 
         refreshMessages()
@@ -93,7 +95,30 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         stashRemoteKeyAndAgreeOnSecret(message.key, message.sessionId, shoutSession)
         val updatedSession = updateSessionWithPublicKeyCameIn(shoutSession)
         loggingUtils.logHandshake("Received public key.")
-        postPublicKeyCameIn(updatedSession)
+        if (shoutSession.isInvitee()) {
+            if (verifyPublicKeyMatchesInvitationHash(shoutSession.invitationHash, message.key)) {
+                postPublicKeyCameIn(updatedSession)
+            }
+            else {
+                postVerificationFailure(updatedSession)
+            }
+        }
+
+    }
+
+    private fun verifyPublicKeyMatchesInvitationHash(hash: String?, key: Curve25519PublicKey): Boolean {
+        try {
+            require(hash != null) { "We didn't have an invitation hash to verify against the public key"}
+
+            val hashBytes = Base64.decode(hash, Base64.NO_WRAP)
+            return keyAgreementUtils.hashPublicKeyForVerification(key).contentEquals(hashBytes)
+        }
+        catch(e: Exception) {
+            e.message?.also {
+                Log.d("SHOUT", it)
+            }
+            return false
+        }
     }
 
     private suspend fun updateSessionWithPublicKeyCameIn(shoutSession: ShoutSession): ShoutSession {

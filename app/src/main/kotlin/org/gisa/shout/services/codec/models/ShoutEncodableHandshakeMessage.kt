@@ -36,7 +36,7 @@ sealed class ShoutEncodableHandshakeMessage(): EncodableShoutMessage {
         }
     }
 
-    class InvitationToShout(var invitationHash: ByteArray?): EncodableShoutMessage, ShoutEncodableHandshakeMessage() {
+    class InvitationToShout(val invitationHash: ByteArray): EncodableShoutMessage, ShoutEncodableHandshakeMessage() {
         val metaByte = byteArrayOf(ShoutHandshakeCode.INVITE_TO_SHOUT.byteValue)
 
         override fun toBytes(): ByteArray {

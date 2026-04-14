@@ -74,11 +74,6 @@ class SecureStorageUtils(val context: Context) {
             e.printStackTrace()
             throw e
         }
-//        val private = keyPair.privateKey.bytes
-//        val public = keyPair.publicKey.bytes
-//
-//        putKeyBytes(ShoutKeyType.PUBLIC_KEY_LOCAL_LONGTERM, public, sessionId)
-//        putKeyBytes(ShoutKeyType.PRIVATE_KEY_LONGTERM, private, sessionId)
     }
 
     fun getLongtermLocalPublicKeyForConvo(sessionId: ShoutSessionId): Curve25519PublicKey {
