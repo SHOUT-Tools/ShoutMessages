@@ -100,7 +100,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         val updatedSession = updateSessionWithPublicKeyCameIn(shoutSession)
         loggingUtils.logHandshake("Received public key.")
         if (shoutSession.isInvitee()) {
-            if (verifyPublicKeyMatchesInvitationHash(shoutSession.invitationHash, message.key)) {
+            if (verifyInvitersPublicKeyMatchesInvitation(shoutSession.invitationHash, message.key)) {
                 postPublicKeyCameIn(updatedSession)
             }
             else {
@@ -108,9 +108,13 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
             }
         }
 
+        if (shoutSession.isInviter()) {
+            postPublicKeyCameIn(updatedSession)
+        }
+
     }
 
-    private fun verifyPublicKeyMatchesInvitationHash(hash: String?, key: Curve25519PublicKey): Boolean {
+    private fun verifyInvitersPublicKeyMatchesInvitation(hash: String?, key: Curve25519PublicKey): Boolean {
         try {
             require(hash != null) { "We didn't have an invitation hash to verify against the public key"}
 
@@ -158,7 +162,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
     private fun postVerificationFailure(session: ShoutSession) {
         val newEvent = HandshakeEvent.PublicKeyFailedVerification(session.id!!)
         loggingUtils.logHandshake("The public key failed authentication")
-        context.toast("The public key didn't pass authentication")
+        context.toast("The public key failed authentication")
         postToEventBus(newEvent)
     }
 
