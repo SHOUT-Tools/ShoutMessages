@@ -123,12 +123,10 @@ class TransportEncodingUtils(context: Context) {
     }
 
     fun estimateNumTexts(bytes: ByteArray): Int {
-        return bytes.chunked(MAX_CONTENT_LENGTH_PER_PART) + 1
+        val chunks = Base64
+            .encodeToString(bytes, Base64.NO_WRAP)
+            .chunked(MAX_CONTENT_LENGTH_PER_PART)
+        return chunks.size + 1
     }
-
-    fun getNumShoutParts(plaintext: String): Int {
-        return (plaintext.length / MAX_CONTENT_LENGTH_PER_PART)
-    }
-
 
 }

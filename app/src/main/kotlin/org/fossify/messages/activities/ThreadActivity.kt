@@ -963,7 +963,7 @@ class ThreadActivity : SimpleActivity() {
                 @SuppressLint("SetTextI18n")
 
                 if (isSendShoutMode()) {
-                    val numMessages = transportEncodingUtils.getNumShoutParts(messageString)
+                    val numMessages = transportEncodingUtils.estimateNumTexts(messageString.toByteArray())
 
                     val textNumberRequired = resources.getQuantityString(R.plurals.messages_required, numMessages, numMessages)
                     threadCharacterCounter.text = "${numMessages}${textNumberRequired}"
