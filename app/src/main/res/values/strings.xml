@@ -146,6 +146,7 @@
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
     <string name="send_many_messages_confirmation">You are about to send a private message broken up into many parts. Depending on your phone plan, this could be expensive. Are you sure?"</string>
+    <string name="you_will_be_charged_for_this_sms">* You will be charged for this SMS</string>
 
 
     <string-array name="qualityOptions">

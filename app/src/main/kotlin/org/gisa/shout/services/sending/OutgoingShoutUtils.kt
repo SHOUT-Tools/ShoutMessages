@@ -6,6 +6,7 @@ import com.klinker.android.send_message.Settings
 import org.fossify.commons.R
 import org.fossify.commons.extensions.showErrorToast
 import org.fossify.messages.extensions.chatMessageUtils
+import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.transportDecodingUtils
 import org.fossify.messages.extensions.transportEncodingUtils
 import org.fossify.messages.extensions.getThreadId
@@ -186,11 +187,14 @@ class OutgoingShoutUtils(val context: Context) {
 
     // Handshakes are sent differently because they are not part of the same Shout transport protocol
     suspend fun sendHandshakeMessage(encodedHandshakeMessage: Ciphertext, address: String) {
-        val subId = Settings.DEFAULT_SUBSCRIPTION_ID
-
         // TODO: Handshake validation.
 
         val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeIntoE164(address)
+
+        var subId = context.getHandshakeSubId(standardizedPhoneNumber)
+        if(subId == -1) {
+            subId = Settings.DEFAULT_SUBSCRIPTION_ID
+        }
 
         messagingUtils.sendSmsMessage(
             text = encodedHandshakeMessage,

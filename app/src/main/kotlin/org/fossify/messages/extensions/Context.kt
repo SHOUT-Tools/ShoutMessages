@@ -1,16 +1,19 @@
 package org.fossify.messages.extensions
 
+import android.Manifest
 import org.gisa.shout.services.encryption.KeyAgreementUtils
 import android.annotation.SuppressLint
 import android.app.Application
 import android.content.ContentResolver
 import android.content.ContentValues
 import android.content.Context
+import android.content.pm.PackageManager
 import android.database.Cursor
 import android.database.sqlite.SQLiteException
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.os.Build
 import android.os.Debug
 import android.os.Handler
 import android.os.Looper
@@ -21,8 +24,12 @@ import android.provider.Telephony.MmsSms
 import android.provider.Telephony.Sms
 import android.provider.Telephony.Threads
 import android.provider.Telephony.ThreadsColumns
+import android.telephony.SubscriptionInfo
 import android.telephony.SubscriptionManager
+import android.telephony.TelephonyManager
 import android.text.TextUtils
+import androidx.core.app.ActivityCompat
+import androidx.core.content.edit
 import androidx.core.net.toUri
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
@@ -1458,4 +1465,64 @@ fun Context.isAndroidJUnitTest() = try {
 } catch (e: ClassNotFoundException) {
     Debug.isDebuggerConnected() ||
         System.getProperty("debug.instrumentation.run")?.contains("true") == true
+}
+
+fun Context.isDualSim(): Boolean {
+    val manager = getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        manager.activeModemCount > 1
+    } else manager.getPhoneCount() > 1
+}
+
+fun Context.getSimCardInformation(): MutableList<SubscriptionInfo>? {
+    val subscriptionManager =
+        getSystemService(Context.TELEPHONY_SUBSCRIPTION_SERVICE) as SubscriptionManager
+    if (ActivityCompat.checkSelfPermission(
+            this,
+            Manifest.permission.READ_PHONE_STATE
+        ) == PackageManager.PERMISSION_GRANTED
+    ) {
+        return subscriptionManager.getActiveSubscriptionInfoList()
+    }
+    return null
+}
+
+fun Context.getDefaultSimSubscription(): Long? {
+    val subId = SubscriptionManager.getDefaultSmsSubscriptionId()
+    if (subId == SubscriptionManager.INVALID_SUBSCRIPTION_ID)  //            return getSimCardInformation(context).get(0).getSubscriptionId();
+        return null
+    return subId.toLong()
+}
+
+fun Context.getSubscriptionName(subscriptionId: Long): String {
+    val subscriptionId = subscriptionId.toInt()
+    val subscriptionInfos = getSimCardInformation()
+    for (subscriptionInfo in subscriptionInfos!!)
+        if (subscriptionInfo.subscriptionId == subscriptionId) {
+            if (subscriptionInfo.carrierName != null) {
+                return subscriptionInfo.displayName.toString()
+            }
+        }
+    return ""
+}
+
+fun Context.getSubscriptionBitmap(subscriptionId: Int): Bitmap? {
+    val subscriptionInfos = getSimCardInformation()
+
+    for (subscriptionInfo in subscriptionInfos!!)
+        if (subscriptionInfo.subscriptionId == subscriptionId) {
+            return subscriptionInfo.createIconBitmap(this)
+        }
+    return null
+}
+
+fun Context.setHandshakeSubId(address: String, subId: Int) {
+    getSharedPreferences( "Handshake_settings", Context.MODE_PRIVATE).edit {
+        putInt("$address _handshake_subId", subId)
+        apply()
+    }
+}
+fun Context.getHandshakeSubId(address: String) : Int {
+    return getSharedPreferences( "Handshake_settings", Context.MODE_PRIVATE)
+        .getInt("$address _handshake_subId", -1)
 }

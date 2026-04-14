@@ -4,24 +4,36 @@ import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.net.Uri
 import android.os.Bundle
+import android.view.Menu
 import android.view.View
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
+import androidx.appcompat.widget.PopupMenu
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.google.firebase.BuildConfig
 import com.google.gson.Gson
+import io.reactivex.internal.util.NotificationLite.subscription
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.fossify.commons.extensions.hideKeyboard
+import org.fossify.commons.extensions.toInt
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.commons.helpers.NavigationIcon
 import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.activities.ThreadActivity
 import org.fossify.messages.databinding.ActivityHandshakeBinding
+import org.fossify.messages.extensions.getDefaultSimSubscription
+import org.fossify.messages.extensions.getSimCardInformation
+import org.fossify.messages.extensions.getSubscriptionBitmap
+import org.fossify.messages.extensions.getSubscriptionName
 import org.fossify.messages.extensions.getThreadId
+import org.fossify.messages.extensions.isDualSim
+import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URI
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URIS
 import org.fossify.messages.helpers.THREAD_ID
@@ -173,8 +185,38 @@ class NewHandshakeActivity : SimpleActivity() {
                 phoneNumber = phoneNumber,
                 sessionId = sessionIdExtra,             // For resuming an ongoing handshake
                 isInvitingParty = isInvitingParty,
-                context = applicationContext
+                context = applicationContext,
             )
+        }
+
+        if(org.fossify.messages.BuildConfig.DEBUG || isDualSim()) {
+            val phoneNumber = intent.getStringExtra(EXTRA_PHONE_NUMBER).toString()
+            var subId = viewModel.getSubscriptionId(applicationContext, phoneNumber)
+            if(subId == -1) { subId = getDefaultSimSubscription()?.toInt() ?: throw Exception("Cannot find sms simcard") }
+
+            binding.simChooserLayout.visibility = View.VISIBLE
+            binding.simChooserName.visibility = View.VISIBLE
+            binding.simChooserName.text = getSubscriptionName(subId.toLong())
+            binding.simChooserIcon.setImageBitmap(getSubscriptionBitmap(subId))
+
+            binding.simChooserIcon.setOnClickListener {
+                val popupMenu = PopupMenu(this, binding.simChooserIcon)
+                popupMenu.menuInflater.inflate(R.menu.menu_sim_chooser, popupMenu.menu)
+                getSimCardInformation()?.forEach { subscription ->
+//                    popupMenu.menu.add(subscription.carrierName)
+                    popupMenu.menu.add(Menu.NONE, subscription.subscriptionId, Menu.NONE, subscription.carrierName)
+                }
+                popupMenu.setOnMenuItemClickListener { item ->
+                    viewModel.setSubscriptionId(applicationContext, intent.getStringExtra(EXTRA_PHONE_NUMBER).toString(), item.itemId)
+                    binding.simChooserIcon.setImageBitmap(getSubscriptionBitmap(item.itemId))
+                    binding.simChooserName.text = getSubscriptionName(item.itemId.toLong())
+                    Toast.makeText(applicationContext, "SIM card changed: ${item.title} - ${item.itemId}", Toast.LENGTH_SHORT).show()
+                    true
+                }
+                popupMenu.show()
+            }
+        } else {
+            binding.simChooserLayout.visibility = View.GONE
         }
     }
 
