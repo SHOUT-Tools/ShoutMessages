@@ -11,17 +11,15 @@ import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
-import org.gisa.shout.services.session.ShoutHandshakeMessage
 import java.util.Base64
 import java.util.UUID
 
 
 interface EncodableShoutMessage {
-    fun toBytes(): ByteArray
+    fun toBytesForSending(): ByteArray      // TODO: Right?
 }
 
 sealed class ShoutHandshakeAction {
-    class IncomingHandshakeEvent(val message: ShoutHandshakeMessage, val sessionId: ShoutSessionId, val phoneNumber: String): ShoutHandshakeAction()
     class OutgoingHandshakeEvent(val action: ShoutHandshakeCode, val sessionId: ShoutSessionId, val phoneNumber: String) : ShoutHandshakeAction()
 }
 
@@ -83,7 +81,7 @@ class OutgoingHandshakeUtils(val context: Context) {
             else -> throw Error("Invalid handshake")
         }
 
-        val encodedHandshakeMessage = handshakeMessage.toBytes()
+        val encodedHandshakeMessage = handshakeMessage.toBytesForSending()
 
         val readyToSend = Base64.getEncoder().encodeToString(encodedHandshakeMessage)
 

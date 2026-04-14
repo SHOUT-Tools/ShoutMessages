@@ -26,12 +26,12 @@ import java.util.UUID
 val HANDSHAKE_IDENTIFIER_CHARS = 2
 
 enum class ShoutHandshakeCode(val byteValue: Byte) {
-    HANDSHAKE_DECLARATION(0x48),                   // "H"
     INVITE_TO_SHOUT(0x49),                          // "I"
     OFFER_PUBLIC_KEY(0x50)                          // "P"
-
-
 }
+
+val HANDSHAKE_DECLARATION_BYTE: Byte = 0x48                         // "H"
+
 
 
 // TODO: Resync, retry
@@ -52,7 +52,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
 
     suspend fun handleHandshakeSMS(body: String, phoneNumber: String) {
         val bytes = Base64.decode(body, NO_WRAP)
-        val decoded = ShoutEncodableHandshakeMessage.decode(bytes)
+        val decoded = ShoutEncodableHandshakeMessage.decodeIncomingHandshakePayload(bytes)
 
         val shoutSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
 
