@@ -91,7 +91,9 @@ class ShoutSessionUtils(val context: Context) {
 //        sessionsDb.insertOrUpdate(session)
     }
 
-    suspend fun establishWithContact(isInviter: Boolean, rawPhoneNumber: String, invitationHash: String? = null): ShoutSessionId? {
+
+    // TODO: Potential infinite loop problem here?
+    suspend fun establishWithContact(isInviter: Boolean, rawPhoneNumber: String, invitationHash: String): ShoutSessionId? {
         val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(rawPhoneNumber)
 
         val logText = when(isInviter) {
@@ -133,7 +135,6 @@ class ShoutSessionUtils(val context: Context) {
         }
 
         return newSessionId
-
     }
 
     private fun getPreexistingSession(standardizedPhoneNumber: String, context: Context): ShoutSession? {
@@ -162,7 +163,7 @@ class ShoutSessionUtils(val context: Context) {
         EventBus.getDefault().post(HandshakeEvent.InvalidateSession(sessionId))
     }
 
-    suspend fun clearOldSessionAndBeginNewOne(isInviter: Boolean, standardizedPhoneNumber: String, oldId: ShoutSessionId?, invitationHash: String? = null) {
+    suspend fun clearOldSessionAndBeginNewOne(isInviter: Boolean, standardizedPhoneNumber: String, oldId: ShoutSessionId?, invitationHash: String) {
 
         oldId?.also {
             clearOldSession(it)

@@ -43,7 +43,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
     val loggingUtils = context.loggingUtils
 
     // Starting point for incoming handshake messages
-    // The sessionID is optional only if it is an initial invitation message
+
     suspend fun handleHandshakeSMS(body: String, phoneNumber: String) {
         val bytes = Base64.decode(body, NO_WRAP)
         val decoded = ShoutEncodableHandshakeMessage.decode(bytes)
@@ -69,19 +69,18 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
 
     // They have sent us a hash of their public key that we will use later to authenticate the whole public key.
     private suspend fun handleIncomingInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String) {
-        val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
+        val hashOfForthcomingPublicKey = message.invitationHash
+        val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber) // TODO: Check if necessary
         val existingSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
         if (existingSession != null) {
-            shoutSessionUtils.clearOldSessionAndBeginNewOne(false, phoneNumber, existingSession.id)
+            shoutSessionUtils.clearOldSessionAndBeginNewOne(false, phoneNumber, existingSession.id, hashOfForthcomingPublicKey)
         }
-
-        val newSessionId = shoutSessionUtils.establishWithContact(false, standardizedPhoneNumber)
+        val newSessionId = shoutSessionUtils.establishWithContact(false, standardizedPhoneNumber, hashOfForthcomingPublicKey)
         require(newSessionId != null) { "We tried to create a shout session with $phoneNumber but no session came back" }
 
         refreshMessages()
 
-        val name = standardizedPhoneNumber // TODO: Better idea for this?
-
+//        val name = standardizedPhoneNumber // TODO: Try to get actual name from Contacts
 //        notifyUserOfInvitation(message, phoneNumber, newSessionId, name) // with notification action for entering handshake activity
 
         loggingUtils.logHandshake("Received invitation.")
