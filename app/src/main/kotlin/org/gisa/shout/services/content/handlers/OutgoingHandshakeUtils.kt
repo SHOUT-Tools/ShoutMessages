@@ -1,9 +1,7 @@
 package org.gisa.shout.services.content.handlers
 
 import android.content.Context
-import android.os.Build
 import org.fossify.commons.extensions.toast
-import org.fossify.messages.BuildConfig
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.outgoingShoutUtils
@@ -12,7 +10,6 @@ import org.fossify.messages.extensions.sessionsDb
 import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
-import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
 import org.gisa.shout.services.session.ShoutHandshakeMessage
 import java.util.Base64
@@ -66,6 +63,10 @@ class OutgoingHandshakeUtils(val context: Context) {
                     localUserHasSentPublicKey = true
                 )
             }
+
+            else -> {
+                return
+            }
         }
 
         sessionsDb.insertOrUpdate(updatedSession)
@@ -79,21 +80,17 @@ class OutgoingHandshakeUtils(val context: Context) {
         val handshakeMessage = when(action) {
             ShoutHandshakeCode.INVITE_TO_SHOUT -> buildInvitationMessage(event.sessionId)
             ShoutHandshakeCode.OFFER_PUBLIC_KEY -> buildPublicKeyMessage(event.sessionId)
+            else -> throw Error("Invalid handshake")
         }
 
         val encodedHandshakeMessage = handshakeMessage.toBytes()
 
-        // Prepends bytes with length, category (here it is "handshake"). Later this will be more sophisticated
-
-        val handshakeHitchedToContentMetadata = ContentMeta.hitchUpToPlainbytes(encodedHandshakeMessage, ShoutSMSCategory.HANDSHAKE)
-        val handshakeHitchedToContentMetadataAsSendableBase64Text = Base64.getEncoder().encodeToString(handshakeHitchedToContentMetadata)
-
-        val readyToSendWithShoutTransport = "$handshakeHitchedToContentMetadataAsSendableBase64Text"
+        val readyToSend = Base64.getEncoder().encodeToString(encodedHandshakeMessage)
 
         // TODO: Any obfuscation
 
         outgoingShoutUtils.sendHandshakeMessage(
-            readyToSendWithShoutTransport,
+            readyToSend,
             address = event.phoneNumber
         )
 
@@ -118,6 +115,9 @@ class OutgoingHandshakeUtils(val context: Context) {
                 else {
                     "You completed the public key exchange."
                 }
+            }
+            else -> {
+                throw Error("Invalid handshake step")
             }
         })
 

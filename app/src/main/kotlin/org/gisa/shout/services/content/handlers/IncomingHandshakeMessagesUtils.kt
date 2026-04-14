@@ -26,9 +26,11 @@ import java.util.UUID
 val HANDSHAKE_IDENTIFIER_CHARS = 2
 
 enum class ShoutHandshakeCode(val byteValue: Byte) {
-    HANDSHAKE_ANNOUNCEMENT(0x48),                   // "H"
+    HANDSHAKE_DECLARATION(0x48),                   // "H"
     INVITE_TO_SHOUT(0x49),                          // "I"
     OFFER_PUBLIC_KEY(0x50)                          // "P"
+
+
 }
 
 
@@ -230,7 +232,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         try {
             val potentialHandshakePrefix = rawSmsText.take(HANDSHAKE_IDENTIFIER_CHARS)
             val potentialIdentifierBytes = Base64.decode(potentialHandshakePrefix, Base64.NO_WRAP)
-            if (potentialIdentifierBytes.first() != ShoutHandshakeCode.HANDSHAKE_ANNOUNCEMENT.byteValue) {
+            if (potentialIdentifierBytes.first() != ShoutHandshakeCode.HANDSHAKE_DECLARATION.byteValue) {
                 return false
             }
             val potentialHandshakeCategoryByte = potentialIdentifierBytes.get(1)

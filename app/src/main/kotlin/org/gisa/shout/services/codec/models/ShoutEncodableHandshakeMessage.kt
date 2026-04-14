@@ -42,7 +42,7 @@ sealed class ShoutEncodableHandshakeMessage(): EncodableShoutMessage {
 
     class InvitationToShout(val invitationHash: ByteArray): EncodableShoutMessage, ShoutEncodableHandshakeMessage() {
         val metaBytes = byteArrayOf(
-            ShoutHandshakeCode.HANDSHAKE_ANNOUNCEMENT.byteValue,
+            ShoutHandshakeCode.HANDSHAKE_DECLARATION.byteValue,
             ShoutHandshakeCode.INVITE_TO_SHOUT.byteValue
         )
 
@@ -64,7 +64,7 @@ sealed class ShoutEncodableHandshakeMessage(): EncodableShoutMessage {
 
     class OfferPublicKeyAndSessionUUID(val key: Curve25519PublicKey, val sessionId: UUID): EncodableShoutMessage, ShoutEncodableHandshakeMessage() {
         val metaBytes = byteArrayOf(
-            ShoutHandshakeCode.HANDSHAKE_ANNOUNCEMENT.byteValue,
+            ShoutHandshakeCode.HANDSHAKE_DECLARATION.byteValue,
             ShoutHandshakeCode.OFFER_PUBLIC_KEY.byteValue
         )
 
