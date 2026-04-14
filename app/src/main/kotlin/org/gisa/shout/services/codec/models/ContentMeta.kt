@@ -11,8 +11,7 @@ import org.gisa.shout.services.content.handlers.ShoutSMSCategory
  *
  */
 
-class ContentMeta(val length: Int, val category: ShoutSMSCategory)
-{
+class ContentMeta(val length: Int, val category: ShoutSMSCategory) {
 
     private fun encodeMessageLength(): ByteArray {
         // TODO: Operator Foundation will give us the real implementation of this. This is a simplified take on this
@@ -70,8 +69,4 @@ class ContentMeta(val length: Int, val category: ShoutSMSCategory)
 
     }
 
-
 }
-
-
-

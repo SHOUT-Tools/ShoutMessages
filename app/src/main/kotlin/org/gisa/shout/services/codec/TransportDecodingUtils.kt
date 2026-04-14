@@ -38,6 +38,7 @@ private val SHOUT_METADATA_REGEX = Regex("[||\\]][0-9A-F]{5}")
 private const val POS_METADATA_FINISHES = 6
 private const val POS_BODY_STARTS = 6
 private const val SHOUT_PREFIX_LENGTH = 6
+private const val SHOUT_HANDSHAKE_IDENTIFIER_LENGTH = 1
 
 /**
  * Shout Utils for common Shout decoding tasks like checking

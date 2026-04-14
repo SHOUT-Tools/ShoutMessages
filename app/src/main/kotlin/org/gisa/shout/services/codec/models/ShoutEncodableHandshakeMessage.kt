@@ -10,10 +10,14 @@ import java.util.UUID
 
 sealed class ShoutEncodableHandshakeMessage(): EncodableShoutMessage {
 
+
     companion object {
 
+        val HANDSHAKE_ANNOUNCEMENT_POS = 0
+        val HANDSHAKE_TYPE_POS = 1
+
         fun decode(byteArray: ByteArray): ShoutEncodableHandshakeMessage? {
-            val categoryByte = byteArray.first()
+            val categoryByte = byteArray[HANDSHAKE_TYPE_POS]
 
             // Reverse lookup
             val category = ShoutHandshakeCode.entries.firstOrNull {
@@ -31,17 +35,20 @@ sealed class ShoutEncodableHandshakeMessage(): EncodableShoutMessage {
                     OfferPublicKeyAndSessionUUID.decode(payload)
                 }
 
-                null -> throw Error("Could not categorize incoming Shout handshake")
+                else -> throw Error("Could not categorize incoming Shout handshake")
             }
         }
     }
 
     class InvitationToShout(val invitationHash: ByteArray): EncodableShoutMessage, ShoutEncodableHandshakeMessage() {
-        val metaByte = byteArrayOf(ShoutHandshakeCode.INVITE_TO_SHOUT.byteValue)
+        val metaBytes = byteArrayOf(
+            ShoutHandshakeCode.HANDSHAKE_ANNOUNCEMENT.byteValue,
+            ShoutHandshakeCode.INVITE_TO_SHOUT.byteValue
+        )
 
         override fun toBytes(): ByteArray {
             val data = invitationHash ?: throw Exception("Tried to encode a Shout invitation but it was missing the hash payload.")
-            val merged = metaByte + data
+            val merged = metaBytes + data
             return merged
         }
 
@@ -56,12 +63,15 @@ sealed class ShoutEncodableHandshakeMessage(): EncodableShoutMessage {
     }
 
     class OfferPublicKeyAndSessionUUID(val key: Curve25519PublicKey, val sessionId: UUID): EncodableShoutMessage, ShoutEncodableHandshakeMessage() {
-        val metaByte = byteArrayOf(ShoutHandshakeCode.OFFER_PUBLIC_KEY.byteValue)
+        val metaBytes = byteArrayOf(
+            ShoutHandshakeCode.HANDSHAKE_ANNOUNCEMENT.byteValue,
+            ShoutHandshakeCode.OFFER_PUBLIC_KEY.byteValue
+        )
 
         override fun toBytes(): ByteArray {
             val encodedKeyBytes = key.bytes
             val sessionIdBytes = sessionId.toString().encodeToByteArray()   // TODO: Correct?
-            return metaByte + encodedKeyBytes + sessionIdBytes
+            return metaBytes + encodedKeyBytes + sessionIdBytes
         }
 
         companion object {

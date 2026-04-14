@@ -17,14 +17,16 @@ import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.handshake.OOBImpl
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
-import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
 import org.greenrobot.eventbus.EventBus
 import org.operatorfoundation.madh.Curve25519PublicKey
 import java.util.UUID
 
 
+val HANDSHAKE_IDENTIFIER_CHARS = 2
+
 enum class ShoutHandshakeCode(val byteValue: Byte) {
+    HANDSHAKE_ANNOUNCEMENT(0x48),                   // "H"
     INVITE_TO_SHOUT(0x49),                          // "I"
     OFFER_PUBLIC_KEY(0x50)                          // "P"
 }
@@ -226,10 +228,16 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
 
     fun isShoutHandshake(rawSmsText: String): Boolean {
         try {
-            val bytes = Base64.decode(rawSmsText, Base64.NO_WRAP)
-            val potentialContentMeta = ContentMeta.decodeAtStartOfBody(bytes)
-            val category = potentialContentMeta.category
-            return category == ShoutSMSCategory.HANDSHAKE
+            val potentialHandshakePrefix = rawSmsText.take(HANDSHAKE_IDENTIFIER_CHARS)
+            val potentialIdentifierBytes = Base64.decode(potentialHandshakePrefix, Base64.NO_WRAP)
+            if (potentialIdentifierBytes.first() != ShoutHandshakeCode.HANDSHAKE_ANNOUNCEMENT.byteValue) {
+                return false
+            }
+            val potentialHandshakeCategoryByte = potentialIdentifierBytes.get(1)
+            if (potentialHandshakeCategoryByte == ShoutHandshakeCode.INVITE_TO_SHOUT.byteValue || potentialHandshakeCategoryByte == ShoutHandshakeCode.OFFER_PUBLIC_KEY.byteValue) {
+                return true
+            }
+            return false
         }
         catch(e: Exception) {
             return false
