@@ -23,14 +23,12 @@ import org.operatorfoundation.madh.Curve25519PublicKey
 import java.util.UUID
 
 
-val NUM_HANDSHAKE_IDENTIFIER_CHARS = 2
-
 enum class ShoutHandshakeCode(val byteValue: Byte) {
     INVITE_TO_SHOUT(0x49),                          // "I"
     OFFER_PUBLIC_KEY(0x50)                          // "P"
 }
 
-val HANDSHAKE_DECLARATION_BYTE: Byte = 0x48                         // "H"
+const val HANDSHAKE_DECLARATION_BYTE: Byte = 0x48              // "H"
 
 
 
@@ -226,6 +224,8 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
 
         val localSessionUUIDbase64 = session.localSessionUuid
         val remoteSessionUUIDbase64 = session.remoteSessionUuid
+
+        require(localSessionUUIDbase64 != null && remoteSessionUUIDbase64 != null) { "Missing one of the session UUIDs" }
 
         val localSessionUUID = Base64.decode(localSessionUUIDbase64, Base64.NO_WRAP)
         val remoteSessionUUID = Base64.decode(remoteSessionUUIDbase64, Base64.NO_WRAP)

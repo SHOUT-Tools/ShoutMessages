@@ -244,9 +244,15 @@ class NewHandshakeViewModel: ViewModel() {
 
     // Begin: Verification
 
-    fun getOobConfirmationCode(context: Context): String {
+    suspend fun getOobConfirmationCode(context: Context): String {
         require(sessionId != null) { "Missing session ID needed to get confirmation code" }
-        return incomingHandshakeUtils!!.getVerificationCode(sessionId!!, isInvitingParty!!)
+
+        sessionId.also {
+            val session = shoutSessionDb?.getShoutSession(sessionId!!)
+            require(session != null) { "Couldn't get shout session needed for OOB calculation" }
+            return incomingHandshakeUtils!!.getVerificationCode(session, isInvitingParty!!)
+        }
+
     }
 
 
