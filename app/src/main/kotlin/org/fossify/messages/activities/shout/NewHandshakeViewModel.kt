@@ -12,10 +12,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.sessionsDb
+import org.fossify.messages.extensions.setHandshakeSubId
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.gisa.shout.debugging.KEY_HANDSHAKE_STATE
 import org.gisa.shout.debugging.LoggingUtils
@@ -68,6 +70,14 @@ class NewHandshakeViewModel: ViewModel() {
     var isInvitingParty: Boolean? = null
 
     private var sessionObserverJob: Job? = null
+
+    fun setSubscriptionId(context: Context, address: String, subId: Int) {
+        context.setHandshakeSubId(address, subId)
+    }
+
+    fun getSubscriptionId(context: Context, address: String): Int {
+        return context.getHandshakeSubId(address)
+    }
 
 
     val buttonInvitationAction: HandshakeButtonAction = { context: Context ->
@@ -150,7 +160,8 @@ class NewHandshakeViewModel: ViewModel() {
         phoneNumber: String,
         sessionId: ShoutSessionId,
         isInvitingParty: Boolean,
-        context: Context
+        context: Context,
+        subId: Int = -1,
     ) {
         name?.also {
             this.name = it
