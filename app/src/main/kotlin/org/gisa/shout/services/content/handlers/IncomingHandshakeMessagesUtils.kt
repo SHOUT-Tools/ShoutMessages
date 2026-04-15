@@ -224,22 +224,23 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         val localPublicKey = securePrefs.getLongtermLocalPublicKeyForConvo(session.id)
         val remotePublicKey = securePrefs.getLongtermRemotePublicKeyForConvo(session.id)
 
-        val localSessionUUIDbase64 = session.localSessionIdentifier
-        val remoteSessionUUIDbase64 = session.remoteSessionidentifier
+        val localSessionIdentifierBase64 = session.localSessionIdentifier
+        val remoteSessionIdentifierBase64 = session.remoteSessionidentifier
 
-        require(localSessionUUIDbase64 != null && remoteSessionUUIDbase64 != null) { "Missing one of the session UUIDs" }
+        require(localSessionIdentifierBase64 != null) { "Missing the local session identifier" }
+        require(remoteSessionIdentifierBase64 != null) { "Missing the remote session identifier" }
 
-        val localSessionUUID = Base64.decode(localSessionUUIDbase64, Base64.NO_WRAP)
-        val remoteSessionUUID = Base64.decode(remoteSessionUUIDbase64, Base64.NO_WRAP)
+        val localSessionIdentifier = Base64.decode(localSessionIdentifierBase64, Base64.NO_WRAP)
+        val remoteSessionIdentifier = Base64.decode(remoteSessionIdentifierBase64, Base64.NO_WRAP)
 
-        val aliceSessionUUID = if (isInviter) { localSessionUUID } else { remoteSessionUUID }
-        val bobSessionUUID = if (isInviter) { remoteSessionUUID } else { localSessionUUID }
+        val aliceSessionIdentifier = if (isInviter) { localSessionIdentifier } else { remoteSessionIdentifier }
+        val bobSessionIdentifier = if (isInviter) { remoteSessionIdentifier } else { localSessionIdentifier }
 
         val calculation = OOBImpl.getOobCalculation(
             context = context,
             isInviter = isInviter,
-            aliceSessionUUID = aliceSessionUUID,
-            bobSessionUUID = bobSessionUUID,
+            aliceSessionUUID = aliceSessionIdentifier,
+            bobSessionUUID = bobSessionIdentifier,
             longTermIdentificationPublicKey = localPublicKey,
             incomingLongTermIdentificationPublicKey = remotePublicKey
         )
