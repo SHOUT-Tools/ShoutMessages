@@ -50,7 +50,6 @@ fun Message.seemsLikeShoutHandshake(context: Context): Boolean {
     return context.incomingHandshakeMessagesUtils.isShoutHandshake(this.body)
 }
 
-// TODO: Once this decodes right, make sure the messages decode right too
 fun Message.seemsLikeShoutMessage(): Boolean {
     try {
         val potentialHeader = body.take(SHOUT_PREFIX_LENGTH_BASE64)
@@ -78,7 +77,6 @@ class TransportDecodingUtils(private val context: Context) {
 
 
     // Main handler flow for SMS messages that may constitute Shout message parts
-    // TODO: Handle handshake messages separately
 
     suspend fun handleInShoutDecoder(message: Message, phoneNumber: String, threadId: ThreadId) {
         try {
@@ -144,9 +142,8 @@ class TransportDecodingUtils(private val context: Context) {
             val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.bufferId) ?: throw Error("Could not reassemble string")
             deletePartsWeUsedToAssemblePayload(meta.bufferId)
 
-            if (sessionId == null) {
-                throw Error("We received an encrypted message but had no session ID available to decrypt with")
-            }
+            require(sessionId != null) { "We received an encrypted message but had no session ID available to decrypt with" }
+
             val decryptedBytes = decryptReassembledString(completePayloadString, sessionId, phoneNumber)
             decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedBytes, phoneNumber, threadId, sessionId)
 

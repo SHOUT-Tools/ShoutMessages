@@ -154,8 +154,7 @@ class SmsReceiver : BroadcastReceiver() {
                         context.showReceivedMessageNotification(newMessageId, address, body, threadId, bitmap)
                     }
                     else {
-                        // TODO: Separately identify handshakes so that we don't need a placeholder to mock the Shout transport preamble
-                        handlePotentialShoutMessage(message, phoneNumberString, threadId)
+                        handleShoutMessage(message, phoneNumberString, threadId)
                     }
 
                     refreshMessages()
@@ -166,7 +165,7 @@ class SmsReceiver : BroadcastReceiver() {
 
     val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
-    private fun handlePotentialShoutMessage(message: Message, phoneNumber: String, threadId: ThreadId) {
+    private fun handleShoutMessage(message: Message, phoneNumber: String, threadId: ThreadId) {
 
         coroutineScope.launch {
             transportDecodingUtils.handleInShoutDecoder(message, phoneNumber,threadId)

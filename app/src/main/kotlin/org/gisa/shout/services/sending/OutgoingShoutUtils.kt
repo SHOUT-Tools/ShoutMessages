@@ -214,10 +214,10 @@ class OutgoingShoutUtils(val context: Context) {
         if (!validTransportMetadata) {
             throw Exception("Outgoing message lacked valid transport metadata")
         }
-        val canFormValidMessagePart = canFormValidMessagePart(outgoingString, phoneNumber)
-        if (!canFormValidMessagePart) {
-            throw Exception("Could not form valid message part.")
-        }
+//        val canFormValidMessagePart = canFormValidMessagePart(outgoingString, phoneNumber)
+//        if (!canFormValidMessagePart) {
+//            throw Exception("Could not form valid message part.")
+//        }
     }
 
     private fun hasValidTransportMetadata(outgoingString: String): Boolean {
@@ -227,9 +227,5 @@ class OutgoingShoutUtils(val context: Context) {
         return false
     }
 
-    private fun canFormValidMessagePart(outgoingString: String, phoneNumber: String): Boolean {
-        val newMessagePart = transportDecodingUtils.bodyTextToMessagePart(outgoingString, phoneNumber = phoneNumber)
-        return (newMessagePart != null)
-    }
 
 }
