@@ -34,7 +34,6 @@ import org.gisa.shout.Constants.EXTRA_SENDER
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
-import org.gisa.shout.services.session.ShoutHandshakeMessage
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
