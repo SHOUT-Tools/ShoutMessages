@@ -81,7 +81,7 @@ object Constants {
     val MESSAGE_NONCE_LENGTH = 12
     val MESSAGE_AUTH_LENGTH = 16
 
-    val UUID_BYTE_LENGTH = 16   // TODO: Right? Or should it be 32
+    val IDENTIFIER_BYTE_LENGTH = 16
     var DH_l: Int = 8192
     var DH_g: Long = 2
     var DH_p: String =

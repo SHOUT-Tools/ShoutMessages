@@ -25,8 +25,8 @@ data class ShoutSession (
     @ColumnInfo(name="created_at") val createdAt: Int,
     @ColumnInfo(name="local_user_is_inviter") val localUserIsInviter: Boolean,
     @ColumnInfo(name="remote_invitation_hash") var invitationHash: String?,
-    @ColumnInfo(name="local_uuid") var localSessionUuid: String?,
-    @ColumnInfo(name="remote_uuid") var remoteSessionUuid: String?,
+    @ColumnInfo(name="local_session_identifier") var localSessionIdentifier: String?,
+    @ColumnInfo(name="remote_session_identifier") var remoteSessionidentifier: String?,
     @ColumnInfo(name="phone_number") var phoneNumber: String,
 
     @ColumnInfo(name="local_user_sent_invitation") var localUserHasSentInvitation: Boolean = false,

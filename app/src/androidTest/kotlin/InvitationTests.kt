@@ -1,15 +1,12 @@
-import android.util.Base64
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.securePrefs
 import org.gisa.shout.models.ShoutSessionId
-import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
 import org.gisa.shout.services.content.handlers.HANDSHAKE_DECLARATION_BYTE
 import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
-import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
@@ -66,7 +63,7 @@ class InvitationTests {
         Assert.assertTrue(bobAcceptanceBytes[1] == ShoutHandshakeCode.OFFER_PUBLIC_KEY.byteValue)
 
         val aliceDecodesAcceptance = ShoutEncodableHandshakeMessage.decodeIncomingHandshakePayload(bobAcceptanceBytes)
-        Assert.assertTrue(aliceDecodesAcceptance is ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID)
+        Assert.assertTrue(aliceDecodesAcceptance is ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionIdentifier)
 
 
 

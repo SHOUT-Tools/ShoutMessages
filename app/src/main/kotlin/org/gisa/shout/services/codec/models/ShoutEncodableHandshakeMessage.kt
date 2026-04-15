@@ -1,12 +1,11 @@
 package org.gisa.shout.services.codec.models
 
-import org.gisa.shout.Constants.UUID_BYTE_LENGTH
+import org.gisa.shout.Constants.IDENTIFIER_BYTE_LENGTH
 import org.gisa.shout.services.content.handlers.EncodableShoutMessage
 import org.gisa.shout.services.content.handlers.HANDSHAKE_DECLARATION_BYTE
 import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 import org.operatorfoundation.madh.Curve25519PublicKey
-import java.util.UUID
-
+import org.operatorfoundation.madh.SessionIdentifier
 
 
 sealed class ShoutEncodableHandshakeMessage(): EncodableShoutMessage {
@@ -33,7 +32,7 @@ sealed class ShoutEncodableHandshakeMessage(): EncodableShoutMessage {
                 }
 
                 ShoutHandshakeCode.OFFER_PUBLIC_KEY -> {
-                    OfferPublicKeyAndSessionUUID.decode(payload)
+                    OfferPublicKeyAndSessionIdentifier.decode(payload)
                 }
 
                 else -> throw Error("Could not categorize incoming Shout handshake")
@@ -62,7 +61,7 @@ sealed class ShoutEncodableHandshakeMessage(): EncodableShoutMessage {
 
     }
 
-    class OfferPublicKeyAndSessionUUID(val key: Curve25519PublicKey, val sessionId: UUID): EncodableShoutMessage, ShoutEncodableHandshakeMessage() {
+    class OfferPublicKeyAndSessionIdentifier(val key: Curve25519PublicKey, val sessionIdentifier: SessionIdentifier): EncodableShoutMessage, ShoutEncodableHandshakeMessage() {
         val metaBytes = byteArrayOf(
             HANDSHAKE_DECLARATION_BYTE,
             ShoutHandshakeCode.OFFER_PUBLIC_KEY.byteValue
@@ -70,18 +69,20 @@ sealed class ShoutEncodableHandshakeMessage(): EncodableShoutMessage {
 
         override fun toBytesForSending(): ByteArray {
             val encodedKeyBytes = key.bytes
-            val sessionIdBytes = sessionId.toString().encodeToByteArray()   // TODO: Correct?
+            val sessionIdBytes = sessionIdentifier.bytes
             return metaBytes + encodedKeyBytes + sessionIdBytes
         }
 
         companion object {
 
             fun decode(byteArray: ByteArray): ShoutEncodableHandshakeMessage {
-                val uuidBytes = byteArray.takeLast(UUID_BYTE_LENGTH).toByteArray()
+                val identifierBytes = byteArray.takeLast(IDENTIFIER_BYTE_LENGTH).toByteArray()
                 val keyBytes = byteArray.take(32).toByteArray()
+
+                val identifier = SessionIdentifier(identifierBytes)
                 val key = Curve25519PublicKey(keyBytes) // <--- issue came from here
-                val uuid = UUID.nameUUIDFromBytes(uuidBytes)
-                return ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID(key, uuid)
+
+                return ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionIdentifier(key, identifier)
             }
 
         }

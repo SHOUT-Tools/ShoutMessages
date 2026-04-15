@@ -20,7 +20,8 @@ import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.greenrobot.eventbus.EventBus
-import java.util.UUID
+import org.operatorfoundation.madh.SessionIdentifier
+import java.security.SecureRandom
 
 // TODO: Interface to make sure the same events are supported here as in the handshake viewModel.
 
@@ -118,13 +119,16 @@ class ShoutSessionUtils(val context: Context) {
 
         val invitationHash64 = if (invitationHash != null) { Base64.encodeToString(invitationHash, Base64.NO_WRAP) } else null
 
+        val localSessionIdentifier = generateLocalSessionIdentifier()
+        val localSessionIdentifierBase64 = Base64.encodeToString(localSessionIdentifier.bytes, Base64.NO_WRAP)
+
         val newSession = ShoutSession(
             id = null,
             createdAt = UtilMisc.timestamp().toInt(),
             localUserIsInviter = isInviter,
             invitationHash = invitationHash64,
-            localSessionUuid = UUID.randomUUID().toString(),
-            remoteSessionUuid = null,
+            localSessionIdentifier = localSessionIdentifierBase64,
+            remoteSessionidentifier = null,
             messageNumber = 0,
             phoneNumber = standardizedPhoneNumber
         )
@@ -171,7 +175,14 @@ class ShoutSessionUtils(val context: Context) {
             establishWithContact(isInviter, standardizedPhoneNumber, invitationHash)
             invalidateEarlierSession(it)
         }
+    }
 
+    private fun generateLocalSessionIdentifier(): SessionIdentifier {
+        val secureRandom = SecureRandom()
+        val secretBytes = ByteArray(16)
+        secureRandom.nextBytes(secretBytes)
+
+        return SessionIdentifier(secretBytes)
     }
 
 

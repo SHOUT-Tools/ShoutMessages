@@ -12,7 +12,6 @@ import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
 import java.util.Base64
-import java.util.UUID
 
 
 interface EncodableShoutMessage {
@@ -114,9 +113,6 @@ class OutgoingHandshakeUtils(val context: Context) {
                     "You completed the public key exchange."
                 }
             }
-            else -> {
-                throw Error("Invalid handshake step")
-            }
         })
 
     }
@@ -129,8 +125,8 @@ class OutgoingHandshakeUtils(val context: Context) {
 
     fun buildPublicKeyMessage(sessionId: ShoutSessionId): ShoutEncodableHandshakeMessage {
         val publicKey = securePrefs.getLongtermLocalPublicKeyForConvo(sessionId)
-        val newSessionId = UUID.randomUUID()
-        return ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID(publicKey, newSessionId)
+        val newSessionIdentifier =
+        return ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionIdentifier(publicKey, newSessionIdentifier)
     }
 
     suspend fun resend(text: String, address: String) {

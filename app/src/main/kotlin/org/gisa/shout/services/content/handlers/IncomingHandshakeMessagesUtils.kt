@@ -20,7 +20,7 @@ import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
 import org.greenrobot.eventbus.EventBus
 import org.operatorfoundation.madh.Curve25519PublicKey
-import java.util.UUID
+import org.operatorfoundation.madh.SessionIdentifier
 
 
 enum class ShoutHandshakeCode(val byteValue: Byte) {
@@ -62,7 +62,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
 
         when (decoded) {
             is ShoutEncodableHandshakeMessage.InvitationToShout ->  handleIncomingInvitation(decoded, phoneNumber)
-            is ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID -> handleIncomingPublicKey(decoded, shoutSession!!)
+            is ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionIdentifier -> handleIncomingPublicKey(decoded, shoutSession!!)
             null -> throw Exception("Could not categorize incoming encoded handshake step")
         }
     }
@@ -93,9 +93,9 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
     /**
      * Handle the event in which a public key comes in, along with UUID.
      */
-    private suspend fun handleIncomingPublicKey(message: ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID, shoutSession: ShoutSession) {
-        stashRemoteKeyAndAgreeOnSecret(message.key, message.sessionId, shoutSession)
-        val updatedSession = updateSessionWithPublicKeyCameIn(shoutSession)
+    private suspend fun handleIncomingPublicKey(message: ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionIdentifier, shoutSession: ShoutSession) {
+        stashRemoteKeyAndAgreeOnSecret(message.key, shoutSession)
+        val updatedSession = updateSessionWithPublicKeyCameIn(shoutSession, message.sessionIdentifier)
         loggingUtils.logHandshake("Received public key.")
         if (shoutSession.isInvitee()) {
             if (verifyInvitersPublicKeyMatchesInvitation(shoutSession.invitationHash, message.key)) {
@@ -129,11 +129,13 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         }
     }
 
-    private suspend fun updateSessionWithPublicKeyCameIn(shoutSession: ShoutSession): ShoutSession {
-        val latestSession = shoutSessionsDb.getShoutSession(shoutSession.id!!) ?: shoutSession
-        latestSession.remoteUserHasSentPublicKey = true
-        shoutSessionsDb.insertOrUpdate(latestSession)
-        return latestSession
+    private suspend fun updateSessionWithPublicKeyCameIn(shoutSession: ShoutSession, remoteIdentifier: SessionIdentifier): ShoutSession {
+        val session = shoutSessionsDb.getShoutSession(shoutSession.id!!) ?: shoutSession
+        val remoteIdentifierBase64 = Base64.encodeToString(remoteIdentifier.bytes, Base64.NO_WRAP)
+        session.remoteUserHasSentPublicKey = true
+        session.remoteSessionidentifier = remoteIdentifierBase64
+        shoutSessionsDb.insertOrUpdate(session)
+        return session
     }
 
     // TODO: Think about how to handle situations where there is already a handshake in progress.
@@ -176,7 +178,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
 
     // TODO: Stash both session UUIDS.
 
-    private fun stashRemoteKeyAndAgreeOnSecret(key: Curve25519PublicKey, incomingSessionUUID: UUID, shoutSession: ShoutSession) {
+    private fun stashRemoteKeyAndAgreeOnSecret(key: Curve25519PublicKey, shoutSession: ShoutSession) {
         val sessionId = shoutSession.id
         require(sessionId != null) { "Missing session ID while trying to stash remote key"}
 
@@ -222,8 +224,8 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         val localPublicKey = securePrefs.getLongtermLocalPublicKeyForConvo(session.id)
         val remotePublicKey = securePrefs.getLongtermRemotePublicKeyForConvo(session.id)
 
-        val localSessionUUIDbase64 = session.localSessionUuid
-        val remoteSessionUUIDbase64 = session.remoteSessionUuid
+        val localSessionUUIDbase64 = session.localSessionIdentifier
+        val remoteSessionUUIDbase64 = session.remoteSessionidentifier
 
         require(localSessionUUIDbase64 != null && remoteSessionUUIDbase64 != null) { "Missing one of the session UUIDs" }
 
