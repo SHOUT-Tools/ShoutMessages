@@ -10,13 +10,13 @@ object OOBImpl {
     fun getOobCalculation(
         context: Context,
         isInviter: Boolean,
-        aliceSessionUUID: ByteArray,
-        bobSessionUUID: ByteArray,
+        aliceSessionIdentifier: ByteArray,
+        bobSessionIdentifier: ByteArray,
         longTermIdentificationPublicKey: Curve25519PublicKey,
         incomingLongTermIdentificationPublicKey: Curve25519PublicKey
     ) : ByteArray {
-        val hashIda = context.hash256(aliceSessionUUID)
-        val hashIdb = context.hash256(bobSessionUUID)
+        val hashIda = context.hash256(aliceSessionIdentifier)
+        val hashIdb = context.hash256(bobSessionIdentifier)
 
         val longTIPK1 = if (isInviter) {
             longTermIdentificationPublicKey

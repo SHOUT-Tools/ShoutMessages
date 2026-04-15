@@ -91,12 +91,12 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
     }
 
     /**
-     * Handle the event in which a public key comes in, along with UUID.
+     * Handle the event in which a public key comes in, along with session identifier.
      */
     private suspend fun handleIncomingPublicKey(message: ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionIdentifier, shoutSession: ShoutSession) {
         stashRemoteKeyAndAgreeOnSecret(message.key, shoutSession)
         val updatedSession = updateSessionWithPublicKeyCameIn(shoutSession, message.sessionIdentifier)
-        loggingUtils.logHandshake("Received public key.")
+        loggingUtils.logHandshake("Received public key and session identifier.")
         if (shoutSession.isInvitee()) {
             if (verifyInvitersPublicKeyMatchesInvitation(shoutSession.invitationHash, message.key)) {
                 postPublicKeyCameIn(updatedSession)
@@ -132,8 +132,10 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
     private suspend fun updateSessionWithPublicKeyCameIn(shoutSession: ShoutSession, remoteIdentifier: SessionIdentifier): ShoutSession {
         val session = shoutSessionsDb.getShoutSession(shoutSession.id!!) ?: shoutSession
         val remoteIdentifierBase64 = Base64.encodeToString(remoteIdentifier.bytes, Base64.NO_WRAP)
+
         session.remoteUserHasSentPublicKey = true
         session.remoteSessionidentifier = remoteIdentifierBase64
+
         shoutSessionsDb.insertOrUpdate(session)
         return session
     }
@@ -175,8 +177,6 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
 
 
     // Begin: Bookkeeping of keys
-
-    // TODO: Stash both session UUIDS.
 
     private fun stashRemoteKeyAndAgreeOnSecret(key: Curve25519PublicKey, shoutSession: ShoutSession) {
         val sessionId = shoutSession.id
@@ -239,8 +239,8 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         val calculation = OOBImpl.getOobCalculation(
             context = context,
             isInviter = isInviter,
-            aliceSessionUUID = aliceSessionIdentifier,
-            bobSessionUUID = bobSessionIdentifier,
+            aliceSessionIdentifier = aliceSessionIdentifier,
+            bobSessionIdentifier = bobSessionIdentifier,
             longTermIdentificationPublicKey = localPublicKey,
             incomingLongTermIdentificationPublicKey = remotePublicKey
         )
