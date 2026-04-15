@@ -162,7 +162,6 @@ class OutgoingShoutUtils(val context: Context) {
             context.contentResolver.openInputStream(uri)?.use {
                 val bytes = it.readBytes()
 
-                val threadId = context.getThreadId(addresses.toSet()) // Does this get our threadId?
                 val shoutTextsEncodingAttachment = transportEncodingUtils
                     .encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, addresses.first())
 

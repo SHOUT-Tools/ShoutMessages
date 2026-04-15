@@ -37,7 +37,7 @@ class ContentMeta(val length: Int, val category: ShoutSMSCategory) {
         // TODO: Add length feature. Disabled right now for demo purposes.
         // TODO: Combine multiple Shout chat, ratchet and control messages in complete encrypted string
 
-        fun hitchUpToPlainbytes(plaintextBytes: ByteArray, category: ShoutSMSCategory): ByteArray {
+        fun prependWithPlainBytes(plaintextBytes: ByteArray, category: ShoutSMSCategory): ByteArray {
             val lengthOfPlaintextBytes = plaintextBytes.size
             val metaBytes = ContentMeta(lengthOfPlaintextBytes, category).encode()
             return metaBytes + plaintextBytes
