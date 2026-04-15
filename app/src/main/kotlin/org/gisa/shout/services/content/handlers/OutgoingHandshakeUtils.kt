@@ -25,7 +25,6 @@ sealed class ShoutHandshakeAction {
 
 
 
-// TODO: Cleaner API for encoding to base 64
 
 class OutgoingHandshakeUtils(val context: Context) {
     private val keyAgreementUtils = context.keyAgreementUtils
@@ -60,10 +59,6 @@ class OutgoingHandshakeUtils(val context: Context) {
                 oldSession.copy(
                     localUserHasSentPublicKey = true
                 )
-            }
-
-            else -> {
-                return
             }
         }
 
@@ -128,9 +123,14 @@ class OutgoingHandshakeUtils(val context: Context) {
         return ShoutEncodableHandshakeMessage.InvitationToShout(invitationHash)
     }
 
+
     fun buildPublicKeyMessage(session: ShoutSession): ShoutEncodableHandshakeMessage {
         require(session.id != null) { "We need a valid session ID to build a public key message "}
         val publicKey = securePrefs.getLongtermLocalPublicKeyForConvo(session.id)
+
+        // TODO: Use extension on SessionIdentifier to tighten this up....
+
+
 
         val localSessionIdentifierBase64 = session.localSessionIdentifier
         val localSessionIdentifierBytes = Base64.decode(localSessionIdentifierBase64, Base64.NO_WRAP)
