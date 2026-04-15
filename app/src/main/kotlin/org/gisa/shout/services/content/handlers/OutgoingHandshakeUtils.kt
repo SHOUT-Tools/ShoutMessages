@@ -1,6 +1,7 @@
 package org.gisa.shout.services.content.handlers
 
 import android.content.Context
+import android.util.Base64
 import org.fossify.commons.extensions.toast
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.loggingUtils
@@ -11,7 +12,7 @@ import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
-import java.util.Base64
+import org.operatorfoundation.madh.SessionIdentifier
 
 
 interface EncodableShoutMessage {
@@ -74,15 +75,19 @@ class OutgoingHandshakeUtils(val context: Context) {
 
     private suspend fun sendHandshakeMessage(event: ShoutHandshakeAction.OutgoingHandshakeEvent, isInviter: Boolean) {
         val action = event.action
+        val session = sessionsDb.getShoutSession(event.sessionId)
+
+        require(session != null) { "Need valid session to send handshake message" }
+
         val handshakeMessage = when(action) {
             ShoutHandshakeCode.INVITE_TO_SHOUT -> buildInvitationMessage(event.sessionId)
-            ShoutHandshakeCode.OFFER_PUBLIC_KEY -> buildPublicKeyMessage(event.sessionId)
+            ShoutHandshakeCode.OFFER_PUBLIC_KEY -> buildPublicKeyMessage(session)
             else -> throw Error("Invalid handshake")
         }
 
         val encodedHandshakeMessage = handshakeMessage.toBytesForSending()
 
-        val readyToSend = Base64.getEncoder().encodeToString(encodedHandshakeMessage)
+        val readyToSend = Base64.encodeToString(encodedHandshakeMessage, Base64.NO_WRAP)
 
         // TODO: Any obfuscation
 
@@ -123,10 +128,15 @@ class OutgoingHandshakeUtils(val context: Context) {
         return ShoutEncodableHandshakeMessage.InvitationToShout(invitationHash)
     }
 
-    fun buildPublicKeyMessage(sessionId: ShoutSessionId): ShoutEncodableHandshakeMessage {
-        val publicKey = securePrefs.getLongtermLocalPublicKeyForConvo(sessionId)
-        val newSessionIdentifier =
-        return ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionIdentifier(publicKey, newSessionIdentifier)
+    fun buildPublicKeyMessage(session: ShoutSession): ShoutEncodableHandshakeMessage {
+        require(session.id != null) { "We need a valid session ID to build a public key message "}
+        val publicKey = securePrefs.getLongtermLocalPublicKeyForConvo(session.id)
+
+        val localSessionIdentifierBase64 = session.localSessionIdentifier
+        val localSessionIdentifierBytes = Base64.decode(localSessionIdentifierBase64, Base64.NO_WRAP)
+        val localSessionIdentifier = SessionIdentifier(localSessionIdentifierBytes)
+
+        return ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionIdentifier(publicKey, localSessionIdentifier)
     }
 
     suspend fun resend(text: String, address: String) {

@@ -128,8 +128,7 @@ class ShoutSessionUtils(val context: Context) {
             localUserIsInviter = isInviter,
             invitationHash = invitationHash64,
             localSessionIdentifier = localSessionIdentifierBase64,
-            remoteSessionidentifier = null,
-            messageNumber = 0,
+            remoteSessionIdentifier = null,                         // Sent later
             phoneNumber = standardizedPhoneNumber
         )
 

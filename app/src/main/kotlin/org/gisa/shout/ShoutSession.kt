@@ -26,7 +26,7 @@ data class ShoutSession (
     @ColumnInfo(name="local_user_is_inviter") val localUserIsInviter: Boolean,
     @ColumnInfo(name="remote_invitation_hash") var invitationHash: String?,
     @ColumnInfo(name="local_session_identifier") var localSessionIdentifier: String?,
-    @ColumnInfo(name="remote_session_identifier") var remoteSessionidentifier: String?,
+    @ColumnInfo(name="remote_session_identifier") var remoteSessionIdentifier: String?,
     @ColumnInfo(name="phone_number") var phoneNumber: String,
 
     @ColumnInfo(name="local_user_sent_invitation") var localUserHasSentInvitation: Boolean = false,
@@ -36,8 +36,6 @@ data class ShoutSession (
     @ColumnInfo(name="remote_user_sent_public_key") var remoteUserHasSentPublicKey: Boolean = false,
 
     @ColumnInfo(name="error_state") var errorState: Boolean = false,
-
-    @ColumnInfo(name="message_num") var messageNumber: Int?,
 
     @ColumnInfo("snippet") var snippet: String? = "Secure chat",
 

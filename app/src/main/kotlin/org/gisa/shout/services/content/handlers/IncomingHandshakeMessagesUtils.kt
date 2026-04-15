@@ -134,7 +134,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         val remoteIdentifierBase64 = Base64.encodeToString(remoteIdentifier.bytes, Base64.NO_WRAP)
 
         session.remoteUserHasSentPublicKey = true
-        session.remoteSessionidentifier = remoteIdentifierBase64
+        session.remoteSessionIdentifier = remoteIdentifierBase64
 
         shoutSessionsDb.insertOrUpdate(session)
         return session
@@ -225,7 +225,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         val remotePublicKey = securePrefs.getLongtermRemotePublicKeyForConvo(session.id)
 
         val localSessionIdentifierBase64 = session.localSessionIdentifier
-        val remoteSessionIdentifierBase64 = session.remoteSessionidentifier
+        val remoteSessionIdentifierBase64 = session.remoteSessionIdentifier
 
         require(localSessionIdentifierBase64 != null) { "Missing the local session identifier" }
         require(remoteSessionIdentifierBase64 != null) { "Missing the remote session identifier" }

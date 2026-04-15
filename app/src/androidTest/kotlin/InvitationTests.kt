@@ -54,6 +54,7 @@ class InvitationTests {
         Assert.assertTrue(alicesNewInvitationAsBytes[1] == ShoutHandshakeCode.INVITE_TO_SHOUT.byteValue)
 
         val bobDecodesInvitation = ShoutEncodableHandshakeMessage.decodeIncomingHandshakePayload(alicesNewInvitationAsBytes)
+
         Assert.assertTrue(bobDecodesInvitation is ShoutEncodableHandshakeMessage.InvitationToShout)
 
         val bobAcceptanceMessage = outgoingHandshakeUtils.buildPublicKeyMessage(SESSION_ID_ON_BOBS_PHONE)

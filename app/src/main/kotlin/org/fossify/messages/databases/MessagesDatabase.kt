@@ -52,8 +52,8 @@ import org.gisa.shout.ratchets.RatchetsStatesDao
         Keystore::class,
         RatchetsStates::class,
     ],
-    version = 2,
-    autoMigrations = [AutoMigration(1, 2)]
+    version = 3
+//    autoMigrations = [AutoMigration(1, 2)]
 )
 @TypeConverters(Converters::class)
 abstract class MessagesDatabase : RoomDatabase() {
@@ -101,8 +101,9 @@ abstract class MessagesDatabase : RoomDatabase() {
                     databaseFile.absolutePath,
                 )
                     .also {
-                        if(!BuildConfig.DEBUG) it.openHelperFactory(factory)
+                        if (!BuildConfig.DEBUG) it.openHelperFactory(factory)
                     }
+                    .fallbackToDestructiveMigration(false)
                     .build()
             }
             return db!!
