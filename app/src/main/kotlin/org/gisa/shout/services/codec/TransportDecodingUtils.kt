@@ -22,8 +22,6 @@ import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutMessageCompletionStatus
 import org.gisa.shout.models.ShoutMessagePart
 import org.gisa.shout.models.ShoutSessionId
-import org.gisa.shout.services.codec.models.ContentMeta
-import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 
 typealias BufferId = Int
 typealias Ciphertext = String
@@ -85,9 +83,10 @@ class TransportDecodingUtils(private val context: Context) {
     suspend fun handleInShoutDecoder(message: Message, phoneNumber: String, threadId: ThreadId) {
         try {
             val transportMeta = getTransportMetaFromBody(message.body) ?: throw Exception("Could not retrieve transport meta from SMS message body.")
+            val messagePayload = getMessagePayloadFromBody(message.body)
             val index = transportMeta.segmentIndex
 
-            val newMessagePart = messageToMessagePart(message) ?: throw Exception("Trouble creating a message part")
+            val newMessagePart = createMessagePart(transportMeta, messagePayload) ?: throw Exception("Trouble creating a message part")
             messagePartsDb.insertOrUpdate(newMessagePart)
 
             val parentId = newMessagePart.bufferId // Parent ID for the set of all parts we are trying to reassemble
@@ -160,13 +159,6 @@ class TransportDecodingUtils(private val context: Context) {
     fun decryptReassembledString(completeEncryptedString: String, sessionId: ShoutSessionId, address: String): ByteArray {
         val allEncryptedBytes = Base64.decode(completeEncryptedString, NO_WRAP)
 
-        // TODO: Reinstate nonce and auth, we've disabled those for testing.
-
-//        val bytesMinusNonce = allEncryptedBytes.drop(MESSAGE_NONCE_LENGTH)
-//        val messageAuth = bytesMinusNonce.takeLast(MESSAGE_AUTH_LENGTH).toByteArray()
-//        doStuffWithMessageAuth(messageAuth)
-//        val remainingBytes = bytesMinusNonce.dropLast(MESSAGE_AUTH_LENGTH)
-
         val ciphertext = allEncryptedBytes
 
         val decryptedBytes = encryptionUtils.decrypt(ciphertext, address)
@@ -205,26 +197,15 @@ class TransportDecodingUtils(private val context: Context) {
         shoutsDb.insertOrUpdate(newPlaceholderShout)
     }
 
-    fun messageToMessagePart(message: Message): ShoutMessagePart? {
-        val smsBodyText = message.body
-        return bodyTextToMessagePart(smsBodyText, message)
-    }
-
     private fun deletePartsWeUsedToAssemblePayload(bufferId: BufferId) {
         messagePartsDb.deleteMessageParts(bufferId)
     }
+    fun createMessagePart(transportMeta: ShoutTransportMeta, payloadText: String, phoneNumber: String? = null): ShoutMessagePart? {
 
-    fun bodyTextToMessagePart(body: String, message: Message?, phoneNumber: String? = null): ShoutMessagePart? {
-        val shoutTransportMeta = ShoutTransportMeta.fromString(body) ?: return null
-
-        val bufferId = shoutTransportMeta.bufferId
-        val index = shoutTransportMeta.segmentIndex
-        val concludesMessage = shoutTransportMeta.ongoingStatus == ShoutOngoingStatus.MESSAGE_CONCLUDES
-        val isResend = shoutTransportMeta.isResend
-
-        // TODO: Make sure this completely strips the body of transport-level metadata
-        val regex = Constants.METADATA_REGEX.toRegex()
-        val remainingSmsText = body.replace(regex, "")
+        val bufferId = transportMeta.bufferId
+        val index = transportMeta.segmentIndex
+        val concludesMessage = transportMeta.ongoingStatus == ShoutOngoingStatus.MESSAGE_CONCLUDES
+        val isResend = transportMeta.isResend
 
         val ts = UtilMisc.timestamp()
 
@@ -233,12 +214,16 @@ class TransportDecodingUtils(private val context: Context) {
             index = index,
             concludesMessage = concludesMessage,
             timestamp = ts,
-            content = remainingSmsText,
+            content = payloadText,
             direction = Constants.MESSAGE_DIRECTION_INCOMING,
             phone = phoneNumber,
             isResend = isResend
         )
         return newPart
+    }
+
+    private fun getMessagePayloadFromBody(body: String): String {
+        return body.substring(SHOUT_PREFIX_LENGTH_BASE64)
     }
 
 }

@@ -228,7 +228,7 @@ class OutgoingShoutUtils(val context: Context) {
     }
 
     private fun canFormValidMessagePart(outgoingString: String, phoneNumber: String): Boolean {
-        val newMessagePart = transportDecodingUtils.bodyTextToMessagePart(outgoingString, message = null, phoneNumber = phoneNumber)
+        val newMessagePart = transportDecodingUtils.bodyTextToMessagePart(outgoingString, phoneNumber = phoneNumber)
         return (newMessagePart != null)
     }
 
