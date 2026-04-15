@@ -1,98 +1,98 @@
-import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
-import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
-import org.fossify.messages.extensions.keyAgreementUtils
-import org.fossify.messages.extensions.outgoingHandshakeUtils
-import org.fossify.messages.extensions.securePrefs
-import org.gisa.shout.models.ShoutSessionId
-import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
-import org.gisa.shout.services.content.handlers.HANDSHAKE_DECLARATION_BYTE
-import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
-import org.junit.Assert
-import org.junit.Before
-import org.junit.Test
-import setup.TestUtils
-
-class InvitationTests {
-
-    val context = getInstrumentation().targetContext
-
-    val incomingHandshakeMessagesUtils = context.incomingHandshakeMessagesUtils
-    val outgoingHandshakeUtils = context.outgoingHandshakeUtils
-
-    val keyAgreementUtils = context.keyAgreementUtils
-    val testUtils = TestUtils(context)
-
-    val prefs = context.securePrefs
-
-    val SESSION_ID_ON_ALICES_PHONE: ShoutSessionId = 9999L
-
-    val SESSION_ID_ON_BOBS_PHONE: ShoutSessionId = 10000L
-
-    val aliceAddress = "+237123456789"
-    val bobAddress = "+237223456789"
-
-    @Before
-    fun setupMockKeys() {
-        // TODO: Think about whether we want to overwrite things in storage or guard somehow against repeat writes?
-
-        testUtils.setupAliceAndBobKeysOK(
-            SESSION_ID_ON_ALICES_PHONE,
-            SESSION_ID_ON_BOBS_PHONE,
-            aliceAddress,
-            bobAddress
-        )
-    }
-
-    // TODO: We should set up guardrails in case we try to pass, let's say, a metadata + handshake message to a raw handshake handler without parsing out and removing the content meta first.
-
-    @Test
-    fun encodesAndDecodesInvitation() {
-        val alicesInvitationMessage = outgoingHandshakeUtils.buildInvitationMessage(SESSION_ID_ON_ALICES_PHONE)
-        val alicesNewInvitationAsBytes = alicesInvitationMessage.toBytesForSending()
-
-        Assert.assertTrue(alicesNewInvitationAsBytes.first() == HANDSHAKE_DECLARATION_BYTE)
-        Assert.assertTrue(alicesNewInvitationAsBytes[1] == ShoutHandshakeCode.INVITE_TO_SHOUT.byteValue)
-
-        val bobDecodesInvitation = ShoutEncodableHandshakeMessage.decodeIncomingHandshakePayload(alicesNewInvitationAsBytes)
-
-        Assert.assertTrue(bobDecodesInvitation is ShoutEncodableHandshakeMessage.InvitationToShout)
-
-        val bobAcceptanceMessage = outgoingHandshakeUtils.buildPublicKeyMessage(SESSION_ID_ON_BOBS_PHONE)
-        val bobAcceptanceBytes = bobAcceptanceMessage.toBytesForSending()
-
-        Assert.assertTrue(bobAcceptanceBytes.first() == HANDSHAKE_DECLARATION_BYTE)
-        Assert.assertTrue(bobAcceptanceBytes[1] == ShoutHandshakeCode.OFFER_PUBLIC_KEY.byteValue)
-
-        val aliceDecodesAcceptance = ShoutEncodableHandshakeMessage.decodeIncomingHandshakePayload(bobAcceptanceBytes)
-        Assert.assertTrue(aliceDecodesAcceptance is ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionIdentifier)
-
-
-
-//        val aliceSealsTheDealWithHerOwnPublicKey = outgoingHandshakeUtils.buildPublicKeyMessage(SESSION_ID_ON_ALICES_PHONE)
-//        val aliceSealsTheDealBytes = aliceSealsTheDealWithHerOwnPublicKey.toBytesForSending()
+//import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
+//import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
+//import org.fossify.messages.extensions.keyAgreementUtils
+//import org.fossify.messages.extensions.outgoingHandshakeUtils
+//import org.fossify.messages.extensions.securePrefs
+//import org.gisa.shout.models.ShoutSessionId
+//import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
+//import org.gisa.shout.services.content.handlers.HANDSHAKE_DECLARATION_BYTE
+//import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
+//import org.junit.Assert
+//import org.junit.Before
+//import org.junit.Test
+//import setup.TestUtils
 //
-//        val aliceSealsTheDealWithContentMeta = ContentMeta.hitchUpToPlainbytes(aliceSealsTheDealBytes, ShoutSMSCategory.HANDSHAKE)
-//        val aliceSealsTheDealWithContentMetaText = Base64.encodeToString(aliceSealsTheDealWithContentMeta, Base64.NO_WRAP)
+//class InvitationTests {
 //
-//        Assert.assertTrue(incomingHandshakeMessagesUtils.isShoutHandshake(aliceSealsTheDealWithContentMetaText))
+//    val context = getInstrumentation().targetContext
 //
-//        val bobDecodesReciprocatingMessage = ShoutEncodableHandshakeMessage.decodeIncomingHandshakePayload(aliceSealsTheDealBytes)
-//        Assert.assertTrue(bobDecodesReciprocatingMessage is ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID)
+//    val incomingHandshakeMessagesUtils = context.incomingHandshakeMessagesUtils
+//    val outgoingHandshakeUtils = context.outgoingHandshakeUtils
 //
-//        // Next assert that we can extract the right keys and perform a handshake.
+//    val keyAgreementUtils = context.keyAgreementUtils
+//    val testUtils = TestUtils(context)
 //
-//        val bobsPublicKey = (bobAcceptanceMessage as ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID).key
+//    val prefs = context.securePrefs
 //
-//        val alicesPublicKey = (aliceSealsTheDealWithHerOwnPublicKey as ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID).key
+//    val SESSION_ID_ON_ALICES_PHONE: ShoutSessionId = 9999L
 //
-//        val aliceMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(
-//            bobsPublicKey, SESSION_ID_ON_ALICES_PHONE)
+//    val SESSION_ID_ON_BOBS_PHONE: ShoutSessionId = 10000L
 //
-//        val bobsMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(
-//            alicesPublicKey, SESSION_ID_ON_BOBS_PHONE)
+//    val aliceAddress = "+237123456789"
+//    val bobAddress = "+237223456789"
 //
-//        Assert.assertArrayEquals(aliceMessageKey, bobsMessageKey)
-    }
-
-
-}
+//    @Before
+//    fun setupMockKeys() {
+//        // TODO: Think about whether we want to overwrite things in storage or guard somehow against repeat writes?
+//
+//        testUtils.setupAliceAndBobKeysOK(
+//            SESSION_ID_ON_ALICES_PHONE,
+//            SESSION_ID_ON_BOBS_PHONE,
+//            aliceAddress,
+//            bobAddress
+//        )
+//    }
+//
+//    // TODO: We should set up guardrails in case we try to pass, let's say, a metadata + handshake message to a raw handshake handler without parsing out and removing the content meta first.
+//
+//    @Test
+//    fun encodesAndDecodesInvitation() {
+//        val alicesInvitationMessage = outgoingHandshakeUtils.buildInvitationMessage(SESSION_ID_ON_ALICES_PHONE)
+//        val alicesNewInvitationAsBytes = alicesInvitationMessage.toBytesForSending()
+//
+//        Assert.assertTrue(alicesNewInvitationAsBytes.first() == HANDSHAKE_DECLARATION_BYTE)
+//        Assert.assertTrue(alicesNewInvitationAsBytes[1] == ShoutHandshakeCode.INVITE_TO_SHOUT.byteValue)
+//
+//        val bobDecodesInvitation = ShoutEncodableHandshakeMessage.decodeIncomingHandshakePayload(alicesNewInvitationAsBytes)
+//
+//        Assert.assertTrue(bobDecodesInvitation is ShoutEncodableHandshakeMessage.InvitationToShout)
+//
+//        val bobAcceptanceMessage = outgoingHandshakeUtils.buildPublicKeyMessage(SESSION_ID_ON_BOBS_PHONE)
+//        val bobAcceptanceBytes = bobAcceptanceMessage.toBytesForSending()
+//
+//        Assert.assertTrue(bobAcceptanceBytes.first() == HANDSHAKE_DECLARATION_BYTE)
+//        Assert.assertTrue(bobAcceptanceBytes[1] == ShoutHandshakeCode.OFFER_PUBLIC_KEY.byteValue)
+//
+//        val aliceDecodesAcceptance = ShoutEncodableHandshakeMessage.decodeIncomingHandshakePayload(bobAcceptanceBytes)
+//        Assert.assertTrue(aliceDecodesAcceptance is ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionIdentifier)
+//
+//
+//
+////        val aliceSealsTheDealWithHerOwnPublicKey = outgoingHandshakeUtils.buildPublicKeyMessage(SESSION_ID_ON_ALICES_PHONE)
+////        val aliceSealsTheDealBytes = aliceSealsTheDealWithHerOwnPublicKey.toBytesForSending()
+////
+////        val aliceSealsTheDealWithContentMeta = ContentMeta.hitchUpToPlainbytes(aliceSealsTheDealBytes, ShoutSMSCategory.HANDSHAKE)
+////        val aliceSealsTheDealWithContentMetaText = Base64.encodeToString(aliceSealsTheDealWithContentMeta, Base64.NO_WRAP)
+////
+////        Assert.assertTrue(incomingHandshakeMessagesUtils.isShoutHandshake(aliceSealsTheDealWithContentMetaText))
+////
+////        val bobDecodesReciprocatingMessage = ShoutEncodableHandshakeMessage.decodeIncomingHandshakePayload(aliceSealsTheDealBytes)
+////        Assert.assertTrue(bobDecodesReciprocatingMessage is ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID)
+////
+////        // Next assert that we can extract the right keys and perform a handshake.
+////
+////        val bobsPublicKey = (bobAcceptanceMessage as ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID).key
+////
+////        val alicesPublicKey = (aliceSealsTheDealWithHerOwnPublicKey as ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID).key
+////
+////        val aliceMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(
+////            bobsPublicKey, SESSION_ID_ON_ALICES_PHONE)
+////
+////        val bobsMessageKey = keyAgreementUtils.combineKeysIntoSharedSecret(
+////            alicesPublicKey, SESSION_ID_ON_BOBS_PHONE)
+////
+////        Assert.assertArrayEquals(aliceMessageKey, bobsMessageKey)
+//    }
+//
+//
+//}

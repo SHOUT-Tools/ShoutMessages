@@ -112,13 +112,11 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
 
     }
 
-    private fun verifyInvitersPublicKeyMatchesInvitation(hash: String?, key: Curve25519PublicKey): Boolean {
+    private fun verifyInvitersPublicKeyMatchesInvitation(originalHash: ByteArray?, key: Curve25519PublicKey): Boolean {
         try {
-            require(hash != null) { "We didn't have an invitation hash to verify against the public key"}
+            require(originalHash != null) { "We didn't have an invitation hash to verify against the public key"}
 
-            val originalHash = Base64.decode(hash, Base64.NO_WRAP)
             val newHash = keyAgreementUtils.hashPublicKeyForVerification(key)
-
             return newHash.contentEquals(originalHash)
         }
         catch(e: Exception) {
@@ -129,12 +127,11 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         }
     }
 
-    private suspend fun updateSessionWithPublicKeyCameIn(shoutSession: ShoutSession, remoteIdentifier: SessionIdentifier): ShoutSession {
+    private suspend fun updateSessionWithPublicKeyCameIn(shoutSession: ShoutSession, remoteSessionNonce: SessionIdentifier): ShoutSession {
         val session = shoutSessionsDb.getShoutSession(shoutSession.id!!) ?: shoutSession
-        val remoteIdentifierBase64 = Base64.encodeToString(remoteIdentifier.bytes, Base64.NO_WRAP)
 
         session.remoteUserHasSentPublicKey = true
-        session.remoteSessionIdentifier = remoteIdentifierBase64
+        session.remoteSessionNonce = remoteSessionNonce.bytes
 
         shoutSessionsDb.insertOrUpdate(session)
         return session
@@ -206,17 +203,6 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         TODO("Return to existing handshake")
     }
 
-
-    private fun handleRedundantHandshake(message: ShoutEncodableHandshakeMessage.InvitationToShout, session: ShoutSession, phoneNumber: String) {
-        loggingUtils.logHandshake("Warning: We received an invite to start a Shout relationship, but we already had one. It might be a repeat.")
-        if (session.localUserIsInviter) {
-            loggingUtils.logHandshake("Warning: We initiated a handshake but now the other party is trying to initiate.")
-            // TODO: Work out situation with both parties trying to be Alice. Do we defer to the other user?
-            return
-        }
-        returnToExistingHandshakeUI(message, session, phoneNumber)
-    }
-
     // Begin verification code
 
     fun getVerificationCode(session: ShoutSession, isInviter: Boolean): String {
@@ -224,23 +210,20 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         val localPublicKey = securePrefs.getLongtermLocalPublicKeyForConvo(session.id)
         val remotePublicKey = securePrefs.getLongtermRemotePublicKeyForConvo(session.id)
 
-        val localSessionIdentifierBase64 = session.localSessionIdentifier
-        val remoteSessionIdentifierBase64 = session.remoteSessionIdentifier
+        val localSessionNonce = session.localSessionNonce
+        val remoteSessionNonce = session.remoteSessionNonce
 
-        require(localSessionIdentifierBase64 != null) { "Missing the local session identifier" }
-        require(remoteSessionIdentifierBase64 != null) { "Missing the remote session identifier" }
+        val aliceSessionNonce = if (isInviter) { localSessionNonce } else { remoteSessionNonce }
+        val bobSessionNonce = if (isInviter) { remoteSessionNonce } else { localSessionNonce }
 
-        val localSessionIdentifier = Base64.decode(localSessionIdentifierBase64, Base64.NO_WRAP)
-        val remoteSessionIdentifier = Base64.decode(remoteSessionIdentifierBase64, Base64.NO_WRAP)
-
-        val aliceSessionIdentifier = if (isInviter) { localSessionIdentifier } else { remoteSessionIdentifier }
-        val bobSessionIdentifier = if (isInviter) { remoteSessionIdentifier } else { localSessionIdentifier }
+        require(aliceSessionNonce != null) { "Alice's session nonce could not be found for OOB calculation"}
+        require(bobSessionNonce != null) { "Bob's session nonce could not be found for OOB calculation"}
 
         val calculation = OOBImpl.getOobCalculation(
             context = context,
             isInviter = isInviter,
-            aliceSessionIdentifier = aliceSessionIdentifier,
-            bobSessionIdentifier = bobSessionIdentifier,
+            aliceSessionIdentifier = aliceSessionNonce,
+            bobSessionIdentifier = bobSessionNonce,
             longTermIdentificationPublicKey = localPublicKey,
             incomingLongTermIdentificationPublicKey = remotePublicKey
         )

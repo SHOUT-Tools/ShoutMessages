@@ -1,6 +1,7 @@
 package org.gisa.shout.services.codec.models
 
 import org.gisa.shout.Constants.IDENTIFIER_BYTE_LENGTH
+import org.gisa.shout.Constants.PUBLIC_KEY_BYTE_LENGTH
 import org.gisa.shout.services.content.handlers.EncodableShoutMessage
 import org.gisa.shout.services.content.handlers.HANDSHAKE_DECLARATION_BYTE
 import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
@@ -77,7 +78,7 @@ sealed class ShoutEncodableHandshakeMessage(): EncodableShoutMessage {
 
             fun decode(byteArray: ByteArray): ShoutEncodableHandshakeMessage {
                 val identifierBytes = byteArray.takeLast(IDENTIFIER_BYTE_LENGTH).toByteArray()
-                val keyBytes = byteArray.take(32).toByteArray()
+                val keyBytes = byteArray.take(PUBLIC_KEY_BYTE_LENGTH).toByteArray()
 
                 val identifier = SessionIdentifier(identifierBytes)
                 val key = Curve25519PublicKey(keyBytes) // <--- issue came from here

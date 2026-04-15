@@ -82,6 +82,8 @@ object Constants {
     val MESSAGE_AUTH_LENGTH = 16
 
     val IDENTIFIER_BYTE_LENGTH = 16
+    val PUBLIC_KEY_BYTE_LENGTH = 32
+
     var DH_l: Int = 8192
     var DH_g: Long = 2
     var DH_p: String =
@@ -116,7 +118,7 @@ object Constants {
 
     const val HANDSHAKE_EVENT_INCOMING_INVITATION = "handshake_event_incoming_invitation" // Send in notification.
 
-    const val HANDSHAKE_EVENT_INCOMING_PUBLIC_KEY = "handshake_event_incoming_public_key"
+    const val HANDSHAKE_EVENT_INCOMING_PUBLIC_KEPUBLIC_KEY = "handshake_event_incoming_public_key"
     const val HANDSHAKE_EVENT_MESSAGE_FINISHED_SENDING = "handshake_event_message_finished_sending"
 
     const val SHOUT_MESSAGE_CHANNEL = "shout_messages"

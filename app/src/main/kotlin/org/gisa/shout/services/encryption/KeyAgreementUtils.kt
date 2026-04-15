@@ -18,7 +18,6 @@ import javax.crypto.spec.PBEKeySpec
 
 class KeyAgreementUtils(val context: Context) {
 
-    val ELLIPTIC_CURVE_DIFFIE_HELLMAN = "X25519"
     val MESSAGE_DIGEST_ALGORITHM = "SHA-256"
     val SECRET_KEY_FACTORY_ALGORITHM = "PBKDF2withHmacSHA256"
 

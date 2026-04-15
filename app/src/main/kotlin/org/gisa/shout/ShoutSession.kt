@@ -5,6 +5,7 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import org.fossify.messages.models.shout.ThreadId
+import java.sql.Blob
 
 /**
  * PublicKey
@@ -21,12 +22,14 @@ typealias ShoutSessionId = Long
 data class ShoutSession (
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo("id") val id: ShoutSessionId?,
-    @ColumnInfo(name="thread_id") var threadId: ThreadId? = null,          // Assigned after handshake. So it is a var and not a val.
+    @ColumnInfo(name="thread_id") var threadId: ThreadId? = null,
     @ColumnInfo(name="created_at") val createdAt: Int,
     @ColumnInfo(name="local_user_is_inviter") val localUserIsInviter: Boolean,
-    @ColumnInfo(name="remote_invitation_hash") var invitationHash: String?,
-    @ColumnInfo(name="local_session_identifier") var localSessionIdentifier: String?,
-    @ColumnInfo(name="remote_session_identifier") var remoteSessionIdentifier: String?,
+
+    @ColumnInfo(name="remote_invitation_hash") var invitationHash: ByteArray?,
+    @ColumnInfo(name="local_session_nonce") var localSessionNonce: ByteArray?,
+    @ColumnInfo(name="remote_session_nonce") var remoteSessionNonce: ByteArray?,
+
     @ColumnInfo(name="phone_number") var phoneNumber: String,
 
     @ColumnInfo(name="local_user_sent_invitation") var localUserHasSentInvitation: Boolean = false,

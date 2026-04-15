@@ -67,7 +67,7 @@ class RatchetTest {
 
         val ciphertext = aliceRatchets.forSending(originalMessage)
         assertNotNull(ciphertext)
-        val outputMessage = bobRatchets.forReceiving(ciphertext!!)
+        val outputMessage = bobRatchets.forReceiving(ciphertext)
 
         assertEquals(originalMessage, outputMessage)
 
@@ -75,7 +75,7 @@ class RatchetTest {
         assertNotNull(ciphertext1)
         assertNotEquals(ciphertext, ciphertext1)
 
-        val outputMessage1 = aliceRatchets.forReceiving(ciphertext1!!)
+        val outputMessage1 = aliceRatchets.forReceiving(ciphertext1)
 
         assertEquals(originalMessage, outputMessage1)
     }

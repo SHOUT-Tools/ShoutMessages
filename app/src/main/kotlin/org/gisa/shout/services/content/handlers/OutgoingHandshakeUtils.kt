@@ -77,7 +77,6 @@ class OutgoingHandshakeUtils(val context: Context) {
         val handshakeMessage = when(action) {
             ShoutHandshakeCode.INVITE_TO_SHOUT -> buildInvitationMessage(event.sessionId)
             ShoutHandshakeCode.OFFER_PUBLIC_KEY -> buildPublicKeyMessage(session)
-            else -> throw Error("Invalid handshake")
         }
 
         val encodedHandshakeMessage = handshakeMessage.toBytesForSending()
@@ -126,15 +125,11 @@ class OutgoingHandshakeUtils(val context: Context) {
 
     fun buildPublicKeyMessage(session: ShoutSession): ShoutEncodableHandshakeMessage {
         require(session.id != null) { "We need a valid session ID to build a public key message "}
+        require(session.localSessionNonce != null) { "We couldn't find a local session nonce" }
+
         val publicKey = securePrefs.getLongtermLocalPublicKeyForConvo(session.id)
 
-        // TODO: Use extension on SessionIdentifier to tighten this up....
-
-
-
-        val localSessionIdentifierBase64 = session.localSessionIdentifier
-        val localSessionIdentifierBytes = Base64.decode(localSessionIdentifierBase64, Base64.NO_WRAP)
-        val localSessionIdentifier = SessionIdentifier(localSessionIdentifierBytes)
+        val localSessionIdentifier = SessionIdentifier(session.localSessionNonce!!)
 
         return ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionIdentifier(publicKey, localSessionIdentifier)
     }
