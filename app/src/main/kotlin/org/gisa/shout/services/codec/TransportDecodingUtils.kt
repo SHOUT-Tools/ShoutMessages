@@ -33,7 +33,6 @@ typealias SendableShoutString = String
 
 
 
-//private val SHOUT_METADATA_REGEX_JUNIT = """^[<>\]*][0-9A-F]{5}"""
 private val SHOUT_METADATA_REGEX = Regex("[||\\]][0-9A-F]{5}")
 private const val POS_METADATA_FINISHES = 6
 private const val POS_BODY_STARTS = 6

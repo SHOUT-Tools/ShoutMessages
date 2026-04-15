@@ -43,11 +43,11 @@ data class ShoutTransportMeta(
         return ongoingStatus == ShoutOngoingStatus.MESSAGE_CONCLUDES
     }
 
-    fun hitchToEncryptedString(completeEncryptedString: String): String {
-        return "${toString()}${completeEncryptedString}"
+    fun prependToEncryptedString(completeEncryptedString: String): String {
+        return "${getTransportString()}${completeEncryptedString}"
     }
 
-    override fun toString(): String {
+    fun getTransportString(): String {
         val ongoingStatusChar = ongoingStatus.value
         val bufferIdHexified = bufferId.toHexStringWith(2)
         val segmentIdHexified = segmentIndex.toHexStringWith(3)
@@ -62,11 +62,13 @@ data class ShoutTransportMeta(
             baseMetadata
         }
 
-        return Base64.encodeToString(ascii.toByteArray(), Base64.DEFAULT)
+        val base64EncodedMetadata = Base64.encodeToString(ascii.toByteArray(), Base64.NO_WRAP)
+
+        return base64EncodedMetadata
     }
 
     override fun equals(other: Any?): Boolean {
-        return this.toString() == other.toString()
+        return this.getTransportString() == other.toString()
     }
 
 

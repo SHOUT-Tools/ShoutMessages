@@ -10,7 +10,6 @@ import org.gisa.shout.Constants
 import org.gisa.shout.Constants.MAX_CONTENT_LENGTH_PER_PART
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutMessagePart
-import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 import org.gisa.shout.services.encryption.EncryptedStringChunk
@@ -67,8 +66,6 @@ class TransportEncodingUtils(context: Context) {
         val contentMetadata = ContentMeta.decodeAtStartOfBody(bytes)
         val length = contentMetadata.length
         val category = contentMetadata.category
-
-//        assert(length > 0)
     }
 
     fun breakCompleteEncryptedBytesIntoTextChunks(encryptedBytes: ByteArray): List<EncryptedStringChunk> {
@@ -86,7 +83,7 @@ class TransportEncodingUtils(context: Context) {
                 ongoingStatus = ongoingStatus
             )
 
-            val annotated = newTransportMetadata.hitchToEncryptedString(encryptedChunk)
+            val annotated = newTransportMetadata.prependToEncryptedString(encryptedChunk)
             annotated
         }
     }
@@ -98,7 +95,6 @@ class TransportEncodingUtils(context: Context) {
         } else {
             ShoutOngoingStatus.MESSAGE_CONTINUES
         }
-
     }
 
 
