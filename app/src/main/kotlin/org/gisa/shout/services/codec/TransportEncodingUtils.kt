@@ -6,7 +6,7 @@ import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.models.shout.ShoutOngoingStatus
 import org.fossify.messages.models.shout.ShoutTransportMeta
 import org.gisa.shout.Constants
-import org.gisa.shout.Constants.MAX_CONTENT_LENGTH_PER_PART
+import org.gisa.shout.Constants.MAX_CONTENT_BYTES_PER_PART
 import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutMessagePart
 import org.gisa.shout.services.codec.models.ContentMeta
@@ -73,9 +73,13 @@ class TransportEncodingUtils(context: Context) {
     }
 
     fun breakEncryptedBytesIntoChunks(encryptedBytes: ByteArray): List<ByteArray> {
-        return encryptedBytes.chunkedBy(MAX_CONTENT_LENGTH_PER_PART)
+        return encryptedBytes
+            .toList()
+            .chunked(MAX_CONTENT_BYTES_PER_PART)
+            .map {
+                it.toByteArray()
+            }
     }
-
 
     fun annotateChunkedContentWithTransportMeta(encryptedChunks: List<ByteArray>, bufferId: Int): List<ByteArray> {
         return encryptedChunks.mapIndexed { i, encryptedChunk ->
@@ -125,21 +129,9 @@ class TransportEncodingUtils(context: Context) {
     fun estimateNumTexts(bytes: ByteArray): Int {
         val chunks = Base64
             .encodeToString(bytes, Base64.NO_WRAP)
-            .chunked(MAX_CONTENT_LENGTH_PER_PART)
+            .chunked(MAX_CONTENT_BYTES_PER_PART)        // TODO: Make accurate and consistent with other method
         return chunks.size + 1
     }
 
 }
 
-fun ByteArray.chunkedBy(chunkSize: Int): List<ByteArray> {
-    val result: ArrayList<ByteArray> = ArrayList()
-    if (chunkSize <= 0) {
-        throw IllegalArgumentException("chunkSize must be larger than 0 but was $chunkSize")
-    } else {
-        for (chunk in this.indices step chunkSize) {
-            result.add(this.copyOfRange(chunk, min(chunk + chunkSize, this.size)))
-        }
-    }
-
-    return result
-}
