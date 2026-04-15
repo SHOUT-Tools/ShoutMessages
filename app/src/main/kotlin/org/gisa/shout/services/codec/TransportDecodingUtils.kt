@@ -37,6 +37,7 @@ private val SHOUT_METADATA_REGEX = Regex("[||\\]][0-9A-F]{5}")
 private const val POS_METADATA_FINISHES = 6
 private const val POS_BODY_STARTS = 6
 private const val SHOUT_PREFIX_LENGTH = 6
+private const val SHOUT_PREFIX_LENGTH_BASE64 = 8
 private const val SHOUT_HANDSHAKE_IDENTIFIER_LENGTH = 1
 
 /**
@@ -51,11 +52,13 @@ fun Message.seemsLikeShoutHandshake(context: Context): Boolean {
     return context.incomingHandshakeMessagesUtils.isShoutHandshake(this.body)
 }
 
+// TODO: Once this decodes right, make sure the messages decode right too
 fun Message.seemsLikeShoutMessage(): Boolean {
     try {
-        val potentialHeader = body.take(SHOUT_PREFIX_LENGTH)
-        val decoded = Base64.decode(potentialHeader, Base64.DEFAULT).toString()
-        return SHOUT_METADATA_REGEX.containsMatchIn(decoded)
+        val potentialHeader = body.take(SHOUT_PREFIX_LENGTH_BASE64)
+        val decodedBytes = Base64.decode(potentialHeader, Base64.NO_WRAP)
+        val decodedAscii = String(decodedBytes) // TODO: Is it actually ascii?
+        return SHOUT_METADATA_REGEX.containsMatchIn(decodedAscii)
     }
     catch (e: Error) {
         return false
@@ -130,10 +133,12 @@ class TransportDecodingUtils(private val context: Context) {
 
     // TODO: Move implementation details into ShoutTransportMeta
     fun getTransportMetaFromBody(body: String): ShoutTransportMeta? {
-        return ShoutTransportMeta.fromString(body.substring(0, POS_METADATA_FINISHES))
-    }
+        val transportPrefix = body.take(SHOUT_PREFIX_LENGTH_BASE64)
+        val decoded = Base64.decode(transportPrefix, Base64.NO_WRAP)
+        val ascii = String(decoded)
 
-    // TODO: Implement the same encoding on the other end.
+        return ShoutTransportMeta.fromString(ascii)
+    }
 
     private suspend fun decodeMessageUsingShoutTransportMeta(meta: ShoutTransportMeta, phoneNumber: String, sessionId: ShoutSessionId?, threadId: ThreadId) {
         try {

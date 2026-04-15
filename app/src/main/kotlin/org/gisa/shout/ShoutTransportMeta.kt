@@ -63,7 +63,6 @@ data class ShoutTransportMeta(
         }
 
         val base64EncodedMetadata = Base64.encodeToString(ascii.toByteArray(), Base64.NO_WRAP)
-
         return base64EncodedMetadata
     }
 
