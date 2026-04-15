@@ -54,8 +54,8 @@ fun Message.seemsLikeShoutMessage(): Boolean {
     try {
         val potentialHeader = body.take(SHOUT_PREFIX_LENGTH_BASE64)
         val decodedBytes = Base64.decode(potentialHeader, Base64.NO_WRAP)
-        val decodedAscii = String(decodedBytes) // TODO: Is it actually ascii?
-        return SHOUT_METADATA_REGEX.containsMatchIn(decodedAscii)
+        val decodedText = String(decodedBytes, Charsets.UTF_8)
+        return SHOUT_METADATA_REGEX.containsMatchIn(decodedText)
     }
     catch (e: Error) {
         return false

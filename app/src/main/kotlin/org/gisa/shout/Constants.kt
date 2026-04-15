@@ -19,7 +19,9 @@ object Constants {
     var WARN_IF_THIS_MANY_MESSAGES: Int = 10
     var MAX_MESSAGES: Int = 500
     var MAX_CONTENT_LENGTH_PER_PART: Int =
-        100 // TODO: Let's see how much we need for encryption keys
+        100
+
+    var MAX_CONTENT_BYTES_PER_PART: Int = 75
 
     var PASTE_MESSAGE_LIMIT: Int = 265
 

@@ -4,7 +4,6 @@ import android.os.Build
 import org.gisa.shout.Constants
 import org.gisa.shout.UtilMisc.toHexStringWith
 import org.gisa.shout.services.codec.BufferId
-import android.util.Base64
 
 /**
  * Shout Transport-Level Metadata
@@ -43,15 +42,20 @@ data class ShoutTransportMeta(
         return ongoingStatus == ShoutOngoingStatus.MESSAGE_CONCLUDES
     }
 
-    fun prependToEncryptedString(completeEncryptedString: String): String {
-        return "${getTransportString()}${completeEncryptedString}"
+    fun prependToEncryptedString(encryptedChunk: ByteArray): ByteArray
+    {
+        return getTransportBytes() + encryptedChunk
+    }
+
+    fun getTransportBytes(): ByteArray {
+        return getTransportString().toByteArray(Charsets.UTF_8)
     }
 
     fun getTransportString(): String {
         val ongoingStatusChar = ongoingStatus.value
-        val bufferIdHexified = bufferId.toHexStringWith(2)
-        val segmentIdHexified = segmentIndex.toHexStringWith(3)
-        val baseMetadata = "${ongoingStatusChar}${bufferIdHexified}${segmentIdHexified}"
+        val bufferIdAsHex = bufferId.toHexStringWith(2)
+        val segmentIdAsHex = segmentIndex.toHexStringWith(3)
+        val baseMetadata = "${ongoingStatusChar}${bufferIdAsHex}${segmentIdAsHex}"
         if (baseMetadata.length != BASE_METADATA_LENGTH) {
             throw Exception("Content metadata was supposed to be $BASE_METADATA_LENGTH but instead it was ${baseMetadata.length}")
         }
@@ -62,8 +66,7 @@ data class ShoutTransportMeta(
             baseMetadata
         }
 
-        val base64EncodedMetadata = Base64.encodeToString(ascii.toByteArray(), Base64.NO_WRAP)
-        return base64EncodedMetadata
+        return ascii
     }
 
     override fun equals(other: Any?): Boolean {

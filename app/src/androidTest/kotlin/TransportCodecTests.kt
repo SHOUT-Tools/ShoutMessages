@@ -2,7 +2,6 @@ import android.content.Context
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import org.fossify.messages.models.shout.ShoutOngoingStatus
 import org.fossify.messages.models.shout.ShoutTransportMeta
-import org.gisa.shout.services.codec.TransportDecodingUtils
 import org.gisa.shout.services.codec.TransportEncodingUtils
 import org.junit.Before
 import org.junit.Test
@@ -41,7 +40,7 @@ class TransportCodecTests {
             segmentIndex = 1
         )
 
-        val annotated = transportEncodingUtils.annotateTextChunksWithTransportMetadata(simpleMessages, messageId)
+        val annotated = transportEncodingUtils.annotateChunkedContentWithTransportMeta(simpleMessages, messageId)
         assert(annotated.size == 2)
 
         val shoutMeta1 = ShoutTransportMeta.fromString(annotated[0])

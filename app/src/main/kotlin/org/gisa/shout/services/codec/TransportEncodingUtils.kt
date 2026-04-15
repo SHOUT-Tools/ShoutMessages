@@ -2,7 +2,6 @@ package org.gisa.shout.services.codec
 
 import android.content.Context
 import android.util.Base64
-import android.util.Base64.NO_WRAP
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.models.shout.ShoutOngoingStatus
 import org.fossify.messages.models.shout.ShoutTransportMeta
@@ -12,7 +11,6 @@ import org.gisa.shout.UtilMisc
 import org.gisa.shout.models.ShoutMessagePart
 import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.content.handlers.ShoutSMSCategory
-import org.gisa.shout.services.encryption.EncryptedStringChunk
 import org.operatorfoundation.ratchet.PlaintextMessage
 import org.operatorfoundation.ratchet.PlaintextMessageType
 import kotlin.random.Random
@@ -45,7 +43,7 @@ class TransportEncodingUtils(context: Context) {
         category: ShoutSMSCategory,
         address: String
     ): List<SendableShoutString> {
-        val plainBytesWithContentMetadata = ContentMeta.hitchUpToPlainbytes(plainBytes, category)
+        val plainBytesWithContentMetadata = ContentMeta.prependWithPlainBytes(plainBytes, category)
         val plainTextMessage = PlaintextMessage(
             type = PlaintextMessageType.UNCOMPRESSED_TEXT,
             bytes = plainBytesWithContentMetadata,
@@ -54,12 +52,18 @@ class TransportEncodingUtils(context: Context) {
 
         // TODO: Validate byte array size here? Is it supposed to be padded or what?
 
-        val chunks = breakCompleteEncryptedBytesIntoTextChunks(ciphertext)
+        val chunks = breakEncryptedBytesIntoChunks(ciphertext)
 
         // A buffer ID represents a single message that can be split up on this phone, sent and then recombined on the other phone. Might rename it to something like parentMessageID, or completeMessageID or recombinedMessageID...
         val bufferId = generateNewBufferId() // TODO: Avoid repeats/collisions.
-        val phoneTextsReadyToSend = annotateTextChunksWithTransportMetadata(chunks, bufferId)
-        return phoneTextsReadyToSend
+
+        val phoneTextsAsBytes = annotateChunkedContentWithTransportMeta(chunks, bufferId)
+
+        val sendableTexts = phoneTextsAsBytes.map {
+            Base64.encodeToString(it, Base64.NO_WRAP)
+        }
+
+        return sendableTexts
     }
 
     private fun validatePlainBytesWithContentMetadata(bytes: ByteArray) {
@@ -68,12 +72,12 @@ class TransportEncodingUtils(context: Context) {
         val category = contentMetadata.category
     }
 
-    fun breakCompleteEncryptedBytesIntoTextChunks(encryptedBytes: ByteArray): List<EncryptedStringChunk> {
-        val completeEncryptedStringInBase64 = Base64.encodeToString(encryptedBytes, NO_WRAP)
-        return completeEncryptedStringInBase64.chunked(MAX_CONTENT_LENGTH_PER_PART)
+    fun breakEncryptedBytesIntoChunks(encryptedBytes: ByteArray): List<ByteArray> {
+        return encryptedBytes.chunkedBy(MAX_CONTENT_LENGTH_PER_PART)
     }
 
-    fun annotateTextChunksWithTransportMetadata(encryptedChunks: List<EncryptedStringChunk>, bufferId: Int): List<String> {
+
+    fun annotateChunkedContentWithTransportMeta(encryptedChunks: List<ByteArray>, bufferId: Int): List<ByteArray> {
         return encryptedChunks.mapIndexed { i, encryptedChunk ->
             val ongoingStatus = getOngoingStatusBasedOnLastOneOrNot(i, encryptedChunks.lastIndex)
 
@@ -125,4 +129,17 @@ class TransportEncodingUtils(context: Context) {
         return chunks.size + 1
     }
 
+}
+
+fun ByteArray.chunkedBy(chunkSize: Int): List<ByteArray> {
+    val result: ArrayList<ByteArray> = ArrayList()
+    if (chunkSize <= 0) {
+        throw IllegalArgumentException("chunkSize must be larger than 0 but was $chunkSize")
+    } else {
+        for (chunk in this.indices step chunkSize) {
+            result.add(this.copyOfRange(chunk, min(chunk + chunkSize, this.size)))
+        }
+    }
+
+    return result
 }
