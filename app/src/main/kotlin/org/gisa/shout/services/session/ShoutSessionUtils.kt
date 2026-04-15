@@ -119,16 +119,15 @@ class ShoutSessionUtils(val context: Context) {
 
         val invitationHash64 = if (invitationHash != null) { Base64.encodeToString(invitationHash, Base64.NO_WRAP) } else null
 
-        val localSessionIdentifier = generateLocalSessionIdentifier()
-        val localSessionIdentifierBase64 = Base64.encodeToString(localSessionIdentifier.bytes, Base64.NO_WRAP)
+        val localSessionNonce = generateLocalSessionIdentifier()
 
         val newSession = ShoutSession(
             id = null,
             createdAt = UtilMisc.timestamp().toInt(),
             localUserIsInviter = isInviter,
-            invitationHash = invitationHash64,
-            localSessionIdentifier = localSessionIdentifierBase64,
-            remoteSessionIdentifier = null,                         // Sent later
+            invitationHash = invitationHash,
+            localSessionNonce = localSessionNonce.bytes,
+            remoteSessionNonce = null,                         // Sent later
             phoneNumber = standardizedPhoneNumber
         )
 
