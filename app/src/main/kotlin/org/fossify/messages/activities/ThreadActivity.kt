@@ -1780,8 +1780,6 @@ class ThreadActivity : SimpleActivity() {
         try {
             refreshedSinceSent = false
 
-            // Begin Shout hook. This is where we hook in and offer a switch between normal and Shout sending.
-
             lifecycleScope.launch(Dispatchers.IO) {
 
                 outgoingShoutUtils.sendMessageNormallyOrViaShout(
@@ -1789,8 +1787,6 @@ class ThreadActivity : SimpleActivity() {
                 )
 
             }
-
-            // End Shout hook
 
             ensureBackgroundThread {
                 val messageIds = messages.map { it.id }

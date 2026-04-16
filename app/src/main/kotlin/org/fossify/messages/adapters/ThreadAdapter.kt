@@ -428,37 +428,19 @@ class ThreadAdapter(
 
             Log.d("SHOUT", "We need to display encrypted attachment ID $encryptedAttachmentId")
 
-            require(encryptedAttachmentId != null) { "Encrypted attachment ID not found." }
-
             CoroutineScope(Dispatchers.IO).launch {
-                val encryptedAttachment = root.context.shoutAttachmentsDb.getAttachmentWithId(encryptedAttachmentId)
-                require(encryptedAttachment != null) { "Encrypted attachment can't be null" }
-                Log.d("SHOUT", "Bytes of the encrypted attachment: ${encryptedAttachment.bytes}")
+                val encryptedAttachment = root.context.shoutAttachmentsDb.getAttachmentWithId(encryptedAttachmentId!!)
 
                 withContext(Dispatchers.Main) {
                     val builder = Glide.with(root.context)
                         .asBitmap()
-                        .load(encryptedAttachment.bytes)
+                        .load(encryptedAttachment!!.bytes)
                         .apply(options)
 
                     try {
                         builder.into(imageView.attachmentImage)
                     } catch (e: Exception) {
-                        Log.d("SHOUT", "Glide error")
-                        Log.d("SHOUT", e.message!!)
                         throw e
-                    }
-
-                    imageView.attachmentImage.setOnClickListener {
-                        if (actModeCallback.isSelectable) {
-                            holder.viewClicked(message)
-                        } else {
-                            activity.launchViewIntent(uri, mimetype, attachment.filename)
-                        }
-                    }
-                    imageView.root.setOnLongClickListener {
-                        holder.viewLongClicked()
-                        true
                     }
                 }
             }
