@@ -8,10 +8,13 @@ import android.util.Log
 import org.gisa.shout.models.Shout
 import org.fossify.messages.extensions.conversationsDB
 import org.fossify.messages.extensions.sessionsDb
+import org.fossify.messages.extensions.shoutAttachmentsDb
 import org.fossify.messages.extensions.shoutsDB
 import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.Attachment
 import org.fossify.messages.models.MessageAttachment
+import org.gisa.shout.models.ShoutAttachment
+import org.gisa.shout.services.UtilMisc
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -26,20 +29,27 @@ import java.util.UUID
  */
 
 
+// Glide: Show image from bytes, not file.
+// https://stackoverflow.com/questions/34588905/how-to-load-image-through-byte-array-using-glide
+
+
 class DataMessageUtils(val context: Context): IDecryptedContentHandler {
 
     private val sessionsDb = context.sessionsDb
+    private val shoutAttachmentsDb = context.shoutAttachmentsDb
 
     override suspend fun handleDecryptedMessage(bytes: ByteArray, shoutConversation: ShoutConversationRecord) {
         try {
 
+            // TODO: Handle other mimetypes besides jpg.
+
             Log.d("SHOUT", "Handling decrypted data message of ${bytes.count()} bytes.")
 
-            val inputStream = ByteArrayInputStream(bytes)
-            val savedFile = saveDecryptedAttachment(bytes)
-            val uriString = "file://${savedFile.toString()}"
+            val DUMMY_MIME_TYPE = "image/jpeg"
 
-            Log.d("SHOUT", "Saved file to ${savedFile.toString()}")
+            val newFilename = getNewFilename(DUMMY_MIME_TYPE)
+
+            val encryptedAttachmentId = saveDecryptedAttachment(bytes, DUMMY_MIME_TYPE, newFilename)
 
             val bitmap = getBitmapFromPayload(inputStream) ?: throw Error("Trouble getting bitmap from input stream")
 
@@ -50,13 +60,13 @@ class DataMessageUtils(val context: Context): IDecryptedContentHandler {
             val messageId = 0L       // TODO: What messageId should we actually use? How is it used later?
 
             val imageAttachment = Attachment(
-                id = 0,
+                id = encryptedAttachmentId,
                 messageId = messageId,
-                uriString = uriString,
-                mimetype = "image/jpeg", // TODO: Check
+                uriString = "#",
+                mimetype = DUMMY_MIME_TYPE,
                 width = bitmap.width,
                 height = bitmap.height,
-                filename = savedFile.toString()
+                filename = newFilename
             )
 
             val messageAttachment = MessageAttachment(
@@ -70,31 +80,30 @@ class DataMessageUtils(val context: Context): IDecryptedContentHandler {
             val conversation = context.conversationsDB.getConversationWithThreadId(threadId)
                 ?: throw Error("Couldn't find conversation for handling decrypted data message in threadId ${shoutConversation.threadId}")
 
-            // TODO: Start thinking about what photoUri is in context of Shout.
-            // TODO: Is photoUri actually not needed in Shout and was mistaken for attachment Uri?
-
-            val newShout = Shout.createNewShout(caption, shoutConversation, conversation.photoUri, messageAttachment, context, true)
+            val newShout = Shout.
+                createNewShout(caption, shoutConversation, conversation.photoUri, messageAttachment, context, true)
             updateDbWithNewShout(newShout)
 
         } catch(e: Error) {
             Log.d("SHOUT", "Data decryption error: ${e.message}")
             throw e
         }
-
-
     }
 
-//    fun getType(inputStream: InputStream): MediaType {
-//        return getMimetypeFromPayload(inputStream) ?: throw Error("Could not assign mimetype to incoming data message")
-//
-//    }
+    fun saveDecryptedAttachment(bytes: ByteArray, mimeType: String, filename: String): Long {
+        val newShoutAttachment = ShoutAttachment(
+            id = 0,
+            filename = filename,
+            date = System.currentTimeMillis(),
+            bytes = bytes,
+            mimetype = mimeType
+        )
+        return shoutAttachmentsDb.insertOrUpdate(newShoutAttachment)
+    }
 
-    fun saveDecryptedAttachment(bytes: ByteArray): File? {
-        val inputStream = ByteArrayInputStream(bytes)
-        val newFilename = "${UUID.randomUUID().toString()}.jpg"
-        val file = saveImageToDisk(bytes, newFilename)
-
-        return file
+    private fun getNewFilename(mimeType: String): String {
+        val suffix = mimeType.split("/")[1]
+        return "${UUID.randomUUID().toString()}.$suffix"
     }
 
 //    private fun getMimetypeFromPayload(inputStream: InputStream): MediaType? {

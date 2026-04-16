@@ -8,8 +8,9 @@ import androidx.room.PrimaryKey
 
 data class ShoutAttachment(
     @PrimaryKey(autoGenerate = true) val id: Long,
-    @ColumnInfo(name = "date") val date: Int,
-    @ColumnInfo("mimetype") val body: String,
+    @ColumnInfo(name = "date") val date: Long,
+    @ColumnInfo(name = "filename") val filename: String,
+    @ColumnInfo("mimetype") val mimetype: String,
     @ColumnInfo("bytes") val bytes: ByteArray
 
 ) {
@@ -21,7 +22,8 @@ data class ShoutAttachment(
 
         if (id != other.id) return false
         if (date != other.date) return false
-        if (body != other.body) return false
+        if (filename != other.filename) return false
+        if (mimetype != other.mimetype) return false
         if (!bytes.contentEquals(other.bytes)) return false
 
         return true
@@ -29,9 +31,11 @@ data class ShoutAttachment(
 
     override fun hashCode(): Int {
         var result = id.hashCode()
-        result = 31 * result + date
-        result = 31 * result + body.hashCode()
+        result = 31 * result + date.hashCode()
+        result = 31 * result + filename.hashCode()
+        result = 31 * result + mimetype.hashCode()
         result = 31 * result + bytes.contentHashCode()
         return result
     }
+
 }
