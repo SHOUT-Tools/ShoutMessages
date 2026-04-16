@@ -2,6 +2,7 @@ package org.fossify.messages.adapters
 
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.BitmapDrawable
@@ -417,46 +418,21 @@ class ThreadAdapter(
             .transform(transformation)
 
         if (isShout) {
+            // TODO: Potentially we treat differently, as a download rather than an in-table image
+
             val encryptedAttachmentId = attachment.id
             require(encryptedAttachmentId != null) { "Encrypted attachment ID not found." }
             val encryptedAttachment = root.context.shoutAttachmentsDb.getAttachmentWithId(encryptedAttachmentId)
 
-            var builder = Glide.with(root.context)
+            val builder = Glide.with(root.context)
                 .asBitmap()
                 .load(encryptedAttachment.bytes)
                 .apply(options)
-                .listener(object : RequestListener<Drawable> {
-                    override fun onLoadFailed(e: GlideException?, model: Any?, target: Target<Drawable>, isFirstResource: Boolean): Boolean {
-                        e?.also {
-                            Log.e("SHOUT", e.message!!)
-
-                            for (t in e.getRootCauses()) {
-                                Log.e("SHOUT", "Caused by", t)
-                            }
-
-                        }
-                        return false
-                    }
-                    override fun onResourceReady(dr: Drawable, a: Any, t: Target<Drawable>, d: DataSource, i: Boolean) = false
-                })
-
-            // limit attachment sizes to avoid causing OOM
-            var wantedAttachmentSize = Size(attachment.width, attachment.height)
-            if (wantedAttachmentSize.width > maxChatBubbleWidth) {
-                val newHeight = wantedAttachmentSize.height / (wantedAttachmentSize.width / maxChatBubbleWidth)
-                wantedAttachmentSize = Size(maxChatBubbleWidth.toInt(), newHeight.toInt())
-            }
-
-            builder = if (isTallImage) {
-                builder.override(wantedAttachmentSize.width, wantedAttachmentSize.width)
-            } else {
-                builder.override(wantedAttachmentSize.width, wantedAttachmentSize.height)
-            }
 
             try {
                 builder.into(imageView.attachmentImage)
-            } catch (ignore: Exception) {
-
+            } catch (e: Exception) {
+                throw e
             }
 
             imageView.attachmentImage.setOnClickListener {
