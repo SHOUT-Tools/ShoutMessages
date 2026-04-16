@@ -55,8 +55,9 @@ class ThreadAdapter(
     activity: SimpleActivity,
     recyclerView: MyRecyclerView,
     itemClick: (Any) -> Unit,
+    val isShout: Boolean,
     val isRecycleBin: Boolean,
-    val deleteMessages: (messages: List<Message>, toRecycleBin: Boolean, fromRecycleBin: Boolean) -> Unit
+    val deleteMessages: (messages: List<Message>, toRecycleBin: Boolean, fromRecycleBin: Boolean) -> Unit,
 ) : MyRecyclerViewListAdapter<ThreadItem>(activity, recyclerView, ThreadItemDiffCallback(), itemClick) {
     private var fontSize = activity.getTextSize()
 
@@ -415,60 +416,115 @@ class ThreadAdapter(
             .placeholder(placeholderDrawable)
             .transform(transformation)
 
-        var builder = Glide.with(root.context)
-            .load(uri)
-            .apply(options)
-            .listener(object : RequestListener<Drawable> {
-                override fun onLoadFailed(e: GlideException?, model: Any?, target: Target<Drawable>, isFirstResource: Boolean): Boolean {
-                    e?.also {
-                        Log.e("SHOUT", e.message!!)
+        if (isShout) {
+            val encryptedAttachmentId = attachment.id
+            require(encryptedAttachmentId != null) { "Encrypted attachment ID not found." }
+            val encryptedAttachment = root.context.shoutAttachmentsDb.getAttachmentWithId(encryptedAttachmentId)
 
-                        for (t in e.getRootCauses()) {
-                            Log.e("SHOUT", "Caused by", t)
+            var builder = Glide.with(root.context)
+                .asBitmap()
+                .load(encryptedAttachment.bytes)
+                .apply(options)
+                .listener(object : RequestListener<Drawable> {
+                    override fun onLoadFailed(e: GlideException?, model: Any?, target: Target<Drawable>, isFirstResource: Boolean): Boolean {
+                        e?.also {
+                            Log.e("SHOUT", e.message!!)
+
+                            for (t in e.getRootCauses()) {
+                                Log.e("SHOUT", "Caused by", t)
+                            }
+
                         }
-
+                        return false
                     }
+                    override fun onResourceReady(dr: Drawable, a: Any, t: Target<Drawable>, d: DataSource, i: Boolean) = false
+                })
 
+            // limit attachment sizes to avoid causing OOM
+            var wantedAttachmentSize = Size(attachment.width, attachment.height)
+            if (wantedAttachmentSize.width > maxChatBubbleWidth) {
+                val newHeight = wantedAttachmentSize.height / (wantedAttachmentSize.width / maxChatBubbleWidth)
+                wantedAttachmentSize = Size(maxChatBubbleWidth.toInt(), newHeight.toInt())
+            }
 
-                    // TODO: Reinstate this if we want
-                    // threadMessagePlayOutline.beGone()
-                    // threadMessageAttachmentsHolder.removeView(imageView.root)
-                    return false
-                }
-
-                override fun onResourceReady(dr: Drawable, a: Any, t: Target<Drawable>, d: DataSource, i: Boolean) = false
-            })
-
-        // limit attachment sizes to avoid causing OOM
-        var wantedAttachmentSize = Size(attachment.width, attachment.height)
-        if (wantedAttachmentSize.width > maxChatBubbleWidth) {
-            val newHeight = wantedAttachmentSize.height / (wantedAttachmentSize.width / maxChatBubbleWidth)
-            wantedAttachmentSize = Size(maxChatBubbleWidth.toInt(), newHeight.toInt())
-        }
-
-        builder = if (isTallImage) {
-            builder.override(wantedAttachmentSize.width, wantedAttachmentSize.width)
-        } else {
-            builder.override(wantedAttachmentSize.width, wantedAttachmentSize.height)
-        }
-
-        try {
-            builder.into(imageView.attachmentImage)
-        } catch (ignore: Exception) {
-
-        }
-
-        imageView.attachmentImage.setOnClickListener {
-            if (actModeCallback.isSelectable) {
-                holder.viewClicked(message)
+            builder = if (isTallImage) {
+                builder.override(wantedAttachmentSize.width, wantedAttachmentSize.width)
             } else {
-                activity.launchViewIntent(uri, mimetype, attachment.filename)
+                builder.override(wantedAttachmentSize.width, wantedAttachmentSize.height)
+            }
+
+            try {
+                builder.into(imageView.attachmentImage)
+            } catch (ignore: Exception) {
+
+            }
+
+            imageView.attachmentImage.setOnClickListener {
+                if (actModeCallback.isSelectable) {
+                    holder.viewClicked(message)
+                } else {
+                    activity.launchViewIntent(uri, mimetype, attachment.filename)
+                }
+            }
+            imageView.root.setOnLongClickListener {
+                holder.viewLongClicked()
+                true
             }
         }
-        imageView.root.setOnLongClickListener {
-            holder.viewLongClicked()
-            true
+        else {
+            var builder = Glide.with(root.context)
+                .load(uri)
+                .apply(options)
+                .listener(object : RequestListener<Drawable> {
+                    override fun onLoadFailed(e: GlideException?, model: Any?, target: Target<Drawable>, isFirstResource: Boolean): Boolean {
+                        e?.also {
+                            Log.e("SHOUT", e.message!!)
+
+                            for (t in e.getRootCauses()) {
+                                Log.e("SHOUT", "Caused by", t)
+                            }
+
+                        }
+                         threadMessagePlayOutline.beGone()
+                         threadMessageAttachmentsHolder.removeView(imageView.root)
+                        return false
+                    }
+
+                    override fun onResourceReady(dr: Drawable, a: Any, t: Target<Drawable>, d: DataSource, i: Boolean) = false
+                })
+
+            // limit attachment sizes to avoid causing OOM
+            var wantedAttachmentSize = Size(attachment.width, attachment.height)
+            if (wantedAttachmentSize.width > maxChatBubbleWidth) {
+                val newHeight = wantedAttachmentSize.height / (wantedAttachmentSize.width / maxChatBubbleWidth)
+                wantedAttachmentSize = Size(maxChatBubbleWidth.toInt(), newHeight.toInt())
+            }
+
+            builder = if (isTallImage) {
+                builder.override(wantedAttachmentSize.width, wantedAttachmentSize.width)
+            } else {
+                builder.override(wantedAttachmentSize.width, wantedAttachmentSize.height)
+            }
+
+            try {
+                builder.into(imageView.attachmentImage)
+            } catch (ignore: Exception) {
+
+            }
+
+            imageView.attachmentImage.setOnClickListener {
+                if (actModeCallback.isSelectable) {
+                    holder.viewClicked(message)
+                } else {
+                    activity.launchViewIntent(uri, mimetype, attachment.filename)
+                }
+            }
+            imageView.root.setOnLongClickListener {
+                holder.viewLongClicked()
+                true
+            }
         }
+
     }
 
     private fun setupVCardView(holder: ViewHolder, parent: LinearLayout, message: Message, attachment: Attachment) {

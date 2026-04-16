@@ -51,11 +51,7 @@ class DataMessageUtils(val context: Context): IDecryptedContentHandler {
 
             val encryptedAttachmentId = saveDecryptedAttachment(bytes, DUMMY_MIME_TYPE, newFilename)
 
-            val bitmap = getBitmapFromPayload(inputStream) ?: throw Error("Trouble getting bitmap from input stream")
-
-            Log.d("SHOUT", "Working with bitmap of ${bitmap.width} x ${bitmap.height}")
-
-            val caption = "Caption"
+            val caption = "Image"     // TODO: Can support this sin Shout sequence
 
             val messageId = 0L       // TODO: What messageId should we actually use? How is it used later?
 
@@ -64,8 +60,8 @@ class DataMessageUtils(val context: Context): IDecryptedContentHandler {
                 messageId = messageId,
                 uriString = "#",
                 mimetype = DUMMY_MIME_TYPE,
-                width = bitmap.width,
-                height = bitmap.height,
+                width = 0,          // This was originally calculated from a bitmap but we can do it later
+                height = 0,
                 filename = newFilename
             )
 
