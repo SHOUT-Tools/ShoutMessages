@@ -96,7 +96,7 @@ class TransportDecodingUtils(private val context: Context) {
 
             val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
 
-            Log.d("SHOUT", "Part $index came in of parent message $parentId. Status: ${completionState.toString()}")
+            Log.d("SHOUT", "Part $index came in of parent message $parentId. Status: ${completionState}")
 
             when (completionState) {
                 ShoutMessageCompletionStatus.CompleteStatus -> decodeMessageUsingShoutTransportMeta(transportMeta, phoneNumber, session?.id, threadId)

@@ -30,6 +30,10 @@ import com.bumptech.glide.load.resource.bitmap.FitCenter
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.RequestOptions
 import com.bumptech.glide.request.target.Target
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.fossify.commons.adapters.MyRecyclerViewListAdapter
 import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.commons.extensions.*
@@ -421,30 +425,42 @@ class ThreadAdapter(
             // TODO: Potentially we treat differently, as a download rather than an in-table image
 
             val encryptedAttachmentId = attachment.id
+
+            Log.d("SHOUT", "We need to display encrypted attachment ID $encryptedAttachmentId")
+
             require(encryptedAttachmentId != null) { "Encrypted attachment ID not found." }
-            val encryptedAttachment = root.context.shoutAttachmentsDb.getAttachmentWithId(encryptedAttachmentId)
 
-            val builder = Glide.with(root.context)
-                .asBitmap()
-                .load(encryptedAttachment.bytes)
-                .apply(options)
+            CoroutineScope(Dispatchers.IO).launch {
+                val encryptedAttachment = root.context.shoutAttachmentsDb.getAttachmentWithId(encryptedAttachmentId)
+                require(encryptedAttachment != null) { "Encrypted attachment can't be null" }
+                Log.d("SHOUT", "Bytes of the encrypted attachment: ${encryptedAttachment.bytes}")
 
-            try {
-                builder.into(imageView.attachmentImage)
-            } catch (e: Exception) {
-                throw e
-            }
+                withContext(Dispatchers.Main) {
+                    val builder = Glide.with(root.context)
+                        .asBitmap()
+                        .load(encryptedAttachment.bytes)
+                        .apply(options)
 
-            imageView.attachmentImage.setOnClickListener {
-                if (actModeCallback.isSelectable) {
-                    holder.viewClicked(message)
-                } else {
-                    activity.launchViewIntent(uri, mimetype, attachment.filename)
+                    try {
+                        builder.into(imageView.attachmentImage)
+                    } catch (e: Exception) {
+                        Log.d("SHOUT", "Glide error")
+                        Log.d("SHOUT", e.message!!)
+                        throw e
+                    }
+
+                    imageView.attachmentImage.setOnClickListener {
+                        if (actModeCallback.isSelectable) {
+                            holder.viewClicked(message)
+                        } else {
+                            activity.launchViewIntent(uri, mimetype, attachment.filename)
+                        }
+                    }
+                    imageView.root.setOnLongClickListener {
+                        holder.viewLongClicked()
+                        true
+                    }
                 }
-            }
-            imageView.root.setOnLongClickListener {
-                holder.viewLongClicked()
-                true
             }
         }
         else {

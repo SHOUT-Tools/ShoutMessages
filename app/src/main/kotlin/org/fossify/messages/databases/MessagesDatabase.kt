@@ -13,6 +13,7 @@ import org.fossify.messages.interfaces.ConversationsDao
 import org.fossify.messages.interfaces.DraftsDao
 import org.fossify.messages.interfaces.MessageAttachmentsDao
 import org.fossify.messages.interfaces.MessagesDao
+import org.fossify.messages.interfaces.ShoutAttachmentsDao
 import org.fossify.messages.interfaces.ShoutMessagePartsDao
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutsDao
@@ -27,6 +28,7 @@ import org.gisa.shout.encryption.KeystoreHelpers.getDatabasePassword
 import org.gisa.shout.handshake.Keystore
 import org.gisa.shout.handshake.KeystoreDAO
 import org.gisa.shout.models.Secret
+import org.gisa.shout.models.ShoutAttachment
 import org.gisa.shout.models.ShoutMessagePart
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.ratchets.RatchetsStates

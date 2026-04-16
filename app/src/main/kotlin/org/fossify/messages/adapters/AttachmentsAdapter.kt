@@ -173,6 +173,7 @@ class AttachmentsAdapter(
             .diskCacheStrategy(DiskCacheStrategy.NONE)
             .transform(CenterCrop(), RoundedCorners(roundedCornersRadius))
 
+
         Glide.with(binding.thumbnail)
             .load(attachment.uri)
             .transition(DrawableTransitionOptions.withCrossFade())

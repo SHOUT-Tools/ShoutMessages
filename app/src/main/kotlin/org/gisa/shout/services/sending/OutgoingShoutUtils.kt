@@ -2,6 +2,7 @@ package org.gisa.shout.services.sending
 
 import android.content.Context
 import android.provider.Telephony.Threads
+import android.util.Log
 import com.klinker.android.send_message.Settings
 import org.fossify.commons.R
 import org.fossify.commons.extensions.showErrorToast
@@ -155,11 +156,13 @@ class OutgoingShoutUtils(val context: Context) {
     ) {
 
         try {
-            val attachment = attachments[0] // TODO: More than one attachment goes out
+            val attachment = attachments[0] // TODO: Support multiple attachments
 
             val uri = attachment.getUri()
             context.contentResolver.openInputStream(uri)?.use {
                 val bytes = it.readBytes()
+
+                Log.d("SHOUT", "Sending attachment of ${bytes.count()} bytes")
 
                 val shoutTextsEncodingAttachment = transportEncodingUtils
                     .encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, addresses.first())
@@ -168,7 +171,7 @@ class OutgoingShoutUtils(val context: Context) {
                     messagingUtils.sendSmsMessage(
                         text = text,
                         addresses = addresses.toSet(),
-                        subId = settings.subscriptionId,
+                        subId = subId, // TODO: Or settings.subscriptionId?
                         requireDeliveryReport = settings.deliveryReports,
                         messageId = messageId
                     )

@@ -63,17 +63,17 @@ class DecryptedMessageUtils(val context: Context) {
 
         val payloadBytes = decryptedBytes.drop(2) .toByteArray()
         
-        val shoutConversation = ShoutConversationRecord(
+        val conversationRecord = ShoutConversationRecord(
             threadId = threadId,
             phoneNumber = phoneNumber,
             session = session     // The only time a blank session is OK is if we are still handshaking.
         )
 
-        if (isPrototypeMode && shoutConversation.session == null) {
+        if (isPrototypeMode && conversationRecord.session == null) {
             throw Error("In prototype mode we always need a Session and there's no session to assign the Shout")
         }
 
-        assignMessageToAppropriateHandler(payloadBytes, category, shoutConversation)
+        assignMessageToAppropriateHandler(payloadBytes, category, conversationRecord)
     }
 
     // TODO: DRY

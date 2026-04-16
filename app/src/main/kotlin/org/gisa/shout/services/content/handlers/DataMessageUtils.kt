@@ -28,11 +28,6 @@ import java.util.UUID
  *
  */
 
-
-// Glide: Show image from bytes, not file.
-// https://stackoverflow.com/questions/34588905/how-to-load-image-through-byte-array-using-glide
-
-
 class DataMessageUtils(val context: Context): IDecryptedContentHandler {
 
     private val sessionsDb = context.sessionsDb
@@ -40,7 +35,6 @@ class DataMessageUtils(val context: Context): IDecryptedContentHandler {
 
     override suspend fun handleDecryptedMessage(bytes: ByteArray, shoutConversation: ShoutConversationRecord) {
         try {
-
             // TODO: Handle other mimetypes besides jpg.
 
             Log.d("SHOUT", "Handling decrypted data message of ${bytes.count()} bytes.")
@@ -50,6 +44,8 @@ class DataMessageUtils(val context: Context): IDecryptedContentHandler {
             val newFilename = getNewFilename(DUMMY_MIME_TYPE)
 
             val encryptedAttachmentId = saveDecryptedAttachment(bytes, DUMMY_MIME_TYPE, newFilename)
+
+            Log.d("SHOUT", "Saved decrypted attachment $newFilename in attachment ID $encryptedAttachmentId")
 
             val caption = "Image"     // TODO: Can support this sin Shout sequence
 
