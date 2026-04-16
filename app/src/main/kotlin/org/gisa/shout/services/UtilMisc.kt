@@ -1,4 +1,4 @@
-package org.gisa.shout
+package org.gisa.shout.services
 
 import android.Manifest
 import android.app.Activity
@@ -11,13 +11,13 @@ import android.util.Base64
 import android.widget.Button
 import androidx.annotation.ColorInt
 import androidx.core.content.ContextCompat
+import org.gisa.shout.Constants
 import java.nio.charset.StandardCharsets
 import java.text.MessageFormat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.Random
-
 
 object UtilMisc {
 
@@ -160,7 +160,8 @@ object UtilMisc {
         // This enables the paste menu item, since the clipboard contains plain text.
         if (!(clipboard.hasPrimaryClip())) {
             btnPaste.setEnabled(false)
-        } else btnPaste.setEnabled(clipboard.getPrimaryClipDescription()!!.hasMimeType(ClipDescription.MIMETYPE_TEXT_PLAIN))
+        } else btnPaste.setEnabled(clipboard.getPrimaryClipDescription()!!.hasMimeType(
+            ClipDescription.MIMETYPE_TEXT_PLAIN))
     }
 
     fun hexToInt(hexString: String?): Int {

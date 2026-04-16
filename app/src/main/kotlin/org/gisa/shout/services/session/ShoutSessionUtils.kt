@@ -15,7 +15,7 @@ import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.models.Conversation
 import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
-import org.gisa.shout.UtilMisc
+import org.gisa.shout.services.UtilMisc
 import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId

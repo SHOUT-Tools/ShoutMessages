@@ -13,12 +13,12 @@ import org.fossify.messages.extensions.shoutMessagePartsDB
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutsDB
 import org.fossify.messages.models.Message
-import org.fossify.messages.models.shout.Shout
+import org.gisa.shout.models.Shout
 import org.fossify.messages.models.shout.ShoutOngoingStatus
 import org.fossify.messages.models.shout.ShoutTransportMeta
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants
-import org.gisa.shout.UtilMisc
+import org.gisa.shout.services.UtilMisc
 import org.gisa.shout.models.ShoutMessageCompletionStatus
 import org.gisa.shout.models.ShoutMessagePart
 import org.gisa.shout.models.ShoutSessionId

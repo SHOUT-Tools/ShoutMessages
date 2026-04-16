@@ -7,7 +7,7 @@ import org.fossify.messages.models.shout.ShoutOngoingStatus
 import org.fossify.messages.models.shout.ShoutTransportMeta
 import org.gisa.shout.Constants
 import org.gisa.shout.Constants.MAX_CONTENT_BYTES_PER_PART
-import org.gisa.shout.UtilMisc
+import org.gisa.shout.services.UtilMisc
 import org.gisa.shout.models.ShoutMessagePart
 import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.content.handlers.ShoutSMSCategory
@@ -134,4 +134,3 @@ class TransportEncodingUtils(context: Context) {
     }
 
 }
-

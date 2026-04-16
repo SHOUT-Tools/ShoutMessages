@@ -56,7 +56,6 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.commons.dialogs.FeatureLockedDialog
@@ -112,7 +111,6 @@ import org.fossify.commons.models.SimpleContact
 import org.fossify.commons.views.MyRecyclerView
 import org.fossify.messages.BuildConfig
 import org.fossify.messages.R
-import org.fossify.messages.activities.shout.MainActivityViewModel
 import org.fossify.messages.activities.shout.PrepareImageActivity
 import org.fossify.messages.activities.shout.ThreadActivityViewModel
 import org.fossify.messages.adapters.AttachmentsAdapter
@@ -211,14 +209,12 @@ import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
 import kotlin.getValue
-import org.fossify.messages.models.shout.Shout
+import org.gisa.shout.models.Shout
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
-import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.gisa.shout.handshake.HandshakeEvent
-import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.TransportDecodingUtils
 import org.gisa.shout.services.codec.TransportEncodingUtils
 import org.gisa.shout.services.images.ImageUtils

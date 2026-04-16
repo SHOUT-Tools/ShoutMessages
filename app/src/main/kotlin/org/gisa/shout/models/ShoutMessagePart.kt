@@ -1,25 +1,14 @@
 package org.gisa.shout.models
 
-import androidx.room.Entity
 import androidx.room.ColumnInfo
+import androidx.room.Entity
 import androidx.room.PrimaryKey
-import org.fossify.messages.models.shout.ShoutTransportMeta
 import org.fossify.messages.models.shout.ShoutOngoingStatus
+import org.fossify.messages.models.shout.ShoutTransportMeta
 import org.gisa.shout.Constants
-import org.gisa.shout.UtilMisc
-import org.gisa.shout.UtilMisc.toHexStringWith
+import org.gisa.shout.services.UtilMisc
+import org.gisa.shout.services.UtilMisc.toHexStringWith
 import java.text.MessageFormat
-
-/*
-Class to hold a single message part, sent via a single text
-Defined by index, and linked to a single image id.
-
-// TODO: Double check these, esp. regards Resend. Handle termination status in situations where it's resending and thus in another character slot
-TODO: Check if the Shout protocol needs to be updated to handle the new encryption. Length, ids, ??
-TODO: What happens if we are both resending and terminating? Or am I confusing resend with resend request?
-TODO: Should this also keep track of media type flag (0 or 1) and make sure that is separate from text content?
-
-*/
 
 @Entity(tableName = "message_parts")
 data class ShoutMessagePart(

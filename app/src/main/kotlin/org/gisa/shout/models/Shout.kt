@@ -1,4 +1,4 @@
-package org.fossify.messages.models.shout
+package org.gisa.shout.models
 
 import android.content.Context
 import android.provider.Telephony
@@ -12,11 +12,8 @@ import org.fossify.messages.messaging.MessagingUtils
 import org.fossify.messages.models.IChatMessage
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.MessageAttachment
-import org.gisa.shout.UtilMisc
-import org.gisa.shout.models.ShoutSessionId
+import org.gisa.shout.services.UtilMisc
 import org.gisa.shout.services.content.handlers.ShoutConversationRecord
-
-// TODO: Make sure photoUri works correctly. Is this to blame for offputting + icon?
 
 @Entity(tableName = "shouts")
 

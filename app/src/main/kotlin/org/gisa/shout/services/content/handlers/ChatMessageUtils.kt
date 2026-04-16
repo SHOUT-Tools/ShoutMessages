@@ -5,7 +5,7 @@ import org.fossify.messages.extensions.conversationsDB
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutsDB
 import org.fossify.messages.helpers.refreshMessages
-import org.fossify.messages.models.shout.Shout
+import org.gisa.shout.models.Shout
 
 /**
  * ContentMessageUtils

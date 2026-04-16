@@ -5,7 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.Log
 //import org.apache.tika.config.TikaConfig
-import org.fossify.messages.models.shout.Shout
+import org.gisa.shout.models.Shout
 import org.fossify.messages.extensions.conversationsDB
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutsDB

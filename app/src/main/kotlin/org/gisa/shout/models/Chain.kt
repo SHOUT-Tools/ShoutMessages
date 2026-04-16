@@ -4,8 +4,6 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-// TODO: Set up foreign key relationship.
-
 @Entity(tableName = "chains")
 class Chain(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,

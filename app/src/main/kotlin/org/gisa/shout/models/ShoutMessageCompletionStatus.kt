@@ -5,4 +5,3 @@ sealed class ShoutMessageCompletionStatus {
     data class IncompleteStillAwaitingFinishMarkerStatus(val numParts: Int, val lastPartReceived: Long) : ShoutMessageCompletionStatus()
     data class IncompleteFinishedWithMissingParts(val numParts: Int, val lastPartReceived: Long, val missingPartsIndices: List<Int>) : ShoutMessageCompletionStatus()
 }
-

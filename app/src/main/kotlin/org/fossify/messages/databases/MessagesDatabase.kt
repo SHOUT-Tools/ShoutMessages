@@ -1,13 +1,10 @@
 package org.fossify.messages.databases
 
 import android.content.Context
-import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
-import androidx.room.migration.Migration
-import androidx.sqlite.db.SupportSQLiteDatabase
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 import org.fossify.messages.BuildConfig
 import org.fossify.messages.helpers.Converters
@@ -25,7 +22,7 @@ import org.fossify.messages.models.Draft
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.MessageAttachment
 import org.fossify.messages.models.RecycleBinMessage
-import org.fossify.messages.models.shout.Shout
+import org.gisa.shout.models.Shout
 import org.gisa.shout.encryption.KeystoreHelpers.getDatabasePassword
 import org.gisa.shout.handshake.Keystore
 import org.gisa.shout.handshake.KeystoreDAO
@@ -45,6 +42,7 @@ import org.gisa.shout.ratchets.RatchetsStatesDao
         Message::class,
         RecycleBinMessage::class,
         Draft::class,
+        ShoutAttachment::class,
         ShoutMessagePart::class,
         Shout::class,
         ShoutSession::class,
@@ -75,6 +73,8 @@ abstract class MessagesDatabase : RoomDatabase() {
     abstract fun MessagesDao(): MessagesDao
 
     abstract fun ShoutsDao(): ShoutsDao
+
+    abstract fun ShoutAttachmentsDao(): ShoutAttachmentsDao
 
     abstract fun DraftsDao(): DraftsDao
 
