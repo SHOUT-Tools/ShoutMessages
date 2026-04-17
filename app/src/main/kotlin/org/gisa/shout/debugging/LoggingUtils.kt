@@ -1,7 +1,6 @@
 package org.gisa.shout.debugging
 
 import android.content.Context
-import android.util.Log
 import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.crashlytics
 
@@ -11,13 +10,7 @@ const val TAG_SHOUT = "SHOUT"
 
 class LoggingUtils(context: Context) {
 
-    fun logHandshake(text: String) {
-        Log.d(TAG_HANDSHAKE_STATE, text)
-        logShoutProblem(text)
-    }
-
-    fun logShoutProblem(text: String) {
-        Log.d(TAG_SHOUT, text)
+    fun log(text: String) {
         Firebase.crashlytics.log(text)
     }
 

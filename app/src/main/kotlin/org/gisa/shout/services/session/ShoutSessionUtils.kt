@@ -102,12 +102,12 @@ class ShoutSessionUtils(val context: Context) {
             true -> "We are establishing a Shout Session while inviting $standardizedPhoneNumber to chat."
             false -> "We are establishing a Shout session while accepting an invitation from $standardizedPhoneNumber to chat."
         }
-        loggingUtils.logHandshake(logText)
+        loggingUtils.log(logText)
 
         val preexistingSession = getPreexistingSession(standardizedPhoneNumber, context)
 
         if (preexistingSession != null) {
-            loggingUtils.logHandshake( "Tried to start a Shout conversation but a session existed already.")
+            loggingUtils.log( "Tried to start a Shout conversation but a session existed already.")
             preexistingSession.id?.also {
                 clearOldSession(it)
                 establishWithContact(isInviter, rawPhoneNumber)
@@ -158,7 +158,7 @@ class ShoutSessionUtils(val context: Context) {
     }
 
     suspend fun clearOldSession(oldId: ShoutSessionId) {
-        loggingUtils.logHandshake("Clearing old session.")
+        loggingUtils.log("Clearing old session.")
         sessionsDb.deleteShoutSession(oldId)
     }
 

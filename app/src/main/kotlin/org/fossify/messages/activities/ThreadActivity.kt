@@ -1375,7 +1375,6 @@ class ThreadActivity : SimpleActivity() {
             markThreadMessagesUnread(threadId)
             runOnUiThread {
                 finish()
-                Log.d("SHOUT", "Mark as unread")
                 bus?.post(Events.RefreshMessages())
             }
         }
@@ -2392,9 +2391,6 @@ class ThreadActivity : SimpleActivity() {
         try {
             val filename = getShoutImageFilename()
             val newUri = imageUtils.saveShoutPreparedImageLocally(filename, processedBitmap)
-
-            Log.d("SHOUT", "Preparing Shout attachment $filename")
-
             addAttachment(newUri)
         }
         catch(e: Exception) {

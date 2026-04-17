@@ -3,7 +3,6 @@ package org.gisa.shout.services.content.handlers
 import android.content.Context
 import android.util.Base64
 import android.util.Base64.NO_WRAP
-import android.util.Log
 import org.fossify.commons.extensions.toast
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.loggingUtils
@@ -58,7 +57,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
             require(shoutSession?.id != null) { throw Error("Couldn't find the session ID needed to handle a handshake message") }
         }
 
-        loggingUtils.logHandshake("Received incoming handshake event: $decoded")
+        loggingUtils.log("Received incoming handshake event: $decoded")
 
         when (decoded) {
             is ShoutEncodableHandshakeMessage.InvitationToShout ->  handleIncomingInvitation(decoded, phoneNumber)
@@ -87,7 +86,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
 //        val name = standardizedPhoneNumber // TODO: Try to get actual name from Contacts
 //        notifyUserOfInvitation(message, phoneNumber, newSessionId, name) // with notification action for entering handshake activity
 
-        loggingUtils.logHandshake("Received invitation.")
+        loggingUtils.log("Received invitation.")
     }
 
     /**
@@ -96,7 +95,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
     private suspend fun handleIncomingPublicKey(message: ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionIdentifier, shoutSession: ShoutSession) {
         stashRemoteKeyAndAgreeOnSecret(message.key, shoutSession)
         val updatedSession = updateSessionWithPublicKeyCameIn(shoutSession, message.sessionIdentifier)
-        loggingUtils.logHandshake("Received public key and session identifier.")
+        loggingUtils.log("Received public key and session identifier.")
         if (shoutSession.isInvitee()) {
             if (verifyInvitersPublicKeyMatchesInvitation(shoutSession.invitationHash, message.key)) {
                 postPublicKeyCameIn(updatedSession)
@@ -120,9 +119,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
             return newHash.contentEquals(originalHash)
         }
         catch(e: Exception) {
-            e.message?.also {
-                Log.d("SHOUT", it)
-            }
+            loggingUtils.logShoutProblem(e.message ?: "Something went wrong in verification")
             return false
         }
     }
@@ -140,7 +137,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
     // TODO: Think about how to handle situations where there is already a handshake in progress.
 
     private fun notifyUserOfInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, sessionId: ShoutSessionId, name: String) {
-        loggingUtils.logHandshake("Notifying user of invitation to Shout")
+        loggingUtils.log("Notifying user of invitation to Shout")
         notificationUtils.notifyUserOfInvitationToShout(
             message,
             phoneNumber,
@@ -160,7 +157,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
 
     private fun postVerificationFailure(session: ShoutSession) {
         val newEvent = HandshakeEvent.PublicKeyFailedVerification(session.id!!)
-        loggingUtils.logHandshake("The public key failed authentication")
+        loggingUtils.log("The public key failed authentication")
         context.toast("The public key failed authentication")
         postToEventBus(newEvent)
     }

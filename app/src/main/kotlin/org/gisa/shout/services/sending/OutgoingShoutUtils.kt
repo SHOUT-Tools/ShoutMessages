@@ -162,8 +162,6 @@ class OutgoingShoutUtils(val context: Context) {
             context.contentResolver.openInputStream(uri)?.use {
                 val bytes = it.readBytes()
 
-                Log.d("SHOUT", "Sending attachment of ${bytes.count()} bytes")
-
                 val shoutTextsEncodingAttachment = transportEncodingUtils
                     .encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, addresses.first())
 

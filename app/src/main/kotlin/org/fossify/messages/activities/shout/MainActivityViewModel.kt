@@ -53,7 +53,7 @@ class MainActivityViewModel: ViewModel() {
     suspend fun replyToMissedHandshakes(session: ShoutSession) {
         val state = session.getSessionState()
         if (state == ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY) {
-            loggingUtils.logHandshake("While we were asleep, a public key came in.")
+            loggingUtils.log("While we were asleep, a public key came in.")
             outgoingHandshakeUtils.sendPublicKey(session)
         }
         refreshMessages()

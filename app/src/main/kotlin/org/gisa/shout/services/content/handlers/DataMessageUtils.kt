@@ -37,15 +37,11 @@ class DataMessageUtils(val context: Context): IDecryptedContentHandler {
         try {
             // TODO: Handle other mimetypes besides jpg.
 
-            Log.d("SHOUT", "Handling decrypted data message of ${bytes.count()} bytes.")
-
             val DUMMY_MIME_TYPE = "image/jpeg"
 
             val newFilename = getNewFilename(DUMMY_MIME_TYPE)
 
             val encryptedAttachmentId = saveDecryptedAttachment(bytes, DUMMY_MIME_TYPE, newFilename)
-
-            Log.d("SHOUT", "Saved decrypted attachment $newFilename in attachment ID $encryptedAttachmentId")
 
             val caption = "Image"     // TODO: Can support this sin Shout sequence
 
@@ -77,7 +73,6 @@ class DataMessageUtils(val context: Context): IDecryptedContentHandler {
             updateDbWithNewShout(newShout)
 
         } catch(e: Error) {
-            Log.d("SHOUT", "Data decryption error: ${e.message}")
             throw e
         }
     }

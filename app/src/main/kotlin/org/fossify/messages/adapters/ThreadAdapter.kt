@@ -426,8 +426,6 @@ class ThreadAdapter(
 
             val encryptedAttachmentId = attachment.id
 
-            Log.d("SHOUT", "We need to display encrypted attachment ID $encryptedAttachmentId")
-
             CoroutineScope(Dispatchers.IO).launch {
                 val encryptedAttachment = root.context.shoutAttachmentsDb.getAttachmentWithId(encryptedAttachmentId!!)
 

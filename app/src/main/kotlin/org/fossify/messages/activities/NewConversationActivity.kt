@@ -350,7 +350,7 @@ class NewConversationActivity : SimpleActivity() {
                 if (preexistingSession != null) {
 //                    returnToPreexistingSession(preexistingSession, name)
                     askToReplaceSession(preexistingSession, name)
-                    loggingUtils.logHandshake( "Tried to start a Shout session with $standardizedPhoneNumber but one was there already")
+                    loggingUtils.log( "Tried to start a Shout session with $standardizedPhoneNumber but one was there already")
                 }
 
                 val newSessionId = shoutSessionUtils.establishWithContact(true,  standardizedPhoneNumber) ?: throw Error("Could not create new session ID for invitation")

@@ -153,7 +153,7 @@ class OutgoingHandshakeUtils(val context: Context) {
         when(event) {
             is HandshakeEvent.PublicKeyCameIn -> {
                 if (event.session.isInviter() && !event.session.localUserHasSentPublicKey) {
-                    loggingUtils.logHandshake("I'd better reply to this public key that came in.")
+                    loggingUtils.log("I'd better reply to this public key that came in.")
                     sendPublicKey(event.session)
                 }
             }

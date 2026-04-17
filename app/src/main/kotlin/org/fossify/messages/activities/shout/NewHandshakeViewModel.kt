@@ -224,7 +224,6 @@ class NewHandshakeViewModel: ViewModel() {
     // TODO: Support error state but do this outside the view Model.
     suspend fun handleSmsFailedSending(text: String?, address: String?) {
         // TODO: Crashlytics report
-        Log.d("SHOUT", "SMS failed to send, resending")
         if (text != null && address != null) {
             outgoingHandshakeUtils!!.resend(text, address)
         }

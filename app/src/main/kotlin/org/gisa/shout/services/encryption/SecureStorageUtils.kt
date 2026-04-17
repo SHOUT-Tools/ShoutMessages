@@ -91,7 +91,6 @@ class SecureStorageUtils(val context: Context) {
     fun putLongtermRemotePublicKeyForConvo(publicKey: Curve25519PublicKey, sessionId: ShoutSessionId) {
 //        val bytes = publicKey.bytes
 //        putKeyBytes(ShoutKeyType.PUBLIC_KEY_REMOTE_LONGTERM, bytes, sessionId)
-        Log.d("Keystore", "putLongtermRemotePublicKeyForConvo $sessionId")
         Keystore.get(context, sessionId)?.let {
             it.remotePublicKey = publicKey.bytes
             it.update(context)
@@ -121,18 +120,11 @@ class SecureStorageUtils(val context: Context) {
         putKeyString(ShoutKeyType.MESSAGE_KEY, asBase64, sessionId)
     }
 
+    // TODO: Still used?
     fun getLatestMessageKey(sessionId: ShoutSessionId): SecretKey {
-        if (Constants.PROTOTYPE_MODE) {
-            Log.d("SHOUT", "Warning: Shout is running in prototype mode, with no forward or backward security, always using the same key.")
-            val messageKeyEncodedBase64 = Constants.PROTOTYPE_MESSAGE_KEY
-            val decoded = keyUtils.decode(messageKeyEncodedBase64)
-            return SecretKeySpec(decoded, "AES")
-        }
-        else {
-            val messageKeyEncodedBase64 = getKeyString(ShoutKeyType.MESSAGE_KEY, sessionId) ?: throw Error("Could not get latest message key")
-            val decoded = keyUtils.decode(messageKeyEncodedBase64)
-            return SecretKeySpec(decoded, "AES")
-        }
+        val messageKeyEncodedBase64 = getKeyString(ShoutKeyType.MESSAGE_KEY, sessionId) ?: throw Error("Could not get latest message key")
+        val decoded = keyUtils.decode(messageKeyEncodedBase64)
+        return SecretKeySpec(decoded, "AES")
     }
 
     fun getTestKey(sessionId: ShoutSessionId): String? {

@@ -4,10 +4,6 @@ import android.Manifest
 import java.util.Arrays
 
 object Constants {
-    val PROTOTYPE_MODE = true
-
-    // Absolutely do not ever use this in real-world situations.
-    val PROTOTYPE_MESSAGE_KEY = "ky3d2zK6DGomYLZHHWPfNkCaoka1bTYMVsUF6RgXa/g="
 
     // DEBUG FLAGS
     var DEBUG_DROP_SMS_PCT: Float = 0.0f // CONFIRM 0.0f for production!

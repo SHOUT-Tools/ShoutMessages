@@ -76,7 +76,6 @@ class NotificationUtils(val context: Context) {
             sessionId: ShoutSessionId?
         ) {
 
-        Log.d("Shout", "Notifying user of invitation to Shout")
         val sender = phoneNumber // TODO: Make this smarter
         val channelId = Constants.SHOUT_HANDSHAKE_CHANNEL
         createChannel(channelId, "Handshake request")

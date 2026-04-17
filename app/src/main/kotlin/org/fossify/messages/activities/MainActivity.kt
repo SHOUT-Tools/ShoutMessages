@@ -805,7 +805,7 @@ class MainActivity : SimpleActivity() {
                 initMessenger()
             }
             else -> {
-                loggingUtils.logHandshake("Handshake event on the MainActivity: ${event.toString()}")
+                loggingUtils.log("Handshake event on the MainActivity: ${event.toString()}")
                 lifecycleScope.launch {
                     eventUtils.handleEvent(event) {
                         initMessenger()
