@@ -119,7 +119,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
             return newHash.contentEquals(originalHash)
         }
         catch(e: Exception) {
-            loggingUtils.logShoutProblem(e.message ?: "Something went wrong in verification")
+            loggingUtils.log(e.message ?: "Something went wrong in verification")
             return false
         }
     }

@@ -50,7 +50,6 @@ class DecryptedMessageUtils(val context: Context) {
     val errorMessageUtils = context.errorMessageUtils
     val dataMessageUtils = context.dataMessageUtils
     val contentMessageUtils = context.chatMessageUtils
-    val isPrototypeMode = Constants.PROTOTYPE_MODE
 
     suspend fun handleFreshlyDecryptedMessage(decryptedBytes: ByteArray, phoneNumber: String, threadId: ThreadId, sessionId: ShoutSessionId) {
         val contentMeta = ContentMeta.decodeAtStartOfBody(decryptedBytes)
@@ -68,10 +67,6 @@ class DecryptedMessageUtils(val context: Context) {
             phoneNumber = phoneNumber,
             session = session     // The only time a blank session is OK is if we are still handshaking.
         )
-
-        if (isPrototypeMode && conversationRecord.session == null) {
-            throw Error("In prototype mode we always need a Session and there's no session to assign the Shout")
-        }
 
         assignMessageToAppropriateHandler(payloadBytes, category, conversationRecord)
     }

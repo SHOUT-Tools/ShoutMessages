@@ -105,8 +105,8 @@ class TransportDecodingUtils(private val context: Context) {
         } catch(e: Exception) {
             val errText = e.message ?: "Something went wrong in decoding this message."
 
-            loggingUtils.logShoutProblem(errText)
-            loggingUtils.logShoutProblem("Message from $phoneNumber was: $message")
+            loggingUtils.log(errText)
+            loggingUtils.log("Message from $phoneNumber was: $message")
 
         }
     }
