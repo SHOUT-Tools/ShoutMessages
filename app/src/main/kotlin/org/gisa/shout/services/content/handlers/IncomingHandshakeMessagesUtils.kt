@@ -134,8 +134,6 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         return session
     }
 
-    // TODO: Think about how to handle situations where there is already a handshake in progress.
-
     private fun notifyUserOfInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, sessionId: ShoutSessionId, name: String) {
         loggingUtils.log("Notifying user of invitation to Shout")
         notificationUtils.notifyUserOfInvitationToShout(
@@ -194,11 +192,6 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         }
     }
 
-    // Begin: Edge cases
-
-    private fun returnToExistingHandshakeUI(message: ShoutEncodableHandshakeMessage, session: ShoutSession, phoneNumber: String) {
-        TODO("Return to existing handshake")
-    }
 
     // Begin verification code
 

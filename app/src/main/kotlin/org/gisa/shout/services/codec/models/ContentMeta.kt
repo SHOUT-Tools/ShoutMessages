@@ -14,8 +14,6 @@ import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 class ContentMeta(val length: Int, val category: ShoutSMSCategory) {
 
     private fun encodeMessageLength(): ByteArray {
-        // TODO: Operator Foundation will give us the real implementation of this. This is a simplified take on this
-
         val lengthAsBytes = length.toByte()
         val lengthArray = byteArrayOf(lengthAsBytes)
         return lengthArray
@@ -34,8 +32,7 @@ class ContentMeta(val length: Int, val category: ShoutSMSCategory) {
         const val LENGTH_BYTE_POSITION = 0 // Note that in Shout 2.0 the length bytes will be variable length.
         const val PURPOSE_BYTE_POSITION = 1
 
-        // TODO: Add length feature. Disabled right now for demo purposes.
-        // TODO: Combine multiple Shout chat, ratchet and control messages in complete encrypted string
+        // TODO: Combine multiple Shout chat, ratchet and control messages in complete encrypted string bundle
 
         fun prependWithPlainBytes(plaintextBytes: ByteArray, category: ShoutSMSCategory): ByteArray {
             val lengthOfPlaintextBytes = plaintextBytes.size
@@ -44,13 +41,9 @@ class ContentMeta(val length: Int, val category: ShoutSMSCategory) {
         }
 
         fun unhitchFromPlainbytes(combinedPlaintextBody: ByteArray): ByteArray {
-            // TODO: In shout 2.0 these will be variable length bytes but for now content meta is just two bytes.
-
             return combinedPlaintextBody.drop(2).toByteArray()
 
         }
-
-        // TODO: In Shout 2.0 these will be variable bytes
 
         fun decodeAtStartOfBody(byteArray: ByteArray): ContentMeta {
             val lengthByte = byteArray[LENGTH_BYTE_POSITION]

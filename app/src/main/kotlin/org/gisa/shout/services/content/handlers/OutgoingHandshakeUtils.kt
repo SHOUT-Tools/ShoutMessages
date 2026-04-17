@@ -16,7 +16,7 @@ import org.operatorfoundation.madh.SessionIdentifier
 
 
 interface EncodableShoutMessage {
-    fun toBytesForSending(): ByteArray      // TODO: Right?
+    fun toBytesForSending(): ByteArray
 }
 
 sealed class ShoutHandshakeAction {
@@ -82,8 +82,6 @@ class OutgoingHandshakeUtils(val context: Context) {
         val encodedHandshakeMessage = handshakeMessage.toBytesForSending()
 
         val readyToSend = Base64.encodeToString(encodedHandshakeMessage, Base64.NO_WRAP)
-
-        // TODO: Any obfuscation
 
         outgoingShoutUtils.sendHandshakeMessage(
             readyToSend,

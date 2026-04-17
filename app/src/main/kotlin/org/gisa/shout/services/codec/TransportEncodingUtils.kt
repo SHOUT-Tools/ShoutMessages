@@ -50,8 +50,6 @@ class TransportEncodingUtils(context: Context) {
         )
         val ciphertext = encryptionUtils.encrypt(plainTextMessage, address)
 
-        // TODO: Validate byte array size here? Is it supposed to be padded or what?
-
         val chunks = breakEncryptedBytesIntoChunks(ciphertext)
 
         // A buffer ID represents a single message that can be split up on this phone, sent and then recombined on the other phone. Might rename it to something like parentMessageID, or completeMessageID or recombinedMessageID...
@@ -120,8 +118,8 @@ class TransportEncodingUtils(context: Context) {
             index = 0,
             content = ciphertext,
             direction = Constants.MESSAGE_DIRECTION_OUTGOING,
-            phone = phoneNumber,        // TODO: Needed? It's the sender.
-            isResend = false            // TODO: Implement.
+            phone = phoneNumber,
+            isResend = false
         )
         return annotated.toReadyToSendString
     }

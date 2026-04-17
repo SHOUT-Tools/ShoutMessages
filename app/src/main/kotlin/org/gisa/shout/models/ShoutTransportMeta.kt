@@ -31,7 +31,7 @@ data class ShoutTransportMeta(
     val isResend: Boolean = false
 ) {
     val BASE_METADATA_LENGTH = 6
-    private val RESEND_FLAG = ">"  // TODO: Is that correct?
+    private val RESEND_FLAG = ">"
 
     init {
         require (bufferId in 0..255)

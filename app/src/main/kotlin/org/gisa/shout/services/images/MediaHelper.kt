@@ -16,7 +16,7 @@ class ImageUtils(val context: Context) {
 
     private val contentResolver = context.contentResolver
 
-    // TODO: Make sure the image is actually small on disk.
+    // TODO: Support WebP
     fun saveShoutPreparedImageLocally(filename: String?, bitmap: Bitmap): Uri {
         try {
             val imageUri: Uri?

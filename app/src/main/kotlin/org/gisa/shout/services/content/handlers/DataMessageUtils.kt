@@ -43,9 +43,9 @@ class DataMessageUtils(val context: Context): IDecryptedContentHandler {
 
             val encryptedAttachmentId = saveDecryptedAttachment(bytes, DUMMY_MIME_TYPE, newFilename)
 
-            val caption = "Image"     // TODO: Can support this sin Shout sequence
+            val caption = "Image"     // TODO: This will come from a text message in the Shout bundle
 
-            val messageId = 0L       // TODO: What messageId should we actually use? How is it used later?
+            val messageId = 0L
 
             val imageAttachment = Attachment(
                 id = encryptedAttachmentId,
@@ -119,7 +119,6 @@ class DataMessageUtils(val context: Context): IDecryptedContentHandler {
         refreshMessages()
     }
 
-    // TODO: Smarter snippet
     suspend fun updateConversationSnippet(newShout: Shout) {
         try {
             val session = sessionsDb.getShoutSession(newShout.sessionId) ?: throw Error("No session found for Shout")

@@ -223,26 +223,11 @@ class NewHandshakeViewModel: ViewModel() {
 
     // TODO: Support error state but do this outside the view Model.
     suspend fun handleSmsFailedSending(text: String?, address: String?) {
-        // TODO: Crashlytics report
         if (text != null && address != null) {
             outgoingHandshakeUtils!!.resend(text, address)
         }
     }
 
-
-
-    // Begin: Edge cases
-
-
-    // TODO: Handle the race condition between two users racing to invite one another!
-    private fun handleYouAreInvitingThemButTheyInvitedYou() {
-        TODO("Handle situation where the other side invited you first, before you could fire off your invitation.")
-        TODO("Handle situation where the other side invited you but you fired yours off first and won the race.")
-    }
-
-    private fun handleIncomingRepeatInvitation() {
-        // TODO: Handle situation where a redundant invitation has come in. Do the keys change? They shouldn't.
-    }
 
     // TODO: Localize
 
@@ -344,8 +329,6 @@ class NewHandshakeViewModel: ViewModel() {
         return false // TODO: Improve
     }
 
-
-    // For before the session is available. TODO: Pass session in upon instantiation?
     private fun getLoadingUIState(): HandshakeUiState {
         val isInviter = true
 

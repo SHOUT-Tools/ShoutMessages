@@ -18,8 +18,6 @@ import org.junit.runner.RunWith
 import java.io.ByteArrayOutputStream
 
 
-// TODO: Get resource
-
 @RunWith(AndroidJUnit4::class)
 class MessageReassemblyTests {
     lateinit var context: Context

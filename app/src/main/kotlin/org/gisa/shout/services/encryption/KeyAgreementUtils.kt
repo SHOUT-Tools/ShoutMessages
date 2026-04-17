@@ -72,15 +72,7 @@ class KeyAgreementUtils(val context: Context) {
         )
         return keyFactory.generateSecret(ks)
     }
-
-    fun verifyHashFromInvitationMatches(): Boolean {
-        TODO("Not yet implemented")
-    }
-
-    fun issueVerificationCode(): Int {
-        TODO("Not yet implemented")
-    }
-
+    
 
 
 }

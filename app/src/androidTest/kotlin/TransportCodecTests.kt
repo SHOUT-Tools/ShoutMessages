@@ -14,8 +14,6 @@ class TransportCodecTests {
     fun setup() {
         context = getInstrumentation().targetContext
         transportEncodingUtils = TransportEncodingUtils(context)
-
-        // TODO: Set up message key and Shout relationship.
     }
 
     @Test

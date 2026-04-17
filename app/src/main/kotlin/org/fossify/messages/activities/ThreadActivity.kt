@@ -467,7 +467,6 @@ class ThreadActivity : SimpleActivity() {
 
         if (isShoutEnabled()) {
             setupShoutSwitches()
-            setupHandshakeStatusAlert()
         } else {
             hideShoutFeatures()
         }
@@ -496,14 +495,6 @@ class ThreadActivity : SimpleActivity() {
         binding.switchContainer.visibility = View.GONE
         binding.messageHolder.checkboxSendAsShout.visibility = View.GONE
         isShowingShoutMessages = false
-    }
-
-    fun setupHandshakeStatusAlert() {
-
-//        val shoutRelationship = shoutRelationshipsDB.getShoutRelationshipForConversation(threadId)
-    // TODO: If the handshake is unfinished, reflect that in an alert
-        // TODO: Click handle for taking us to the Handshake Activity Screen
-
     }
 
     fun showOrHideAdvancedMessageOptions(isChecked: Boolean) {

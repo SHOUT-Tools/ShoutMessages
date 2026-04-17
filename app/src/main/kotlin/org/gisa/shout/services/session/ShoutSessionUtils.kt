@@ -23,11 +23,6 @@ import org.greenrobot.eventbus.EventBus
 import org.operatorfoundation.madh.SessionIdentifier
 import java.security.SecureRandom
 
-// TODO: Interface to make sure the same events are supported here as in the handshake viewModel.
-
-interface ShoutHandshakeUIEventHandler {
-    fun handleIncomingUIEvent(event: HandshakeEvent)
-}
 
 class ShoutSessionUtils(val context: Context) {
     val sessionsDb = context.sessionsDb
@@ -86,13 +81,6 @@ class ShoutSessionUtils(val context: Context) {
             }
         }
     }
-    
-    private fun markRetryNeeded(sessionId: ShoutSessionId) {
-        // TODO
-//        session.errorState = true
-//        sessionsDb.insertOrUpdate(session)
-    }
-
 
     // TODO: Potential infinite loop problem here?
     suspend fun establishWithContact(isInviter: Boolean, rawPhoneNumber: String, invitationHash: ByteArray? = null): ShoutSessionId? {
@@ -148,7 +136,7 @@ class ShoutSessionUtils(val context: Context) {
     fun startOrResumeHandshakeActivity(conversation: Conversation, session: ShoutSession)
     {
         val intent = Intent(context, NewHandshakeActivity::class.java).apply {
-            putExtra(EXTRA_PHONE_NUMBER, conversation.phoneNumber)        // TODO: Right?
+            putExtra(EXTRA_PHONE_NUMBER, conversation.phoneNumber)       
             putExtra(THREAD_TITLE, conversation.title)
             putExtra(EXTRA_IS_INVITING_PARTY, session.localUserIsInviter)
             putExtra(EXTRA_SESSION_ID, session.id)

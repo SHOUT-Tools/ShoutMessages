@@ -102,7 +102,6 @@
 //    if (checksStartTs == 0L) checksStartTs = Util.timestamp()
 //    val requestCode = 100 // TODO Confirm OK to not regenerate
 //    return null
-//    TODO("Check if we want to do this this way")
 //
 ////        val broadcastReceiverIntent: Intent = Intent(this.context, CompletionRecheckBroadcastReceiver::class.java)
 ////        broadcastReceiverIntent.putExtra("checksStartTs", checksStartTs)

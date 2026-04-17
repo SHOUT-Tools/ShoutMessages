@@ -14,7 +14,6 @@ import org.operatorfoundation.madh.Curve25519PublicKey
 import javax.crypto.SecretKey
 import javax.crypto.spec.SecretKeySpec
 
-// TODO: Add encryption
 // TODO: Byte checks of incoming key material in the message handler
 
 enum class ShoutKeyType(val root: String) {

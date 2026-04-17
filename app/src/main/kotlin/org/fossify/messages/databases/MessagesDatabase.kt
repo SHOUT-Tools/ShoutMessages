@@ -34,8 +34,6 @@ import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.ratchets.RatchetsStates
 import org.gisa.shout.ratchets.RatchetsStatesDao
 
-// TODO: Think about using dependency injection or another way to make our Shout migrations optional extensions of Fossify.
-
 @Database(
     entities = [
         Conversation::class,
