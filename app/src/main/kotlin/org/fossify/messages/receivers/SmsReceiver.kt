@@ -168,14 +168,14 @@ class SmsReceiver : BroadcastReceiver() {
     private fun handleShoutMessage(message: Message, phoneNumber: String, threadId: ThreadId) {
 
         coroutineScope.launch {
-            transportDecodingUtils.handleShoutSMS(message, phoneNumber,threadId)
+            transportDecodingUtils.handleShoutSMS(message, phoneNumber, threadId)
         }
     }
 
     private fun handleShoutHandshake(message: Message, phoneNumber: String) {
 
         coroutineScope.launch {
-            incomingHandshakeMessagesUtils.handleHandshakeSMS(message.body, phoneNumber)
+            incomingHandshakeMessagesUtils.handleHandshakeSMS(message, phoneNumber)
         }
 
     }
