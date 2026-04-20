@@ -18,6 +18,8 @@ import org.gisa.shout.services.codec.BufferId
  */
 
 typealias ThreadId = Long
+const val RESEND_FLAG = ">"
+const val BASE_METADATA_LENGTH = 6
 
 enum class ShoutOngoingStatus(val value: Char) {
     MESSAGE_CONCLUDES(if(Build.VERSION.SDK_INT <= 30) '*' else ']'),
@@ -30,8 +32,7 @@ data class ShoutTransportMeta(
     val segmentIndex: Int = 0,
     val isResend: Boolean = false
 ) {
-    val BASE_METADATA_LENGTH = 6
-    private val RESEND_FLAG = ">"
+
 
     init {
         require (bufferId in 0..255)

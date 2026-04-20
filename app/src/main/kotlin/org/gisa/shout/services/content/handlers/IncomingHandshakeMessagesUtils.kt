@@ -6,12 +6,14 @@ import android.util.Base64.NO_WRAP
 import org.fossify.commons.extensions.toast
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.loggingUtils
+import org.fossify.messages.extensions.messagesDB
 import org.fossify.messages.extensions.notificationUtils
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.helpers.refreshMessages
+import org.fossify.messages.models.Message
 import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.handshake.OOBImpl
 import org.gisa.shout.models.ShoutSession
@@ -36,20 +38,21 @@ const val HANDSHAKE_DECLARATION_BYTE: Byte = 0x48              // "H"
 
 class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHandler {
 
-    val handshakeKeyUtils = context.keyAgreementUtils
     val notificationUtils = context.notificationUtils
     val shoutSessionsDb = context.sessionsDb
     val securePrefs = context.securePrefs
     val phoneNumberUtils = context.phoneNumberUtils
     val shoutSessionUtils = context.shoutSessionUtils
-    val loggingUtils = context.loggingUtils
     val keyAgreementUtils = context.keyAgreementUtils
+    val messagesDb = context.messagesDB
 
     // Starting point for incoming handshake messages
 
-    suspend fun handleHandshakeSMS(body: String, phoneNumber: String) {
-        val bytes = Base64.decode(body, NO_WRAP)
+    suspend fun handleHandshakeSMS(message: Message, phoneNumber: String) {
+        val bytes = Base64.decode(message.body, NO_WRAP)
         val decoded = ShoutEncodableHandshakeMessage.decodeIncomingHandshakePayload(bytes)
+
+        deleteDecodedSMSMessage(message)
 
         val shoutSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
 
@@ -57,13 +60,15 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
             require(shoutSession?.id != null) { throw Error("Couldn't find the session ID needed to handle a handshake message") }
         }
 
-        loggingUtils.log("Received incoming handshake event: $decoded")
-
         when (decoded) {
             is ShoutEncodableHandshakeMessage.InvitationToShout ->  handleIncomingInvitation(decoded, phoneNumber)
             is ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionIdentifier -> handleIncomingPublicKey(decoded, shoutSession!!)
             null -> throw Exception("Could not categorize incoming encoded handshake step")
         }
+    }
+
+    private fun deleteDecodedSMSMessage(message: Message) {
+        messagesDb.deleteFromMessages(message.id)
     }
 
     /**********************************************************************************
@@ -86,16 +91,14 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
 //        val name = standardizedPhoneNumber // TODO: Try to get actual name from Contacts
 //        notifyUserOfInvitation(message, phoneNumber, newSessionId, name) // with notification action for entering handshake activity
 
-        loggingUtils.log("Received invitation.")
     }
 
     /**
      * Handle the event in which a public key comes in, along with session identifier.
      */
     private suspend fun handleIncomingPublicKey(message: ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionIdentifier, shoutSession: ShoutSession) {
-        stashRemoteKeyAndAgreeOnSecret(message.key, shoutSession)
+        stashRemoteKey(message.key, shoutSession)
         val updatedSession = updateSessionWithPublicKeyCameIn(shoutSession, message.sessionIdentifier)
-        loggingUtils.log("Received public key and session identifier.")
         if (shoutSession.isInvitee()) {
             if (verifyInvitersPublicKeyMatchesInvitation(shoutSession.invitationHash, message.key)) {
                 postPublicKeyCameIn(updatedSession)
@@ -119,8 +122,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
             return newHash.contentEquals(originalHash)
         }
         catch(e: Exception) {
-            loggingUtils.log(e.message ?: "Something went wrong in verification")
-            return false
+            throw e
         }
     }
 
@@ -135,7 +137,6 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
     }
 
     private fun notifyUserOfInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, sessionId: ShoutSessionId, name: String) {
-        loggingUtils.log("Notifying user of invitation to Shout")
         notificationUtils.notifyUserOfInvitationToShout(
             message,
             phoneNumber,
@@ -155,8 +156,6 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
 
     private fun postVerificationFailure(session: ShoutSession) {
         val newEvent = HandshakeEvent.PublicKeyFailedVerification(session.id!!)
-        loggingUtils.log("The public key failed authentication")
-        context.toast("The public key failed authentication")
         postToEventBus(newEvent)
     }
 
@@ -170,26 +169,11 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
 
     // Begin: Bookkeeping of keys
 
-    private fun stashRemoteKeyAndAgreeOnSecret(key: Curve25519PublicKey, shoutSession: ShoutSession) {
+    private fun stashRemoteKey(key: Curve25519PublicKey, shoutSession: ShoutSession) {
         val sessionId = shoutSession.id
         require(sessionId != null) { "Missing session ID while trying to stash remote key"}
 
         securePrefs.putLongtermRemotePublicKeyForConvo(key, sessionId)
-        combineRemoteAndLocalKeysIntoSharedSecret(key, sessionId)
-    }
-
-
-    private fun combineRemoteAndLocalKeysIntoSharedSecret(
-        remotePublicKey: Curve25519PublicKey,
-        shoutSessionId: ShoutSessionId,
-    ) {
-        val messageKey = handshakeKeyUtils.combineKeysIntoSharedSecret(
-            remotePublicKey, shoutSessionId)
-        if (messageKey == null) {
-            throw Error("Trouble combining keys into shared secret")
-        } else {
-            securePrefs.putLatestMessageKey(messageKey, shoutSessionId)
-        }
     }
 
 

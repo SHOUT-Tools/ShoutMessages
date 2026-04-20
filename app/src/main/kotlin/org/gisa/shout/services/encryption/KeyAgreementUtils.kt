@@ -28,15 +28,6 @@ class KeyAgreementUtils(val context: Context) {
         return securePrefs.putLongtermKeypairForConvo(MADH.generateKeypair(), sessionId, address)
     }
 
-    fun issuePublicAndPrivateKeysForHandshake(): Curve25519KeyPair {
-        return MADH.generateKeypair()
-    }
-
-//    fun issuePublicAndPrivateKeysForHandshake(): KeyPair? {
-//        val keyPairGenerator = KeyPairGenerator.getInstance(ELLIPTIC_CURVE_DIFFIE_HELLMAN, BouncyCastleProvider.PROVIDER_NAME)
-//        val pair = keyPairGenerator.generateKeyPair()
-//        return pair
-//    }
 
     fun hashPublicKeyForVerification(publicKey: Curve25519PublicKey): ByteArray {
         val publicKeyBytes = publicKey.bytes

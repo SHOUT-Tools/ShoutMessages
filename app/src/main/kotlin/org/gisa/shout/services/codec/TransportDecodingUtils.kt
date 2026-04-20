@@ -3,11 +3,11 @@ package org.gisa.shout.services.codec
 import android.content.Context
 import android.util.Base64
 import android.util.Base64.NO_WRAP
-import android.util.Log
 import org.fossify.messages.extensions.decryptedMessageUtils
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.loggingUtils
+import org.fossify.messages.extensions.messagesDB
 import org.fossify.messages.extensions.reassemblyUtils
 import org.fossify.messages.extensions.shoutMessagePartsDB
 import org.fossify.messages.extensions.sessionsDb
@@ -64,6 +64,7 @@ fun Message.seemsLikeShoutMessage(): Boolean {
 
 
 class TransportDecodingUtils(private val context: Context) {
+    private val messagesDb = context.messagesDB
     private val messagePartsDb = context.shoutMessagePartsDB
     private val shoutsDb = context.shoutsDB
     private val sessionsDb = context.sessionsDb
@@ -78,11 +79,10 @@ class TransportDecodingUtils(private val context: Context) {
 
     // Main handler flow for SMS messages that may constitute Shout message parts
 
-    suspend fun handleInShoutDecoder(message: Message, phoneNumber: String, threadId: ThreadId) {
+    suspend fun handleShoutSMS(message: Message, phoneNumber: String, threadId: ThreadId) {
         try {
             val transportMeta = getTransportMetaFromBody(message.body) ?: throw Exception("Could not retrieve transport meta from SMS message body.")
             val messagePayload = getMessagePayloadFromBody(message.body)
-            val index = transportMeta.segmentIndex
 
             val newMessagePart = createMessagePart(transportMeta, messagePayload) ?: throw Exception("Trouble creating a message part")
             messagePartsDb.insertOrUpdate(newMessagePart)
@@ -93,6 +93,8 @@ class TransportDecodingUtils(private val context: Context) {
             if (newMessagePart.potentiallyCompletesShoutMessage()) {
                 completionState = getCompletionStatus(parentId)
             }
+
+            deleteDecodedSMSMessage(message)
 
             val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
 
@@ -107,13 +109,15 @@ class TransportDecodingUtils(private val context: Context) {
 
             loggingUtils.log(errText)
             loggingUtils.log("Message from $phoneNumber was: $message")
-
         }
+    }
+
+    private fun deleteDecodedSMSMessage(message: Message) {
+        messagesDb.deleteFromMessages(message.id)
     }
 
 
     private fun handleIncompleteMessage(bufferId: BufferId) {
-        // TODO: Any other steps here
         requestAnyMissingMessageParts(bufferId)
     }
 
@@ -138,7 +142,9 @@ class TransportDecodingUtils(private val context: Context) {
     private suspend fun decodeMessageUsingShoutTransportMeta(meta: ShoutTransportMeta, phoneNumber: String, sessionId: ShoutSessionId?, threadId: ThreadId) {
         try {
             val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.bufferId) ?: throw Error("Could not reassemble string")
+
             deletePartsWeUsedToAssemblePayload(meta.bufferId)
+
 
             require(sessionId != null) { "We received an encrypted message but had no session ID available to decrypt with" }
 
@@ -195,6 +201,7 @@ class TransportDecodingUtils(private val context: Context) {
     private fun deletePartsWeUsedToAssemblePayload(bufferId: BufferId) {
         messagePartsDb.deleteMessageParts(bufferId)
     }
+
     fun createMessagePart(transportMeta: ShoutTransportMeta, payloadText: String, phoneNumber: String? = null): ShoutMessagePart? {
 
         val bufferId = transportMeta.bufferId
