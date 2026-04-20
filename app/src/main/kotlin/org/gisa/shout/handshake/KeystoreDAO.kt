@@ -37,4 +37,7 @@ interface KeystoreDAO {
 
     @Query("Delete from Keystore")
     fun clear()
+
+    @Query("Delete from Keystore where address = :address")
+    fun delete(address: String)
 }

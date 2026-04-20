@@ -31,11 +31,11 @@ class EncryptionUtils(val context: Context) {
 
     fun encrypt(message: PlaintextMessage, address: String): ByteArray {
         val ratchet = Ratchets(context, address)
-        return ratchet.forSending(message)
+        return ratchet.forSending(message) ?: throw Exception("Payload came back null")
     }
 
     fun decrypt(ciphertext: ByteArray, address: String): PlaintextMessage {
         val ratchet = Ratchets(context, address)
-        return ratchet.forReceiving(ciphertext)
+        return ratchet.forReceiving(ciphertext) ?: throw Exception("Payload came back null")
     }
 }

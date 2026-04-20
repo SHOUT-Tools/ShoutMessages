@@ -93,18 +93,20 @@ abstract class MessagesDatabase : RoomDatabase() {
         @Synchronized
         fun getInstance(context: Context): MessagesDatabase {
             if (db == null) {
-                val databaseFile = context.getDatabasePath(databaseName)
-                val factory = SupportOpenHelperFactory(getDatabasePassword(context, dbKeystoreAlias))
-                db = Room.databaseBuilder(
-                    context = context.applicationContext,
-                    klass = MessagesDatabase::class.java,
-                    databaseFile.absolutePath,
-                )
-                    .also {
-                        if (!BuildConfig.DEBUG) it.openHelperFactory(factory)
+                getDatabasePassword(context, dbKeystoreAlias).use { password ->
+                    val databaseFile = context.getDatabasePath(databaseName)
+
+                    password.useRaw { rawBytes ->
+                        db = Room.databaseBuilder(
+                            context = context.applicationContext,
+                            klass = MessagesDatabase::class.java,
+                            databaseFile.absolutePath,
+                        )
+                            .openHelperFactory(SupportOpenHelperFactory(rawBytes))
+                            .fallbackToDestructiveMigration(false)
+                            .build()
                     }
-                    .fallbackToDestructiveMigration(false)
-                    .build()
+                }
             }
             return db!!
         }

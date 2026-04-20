@@ -29,7 +29,7 @@ class ImageTests {
         val outputStream = ByteArrayOutputStream()
         bitmap.compress(Bitmap.CompressFormat.JPEG, 0, outputStream)
         val bytes = outputStream.toByteArray()
-        dataMessageUtils.saveDecryptedAttachment(bytes)
+        dataMessageUtils.saveDecryptedAttachment(bytes,"", "")
 
         val splitMessages = transportEncodingUtils.encodeAndEncryptData(
             bytes,
