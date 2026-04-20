@@ -36,7 +36,6 @@ import org.gisa.shout.models.ShoutSession
 class OutgoingShoutUtils(val context: Context) {
 
     val transportEncodingUtils by lazy { context.transportEncodingUtils }
-    val transportDecodingUtils by lazy { context.transportDecodingUtils }
     val messagingUtils by lazy { context.messagingUtils }
     val chatMessageUtils by lazy { context.chatMessageUtils }
     val sessionsDb by lazy { context.sessionsDb }

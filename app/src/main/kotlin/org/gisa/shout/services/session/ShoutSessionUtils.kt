@@ -136,7 +136,7 @@ class ShoutSessionUtils(val context: Context) {
     fun startOrResumeHandshakeActivity(conversation: Conversation, session: ShoutSession)
     {
         val intent = Intent(context, NewHandshakeActivity::class.java).apply {
-            putExtra(EXTRA_PHONE_NUMBER, conversation.phoneNumber)       
+            putExtra(EXTRA_PHONE_NUMBER, conversation.phoneNumber)
             putExtra(THREAD_TITLE, conversation.title)
             putExtra(EXTRA_IS_INVITING_PARTY, session.localUserIsInviter)
             putExtra(EXTRA_SESSION_ID, session.id)
