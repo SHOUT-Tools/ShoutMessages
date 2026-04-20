@@ -92,7 +92,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
      * Handle the event in which a public key comes in, along with session identifier.
      */
     private suspend fun handleIncomingPublicKey(message: ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionIdentifier, shoutSession: ShoutSession) {
-        stashRemoteKeyAndAgreeOnSecret(message.key, shoutSession)
+        stashRemoteKey(message.key, shoutSession)
         val updatedSession = updateSessionWithPublicKeyCameIn(shoutSession, message.sessionIdentifier)
         if (shoutSession.isInvitee()) {
             if (verifyInvitersPublicKeyMatchesInvitation(shoutSession.invitationHash, message.key)) {
@@ -164,29 +164,14 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
 
     // Begin: Bookkeeping of keys
 
-    private fun stashRemoteKeyAndAgreeOnSecret(key: Curve25519PublicKey, shoutSession: ShoutSession) {
+    private fun stashRemoteKey(key: Curve25519PublicKey, shoutSession: ShoutSession) {
         val sessionId = shoutSession.id
         require(sessionId != null) { "Missing session ID while trying to stash remote key"}
 
         securePrefs.putLongtermRemotePublicKeyForConvo(key, sessionId)
-        combineRemoteAndLocalKeysIntoSharedSecret(key, sessionId)
     }
 
-
-    private fun combineRemoteAndLocalKeysIntoSharedSecret(
-        remotePublicKey: Curve25519PublicKey,
-        shoutSessionId: ShoutSessionId,
-    ) {
-        val messageKey = handshakeKeyUtils.combineKeysIntoSharedSecret(
-            remotePublicKey, shoutSessionId)
-        if (messageKey == null) {
-            throw Error("Trouble combining keys into shared secret")
-        } else {
-            securePrefs.putLatestMessageKey(messageKey, shoutSessionId)
-        }
-    }
-
-
+    
     // Begin verification code
 
     fun getVerificationCode(session: ShoutSession, isInviter: Boolean): String {

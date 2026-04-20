@@ -12,7 +12,6 @@ import org.operatorfoundation.madh.Curve25519PublicKey
 import javax.crypto.SecretKey
 import javax.crypto.spec.SecretKeySpec
 
-
 class SecureStorageUtils(val context: Context) {
 
     fun putLongtermKeypairForConvo(keyPair: Curve25519KeyPair, sessionId: ShoutSessionId, address: String): Keystore{
