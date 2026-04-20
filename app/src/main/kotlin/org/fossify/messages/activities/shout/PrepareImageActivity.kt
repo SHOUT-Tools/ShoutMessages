@@ -136,10 +136,10 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
 
     private fun setupChoosers() {
         val adapter = ArrayAdapter.createFromResource(
-            applicationContext,
-            R.array.qualityOptions, android.R.layout.simple_spinner_item
+            this,
+            R.array.qualityOptions, R.layout.spinner_image_prep
         )
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        adapter.setDropDownViewResource(R.layout.spinner_image_prep)
 
         binding.spinnerQuality.apply {
             setAdapter(adapter)

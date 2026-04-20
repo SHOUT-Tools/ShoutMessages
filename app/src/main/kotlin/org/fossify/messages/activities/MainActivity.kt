@@ -852,8 +852,6 @@ class MainActivity : SimpleActivity() {
         }
     }
 
-    // TODO: Put this in a util so it is not repeated from NotificationUtils
-
     private fun tabIsInShoutMode(): Boolean {
         return binding.tabLayout.selectedTabPosition == 0
     }
