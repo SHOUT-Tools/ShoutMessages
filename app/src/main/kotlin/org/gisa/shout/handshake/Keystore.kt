@@ -22,10 +22,6 @@ data class Keystore(
     var privateKey: ByteArray? = null,
     var remotePublicKey: ByteArray? = null
 ) {
-    suspend fun clear() {
-        TODO("Called when verification denied")
-        TODO("Called when ratchet begins")
-    }
 
     fun update(context: Context) {
         return MessagesDatabase.getInstance(context).KeystoreDAO()
@@ -38,7 +34,6 @@ data class Keystore(
     }
 
     companion object {
-
         private fun ecdh(privateKey: Curve25519PrivateKey, publicKey: Curve25519PublicKey): ByteArray
         {
             // BouncyCastle X25519 key agreement
@@ -79,14 +74,20 @@ data class Keystore(
                 .fetchWithoutPrivateKey(address)
         }
 
-        fun getKeypair(context: Context, address: String): Curve25519KeyPair {
-            return MessagesDatabase.getInstance(context).KeystoreDAO()
-                .fetchWithPrivateKey(address)?.run {
-                    Curve25519KeyPair(
-                        Curve25519PublicKey(this.publicKey!!),
-                        Curve25519PrivateKey(this.privateKey!!)
-                    )
-                } ?: throw Exception("No private key found for address $address")
+        class ClosableCurve25519KeyPair(private val data: Curve25519KeyPair) : AutoCloseable {
+            private var isClosed = false
+
+            fun use(block: (Curve25519KeyPair) -> Unit) {
+                if (isClosed) throw IllegalStateException("Attempted to use a closed KeyPair")
+                block(data)
+            }
+
+            override fun close() {
+                if (isClosed) return
+                data.publicKey.bytes.fill(0)
+                data.privateKey.bytes.fill(0)
+                isClosed = true
+            }
         }
 
         fun clear(context: Context) {

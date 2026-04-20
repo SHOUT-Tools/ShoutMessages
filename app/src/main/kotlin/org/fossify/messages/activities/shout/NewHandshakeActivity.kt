@@ -45,6 +45,8 @@ import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.gisa.shout.handshake.HandshakeEvent
+import org.gisa.shout.handshake.Keystore
+import org.gisa.shout.ratchets.Ratchets
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
@@ -162,11 +164,15 @@ class NewHandshakeActivity : SimpleActivity() {
 
                     binding.theyMatchButton.setOnClickListener {
                         // TODO: Following the Operator design, we should arrive at the shared secret key here, _after_ the OOB step and not before.
-                        viewModel.userAcceptedVerification()
+                        try {
+                            viewModel.userAcceptedVerification()
+                        } finally {
+                            Ratchets(applicationContext, viewModel.phoneNumber!!).start()
+                        }
                         launchChatActivity(viewModel.phoneNumber!!, "")
                     }
                     binding.theyDontMatchButton.setOnClickListener {
-
+                        Ratchets(applicationContext, viewModel.phoneNumber!!).clear()
                     }
                 }
             }
