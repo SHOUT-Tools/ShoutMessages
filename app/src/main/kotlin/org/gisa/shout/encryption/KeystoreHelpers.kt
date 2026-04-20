@@ -8,6 +8,7 @@ import org.gisa.shout.extensions.generateSecureRandom
 import org.gisa.shout.extensions.isAvailableInKeystore
 import org.gisa.shout.extensions.settingsGetDbPassword
 import org.gisa.shout.extensions.settingsSetDbPassword
+import java.io.Closeable
 import java.io.IOException
 import java.security.InvalidAlgorithmParameterException
 import java.security.InvalidKeyException
@@ -110,21 +111,42 @@ object KeystoreHelpers {
         return cipher.doFinal(data)
     }
 
+    class SecretBytes(private val data: ByteArray) : AutoCloseable {
+        fun useRaw(block: (ByteArray) -> Unit) {
+            block(data)
+        }
+
+        override fun close() {
+            data.fill(0)
+        }
+
+        // Optional: Return a copy if you absolutely must,
+        // but the caller then "owns" that copy's destruction.
+        fun copy(): ByteArray = data.copyOf()
+    }
+
     @JvmStatic
-    fun getDatabasePassword(context: Context, keystoreAlias: String) : ByteArray {
+    fun getDatabasePassword(context: Context, keystoreAlias: String) : SecretBytes {
         val password = context.settingsGetDbPassword
-        return if(password == null) {
-            context.generateSecureRandom().run {
+        val raw = if(password == null) {
+            val rawPassword = context.generateSecureRandom()
+            try {
                 val encryptedPassword = encryptWithKeyStore(
                     context,
-                    this,
+                    rawPassword,
                     keystoreAlias
                 )
                 context.settingsSetDbPassword(encryptedPassword)
-                this
+                rawPassword
+            } catch (e: Exception) {
+                e.printStackTrace()
+                throw e
+            } finally {
+                rawPassword.fill(0)
             }
         } else {
             decryptWithKeyStore(password, keystoreAlias) ?: throw Exception("Failed to decrypt database keystore")
         }
+        return SecretBytes(raw)
     }
 }
