@@ -3,7 +3,6 @@ package org.gisa.shout.services.codec
 import android.content.Context
 import android.util.Base64
 import android.util.Base64.NO_WRAP
-import android.util.Log
 import org.fossify.messages.extensions.decryptedMessageUtils
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
@@ -110,7 +109,6 @@ class TransportDecodingUtils(private val context: Context) {
 
             loggingUtils.log(errText)
             loggingUtils.log("Message from $phoneNumber was: $message")
-
         }
     }
 

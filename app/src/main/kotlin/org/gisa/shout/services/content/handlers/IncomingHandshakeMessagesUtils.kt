@@ -86,7 +86,6 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
 //        val name = standardizedPhoneNumber // TODO: Try to get actual name from Contacts
 //        notifyUserOfInvitation(message, phoneNumber, newSessionId, name) // with notification action for entering handshake activity
 
-        loggingUtils.log("Received invitation.")
     }
 
     /**
@@ -95,7 +94,6 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
     private suspend fun handleIncomingPublicKey(message: ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionIdentifier, shoutSession: ShoutSession) {
         stashRemoteKeyAndAgreeOnSecret(message.key, shoutSession)
         val updatedSession = updateSessionWithPublicKeyCameIn(shoutSession, message.sessionIdentifier)
-        loggingUtils.log("Received public key and session identifier.")
         if (shoutSession.isInvitee()) {
             if (verifyInvitersPublicKeyMatchesInvitation(shoutSession.invitationHash, message.key)) {
                 postPublicKeyCameIn(updatedSession)
@@ -119,8 +117,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
             return newHash.contentEquals(originalHash)
         }
         catch(e: Exception) {
-            loggingUtils.log(e.message ?: "Something went wrong in verification")
-            return false
+            throw e
         }
     }
 
@@ -135,7 +132,6 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
     }
 
     private fun notifyUserOfInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, sessionId: ShoutSessionId, name: String) {
-        loggingUtils.log("Notifying user of invitation to Shout")
         notificationUtils.notifyUserOfInvitationToShout(
             message,
             phoneNumber,
@@ -155,8 +151,6 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
 
     private fun postVerificationFailure(session: ShoutSession) {
         val newEvent = HandshakeEvent.PublicKeyFailedVerification(session.id!!)
-        loggingUtils.log("The public key failed authentication")
-        context.toast("The public key failed authentication")
         postToEventBus(newEvent)
     }
 
