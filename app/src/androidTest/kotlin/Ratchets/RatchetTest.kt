@@ -1,7 +1,6 @@
 package Ratchets
 
 import android.content.Context
-import android.util.Base64
 import androidx.test.platform.app.InstrumentationRegistry
 import org.gisa.shout.handshake.Keystore
 import org.gisa.shout.ratchets.Ratchets
@@ -52,13 +51,15 @@ class RatchetTest {
 
     @After
     fun reset() {
-        Keystore.clear(context)
+        Keystore.clearAll(context)
     }
 
     @Test
     fun ratchetEncryptDecrypt() {
-        val aliceRatchets = Ratchets(context, aliceAddress)
-        val bobRatchets = Ratchets(context, bobAddress)
+        val aliceRatchets = Ratchets(context, bobAddress)
+        val bobRatchets = Ratchets(context, aliceAddress)
+        aliceRatchets.start()
+        bobRatchets.start()
 
         val originalMessage = PlaintextMessage(
             type = PlaintextMessageType.UNCOMPRESSED_TEXT,
@@ -67,7 +68,7 @@ class RatchetTest {
 
         val ciphertext = aliceRatchets.forSending(originalMessage)
         assertNotNull(ciphertext)
-        val outputMessage = bobRatchets.forReceiving(ciphertext)
+        val outputMessage = bobRatchets.forReceiving(ciphertext!!)
 
         assertEquals(originalMessage, outputMessage)
 
@@ -75,7 +76,7 @@ class RatchetTest {
         assertNotNull(ciphertext1)
         assertNotEquals(ciphertext, ciphertext1)
 
-        val outputMessage1 = aliceRatchets.forReceiving(ciphertext1)
+        val outputMessage1 = aliceRatchets.forReceiving(ciphertext1!!)
 
         assertEquals(originalMessage, outputMessage1)
     }

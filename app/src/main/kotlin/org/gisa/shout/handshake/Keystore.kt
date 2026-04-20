@@ -1,11 +1,9 @@
 package org.gisa.shout.handshake
 
 import android.content.Context
-import android.util.Log
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import org.fossify.messages.databases.MessagesDatabase
-import org.fossify.messages.extensions.messagesDB
 import org.gisa.shout.models.ShoutSessionId
 import org.operatorfoundation.madh.Curve25519KeyPair
 import org.operatorfoundation.madh.Curve25519PrivateKey
@@ -90,8 +88,12 @@ data class Keystore(
             }
         }
 
-        fun clear(context: Context) {
-            return MessagesDatabase.getInstance(context).KeystoreDAO().clear()
+        fun clear(context: Context, address: String) {
+            MessagesDatabase.getInstance(context).KeystoreDAO().delete(address)
+        }
+
+        fun clearAll(context: Context) {
+            MessagesDatabase.getInstance(context).KeystoreDAO().clear()
         }
     }
 }

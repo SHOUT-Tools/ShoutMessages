@@ -10,6 +10,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromStream
 import kotlinx.serialization.json.encodeToStream
 import org.fossify.messages.databases.MessagesDatabase
+import org.gisa.shout.handshake.Keystore
 import org.operatorfoundation.aes.Ciphertext
 import org.operatorfoundation.aes.Nonce
 import org.operatorfoundation.madh.Curve25519KeyPair
@@ -192,11 +193,16 @@ class Ratchets(
     }
 
     fun start() {
-
+        RatchetsStates.clear(context, address)
+        stateInit.use { state ->
+            saveStates(context, state)
+        }
+        Keystore.clear(context, address)
     }
 
     fun clear() {
-
+        Keystore.clear(context, address)
+        RatchetsStates.clear(context, address)
     }
 
     @OptIn(ExperimentalSerializationApi::class)
@@ -225,7 +231,7 @@ class Ratchets(
     }
 
     fun forSending(msg: PlaintextMessage) : ByteArray? {
-        val closeableState = state ?: stateInit
+        val closeableState = state ?: throw Exception("States for found for ratcheting")
         var ciphertext: ByteArray? = null
         closeableState.use { state ->
             val result = Ratchet.ratchetForSend(state)
@@ -248,7 +254,7 @@ class Ratchets(
      * from perhaps Base64.
      */
     fun forReceiving(msg: ByteArray) : PlaintextMessage? {
-        val closeableState = state ?: stateInit
+        val closeableState = state ?: throw Exception("States for found for ratcheting")
         val (publicKey, ciphertext) = msg.toOperatorCiphertext()
 
         var plaintextMessage: PlaintextMessage? = null
