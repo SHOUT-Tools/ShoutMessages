@@ -79,7 +79,7 @@ class TransportDecodingUtils(private val context: Context) {
 
     // Main handler flow for SMS messages that may constitute Shout message parts
 
-    suspend fun handleInShoutDecoder(message: Message, phoneNumber: String, threadId: ThreadId) {
+    suspend fun handleShoutSMS(message: Message, phoneNumber: String, threadId: ThreadId) {
         try {
             val transportMeta = getTransportMetaFromBody(message.body) ?: throw Exception("Could not retrieve transport meta from SMS message body.")
             val messagePayload = getMessagePayloadFromBody(message.body)

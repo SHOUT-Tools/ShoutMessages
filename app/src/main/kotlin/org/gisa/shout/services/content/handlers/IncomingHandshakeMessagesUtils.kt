@@ -6,12 +6,14 @@ import android.util.Base64.NO_WRAP
 import org.fossify.commons.extensions.toast
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.loggingUtils
+import org.fossify.messages.extensions.messagesDB
 import org.fossify.messages.extensions.notificationUtils
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.helpers.refreshMessages
+import org.fossify.messages.models.Message
 import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.handshake.OOBImpl
 import org.gisa.shout.models.ShoutSession
@@ -36,20 +38,21 @@ const val HANDSHAKE_DECLARATION_BYTE: Byte = 0x48              // "H"
 
 class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHandler {
 
-    val handshakeKeyUtils = context.keyAgreementUtils
     val notificationUtils = context.notificationUtils
     val shoutSessionsDb = context.sessionsDb
     val securePrefs = context.securePrefs
     val phoneNumberUtils = context.phoneNumberUtils
     val shoutSessionUtils = context.shoutSessionUtils
-    val loggingUtils = context.loggingUtils
     val keyAgreementUtils = context.keyAgreementUtils
+    val messagesDb = context.messagesDB
 
     // Starting point for incoming handshake messages
 
-    suspend fun handleHandshakeSMS(body: String, phoneNumber: String) {
-        val bytes = Base64.decode(body, NO_WRAP)
+    suspend fun handleHandshakeSMS(message: Message, phoneNumber: String) {
+        val bytes = Base64.decode(message.body, NO_WRAP)
         val decoded = ShoutEncodableHandshakeMessage.decodeIncomingHandshakePayload(bytes)
+
+        deleteDecodedSMSMessage(message)
 
         val shoutSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
 
@@ -57,13 +60,15 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
             require(shoutSession?.id != null) { throw Error("Couldn't find the session ID needed to handle a handshake message") }
         }
 
-        loggingUtils.log("Received incoming handshake event: $decoded")
-
         when (decoded) {
             is ShoutEncodableHandshakeMessage.InvitationToShout ->  handleIncomingInvitation(decoded, phoneNumber)
             is ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionIdentifier -> handleIncomingPublicKey(decoded, shoutSession!!)
             null -> throw Exception("Could not categorize incoming encoded handshake step")
         }
+    }
+
+    private fun deleteDecodedSMSMessage(message: Message) {
+        messagesDb.deleteFromMessages(message.id)
     }
 
     /**********************************************************************************
@@ -171,7 +176,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         securePrefs.putLongtermRemotePublicKeyForConvo(key, sessionId)
     }
 
-    
+
     // Begin verification code
 
     fun getVerificationCode(session: ShoutSession, isInviter: Boolean): String {
