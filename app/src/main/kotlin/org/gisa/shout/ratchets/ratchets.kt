@@ -180,15 +180,16 @@ class Ratchets(
         try {
             val state = Ratchet.newRatchetState(
                 Curve25519KeyPair(
-                    publicKey = Curve25519PublicKey(entity.publicKey!!),
-                    privateKey = Curve25519PrivateKey(entity.privateKey!!)
+                    publicKey = Curve25519PublicKey(entity.publicKey!!.copyOf()),
+                    privateKey = Curve25519PrivateKey(entity.privateKey!!.copyOf())
                 ),
-                Curve25519PublicKey(entity.remotePublicKey!!)
+                Curve25519PublicKey(entity.remotePublicKey!!.copyOf())
             )
             return ClosableRatchetState(state)
         } finally {
             entity.privateKey?.fill(0)
             entity.publicKey?.fill(0)
+            entity.remotePublicKey?.fill(0)
         }
     }
 
