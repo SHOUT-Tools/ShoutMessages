@@ -13,6 +13,7 @@ import android.text.TextUtils
 import androidx.activity.viewModels
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.coordinatorlayout.widget.CoordinatorLayout
+import androidx.core.content.ContentProviderCompat.requireContext
 import androidx.lifecycle.lifecycleScope
 import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.crashlytics
@@ -95,15 +96,16 @@ import org.greenrobot.eventbus.ThreadMode
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.debugging.LoggingUtils
-import org.gisa.shout.dialogs.DefaultSmsBottomSheet
+import org.gisa.shout.dialogs.BottomSheetSmsDefault
 import org.gisa.shout.dialogs.SecurityWarningAlphaFragment
 import org.gisa.shout.services.events.EventUtils
 import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
 import org.gisa.shout.services.session.ShoutSessionUtils
 
 
+const val MAKE_DEFAULT_APP_REQUEST = 1
+
 class MainActivity : SimpleActivity() {
-    private val MAKE_DEFAULT_APP_REQUEST = 1
 
     private var storedTextColor = 0
     private var storedFontSize = 0
@@ -120,6 +122,7 @@ class MainActivity : SimpleActivity() {
     private val viewModel: MainActivityViewModel by viewModels()
 
     private val binding by viewBinding(ActivityMainBinding::inflate)
+    private var bottomSheetSettingSmsDefault: BottomSheetSmsDefault? = null
 
     @SuppressLint("InlinedApi")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -274,16 +277,7 @@ class MainActivity : SimpleActivity() {
         }
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, resultData: Intent?) {
-        super.onActivityResult(requestCode, resultCode, resultData)
-        if (requestCode == MAKE_DEFAULT_APP_REQUEST) {
-            if (resultCode == RESULT_OK) {
-                askPermissions()
-            } else {
-                finish()
-            }
-        }
-    }
+
 
     private fun storeStateVariables() {
         storedTextColor = getProperTextColor()
@@ -841,8 +835,6 @@ class MainActivity : SimpleActivity() {
                     askPermissions()
                 } else {
                     summonDefaultSMSSheet()
-//                    val intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_SMS)
-//                    startActivityForResult(intent, MAKE_DEFAULT_APP_REQUEST)
                 }
             } else {
                 toast(org.fossify.commons.R.string.unknown_error_occurred)
@@ -859,10 +851,10 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun summonDefaultSMSSheet() {
-        val bottomSheet = DefaultSmsBottomSheet()
-        bottomSheet.show(supportFragmentManager, "DefaultSMSbottomSheet")
+        bottomSheetSettingSmsDefault = BottomSheetSmsDefault().apply {
+            show(supportFragmentManager, "DefaultSMSbottomSheet")
+        }
     }
-
 
 
 }
