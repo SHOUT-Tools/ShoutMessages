@@ -163,9 +163,7 @@ class NewHandshakeActivity : SimpleActivity() {
                 binding.apply {
                     newShoutRelationshipHolder.visibility = View.GONE
                     verificationHolder.visibility = View.VISIBLE
-
                     binding.verificationTextView.text = verificationCode
-
                     binding.theyMatchButton.setOnClickListener {
                         try {
                             viewModel.userAcceptedVerification()

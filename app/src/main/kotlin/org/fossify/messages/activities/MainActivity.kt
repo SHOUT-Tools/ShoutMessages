@@ -1,19 +1,18 @@
 package org.fossify.messages.activities
 
 import android.annotation.SuppressLint
-import android.app.role.RoleManager
 import android.content.Intent
 import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
 import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
-import android.provider.Telephony
 import android.text.TextUtils
 import androidx.activity.viewModels
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.crashlytics
 import kotlinx.coroutines.Dispatchers
@@ -41,7 +40,6 @@ import org.fossify.commons.extensions.hideKeyboard
 import org.fossify.commons.extensions.navigationBarHeight
 import org.fossify.commons.extensions.onTabSelectionChanged
 import org.fossify.commons.extensions.openNotificationSettings
-import org.fossify.commons.extensions.toast
 import org.fossify.commons.extensions.underlineText
 import org.fossify.commons.extensions.updateTextColors
 import org.fossify.commons.extensions.viewBinding
@@ -56,7 +54,6 @@ import org.fossify.commons.helpers.PERMISSION_READ_SMS
 import org.fossify.commons.helpers.PERMISSION_SEND_SMS
 import org.fossify.commons.helpers.SHORT_ANIMATION_DURATION
 import org.fossify.commons.helpers.ensureBackgroundThread
-import org.fossify.commons.helpers.isQPlus
 import org.fossify.commons.models.FAQItem
 import org.fossify.commons.models.Release
 import org.fossify.messages.BuildConfig
@@ -156,7 +153,10 @@ class MainActivity : SimpleActivity() {
             return
         }
 
-        summonDisclaimer()
+        if (shouldSummonDefaultSMSSheet()) {
+            summonDefaultSMSSheet()
+        }
+
     }
 
     override fun onResume() {
@@ -293,30 +293,7 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun loadMessages() {
-        if (isQPlus()) {
-            val roleManager = getSystemService(RoleManager::class.java)
-            if (roleManager == null) { Firebase.crashlytics.log("No RoleManager available") }
-            if (roleManager!!.isRoleAvailable(RoleManager.ROLE_SMS)) {
-                if (roleManager.isRoleHeld(RoleManager.ROLE_SMS)) {
-                    askPermissions()
-                } else {
-                    val intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_SMS)
-                    startActivityForResult(intent, MAKE_DEFAULT_APP_REQUEST)
-                }
-            } else {
-                toast(org.fossify.commons.R.string.unknown_error_occurred)
-                Firebase.crashlytics.log("Unknown RoleManager error occurred")
-                finish()
-            }
-        } else {
-            if (Telephony.Sms.getDefaultSmsPackage(this) == packageName) {
-                askPermissions()
-            } else {
-                val intent = Intent(Telephony.Sms.Intents.ACTION_CHANGE_DEFAULT)
-                intent.putExtra(Telephony.Sms.Intents.EXTRA_PACKAGE_NAME, packageName)
-                startActivityForResult(intent, MAKE_DEFAULT_APP_REQUEST)
-            }
-        }
+       // Formerly the place where we would ask for default SMS message status.
     }
 
     // while SEND_SMS and READ_SMS permissions are mandatory, READ_CONTACTS is optional.
@@ -805,7 +782,6 @@ class MainActivity : SimpleActivity() {
                 initMessenger()
             }
             else -> {
-                loggingUtils.log("Handshake event on the MainActivity: ${event.toString()}")
                 lifecycleScope.launch {
                     eventUtils.handleEvent(event) {
                         initMessenger()
@@ -854,6 +830,18 @@ class MainActivity : SimpleActivity() {
 
     private fun tabIsInShoutMode(): Boolean {
         return binding.tabLayout.selectedTabPosition == 0
+    }
+
+    private fun shouldSummonDefaultSMSSheet(): Boolean {
+        return true // TODO
+    }
+
+    private fun summonDefaultSMSSheet() {
+        val dialog = BottomSheetDialog(this)
+        val view = layoutInflater.inflate(R.layout.bottom_sheet_default_sms, null)
+        dialog.setContentView(view)
+        dialog.setCancelable(false)
+        dialog.show()
     }
 
 

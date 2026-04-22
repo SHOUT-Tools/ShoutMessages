@@ -50,11 +50,7 @@ data class HandshakeUiState (
     var spinnyWheel: Boolean = false,
 )
 
-
-val USE_DEBUG_MESSAGES = false
-
 // TODO: Retry button
-
 
 class NewHandshakeViewModel: ViewModel() {
     private var _uiState: MutableStateFlow<HandshakeUiState> = MutableStateFlow(getLoadingUIState())

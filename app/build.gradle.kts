@@ -170,6 +170,9 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.bundles.room)
     implementation(libs.googlecode.libphonenumber)
+    implementation(libs.androidx.appcompat)
+    implementation(libs.material)
+    implementation(libs.androidx.activity)
 
 
     ksp(libs.androidx.room.compiler)

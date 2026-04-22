@@ -3,9 +3,7 @@ package org.gisa.shout.services.content.handlers
 import android.content.Context
 import android.util.Base64
 import android.util.Base64.NO_WRAP
-import org.fossify.commons.extensions.toast
 import org.fossify.messages.extensions.keyAgreementUtils
-import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.messagesDB
 import org.fossify.messages.extensions.notificationUtils
 import org.fossify.messages.extensions.phoneNumberUtils
@@ -150,7 +148,6 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
 
     private fun postPublicKeyCameIn(session: ShoutSession) {
         val newEvent = HandshakeEvent.PublicKeyCameIn(session)
-        context.toast("A public key came in.")
         postToEventBus(newEvent)
     }
 
