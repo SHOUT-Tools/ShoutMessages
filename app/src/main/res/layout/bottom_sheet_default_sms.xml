@@ -1,16 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/bottom_sheet"
+<LinearLayout android:id="@+id/bottom_sheet"
     android:background="#F6F3F2"
     android:layout_width="match_parent"
-    android:layout_height="406dp"
+    android:layout_height="match_parent"
     android:orientation="vertical"
     android:paddingTop="35dp"
     android:paddingHorizontal="28dp"
     android:elevation="1dp"
-    >
+    app:behavior_hideable="true"
+    android:clipToOutline="true"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <TextView
         android:id="@+id/tv_set_as_default"
@@ -44,7 +45,7 @@
 
 
     <com.google.android.material.button.MaterialButton
-        android:id="@+id/button"
+        android:id="@+id/button_set_sms"
         android:text="Set default"
         android:textColor="@color/white"
         app:backgroundTint="@color/md_blue"

@@ -13,6 +13,7 @@ import androidx.appcompat.content.res.AppCompatResources
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.button.MaterialButton
 import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.crashlytics
 import kotlinx.coroutines.Dispatchers
@@ -92,6 +93,7 @@ import org.greenrobot.eventbus.ThreadMode
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.debugging.LoggingUtils
+import org.gisa.shout.dialogs.DefaultSmsBottomSheet
 import org.gisa.shout.dialogs.SecurityWarningAlphaFragment
 import org.gisa.shout.services.events.EventUtils
 import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
@@ -837,11 +839,8 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun summonDefaultSMSSheet() {
-        val dialog = BottomSheetDialog(this)
-        val view = layoutInflater.inflate(R.layout.bottom_sheet_default_sms, null)
-        dialog.setContentView(view)
-        dialog.setCancelable(false)
-        dialog.show()
+        val bottomSheet = DefaultSmsBottomSheet()
+        bottomSheet.show(supportFragmentManager, "DefaultSMSbottomSheet")
     }
 
 
