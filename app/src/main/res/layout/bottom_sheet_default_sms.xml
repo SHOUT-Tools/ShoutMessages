@@ -8,7 +8,9 @@
     android:layout_height="406dp"
     android:orientation="vertical"
     android:paddingTop="35dp"
-    android:paddingHorizontal="28dp">
+    android:paddingHorizontal="28dp"
+    android:elevation="1dp"
+    >
 
     <TextView
         android:id="@+id/tv_set_as_default"
@@ -21,22 +23,34 @@
     />
 
     <TextView
-        android:id="@+id/tv_explanation"
+        android:id="@+id/tv_explanation1"
         android:layout_marginTop="14dp"
-        android:layout_width="320dp"
-        android:layout_height="200dp"
-        android:text="Shout SMS must be set as your default SMS app in order to work. Enabling it as your default gives the app permission to send and receive messages.
-Easily switch back. You can always switch back to your previous SMS app without losing anything."
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="• Shout SMS must be set as your default SMS app in order to work. Enabling it as your default gives the app permission to send and receive messages."
         android:textColor="#1C1B1B"
         android:lineSpacingExtra="5sp"
     />
 
+    <TextView
+        android:id="@+id/tv_explanation2"
+        android:layout_marginTop="8dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="• Easily switch back. You can always switch back to your previous SMS app without losing anything."
+        android:textColor="#1C1B1B"
+        android:lineSpacingExtra="5sp"
+    />
+
+
     <com.google.android.material.button.MaterialButton
         android:id="@+id/button"
         android:text="Set default"
+        android:textColor="@color/white"
         app:backgroundTint="@color/md_blue"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginVertical="42dp"
     />
 
 
