@@ -37,8 +37,9 @@ class DefaultSmsBottomSheet: BottomSheetDialogFragment() {
     }
 
     private fun onPressSetSMS() {
-        val intent = Intent(Telephony.Sms.Intents.ACTION_CHANGE_DEFAULT)
-        intent.putExtra(Telephony.Sms.Intents.EXTRA_PACKAGE_NAME, requireContext().packageName)
-        startActivityForResult(intent, MAKE_DEFAULT_APP_REQUEST)
+        val setSmsAppIntent = Intent(Telephony.Sms.Intents.ACTION_CHANGE_DEFAULT)
+        setSmsAppIntent.putExtra(Telephony.Sms.Intents.EXTRA_PACKAGE_NAME, requireContext().packageName)
+        startActivityForResult(setSmsAppIntent, MAKE_DEFAULT_APP_REQUEST)
+        dismiss()
     }
 }
