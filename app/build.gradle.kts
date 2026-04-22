@@ -76,6 +76,8 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             isDebuggable = true
+            resValue("string", "app_name", "ShoutSMS (debug)")
+
         }
         release {
             isMinifyEnabled = true

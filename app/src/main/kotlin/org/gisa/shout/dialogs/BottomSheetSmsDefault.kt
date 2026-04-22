@@ -23,7 +23,7 @@ import org.fossify.messages.activities.MAKE_DEFAULT_APP_REQUEST
 import org.fossify.messages.databinding.BottomSheetDefaultSmsBinding
 import org.greenrobot.eventbus.EventBus
 
-class BottomSheetSmsDefault(): BottomSheetDialogFragment() {
+class BottomSheetSmsDefault(val completionHandler: () -> Unit): BottomSheetDialogFragment() {
 
     private var _binding: BottomSheetDefaultSmsBinding? = null
     private val binding get() = _binding!!
@@ -76,6 +76,7 @@ class BottomSheetSmsDefault(): BottomSheetDialogFragment() {
 
 
     private fun onDefaultHasBeenSet() {
+        completionHandler()
         dismiss()
     }
 

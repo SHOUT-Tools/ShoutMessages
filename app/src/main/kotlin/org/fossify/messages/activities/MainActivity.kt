@@ -816,11 +816,6 @@ class MainActivity : SimpleActivity() {
         return foundSession
     }
 
-    private fun summonDisclaimer() {
-        if (config.appRunCount == 1) {
-            SecurityWarningAlphaFragment().show(supportFragmentManager, "SECURITY_WARNING_ALPHA_DIALOG")
-        }
-    }
 
     private fun tabIsInShoutMode(): Boolean {
         return binding.tabLayout.selectedTabPosition == 0
@@ -851,7 +846,7 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun summonDefaultSMSSheet() {
-        bottomSheetSettingSmsDefault = BottomSheetSmsDefault().apply {
+        bottomSheetSettingSmsDefault = BottomSheetSmsDefault(::askPermissions).apply {
             show(supportFragmentManager, "DefaultSMSbottomSheet")
         }
     }
