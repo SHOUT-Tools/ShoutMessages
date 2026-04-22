@@ -167,7 +167,6 @@ class NewHandshakeActivity : SimpleActivity() {
                     binding.verificationTextView.text = verificationCode
 
                     binding.theyMatchButton.setOnClickListener {
-                        // TODO: Following the Operator design, we should arrive at the shared secret key here, _after_ the OOB step and not before.
                         try {
                             viewModel.userAcceptedVerification()
                         } finally {
