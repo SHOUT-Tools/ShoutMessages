@@ -19,10 +19,12 @@ import io.reactivex.internal.util.NotificationLite.subscription
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.fossify.commons.extensions.hideKeyboard
 import org.fossify.commons.extensions.toInt
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.commons.helpers.NavigationIcon
+import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.activities.ThreadActivity
@@ -153,9 +155,11 @@ class NewHandshakeActivity : SimpleActivity() {
     private fun setupVerificationUI(state: HandshakeUiState) {
 
         CoroutineScope(Dispatchers.IO).launch {
+
             val verificationCode = viewModel.getOobConfirmationCode(applicationContext)
 
-            runOnUiThread {
+            withContext(Dispatchers.Main) {
+
                 binding.apply {
                     newShoutRelationshipHolder.visibility = View.GONE
                     verificationHolder.visibility = View.VISIBLE
@@ -167,12 +171,16 @@ class NewHandshakeActivity : SimpleActivity() {
                         try {
                             viewModel.userAcceptedVerification()
                         } finally {
-                            Ratchets(applicationContext, viewModel.phoneNumber!!).start()
+                            CoroutineScope(Dispatchers.IO).launch {
+                                Ratchets(applicationContext, viewModel.phoneNumber!!).start()
+                            }
                         }
                         launchChatActivity(viewModel.phoneNumber!!, "")
                     }
                     binding.theyDontMatchButton.setOnClickListener {
-                        Ratchets(applicationContext, viewModel.phoneNumber!!).clear()
+                        CoroutineScope(Dispatchers.IO).launch {
+                            Ratchets(applicationContext, viewModel.phoneNumber!!).clear()
+                        }
                     }
                 }
             }
