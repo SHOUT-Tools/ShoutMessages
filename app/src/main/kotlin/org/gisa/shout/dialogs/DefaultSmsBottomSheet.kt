@@ -1,11 +1,16 @@
 package org.gisa.shout.dialogs
 
+import android.content.Intent
 import android.os.Bundle
+import android.provider.Telephony
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.app.ActivityCompat.startActivityForResult
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import org.fossify.messages.databinding.BottomSheetDefaultSmsBinding
+
+const val MAKE_DEFAULT_APP_REQUEST = 3030
 
 class DefaultSmsBottomSheet: BottomSheetDialogFragment() {
 
@@ -32,6 +37,8 @@ class DefaultSmsBottomSheet: BottomSheetDialogFragment() {
     }
 
     private fun onPressSetSMS() {
-
+        val intent = Intent(Telephony.Sms.Intents.ACTION_CHANGE_DEFAULT)
+        intent.putExtra(Telephony.Sms.Intents.EXTRA_PACKAGE_NAME, requireContext().packageName)
+        startActivityForResult(intent, MAKE_DEFAULT_APP_REQUEST)
     }
 }

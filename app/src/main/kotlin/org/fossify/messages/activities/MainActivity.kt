@@ -1,18 +1,21 @@
 package org.fossify.messages.activities
 
 import android.annotation.SuppressLint
+import android.app.role.RoleManager
 import android.content.Intent
 import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
 import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
+import android.provider.Telephony
 import android.text.TextUtils
 import androidx.activity.viewModels
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.button.MaterialButton
 import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.crashlytics
@@ -41,6 +44,7 @@ import org.fossify.commons.extensions.hideKeyboard
 import org.fossify.commons.extensions.navigationBarHeight
 import org.fossify.commons.extensions.onTabSelectionChanged
 import org.fossify.commons.extensions.openNotificationSettings
+import org.fossify.commons.extensions.toast
 import org.fossify.commons.extensions.underlineText
 import org.fossify.commons.extensions.updateTextColors
 import org.fossify.commons.extensions.viewBinding
@@ -55,6 +59,7 @@ import org.fossify.commons.helpers.PERMISSION_READ_SMS
 import org.fossify.commons.helpers.PERMISSION_SEND_SMS
 import org.fossify.commons.helpers.SHORT_ANIMATION_DURATION
 import org.fossify.commons.helpers.ensureBackgroundThread
+import org.fossify.commons.helpers.isQPlus
 import org.fossify.commons.models.FAQItem
 import org.fossify.commons.models.Release
 import org.fossify.messages.BuildConfig
@@ -147,16 +152,15 @@ class MainActivity : SimpleActivity() {
         )
 
         checkAndDeleteOldRecycleBinMessages()
+
+
+
         clearAllMessagesIfNeeded {
-            loadMessages()
+            checkForDefaultSMSRole()
         }
 
         if (checkAppSideloading()) {
             return
-        }
-
-        if (shouldSummonDefaultSMSSheet()) {
-            summonDefaultSMSSheet()
         }
 
     }
@@ -294,9 +298,6 @@ class MainActivity : SimpleActivity() {
         binding.mainMenu.updateColors()
     }
 
-    private fun loadMessages() {
-       // Formerly the place where we would ask for default SMS message status.
-    }
 
     // while SEND_SMS and READ_SMS permissions are mandatory, READ_CONTACTS is optional.
     // If we don't have it, we just won't be able to show the contact name in some cases
@@ -834,8 +835,30 @@ class MainActivity : SimpleActivity() {
         return binding.tabLayout.selectedTabPosition == 0
     }
 
-    private fun shouldSummonDefaultSMSSheet(): Boolean {
-        return true // TODO
+    private fun checkForDefaultSMSRole() {
+        if (isQPlus()) {
+            val roleManager = getSystemService(RoleManager::class.java)
+            if (roleManager == null) { Firebase.crashlytics.log("No RoleManager available") }
+            if (roleManager!!.isRoleAvailable(RoleManager.ROLE_SMS)) {
+                if (roleManager.isRoleHeld(RoleManager.ROLE_SMS)) {
+                    askPermissions()
+                } else {
+                    summonDefaultSMSSheet()
+//                    val intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_SMS)
+//                    startActivityForResult(intent, MAKE_DEFAULT_APP_REQUEST)
+                }
+            } else {
+                toast(org.fossify.commons.R.string.unknown_error_occurred)
+                Firebase.crashlytics.log("Unknown RoleManager error occurred")
+                finish()
+            }
+        } else {
+            if (Telephony.Sms.getDefaultSmsPackage(this) == packageName) {
+                askPermissions()
+            } else {
+                summonDefaultSMSSheet()
+            }
+        }
     }
 
     private fun summonDefaultSMSSheet() {
