@@ -1,20 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<androidx.cardview.widget.CardView
-        xmlns:android="http://schemas.android.com/apk/res/android"
-        xmlns:tools="http://schemas.android.com/tools"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        xmlns:app="http://schemas.android.com/apk/res-auto"
-        app:cardElevation="0dp">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/bottom_sheet"
+    android:background="#F6F3F2"
+    android:layout_width="match_parent"
+    android:layout_height="406dp"
+    android:orientation="vertical"
+    android:paddingTop="35dp"
+    android:paddingHorizontal="28dp">
 
     <TextView
-        android:id="@+id/default_sms_instructions"
-        android:text="Test."
-        android:layout_width="wrap_content"
-        android:layout_height="match_parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
+        android:id="@+id/tv_set_as_default"
+        android:layout_width="210dp"
+        android:layout_height="24dp"
+        android:text="Set as Default"
+        android:textStyle="bold"
+        android:textColor="#1C1B1B"
+        android:lineSpacingExtra="5sp"
     />
 
-</androidx.cardview.widget.CardView>
+    <TextView
+        android:id="@+id/tv_explanation"
+        android:layout_marginTop="14dp"
+        android:layout_width="320dp"
+        android:layout_height="200dp"
+        android:text="Shout SMS must be set as your default SMS app in order to work. Enabling it as your default gives the app permission to send and receive messages.
+Easily switch back. You can always switch back to your previous SMS app without losing anything."
+        android:textColor="#1C1B1B"
+        android:lineSpacingExtra="5sp"
+    />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/button"
+        android:text="Set default"
+        app:backgroundTint="@color/md_blue"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+    />
+
+
+
+</LinearLayout>
