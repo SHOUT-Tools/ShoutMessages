@@ -1501,12 +1501,14 @@ fun Context.getDefaultSimSubscription(): Long? {
 fun Context.getSubscriptionName(subscriptionId: Long): String {
     val subscriptionId = subscriptionId.toInt()
     val subscriptionInfos = getSimCardInformation()
-    for (subscriptionInfo in subscriptionInfos!!)
-        if (subscriptionInfo.subscriptionId == subscriptionId) {
-            if (subscriptionInfo.carrierName != null) {
-                return subscriptionInfo.displayName.toString()
+    subscriptionInfos?.also {
+        for (subscriptionInfo in subscriptionInfos)
+            if (subscriptionInfo.subscriptionId == subscriptionId) {
+                if (subscriptionInfo.carrierName != null) {
+                    return subscriptionInfo.displayName.toString()
+                }
             }
-        }
+    }
     return ""
 }
 
