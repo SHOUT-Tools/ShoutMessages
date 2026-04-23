@@ -67,7 +67,7 @@ interface MessagesDao {
     }
 
     @Query("DELETE FROM messages WHERE id = :id")
-    fun deleteFromMessages(id: Long)
+    fun deleteFromMessages(id: Long): Int
 
     @Query("DELETE FROM recycle_bin_messages WHERE id = :id")
     fun deleteFromRecycleBin(id: Long)

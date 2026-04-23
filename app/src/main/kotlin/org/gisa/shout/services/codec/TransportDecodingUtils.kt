@@ -112,8 +112,11 @@ class TransportDecodingUtils(private val context: Context) {
         }
     }
 
-    private fun deleteDecodedSMSMessage(message: Message) {
-        messagesDb.deleteFromMessages(message.id)
+    suspend fun deleteDecodedSMSMessage(message: Message) {
+        val numDeleted = messagesDb.deleteFromMessages(message.id)
+        if (numDeleted != 1) {
+            throw Error("Failed to delete decrypted message")
+        }
     }
 
 

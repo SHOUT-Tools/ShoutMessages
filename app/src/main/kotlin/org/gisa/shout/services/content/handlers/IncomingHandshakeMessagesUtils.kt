@@ -10,6 +10,7 @@ import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.extensions.sessionsDb
+import org.fossify.messages.extensions.transportDecodingUtils
 import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.Message
 import org.gisa.shout.handshake.HandshakeEvent
@@ -42,6 +43,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
     val phoneNumberUtils = context.phoneNumberUtils
     val shoutSessionUtils = context.shoutSessionUtils
     val keyAgreementUtils = context.keyAgreementUtils
+    val transportDecodingUtils = context.transportDecodingUtils
     val messagesDb = context.messagesDB
 
     // Starting point for incoming handshake messages
@@ -50,7 +52,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         val bytes = Base64.decode(message.body, NO_WRAP)
         val decoded = ShoutEncodableHandshakeMessage.decodeIncomingHandshakePayload(bytes)
 
-        deleteDecodedSMSMessage(message)
+        transportDecodingUtils.deleteDecodedSMSMessage(message)
 
         val shoutSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
 
@@ -65,9 +67,6 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         }
     }
 
-    private fun deleteDecodedSMSMessage(message: Message) {
-        messagesDb.deleteFromMessages(message.id)
-    }
 
     /**********************************************************************************
     // Begin: Handlers for different kinds of handshake strings that have just come in
