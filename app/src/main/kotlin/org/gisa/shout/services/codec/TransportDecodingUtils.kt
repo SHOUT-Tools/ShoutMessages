@@ -112,12 +112,6 @@ class TransportDecodingUtils(private val context: Context) {
         }
     }
 
-    suspend fun deleteDecodedSMSMessage(message: Message) {
-        val numDeleted = messagesDb.deleteFromMessages(message.id)
-        if (numDeleted != 1) {
-            throw Error("Failed to delete decrypted message")
-        }
-    }
 
 
     private fun handleIncompleteMessage(bufferId: BufferId) {
@@ -229,6 +223,13 @@ class TransportDecodingUtils(private val context: Context) {
 
     private fun getMessagePayloadFromBody(body: String): String {
         return body.substring(SHOUT_PREFIX_LENGTH_BASE64)
+    }
+
+    suspend fun deleteDecodedSMSMessage(message: Message) {
+        val numDeleted = messagesDb.deleteFromMessages(message.id)
+        if (numDeleted != 1) {
+            throw Error("Failed to delete decrypted message")
+        }
     }
 
 }

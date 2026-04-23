@@ -18,6 +18,7 @@ import com.google.gson.Gson
 import io.reactivex.internal.util.NotificationLite.subscription
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.fossify.commons.extensions.hideKeyboard
@@ -152,18 +153,18 @@ class NewHandshakeActivity : SimpleActivity() {
         }
     }
 
-    private fun setupVerificationUI(state: HandshakeUiState) {
+    private suspend fun setupVerificationUI(state: HandshakeUiState) {
+        withContext(Dispatchers.IO) {
 
-        CoroutineScope(Dispatchers.IO).launch {
-
-            val verificationCode = viewModel.getOobConfirmationCode(applicationContext)
+            val verificationCode = this.async {
+                viewModel.getOobConfirmationCode(applicationContext)
+            }
 
             withContext(Dispatchers.Main) {
-
                 binding.apply {
                     newShoutRelationshipHolder.visibility = View.GONE
                     verificationHolder.visibility = View.VISIBLE
-                    binding.verificationTextView.text = verificationCode
+                    binding.verificationTextView.text = verificationCode.await()
                     binding.theyMatchButton.setOnClickListener {
                         try {
                             viewModel.userAcceptedVerification()

@@ -10,7 +10,6 @@ import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.extensions.sessionsDb
-import org.fossify.messages.extensions.transportDecodingUtils
 import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.Message
 import org.gisa.shout.handshake.HandshakeEvent
@@ -43,7 +42,6 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
     val phoneNumberUtils = context.phoneNumberUtils
     val shoutSessionUtils = context.shoutSessionUtils
     val keyAgreementUtils = context.keyAgreementUtils
-    val transportDecodingUtils = context.transportDecodingUtils
     val messagesDb = context.messagesDB
 
     // Starting point for incoming handshake messages
@@ -52,7 +50,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         val bytes = Base64.decode(message.body, NO_WRAP)
         val decoded = ShoutEncodableHandshakeMessage.decodeIncomingHandshakePayload(bytes)
 
-        transportDecodingUtils.deleteDecodedSMSMessage(message)
+        deleteDecodedSMSMessage(message)
 
         val shoutSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
 
@@ -214,5 +212,13 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
             return false
         }
     }
+
+    suspend fun deleteDecodedSMSMessage(message: Message) {
+        val numDeleted = messagesDb.deleteFromMessages(message.id)
+        if (numDeleted != 1) {
+            throw Error("Failed to delete decrypted message")
+        }
+    }
+
 
 }
