@@ -367,9 +367,9 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun getNewConversations(cachedConversations: ArrayList<Conversation>) {
-        if (defaultSmsIsNotReady()) {
-            return
-        }
+//        if (defaultSmsIsNotReady()) {
+//            return
+//        }
 
         val privateCursor = getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
         ensureBackgroundThread {
@@ -845,9 +845,13 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun summonDefaultSMSSheet() {
-        bottomSheetSettingSmsDefault = BottomSheetSmsDefault(::askPermissions).apply {
+        bottomSheetSettingSmsDefault = BottomSheetSmsDefault(::onFinishedSettingDefaultSMS).apply {
             show(supportFragmentManager, "DefaultSMSbottomSheet")
         }
+    }
+
+    private fun onFinishedSettingDefaultSMS() {
+        initMessenger()
     }
 
     private fun defaultSmsIsNotReady(): Boolean {
