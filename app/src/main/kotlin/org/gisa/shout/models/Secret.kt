@@ -13,7 +13,7 @@ import androidx.room.PrimaryKey
  * The existence of a Secret can be used to determine if is_import = true.
  * Or, alternately, we could create a new field for this.
  *
- * TODO: This may be deprecated because of the new Operator Foundation plan.
+ * Deprecated
  */
 
 @Entity(tableName = "secrets")

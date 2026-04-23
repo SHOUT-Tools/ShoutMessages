@@ -422,7 +422,6 @@ class MainActivity : SimpleActivity() {
 
                 val allConversations = conversationsDB.getNonArchived() as ArrayList<Conversation>
 
-                // TODO: Avoid double DB hit
                 val allSessions = shoutSessionsDb.getAll()
 
                 runOnUiThread {

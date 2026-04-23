@@ -117,7 +117,6 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
         binding.tvNumMessages.setTextColor(newColor)
     }
 
-    // TODO: Is this the correct button?
     fun updateIsImageAcceptable(isAcceptableNow: Boolean) {
         if (isAcceptableNow) {
             binding.buttonSend.isActivated = true

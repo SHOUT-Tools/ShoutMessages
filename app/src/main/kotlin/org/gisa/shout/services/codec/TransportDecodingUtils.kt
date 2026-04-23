@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Base64
 import android.util.Base64.NO_WRAP
 import org.fossify.messages.extensions.decryptedMessageUtils
+import org.fossify.messages.extensions.deleteMessage
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.loggingUtils
@@ -226,10 +227,7 @@ class TransportDecodingUtils(private val context: Context) {
     }
 
     suspend fun deleteDecodedSMSMessage(message: Message) {
-        val numDeleted = messagesDb.deleteFromMessages(message.id)
-        if (numDeleted != 1) {
-            throw Error("Failed to delete decrypted message")
-        }
+        context.deleteMessage(message.id, false)
     }
 
 }
