@@ -13,7 +13,6 @@ import android.text.TextUtils
 import androidx.activity.viewModels
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.coordinatorlayout.widget.CoordinatorLayout
-import androidx.core.content.ContentProviderCompat.requireContext
 import androidx.lifecycle.lifecycleScope
 import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.crashlytics
@@ -103,7 +102,6 @@ import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
 import org.gisa.shout.services.session.ShoutSessionUtils
 
 
-const val MAKE_DEFAULT_APP_REQUEST = 1
 
 class MainActivity : SimpleActivity() {
 
@@ -111,7 +109,6 @@ class MainActivity : SimpleActivity() {
     private var storedFontSize = 0
     private var lastSearchedText = ""
     private var bus: EventBus? = null
-//    private var shoutSessions: List<ShoutSession> = emptyList()
     private var isShoutModeOn: Boolean = true
     private lateinit var shoutSessionsDb: ShoutSessionsDao
     private lateinit var shoutSessionUtils: ShoutSessionUtils
@@ -153,8 +150,6 @@ class MainActivity : SimpleActivity() {
 
         checkAndDeleteOldRecycleBinMessages()
 
-
-
         clearAllMessagesIfNeeded {
             checkForDefaultSMSRole()
         }
@@ -172,7 +167,6 @@ class MainActivity : SimpleActivity() {
 
         viewModel.checkForStuckSessions()
 
-        // TODO: Determine what here is still helpful
         setupToolbar(
             toolbar = binding.toolbar,
             toolbarNavigationIcon = NavigationIcon.Arrow,
@@ -277,8 +271,6 @@ class MainActivity : SimpleActivity() {
         }
     }
 
-
-
     private fun storeStateVariables() {
         storedTextColor = getProperTextColor()
         storedFontSize = config.fontSize
@@ -288,7 +280,6 @@ class MainActivity : SimpleActivity() {
         updateStatusbarColor(getProperBackgroundColor())
         binding.mainMenu.updateColors()
     }
-
 
     // while SEND_SMS and READ_SMS permissions are mandatory, READ_CONTACTS is optional.
     // If we don't have it, we just won't be able to show the contact name in some cases
@@ -376,6 +367,10 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun getNewConversations(cachedConversations: ArrayList<Conversation>) {
+        if (defaultSmsIsNotReady()) {
+            return
+        }
+
         val privateCursor = getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
         ensureBackgroundThread {
             val privateContacts = MyContactsContentProvider.getSimpleContacts(this, privateCursor)
@@ -837,12 +832,16 @@ class MainActivity : SimpleActivity() {
                 finish()
             }
         } else {
-            if (Telephony.Sms.getDefaultSmsPackage(this) == packageName) {
+            if (weAreDefaultSms()) {
                 askPermissions()
             } else {
                 summonDefaultSMSSheet()
             }
         }
+    }
+
+    private fun weAreDefaultSms(): Boolean {
+        return Telephony.Sms.getDefaultSmsPackage(this) == packageName
     }
 
     private fun summonDefaultSMSSheet() {
@@ -851,5 +850,8 @@ class MainActivity : SimpleActivity() {
         }
     }
 
+    private fun defaultSmsIsNotReady(): Boolean {
+        return !weAreDefaultSms()
+    }
 
 }

@@ -19,7 +19,6 @@ import org.fossify.commons.helpers.PERMISSION_READ_CONTACTS
 import org.fossify.commons.helpers.PERMISSION_READ_SMS
 import org.fossify.commons.helpers.PERMISSION_SEND_SMS
 import org.fossify.commons.helpers.isQPlus
-import org.fossify.messages.activities.MAKE_DEFAULT_APP_REQUEST
 import org.fossify.messages.databinding.BottomSheetDefaultSmsBinding
 import org.greenrobot.eventbus.EventBus
 
