@@ -542,7 +542,11 @@ fun Context.getConversations(
         } else {
             showErrorToast(sqliteException)
         }
-    } catch (e: Exception) {
+    }
+    catch (e: SecurityException) {
+        // Do nothing, our default SMS status is not ready yet.
+    }
+    catch (e: Exception) {
         showErrorToast(e)
     }
 

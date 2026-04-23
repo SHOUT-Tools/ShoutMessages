@@ -10,6 +10,7 @@ import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
 import android.provider.Telephony
 import android.text.TextUtils
+import android.util.Log
 import androidx.activity.viewModels
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.coordinatorlayout.widget.CoordinatorLayout
@@ -367,82 +368,79 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun getNewConversations(cachedConversations: ArrayList<Conversation>) {
-//        if (defaultSmsIsNotReady()) {
-//            return
-//        }
-
         val privateCursor = getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
         ensureBackgroundThread {
-            val privateContacts = MyContactsContentProvider.getSimpleContacts(this, privateCursor)
-            val conversations = getConversations(privateContacts = privateContacts)
 
-            conversations.forEach { clonedConversation ->
-                val threadIds = cachedConversations.map { it.threadId }
-                if (!threadIds.contains(clonedConversation.threadId)) {
-                    conversationsDB.insertOrUpdate(clonedConversation)
-                    cachedConversations.add(clonedConversation)
-                }
-            }
+                val privateContacts = MyContactsContentProvider.getSimpleContacts(this, privateCursor)
+                val conversations = getConversations(privateContacts = privateContacts)
 
-            cachedConversations.forEach { cachedConversation ->
-                val threadId = cachedConversation.threadId
-
-                val isTemporaryThread = cachedConversation.isScheduled
-                val isConversationDeleted = !conversations.map { it.threadId }.contains(threadId)
-                if (isConversationDeleted && !isTemporaryThread) {
-                    conversationsDB.deleteThreadId(threadId)
-                }
-
-                val newConversation =
-                    conversations.find { it.phoneNumber == cachedConversation.phoneNumber }
-                if (isTemporaryThread && newConversation != null) {
-                    // delete the original temporary thread and move any scheduled messages
-                    // to the new thread
-                    conversationsDB.deleteThreadId(threadId)
-                    messagesDB.getScheduledThreadMessages(threadId)
-                        .forEach { message ->
-                            messagesDB.insertOrUpdate(
-                                message.copy(threadId = newConversation.threadId)
-                            )
-                        }
-                    insertOrUpdateConversation(newConversation, cachedConversation)
-                }
-            }
-
-            cachedConversations.forEach { cachedConv ->
-                val conv = conversations.find {
-                    it.threadId == cachedConv.threadId && !Conversation.areContentsTheSame(
-                        old = cachedConv, new = it
-                    )
-                }
-                if (conv != null) {
-                    // FIXME: Scheduled message date is being reset here. Conversations with
-                    //  scheduled messages will have their original date.
-                    insertOrUpdateConversation(conv)
-                }
-            }
-
-            val allConversations = conversationsDB.getNonArchived() as ArrayList<Conversation>
-
-            // TODO: Avoid double DB hit
-            val allSessions = shoutSessionsDb.getAll()
-
-            runOnUiThread {
-                setupConversations(allConversations, allSessions)
-            }
-
-            if (config.appRunCount == 1) {
-                conversations.map { it.threadId }.forEach { threadId ->
-                    val messages = getMessages(
-                        threadId = threadId,
-                        getImageResolutions = false,
-                        includeScheduledMessages = false
-                    )
-                    messages.chunked(30).forEach { currentMessages ->
-                        messagesDB.insertMessages(*currentMessages.toTypedArray())
+                conversations.forEach { clonedConversation ->
+                    val threadIds = cachedConversations.map { it.threadId }
+                    if (!threadIds.contains(clonedConversation.threadId)) {
+                        conversationsDB.insertOrUpdate(clonedConversation)
+                        cachedConversations.add(clonedConversation)
                     }
                 }
-            }
+
+                cachedConversations.forEach { cachedConversation ->
+                    val threadId = cachedConversation.threadId
+
+                    val isTemporaryThread = cachedConversation.isScheduled
+                    val isConversationDeleted = !conversations.map { it.threadId }.contains(threadId)
+                    if (isConversationDeleted && !isTemporaryThread) {
+                        conversationsDB.deleteThreadId(threadId)
+                    }
+
+                    val newConversation =
+                        conversations.find { it.phoneNumber == cachedConversation.phoneNumber }
+                    if (isTemporaryThread && newConversation != null) {
+                        // delete the original temporary thread and move any scheduled messages
+                        // to the new thread
+                        conversationsDB.deleteThreadId(threadId)
+                        messagesDB.getScheduledThreadMessages(threadId)
+                            .forEach { message ->
+                                messagesDB.insertOrUpdate(
+                                    message.copy(threadId = newConversation.threadId)
+                                )
+                            }
+                        insertOrUpdateConversation(newConversation, cachedConversation)
+                    }
+                }
+
+                cachedConversations.forEach { cachedConv ->
+                    val conv = conversations.find {
+                        it.threadId == cachedConv.threadId && !Conversation.areContentsTheSame(
+                            old = cachedConv, new = it
+                        )
+                    }
+                    if (conv != null) {
+                        // FIXME: Scheduled message date is being reset here. Conversations with
+                        //  scheduled messages will have their original date.
+                        insertOrUpdateConversation(conv)
+                    }
+                }
+
+                val allConversations = conversationsDB.getNonArchived() as ArrayList<Conversation>
+
+                // TODO: Avoid double DB hit
+                val allSessions = shoutSessionsDb.getAll()
+
+                runOnUiThread {
+                    setupConversations(allConversations, allSessions)
+                }
+
+                if (config.appRunCount == 1) {
+                    conversations.map { it.threadId }.forEach { threadId ->
+                        val messages = getMessages(
+                            threadId = threadId,
+                            getImageResolutions = false,
+                            includeScheduledMessages = false
+                        )
+                        messages.chunked(30).forEach { currentMessages ->
+                            messagesDB.insertMessages(*currentMessages.toTypedArray())
+                        }
+                    }
+                }
         }
     }
 
