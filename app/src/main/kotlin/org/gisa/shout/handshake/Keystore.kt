@@ -96,5 +96,31 @@ data class Keystore(
             MessagesDatabase.getInstance(context).KeystoreDAO().clear()
         }
     }
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+
+        other as Keystore
+
+        if (id != other.id) return false
+        if (sessionId != other.sessionId) return false
+        if (address != other.address) return false
+        if (!publicKey.contentEquals(other.publicKey)) return false
+        if (!privateKey.contentEquals(other.privateKey)) return false
+        if (!remotePublicKey.contentEquals(other.remotePublicKey)) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = id.hashCode()
+        result = 31 * result + sessionId.hashCode()
+        result = 31 * result + address.hashCode()
+        result = 31 * result + (publicKey?.contentHashCode() ?: 0)
+        result = 31 * result + (privateKey?.contentHashCode() ?: 0)
+        result = 31 * result + (remotePublicKey?.contentHashCode() ?: 0)
+        return result
+    }
 }
 

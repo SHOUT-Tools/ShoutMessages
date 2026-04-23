@@ -4,7 +4,6 @@ import org.gisa.shout.extensions.bytesToDecimal
 import org.gisa.shout.extensions.hash256
 import org.gisa.shout.extensions.secureCopy
 import org.gisa.shout.handshake.OOBImpl
-import org.gisa.shout.services.codec.TransportEncodingUtils
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -51,21 +50,22 @@ class OobImplTest {
 
     @Test
     fun testOobComputation() {
-        val aliceSessionId = "0".encodeToByteArray()
-        val bobSessionId = "0".encodeToByteArray()
+        val aliceSessionNonce = "0".encodeToByteArray()
+        val bobSessionNonce = "0".encodeToByteArray()
         val longTermIdentificationPublicKey = "00000000000000000000000000000000".encodeToByteArray()
         val incomingLongTermIdentificationPublicKey = "00000000000000000000000000000000".encodeToByteArray()
 
         val expected = "6566062"
-//        val output = OOBImpl.getOobCalculation(
-//            context = context,
-//            aliceSessionId = aliceSessionId,
-//            bobSessionId = bobSessionId,
-//            longTermIdentificationPublicKey = Curve25519PublicKey(longTermIdentificationPublicKey),
-//            incomingLongTermIdentificationPublicKey = Curve25519PublicKey(incomingLongTermIdentificationPublicKey),
-//        )
+        val output = OOBImpl.getOobCalculation(
+            context = context,
+            isInviter = true,
+            aliceSessionNonce = aliceSessionNonce,
+            bobSessionNonce = bobSessionNonce,
+            longTermIdentificationPublicKey = Curve25519PublicKey(longTermIdentificationPublicKey),
+            incomingLongTermIdentificationPublicKey = Curve25519PublicKey(incomingLongTermIdentificationPublicKey),
+        )
 
-//        assertEquals(expected, context.bytesToDecimal(output))
+        assertEquals(expected, context.bytesToDecimal(output))
     }
 
     @Test

@@ -544,7 +544,7 @@ fun Context.getConversations(
         }
     }
     catch (e: SecurityException) {
-        // Do nothing, our default SMS status is not ready yet.
+        // Do nothing, this just means our default SMS status is not ready yet.
     }
     catch (e: Exception) {
         showErrorToast(e)

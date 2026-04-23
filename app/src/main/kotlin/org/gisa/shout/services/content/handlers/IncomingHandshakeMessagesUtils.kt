@@ -190,8 +190,8 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         val calculation = OOBImpl.getOobCalculation(
             context = context,
             isInviter = isInviter,
-            aliceSessionIdentifier = aliceSessionNonce,
-            bobSessionIdentifier = bobSessionNonce,
+            aliceSessionNonce = aliceSessionNonce,
+            bobSessionNonce = bobSessionNonce,
             longTermIdentificationPublicKey = localPublicKey,
             incomingLongTermIdentificationPublicKey = remotePublicKey
         )

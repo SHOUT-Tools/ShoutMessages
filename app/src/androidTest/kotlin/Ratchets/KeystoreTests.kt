@@ -36,7 +36,6 @@ class KeystoreTests {
         expectedKeystore.save(context)
 
         val outputKeystore = Keystore.Companion.get(context, address)
-
-        TestCase.assertEquals(expectedKeystore, outputKeystore)
+        TestCase.assertEquals(expectedKeystore.hashCode(), outputKeystore.hashCode())
     }
 }

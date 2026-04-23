@@ -1,18 +1,15 @@
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import junit.framework.TestCase.assertEquals
-import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.securePrefs
-import org.fossify.messages.models.shout.ThreadId
 import org.junit.Assert.assertArrayEquals
 import org.junit.Test
 import org.operatorfoundation.madh.MADH
 import org.operatorfoundation.madh.SessionIdentifier
 import java.security.SecureRandom
 
-class HandshakeTestsNew() {
+class HandshakeTests() {
     val context = getInstrumentation().targetContext
 
-    val prefs = context.securePrefs
 
 
     @Test
