@@ -56,7 +56,9 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.commons.dialogs.FeatureLockedDialog
@@ -1690,6 +1692,7 @@ class ThreadActivity : SimpleActivity() {
             sendScheduledMessage(text, subscriptionId)
         } else {
             sendImmediateMessage(text, subscriptionId)
+
         }
 
         scrollToBottom()
@@ -1740,30 +1743,30 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun showSMSBurstWarning(text: String, subId: Int) {
-        ConfirmationDialog(
-            activity = this,
-            message = "Are you sure you want to send $estimateTotalNumMessagesForShout SMS messages?",
-            messageId = R.string.send_many_messages_confirmation,
-            positive = org.fossify.commons.R.string.yes,
-            negative = org.fossify.commons.R.string.no
-        ) {
-            ensureBackgroundThread {
-                proceedWithSendingImmediateMessage(text, subId)
+        lifecycleScope.launch(Dispatchers.Main) {
+            ConfirmationDialog(
+                activity = this@ThreadActivity,
+                message = "Are you sure you want to send $estimateTotalNumMessagesForShout SMS messages?",
+                messageId = R.string.send_many_messages_confirmation,
+                positive = org.fossify.commons.R.string.yes,
+                negative = org.fossify.commons.R.string.no
+            ) {
+                lifecycleScope.launch(Dispatchers.Default) {
+                    proceedWithSendingImmediateMessage(text, subId)
+                }
             }
-
         }
     }
 
 
-    private suspend fun sendImmediateMessage(text: String, subscriptionId: Int): ThreadId? {
+    private fun sendImmediateMessage(text: String, subscriptionId: Int): ThreadId? {
         if (isPotentiallyALargeSMSBurst) {
-            withContext(Dispatchers.Main) {
-                showSMSBurstWarning(text, subscriptionId)
-            }
-            return null
-        } else {
+            showSMSBurstWarning(text, subscriptionId)
+        }
+        else {
             return proceedWithSendingImmediateMessage(text, subscriptionId)
         }
+        return null
     }
 
     private fun proceedWithSendingImmediateMessage(text: String, subscriptionId: Int): ThreadId? {
