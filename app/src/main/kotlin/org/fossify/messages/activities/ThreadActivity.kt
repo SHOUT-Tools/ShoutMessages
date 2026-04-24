@@ -57,6 +57,7 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.commons.dialogs.FeatureLockedDialog
 import org.fossify.commons.dialogs.PermissionRequiredDialog
@@ -1754,9 +1755,11 @@ class ThreadActivity : SimpleActivity() {
     }
 
 
-    private fun sendImmediateMessage(text: String, subscriptionId: Int): ThreadId? {
+    private suspend fun sendImmediateMessage(text: String, subscriptionId: Int): ThreadId? {
         if (isPotentiallyALargeSMSBurst) {
-            showSMSBurstWarning(text, subscriptionId)
+            withContext(Dispatchers.Main) {
+                showSMSBurstWarning(text, subscriptionId)
+            }
             return null
         } else {
             return proceedWithSendingImmediateMessage(text, subscriptionId)

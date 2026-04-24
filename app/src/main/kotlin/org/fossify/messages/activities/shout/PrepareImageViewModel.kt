@@ -93,7 +93,7 @@ class PrepareImageViewModel: ViewModel() {
             it.previewBitmap?.also {
                 return "${it.width} by ${it.height}"
             }
-            return "?"
+            return ""
         }
     }
 

@@ -4,11 +4,10 @@ import android.content.Context
 import android.provider.Telephony.Threads
 import android.util.Log
 import com.klinker.android.send_message.Settings
-import org.fossify.commons.R
-import org.fossify.commons.extensions.showErrorToast
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.fossify.messages.extensions.chatMessageUtils
 import org.fossify.messages.extensions.getHandshakeSubId
-import org.fossify.messages.extensions.transportDecodingUtils
 import org.fossify.messages.extensions.transportEncodingUtils
 import org.fossify.messages.extensions.messagingUtils
 import org.fossify.messages.messaging.getSendMessageSettings
@@ -23,6 +22,7 @@ import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.gisa.shout.models.ShoutSession
+
 
 /**
  * These functions add Shoutified encrypted text and data and control messages to the default sending functions in Messaging.
@@ -142,11 +142,10 @@ class OutgoingShoutUtils(val context: Context) {
         chatMessageUtils.updateDbWithNewShout(newShout) // So that the snippet goes in too
     }
 
-    // TODO: Determine whether we need special MMS-style intents afterwards to know that it was sent.
+    // TODO: Intents that come back afterwards to manage sending progress.
     // TODO: Support more than one attachment.
 
-
-    fun sendAttachmentsAsSMSParts(
+    suspend fun sendAttachmentsAsSMSParts(
         text: String,
         addresses: Set<String>,
         subId: Int,
@@ -155,14 +154,13 @@ class OutgoingShoutUtils(val context: Context) {
     ) {
 
         try {
-            val attachment = attachments[0] // TODO: Support multiple attachments
+            val attachment = attachments[0]
 
             val uri = attachment.getUri()
             context.contentResolver.openInputStream(uri)?.use {
                 val bytes = it.readBytes()
 
-                val shoutTextsEncodingAttachment = transportEncodingUtils
-                    .encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, addresses.first())
+                val shoutTextsEncodingAttachment = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, addresses.first())
 
                 for (text in shoutTextsEncodingAttachment) {
                     messagingUtils.sendSmsMessage(
@@ -176,11 +174,9 @@ class OutgoingShoutUtils(val context: Context) {
 
             }
         } catch (e: Exception) {
-            context.showErrorToast(e)
-        } catch (e: Error) {
-            context.showErrorToast(e.localizedMessage ?: context.getString(R.string.unknown_error_occurred))
+            Log.d("SHOUT", e.message!!)
+            throw e
         }
-
     }
 
     // Handshakes are sent differently because they are not part of the same Shout transport protocol
