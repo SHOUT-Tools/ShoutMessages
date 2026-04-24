@@ -2,7 +2,6 @@ package org.gisa.shout.services.content.handlers
 
 import android.content.Context
 import android.util.Base64
-import org.fossify.commons.extensions.toast
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.outgoingShoutUtils

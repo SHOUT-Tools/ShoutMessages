@@ -106,7 +106,7 @@ data class Shout(
                 isScheduled = false,
                 isPlaceholder = false,
                 subscriptionId = 0, // TODO: Figure out what to do with this
-                bufferId = 0, // TODO: Real buffer ID? Not really that important at this point,
+                bufferId = 0,
                 numParts = 0,
                 sessionId = sessionId
             )
