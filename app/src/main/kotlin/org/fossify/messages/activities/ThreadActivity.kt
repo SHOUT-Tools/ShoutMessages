@@ -1800,7 +1800,9 @@ class ThreadActivity : SimpleActivity() {
             return threadId
 
         } catch (e: Exception) {
-            showErrorToast(e)
+            if (e !is android.util.AndroidRuntimeException) {
+                showErrorToast(e)
+            }
         } catch (e: Error) {
             showErrorToast(
                 e.localizedMessage ?: getString(org.fossify.commons.R.string.unknown_error_occurred)
