@@ -82,6 +82,12 @@ class ShoutSessionUtils(val context: Context) {
         }
     }
 
+    private suspend fun markInvitationCameIn(sessionId: ShoutSessionId) {
+        sessionsDb.getShoutSession(sessionId)?.also {
+            sessionsDb.insertOrUpdate(it)       // No-op
+        }
+    }
+
     // TODO: Potential infinite loop problem here?
     suspend fun establishWithContact(isInviter: Boolean, rawPhoneNumber: String, invitationHash: ByteArray? = null): ShoutSessionId? {
         val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(rawPhoneNumber)

@@ -345,8 +345,6 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
     private fun observeSession(sessionId: ShoutSessionId) {
-        sessionObserverJob?.cancel()
-
         sessionObserverJob = viewModelScope.launch {
             shoutSessionDb?.watchSession(sessionId)?.collect { updated ->
                 updated?.also {

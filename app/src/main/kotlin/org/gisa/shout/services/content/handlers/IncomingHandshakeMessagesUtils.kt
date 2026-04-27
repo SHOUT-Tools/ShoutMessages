@@ -215,7 +215,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
     }
 
     suspend fun deleteDecodedSMSMessage(message: Message) {
-        context.deleteMessage(message.id, false)
+//        context.deleteMessage(message.id, false)
     }
 
 
