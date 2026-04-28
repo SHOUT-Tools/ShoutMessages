@@ -4,11 +4,13 @@ import android.content.Context
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.switchMap
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.outgoingHandshakeUtils
+import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.helpers.refreshMessages
@@ -26,14 +28,24 @@ class MainActivityViewModel: ViewModel() {
     lateinit var sessionUtils: ShoutSessionUtils
     lateinit var standardizedPhoneNumberUtils: StandardizedPhoneNumberUtils
 
-    private val _sessions = sessionsDb.getLiveSessions()
-    val sessions: LiveData<List<ShoutSession>> get() = _sessions
+    private val isReady = MutableLiveData<Boolean>(false)
+
+    val sessions: LiveData<List<ShoutSession>> = isReady.switchMap { ready ->
+        if (ready) {
+            sessionsDb.getLiveSessions()
+        } else {
+            MutableLiveData(emptyList())
+        }
+    }
 
     fun setup(context: Context) {
         sessionsDb = context.sessionsDb
         loggingUtils = context.loggingUtils
         outgoingHandshakeUtils = context.outgoingHandshakeUtils
         sessionUtils = context.shoutSessionUtils
+        standardizedPhoneNumberUtils = context.phoneNumberUtils
+
+        isReady.value = true
 
         viewModelScope.launch(Dispatchers.IO) {
             handleUnfinishedBusiness()
