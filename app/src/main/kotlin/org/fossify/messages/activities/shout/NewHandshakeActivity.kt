@@ -150,21 +150,25 @@ class NewHandshakeActivity : SimpleActivity() {
     private suspend fun setupVerificationUI(state: HandshakeUiState) {
         lifecycleScope.launch(Dispatchers.IO) {
 
-            val verificationCode = this.async {
-                viewModel.getOobConfirmationCode(applicationContext)
-            }
+            val verificationCode = viewModel.getOobConfirmationCode(applicationContext)
 
             withContext(Dispatchers.Main) {
                 binding.apply {
                     newShoutRelationshipHolder.visibility = View.GONE
                     verificationHolder.visibility = View.VISIBLE
-                    binding.verificationTextView.text = verificationCode.await()
+                    binding.verificationTextView.text = verificationCode
                     binding.theyMatchButton.setOnClickListener {
 
-                       lifecycleScope.launch(Dispatchers.IO) {
-                           onClickTheyMatch()
-                       }
-
+                        lifecycleScope.launch(Dispatchers.IO) {
+                            viewModel.phoneNumber?.also {
+                                viewModel.updateSessionForVerificationHappened()
+                                val standardized = applicationContext.phoneNumberUtils.standardizeIntoE164(it)
+                                Ratchets(applicationContext, standardized).start()
+                                withContext(Dispatchers.Main) {
+                                    launchChatActivity(standardized, "")
+                                }
+                            }
+                        }
                     }
                     binding.theyDontMatchButton.setOnClickListener {
 
@@ -178,16 +182,6 @@ class NewHandshakeActivity : SimpleActivity() {
         }
     }
 
-    private suspend fun onClickTheyMatch() {
-        viewModel.phoneNumber?.also {
-            viewModel.updateSessionForVerificationHappened()
-            val standardized = applicationContext.phoneNumberUtils.standardizeIntoE164(it)
-            Ratchets(applicationContext, standardized).start()
-            withContext(Dispatchers.Main) {
-                launchChatActivity(standardized, "")
-            }
-        }
-    }
 
     private fun onClickTheyDontMatch() {
         binding.theyDontMatchButton.setOnClickListener {
