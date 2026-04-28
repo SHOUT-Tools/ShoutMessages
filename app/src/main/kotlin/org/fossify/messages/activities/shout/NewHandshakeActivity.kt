@@ -32,6 +32,7 @@ import org.fossify.messages.extensions.getSubscriptionBitmap
 import org.fossify.messages.extensions.getSubscriptionName
 import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.isDualSim
+import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URI
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URIS
 import org.fossify.messages.helpers.THREAD_ID
@@ -178,10 +179,13 @@ class NewHandshakeActivity : SimpleActivity() {
     }
 
     private suspend fun onClickTheyMatch() {
-        viewModel.updateSessionForVerificationHappened()
-        Ratchets(applicationContext, viewModel.phoneNumber!!).start()
-        withContext(Dispatchers.Main) {
-            launchChatActivity(viewModel.phoneNumber!!, "")
+        viewModel.phoneNumber?.also {
+            viewModel.updateSessionForVerificationHappened()
+            val standardized = applicationContext.phoneNumberUtils.standardizeIntoE164(it)
+            Ratchets(applicationContext, standardized).start()
+            withContext(Dispatchers.Main) {
+                launchChatActivity(standardized, "")
+            }
         }
     }
 

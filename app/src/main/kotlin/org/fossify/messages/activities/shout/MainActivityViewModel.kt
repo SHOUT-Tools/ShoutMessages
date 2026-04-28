@@ -67,7 +67,7 @@ class MainActivityViewModel: ViewModel() {
         }
     }
 
-    // TODO: Gate this with a timestamp to make sure we don't duplicate sending a public key
+    // TODO: Keep some kind of log of events to make sure we don't duplicate sending a public key
 
     suspend fun replyToMissedHandshakes(session: ShoutSession) {
         val state = session.getSessionState()
