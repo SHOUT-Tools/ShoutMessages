@@ -14,21 +14,22 @@ class EventUtils(val context: Context) {
     private val shoutSessionUtils = context.shoutSessionUtils
     private val outgoingHandshakeUtils = context.outgoingHandshakeUtils
 
-    suspend fun handleEvent(event: Any, callback: ()->Unit) {
-        when (event) {
-            is HandshakeEvent -> {
-                withContext(Dispatchers.IO) {
-                    shoutSessionUtils.updateSessionForEvent(event)
-                    outgoingHandshakeUtils.replyIfNeeded(event)
-                }
-                callback()
-            }
-            else -> {
-                Log.d("SHOUT", "** Unhandled event")
-                Log.d("SHOUT", event.toString())
-            }
-        }
-    }
+
+
+//    suspend fun handleEvent(event: Any, callback: ()->Unit) {
+//        when (event) {
+//            is HandshakeEvent -> {
+//                withContext(Dispatchers.IO) {
+//                    shoutSessionUtils.updateSessionForEvent(event)
+//                    outgoingHandshakeUtils.replyIfNeeded(event)
+//                }
+//                callback()
+//            }
+//            else -> {
+//                throw Error("Unhandled event")
+//            }
+//        }
+//    }
 
 
 }

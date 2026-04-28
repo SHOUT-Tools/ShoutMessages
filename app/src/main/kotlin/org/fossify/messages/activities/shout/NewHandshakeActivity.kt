@@ -4,14 +4,19 @@ import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.net.Uri
 import android.os.Bundle
+import android.view.Menu
 import android.view.View
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
+import androidx.appcompat.widget.PopupMenu
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.gson.Gson
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.fossify.commons.extensions.hideKeyboard
@@ -21,7 +26,12 @@ import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.activities.ThreadActivity
 import org.fossify.messages.databinding.ActivityHandshakeBinding
+import org.fossify.messages.extensions.getDefaultSimSubscription
+import org.fossify.messages.extensions.getSimCardInformation
+import org.fossify.messages.extensions.getSubscriptionBitmap
+import org.fossify.messages.extensions.getSubscriptionName
 import org.fossify.messages.extensions.getThreadId
+import org.fossify.messages.extensions.isDualSim
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URI
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URIS
 import org.fossify.messages.helpers.THREAD_ID
@@ -31,7 +41,11 @@ import org.fossify.messages.helpers.THREAD_TITLE
 import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
-import org.gisa.shout.dialogs.CancelHandshakeWarningFragment
+import org.gisa.shout.handshake.HandshakeEvent
+import org.gisa.shout.ratchets.Ratchets
+import org.greenrobot.eventbus.EventBus
+import org.greenrobot.eventbus.Subscribe
+import org.greenrobot.eventbus.ThreadMode
 import kotlin.getValue
 
 
@@ -62,10 +76,10 @@ class NewHandshakeActivity : SimpleActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect {
-                    runOnUiThread{
-                        if (it.isVerifying) {
-                            setupVerificationUI(it)
-                        } else {
+                    if (it.isVerifying) {
+                        setupVerificationUI(it)
+                    } else {
+                        runOnUiThread {
                             setupHandshakeUI(it)
                         }
                     }
@@ -79,11 +93,12 @@ class NewHandshakeActivity : SimpleActivity() {
 
     override fun onStart() {
         super.onStart()
-
+        EventBus.getDefault().register(this)
     }
 
     override fun onStop() {
         super.onStop()
+        EventBus.getDefault().unregister(this)
     }
 
     override fun onResume() {
@@ -110,10 +125,8 @@ class NewHandshakeActivity : SimpleActivity() {
             val proceedButtonText = if (isInvitingParty) { "Send invitation" } else { "Accept invitation" }
             binding.apply {
                 proceedButton.text = proceedButtonText
-
                 textViewHeadline.text = headline
                 textViewBlurb.text = blurb
-
                 progressBar.progress = progress
 
                 buttonAction?.also { buttonAction ->
@@ -133,23 +146,49 @@ class NewHandshakeActivity : SimpleActivity() {
         }
     }
 
-    private fun setupVerificationUI(state: HandshakeUiState) {
+    private suspend fun setupVerificationUI(state: HandshakeUiState) {
+        lifecycleScope.launch(Dispatchers.IO) {
 
-        val verificationCode = viewModel.getOobConfirmationCode(applicationContext)
-
-        binding.apply {
-            newShoutRelationshipHolder.visibility = View.GONE
-            verificationHolder.visibility = View.VISIBLE
-
-            binding.verificationTextView.text = verificationCode
-
-            binding.theyMatchButton.setOnClickListener {
-                // TODO: Following the Operator design, we should arrive at the shared secret key here, _after_ the OOB step and not before.
-                viewModel.userAcceptedVerification()
-                launchChatActivity(viewModel.phoneNumber!!, "")
+            val verificationCode = this.async {
+                viewModel.getOobConfirmationCode(applicationContext)
             }
-            binding.theyDontMatchButton.setOnClickListener {
 
+            withContext(Dispatchers.Main) {
+                binding.apply {
+                    newShoutRelationshipHolder.visibility = View.GONE
+                    verificationHolder.visibility = View.VISIBLE
+                    binding.verificationTextView.text = verificationCode.await()
+                    binding.theyMatchButton.setOnClickListener {
+
+                       lifecycleScope.launch(Dispatchers.IO) {
+                           onClickTheyMatch()
+                       }
+
+                    }
+                    binding.theyDontMatchButton.setOnClickListener {
+
+                        lifecycleScope.launch(Dispatchers.IO) {
+                            onClickTheyDontMatch()
+                        }
+
+                    }
+                }
+            }
+        }
+    }
+
+    private suspend fun onClickTheyMatch() {
+        viewModel.updateSessionForVerificationHappened()
+        Ratchets(applicationContext, viewModel.phoneNumber!!).start()
+        withContext(Dispatchers.Main) {
+            launchChatActivity(viewModel.phoneNumber!!, "")
+        }
+    }
+
+    private fun onClickTheyDontMatch() {
+        binding.theyDontMatchButton.setOnClickListener {
+            CoroutineScope(Dispatchers.IO).launch {
+                Ratchets(applicationContext, viewModel.phoneNumber!!).clear()
             }
         }
     }
@@ -166,14 +205,44 @@ class NewHandshakeActivity : SimpleActivity() {
                 phoneNumber = phoneNumber,
                 sessionId = sessionIdExtra,             // For resuming an ongoing handshake
                 isInvitingParty = isInvitingParty,
-                context = applicationContext
+                context = applicationContext,
             )
+        }
+
+        if(org.fossify.messages.BuildConfig.DEBUG || isDualSim()) {
+            val phoneNumber = intent.getStringExtra(EXTRA_PHONE_NUMBER).toString()
+            var subId = viewModel.getSubscriptionId(applicationContext, phoneNumber)
+            if(subId == -1) { subId = getDefaultSimSubscription()?.toInt() ?: throw Exception("Cannot find sms simcard") }
+
+            binding.simChooserLayout.visibility = View.VISIBLE
+            binding.simChooserName.visibility = View.VISIBLE
+            binding.simChooserName.text = getSubscriptionName(subId.toLong())
+            binding.simChooserIcon.setImageBitmap(getSubscriptionBitmap(subId))
+
+            binding.simChooserIcon.setOnClickListener {
+                val popupMenu = PopupMenu(this, binding.simChooserIcon)
+                popupMenu.menuInflater.inflate(R.menu.menu_sim_chooser, popupMenu.menu)
+                getSimCardInformation()?.forEach { subscription ->
+//                    popupMenu.menu.add(subscription.carrierName)
+                    popupMenu.menu.add(Menu.NONE, subscription.subscriptionId, Menu.NONE, subscription.carrierName)
+                }
+                popupMenu.setOnMenuItemClickListener { item ->
+                    viewModel.setSubscriptionId(applicationContext, intent.getStringExtra(EXTRA_PHONE_NUMBER).toString(), item.itemId)
+                    binding.simChooserIcon.setImageBitmap(getSubscriptionBitmap(item.itemId))
+                    binding.simChooserName.text = getSubscriptionName(item.itemId.toLong())
+                    Toast.makeText(applicationContext, "SIM card changed: ${item.title} - ${item.itemId}", Toast.LENGTH_SHORT).show()
+                    true
+                }
+                popupMenu.show()
+            }
+        } else {
+            binding.simChooserLayout.visibility = View.GONE
         }
     }
 
     // New intent
 
-    private fun launchChatActivity(phoneNumber: String, name: String, body: String = "") {
+    fun launchChatActivity(phoneNumber: String, name: String, body: String = "") {
         hideKeyboard()
         val numbers = phoneNumber.split(";").toSet()
         val number = if (numbers.size == 1) phoneNumber else Gson().toJson(numbers)
@@ -183,6 +252,7 @@ class NewHandshakeActivity : SimpleActivity() {
             putExtra(THREAD_TITLE, name)
             putExtra(THREAD_TEXT, body.ifEmpty { intent.getStringExtra(Intent.EXTRA_TEXT) })
             putExtra(THREAD_NUMBER, number)
+            putExtra(EXTRA_PHONE_NUMBER, viewModel.phoneNumber)
             putExtra(EXTRA_SESSION_ID, viewModel.sessionId)
             putExtra(EXTRA_IS_SHOUT, true)
 
@@ -208,5 +278,19 @@ class NewHandshakeActivity : SimpleActivity() {
             }
         })
     }
+
+    @Subscribe(threadMode = ThreadMode.ASYNC)
+    fun handleEvent(event: Any) {
+        when(event) {
+            is HandshakeEvent.InvalidateSession -> {
+                viewModel.resetWithNewSessionId(event.sessionId)
+            }
+            else -> {
+                return
+            }
+        }
+    }
+
+
 
 }

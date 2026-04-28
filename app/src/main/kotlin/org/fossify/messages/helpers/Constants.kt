@@ -1,6 +1,14 @@
 package org.fossify.messages.helpers
 
 import android.util.Log
+import com.google.common.base.Stopwatch
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.fossify.messages.models.Events
 import org.greenrobot.eventbus.EventBus
 import org.joda.time.DateTime
@@ -100,12 +108,20 @@ private const val REFRESH_DEBOUNCE_MS = 2000L
 private var lastRefreshTime = 0L
 
 fun refreshMessages() {
-    Log.d("SHOUT", "Constants::refreshMessages" )
-    val now = System.currentTimeMillis()
-    if (now - lastRefreshTime > REFRESH_DEBOUNCE_MS) {
-        lastRefreshTime = now
-        EventBus.getDefault().post(Events.RefreshMessages())
-    }
+    EventBus.getDefault().post(Events.RefreshMessages())
+
+
+//    val now = System.currentTimeMillis()
+//    if (now - lastRefreshTime > REFRESH_DEBOUNCE_MS) {
+//        lastRefreshTime = now
+//    }
+//    else {
+//        val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+//        coroutineScope.launch {
+//            delay(2000)
+//            refreshMessages()
+//        }
+//    }
 }
 
 /** Not to be used with real messages persisted in the telephony db. This is for internal use only (e.g. scheduled messages, notification ids etc). */

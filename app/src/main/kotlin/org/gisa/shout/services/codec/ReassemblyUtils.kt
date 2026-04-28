@@ -4,7 +4,7 @@ import android.content.Context
 import org.fossify.messages.extensions.shoutMessagePartsDB
 import org.fossify.messages.interfaces.ShoutMessagePartsDao
 import org.gisa.shout.Constants
-import org.gisa.shout.UtilMisc
+import org.gisa.shout.services.UtilMisc
 import org.gisa.shout.models.ShoutMessageCompletionStatus
 import org.gisa.shout.models.ShoutMessagePart
 
@@ -24,12 +24,12 @@ class ReassemblyUtils(val context: Context) {
         val hasTerminal = recentParts.last().isTerminal()
 
         if (!hasTerminal) {
-            return ShoutMessageCompletionStatus.INCOMPLETE_NO_TERMINAL_YET(recentParts.size, mostRecentPartTimestamp)
+            return ShoutMessageCompletionStatus.IncompleteStillAwaitingFinishMarkerStatus(recentParts.size, mostRecentPartTimestamp)
         }
 
-        val missingPartIndices = getMissingPartsIndices(recentParts) ?: return ShoutMessageCompletionStatus.COMPLETE
+        val missingPartIndices = getMissingPartsIndices(recentParts) ?: return ShoutMessageCompletionStatus.CompleteStatus
 
-        return ShoutMessageCompletionStatus.INCOMPLETE_FINISHED_WITH_MISSING_PARTS(
+        return ShoutMessageCompletionStatus.IncompleteFinishedWithMissingParts(
             numParts = recentParts.size,
             lastPartReceived = mostRecentPartTimestamp,
             missingPartsIndices = missingPartIndices

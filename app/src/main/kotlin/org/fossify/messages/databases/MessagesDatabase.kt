@@ -1,13 +1,10 @@
 package org.fossify.messages.databases
 
 import android.content.Context
-import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
-import androidx.room.migration.Migration
-import androidx.sqlite.db.SupportSQLiteDatabase
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 import org.fossify.messages.BuildConfig
 import org.fossify.messages.helpers.Converters
@@ -16,6 +13,7 @@ import org.fossify.messages.interfaces.ConversationsDao
 import org.fossify.messages.interfaces.DraftsDao
 import org.fossify.messages.interfaces.MessageAttachmentsDao
 import org.fossify.messages.interfaces.MessagesDao
+import org.fossify.messages.interfaces.ShoutAttachmentsDao
 import org.fossify.messages.interfaces.ShoutMessagePartsDao
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutsDao
@@ -25,17 +23,16 @@ import org.fossify.messages.models.Draft
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.MessageAttachment
 import org.fossify.messages.models.RecycleBinMessage
-import org.fossify.messages.models.shout.Shout
+import org.gisa.shout.models.Shout
 import org.gisa.shout.encryption.KeystoreHelpers.getDatabasePassword
 import org.gisa.shout.handshake.Keystore
 import org.gisa.shout.handshake.KeystoreDAO
 import org.gisa.shout.models.Secret
+import org.gisa.shout.models.ShoutAttachment
 import org.gisa.shout.models.ShoutMessagePart
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.ratchets.RatchetsStates
 import org.gisa.shout.ratchets.RatchetsStatesDao
-
-// TODO: Think about using dependency injection or another way to make our Shout migrations optional extensions of Fossify.
 
 @Database(
     entities = [
@@ -45,6 +42,7 @@ import org.gisa.shout.ratchets.RatchetsStatesDao
         Message::class,
         RecycleBinMessage::class,
         Draft::class,
+        ShoutAttachment::class,
         ShoutMessagePart::class,
         Shout::class,
         ShoutSession::class,
@@ -52,8 +50,8 @@ import org.gisa.shout.ratchets.RatchetsStatesDao
         Keystore::class,
         RatchetsStates::class,
     ],
-    version = 2,
-    autoMigrations = [AutoMigration(1, 2)]
+    version = 3
+//    autoMigrations = [AutoMigration(1, 2)]
 )
 @TypeConverters(Converters::class)
 abstract class MessagesDatabase : RoomDatabase() {
@@ -76,6 +74,8 @@ abstract class MessagesDatabase : RoomDatabase() {
 
     abstract fun ShoutsDao(): ShoutsDao
 
+    abstract fun ShoutAttachmentsDao(): ShoutAttachmentsDao
+
     abstract fun DraftsDao(): DraftsDao
 
     abstract fun KeystoreDAO(): KeystoreDAO
@@ -93,15 +93,20 @@ abstract class MessagesDatabase : RoomDatabase() {
         @Synchronized
         fun getInstance(context: Context): MessagesDatabase {
             if (db == null) {
-                val databaseFile = context.getDatabasePath(databaseName)
-                val factory = SupportOpenHelperFactory(getDatabasePassword(context, dbKeystoreAlias))
-                db = Room.databaseBuilder(
-                    context = context.applicationContext,
-                    klass = MessagesDatabase::class.java,
-                    databaseFile.absolutePath,
-                )
-                    .openHelperFactory(factory)
-                    .build()
+                getDatabasePassword(context, dbKeystoreAlias).use { password ->
+                    val databaseFile = context.getDatabasePath(databaseName)
+
+                    password.useRaw { rawBytes ->
+                        db = Room.databaseBuilder(
+                            context = context.applicationContext,
+                            klass = MessagesDatabase::class.java,
+                            databaseFile.absolutePath,
+                        )
+                            .openHelperFactory(SupportOpenHelperFactory(rawBytes))
+                            .fallbackToDestructiveMigration(false)
+                            .build()
+                    }
+                }
             }
             return db!!
         }

@@ -23,7 +23,7 @@
 //Cancels repeating alarm if no partial messages remain
 //**/
 //
-//// TODO: Manage in prefs whether the two way protocol is enabled. (Double check what this is?)
+//// TODO: Manage in prefs whether the two way protocol is enabled.
 //
 //class MessageReassemblyWorker(appContext: Context, workerParams: WorkerParameters): Worker(appContext, workerParams) {
 //

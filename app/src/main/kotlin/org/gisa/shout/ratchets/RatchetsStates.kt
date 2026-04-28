@@ -11,16 +11,17 @@ data class RatchetsStates(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
     val address: String,
-    val state: String,
+    val state: ByteArray,
 ) {
     fun save(context: Context) { // Could delete all keystore keys when this is called
-        return MessagesDatabase.getInstance(context).RatchetsStatesDao()
+        MessagesDatabase.getInstance(context).RatchetsStatesDao()
             .insertOrUpdate(this)
     }
 
     companion object {
-        fun fetch(context: Context, address: String): RatchetsStates? {
-            return MessagesDatabase.getInstance(context).RatchetsStatesDao().fetch(address)
+        fun clear(context: Context, address: String) {
+            MessagesDatabase.getInstance(context).RatchetsStatesDao()
+                .delete(address)
         }
     }
 }

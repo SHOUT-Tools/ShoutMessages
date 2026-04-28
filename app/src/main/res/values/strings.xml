@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_launcher_name">Messages</string>
+    <string name="app_launcher_name">ShoutSMS</string>
     <string name="type_a_message">Type a message…</string>
     <string name="message_not_sent_short">Message not sent</string>
     <string name="message_not_sent_touch_retry">Not sent. Touch to retry.</string>
@@ -146,6 +146,7 @@
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
     <string name="send_many_messages_confirmation">You are about to send a private message broken up into many parts. Depending on your phone plan, this could be expensive. Are you sure?"</string>
+    <string name="you_will_be_charged_for_this_sms">* You will be charged for this SMS</string>
 
 
     <string-array name="qualityOptions">

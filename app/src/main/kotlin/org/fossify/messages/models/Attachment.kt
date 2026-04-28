@@ -8,7 +8,7 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "attachments", indices = [(Index(value = ["message_id"], unique = true))])
 data class Attachment(
-    @PrimaryKey(autoGenerate = true) var id: Long?,
+    @PrimaryKey(autoGenerate = true) var id: Long?, // Also used for encrypted file lookup
     @ColumnInfo(name = "message_id") var messageId: Long,
     @ColumnInfo(name = "uri_string") var uriString: String,
     @ColumnInfo(name = "mimetype") var mimetype: String,

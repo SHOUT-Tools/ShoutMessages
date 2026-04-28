@@ -1,7 +1,6 @@
 package Ratchets
 
 import android.content.Context
-import android.util.Base64
 import androidx.test.platform.app.InstrumentationRegistry
 import org.gisa.shout.handshake.Keystore
 import org.gisa.shout.ratchets.Ratchets
@@ -25,8 +24,8 @@ class RatchetTest {
     private lateinit var context: Context
     private var aliceAddress = "+123456789"
     private var bobAddress = "+223456789"
-    private var aliceSessionId = 0
-    private var bobSessionId = 1
+    private var aliceSessionId = 0L
+    private var bobSessionId = 1L
     val aliceKeypair = MADH.generateKeypair()
     val bobKeypair = MADH.generateKeypair()
 
@@ -52,13 +51,15 @@ class RatchetTest {
 
     @After
     fun reset() {
-        Keystore.clear(context)
+        Keystore.clearAll(context)
     }
 
     @Test
     fun ratchetEncryptDecrypt() {
-        val aliceRatchets = Ratchets(context, aliceAddress, aliceSessionId)
-        val bobRatchets = Ratchets(context, bobAddress, bobSessionId)
+        val aliceRatchets = Ratchets(context, bobAddress)
+        val bobRatchets = Ratchets(context, aliceAddress)
+        aliceRatchets.start()
+        bobRatchets.start()
 
         val originalMessage = PlaintextMessage(
             type = PlaintextMessageType.UNCOMPRESSED_TEXT,
@@ -87,8 +88,7 @@ class RatchetTest {
         val tag = ByteArray(16)
 
         val expected = Ciphertext(nonce = nonce, encrypted = encrypted, tag = tag)
-        val output = Base64.encodeToString(ByteArray(32) + expected.serialize(), Base64.DEFAULT)
-            .toOperatorCiphertext()
+        val output = (ByteArray(32) + expected.serialize()).toOperatorCiphertext()
 
         assertArrayEquals(expected.nonce.bytes, output.second.nonce.bytes)
         assertArrayEquals(expected.encrypted, output.second.encrypted)

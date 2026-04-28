@@ -12,4 +12,7 @@ interface RatchetsStatesDao {
 
     @Query("Select * from RatchetsStates where address = :address")
     fun fetch(address: String): RatchetsStates?
+
+    @Query("Delete from RatchetsStates where address = :address")
+    fun delete(address: String)
 }

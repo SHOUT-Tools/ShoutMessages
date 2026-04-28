@@ -5,7 +5,6 @@ import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Telephony.Threads
-import android.util.Log
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
@@ -59,6 +58,7 @@ import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.messaging.isShortCodeWithLetters
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
+import org.gisa.shout.debugging.LoggingUtils
 import org.gisa.shout.dialogs.RestartSessionWarningFragment
 import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.models.ShoutSession
@@ -75,11 +75,13 @@ class NewConversationActivity : SimpleActivity() {
     private var isInShoutMode: Boolean = true
 
     private lateinit var phoneNumberUtils: StandardizedPhoneNumberUtils
+    private lateinit var loggingUtils: LoggingUtils
 
     private val binding by viewBinding(ActivityNewConversationBinding::inflate)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         phoneNumberUtils = StandardizedPhoneNumberUtils(applicationContext)
+        loggingUtils = LoggingUtils(applicationContext)
 
         isMaterialActivity = true
         super.onCreate(savedInstanceState)
@@ -348,7 +350,7 @@ class NewConversationActivity : SimpleActivity() {
                 if (preexistingSession != null) {
 //                    returnToPreexistingSession(preexistingSession, name)
                     askToReplaceSession(preexistingSession, name)
-                    Log.d("SHOUT", "Tried to start a Shout session with $standardizedPhoneNumber but one was there already")
+                    loggingUtils.log( "Tried to start a Shout session with $standardizedPhoneNumber but one was there already")
                 }
 
                 val newSessionId = shoutSessionUtils.establishWithContact(true,  standardizedPhoneNumber) ?: throw Error("Could not create new session ID for invitation")

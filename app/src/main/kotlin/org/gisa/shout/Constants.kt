@@ -4,10 +4,6 @@ import android.Manifest
 import java.util.Arrays
 
 object Constants {
-    val PROTOTYPE_MODE = true
-
-    // Absolutely do not ever use this in real-world situations.
-    val PROTOTYPE_MESSAGE_KEY = "ky3d2zK6DGomYLZHHWPfNkCaoka1bTYMVsUF6RgXa/g="
 
     // DEBUG FLAGS
     var DEBUG_DROP_SMS_PCT: Float = 0.0f // CONFIRM 0.0f for production!
@@ -19,7 +15,9 @@ object Constants {
     var WARN_IF_THIS_MANY_MESSAGES: Int = 10
     var MAX_MESSAGES: Int = 500
     var MAX_CONTENT_LENGTH_PER_PART: Int =
-        100 // TODO: Let's see how much we need for encryption keys
+        100
+
+    var MAX_CONTENT_BYTES_PER_PART: Int = 75
 
     var PASTE_MESSAGE_LIMIT: Int = 265
 
@@ -81,7 +79,9 @@ object Constants {
     val MESSAGE_NONCE_LENGTH = 12
     val MESSAGE_AUTH_LENGTH = 16
 
-    val UUID_BYTE_LENGTH = 16   // TODO: Right? Or should it be 32
+    val IDENTIFIER_BYTE_LENGTH = 16
+    val PUBLIC_KEY_BYTE_LENGTH = 32
+
     var DH_l: Int = 8192
     var DH_g: Long = 2
     var DH_p: String =
@@ -116,7 +116,7 @@ object Constants {
 
     const val HANDSHAKE_EVENT_INCOMING_INVITATION = "handshake_event_incoming_invitation" // Send in notification.
 
-    const val HANDSHAKE_EVENT_INCOMING_PUBLIC_KEY = "handshake_event_incoming_public_key"
+    const val HANDSHAKE_EVENT_INCOMING_PUBLIC_KEPUBLIC_KEY = "handshake_event_incoming_public_key"
     const val HANDSHAKE_EVENT_MESSAGE_FINISHED_SENDING = "handshake_event_message_finished_sending"
 
     const val SHOUT_MESSAGE_CHANNEL = "shout_messages"

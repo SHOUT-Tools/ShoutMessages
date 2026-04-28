@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/new_shout_relationship_coordinator"
     android:background="@color/white"
     android:layout_width="match_parent"
@@ -81,6 +82,39 @@
 
         </LinearLayout>
 
+        <LinearLayout
+            android:id="@+id/sim_chooser_layout"
+            android:orientation="vertical"
+            android:gravity="center_horizontal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content">
+            <ImageButton
+                android:id="@+id/sim_chooser_icon"
+                android:layout_width="60dp"
+                android:layout_height="70dp"
+                android:layout_marginTop="16dp"
+                android:scaleType="fitCenter"
+                android:backgroundTint="@color/background_color"
+                android:src="@drawable/outline_sim_card_24"
+                />
+
+            <TextView
+                android:id="@+id/sim_chooser_name"
+                tools:text="MTN Uganda"
+                android:textSize="11sp"
+                android:textColor="#000000"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"/>
+
+        </LinearLayout>
+        <TextView
+            android:text="@string/you_will_be_charged_for_this_sms"
+            android:textSize="11sp"
+            android:textColor="#000000"
+            android:layout_marginTop="16dp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"/>
+
         <Button
             android:id="@+id/proceed_button"
             android:layout_width="wrap_content"
@@ -99,8 +133,7 @@
             android:text="Back"
             android:layout_marginTop="16dp"
             android:textSize="18dp"
-            />
-
+        />
 
 
     </LinearLayout>

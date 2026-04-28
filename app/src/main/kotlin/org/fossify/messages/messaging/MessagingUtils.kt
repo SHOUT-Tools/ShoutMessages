@@ -229,6 +229,7 @@ class MessagingUtils(val context: Context) {
     }
 
     // Let Shout know that messages have gone out OK.
+    // TODO: Add granularity, should know ID of sent message.
 
     fun letShoutKnowMessageHasSent(type: Int) {
         val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob()) // Per https://stackoverflow.com/questions/68164790/how-to-get-coroutine-scope-in-lower-level-manager-class
@@ -268,7 +269,6 @@ class MessagingUtils(val context: Context) {
         val newEvent = HandshakeEvent.SmsFailedToSend(text, address)
         EventBus.getDefault().post(newEvent)
     }
-
 
     companion object {
         const val ADDRESS_SEPARATOR = "|"

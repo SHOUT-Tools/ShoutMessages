@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -38,6 +39,7 @@ import android.widget.RelativeLayout
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
 import androidx.annotation.StringRes
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.constraintlayout.widget.ConstraintLayout
@@ -54,7 +56,10 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.commons.dialogs.FeatureLockedDialog
 import org.fossify.commons.dialogs.PermissionRequiredDialog
@@ -109,6 +114,8 @@ import org.fossify.commons.models.SimpleContact
 import org.fossify.commons.views.MyRecyclerView
 import org.fossify.messages.BuildConfig
 import org.fossify.messages.R
+import org.fossify.messages.activities.shout.PrepareImageActivity
+import org.fossify.messages.activities.shout.ThreadActivityViewModel
 import org.fossify.messages.adapters.AttachmentsAdapter
 import org.fossify.messages.adapters.AutoCompleteTextViewAdapter
 import org.fossify.messages.adapters.ThreadAdapter
@@ -205,15 +212,12 @@ import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
 import kotlin.getValue
-import org.fossify.messages.models.shout.Shout
+import org.gisa.shout.models.Shout
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
-import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.gisa.shout.handshake.HandshakeEvent
-import org.gisa.shout.models.ShoutSession
-import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.TransportDecodingUtils
 import org.gisa.shout.services.codec.TransportEncodingUtils
 import org.gisa.shout.services.images.ImageUtils
@@ -229,7 +233,6 @@ class ThreadActivity : SimpleActivity() {
     private val SCROLL_TO_BOTTOM_FAB_LIMIT = 20
 
     private var threadId = 0L
-    private var sessionId: ShoutSessionId? = null
 
     private var currentSIMCardIndex = 0
     private var isActivityVisible = false
@@ -280,6 +283,7 @@ class ThreadActivity : SimpleActivity() {
 
     private var shoutChoosePhotoLaunch: ActivityResultLauncher<Intent>? = null
 
+    private val viewModel: ThreadActivityViewModel by viewModels()
 
     private val binding by viewBinding(ActivityThreadBinding::inflate)
     override fun onNewIntent(intent: Intent) {
@@ -291,6 +295,8 @@ class ThreadActivity : SimpleActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         isMaterialActivity = true
         super.onCreate(savedInstanceState)
+
+
         setContentView(binding.root)
         setupOptionsMenu()
         setupShoutFeatures()
@@ -312,7 +318,6 @@ class ThreadActivity : SimpleActivity() {
         }
 
         threadId = intent.getLongExtra(THREAD_ID, 0L)
-        sessionId = intent.getLongExtra(EXTRA_SESSION_ID, -1L)
 
         intent.getStringExtra(THREAD_TITLE)?.let {
             binding.threadToolbar.title = it
@@ -369,7 +374,6 @@ class ThreadActivity : SimpleActivity() {
     override fun onPause() {
         super.onPause()
         saveDraftMessage()
-        Log.d("SHOUT", "On pause :: refresh messages")
         bus?.post(Events.RefreshMessages())
         isActivityVisible = false
     }
@@ -466,7 +470,6 @@ class ThreadActivity : SimpleActivity() {
 
         if (isShoutEnabled()) {
             setupShoutSwitches()
-            setupHandshakeStatusAlert()
         } else {
             hideShoutFeatures()
         }
@@ -495,14 +498,6 @@ class ThreadActivity : SimpleActivity() {
         binding.switchContainer.visibility = View.GONE
         binding.messageHolder.checkboxSendAsShout.visibility = View.GONE
         isShowingShoutMessages = false
-    }
-
-    fun setupHandshakeStatusAlert() {
-
-//        val shoutRelationship = shoutRelationshipsDB.getShoutRelationshipForConversation(threadId)
-    // TODO: If the handshake is unfinished, reflect that in an alert
-        // TODO: Click handle for taking us to the Handshake Activity Screen
-
     }
 
     fun showOrHideAdvancedMessageOptions(isChecked: Boolean) {
@@ -686,6 +681,7 @@ class ThreadActivity : SimpleActivity() {
                 recyclerView = binding.threadMessagesList,
                 itemClick = { handleItemClick(it) },
                 isRecycleBin = isRecycleBin,
+                isShout = isShowingShoutMessages,
                 deleteMessages = { messages, toRecycleBin, fromRecycleBin ->
                     deleteMessages(
                         messages,
@@ -957,8 +953,8 @@ class ThreadActivity : SimpleActivity() {
                 val messageLength = SmsMessage.calculateLength(messageString, false)
                 @SuppressLint("SetTextI18n")
 
-                if (isSendingShoutMessages()) {
-                    val numMessages = transportEncodingUtils.getNumShoutParts(messageString)
+                if (isSendShoutMode()) {
+                    val numMessages = transportEncodingUtils.estimateNumTexts(messageString.toByteArray())
 
                     val textNumberRequired = resources.getQuantityString(R.plurals.messages_required, numMessages, numMessages)
                     threadCharacterCounter.text = "${numMessages}${textNumberRequired}"
@@ -1019,7 +1015,7 @@ class ThreadActivity : SimpleActivity() {
                         .show(WindowInsetsCompat.Type.ime())
                 } else {
                     isAttachmentPickerVisible = true
-                    showOrHideAdvancedMessageOptions(isSendingShoutMessages())
+                    showOrHideAdvancedMessageOptions(isSendShoutMode())
                     showOrHideAttachmentPicker()
                     WindowCompat.getInsetsController(window, threadTypeMessage)
                         .hide(WindowInsetsCompat.Type.ime())
@@ -1373,7 +1369,6 @@ class ThreadActivity : SimpleActivity() {
             markThreadMessagesUnread(threadId)
             runOnUiThread {
                 finish()
-                Log.d("SHOUT", "Mark as unread")
                 bus?.post(Events.RefreshMessages())
             }
         }
@@ -1472,7 +1467,6 @@ class ThreadActivity : SimpleActivity() {
         }
 
         if (hadUnreadItems) {
-            Log.d("SHOUT", "had unread items :: refreshMessages")
             bus?.post(Events.RefreshMessages())
         }
 
@@ -1532,7 +1526,7 @@ class ThreadActivity : SimpleActivity() {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "*/*"
             putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes)
-            putExtra(Constants.EXTRA_SESSION_ID, sessionId)
+            putExtra(Constants.EXTRA_SESSION_ID, viewModel.getShoutSessionId()) // TODO: Do we need this?
             launchActivityForResult(this, requestCode)
         }
     }
@@ -1540,10 +1534,11 @@ class ThreadActivity : SimpleActivity() {
     private fun launchShoutGetContentIntent(mimeTypes: Array<String>, requestCode: Int) {
         // TODO: Allow other mimetypes besides images.
 
-        val intentPreparePhotoForShout= Intent(this, PrepareImageActivity::class.java)
+        val intentPrepareImageActivity= Intent(this, PrepareImageActivity::class.java)
+        intentPrepareImageActivity.putExtra(EXTRA_PHONE_NUMBER, participants.getAddresses().first())
 
         shoutChoosePhotoLaunch?.launch (
-            intentPreparePhotoForShout
+            intentPrepareImageActivity
         ) ?: throw Error("Could not find launcher for Shout photo picker")
 
     }
@@ -1697,6 +1692,7 @@ class ThreadActivity : SimpleActivity() {
             sendScheduledMessage(text, subscriptionId)
         } else {
             sendImmediateMessage(text, subscriptionId)
+
         }
 
         scrollToBottom()
@@ -1747,17 +1743,18 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun showSMSBurstWarning(text: String, subId: Int) {
-        ConfirmationDialog(
-            activity = this,
-            message = "Are you sure you want to send $estimateTotalNumMessagesForShout SMS messages?",
-            messageId = R.string.send_many_messages_confirmation,
-            positive = org.fossify.commons.R.string.yes,
-            negative = org.fossify.commons.R.string.no
-        ) {
-            ensureBackgroundThread {
-                proceedWithSendingImmediateMessage(text, subId)
+        lifecycleScope.launch(Dispatchers.Main) {
+            ConfirmationDialog(
+                activity = this@ThreadActivity,
+                message = "Are you sure you want to send $estimateTotalNumMessagesForShout SMS messages?",
+                messageId = R.string.send_many_messages_confirmation,
+                positive = org.fossify.commons.R.string.yes,
+                negative = org.fossify.commons.R.string.no
+            ) {
+                lifecycleScope.launch(Dispatchers.Default) {
+                    proceedWithSendingImmediateMessage(text, subId)
+                }
             }
-
         }
     }
 
@@ -1765,10 +1762,11 @@ class ThreadActivity : SimpleActivity() {
     private fun sendImmediateMessage(text: String, subscriptionId: Int): ThreadId? {
         if (isPotentiallyALargeSMSBurst) {
             showSMSBurstWarning(text, subscriptionId)
-            return null
-        } else {
+        }
+        else {
             return proceedWithSendingImmediateMessage(text, subscriptionId)
         }
+        return null
     }
 
     private fun proceedWithSendingImmediateMessage(text: String, subscriptionId: Int): ThreadId? {
@@ -1778,9 +1776,6 @@ class ThreadActivity : SimpleActivity() {
         try {
             refreshedSinceSent = false
 
-            // Begin Shout hook. This is where we hook in and offer a switch between normal and Shout sending.
-            // TODO: Fix switch.
-
             lifecycleScope.launch(Dispatchers.IO) {
 
                 outgoingShoutUtils.sendMessageNormallyOrViaShout(
@@ -1788,8 +1783,6 @@ class ThreadActivity : SimpleActivity() {
                 )
 
             }
-
-            // End Shout hook
 
             ensureBackgroundThread {
                 val messageIds = messages.map { it.id }
@@ -1807,7 +1800,9 @@ class ThreadActivity : SimpleActivity() {
             return threadId
 
         } catch (e: Exception) {
-            showErrorToast(e)
+            if (e !is android.util.AndroidRuntimeException) {
+                showErrorToast(e)
+            }
         } catch (e: Error) {
             showErrorToast(
                 e.localizedMessage ?: getString(org.fossify.commons.R.string.unknown_error_occurred)
@@ -1962,7 +1957,7 @@ class ThreadActivity : SimpleActivity() {
             is Events.RefreshMessages -> refreshMessages()
             is HandshakeEvent.InvalidateSession -> {
                 val sessionId = event.sessionId
-                if (sessionId == this.sessionId) {
+                if (sessionId == viewModel.getShoutSessionId()) {
                     handleInvalidationOfSession()
                 }
             }
@@ -1997,15 +1992,18 @@ class ThreadActivity : SimpleActivity() {
             )
         }
 
-        messages = newMessages.apply {
-            val scheduledMessages = messagesDB.getScheduledThreadMessages(threadId)
-                .filterNot { it.isScheduled && it.millis() < System.currentTimeMillis() }
-            addAll(scheduledMessages)
-            if (config.useRecycleBin) {
-                val recycledMessages = messagesDB.getThreadMessagesFromRecycleBin(threadId).toSet()
-                removeAll(recycledMessages)
+        ensureBackgroundThread {
+            messages = newMessages.apply {
+                val scheduledMessages = messagesDB.getScheduledThreadMessages(threadId)
+                    .filterNot { it.isScheduled && it.millis() < System.currentTimeMillis() }
+                addAll(scheduledMessages)
+                if (config.useRecycleBin) {
+                    val recycledMessages = messagesDB.getThreadMessagesFromRecycleBin(threadId).toSet()
+                    removeAll(recycledMessages)
+                }
             }
         }
+
 
         messages.filter { !it.isScheduled && !it.isReceivedMessage() && it.id > lastMaxId }
             .forEach { latestMessage ->
@@ -2028,7 +2026,7 @@ class ThreadActivity : SimpleActivity() {
 
     private fun updateMessageType() {
         val text = binding.messageHolder.threadTypeMessage.text.toString()
-        val stringId = if (isMmsMessage(text)) {
+        val stringId = if (isMmsMessage(text) && !isSendShoutMode()) {
             R.string.mms
         } else {
             R.string.sms
@@ -2220,7 +2218,7 @@ class ThreadActivity : SimpleActivity() {
         ).forEach { it.setTextColor(textColor) }
 
         choosePhoto.setOnClickListener {
-            if (!isSendingShoutMessages()) {
+            if (!isSendShoutMode()) {
                 launchGetContentIntent(arrayOf("image/*"), PICK_PHOTO_INTENT)
             }
             else {
@@ -2258,7 +2256,6 @@ class ThreadActivity : SimpleActivity() {
         shoutChoosePhotoLaunch = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == RESULT_OK) {
                 val data = result.data ?: return@registerForActivityResult
-
                 val imageUri = data.getStringExtra(Constants.EXTRA_IMAGE_URI)?.toUri()
                 val quality = data.getIntExtra(Constants.EXTRA_IMAGE_QUALITY, 100)
                 val scaleFactor = data.getFloatExtra(Constants.EXTRA_IMAGE_SCALE_FACTOR, 1f)
@@ -2363,30 +2360,6 @@ class ThreadActivity : SimpleActivity() {
         return false
     }
 
-    private suspend fun getShoutSession(sessionId: ShoutSessionId): ShoutSession? {
-        return shoutSessionDb.getShoutSession(sessionId)
-    }
-
-    private fun bindThreadToShout(newThreadId: ThreadId, sessionId: ShoutSessionId?) {
-        if (sessionId == null) {
-            Log.d("SHOUT", "Warning: Tried to bind thread to Shout, but the sessionID was null.")
-            return
-        }
-        lifecycleScope.launch(Dispatchers.IO) {
-            assignThreadIdToShoutSession(newThreadId, sessionId)
-        }
-    }
-
-    private suspend fun assignThreadIdToShoutSession(newThreadId: ThreadId, sessionId: ShoutSessionId) {
-        val session = getShoutSession(sessionId) ?: return
-
-        if (session.threadId != newThreadId) {
-            session.threadId = newThreadId
-            shoutSessionDb.insertOrUpdate(session)
-        }
-
-    }
-
     private fun refreshShouts() {
         val newShouts = getShoutsForConversation()
         newShouts?.let {
@@ -2413,10 +2386,10 @@ class ThreadActivity : SimpleActivity() {
     }
 
     // TODO: Make sure we are the same file size / # messages as during preview.
-    private fun prepareShoutAttachment(bitmap: Bitmap) {
+    private fun prepareShoutAttachment(processedBitmap: Bitmap) {
         try {
             val filename = getShoutImageFilename()
-            val newUri = imageUtils.saveCompressedImageLocally(filename, bitmap)
+            val newUri = imageUtils.saveShoutPreparedImageLocally(filename, processedBitmap)
             addAttachment(newUri)
         }
         catch(e: Exception) {
@@ -2434,15 +2407,16 @@ class ThreadActivity : SimpleActivity() {
         // TODO: Find where to update this on screen.
     }
 
-    private fun isSendingShoutMessages(): Boolean {
+    private fun isSendShoutMode(): Boolean {
         if (!isShoutEnabled()) { return false }
         return binding.messageHolder.checkboxSendAsShout.isChecked
     }
 
+
     private fun handleInvalidationOfSession() {
         finish()
-        // TODO: And then where do you end up?
     }
+
 
     
 }

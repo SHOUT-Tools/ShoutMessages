@@ -3,14 +3,18 @@ package org.gisa.shout.services.content.handlers
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.util.Log
 //import org.apache.tika.config.TikaConfig
-import org.fossify.messages.models.shout.Shout
+import org.gisa.shout.models.Shout
 import org.fossify.messages.extensions.conversationsDB
 import org.fossify.messages.extensions.sessionsDb
+import org.fossify.messages.extensions.shoutAttachmentsDb
 import org.fossify.messages.extensions.shoutsDB
 import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.Attachment
 import org.fossify.messages.models.MessageAttachment
+import org.gisa.shout.models.ShoutAttachment
+import org.gisa.shout.services.UtilMisc
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -20,69 +24,73 @@ import java.util.UUID
 /**
  * Data Message utils
  *
- * Handling content messages that are data. Decode images
+ * Handling images and other file attachments.
  *
  */
 
-
-class DataMessageUtils(val context: Context): IShoutDecryptHandler {
+class DataMessageUtils(val context: Context): IDecryptedContentHandler {
 
     private val sessionsDb = context.sessionsDb
+    private val shoutAttachmentsDb = context.shoutAttachmentsDb
 
     override suspend fun handleDecryptedMessage(bytes: ByteArray, shoutConversation: ShoutConversationRecord) {
-        val inputStream = ByteArrayInputStream(bytes)
-//        val type = getType(inputStream) TODO: Either sniff out type or include mimetype in header.
-        val savedFile = saveDecryptedAttachment(bytes)
+        try {
+            // TODO: Handle other mimetypes besides jpg.
 
-//        if (!type.isImage()) {
-//            print("Warning: Received a data message but it was not an image and that is all we support for now")
-//            return
-//        }
+            val DUMMY_MIME_TYPE = "image/jpeg"
 
-        val bitmap = getBitmapFromPayload(inputStream) ?: throw Error("Trouble getting bitmap from input stream")
+            val newFilename = getNewFilename(DUMMY_MIME_TYPE)
 
-        val caption = ""
+            val encryptedAttachmentId = saveDecryptedAttachment(bytes, DUMMY_MIME_TYPE, newFilename)
 
-        val imageAttachment = Attachment(
-            id = 0,
-            messageId = 0,
-            uriString = savedFile.toString(),
-            mimetype = "image/jpeg", // TODO: Check
-            width = bitmap.width,
-            height = bitmap.height,
-            filename = savedFile.toString()
-        )
+            val caption = "Image"     // TODO: This will come from a text message in the Shout bundle
 
-        val messageAttachment = MessageAttachment(
-            id = 0,
-            text = caption,
-            attachments = arrayListOf(imageAttachment)
-        )
+            val messageId = 0L
 
-        val threadId = shoutConversation.threadId
-        val conversation = context.conversationsDB.getConversationWithThreadId(threadId)
-            ?: throw Error("Couldn't find conversation for handling decrypted data message in threadId ${shoutConversation.threadId}")
+            val imageAttachment = Attachment(
+                id = encryptedAttachmentId,
+                messageId = messageId,
+                uriString = "#",
+                mimetype = DUMMY_MIME_TYPE,
+                width = 0,          // This was originally calculated from a bitmap but we can do it later
+                height = 0,
+                filename = newFilename
+            )
 
-        // TODO: Start thinking about implementing photoUri
-        val photoUri = conversation.photoUri
+            val messageAttachment = MessageAttachment(
+                id = 0,
+                text = caption,
+                attachments = arrayListOf(imageAttachment)
+            )
 
-        val newShout = Shout.createNewShout(caption, shoutConversation, null, messageAttachment, context, true)
+            val threadId = shoutConversation.threadId
 
-        updateDbWithNewShout(newShout)
+            val conversation = context.conversationsDB.getConversationWithThreadId(threadId)
+                ?: throw Error("Couldn't find conversation for handling decrypted data message in threadId ${shoutConversation.threadId}")
 
+            val newShout = Shout.
+                createNewShout(caption, shoutConversation, conversation.photoUri, messageAttachment, context, true)
+            updateDbWithNewShout(newShout)
+
+        } catch(e: Error) {
+            throw e
+        }
     }
 
-//    fun getType(inputStream: InputStream): MediaType {
-//        return getMimetypeFromPayload(inputStream) ?: throw Error("Could not assign mimetype to incoming data message")
-//
-//    }
+    fun saveDecryptedAttachment(bytes: ByteArray, mimeType: String, filename: String): Long {
+        val newShoutAttachment = ShoutAttachment(
+            id = 0,
+            filename = filename,
+            date = System.currentTimeMillis(),
+            bytes = bytes,
+            mimetype = mimeType
+        )
+        return shoutAttachmentsDb.insertOrUpdate(newShoutAttachment)
+    }
 
-    fun saveDecryptedAttachment(bytes: ByteArray): File? {
-        val inputStream = ByteArrayInputStream(bytes)
-        val newFilename = "${UUID.randomUUID().toString()}.jpg"
-        val file = saveImageToDisk(bytes, newFilename)
-
-        return file
+    private fun getNewFilename(mimeType: String): String {
+        val suffix = mimeType.split("/")[1]
+        return "${UUID.randomUUID().toString()}.$suffix"
     }
 
 //    private fun getMimetypeFromPayload(inputStream: InputStream): MediaType? {
@@ -111,7 +119,6 @@ class DataMessageUtils(val context: Context): IShoutDecryptHandler {
         refreshMessages()
     }
 
-    // TODO: Smarter snippet
     suspend fun updateConversationSnippet(newShout: Shout) {
         try {
             val session = sessionsDb.getShoutSession(newShout.sessionId) ?: throw Error("No session found for Shout")

@@ -6,7 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import org.fossify.messages.models.RecycleBinMessage
-import org.fossify.messages.models.shout.Shout
+import org.gisa.shout.models.Shout
 
 @Dao
 interface ShoutsDao {

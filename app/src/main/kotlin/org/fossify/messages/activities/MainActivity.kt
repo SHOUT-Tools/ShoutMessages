@@ -10,6 +10,7 @@ import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
 import android.provider.Telephony
 import android.text.TextUtils
+import android.util.Log
 import androidx.activity.viewModels
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.coordinatorlayout.widget.CoordinatorLayout
@@ -95,20 +96,20 @@ import org.greenrobot.eventbus.ThreadMode
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.debugging.LoggingUtils
+import org.gisa.shout.dialogs.BottomSheetSmsDefault
 import org.gisa.shout.dialogs.SecurityWarningAlphaFragment
 import org.gisa.shout.services.events.EventUtils
 import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
 import org.gisa.shout.services.session.ShoutSessionUtils
 
 
+
 class MainActivity : SimpleActivity() {
-    private val MAKE_DEFAULT_APP_REQUEST = 1
 
     private var storedTextColor = 0
     private var storedFontSize = 0
     private var lastSearchedText = ""
     private var bus: EventBus? = null
-//    private var shoutSessions: List<ShoutSession> = emptyList()
     private var isShoutModeOn: Boolean = true
     private lateinit var shoutSessionsDb: ShoutSessionsDao
     private lateinit var shoutSessionUtils: ShoutSessionUtils
@@ -119,6 +120,7 @@ class MainActivity : SimpleActivity() {
     private val viewModel: MainActivityViewModel by viewModels()
 
     private val binding by viewBinding(ActivityMainBinding::inflate)
+    private var bottomSheetSettingSmsDefault: BottomSheetSmsDefault? = null
 
     @SuppressLint("InlinedApi")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -148,15 +150,15 @@ class MainActivity : SimpleActivity() {
         )
 
         checkAndDeleteOldRecycleBinMessages()
+
         clearAllMessagesIfNeeded {
-            loadMessages()
+            checkForDefaultSMSRole()
         }
 
         if (checkAppSideloading()) {
             return
         }
 
-        summonDisclaimer()
     }
 
     override fun onResume() {
@@ -164,7 +166,8 @@ class MainActivity : SimpleActivity() {
         updateMenuColors()
         refreshMenuItems()
 
-        // TODO: Determine what here is still helpful
+        viewModel.checkForStuckSessions()
+
         setupToolbar(
             toolbar = binding.toolbar,
             toolbarNavigationIcon = NavigationIcon.Arrow,
@@ -269,17 +272,6 @@ class MainActivity : SimpleActivity() {
         }
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, resultData: Intent?) {
-        super.onActivityResult(requestCode, resultCode, resultData)
-        if (requestCode == MAKE_DEFAULT_APP_REQUEST) {
-            if (resultCode == RESULT_OK) {
-                askPermissions()
-            } else {
-                finish()
-            }
-        }
-    }
-
     private fun storeStateVariables() {
         storedTextColor = getProperTextColor()
         storedFontSize = config.fontSize
@@ -288,33 +280,6 @@ class MainActivity : SimpleActivity() {
     private fun updateMenuColors() {
         updateStatusbarColor(getProperBackgroundColor())
         binding.mainMenu.updateColors()
-    }
-
-    private fun loadMessages() {
-        if (isQPlus()) {
-            val roleManager = getSystemService(RoleManager::class.java)
-            if (roleManager == null) { Firebase.crashlytics.log("No RoleManager available") }
-            if (roleManager!!.isRoleAvailable(RoleManager.ROLE_SMS)) {
-                if (roleManager.isRoleHeld(RoleManager.ROLE_SMS)) {
-                    askPermissions()
-                } else {
-                    val intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_SMS)
-                    startActivityForResult(intent, MAKE_DEFAULT_APP_REQUEST)
-                }
-            } else {
-                toast(org.fossify.commons.R.string.unknown_error_occurred)
-                Firebase.crashlytics.log("Unknown RoleManager error occurred")
-                finish()
-            }
-        } else {
-            if (Telephony.Sms.getDefaultSmsPackage(this) == packageName) {
-                askPermissions()
-            } else {
-                val intent = Intent(Telephony.Sms.Intents.ACTION_CHANGE_DEFAULT)
-                intent.putExtra(Telephony.Sms.Intents.EXTRA_PACKAGE_NAME, packageName)
-                startActivityForResult(intent, MAKE_DEFAULT_APP_REQUEST)
-            }
-        }
     }
 
     // while SEND_SMS and READ_SMS permissions are mandatory, READ_CONTACTS is optional.
@@ -405,76 +370,76 @@ class MainActivity : SimpleActivity() {
     private fun getNewConversations(cachedConversations: ArrayList<Conversation>) {
         val privateCursor = getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
         ensureBackgroundThread {
-            val privateContacts = MyContactsContentProvider.getSimpleContacts(this, privateCursor)
-            val conversations = getConversations(privateContacts = privateContacts)
 
-            conversations.forEach { clonedConversation ->
-                val threadIds = cachedConversations.map { it.threadId }
-                if (!threadIds.contains(clonedConversation.threadId)) {
-                    conversationsDB.insertOrUpdate(clonedConversation)
-                    cachedConversations.add(clonedConversation)
-                }
-            }
+                val privateContacts = MyContactsContentProvider.getSimpleContacts(this, privateCursor)
+                val conversations = getConversations(privateContacts = privateContacts)
 
-            cachedConversations.forEach { cachedConversation ->
-                val threadId = cachedConversation.threadId
-
-                val isTemporaryThread = cachedConversation.isScheduled
-                val isConversationDeleted = !conversations.map { it.threadId }.contains(threadId)
-                if (isConversationDeleted && !isTemporaryThread) {
-                    conversationsDB.deleteThreadId(threadId)
-                }
-
-                val newConversation =
-                    conversations.find { it.phoneNumber == cachedConversation.phoneNumber }
-                if (isTemporaryThread && newConversation != null) {
-                    // delete the original temporary thread and move any scheduled messages
-                    // to the new thread
-                    conversationsDB.deleteThreadId(threadId)
-                    messagesDB.getScheduledThreadMessages(threadId)
-                        .forEach { message ->
-                            messagesDB.insertOrUpdate(
-                                message.copy(threadId = newConversation.threadId)
-                            )
-                        }
-                    insertOrUpdateConversation(newConversation, cachedConversation)
-                }
-            }
-
-            cachedConversations.forEach { cachedConv ->
-                val conv = conversations.find {
-                    it.threadId == cachedConv.threadId && !Conversation.areContentsTheSame(
-                        old = cachedConv, new = it
-                    )
-                }
-                if (conv != null) {
-                    // FIXME: Scheduled message date is being reset here. Conversations with
-                    //  scheduled messages will have their original date.
-                    insertOrUpdateConversation(conv)
-                }
-            }
-
-            val allConversations = conversationsDB.getNonArchived() as ArrayList<Conversation>
-
-            // TODO: Avoid double DB hit
-            val allSessions = shoutSessionsDb.getAll()
-
-            runOnUiThread {
-                setupConversations(allConversations, allSessions)
-            }
-
-            if (config.appRunCount == 1) {
-                conversations.map { it.threadId }.forEach { threadId ->
-                    val messages = getMessages(
-                        threadId = threadId,
-                        getImageResolutions = false,
-                        includeScheduledMessages = false
-                    )
-                    messages.chunked(30).forEach { currentMessages ->
-                        messagesDB.insertMessages(*currentMessages.toTypedArray())
+                conversations.forEach { clonedConversation ->
+                    val threadIds = cachedConversations.map { it.threadId }
+                    if (!threadIds.contains(clonedConversation.threadId)) {
+                        conversationsDB.insertOrUpdate(clonedConversation)
+                        cachedConversations.add(clonedConversation)
                     }
                 }
-            }
+
+                cachedConversations.forEach { cachedConversation ->
+                    val threadId = cachedConversation.threadId
+
+                    val isTemporaryThread = cachedConversation.isScheduled
+                    val isConversationDeleted = !conversations.map { it.threadId }.contains(threadId)
+                    if (isConversationDeleted && !isTemporaryThread) {
+                        conversationsDB.deleteThreadId(threadId)
+                    }
+
+                    val newConversation =
+                        conversations.find { it.phoneNumber == cachedConversation.phoneNumber }
+                    if (isTemporaryThread && newConversation != null) {
+                        // delete the original temporary thread and move any scheduled messages
+                        // to the new thread
+                        conversationsDB.deleteThreadId(threadId)
+                        messagesDB.getScheduledThreadMessages(threadId)
+                            .forEach { message ->
+                                messagesDB.insertOrUpdate(
+                                    message.copy(threadId = newConversation.threadId)
+                                )
+                            }
+                        insertOrUpdateConversation(newConversation, cachedConversation)
+                    }
+                }
+
+                cachedConversations.forEach { cachedConv ->
+                    val conv = conversations.find {
+                        it.threadId == cachedConv.threadId && !Conversation.areContentsTheSame(
+                            old = cachedConv, new = it
+                        )
+                    }
+                    if (conv != null) {
+                        // FIXME: Scheduled message date is being reset here. Conversations with
+                        //  scheduled messages will have their original date.
+                        insertOrUpdateConversation(conv)
+                    }
+                }
+
+                val allConversations = conversationsDB.getNonArchived() as ArrayList<Conversation>
+
+                val allSessions = shoutSessionsDb.getAll()
+
+                runOnUiThread {
+                    setupConversations(allConversations, allSessions)
+                }
+
+                if (config.appRunCount == 1) {
+                    conversations.map { it.threadId }.forEach { threadId ->
+                        val messages = getMessages(
+                            threadId = threadId,
+                            getImageResolutions = false,
+                            includeScheduledMessages = false
+                        )
+                        messages.chunked(30).forEach { currentMessages ->
+                            messagesDB.insertMessages(*currentMessages.toTypedArray())
+                        }
+                    }
+                }
         }
     }
 
@@ -583,7 +548,7 @@ class MainActivity : SimpleActivity() {
             val isOnShoutTab = tabIsInShoutMode()
 
             if (isOnShoutTab && session != null && session.isStillInHandshake()) {
-                shoutSessionUtils.startOrResumeHandshake(conversation, session)
+                shoutSessionUtils.startOrResumeHandshakeActivity(conversation, session)
                 return@launch
             }
             else {
@@ -798,19 +763,8 @@ class MainActivity : SimpleActivity() {
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun handleEvent(event: Any) {
-        when(event) {
-            is Events.RefreshMessages -> {
-                initMessenger()
-            }
-            else -> {
-                loggingUtils.logHandshakeStep("Handshake event on the MainActivity: ${event.toString()}")
-                lifecycleScope.launch {
-                    eventUtils.handleEvent(event) {
-                        initMessenger()
-                    }
-                }
-            }
-        }
+        initMessenger()
+//        applicationContext.toast("Refresh")
     }
 
     private fun checkWhatsNewDialog() {
@@ -844,18 +798,56 @@ class MainActivity : SimpleActivity() {
         return foundSession
     }
 
-    private fun summonDisclaimer() {
-        if (config.appRunCount == 1) {
-            SecurityWarningAlphaFragment().show(supportFragmentManager, "SECURITY_WARNING_ALPHA_DIALOG")
-        }
-    }
-
-    // TODO: Put this in a util so it is not repeated from NotificationUtils
 
     private fun tabIsInShoutMode(): Boolean {
         return binding.tabLayout.selectedTabPosition == 0
     }
 
+    private fun checkForDefaultSMSRole() {
+        if (isQPlus()) {
+            val roleManager = getSystemService(RoleManager::class.java)
+            if (roleManager == null) { Firebase.crashlytics.log("No RoleManager available") }
+            if (roleManager!!.isRoleAvailable(RoleManager.ROLE_SMS)) {
+                if (roleManager.isRoleHeld(RoleManager.ROLE_SMS)) {
+                    askPermissions()
+                } else {
+                    summonDefaultSMSSheet()
+                }
+            } else {
+                toast(org.fossify.commons.R.string.unknown_error_occurred)
+                Firebase.crashlytics.log("Unknown RoleManager error occurred")
+                finish()
+            }
+        } else {
+            if (weAreDefaultSms()) {
+                askPermissions()
+            } else {
+                summonDefaultSMSSheet()
+            }
+        }
+    }
 
+    private fun weAreDefaultSms(): Boolean {
+        return Telephony.Sms.getDefaultSmsPackage(this) == packageName
+    }
+
+    private fun summonDefaultSMSSheet() {
+        try {
+            bottomSheetSettingSmsDefault = BottomSheetSmsDefault(::onFinishedSettingDefaultSMS).apply {
+                show(supportFragmentManager, "DefaultSMSbottomSheet")
+            }
+        }
+        catch(e: Exception) {
+
+        }
+    }
+
+    private fun onFinishedSettingDefaultSMS() {
+        initMessenger()
+    }
+
+    private fun defaultSmsIsNotReady(): Boolean {
+        return !weAreDefaultSms()
+    }
 
 }

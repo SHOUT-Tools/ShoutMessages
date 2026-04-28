@@ -30,6 +30,6 @@ interface ShoutSessionsDao {
     fun deleteShoutSessionWithPhoneNumber(phoneNumber: String)
 
     @Query("SELECT * FROM shout_sessions WHERE id = :sessionId")
-    fun watchSession(sessionId: Long): Flow<ShoutSession>
+    fun watchSession(sessionId: Long): Flow<ShoutSession?>
 
 }

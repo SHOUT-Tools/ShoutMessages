@@ -1,30 +1,28 @@
 package org.gisa.shout.services.codec
 
 import android.content.Context
-import android.os.Build
 import android.util.Base64
 import android.util.Base64.NO_WRAP
-import android.util.Log
 import org.fossify.messages.extensions.decryptedMessageUtils
+import org.fossify.messages.extensions.deleteMessage
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
-import org.fossify.messages.extensions.isAndroidJUnitTest
+import org.fossify.messages.extensions.loggingUtils
+import org.fossify.messages.extensions.messagesDB
 import org.fossify.messages.extensions.reassemblyUtils
 import org.fossify.messages.extensions.shoutMessagePartsDB
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutsDB
 import org.fossify.messages.models.Message
-import org.fossify.messages.models.shout.Shout
+import org.gisa.shout.models.Shout
 import org.fossify.messages.models.shout.ShoutOngoingStatus
 import org.fossify.messages.models.shout.ShoutTransportMeta
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants
-import org.gisa.shout.UtilMisc
+import org.gisa.shout.services.UtilMisc
 import org.gisa.shout.models.ShoutMessageCompletionStatus
 import org.gisa.shout.models.ShoutMessagePart
 import org.gisa.shout.models.ShoutSessionId
-import org.gisa.shout.services.codec.models.ContentMeta
-import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 
 typealias BufferId = Int
 typealias Ciphertext = String
@@ -34,10 +32,12 @@ typealias SendableShoutString = String
 
 
 
-private val SHOUT_METADATA_REGEX_JUNIT = """^[<>\]][0-9A-F]{5}"""
 private val SHOUT_METADATA_REGEX = Regex("[||\\]][0-9A-F]{5}")
 private const val POS_METADATA_FINISHES = 6
 private const val POS_BODY_STARTS = 6
+private const val SHOUT_PREFIX_LENGTH = 6
+private const val SHOUT_PREFIX_LENGTH_BASE64 = 8
+private const val SHOUT_HANDSHAKE_IDENTIFIER_LENGTH = 1
 
 /**
  * Shout Utils for common Shout decoding tasks like checking
@@ -47,72 +47,75 @@ private const val POS_BODY_STARTS = 6
  *
  */
 
-fun Message.seemsLikeShoutMessage(context: Context? = null): Boolean {
-    // TODO: Fix protocol for SDK 29
-    return if(context != null && Build.VERSION.SDK_INT <= 29) {
-        SHOUT_METADATA_REGEX_JUNIT.toRegex().containsMatchIn(this.body)
-    }
-    else SHOUT_METADATA_REGEX.containsMatchIn(this.body)
+fun Message.seemsLikeShoutHandshake(context: Context): Boolean {
+    return context.incomingHandshakeMessagesUtils.isShoutHandshake(this.body)
 }
 
-// TODO: Handshake messages should be handled in a different routine
+fun Message.seemsLikeShoutMessage(): Boolean {
+    try {
+        val potentialHeader = body.take(SHOUT_PREFIX_LENGTH_BASE64)
+        val decodedBytes = Base64.decode(potentialHeader, Base64.NO_WRAP)
+        val decodedText = String(decodedBytes, Charsets.UTF_8)
+        return SHOUT_METADATA_REGEX.containsMatchIn(decodedText)
+    }
+    catch (e: Error) {
+        return false
+    }
+}
+
 
 class TransportDecodingUtils(private val context: Context) {
+    private val messagesDb = context.messagesDB
     private val messagePartsDb = context.shoutMessagePartsDB
     private val shoutsDb = context.shoutsDB
     private val sessionsDb = context.sessionsDb
     private val reassemblyUtils = context.reassemblyUtils
     private val encryptionUtils = context.encryptionUtils
     private val decryptedMessageUtils = context.decryptedMessageUtils
-    private val incomingHandshakeMessagesUtils = context.incomingHandshakeMessagesUtils
+    private val loggingUtils = context.loggingUtils
 
 
 
-    // TODO: Placeholder stuff
 
-    fun seemsLikeHandshake(base64text: String): Boolean {
-        return try {
-            val bytes = Base64.decode(base64text, Base64.NO_WRAP)
-            val potentialContentMeta = ContentMeta.decodeAtStartOfBody(bytes)
-            val category = potentialContentMeta.category
-            category == ShoutSMSCategory.HANDSHAKE
-        } catch(e: Exception) {
-            false
-        }
-    }
 
     // Main handler flow for SMS messages that may constitute Shout message parts
-    suspend fun handleInShoutDecoder(message: Message, phoneNumber: String, threadId: ThreadId) {
+
+    suspend fun handleShoutSMS(message: Message, phoneNumber: String, threadId: ThreadId) {
         try {
             val transportMeta = getTransportMetaFromBody(message.body) ?: throw Exception("Could not retrieve transport meta from SMS message body.")
+            val messagePayload = getMessagePayloadFromBody(message.body)
 
-            val newMessagePart = messageToMessagePart(message) ?: throw Exception("Trouble creating a message part")
+            val newMessagePart = createMessagePart(transportMeta, messagePayload) ?: throw Exception("Trouble creating a message part")
             messagePartsDb.insertOrUpdate(newMessagePart)
 
-            val bufferId = newMessagePart.bufferId // Parent ID for the set of all parts we are trying to reassemble
+            val parentId = newMessagePart.bufferId // Parent ID for the set of all parts we are trying to reassemble
             var completionState: ShoutMessageCompletionStatus? = null
 
             if (newMessagePart.potentiallyCompletesShoutMessage()) {
-                completionState = getCompletionStatus(bufferId)
+                completionState = getCompletionStatus(parentId)
             }
 
+            deleteDecodedSMSMessage(message)
 
             val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
 
             when (completionState) {
-                ShoutMessageCompletionStatus.COMPLETE -> decodeMessageUsingShoutTransportMeta(transportMeta, phoneNumber, session?.id, threadId)
-                is ShoutMessageCompletionStatus.INCOMPLETE_FINISHED_WITH_MISSING_PARTS -> handleIncompleteMessage(bufferId)
-                is ShoutMessageCompletionStatus.INCOMPLETE_NO_TERMINAL_YET -> return // Still waiting for remaining parts
+                ShoutMessageCompletionStatus.CompleteStatus -> decodeMessageUsingShoutTransportMeta(transportMeta, phoneNumber, session?.id, threadId)
+                is ShoutMessageCompletionStatus.IncompleteFinishedWithMissingParts -> handleIncompleteMessage(parentId)
+                is ShoutMessageCompletionStatus.IncompleteStillAwaitingFinishMarkerStatus -> return // Still waiting for remaining parts
                 else -> { return }
             }
         } catch(e: Exception) {
-            Log.d("SHOUT", e.message ?: "Something went wrong in decoding this message.")
+            val errText = e.message ?: "Something went wrong in decoding this message."
+
+            loggingUtils.log(errText)
+            loggingUtils.log("Message from $phoneNumber was: $message")
         }
     }
 
 
+
     private fun handleIncompleteMessage(bufferId: BufferId) {
-        // TODO: Any other steps here
         requestAnyMissingMessageParts(bufferId)
     }
 
@@ -121,46 +124,44 @@ class TransportDecodingUtils(private val context: Context) {
     }
 
     private fun getCompletionStatus(bufferId: BufferId): ShoutMessageCompletionStatus {
-        return reassemblyUtils.checkForCompletion(bufferId)
+        val completionState = reassemblyUtils.checkForCompletion(bufferId)
+        return completionState
     }
 
     // TODO: Move implementation details into ShoutTransportMeta
     fun getTransportMetaFromBody(body: String): ShoutTransportMeta? {
-        return ShoutTransportMeta.fromString(body.substring(0, POS_METADATA_FINISHES))
-    }
+        val transportPrefix = body.take(SHOUT_PREFIX_LENGTH_BASE64)
+        val decoded = Base64.decode(transportPrefix, Base64.NO_WRAP)
+        val ascii = String(decoded)
 
-    // TODO: Implement the same encoding on the other end.
+        return ShoutTransportMeta.fromString(ascii)
+    }
 
     private suspend fun decodeMessageUsingShoutTransportMeta(meta: ShoutTransportMeta, phoneNumber: String, sessionId: ShoutSessionId?, threadId: ThreadId) {
-        val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.bufferId) ?: throw Error("Could not reassemble string")
-        deletePartsWeUsedToAssemblePayload(meta.bufferId)
+        try {
+            val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.bufferId) ?: throw Error("Could not reassemble string")
 
-        if (seemsLikeHandshake(completePayloadString)) {
-            incomingHandshakeMessagesUtils.handleMessageBody(completePayloadString, sessionId, phoneNumber, threadId)
-        }
-        else {
+            deletePartsWeUsedToAssemblePayload(meta.bufferId)
 
-            if (sessionId == null) { throw Error("We received an encrypted message but had no session ID available to decrypt with") }
-            val decryptedBytes = decryptReassembledString(completePayloadString, sessionId)
+
+            require(sessionId != null) { "We received an encrypted message but had no session ID available to decrypt with" }
+
+            val decryptedBytes = decryptReassembledString(completePayloadString, sessionId, phoneNumber)
             decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedBytes, phoneNumber, threadId, sessionId)
-        }
 
+        }
+        catch(e: Error) {
+            throw e
+        }
     }
 
-    fun decryptReassembledString(completeEncryptedString: String, sessionId: ShoutSessionId): ByteArray {
+    fun decryptReassembledString(completeEncryptedString: String, sessionId: ShoutSessionId, address: String): ByteArray {
         val allEncryptedBytes = Base64.decode(completeEncryptedString, NO_WRAP)
-
-        // TODO: Reinstate nonce and auth, we've disabled those for testing.
-
-//        val bytesMinusNonce = allEncryptedBytes.drop(MESSAGE_NONCE_LENGTH)
-//        val messageAuth = bytesMinusNonce.takeLast(MESSAGE_AUTH_LENGTH).toByteArray()
-//        doStuffWithMessageAuth(messageAuth)
-//        val remainingBytes = bytesMinusNonce.dropLast(MESSAGE_AUTH_LENGTH)
 
         val ciphertext = allEncryptedBytes
 
-        val decryptedBytes = encryptionUtils.decryptWithSecret(ciphertext, sessionId)
-        return decryptedBytes
+        val decryptedBytes = encryptionUtils.decrypt(ciphertext, address)
+        return decryptedBytes.bytes
     }
 
     private fun doStuffWithMessageAuth(auth: ByteArray) {
@@ -195,48 +196,38 @@ class TransportDecodingUtils(private val context: Context) {
         shoutsDb.insertOrUpdate(newPlaceholderShout)
     }
 
-    fun messageToMessagePart(message: Message): ShoutMessagePart? {
-        val smsBodyText = message.body
-        return bodyTextToMessagePart(smsBodyText, message)
-    }
-
     private fun deletePartsWeUsedToAssemblePayload(bufferId: BufferId) {
         messagePartsDb.deleteMessageParts(bufferId)
     }
 
-    fun bodyTextToMessagePart(body: String, message: Message?, phoneNumber: String? = null): ShoutMessagePart? {
-        val shoutTransportMeta = ShoutTransportMeta.fromString(body) ?: return null
+    fun createMessagePart(transportMeta: ShoutTransportMeta, payloadText: String, phoneNumber: String? = null): ShoutMessagePart? {
 
-        val bufferId = shoutTransportMeta.bufferId
-        val index = shoutTransportMeta.segmentIndex
-        val concludesMessage = shoutTransportMeta.ongoingStatus == ShoutOngoingStatus.MESSAGE_CONCLUDES
-        val isResend = shoutTransportMeta.isResend
-
-        // TODO: Make sure this completely strips the body of transport-level metadata
-        val regex = if(context.isAndroidJUnitTest() && Build.VERSION.SDK_INT <= 29)
-            SHOUT_METADATA_REGEX_JUNIT.toRegex()
-        else Constants.METADATA_REGEX.toRegex()
-        val remainingSmsText = body.replace(regex, "")
+        val bufferId = transportMeta.bufferId
+        val index = transportMeta.segmentIndex
+        val concludesMessage = transportMeta.ongoingStatus == ShoutOngoingStatus.MESSAGE_CONCLUDES
+        val isResend = transportMeta.isResend
 
         val ts = UtilMisc.timestamp()
-
-        val senderPhoneNumber = message?.let {
-            it.senderPhoneNumber
-        } ?: {
-            phoneNumber
-        }
 
         val newPart = ShoutMessagePart(
             bufferId = bufferId,
             index = index,
             concludesMessage = concludesMessage,
             timestamp = ts,
-            content = remainingSmsText,
+            content = payloadText,
             direction = Constants.MESSAGE_DIRECTION_INCOMING,
             phone = phoneNumber,
             isResend = isResend
         )
         return newPart
+    }
+
+    private fun getMessagePayloadFromBody(body: String): String {
+        return body.substring(SHOUT_PREFIX_LENGTH_BASE64)
+    }
+
+    suspend fun deleteDecodedSMSMessage(message: Message) {
+        context.deleteMessage(message.id, false)
     }
 
 }

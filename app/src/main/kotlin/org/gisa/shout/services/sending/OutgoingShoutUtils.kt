@@ -2,26 +2,26 @@ package org.gisa.shout.services.sending
 
 import android.content.Context
 import android.provider.Telephony.Threads
+import android.util.Log
 import com.klinker.android.send_message.Settings
-import org.fossify.commons.R
-import org.fossify.commons.extensions.showErrorToast
 import org.fossify.messages.extensions.chatMessageUtils
-import org.fossify.messages.extensions.transportDecodingUtils
+import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.transportEncodingUtils
-import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.messagingUtils
 import org.fossify.messages.messaging.getSendMessageSettings
 import org.fossify.messages.messaging.sendMessageCompat
 import org.fossify.messages.models.Attachment
-import org.fossify.messages.models.shout.Shout
-import org.fossify.messages.models.shout.ShoutTransportMeta
+import org.gisa.shout.models.Shout
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.services.codec.Ciphertext
 import org.gisa.shout.services.content.handlers.ShoutConversationRecord
 import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.sessionsDb
+import org.fossify.messages.extensions.toArrayList
+import org.fossify.messages.models.MessageAttachment
 import org.gisa.shout.models.ShoutSession
+
 
 /**
  * These functions add Shoutified encrypted text and data and control messages to the default sending functions in Messaging.
@@ -35,7 +35,6 @@ import org.gisa.shout.models.ShoutSession
 class OutgoingShoutUtils(val context: Context) {
 
     val transportEncodingUtils by lazy { context.transportEncodingUtils }
-    val transportDecodingUtils by lazy { context.transportDecodingUtils }
     val messagingUtils by lazy { context.messagingUtils }
     val chatMessageUtils by lazy { context.chatMessageUtils }
     val sessionsDb by lazy { context.sessionsDb }
@@ -90,7 +89,11 @@ class OutgoingShoutUtils(val context: Context) {
         // TODO: Bundle both text and attachment into one Shout sequence. Right now we just do one or the other, text or data message.
 
         if (text.isNotEmpty()) {
-            val textAsSMSParts = transportEncodingUtils.encodeAndEncrypt(text, shoutSmsCategory, session.id)
+            val textAsSMSParts = transportEncodingUtils.encodeAndEncrypt(
+                text,
+                shoutSmsCategory,
+                phoneNumber
+            )
 
             for (smsText in textAsSMSParts) {
 
@@ -104,46 +107,51 @@ class OutgoingShoutUtils(val context: Context) {
             }
         }
 
+        val threadId = Threads.getOrCreateThreadId(context, phoneNumber)
+
         if (attachments.isNotEmpty()) {
-            sendAttachmentsAsSMSParts(text, addresses, subId, attachments)
+            sendAttachmentsAsSMSParts(text, threadId, addresses, subId, attachments)
         }
 
         // TODO: If a Shout failed to send, show in UI with, e.g., error badge and greyed-out block
 
-        val threadId = Threads.getOrCreateThreadId(context, phoneNumber)
 
         if (text.isNotEmpty()) {
-            insertNewShoutForSentChatMessage(text, threadId, phoneNumber, session)
-        }
-        if (attachments.isNotEmpty()) {
-            // TODO: Insert new shout for sent image.
+            insertNewShoutForSentChatMessage(text, threadId, phoneNumber, session, attachments)
         }
 
-        return threadId ?: 0        // TODO: Improve this
+        return threadId ?: 0        // TODO: Deprecate need for threadId
     }
 
 
     // If a Shout conversation has just started we may need to retrieve this
 
-    suspend fun insertNewShoutForSentChatMessage(text: String, threadId: ThreadId, standardizedPhoneNumber: String, session: ShoutSession) {
+    suspend fun insertNewShoutForSentChatMessage(text: String, threadId: ThreadId, standardizedPhoneNumber: String, session: ShoutSession, attachments: List<Attachment>? = null) {
 
-        val newShoutConversation = ShoutConversationRecord(
+        // TODO: Retire this in favor of only needing the phone number.
+        val newShoutConversationRecord = ShoutConversationRecord(
             threadId,
             standardizedPhoneNumber,
             session
         )
 
-        val newShout = Shout.createNewShout(text, newShoutConversation, null, null, context, false)
 
-        chatMessageUtils.updateDbWithNewShout(newShout) // So that the snippet goes in too
+        val messageAttachment = if (attachments == null || attachments.isEmpty()) {
+            null
+        } else {
+            MessageAttachment(0, "image", attachments.toArrayList())
+        }
+
+        val newShout = Shout.createNewShout(text, newShoutConversationRecord, null, messageAttachment, context, false)
+        chatMessageUtils.updateDbWithNewShout(newShout) // So that the snippet updates too
     }
 
-    // TODO: Determine whether we need special MMS-style intents afterwards to know that it was sent.
+    // TODO: Intents that come back afterwards to manage sending progress.
     // TODO: Support more than one attachment.
 
-
-    fun sendAttachmentsAsSMSParts(
+    suspend fun sendAttachmentsAsSMSParts(
         text: String,
+        threadId: ThreadId,
         addresses: Set<String>,
         subId: Int,
         attachments: List<Attachment>,
@@ -151,41 +159,41 @@ class OutgoingShoutUtils(val context: Context) {
     ) {
 
         try {
-            val attachment = attachments[0] // TODO: More than one attachment goes out
+            val phoneNumber = addresses.toList()[0]
+            val attachment = attachments[0]
 
             val uri = attachment.getUri()
             context.contentResolver.openInputStream(uri)?.use {
                 val bytes = it.readBytes()
 
-                val threadId = context.getThreadId(addresses.toSet()) // Does this get our threadId?
-                val shoutTextsEncodingAttachment = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, threadId)
+                val shoutTextsEncodingAttachment = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, addresses.first())
 
                 for (text in shoutTextsEncodingAttachment) {
                     messagingUtils.sendSmsMessage(
                         text = text,
                         addresses = addresses.toSet(),
-                        subId = settings.subscriptionId,
+                        subId = subId, // TODO: Or settings.subscriptionId?
                         requireDeliveryReport = settings.deliveryReports,
                         messageId = messageId
                     )
                 }
-
             }
         } catch (e: Exception) {
-            context.showErrorToast(e)
-        } catch (e: Error) {
-            context.showErrorToast(e.localizedMessage ?: context.getString(R.string.unknown_error_occurred))
+            Log.d("SHOUT", e.message!!)
+            throw e
         }
-
     }
 
     // Handshakes are sent differently because they are not part of the same Shout transport protocol
     suspend fun sendHandshakeMessage(encodedHandshakeMessage: Ciphertext, address: String) {
-        val subId = Settings.DEFAULT_SUBSCRIPTION_ID
-
         // TODO: Handshake validation.
 
         val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeIntoE164(address)
+
+        var subId = context.getHandshakeSubId(standardizedPhoneNumber)
+        if(subId == -1) {
+            subId = Settings.DEFAULT_SUBSCRIPTION_ID
+        }
 
         messagingUtils.sendSmsMessage(
             text = encodedHandshakeMessage,
@@ -198,29 +206,6 @@ class OutgoingShoutUtils(val context: Context) {
     }
 
 
-    // MARK: Validation
 
-    private fun validateOutgoingMessage(outgoingString: String, phoneNumber: String) {
-        val validTransportMetadata = hasValidTransportMetadata(outgoingString) == true
-        if (!validTransportMetadata) {
-            throw Exception("Outgoing message lacked valid transport metadata")
-        }
-        val canFormValidMessagePart = canFormValidMessagePart(outgoingString, phoneNumber)
-        if (!canFormValidMessagePart) {
-            throw Exception("Could not form valid message part.")
-        }
-    }
-
-    private fun hasValidTransportMetadata(outgoingString: String): Boolean {
-        ShoutTransportMeta.fromString(outgoingString)?.let {
-            return true
-        }
-        return false
-    }
-
-    private fun canFormValidMessagePart(outgoingString: String, phoneNumber: String): Boolean {
-        val newMessagePart = transportDecodingUtils.bodyTextToMessagePart(outgoingString, message = null, phoneNumber = phoneNumber)
-        return (newMessagePart != null)
-    }
 
 }

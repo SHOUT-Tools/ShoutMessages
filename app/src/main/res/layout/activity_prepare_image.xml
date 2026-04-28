@@ -2,7 +2,9 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/layout"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="#ddd"
+>
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -22,7 +24,8 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Image"
+                    android:text="Image  to send"
+                    android:textColor="#000000"
                     android:textAllCaps="true" />
 
                 <Button
@@ -47,9 +50,10 @@
                     android:id="@+id/tvImageCaption"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Note that the preview above shows the original image, and does not represent the quality reduced image that will be sent.">
-
-                </TextView>
+                    android:textColor="#000000"
+                    android:layout_marginBottom="20dp"
+                    android:text="Caption"
+                />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -66,6 +70,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="Downscale"
+                            android:textColor="#000000"
                             android:textAllCaps="true" />
 
                         <androidx.appcompat.widget.AppCompatSpinner
@@ -86,6 +91,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="Quality"
+                            android:textColor="#000000"
                             android:textAllCaps="true" />
 
                         <androidx.appcompat.widget.AppCompatSpinner
@@ -94,14 +100,28 @@
                             android:layout_height="wrap_content"
                             android:foregroundTint="@color/hint_black"
                             android:padding="20dp" />
+
                     </LinearLayout>
+
+
                 </LinearLayout>
-                <TextView
-                    android:id="@+id/tvMessageCount"
+
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textAlignment="center"
-                    android:text="--" />
+                    android:orientation="horizontal"
+                    android:padding="20dp"
+                >
+
+                    <TextView
+                        android:id="@+id/tvNumMessages"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textColor="#000000"
+                        android:text="Number of messages" />
+
+                </LinearLayout>
+
 
                 <LinearLayout
                     android:id="@+id/sendOrCancel"

@@ -1,9 +1,7 @@
 package org.gisa.shout.services.content.handlers
 
 import android.content.Context
-import android.os.Build
-import org.fossify.commons.extensions.toast
-import org.fossify.messages.extensions.isAndroidJUnitTest
+import android.util.Base64
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.outgoingShoutUtils
@@ -12,26 +10,20 @@ import org.fossify.messages.extensions.sessionsDb
 import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
-import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
-import org.gisa.shout.services.session.ShoutHandshakeMessage
-import java.util.Base64
-import java.util.UUID
+import org.operatorfoundation.madh.SessionIdentifier
 
 
 interface EncodableShoutMessage {
-    fun toBytes(): ByteArray
+    fun toBytesForSending(): ByteArray
 }
 
 sealed class ShoutHandshakeAction {
-    class IncomingHandshakeEvent(val message: ShoutHandshakeMessage, val sessionId: ShoutSessionId, val phoneNumber: String): ShoutHandshakeAction()
     class OutgoingHandshakeEvent(val action: ShoutHandshakeCode, val sessionId: ShoutSessionId, val phoneNumber: String) : ShoutHandshakeAction()
 }
 
 
 
-// TODO: Do away with Shout pseudo-prefix
-// TODO: Cleaner API for encoding to base 64
 
 class OutgoingHandshakeUtils(val context: Context) {
     private val keyAgreementUtils = context.keyAgreementUtils
@@ -77,28 +69,21 @@ class OutgoingHandshakeUtils(val context: Context) {
 
     private suspend fun sendHandshakeMessage(event: ShoutHandshakeAction.OutgoingHandshakeEvent, isInviter: Boolean) {
         val action = event.action
+        val session = sessionsDb.getShoutSession(event.sessionId)
+
+        require(session != null) { "Need valid session to send handshake message" }
+
         val handshakeMessage = when(action) {
             ShoutHandshakeCode.INVITE_TO_SHOUT -> buildInvitationMessage(event.sessionId)
-            ShoutHandshakeCode.OFFER_PUBLIC_KEY -> buildPublicKeyMessage(event.sessionId)
+            ShoutHandshakeCode.OFFER_PUBLIC_KEY -> buildPublicKeyMessage(session)
         }
 
-        val encodedHandshakeMessage = handshakeMessage.toBytes()
+        val encodedHandshakeMessage = handshakeMessage.toBytesForSending()
 
-        // Prepends bytes with length, category (here it is "handshake"). Later this will be more sophisticated
-
-        val handshakeHitchedToContentMetadata = ContentMeta.hitchUpToPlainbytes(encodedHandshakeMessage, ShoutSMSCategory.HANDSHAKE)
-        val handshakeHitchedToContentMetadataAsSendableBase64Text = Base64.getEncoder().encodeToString(handshakeHitchedToContentMetadata)
-
-        // TODO: Hide pseudo-prefix in production for security and entropy
-        val shoutPseudoPrefix = "${if(context.isAndroidJUnitTest() && Build.VERSION.SDK_INT <= 29) ">" else "]"}00000"    // So it is correctly detected as Shout-related.
-//        val shoutPseudoPrefix = "]00000"    // So it is correctly detected as Shout-related.
-
-        val readyToSendWithShoutTransport = "$shoutPseudoPrefix$handshakeHitchedToContentMetadataAsSendableBase64Text"
-
-        // TODO: Any obfuscation
+        val readyToSend = Base64.encodeToString(encodedHandshakeMessage, Base64.NO_WRAP)
 
         outgoingShoutUtils.sendHandshakeMessage(
-            readyToSendWithShoutTransport,
+            readyToSend,
             address = event.phoneNumber
         )
 
@@ -114,30 +99,24 @@ class OutgoingHandshakeUtils(val context: Context) {
             }
         }
 
-        context.toast(when(action) {
-            ShoutHandshakeCode.INVITE_TO_SHOUT -> "You sent an invite to Shout."
-            ShoutHandshakeCode.OFFER_PUBLIC_KEY -> {
-                if (!isInviter) {
-                    "You accepted the invite and sent your public key."
-                }
-                else {
-                    "You completed the public key exchange."
-                }
-            }
-        })
-
     }
 
     fun buildInvitationMessage(sessionId: ShoutSessionId): ShoutEncodableHandshakeMessage {
         val publicKeyForHash = securePrefs.getLongtermLocalPublicKeyForConvo(sessionId)
-        val invitationHash = keyAgreementUtils.hashPublicKeyForSessionInvitation(publicKeyForHash)
+        val invitationHash = keyAgreementUtils.hashPublicKeyForVerification(publicKeyForHash)
         return ShoutEncodableHandshakeMessage.InvitationToShout(invitationHash)
     }
 
-    fun buildPublicKeyMessage(sessionId: ShoutSessionId): ShoutEncodableHandshakeMessage {
-        val publicKey = securePrefs.getLongtermLocalPublicKeyForConvo(sessionId)
-        val newSessionId = UUID.randomUUID()
-        return ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionUUID(publicKey, newSessionId)
+
+    fun buildPublicKeyMessage(session: ShoutSession): ShoutEncodableHandshakeMessage {
+        require(session.id != null) { "We need a valid session ID to build a public key message "}
+        require(session.localSessionNonce != null) { "We couldn't find a local session nonce" }
+
+        val publicKey = securePrefs.getLongtermLocalPublicKeyForConvo(session.id)
+
+        val localSessionIdentifier = SessionIdentifier(session.localSessionNonce!!)
+
+        return ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionIdentifier(publicKey, localSessionIdentifier)
     }
 
     suspend fun resend(text: String, address: String) {
@@ -155,17 +134,11 @@ class OutgoingHandshakeUtils(val context: Context) {
 
     }
 
-    suspend fun replyIfNeeded(event: HandshakeEvent) {
-        when(event) {
-            is HandshakeEvent.PublicKeyCameIn -> {
-                loggingUtils.logHandshakeStep("I'd better reply to this public key that came in.")
-                if (event.session.isInviter() && !event.session.localUserHasSentPublicKey) {
-                    sendPublicKey(event.session)
-                }
-            }
-            else -> return
+    suspend fun replyIfNeeded(session: ShoutSession) {
+        if (session.isInviter() && !session.localUserHasSentPublicKey) {
+            loggingUtils.log("I'd better reply to this public key that came in.")
+            sendPublicKey(session)
         }
     }
-
 
 }

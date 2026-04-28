@@ -1,33 +1,34 @@
 package org.fossify.messages.activities.shout
 
 import android.content.Context
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.sessionsDb
+import org.fossify.messages.extensions.setHandshakeSubId
+import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.gisa.shout.debugging.KEY_HANDSHAKE_STATE
 import org.gisa.shout.debugging.LoggingUtils
-import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.content.handlers.IncomingHandshakeMessagesUtils
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 import org.gisa.shout.services.content.handlers.ShoutHandshakeAction
+import org.gisa.shout.services.session.ShoutSessionUtils
 import kotlin.math.ceil
-import org.greenrobot.eventbus.EventBus
-
 
 
 typealias HandshakeButtonAction = (Context) -> Unit
@@ -47,11 +48,7 @@ data class HandshakeUiState (
     var spinnyWheel: Boolean = false,
 )
 
-
-val USE_DEBUG_MESSAGES = false
-
 // TODO: Retry button
-
 
 class NewHandshakeViewModel: ViewModel() {
     private var _uiState: MutableStateFlow<HandshakeUiState> = MutableStateFlow(getLoadingUIState())
@@ -60,11 +57,22 @@ class NewHandshakeViewModel: ViewModel() {
     var sessionId: ShoutSessionId? = null
 
     var shoutSessionDb: ShoutSessionsDao? = null
+    var sessionUtils: ShoutSessionUtils? = null
     var outgoingHandshakeUtils: OutgoingHandshakeUtils? = null
     var incomingHandshakeUtils: IncomingHandshakeMessagesUtils? = null
     lateinit var loggingUtils: LoggingUtils
 
     var isInvitingParty: Boolean? = null
+
+    private var sessionObserverJob: Job? = null
+
+    fun setSubscriptionId(context: Context, address: String, subId: Int) {
+        context.setHandshakeSubId(address, subId)
+    }
+
+    fun getSubscriptionId(context: Context, address: String): Int {
+        return context.getHandshakeSubId(address)
+    }
 
 
     val buttonInvitationAction: HandshakeButtonAction = { context: Context ->
@@ -147,7 +155,8 @@ class NewHandshakeViewModel: ViewModel() {
         phoneNumber: String,
         sessionId: ShoutSessionId,
         isInvitingParty: Boolean,
-        context: Context
+        context: Context,
+        subId: Int = -1,
     ) {
         name?.also {
             this.name = it
@@ -160,13 +169,9 @@ class NewHandshakeViewModel: ViewModel() {
 
         this.isInvitingParty = isInvitingParty
         shoutSessionDb = context.sessionsDb
+        sessionUtils = context.shoutSessionUtils
 
-        viewModelScope.launch {
-            shoutSessionDb?.watchSession(sessionId)?.collect { updated ->
-                _uiState.value = getNewUIState(updated)
-            }
-        }
-
+        observeSession(sessionId)
     }
 
     // Button actions
@@ -182,6 +187,7 @@ class NewHandshakeViewModel: ViewModel() {
     suspend fun sendPublicKey() {
         // The invitee sends a public key via a button press, but the inviter does it passively
         // and may not necessarily be on this screen. See IncomingHandshakeUtils
+
         val latest = shoutSessionDb?.getShoutSession(sessionId!!)
         latest!!.localUserHasSentPublicKey = true
         shoutSessionDb?.insertOrUpdate(latest)
@@ -213,41 +219,36 @@ class NewHandshakeViewModel: ViewModel() {
 
     // TODO: Support error state but do this outside the view Model.
     suspend fun handleSmsFailedSending(text: String?, address: String?) {
-        // TODO: Crashlytics report
-        Log.d("SHOUT", "SMS failed to send, resending")
         if (text != null && address != null) {
             outgoingHandshakeUtils!!.resend(text, address)
         }
     }
 
 
-
-    // Begin: Edge cases
-
-
-    // TODO: Handle the race condition between two users racing to invite one another!
-    private fun handleYouAreInvitingThemButTheyInvitedYou() {
-        TODO("Handle situation where the other side invited you first, before you could fire off your invitation.")
-        TODO("Handle situation where the other side invited you but you fired yours off first and won the race.")
-    }
-
-    private fun handleIncomingRepeatInvitation() {
-        // TODO: Handle situation where a redundant invitation has come in. Do the keys change? They shouldn't.
-    }
-
     // TODO: Localize
 
 
-    fun userAcceptedVerification() {
-        val verifyChatEvent = HandshakeEvent.SessionWasVerified(sessionId!!, phoneNumber!!)
-        EventBus.getDefault().post(verifyChatEvent)
+    suspend fun updateSessionForVerificationHappened() {
+        require(sessionId != null) { "Could not find session ID to update verification state"}
+
+        withContext(Dispatchers.IO) {
+            sessionId?.also {
+                sessionUtils!!.updateSessionAsVerified(it)
+            }
+        }
     }
 
     // Begin: Verification
 
-    fun getOobConfirmationCode(context: Context): String {
+    suspend fun getOobConfirmationCode(context: Context): String {
         require(sessionId != null) { "Missing session ID needed to get confirmation code" }
-        return incomingHandshakeUtils!!.getVerificationCode(sessionId!!, isInvitingParty!!)
+
+        sessionId.also {
+            val session = shoutSessionDb?.getShoutSession(sessionId!!)
+            require(session != null) { "Couldn't get shout session needed for OOB calculation" }
+            return incomingHandshakeUtils!!.getVerificationCode(session, isInvitingParty!!)
+        }
+
     }
 
 
@@ -329,9 +330,6 @@ class NewHandshakeViewModel: ViewModel() {
         return false // TODO: Improve
     }
 
-
-
-    // For before the session is available. TODO: Pass session in upon instantiation?
     private fun getLoadingUIState(): HandshakeUiState {
         val isInviter = true
 
@@ -347,4 +345,17 @@ class NewHandshakeViewModel: ViewModel() {
         )
     }
 
+    fun resetWithNewSessionId(newSessionId: ShoutSessionId) {
+        observeSession(newSessionId)
+    }
+
+    private fun observeSession(sessionId: ShoutSessionId) {
+        sessionObserverJob = viewModelScope.launch {
+            shoutSessionDb?.watchSession(sessionId)?.collect { updated ->
+                updated?.also {
+                    _uiState.value = getNewUIState(it)
+                }
+            }
+        }
+    }
 }
