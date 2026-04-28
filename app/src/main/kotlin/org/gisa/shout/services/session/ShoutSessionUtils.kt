@@ -32,6 +32,7 @@ class ShoutSessionUtils(val context: Context) {
     // Begin: All events that modify the Session in DB.
 
     // Main function for handling changes to Session
+    // TODO: We are in the process of deprecating this.
     suspend fun updateSessionForEvent(event: HandshakeEvent) {
 
         when(event) {
@@ -49,17 +50,14 @@ class ShoutSessionUtils(val context: Context) {
             is HandshakeEvent.SmsSent -> {
 
             }
-            is HandshakeEvent.SessionWasVerified -> {
-                updateSessionAsVerified(event)
-            }
             else -> {
                 // Nothing as yet
             }
         }
     }
 
-    private suspend fun updateSessionAsVerified(event: HandshakeEvent.SessionWasVerified) {
-        val latest = sessionsDb.getShoutSession(event.sessionId) ?: throw Error("Could not retrieve session to verify")
+    suspend fun updateSessionAsVerified(sessionId: ShoutSessionId) {
+        val latest = sessionsDb.getShoutSession(sessionId) ?: throw Error("Could not retrieve session to verify")
         latest.isVerified = true
         sessionsDb.insertOrUpdate(latest)
     }

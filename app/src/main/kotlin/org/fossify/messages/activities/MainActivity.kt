@@ -763,18 +763,7 @@ class MainActivity : SimpleActivity() {
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun handleEvent(event: Any) {
-        when(event) {
-            is Events.RefreshMessages -> {
-                initMessenger()
-            }
-            else -> {
-                lifecycleScope.launch {
-                    eventUtils.handleEvent(event) {
-                        initMessenger()
-                    }
-                }
-            }
-        }
+        initMessenger()
     }
 
     private fun checkWhatsNewDialog() {
@@ -842,8 +831,13 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun summonDefaultSMSSheet() {
-        bottomSheetSettingSmsDefault = BottomSheetSmsDefault(::onFinishedSettingDefaultSMS).apply {
-            show(supportFragmentManager, "DefaultSMSbottomSheet")
+        try {
+            bottomSheetSettingSmsDefault = BottomSheetSmsDefault(::onFinishedSettingDefaultSMS).apply {
+                show(supportFragmentManager, "DefaultSMSbottomSheet")
+            }
+        }
+        catch(e: Exception) {
+
         }
     }
 

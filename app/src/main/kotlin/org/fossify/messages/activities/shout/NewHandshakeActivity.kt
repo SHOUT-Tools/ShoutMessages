@@ -13,19 +13,15 @@ import androidx.appcompat.widget.PopupMenu
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.google.firebase.BuildConfig
 import com.google.gson.Gson
-import io.reactivex.internal.util.NotificationLite.subscription
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.fossify.commons.extensions.hideKeyboard
-import org.fossify.commons.extensions.toInt
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.commons.helpers.NavigationIcon
-import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.activities.ThreadActivity
@@ -36,19 +32,16 @@ import org.fossify.messages.extensions.getSubscriptionBitmap
 import org.fossify.messages.extensions.getSubscriptionName
 import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.isDualSim
-import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URI
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URIS
 import org.fossify.messages.helpers.THREAD_ID
 import org.fossify.messages.helpers.THREAD_NUMBER
 import org.fossify.messages.helpers.THREAD_TEXT
 import org.fossify.messages.helpers.THREAD_TITLE
-import org.fossify.messages.models.Events
 import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.gisa.shout.handshake.HandshakeEvent
-import org.gisa.shout.handshake.Keystore
 import org.gisa.shout.ratchets.Ratchets
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
@@ -154,7 +147,7 @@ class NewHandshakeActivity : SimpleActivity() {
     }
 
     private suspend fun setupVerificationUI(state: HandshakeUiState) {
-        withContext(Dispatchers.IO) {
+        lifecycleScope.launch(Dispatchers.IO) {
 
             val verificationCode = this.async {
                 viewModel.getOobConfirmationCode(applicationContext)
@@ -166,21 +159,36 @@ class NewHandshakeActivity : SimpleActivity() {
                     verificationHolder.visibility = View.VISIBLE
                     binding.verificationTextView.text = verificationCode.await()
                     binding.theyMatchButton.setOnClickListener {
-                        try {
-                            viewModel.userAcceptedVerification()
-                        } finally {
-                            CoroutineScope(Dispatchers.IO).launch {
-                                Ratchets(applicationContext, viewModel.phoneNumber!!).start()
-                            }
-                        }
-                        launchChatActivity(viewModel.phoneNumber!!, "")
+
+                       lifecycleScope.launch(Dispatchers.IO) {
+                           onClickTheyMatch()
+                       }
+
                     }
                     binding.theyDontMatchButton.setOnClickListener {
-                        CoroutineScope(Dispatchers.IO).launch {
-                            Ratchets(applicationContext, viewModel.phoneNumber!!).clear()
+
+                        lifecycleScope.launch(Dispatchers.IO) {
+                            onClickTheyDontMatch()
                         }
+
                     }
                 }
+            }
+        }
+    }
+
+    private suspend fun onClickTheyMatch() {
+        viewModel.updateSessionForVerificationHappened()
+        Ratchets(applicationContext, viewModel.phoneNumber!!).start()
+        withContext(Dispatchers.Main) {
+            launchChatActivity(viewModel.phoneNumber!!, "")
+        }
+    }
+
+    private fun onClickTheyDontMatch() {
+        binding.theyDontMatchButton.setOnClickListener {
+            CoroutineScope(Dispatchers.IO).launch {
+                Ratchets(applicationContext, viewModel.phoneNumber!!).clear()
             }
         }
     }
@@ -234,7 +242,7 @@ class NewHandshakeActivity : SimpleActivity() {
 
     // New intent
 
-    private fun launchChatActivity(phoneNumber: String, name: String, body: String = "") {
+    fun launchChatActivity(phoneNumber: String, name: String, body: String = "") {
         hideKeyboard()
         val numbers = phoneNumber.split(";").toSet()
         val number = if (numbers.size == 1) phoneNumber else Gson().toJson(numbers)

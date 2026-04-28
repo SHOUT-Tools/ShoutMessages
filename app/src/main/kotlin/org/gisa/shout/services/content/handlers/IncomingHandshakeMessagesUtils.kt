@@ -3,10 +3,14 @@ package org.gisa.shout.services.content.handlers
 import android.content.Context
 import android.util.Base64
 import android.util.Base64.NO_WRAP
-import org.fossify.messages.extensions.deleteMessage
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.messagesDB
 import org.fossify.messages.extensions.notificationUtils
+import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.shoutSessionUtils
@@ -18,7 +22,6 @@ import org.gisa.shout.handshake.OOBImpl
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
-import org.greenrobot.eventbus.EventBus
 import org.operatorfoundation.madh.Curve25519PublicKey
 import org.operatorfoundation.madh.SessionIdentifier
 
@@ -43,7 +46,10 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
     val phoneNumberUtils = context.phoneNumberUtils
     val shoutSessionUtils = context.shoutSessionUtils
     val keyAgreementUtils = context.keyAgreementUtils
-    val messagesDb = context.messagesDB
+    val outgoingHandshakeUtils = context.outgoingHandshakeUtils
+
+    val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+
 
     // Starting point for incoming handshake messages
 
@@ -97,15 +103,15 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         val updatedSession = updateSessionWithPublicKeyCameIn(shoutSession, message.sessionIdentifier)
         if (shoutSession.isInvitee()) {
             if (verifyInvitersPublicKeyMatchesInvitation(shoutSession.invitationHash, message.key)) {
-                postPublicKeyCameIn(updatedSession)
+                onPublicKeyCameIn(updatedSession)
             }
             else {
-                postVerificationFailure(updatedSession)
+                onVerificationFailure(updatedSession)
             }
         }
 
         if (shoutSession.isInviter()) {
-            postPublicKeyCameIn(updatedSession)
+            onPublicKeyCameIn(updatedSession)
         }
 
     }
@@ -144,23 +150,26 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
 
     // Begin: Inform UI of updates
 
-    private fun postPublicKeyCameIn(session: ShoutSession) {
+    private fun onPublicKeyCameIn(session: ShoutSession) {
         val newEvent = HandshakeEvent.PublicKeyCameIn(session)
-        postToEventBus(newEvent)
+        updateSessionForHandshakeMessageResult(newEvent)
     }
 
-    private fun postVerificationFailure(session: ShoutSession) {
+    private fun onVerificationFailure(session: ShoutSession) {
         val newEvent = HandshakeEvent.PublicKeyFailedVerification(session.id!!)
-        postToEventBus(newEvent)
+        updateSessionForHandshakeMessageResult(newEvent)
     }
 
-    private fun postToEventBus(event: HandshakeEvent) {
-        EventBus.getDefault().post(event)
-    }
+    private fun updateSessionForHandshakeMessageResult(event: HandshakeEvent) {
+        coroutineScope.launch(Dispatchers.IO) {
+            shoutSessionUtils.updateSessionForEvent(event)
+            outgoingHandshakeUtils.replyIfNeeded(event)
+            refreshMessages()   // TODO: Replace with MainActivity session observer
+        }
 
+    }
 
     // Begin: Notifications
-
 
     // Begin: Bookkeeping of keys
 
@@ -217,6 +226,5 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
     suspend fun deleteDecodedSMSMessage(message: Message) {
 //        context.deleteMessage(message.id, false)
     }
-
 
 }
