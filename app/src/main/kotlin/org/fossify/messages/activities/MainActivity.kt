@@ -111,7 +111,7 @@ class MainActivity : SimpleActivity() {
     private var lastSearchedText = ""
     private var bus: EventBus? = null
     private var isShoutModeOn: Boolean = true
-    private lateinit var shoutSessionsDb: ShoutSessionsDao
+//    private lateinit var shoutSessionsDb: ShoutSessionsDao
     private lateinit var shoutSessionUtils: ShoutSessionUtils
     private lateinit var standardizedPhoneNumberUtils: StandardizedPhoneNumberUtils
     private lateinit var eventUtils: EventUtils
@@ -128,11 +128,13 @@ class MainActivity : SimpleActivity() {
         super.onCreate(savedInstanceState)
 
         viewModel.setup(applicationContext)
+        viewModel.sessions.observe(this) { sessions ->
+            initMessenger()
+        }
 
         setContentView(binding.root)
         appLaunched(BuildConfig.APPLICATION_ID)
 
-        shoutSessionsDb = applicationContext.sessionsDb
         shoutSessionUtils = applicationContext.shoutSessionUtils
         eventUtils = applicationContext.eventUtils
         loggingUtils = applicationContext.loggingUtils  
@@ -338,7 +340,7 @@ class MainActivity : SimpleActivity() {
         ensureBackgroundThread {
 
             // We do this here because it's right before we go back to the UI thread
-            val sessions = shoutSessionsDb.getAll()
+            val sessions = viewModel.getSessions()
 
             val conversations = try {
                 conversationsDB.getNonArchived().toMutableList() as ArrayList<Conversation>
@@ -422,7 +424,7 @@ class MainActivity : SimpleActivity() {
 
                 val allConversations = conversationsDB.getNonArchived() as ArrayList<Conversation>
 
-                val allSessions = shoutSessionsDb.getAll()
+                val allSessions = viewModel.getSessions()
 
                 runOnUiThread {
                     setupConversations(allConversations, allSessions)
@@ -544,7 +546,7 @@ class MainActivity : SimpleActivity() {
 
         lifecycleScope.launch(Dispatchers.IO) {
             val conversation = any as Conversation
-            val session = getShoutSessionForPhoneNumber(conversation.phoneNumber)
+            val session = viewModel.getShoutSessionForPhoneNumber(conversation.phoneNumber)
             val isOnShoutTab = tabIsInShoutMode()
 
             if (isOnShoutTab && session != null && session.isStillInHandshake()) {
@@ -792,11 +794,7 @@ class MainActivity : SimpleActivity() {
         }
     }
 
-    private suspend fun getShoutSessionForPhoneNumber(phoneNumber: String): ShoutSession? {
-        val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeIntoE164(phoneNumber)
-        val foundSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
-        return foundSession
-    }
+
 
 
     private fun tabIsInShoutMode(): Boolean {

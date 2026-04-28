@@ -1,11 +1,11 @@
 package org.fossify.messages.interfaces
 
+import androidx.lifecycle.LiveData
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
-import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 
@@ -16,6 +16,9 @@ interface ShoutSessionsDao {
 
     @Query("SELECT * FROM shout_sessions")
     fun getAll(): List<ShoutSession>
+
+    @Query("SELECT * FROM shout_sessions")
+    fun getLiveSessions(): LiveData<List<ShoutSession>>
 
     @Query("SELECT * FROM shout_sessions WHERE phone_number=:phoneNumber")
     fun getShoutSessionWithPhoneNumber(phoneNumber: String): ShoutSession?

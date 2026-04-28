@@ -224,9 +224,10 @@ class ConversationsAdapter(
                 finishActMode()
             } else {
                 submitList(newList)
-                if (newList.isEmpty()) {
-                    refreshMessages()
-                }
+                refreshMessages()
+//                if (newList.isEmpty()) {
+//                    refreshMessages()
+//                }
             }
         }
     }

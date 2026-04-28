@@ -1,6 +1,8 @@
 package org.fossify.messages.activities.shout
 
 import android.content.Context
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -14,6 +16,7 @@ import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.gisa.shout.debugging.LoggingUtils
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
+import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
 import org.gisa.shout.services.session.ShoutSessionUtils
 
 class MainActivityViewModel: ViewModel() {
@@ -21,6 +24,10 @@ class MainActivityViewModel: ViewModel() {
     lateinit var loggingUtils: LoggingUtils
     lateinit var outgoingHandshakeUtils: OutgoingHandshakeUtils
     lateinit var sessionUtils: ShoutSessionUtils
+    lateinit var standardizedPhoneNumberUtils: StandardizedPhoneNumberUtils
+
+    private val _sessions = sessionsDb.getLiveSessions()
+    val sessions: LiveData<List<ShoutSession>> get() = _sessions
 
     fun setup(context: Context) {
         sessionsDb = context.sessionsDb
@@ -58,4 +65,15 @@ class MainActivityViewModel: ViewModel() {
         }
         refreshMessages()
     }
+
+    suspend fun getShoutSessionForPhoneNumber(phoneNumber: String): ShoutSession? {
+        val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeIntoE164(phoneNumber)
+        val foundSession = sessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
+        return foundSession
+    }
+
+    fun getSessions(): List<ShoutSession> {
+        return sessions.value ?: emptyList()
+    }
+
 }
