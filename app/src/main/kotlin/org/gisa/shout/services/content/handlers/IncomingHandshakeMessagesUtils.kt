@@ -88,7 +88,6 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         val newSessionId = shoutSessionUtils.establishWithContact(false, standardizedPhoneNumber, invitationHash)
         require(newSessionId != null) { "We tried to create a shout session with $phoneNumber but no session came back" }
 
-        refreshMessages()
 
 //        val name = standardizedPhoneNumber // TODO: Try to get actual name from Contacts
 //        notifyUserOfInvitation(message, phoneNumber, newSessionId, name) // with notification action for entering handshake activity
@@ -155,6 +154,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         updateSessionForHandshakeMessageResult(newEvent)
         coroutineScope.launch(Dispatchers.IO) {
             outgoingHandshakeUtils.replyIfNeeded(session)
+            refreshMessages()
         }
     }
 

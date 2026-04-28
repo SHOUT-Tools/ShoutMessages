@@ -12,6 +12,7 @@ import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.helpers.THREAD_TITLE
+import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.Conversation
 import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
@@ -125,6 +126,8 @@ class ShoutSessionUtils(val context: Context) {
             context.keyAgreementUtils.issueAndStashKeys(newSessionId, standardizedPhoneNumber)
             return@withContext (newSessionId)
         }
+
+        refreshMessages()
 
         return newSessionId
     }

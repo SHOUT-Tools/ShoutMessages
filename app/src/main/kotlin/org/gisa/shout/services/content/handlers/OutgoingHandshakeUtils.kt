@@ -99,18 +99,6 @@ class OutgoingHandshakeUtils(val context: Context) {
             }
         }
 
-//        context.toast(when(action) {
-//            ShoutHandshakeCode.INVITE_TO_SHOUT -> "You sent an invite to Shout."
-//            ShoutHandshakeCode.OFFER_PUBLIC_KEY -> {
-//                if (!isInviter) {
-//                    "You accepted the invite and sent your public key."
-//                }
-//                else {
-//                    "You completed the public key exchange."
-//                }
-//            }
-//        })
-
     }
 
     fun buildInvitationMessage(sessionId: ShoutSessionId): ShoutEncodableHandshakeMessage {
