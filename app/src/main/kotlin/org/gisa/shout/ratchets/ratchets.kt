@@ -178,9 +178,13 @@ class Ratchets(
         val entity = MessagesDatabase.getInstance(context).KeystoreDAO().fetchWithPrivateKey(address)
             ?: throw Exception("No private key found")
         try {
+            require(entity.publicKey != null) { "Need longterm public key"}
+            require(entity.privateKey != null) { "Need longterm private key"}
+            require(entity.remotePublicKey != null) { "Need longterm remote public key"}
+
             val state = Ratchet.newRatchetState(
                 Curve25519KeyPair(
-                    publicKey = Curve25519PublicKey(entity.publicKey!!.copyOf()),
+                    publicKey = Curve25519PublicKey(entity.publicKey.copyOf()),
                     privateKey = Curve25519PrivateKey(entity.privateKey!!.copyOf())
                 ),
                 Curve25519PublicKey(entity.remotePublicKey!!.copyOf())
@@ -232,7 +236,7 @@ class Ratchets(
     }
 
     fun forSending(msg: PlaintextMessage) : ByteArray? {
-        val closeableState = state ?: throw Exception("States for found for ratcheting")
+        val closeableState = state ?: throw Exception("States not found for ratcheting")
         var ciphertext: ByteArray? = null
         closeableState.use { state ->
             val result = Ratchet.ratchetForSend(state)
