@@ -43,7 +43,7 @@ class ShoutSessionUtils(val context: Context) {
             }
             is HandshakeEvent.InvitationCameIn -> {
                 val session = event.session
-                markInvitationSent(session.id!!)
+                markInvitationCameIn(session.id!!)
             }
             is HandshakeEvent.SmsFailedToSend -> {
 //                markRetryNeeded(session)
