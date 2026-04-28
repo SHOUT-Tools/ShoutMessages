@@ -970,9 +970,7 @@ fun Context.deleteConversation(threadId: Long) {
 
     phoneNumber?.also {
         sessionsDb.deleteShoutSessionWithPhoneNumber(it)
-    }
-
-
+    } ?: throw Error("Couldn't find phone number for deleting Shout Session")
 
     if (config.customNotifications.contains(threadId.toString())) {
         config.removeCustomNotificationsByThreadId(threadId)
