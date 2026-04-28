@@ -764,6 +764,7 @@ class MainActivity : SimpleActivity() {
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun handleEvent(event: Any) {
         initMessenger()
+//        applicationContext.toast("Refresh")
     }
 
     private fun checkWhatsNewDialog() {
