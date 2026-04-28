@@ -153,6 +153,9 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
     private fun onPublicKeyCameIn(session: ShoutSession) {
         val newEvent = HandshakeEvent.PublicKeyCameIn(session)
         updateSessionForHandshakeMessageResult(newEvent)
+        coroutineScope.launch(Dispatchers.IO) {
+            outgoingHandshakeUtils.replyIfNeeded(session)
+        }
     }
 
     private fun onVerificationFailure(session: ShoutSession) {
@@ -163,7 +166,6 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
     private fun updateSessionForHandshakeMessageResult(event: HandshakeEvent) {
         coroutineScope.launch(Dispatchers.IO) {
             shoutSessionUtils.updateSessionForEvent(event)
-            outgoingHandshakeUtils.replyIfNeeded(event)
             refreshMessages()   // TODO: Replace with MainActivity session observer
         }
 

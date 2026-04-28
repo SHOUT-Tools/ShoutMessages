@@ -86,7 +86,6 @@ class ShoutSessionUtils(val context: Context) {
         }
     }
 
-    // TODO: Potential infinite loop problem here?
     suspend fun establishWithContact(isInviter: Boolean, rawPhoneNumber: String, invitationHash: ByteArray? = null): ShoutSessionId? {
         val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(rawPhoneNumber)
 
@@ -108,8 +107,6 @@ class ShoutSessionUtils(val context: Context) {
         }
 
         var newSessionId: ShoutSessionId? = null
-
-        val invitationHash64 = if (invitationHash != null) { Base64.encodeToString(invitationHash, Base64.NO_WRAP) } else null
 
         val localSessionNonce = generateLocalSessionIdentifier()
 

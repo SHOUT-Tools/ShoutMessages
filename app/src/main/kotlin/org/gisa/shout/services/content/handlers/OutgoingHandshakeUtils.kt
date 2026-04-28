@@ -146,17 +146,11 @@ class OutgoingHandshakeUtils(val context: Context) {
 
     }
 
-    suspend fun replyIfNeeded(event: HandshakeEvent) {
-        when(event) {
-            is HandshakeEvent.PublicKeyCameIn -> {
-                if (event.session.isInviter() && !event.session.localUserHasSentPublicKey) {
-                    loggingUtils.log("I'd better reply to this public key that came in.")
-                    sendPublicKey(event.session)
-                }
-            }
-            else -> return
+    suspend fun replyIfNeeded(session: ShoutSession) {
+        if (session.isInviter() && !session.localUserHasSentPublicKey) {
+            loggingUtils.log("I'd better reply to this public key that came in.")
+            sendPublicKey(session)
         }
     }
-
 
 }
