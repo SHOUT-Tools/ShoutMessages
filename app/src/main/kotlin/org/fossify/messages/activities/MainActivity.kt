@@ -334,15 +334,11 @@ class MainActivity : SimpleActivity() {
     private fun getCachedConversations() {
         ensureBackgroundThread {
 
-            // We do this here because it's right before we go back to the UI thread
-            val sessions = viewModel.getSessions()
-
             val conversations = try {
                 conversationsDB.getNonArchived().toMutableList() as ArrayList<Conversation>
             } catch (_: Exception) {
                 ArrayList()
             }
-
 
             val archived = try {
                 conversationsDB.getAllArchived()
@@ -353,7 +349,7 @@ class MainActivity : SimpleActivity() {
             updateUnreadCountBadge(conversations)
 
             runOnUiThread {
-                setupConversations(conversations, sessions, cached = true)
+                setupConversations(conversations, cached = true)
                 getNewConversations(
                     (conversations + archived).toMutableList() as ArrayList<Conversation>
                 )
@@ -422,7 +418,7 @@ class MainActivity : SimpleActivity() {
                 val allSessions = viewModel.getSessions()
 
                 runOnUiThread {
-                    setupConversations(allConversations, allSessions)
+                    setupConversations(allConversations)
                 }
 
                 if (config.appRunCount == 1) {
@@ -459,11 +455,15 @@ class MainActivity : SimpleActivity() {
         return currAdapter as ConversationsAdapter
     }
 
+    private fun getRelevantSessionsForThisTab(): List<ShoutSession> {
+        return if (isShoutTab) viewModel.getSessions() else emptyList()
+    }
+
     private fun setupConversations(
         conversations: ArrayList<Conversation>,
-        sessions: List<ShoutSession>,
         cached: Boolean = false,
     ) {
+        val sessions = getRelevantSessionsForThisTab()
         val conversationsFilteredForShout = filterConversationsForOnesWithShoutSessions(conversations, sessions)
 
         val sortedConversations = conversationsFilteredForShout
