@@ -38,6 +38,10 @@ class MainActivityViewModel: ViewModel() {
         }
     }
 
+    private val _isInShoutMode = MutableLiveData<Boolean>(true)
+
+    val isInShoutMode: LiveData<Boolean> = _isInShoutMode
+
     fun setup(context: Context) {
         sessionsDb = context.sessionsDb
         loggingUtils = context.loggingUtils
@@ -78,7 +82,7 @@ class MainActivityViewModel: ViewModel() {
         refreshMessages()
     }
 
-    suspend fun getShoutSessionForPhoneNumber(phoneNumber: String): ShoutSession? {
+    fun getShoutSessionForPhoneNumber(phoneNumber: String): ShoutSession? {
         val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeIntoE164(phoneNumber)
         val foundSession = sessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
         return foundSession
@@ -87,5 +91,15 @@ class MainActivityViewModel: ViewModel() {
     fun getSessions(): List<ShoutSession> {
         return sessions.value ?: emptyList()
     }
+
+    fun enterShoutMode() {
+        _isInShoutMode.value = true
+    }
+
+    fun enterVanillaSMSMode() {
+        _isInShoutMode.value = false
+    }
+
+    val shouldShowShouts: Boolean get() = _isInShoutMode.value == true
 
 }

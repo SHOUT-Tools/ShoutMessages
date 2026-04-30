@@ -20,11 +20,13 @@ import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.views.MyRecyclerView
 import org.fossify.messages.activities.SimpleActivity
+import org.fossify.messages.activities.shout.MainActivityViewModel
 import org.fossify.messages.databinding.ItemConversationBinding
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.getAllDrafts
 import org.fossify.messages.models.Conversation
 import org.gisa.shout.models.ShoutSession
+import java.lang.ref.WeakReference
 
 @Suppress("LeakingThis")
 abstract class BaseConversationsAdapter(
@@ -45,8 +47,7 @@ abstract class BaseConversationsAdapter(
 
     private var recyclerViewState: Parcelable? = null
 
-    private var isShout: Boolean? = true
-    private var shoutSessions: List<ShoutSession>? = null
+    private var viewModel: MainActivityViewModel? = null
 
     init {
         setupDragListener(true)
@@ -71,12 +72,10 @@ abstract class BaseConversationsAdapter(
 
     fun updateConversations(
         newConversations: ArrayList<Conversation>,
-        shoutSessions: List<ShoutSession>? = null,
-        isShout: Boolean? = null,
+        viewModel: MainActivityViewModel,
         commitCallback: (() -> Unit)? = null,
     ) {
-        this.isShout = isShout
-        this.shoutSessions = shoutSessions
+        this.viewModel = viewModel
         saveRecyclerViewState()
         submitList(newConversations.toList(), commitCallback)
     }
@@ -213,23 +212,22 @@ abstract class BaseConversationsAdapter(
     override fun onChange(position: Int) = currentList.getOrNull(position)?.title ?: ""
 
     private fun getAppropriateTextSnippet(conversation: Conversation): String {
-        if (isShout == false) { return conversation.snippet }
-
-        val shoutSnippet = getShoutSnippetForConversation(conversation)
-        return shoutSnippet ?: conversation.snippet
+        viewModel?.shouldShowShouts?.also {
+            val shoutSnippet = getShoutSnippetForConversation(conversation)
+            return shoutSnippet ?: conversation.snippet
+        }
+        return conversation.snippet
     }
 
     private fun getShoutSnippetForConversation(conversation: Conversation): String? {
-        if (shoutSessions == null) { return null }
-
-        val sessions = shoutSessions?.filter { session ->
-            session.phoneNumber == conversation.phoneNumber
-        }
-        sessions?.let {
-            if (it.isEmpty()) { return null }
+        viewModel?.getSessions()?.filter {
+            it.phoneNumber == conversation.phoneNumber
+        }?.also {
+            if (it[0].snippet != null) {
                 return it[0].getSnippetMessage()
+            }
         }
-        return null
+        return conversation.snippet
     }
 
     private fun saveRecyclerViewState() {

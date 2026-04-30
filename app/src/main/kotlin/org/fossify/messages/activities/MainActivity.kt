@@ -116,8 +116,7 @@ class MainActivity : SimpleActivity() {
     private var bottomSheetSettingSmsDefault: BottomSheetSmsDefault? = null
 
     val shoutTabPosition = 0
-//    val isShoutTab: Boolean get() = binding.tabLayout.selectedTabPosition == shoutTabPosition
-    var isInShoutMode: Boolean = true
+    val isShoutTab: Boolean get() = binding.tabLayout.selectedTabPosition == shoutTabPosition
 
     @SuppressLint("InlinedApi")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -126,6 +125,10 @@ class MainActivity : SimpleActivity() {
 
         viewModel.setup(applicationContext)
         viewModel.sessions.observe(this) { sessions ->
+            initMessenger()
+            notifyDatasetChanged()
+        }
+        viewModel.isInShoutMode.observe(this) { isInShoutMode ->
             initMessenger()
             notifyDatasetChanged()
         }
@@ -226,10 +229,13 @@ class MainActivity : SimpleActivity() {
 
     private fun setupTabSwitching() {
         binding.tabLayout.onTabSelectionChanged { selectedTab ->
-            isInShoutMode = (selectedTab.position == shoutTabPosition)
-            initMessenger()
             setupNoConversationsPlaceholder(selectedTab.position)
-            notifyDatasetChanged()
+
+            if (selectedTab.position == shoutTabPosition) {
+                viewModel.enterShoutMode()
+            } else {
+                viewModel.enterVanillaSMSMode()
+            }
         }
     }
 
@@ -456,15 +462,12 @@ class MainActivity : SimpleActivity() {
         return currAdapter as ConversationsAdapter
     }
 
-    private fun getRelevantSessionsForThisTab(): List<ShoutSession> {
-        return if (isInShoutMode) viewModel.getSessions() else emptyList()
-    }
 
     private fun setupConversations(
         conversations: ArrayList<Conversation>,
         cached: Boolean = false,
     ) {
-        val sessions = getRelevantSessionsForThisTab()
+        val sessions = viewModel.getSessions()
         val filtered = filterConversationsForOnesWithShoutSessions(conversations, sessions)
 
         val sortedConversations = filtered
@@ -485,7 +488,7 @@ class MainActivity : SimpleActivity() {
 
         try {
             getOrCreateConversationsAdapter().apply {
-                updateConversations(sortedConversations, sessions, isInShoutMode) {
+                updateConversations(sortedConversations, viewModel) {
                     if (!cached) {
                         showOrHidePlaceholder(currentList.isEmpty())
                     }
@@ -541,7 +544,7 @@ class MainActivity : SimpleActivity() {
         val conversation = any as Conversation
 
         lifecycleScope.launch(Dispatchers.IO) {
-            if (isInShoutMode) {
+            if (isShoutTab) {
                 handleShoutConversationClick(conversation)
             } else {
                 handleVanillaConversationClick(conversation)
@@ -567,7 +570,7 @@ class MainActivity : SimpleActivity() {
         Intent(this, ThreadActivity::class.java).apply {
             putExtra(THREAD_ID, conversation.threadId)
             putExtra(THREAD_TITLE, conversation.title)
-            if (isInShoutMode) {
+            if (viewModel.shouldShowShouts) {
                 putExtra(EXTRA_IS_SHOUT, true)
             }
             startActivity(this)
@@ -785,7 +788,7 @@ class MainActivity : SimpleActivity() {
     // MARK: Shout features
 
     private fun filterConversationsForOnesWithShoutSessions(conversations: ArrayList<Conversation>, sessions: List<ShoutSession>): List<Conversation> {
-        return if (isInShoutMode) {
+        return if (isShoutTab) {
             conversations.filter {
                 val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeIntoE164(it.phoneNumber)
                 getShoutPhoneNumbers(sessions).contains(standardizedPhoneNumber)
