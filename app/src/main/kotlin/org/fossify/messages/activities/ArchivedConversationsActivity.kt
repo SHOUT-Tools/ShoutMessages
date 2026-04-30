@@ -143,7 +143,7 @@ class ArchivedConversationsActivity : SimpleActivity() {
 
         try {
             getOrCreateConversationsAdapter().apply {
-                updateConversations(sortedConversations, null)
+                updateConversations(sortedConversations)
             }
         } catch (ignored: Exception) {
         }

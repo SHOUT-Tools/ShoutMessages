@@ -45,6 +45,7 @@ abstract class BaseConversationsAdapter(
 
     private var recyclerViewState: Parcelable? = null
 
+    private var isShout: Boolean? = true
     private var shoutSessions: List<ShoutSession>? = null
 
     init {
@@ -70,9 +71,11 @@ abstract class BaseConversationsAdapter(
 
     fun updateConversations(
         newConversations: ArrayList<Conversation>,
-        shoutSessions: List<ShoutSession>?,
+        shoutSessions: List<ShoutSession>? = null,
+        isShout: Boolean? = null,
         commitCallback: (() -> Unit)? = null,
     ) {
+        this.isShout = isShout
         this.shoutSessions = shoutSessions
         saveRecyclerViewState()
         submitList(newConversations.toList(), commitCallback)
@@ -210,7 +213,7 @@ abstract class BaseConversationsAdapter(
     override fun onChange(position: Int) = currentList.getOrNull(position)?.title ?: ""
 
     private fun getAppropriateTextSnippet(conversation: Conversation): String {
-        if (shoutSessions == null) { return conversation.snippet }
+        if (isShout == false) { return conversation.snippet }
 
         val shoutSnippet = getShoutSnippetForConversation(conversation)
         return shoutSnippet ?: conversation.snippet
