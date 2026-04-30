@@ -25,8 +25,6 @@ import org.fossify.messages.databinding.ItemConversationBinding
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.getAllDrafts
 import org.fossify.messages.models.Conversation
-import org.gisa.shout.models.ShoutSession
-import java.lang.ref.WeakReference
 
 @Suppress("LeakingThis")
 abstract class BaseConversationsAdapter(
@@ -72,7 +70,7 @@ abstract class BaseConversationsAdapter(
 
     fun updateConversations(
         newConversations: ArrayList<Conversation>,
-        viewModel: MainActivityViewModel,
+        viewModel: MainActivityViewModel? = null,
         commitCallback: (() -> Unit)? = null,
     ) {
         this.viewModel = viewModel
@@ -223,9 +221,7 @@ abstract class BaseConversationsAdapter(
         viewModel?.getSessions()?.filter {
             it.phoneNumber == conversation.phoneNumber
         }?.also {
-            if (it[0].snippet != null) {
-                return it[0].getSnippetMessage()
-            }
+            return it[0].getSnippetMessage()
         }
         return conversation.snippet
     }
