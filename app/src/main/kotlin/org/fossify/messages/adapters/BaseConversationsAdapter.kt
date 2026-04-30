@@ -211,9 +211,11 @@ abstract class BaseConversationsAdapter(
     override fun onChange(position: Int) = currentList.getOrNull(position)?.title ?: ""
 
     private fun getAppropriateTextSnippet(conversation: Conversation): String {
-        viewModel?.shouldShowShouts?.also {
+        val shouldShowShout = viewModel!!.shouldShowShouts
+
+        if (shouldShowShout) {
             val shoutSnippet = getShoutSnippetForConversation(conversation)
-            return shoutSnippet ?: conversation.snippet
+            return shoutSnippet
         }
         return conversation.snippet
     }
