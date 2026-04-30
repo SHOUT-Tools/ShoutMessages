@@ -451,7 +451,9 @@ class MainActivity : SimpleActivity() {
                 activity = this,
                 recyclerView = binding.conversationsList,
                 onRefresh = { notifyDatasetChanged() },
-                itemClick = { handleConversationClick(it) }
+                itemClick = { handleConversationClick(it) },
+                isShout = { viewModel.shouldShowShouts },
+                getSessionForConversation = { conversation -> getSessionForConversation(conversation )}
             )
 
             binding.conversationsList.adapter = currAdapter
@@ -488,7 +490,7 @@ class MainActivity : SimpleActivity() {
 
         try {
             getOrCreateConversationsAdapter().apply {
-                updateConversations(sortedConversations, viewModel) {
+                updateConversations(sortedConversations) {
                     if (!cached) {
                         showOrHidePlaceholder(currentList.isEmpty())
                     }
@@ -850,6 +852,15 @@ class MainActivity : SimpleActivity() {
 
     private fun defaultSmsIsNotReady(): Boolean {
         return !weAreDefaultSms()
+    }
+
+    private fun getSessionForConversation(conversation: Conversation): ShoutSession? {
+        viewModel.getSessions().also {
+            val matches = it.filter { session ->
+                session.phoneNumber == conversation.phoneNumber
+            }
+            return if (matches.isNotEmpty()) { matches[0] } else null
+        }
     }
 
 }

@@ -20,7 +20,6 @@ import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.views.MyRecyclerView
 import org.fossify.messages.activities.SimpleActivity
-import org.fossify.messages.activities.shout.MainActivityViewModel
 import org.fossify.messages.databinding.ItemConversationBinding
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.getAllDrafts
@@ -33,6 +32,8 @@ abstract class BaseConversationsAdapter(
     recyclerView: MyRecyclerView,
     onRefresh: () -> Unit,
     itemClick: (Conversation) -> Unit,
+    val isShout: (() -> Boolean)? = null,
+    val getSessionForConversation: ((Conversation) -> ShoutSession?)? = null
 ) : MyRecyclerViewListAdapter<Conversation>(
     activity = activity,
     recyclerView = recyclerView,
@@ -46,7 +47,6 @@ abstract class BaseConversationsAdapter(
 
     private var recyclerViewState: Parcelable? = null
 
-    private var viewModel: MainActivityViewModel? = null
 
     init {
         setupDragListener(true)
@@ -71,10 +71,8 @@ abstract class BaseConversationsAdapter(
 
     fun updateConversations(
         newConversations: ArrayList<Conversation>,
-        viewModel: MainActivityViewModel? = null,
         commitCallback: (() -> Unit)? = null,
     ) {
-        this.viewModel = viewModel
         saveRecyclerViewState()
         submitList(newConversations.toList(), commitCallback)
     }
@@ -211,9 +209,9 @@ abstract class BaseConversationsAdapter(
     override fun onChange(position: Int) = currentList.getOrNull(position)?.title ?: ""
 
     private fun getAppropriateTextSnippet(conversation: Conversation): String {
-        val shouldShowShout = viewModel!!.shouldShowShouts
+        val shouldShowShout = isShout?.invoke()
 
-        if (shouldShowShout) {
+        if (shouldShowShout!!) {
             val shoutSnippet = getShoutSnippetForConversation(conversation)
             return shoutSnippet
         }
@@ -221,8 +219,10 @@ abstract class BaseConversationsAdapter(
     }
 
     private fun getShoutSnippetForConversation(conversation: Conversation): String {
-        getSessionForConversation(conversation)?.also {
-            return it.getSnippetMessage()
+        if (getSessionForConversation != null) {
+            getSessionForConversation(conversation)?.also {
+                return it.getSnippetMessage()
+            }
         }
         return conversation.snippet
     }
@@ -245,17 +245,6 @@ abstract class BaseConversationsAdapter(
         }
     }
 
-    private fun getSessionForConversation(conversation: Conversation): ShoutSession? {
-        getSessions()?.also {
-            val matches = it.filter { session ->
-                session.phoneNumber == conversation.phoneNumber
-            }
-            return if (matches.isNotEmpty()) { matches[0] } else null
-        }
-        return null
-    }
 
-    private fun getSessions(): List<ShoutSession>? {
-        return viewModel?.getSessions()
-    }
+
 }

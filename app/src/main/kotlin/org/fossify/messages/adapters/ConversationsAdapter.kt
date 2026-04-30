@@ -28,13 +28,16 @@ import org.fossify.messages.extensions.updateConversationArchivedStatus
 import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.messaging.isShortCodeWithLetters
 import org.fossify.messages.models.Conversation
+import org.gisa.shout.models.ShoutSession
 
 class ConversationsAdapter(
     activity: SimpleActivity,
     recyclerView: MyRecyclerView,
     onRefresh: () -> Unit,
-    itemClick: (Conversation) -> Unit
-) : BaseConversationsAdapter(activity, recyclerView, onRefresh, itemClick) {
+    itemClick: (Conversation) -> Unit,
+    isShout: () -> Boolean,
+    getSessionForConversation: (Conversation) -> ShoutSession?
+) : BaseConversationsAdapter(activity, recyclerView, onRefresh, itemClick, isShout, getSessionForConversation) {
     override fun getActionMenuId() = R.menu.cab_conversations
 
     override fun prepareActionMode(menu: Menu) {
