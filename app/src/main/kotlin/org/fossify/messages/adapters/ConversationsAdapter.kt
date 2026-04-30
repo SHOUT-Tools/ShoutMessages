@@ -35,9 +35,9 @@ class ConversationsAdapter(
     recyclerView: MyRecyclerView,
     onRefresh: () -> Unit,
     itemClick: (Conversation) -> Unit,
-    isShout: () -> Boolean,
+    isInShoutMode: () -> Boolean,
     getSessionForConversation: (Conversation) -> ShoutSession?
-) : BaseConversationsAdapter(activity, recyclerView, onRefresh, itemClick, isShout, getSessionForConversation) {
+) : BaseConversationsAdapter(activity, recyclerView, onRefresh, itemClick, isInShoutMode, getSessionForConversation) {
     override fun getActionMenuId() = R.menu.cab_conversations
 
     override fun prepareActionMode(menu: Menu) {

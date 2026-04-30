@@ -452,7 +452,7 @@ class MainActivity : SimpleActivity() {
                 recyclerView = binding.conversationsList,
                 onRefresh = { notifyDatasetChanged() },
                 itemClick = { handleConversationClick(it) },
-                isShout = { viewModel.shouldShowShouts },
+                isInShoutMode = { viewModel.shouldShowShouts },
                 getSessionForConversation = { conversation -> getSessionForConversation(conversation )}
             )
 
@@ -778,7 +778,6 @@ class MainActivity : SimpleActivity() {
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun handleEvent(event: Any) {
         initMessenger()
-//        applicationContext.toast("Refresh")
     }
 
     private fun checkWhatsNewDialog() {
@@ -805,7 +804,6 @@ class MainActivity : SimpleActivity() {
             session.phoneNumber
         }
     }
-
 
     private fun checkForDefaultSMSRole() {
         if (isQPlus()) {
@@ -848,10 +846,6 @@ class MainActivity : SimpleActivity() {
 
     private fun onFinishedSettingDefaultSMS() {
         initMessenger()
-    }
-
-    private fun defaultSmsIsNotReady(): Boolean {
-        return !weAreDefaultSms()
     }
 
     private fun getSessionForConversation(conversation: Conversation): ShoutSession? {
