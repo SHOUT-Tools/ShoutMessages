@@ -33,7 +33,7 @@ abstract class BaseConversationsAdapter(
     onRefresh: () -> Unit,
     itemClick: (Conversation) -> Unit,
     val isShout: (() -> Boolean)? = null,
-    val getSessionForConversation: ((Conversation) -> ShoutSession?)? = null
+    val getShoutSnippetForConversation: ((Conversation) -> String?)? = null
 ) : MyRecyclerViewListAdapter<Conversation>(
     activity = activity,
     recyclerView = recyclerView,
@@ -218,14 +218,6 @@ abstract class BaseConversationsAdapter(
         return conversation.snippet
     }
 
-    private fun getShoutSnippetForConversation(conversation: Conversation): String {
-        if (getSessionForConversation != null) {
-            getSessionForConversation(conversation)?.also {
-                return it.getSnippetMessage()
-            }
-        }
-        return conversation.snippet
-    }
 
     private fun saveRecyclerViewState() {
         recyclerViewState = recyclerView.layoutManager?.onSaveInstanceState()

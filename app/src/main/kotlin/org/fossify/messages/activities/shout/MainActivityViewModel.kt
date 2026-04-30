@@ -15,6 +15,7 @@ import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.interfaces.ShoutSessionsDao
+import org.fossify.messages.models.Conversation
 import org.gisa.shout.debugging.LoggingUtils
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
@@ -101,5 +102,24 @@ class MainActivityViewModel: ViewModel() {
     }
 
     val shouldShowShouts: Boolean get() = _isInShoutMode.value == true
+
+    fun getShoutSnippetForConversation(conversation: Conversation): String {
+        if (getSessionForConversation(conversation) != null) {
+            getSessionForConversation(conversation)?.also {
+                return it.getSnippetMessage()
+            }
+        }
+        return conversation.snippet
+    }
+
+    private fun getSessionForConversation(conversation: Conversation): ShoutSession? {
+        getSessions().also {
+            val matches = it.filter { session ->
+                session.phoneNumber == conversation.phoneNumber
+            }
+            return if (matches.isNotEmpty()) { matches[0] } else null
+        }
+    }
+
 
 }

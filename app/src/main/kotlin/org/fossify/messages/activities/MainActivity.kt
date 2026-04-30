@@ -138,7 +138,7 @@ class MainActivity : SimpleActivity() {
 
         shoutSessionUtils = applicationContext.shoutSessionUtils
         eventUtils = applicationContext.eventUtils
-        loggingUtils = applicationContext.loggingUtils  
+        loggingUtils = applicationContext.loggingUtils
         standardizedPhoneNumberUtils = applicationContext.phoneNumberUtils
 
         setupOptionsMenu()
@@ -373,73 +373,73 @@ class MainActivity : SimpleActivity() {
         val privateCursor = getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
         ensureBackgroundThread {
 
-                val privateContacts = MyContactsContentProvider.getSimpleContacts(this, privateCursor)
-                val conversations = getConversations(privateContacts = privateContacts)
+            val privateContacts = MyContactsContentProvider.getSimpleContacts(this, privateCursor)
+            val conversations = getConversations(privateContacts = privateContacts)
 
-                conversations.forEach { clonedConversation ->
-                    val threadIds = cachedConversations.map { it.threadId }
-                    if (!threadIds.contains(clonedConversation.threadId)) {
-                        conversationsDB.insertOrUpdate(clonedConversation)
-                        cachedConversations.add(clonedConversation)
-                    }
+            conversations.forEach { clonedConversation ->
+                val threadIds = cachedConversations.map { it.threadId }
+                if (!threadIds.contains(clonedConversation.threadId)) {
+                    conversationsDB.insertOrUpdate(clonedConversation)
+                    cachedConversations.add(clonedConversation)
+                }
+            }
+
+            cachedConversations.forEach { cachedConversation ->
+                val threadId = cachedConversation.threadId
+
+                val isTemporaryThread = cachedConversation.isScheduled
+                val isConversationDeleted = !conversations.map { it.threadId }.contains(threadId)
+                if (isConversationDeleted && !isTemporaryThread) {
+                    conversationsDB.deleteThreadId(threadId)
                 }
 
-                cachedConversations.forEach { cachedConversation ->
-                    val threadId = cachedConversation.threadId
-
-                    val isTemporaryThread = cachedConversation.isScheduled
-                    val isConversationDeleted = !conversations.map { it.threadId }.contains(threadId)
-                    if (isConversationDeleted && !isTemporaryThread) {
-                        conversationsDB.deleteThreadId(threadId)
-                    }
-
-                    val newConversation =
-                        conversations.find { it.phoneNumber == cachedConversation.phoneNumber }
-                    if (isTemporaryThread && newConversation != null) {
-                        // delete the original temporary thread and move any scheduled messages
-                        // to the new thread
-                        conversationsDB.deleteThreadId(threadId)
-                        messagesDB.getScheduledThreadMessages(threadId)
-                            .forEach { message ->
-                                messagesDB.insertOrUpdate(
-                                    message.copy(threadId = newConversation.threadId)
-                                )
-                            }
-                        insertOrUpdateConversation(newConversation, cachedConversation)
-                    }
-                }
-
-                cachedConversations.forEach { cachedConv ->
-                    val conv = conversations.find {
-                        it.threadId == cachedConv.threadId && !Conversation.areContentsTheSame(
-                            old = cachedConv, new = it
-                        )
-                    }
-                    if (conv != null) {
-                        // FIXME: Scheduled message date is being reset here. Conversations with
-                        //  scheduled messages will have their original date.
-                        insertOrUpdateConversation(conv)
-                    }
-                }
-
-                val allConversations = conversationsDB.getNonArchived() as ArrayList<Conversation>
-
-                runOnUiThread {
-                    setupConversations(allConversations)
-                }
-
-                if (config.appRunCount == 1) {
-                    conversations.map { it.threadId }.forEach { threadId ->
-                        val messages = getMessages(
-                            threadId = threadId,
-                            getImageResolutions = false,
-                            includeScheduledMessages = false
-                        )
-                        messages.chunked(30).forEach { currentMessages ->
-                            messagesDB.insertMessages(*currentMessages.toTypedArray())
+                val newConversation =
+                    conversations.find { it.phoneNumber == cachedConversation.phoneNumber }
+                if (isTemporaryThread && newConversation != null) {
+                    // delete the original temporary thread and move any scheduled messages
+                    // to the new thread
+                    conversationsDB.deleteThreadId(threadId)
+                    messagesDB.getScheduledThreadMessages(threadId)
+                        .forEach { message ->
+                            messagesDB.insertOrUpdate(
+                                message.copy(threadId = newConversation.threadId)
+                            )
                         }
+                    insertOrUpdateConversation(newConversation, cachedConversation)
+                }
+            }
+
+            cachedConversations.forEach { cachedConv ->
+                val conv = conversations.find {
+                    it.threadId == cachedConv.threadId && !Conversation.areContentsTheSame(
+                        old = cachedConv, new = it
+                    )
+                }
+                if (conv != null) {
+                    // FIXME: Scheduled message date is being reset here. Conversations with
+                    //  scheduled messages will have their original date.
+                    insertOrUpdateConversation(conv)
+                }
+            }
+
+            val allConversations = conversationsDB.getNonArchived() as ArrayList<Conversation>
+
+            runOnUiThread {
+                setupConversations(allConversations)
+            }
+
+            if (config.appRunCount == 1) {
+                conversations.map { it.threadId }.forEach { threadId ->
+                    val messages = getMessages(
+                        threadId = threadId,
+                        getImageResolutions = false,
+                        includeScheduledMessages = false
+                    )
+                    messages.chunked(30).forEach { currentMessages ->
+                        messagesDB.insertMessages(*currentMessages.toTypedArray())
                     }
                 }
+            }
         }
     }
 
@@ -453,7 +453,7 @@ class MainActivity : SimpleActivity() {
                 onRefresh = { notifyDatasetChanged() },
                 itemClick = { handleConversationClick(it) },
                 isInShoutMode = { viewModel.shouldShowShouts },
-                getSessionForConversation = { conversation -> getSessionForConversation(conversation )}
+                getShoutSnippetForConversation = { conversation -> viewModel.getShoutSnippetForConversation(conversation) }
             )
 
             binding.conversationsList.adapter = currAdapter
@@ -521,8 +521,7 @@ class MainActivity : SimpleActivity() {
     private fun setupNoConversationsPlaceholder(position: Int) {
         if (position == 0) {
             binding.noConversationsPlaceholder2.setText(R.string.start_conversation_shout)
-        }
-        else {
+        } else {
             binding.noConversationsPlaceholder2.setText(R.string.start_conversation)
         }
     }
@@ -808,7 +807,9 @@ class MainActivity : SimpleActivity() {
     private fun checkForDefaultSMSRole() {
         if (isQPlus()) {
             val roleManager = getSystemService(RoleManager::class.java)
-            if (roleManager == null) { Firebase.crashlytics.log("No RoleManager available") }
+            if (roleManager == null) {
+                Firebase.crashlytics.log("No RoleManager available")
+            }
             if (roleManager!!.isRoleAvailable(RoleManager.ROLE_SMS)) {
                 if (roleManager.isRoleHeld(RoleManager.ROLE_SMS)) {
                     askPermissions()
@@ -838,23 +839,13 @@ class MainActivity : SimpleActivity() {
             bottomSheetSettingSmsDefault = BottomSheetSmsDefault(::onFinishedSettingDefaultSMS).apply {
                 show(supportFragmentManager, "DefaultSMSbottomSheet")
             }
-        }
-        catch(e: Exception) {
+        } catch (e: Exception) {
             // Temporary fix to eliminate thread error popup
         }
     }
 
     private fun onFinishedSettingDefaultSMS() {
         initMessenger()
-    }
-
-    private fun getSessionForConversation(conversation: Conversation): ShoutSession? {
-        viewModel.getSessions().also {
-            val matches = it.filter { session ->
-                session.phoneNumber == conversation.phoneNumber
-            }
-            return if (matches.isNotEmpty()) { matches[0] } else null
-        }
     }
 
 }
