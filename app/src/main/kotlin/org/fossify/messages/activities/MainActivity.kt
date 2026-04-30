@@ -115,8 +115,8 @@ class MainActivity : SimpleActivity() {
     private val binding by viewBinding(ActivityMainBinding::inflate)
     private var bottomSheetSettingSmsDefault: BottomSheetSmsDefault? = null
 
-    val SHOUT_TAB_POSITION = 0
-    val isShoutTab: Boolean get() = binding.tabLayout.selectedTabPosition == SHOUT_TAB_POSITION
+    val shoutTabPosition = 0
+    val isShoutTab: Boolean get() = binding.tabLayout.selectedTabPosition == shoutTabPosition
 
     @SuppressLint("InlinedApi")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -415,8 +415,6 @@ class MainActivity : SimpleActivity() {
 
                 val allConversations = conversationsDB.getNonArchived() as ArrayList<Conversation>
 
-                val allSessions = viewModel.getSessions()
-
                 runOnUiThread {
                     setupConversations(allConversations)
                 }
@@ -464,9 +462,8 @@ class MainActivity : SimpleActivity() {
         cached: Boolean = false,
     ) {
         val sessions = getRelevantSessionsForThisTab()
-        val conversationsFilteredForShout = filterConversationsForOnesWithShoutSessions(conversations, sessions)
 
-        val sortedConversations = conversationsFilteredForShout
+        val sortedConversations = conversations
             .sortedWith(
                 compareByDescending<Conversation> {
                     config.pinnedConversations.contains(it.threadId.toString())
