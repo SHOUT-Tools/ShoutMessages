@@ -537,26 +537,13 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun handleConversationClick(any: Any) {
-        val newIntent = Intent(this, ThreadActivity::class.java)
+        val conversation = any as Conversation
 
         lifecycleScope.launch(Dispatchers.IO) {
-            val conversation = any as Conversation
-            val session = viewModel.getShoutSessionForPhoneNumber(conversation.phoneNumber)
-
-            if (isShoutTab && session != null && session.isStillInHandshake()) {
-                shoutSessionUtils.startOrResumeHandshakeActivity(conversation, session)
-                return@launch
-            }
-            else {
-                // Go to conversation, not handshake.
-                newIntent.apply {
-                    putExtra(THREAD_ID, conversation.threadId)
-                    putExtra(THREAD_TITLE, conversation.title)
-                    if (isShoutTab) {
-                        putExtra(EXTRA_IS_SHOUT, true)
-                    }
-                    startActivity(this)
-                }
+            if (isShoutTab) {
+                handleShoutConversationClick(conversation)
+            } else {
+                handleVanillaConversationClick(conversation)
             }
         }
     }
@@ -567,15 +554,24 @@ class MainActivity : SimpleActivity() {
         if (session.isStillInHandshake()) {
             shoutSessionUtils.startOrResumeHandshakeActivity(conversation, session)
         } else {
-            startConversation(conversation)
+            startChat(conversation)
         }
     }
 
-    private suspend fun startConversation(conversation: Conversation, shoutSession: ShoutSession? = null) {
-
+    private suspend fun handleVanillaConversationClick(conversation: Conversation) {
+        startChat(conversation)
     }
 
-
+    private suspend fun startChat(conversation: Conversation) {
+        Intent(this, ThreadActivity::class.java).apply {
+            putExtra(THREAD_ID, conversation.threadId)
+            putExtra(THREAD_TITLE, conversation.title)
+            if (isShoutTab) {
+                putExtra(EXTRA_IS_SHOUT, true)
+            }
+            startActivity(this)
+        }
+    }
 
     private fun launchNewConversation() {
         hideKeyboard()

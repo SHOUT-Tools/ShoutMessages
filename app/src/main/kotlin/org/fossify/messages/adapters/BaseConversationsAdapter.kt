@@ -31,7 +31,7 @@ abstract class BaseConversationsAdapter(
     activity: SimpleActivity,
     recyclerView: MyRecyclerView,
     onRefresh: () -> Unit,
-    itemClick: (Any) -> Unit,
+    itemClick: (Conversation) -> Unit,
 ) : MyRecyclerViewListAdapter<Conversation>(
     activity = activity,
     recyclerView = recyclerView,
