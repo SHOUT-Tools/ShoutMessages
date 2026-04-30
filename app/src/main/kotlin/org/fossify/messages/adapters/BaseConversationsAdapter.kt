@@ -25,6 +25,7 @@ import org.fossify.messages.databinding.ItemConversationBinding
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.getAllDrafts
 import org.fossify.messages.models.Conversation
+import org.gisa.shout.models.ShoutSession
 
 @Suppress("LeakingThis")
 abstract class BaseConversationsAdapter(
@@ -217,11 +218,9 @@ abstract class BaseConversationsAdapter(
         return conversation.snippet
     }
 
-    private fun getShoutSnippetForConversation(conversation: Conversation): String? {
-        viewModel?.getSessions()?.filter {
-            it.phoneNumber == conversation.phoneNumber
-        }?.also {
-            return it[0].getSnippetMessage()
+    private fun getShoutSnippetForConversation(conversation: Conversation): String {
+        getSessionForConversation(conversation)?.also {
+            return it.getSnippetMessage()
         }
         return conversation.snippet
     }
@@ -242,5 +241,19 @@ abstract class BaseConversationsAdapter(
         override fun areContentsTheSame(oldItem: Conversation, newItem: Conversation): Boolean {
             return Conversation.areContentsTheSame(oldItem, newItem)
         }
+    }
+
+    private fun getSessionForConversation(conversation: Conversation): ShoutSession? {
+        getSessions()?.also {
+            val matches = it.filter { session ->
+                session.phoneNumber == conversation.phoneNumber
+            }
+            return if (matches.isNotEmpty()) { matches[0] } else null
+        }
+        return null
+    }
+
+    private fun getSessions(): List<ShoutSession>? {
+        return viewModel?.getSessions()
     }
 }
