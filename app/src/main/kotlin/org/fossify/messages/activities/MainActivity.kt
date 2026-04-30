@@ -10,7 +10,6 @@ import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
 import android.provider.Telephony
 import android.text.TextUtils
-import android.util.Log
 import androidx.activity.viewModels
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.coordinatorlayout.widget.CoordinatorLayout
@@ -73,7 +72,6 @@ import org.fossify.messages.extensions.clearSystemDrafts
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.conversationsDB
 import org.fossify.messages.extensions.eventUtils
-import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.getConversations
 import org.fossify.messages.extensions.getMessages
 import org.fossify.messages.extensions.insertOrUpdateConversation
@@ -85,9 +83,7 @@ import org.fossify.messages.extensions.updateUnreadCountBadge
 import org.fossify.messages.helpers.SEARCHED_MESSAGE_ID
 import org.fossify.messages.helpers.THREAD_ID
 import org.fossify.messages.helpers.THREAD_TITLE
-import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.models.Conversation
-import org.fossify.messages.models.Events
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.SearchResult
 import org.greenrobot.eventbus.EventBus
@@ -97,7 +93,6 @@ import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.debugging.LoggingUtils
 import org.gisa.shout.dialogs.BottomSheetSmsDefault
-import org.gisa.shout.dialogs.SecurityWarningAlphaFragment
 import org.gisa.shout.services.events.EventUtils
 import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
 import org.gisa.shout.services.session.ShoutSessionUtils
@@ -110,8 +105,6 @@ class MainActivity : SimpleActivity() {
     private var storedFontSize = 0
     private var lastSearchedText = ""
     private var bus: EventBus? = null
-    private var isShoutModeOn: Boolean = true
-//    private lateinit var shoutSessionsDb: ShoutSessionsDao
     private lateinit var shoutSessionUtils: ShoutSessionUtils
     private lateinit var standardizedPhoneNumberUtils: StandardizedPhoneNumberUtils
     private lateinit var eventUtils: EventUtils
@@ -121,6 +114,9 @@ class MainActivity : SimpleActivity() {
 
     private val binding by viewBinding(ActivityMainBinding::inflate)
     private var bottomSheetSettingSmsDefault: BottomSheetSmsDefault? = null
+
+    val SHOUT_TAB_POSITION = 0
+    val isShoutTab: Boolean get() = binding.tabLayout.selectedTabPosition == SHOUT_TAB_POSITION
 
     @SuppressLint("InlinedApi")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -228,7 +224,6 @@ class MainActivity : SimpleActivity() {
 
     private fun setupTabSwitching() {
         binding.tabLayout.onTabSelectionChanged { selectedTab ->
-            isShoutModeOn = (selectedTab.position == 0)
             initMessenger()
             setupNoConversationsPlaceholder(selectedTab.position)
             notifyDatasetChanged()
@@ -547,9 +542,8 @@ class MainActivity : SimpleActivity() {
         lifecycleScope.launch(Dispatchers.IO) {
             val conversation = any as Conversation
             val session = viewModel.getShoutSessionForPhoneNumber(conversation.phoneNumber)
-            val isOnShoutTab = tabIsInShoutMode()
 
-            if (isOnShoutTab && session != null && session.isStillInHandshake()) {
+            if (isShoutTab && session != null && session.isStillInHandshake()) {
                 shoutSessionUtils.startOrResumeHandshakeActivity(conversation, session)
                 return@launch
             }
@@ -558,7 +552,7 @@ class MainActivity : SimpleActivity() {
                 newIntent.apply {
                     putExtra(THREAD_ID, conversation.threadId)
                     putExtra(THREAD_TITLE, conversation.title)
-                    if (isOnShoutTab) {
+                    if (isShoutTab) {
                         putExtra(EXTRA_IS_SHOUT, true)
                     }
                     startActivity(this)
@@ -566,6 +560,22 @@ class MainActivity : SimpleActivity() {
             }
         }
     }
+
+    private suspend fun handleShoutConversationClick(conversation: Conversation) {
+        val session =
+            viewModel.getShoutSessionForPhoneNumber(conversation.phoneNumber) ?: throw Error("Could not find shout session for conversation on main screen")
+        if (session.isStillInHandshake()) {
+            shoutSessionUtils.startOrResumeHandshakeActivity(conversation, session)
+        } else {
+            startConversation(conversation)
+        }
+    }
+
+    private suspend fun startConversation(conversation: Conversation, shoutSession: ShoutSession? = null) {
+
+    }
+
+
 
     private fun launchNewConversation() {
         hideKeyboard()
@@ -778,7 +788,7 @@ class MainActivity : SimpleActivity() {
     // MARK: Shout features
 
     private fun filterConversationsForOnesWithShoutSessions(conversations: ArrayList<Conversation>, sessions: List<ShoutSession>): List<Conversation> {
-        return if (isShoutModeOn) {
+        return if (isShoutTab) {
             conversations.filter {
                 val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeIntoE164(it.phoneNumber)
                 getShoutPhoneNumbers(sessions).contains(standardizedPhoneNumber)
@@ -794,12 +804,6 @@ class MainActivity : SimpleActivity() {
         }
     }
 
-
-
-
-    private fun tabIsInShoutMode(): Boolean {
-        return binding.tabLayout.selectedTabPosition == 0
-    }
 
     private fun checkForDefaultSMSRole() {
         if (isQPlus()) {
@@ -836,7 +840,7 @@ class MainActivity : SimpleActivity() {
             }
         }
         catch(e: Exception) {
-
+            // Temporary fix to eliminate thread error popup
         }
     }
 
