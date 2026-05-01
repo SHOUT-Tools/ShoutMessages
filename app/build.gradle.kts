@@ -1,7 +1,6 @@
 import com.android.sdklib.internal.avd.ColdBoot.arguments
 import com.google.firebase.appdistribution.gradle.firebaseAppDistribution
 import org.gradle.kotlin.dsl.androidTestImplementation
-import org.gradle.kotlin.dsl.annotationProcessor
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import org.jetbrains.kotlin.konan.properties.Properties
@@ -89,8 +88,8 @@ android {
 
         }
         release {
-            isMinifyEnabled = false
-            isShrinkResources = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

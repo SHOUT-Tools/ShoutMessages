@@ -28,7 +28,6 @@ import org.fossify.messages.extensions.updateConversationArchivedStatus
 import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.messaging.isShortCodeWithLetters
 import org.fossify.messages.models.Conversation
-import org.gisa.shout.models.ShoutSession
 
 class ConversationsAdapter(
     activity: SimpleActivity,

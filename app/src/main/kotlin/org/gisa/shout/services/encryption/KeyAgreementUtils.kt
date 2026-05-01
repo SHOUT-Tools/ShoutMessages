@@ -7,7 +7,6 @@ import org.fossify.messages.extensions.securePrefs
 import org.gisa.shout.Constants
 import org.gisa.shout.handshake.Keystore
 import org.gisa.shout.models.ShoutSessionId
-import org.operatorfoundation.madh.Curve25519KeyPair
 import org.operatorfoundation.madh.Curve25519PublicKey
 import org.operatorfoundation.madh.MADH
 import java.nio.charset.StandardCharsets

@@ -212,8 +212,8 @@ abstract class BaseConversationsAdapter(
         val shouldShowShout = isShout?.invoke()
 
         if (shouldShowShout!!) {
-            val shoutSnippet = getShoutSnippetForConversation(conversation)
-            return shoutSnippet
+            val shoutSnippet = getShoutSnippetForConversation?.invoke(conversation)
+            return shoutSnippet ?: "Secure chat"
         }
         return conversation.snippet
     }

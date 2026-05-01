@@ -480,7 +480,8 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun shouldUserSendAsShout(): Boolean {
-        return isShoutEnabled() && binding.messageHolder.checkboxSendAsShout.isChecked
+        return isShoutEnabled()
+//            && binding.messageHolder.checkboxSendAsShout.isChecked
     }
     fun setupShoutSwitches() {
         binding.allMessagesToggle.setOnCheckedChangeListener { _, isChecked ->
@@ -489,14 +490,14 @@ class ThreadActivity : SimpleActivity() {
         }
 
 
-        binding.messageHolder.checkboxSendAsShout.setOnCheckedChangeListener { _, isChecked ->
-            showOrHideAdvancedMessageOptions(isChecked)
-        }
+//        binding.messageHolder.checkboxSendAsShout.setOnCheckedChangeListener { _, isChecked ->
+//            showOrHideAdvancedMessageOptions(isChecked)
+//        }
     }
 
     fun hideShoutFeatures() {
         binding.switchContainer.visibility = View.GONE
-        binding.messageHolder.checkboxSendAsShout.visibility = View.GONE
+//        binding.messageHolder.checkboxSendAsShout.visibility = View.GONE
         isShowingShoutMessages = false
     }
 
@@ -2097,14 +2098,14 @@ class ThreadActivity : SimpleActivity() {
 
     private fun setupScheduleSendUi() = binding.messageHolder.apply {
         val textColor = getProperTextColor()
-        scheduledMessageHolder.background.applyColorFilter(getProperPrimaryColor().darkenColor())
-        scheduledMessageIcon.applyColorFilter(textColor)
-        scheduledMessageButton.apply {
-            setTextColor(textColor)
-            setOnClickListener {
-//                launchScheduleSendDialog(scheduledDateTime)
-            }
-        }
+//        scheduledMessageHolder.background.applyColorFilter(getProperPrimaryColor().darkenColor())
+//        scheduledMessageIcon.applyColorFilter(textColor)
+//        scheduledMessageButton.apply {
+//            setTextColor(textColor)
+//            setOnClickListener {
+////                launchScheduleSendDialog(scheduledDateTime)
+//            }
+//        }
 
 //        discardScheduledMessage.apply {
 //            applyColorFilter(textColor)
@@ -2121,22 +2122,14 @@ class ThreadActivity : SimpleActivity() {
     private fun showScheduleMessageDialog() {
         isScheduledMessage = true
         updateSendButtonDrawable()
-        binding.messageHolder.scheduledMessageHolder.beVisible()
+//        binding.messageHolder.scheduledMessageHolder.beVisible()
 
         val dateTime = scheduledDateTime
         val millis = dateTime.millis
-        binding.messageHolder.scheduledMessageButton.text =
-            if (dateTime.yearOfCentury().get() > DateTime.now().yearOfCentury().get()) {
-                millis.formatDate(this)
-            } else {
-                val flags = FORMAT_SHOW_TIME or FORMAT_SHOW_DATE or FORMAT_NO_YEAR
-                DateUtils.formatDateTime(this, millis, flags)
-            }
     }
 
     private fun hideScheduleSendUi() {
         isScheduledMessage = false
-        binding.messageHolder.scheduledMessageHolder.beGone()
         updateSendButtonDrawable()
     }
 
@@ -2409,7 +2402,7 @@ class ThreadActivity : SimpleActivity() {
 
     private fun isSendShoutMode(): Boolean {
         if (!isShoutEnabled()) { return false }
-        return binding.messageHolder.checkboxSendAsShout.isChecked
+        return true
     }
 
 

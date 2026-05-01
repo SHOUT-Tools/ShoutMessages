@@ -6,73 +6,6 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
-    <RelativeLayout
-        android:id="@+id/scheduled_message_holder"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/normal_margin"
-        android:layout_marginTop="@dimen/medium_margin"
-        android:layout_marginEnd="@dimen/medium_margin"
-        android:background="@android:color/transparent"
-        android:orientation="horizontal"
-        android:visibility="visible"
-        app:layout_constraintBottom_toTopOf="@id/thread_attachments_recyclerview"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_goneMarginBottom="@dimen/medium_margin"
-        tools:visibility="visible">
-
-        <ImageView
-            android:id="@+id/scheduled_message_icon"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_alignTop="@+id/scheduled_message_button"
-            android:layout_alignBottom="@+id/scheduled_message_button"
-            android:paddingStart="@dimen/medium_margin"
-            android:paddingTop="@dimen/medium_margin"
-            android:paddingEnd="@dimen/small_margin"
-            android:paddingBottom="@dimen/medium_margin"
-            android:visibility="invisible"
-            android:src="@drawable/ic_clock_vector" />
-
-        <org.fossify.commons.views.MyTextView
-            android:id="@+id/scheduled_message_button"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="start"
-            android:layout_toStartOf="@+id/discard_scheduled_message"
-            android:layout_toEndOf="@+id/scheduled_message_icon"
-            android:background="@drawable/ripple_background"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center_vertical"
-            android:minHeight="@dimen/normal_icon_size"
-            android:paddingStart="@dimen/small_margin"
-            android:paddingEnd="@dimen/activity_margin"
-            android:textSize="@dimen/middle_text_size"
-            tools:ignore="HardcodedText"
-            tools:text="Send as Private Shout SMS" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:orientation="horizontal"
-            android:gravity="end"
-            >
-
-            <CheckBox
-                android:id="@+id/checkboxSendAsShout"
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:checked="true"
-                android:text="Private Shout SMS"
-                android:paddingEnd="10dp"
-                />
-
-        </LinearLayout>
-
-    </RelativeLayout>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/thread_attachments_recyclerview"
@@ -82,6 +15,7 @@
         android:layout_marginBottom="@dimen/small_margin"
         android:clipToPadding="false"
         android:orientation="horizontal"
+        android:paddingTop="12dp"
         android:paddingStart="@dimen/normal_margin"
         android:paddingEnd="@dimen/normal_margin"
         android:scrollbars="none"
