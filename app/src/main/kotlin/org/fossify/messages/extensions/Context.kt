@@ -92,6 +92,7 @@ import org.fossify.messages.interfaces.ShoutsDao
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutMessagePartsDao
 import org.gisa.shout.debugging.LoggingUtils
+import org.gisa.shout.handshake.Keystore
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.TransportEncodingUtils
 import org.gisa.shout.services.codec.ReassemblyUtils
@@ -970,6 +971,8 @@ fun Context.deleteConversation(threadId: Long) {
 
     phoneNumber?.also {
         sessionsDb.deleteShoutSessionWithPhoneNumber(it)
+        Keystore.clear(this, it)
+
     } ?: throw Error("Couldn't find phone number for deleting Shout Session")
 
     if (config.customNotifications.contains(threadId.toString())) {
