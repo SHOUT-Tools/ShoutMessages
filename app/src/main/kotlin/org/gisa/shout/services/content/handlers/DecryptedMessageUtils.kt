@@ -9,6 +9,7 @@ import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants
 import org.gisa.shout.models.ShoutSessionId
+import org.gisa.shout.services.codec.BufferId
 import org.gisa.shout.services.codec.models.ContentMeta
 import kotlin.ByteArray
 
@@ -51,7 +52,8 @@ class DecryptedMessageUtils(val context: Context) {
     val dataMessageUtils = context.dataMessageUtils
     val contentMessageUtils = context.chatMessageUtils
 
-    suspend fun handleFreshlyDecryptedMessage(decryptedBytes: ByteArray, phoneNumber: String, threadId: ThreadId, sessionId: ShoutSessionId) {
+    // TODO: Use buffer ID to manage relationship between placeholder, finished Shout.
+    suspend fun handleFreshlyDecryptedMessage(decryptedBytes: ByteArray, phoneNumber: String, threadId: ThreadId, bufferId: BufferId) {
         val contentMeta = ContentMeta.decodeAtStartOfBody(decryptedBytes)
         val length = contentMeta.length // TODO: Use for looping through multiple short messages
 
@@ -61,11 +63,14 @@ class DecryptedMessageUtils(val context: Context) {
             shoutSessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
 
         val payloadBytes = decryptedBytes.drop(2) .toByteArray()
-        
+
+        // TODO: Deprecate the need for ThreadId here, we only need e.164 phone number as our primary ID.
+
         val conversationRecord = ShoutConversationRecord(
             threadId = threadId,
             phoneNumber = phoneNumber,
-            session = session     // The only time a blank session is OK is if we are still handshaking.
+            session = session,     // The only time a blank session is OK is if we are still handshaking.
+            bufferId = bufferId
         )
 
         assignMessageToAppropriateHandler(payloadBytes, category, conversationRecord)

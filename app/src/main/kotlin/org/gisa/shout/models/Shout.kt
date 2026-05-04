@@ -71,8 +71,6 @@ data class Shout(
 
     companion object {
 
-        // TODO: A Shout should also support images and other attachments.
-
         fun createNewShout(
             plaintext: String,
             shoutConversation: ShoutConversationRecord,
@@ -88,7 +86,6 @@ data class Shout(
             val STATUS_COMPLETE = 0
             val participants = getParticipants(phoneNumber, context) as ArrayList<SimpleContact>
             val senderNumber = phoneNumber
-
             val newShout = Shout(
                 id = 0, // In other words, autogenerate
                 body = plaintext,

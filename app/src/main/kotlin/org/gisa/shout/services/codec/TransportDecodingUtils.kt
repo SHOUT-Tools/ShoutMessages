@@ -39,6 +39,7 @@ private const val SHOUT_PREFIX_LENGTH = 6
 private const val SHOUT_PREFIX_LENGTH_BASE64 = 8
 private const val SHOUT_HANDSHAKE_IDENTIFIER_LENGTH = 1
 
+
 /**
  * Shout Utils for common Shout decoding tasks like checking
  * completion status
@@ -65,7 +66,6 @@ fun Message.seemsLikeShoutMessage(): Boolean {
 
 
 class TransportDecodingUtils(private val context: Context) {
-    private val messagesDb = context.messagesDB
     private val messagePartsDb = context.shoutMessagePartsDB
     private val shoutsDb = context.shoutsDB
     private val sessionsDb = context.sessionsDb
@@ -143,11 +143,10 @@ class TransportDecodingUtils(private val context: Context) {
 
             deletePartsWeUsedToAssemblePayload(meta.bufferId)
 
-
             require(sessionId != null) { "We received an encrypted message but had no session ID available to decrypt with" }
 
             val decryptedBytes = decryptReassembledString(completePayloadString, sessionId, phoneNumber)
-            decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedBytes, phoneNumber, threadId, sessionId)
+            decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedBytes, phoneNumber, threadId, meta.bufferId)
 
         }
         catch(e: Error) {
@@ -162,10 +161,6 @@ class TransportDecodingUtils(private val context: Context) {
 
         val decryptedBytes = encryptionUtils.decrypt(ciphertext, address)
         return decryptedBytes.bytes
-    }
-
-    private fun doStuffWithMessageAuth(auth: ByteArray) {
-        // TODO: Feed this into the double ratchet or perform whatever other needed authentication.
     }
 
     // Creates blank initial message. Used in testing and message completion checks.

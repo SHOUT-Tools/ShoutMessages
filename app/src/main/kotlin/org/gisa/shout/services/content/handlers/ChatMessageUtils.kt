@@ -31,6 +31,7 @@ class ChatMessageUtils(val context: Context): IDecryptedContentHandler {
 
         val plaintext = String(bytes, Charsets.UTF_8)
 
+        // TODO: And buffer ID too?
         val newShout = Shout.createNewShout(plaintext, shoutConversation, photoUri, null, context, true)
 
         updateDbWithNewShout(newShout)
