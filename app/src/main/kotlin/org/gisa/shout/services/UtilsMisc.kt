@@ -19,7 +19,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.Random
 
-object UtilMisc {
+object UtilsMisc {
 
     fun timestamp(): Long {
         // Return: time in seconds

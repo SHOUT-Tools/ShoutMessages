@@ -9,14 +9,12 @@ import org.fossify.commons.models.PhoneNumber
 import org.fossify.commons.models.SimpleContact
 import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.getNameAndPhotoFromPhoneNumber
-import org.fossify.messages.extensions.getSessionId
 import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.messaging.MessagingUtils
 import org.fossify.messages.models.IChatMessage
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.MessageAttachment
-import org.gisa.shout.services.UtilMisc
-import org.gisa.shout.services.content.handlers.ShoutConversationRecord
+import org.gisa.shout.services.UtilsMisc
 
 @Entity(tableName = "shouts")
 
@@ -98,7 +96,7 @@ data class Shout(
                 type = type,
                 status = STATUS_COMPLETE,
                 participants = participants,
-                date = UtilMisc.timestamp().toInt(),
+                date = UtilsMisc.timestamp().toInt(),
                 read = false,
                 threadId = threadId,
                 isMMS = false,

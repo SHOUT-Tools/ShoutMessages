@@ -6,6 +6,7 @@ import android.util.Base64.NO_WRAP
 import org.fossify.messages.extensions.decryptedMessageUtils
 import org.fossify.messages.extensions.deleteMessage
 import org.fossify.messages.extensions.encryptionUtils
+import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.reassemblyUtils
@@ -19,7 +20,7 @@ import org.fossify.messages.models.shout.ShoutOngoingStatus
 import org.fossify.messages.models.shout.ShoutTransportMeta
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants
-import org.gisa.shout.services.UtilMisc
+import org.gisa.shout.services.UtilsMisc
 import org.gisa.shout.models.ShoutMessageCompletionStatus
 import org.gisa.shout.models.ShoutMessagePart
 import org.gisa.shout.models.ShoutSessionId
@@ -148,7 +149,7 @@ class TransportDecodingUtils(private val context: Context) {
             require(sessionId != null) { "We received an encrypted message but had no session ID available to decrypt with" }
 
             val decryptedBytes = decryptReassembledString(completePayloadString, sessionId, phoneNumber)
-            decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedBytes, phoneNumber, threadId, meta.bufferId)
+            decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedBytes, phoneNumber)
 
         }
         catch(e: Error) {
@@ -166,17 +167,18 @@ class TransportDecodingUtils(private val context: Context) {
     }
 
     // Creates blank initial message. Used in testing and message completion checks.
-    private fun createPlaceholder(phoneNumber: String, numParts: Int, bufferId: BufferId) {
+    private fun createPlaceholder(phoneNumber: String, numParts: Int, bufferId: BufferId, sessionId: ShoutSessionId) {
 
         val newPlaceholderShout = Shout.createNewShout(
             plaintext = "#",
-            shoutConversation = TODO(),
+            phoneNumber = phoneNumber,
+            sessionId = sessionId,
             isIncoming = true,
-            photoUri = TODO(),
-            attachment = TODO(),
-            isPlaceholder = TODO(),
-            subId = TODO(),
-            context = TODO()
+            photoUri = "#",
+            attachment = null,
+            isPlaceholder = true,
+            subId = context.getHandshakeSubId(phoneNumber),
+            context = context
         )
         shoutsDb.insertOrUpdate(newPlaceholderShout)
     }
@@ -192,7 +194,7 @@ class TransportDecodingUtils(private val context: Context) {
         val concludesMessage = transportMeta.ongoingStatus == ShoutOngoingStatus.MESSAGE_CONCLUDES
         val isResend = transportMeta.isResend
 
-        val ts = UtilMisc.timestamp()
+        val ts = UtilsMisc.timestamp()
 
         val newPart = ShoutMessagePart(
             bufferId = bufferId,

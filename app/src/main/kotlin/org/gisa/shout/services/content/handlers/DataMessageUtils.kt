@@ -3,10 +3,11 @@ package org.gisa.shout.services.content.handlers
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.util.Log
 //import org.apache.tika.config.TikaConfig
 import org.gisa.shout.models.Shout
 import org.fossify.messages.extensions.conversationsDB
+import org.fossify.messages.extensions.getHandshakeSubId
+import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutAttachmentsDb
 import org.fossify.messages.extensions.shoutsDB
@@ -14,8 +15,6 @@ import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.Attachment
 import org.fossify.messages.models.MessageAttachment
 import org.gisa.shout.models.ShoutAttachment
-import org.gisa.shout.services.UtilMisc
-import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
@@ -33,7 +32,7 @@ class DataMessageUtils(val context: Context): IDecryptedContentHandler {
     private val sessionsDb = context.sessionsDb
     private val shoutAttachmentsDb = context.shoutAttachmentsDb
 
-    override suspend fun handleDecryptedMessage(bytes: ByteArray, shoutConversation: ShoutConversationRecord) {
+    override suspend fun handleDecryptedMessage(bytes: ByteArray, phoneNumber: String) {
         try {
             // TODO: Handle other mimetypes besides jpg.
 
@@ -63,13 +62,14 @@ class DataMessageUtils(val context: Context): IDecryptedContentHandler {
                 attachments = arrayListOf(imageAttachment)
             )
 
-            val threadId = shoutConversation.threadId
-
+            val threadId = context.getThreadId(phoneNumber)
             val conversation = context.conversationsDB.getConversationWithThreadId(threadId)
-                ?: throw Error("Couldn't find conversation for handling decrypted data message in threadId ${shoutConversation.threadId}")
+                ?: throw Error("Couldn't find conversation for handling decrypted data message in threadId ${threadId}")
+            val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)?.id ?: throw Error("No session found for Shout")
+            val subId = context.getHandshakeSubId(phoneNumber)
 
             val newShout = Shout.
-                createNewShout(caption, shoutConversation, conversation.photoUri, messageAttachment, context, true)
+                createNewShout(caption, phoneNumber, session, true, "#", messageAttachment, false, subId, context)
             updateDbWithNewShout(newShout)
 
         } catch(e: Error) {

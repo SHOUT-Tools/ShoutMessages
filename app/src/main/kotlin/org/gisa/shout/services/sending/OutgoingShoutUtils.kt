@@ -128,21 +128,18 @@ class OutgoingShoutUtils(val context: Context) {
 
     suspend fun insertNewShoutForSentChatMessage(text: String, threadId: ThreadId, standardizedPhoneNumber: String, session: ShoutSession, attachments: List<Attachment>? = null) {
 
-        // TODO: Retire this in favor of only needing the phone number.
-        val newShoutConversationRecord = ShoutConversationRecord(
-            threadId,
-            standardizedPhoneNumber,
-            session
-        )
-
         val messageAttachment = if (attachments == null || attachments.isEmpty()) {
             null
         } else {
             MessageAttachment(0, "image", attachments.toArrayList())
         }
 
-        val newShout = Shout.createNewShout(text,
-            newShoutConversationRecord,
+        require(session.id != null) { "No session ID available for sent chat message"}
+
+        val newShout = Shout.createNewShout(
+            text,
+            standardizedPhoneNumber,
+            session.id,
             false,
             null,
             messageAttachment,

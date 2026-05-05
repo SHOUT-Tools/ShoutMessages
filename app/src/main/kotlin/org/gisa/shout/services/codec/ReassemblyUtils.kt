@@ -4,7 +4,7 @@ import android.content.Context
 import org.fossify.messages.extensions.shoutMessagePartsDB
 import org.fossify.messages.interfaces.ShoutMessagePartsDao
 import org.gisa.shout.Constants
-import org.gisa.shout.services.UtilMisc
+import org.gisa.shout.services.UtilsMisc
 import org.gisa.shout.models.ShoutMessageCompletionStatus
 import org.gisa.shout.models.ShoutMessagePart
 
@@ -57,7 +57,7 @@ class ReassemblyUtils(val context: Context) {
     }
 
     private fun getCutoffTime(): Long {
-        return UtilMisc.timestamp() - 60 * Constants.INCOMING_SMS_RECENT_MINS // Received in last 10 minutes
+        return UtilsMisc.timestamp() - 60 * Constants.INCOMING_SMS_RECENT_MINS // Received in last 10 minutes
     }
 
     fun reassemblePayloadStringFromParts(bufferId: BufferId): String? {

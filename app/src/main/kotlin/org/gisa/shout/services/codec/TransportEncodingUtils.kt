@@ -7,7 +7,7 @@ import org.fossify.messages.models.shout.ShoutOngoingStatus
 import org.fossify.messages.models.shout.ShoutTransportMeta
 import org.gisa.shout.Constants
 import org.gisa.shout.Constants.MAX_CONTENT_BYTES_PER_PART
-import org.gisa.shout.services.UtilMisc
+import org.gisa.shout.services.UtilsMisc
 import org.gisa.shout.models.ShoutMessagePart
 import org.gisa.shout.services.codec.models.ContentMeta
 import org.gisa.shout.services.content.handlers.ShoutSMSCategory
@@ -41,14 +41,14 @@ class TransportEncodingUtils(context: Context) {
     fun encodeAndEncryptData(
         plainBytes: ByteArray,
         category: ShoutSMSCategory,
-        address: String
+        phoneNumber: String
     ): List<SendableShoutString> {
         val plainBytesWithContentMetadata = ContentMeta.prependWithPlainBytes(plainBytes, category)
         val plainTextMessage = PlaintextMessage(
             type = PlaintextMessageType.UNCOMPRESSED_TEXT,
             bytes = plainBytesWithContentMetadata,
         )
-        val ciphertext = encryptionUtils.encrypt(plainTextMessage, address)
+        val ciphertext = encryptionUtils.encrypt(plainTextMessage, phoneNumber)
 
         val chunks = breakEncryptedBytesIntoChunks(ciphertext)
 
@@ -61,7 +61,7 @@ class TransportEncodingUtils(context: Context) {
             Base64.encodeToString(it, Base64.NO_WRAP)
         }
 
-        savePartsToDBForPotentialResending(sendableTexts, phoneNumber)
+        savePartsToDBForPotentialResending(sendableTexts, phoneNumber, bufferId)
 
         return sendableTexts
     }
@@ -116,7 +116,7 @@ class TransportEncodingUtils(context: Context) {
             messageId.toLong(),
             bufferId = 0, // TODO: Generate incrementing buffer IDs
             concludesMessage = false,
-            timestamp = UtilMisc.timestamp(),
+            timestamp = UtilsMisc.timestamp(),
             index = 0,
             content = ciphertext,
             direction = Constants.MESSAGE_DIRECTION_OUTGOING,
@@ -133,18 +133,21 @@ class TransportEncodingUtils(context: Context) {
         return chunks.size + 1
     }
 
-    private fun savePartsToDBForPotentialResending(parts: smsTexts, phoneNumber: String, bufferId: BufferId) {
+    private fun savePartsToDBForPotentialResending(smsTexts: List<String>, phoneNumber: String, bufferId: BufferId) {
 
             for (indexedText in smsTexts.withIndex()) {
                 val i = indexedText.index
-                val isConcludingPart: Boolean = (i == parts.count)
+                val isConcludingPart: Boolean = (i == smsTexts.count())
 
                 val newMessagePart = ShoutMessagePart(
                     id = 0,
+                    content = indexedText.value,
                     bufferId = bufferId,
                     index = i,
-                    direction = Constants.MESSAGE_DIRECTION_OUTGOING
-                    timestamp = UtilsMisc.timestamp()
+                    direction = Constants.MESSAGE_DIRECTION_OUTGOING,
+                    timestamp = UtilsMisc.timestamp(),
+                    concludesMessage = isConcludingPart,
+                    phone = phoneNumber
                 )
 
 

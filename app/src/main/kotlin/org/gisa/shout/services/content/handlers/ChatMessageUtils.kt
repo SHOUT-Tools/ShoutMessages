@@ -2,6 +2,8 @@ package org.gisa.shout.services.content.handlers
 
 import android.content.Context
 import org.fossify.messages.extensions.conversationsDB
+import org.fossify.messages.extensions.getHandshakeSubId
+import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutsDB
 import org.fossify.messages.helpers.refreshMessages
@@ -21,19 +23,28 @@ class ChatMessageUtils(val context: Context): IDecryptedContentHandler {
     val sessionsDb = context.sessionsDb
 
 
-    override suspend fun handleDecryptedMessage(bytes: ByteArray, shoutConversation: ShoutConversationRecord) {
-        val threadId = shoutConversation.threadId
+    override suspend fun handleDecryptedMessage(bytes: ByteArray, phoneNumber: String) {
+        val threadId = context.getThreadId(phoneNumber)
 
         val conversation = conversationsDb.getConversationWithThreadId(threadId)
-            ?: throw Error("Couldn't find conversation for handling decrypted message in threadId ${shoutConversation.threadId}")
+            ?: throw Error("Couldn't find conversation for handling decrypted message in threadId ${threadId}")
 
+        val sessionId = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)?.id ?: throw Error("Couldn't find shout session for phone number")
         val photoUri = conversation.photoUri
 
         val plaintext = String(bytes, Charsets.UTF_8)
-
-        // TODO: And buffer ID too?
-        val newShout = Shout.createNewShout(plaintext, shoutConversation, photoUri, null, context, true)
-
+        
+        val newShout = Shout.createNewShout(
+            plaintext = plaintext,
+            phoneNumber = phoneNumber,
+            sessionId = sessionId,
+            isIncoming = true,
+            photoUri = "#",
+            attachment = null,
+            isPlaceholder = false,
+            subId = context.getHandshakeSubId(phoneNumber),
+            context = context
+        )
         updateDbWithNewShout(newShout)
     }
 
@@ -49,10 +60,10 @@ class ChatMessageUtils(val context: Context): IDecryptedContentHandler {
             val session = sessionsDb.getShoutSession(newShout.sessionId) ?: throw Error("No session found for Shout")
             session.snippet = newShout.body
             sessionsDb.insertOrUpdate(session)
-        }
-        catch(e: Error) {
+        } catch (e: Error) {
             print(e.stackTrace)
         }
     }
 
 }
+

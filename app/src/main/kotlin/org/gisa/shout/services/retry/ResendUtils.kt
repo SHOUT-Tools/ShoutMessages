@@ -3,23 +3,23 @@ package org.gisa.shout.services.retry
 import android.content.Context
 import android.util.Base64
 import org.fossify.messages.extensions.outgoingShoutUtils
+import org.fossify.messages.extensions.outgoingSmsQueueUtils
 import org.fossify.messages.extensions.shoutMessagePartsDB
 import org.fossify.messages.interfaces.ShoutMessagePartsDao
 import org.gisa.shout.models.ShoutMessagePart
-import org.gisa.shout.services.UtilMisc
+import org.gisa.shout.services.UtilsMisc
 import org.gisa.shout.services.codec.BufferId
 import org.gisa.shout.services.sending.OutgoingShoutUtils
 import org.gisa.shout.services.sending.OutgoingTimeReleaseSmsSendUtils
 import java.util.regex.Pattern
 
 
-// TODO: Make sure our chunks are kept in the DB when sending. Then they should be easy to reconstitute
 
 class ResendUtils(context: Context) {
 
     var messagePartsDb: ShoutMessagePartsDao = context.shoutMessagePartsDB
     var outgoingShoutUtils: OutgoingShoutUtils = context.outgoingShoutUtils
-    var outgoingTimeReleaseSmsSendUtils: OutgoingTimeReleaseSmsSendUtils = context.outgoingSmsQueueUtils
+    var outgoingSmsQueueUtils: OutgoingTimeReleaseSmsSendUtils = context.outgoingSmsQueueUtils
 
     suspend fun handleRequestForResend(smsText: String, phoneNumber: String) {
         val requestForDroppedParts = getRequestedPartsToResend(smsText) ?: throw Error("Could not parse resend request from $phoneNumber")
@@ -46,12 +46,12 @@ class ResendUtils(context: Context) {
         val matcher = pattern.matcher(messageText)
         var bufferId = -1
         if (matcher.find()) {
-            bufferId = UtilMisc.hexToInt(matcher.group(1))
+            bufferId = UtilsMisc.hexToInt(matcher.group(1))
             val allIndices = matcher.group(2)
             if (allIndices.length % 3 == 0) {
                 var i = 0
                 while (i <= allIndices.length - 3) {
-                    indices.add(UtilMisc.hexToInt(allIndices.substring(i, i + 3)))
+                    indices.add(UtilsMisc.hexToInt(allIndices.substring(i, i + 3)))
                     i += 3
                 }
             }
@@ -60,12 +60,12 @@ class ResendUtils(context: Context) {
         return RequestedParts(bufferId, indices.mapNotNull { it })
     }
 
-    fun selectDroppedPartsFromDbAndResend(requestedParts: RequestedParts, phoneNumber: String) {
-        for (index in requestedParts.indices) {
-            messagePartsDb.getMessagePart(requestedParts.bufferId, index)?.also {
-                queuePartForResending(it, phoneNumber)
-            }
+    suspend fun selectDroppedPartsFromDbAndResend(requestedParts: RequestedParts, phoneNumber: String) {
+        val smsTextsForResending = requestedParts.indices.mapNotNull {
+            messagePartsDb
+                .getMessagePart(requestedParts.bufferId, it)?.content
         }
+        outgoingSmsQueueUtils.queueSmsForTimeDelayedSending(smsTextsForResending, phoneNumber)
     }
 
     fun buildResendRequest(bufferId: Int, missingParts: MutableList<Int?>): String {
@@ -76,12 +76,6 @@ class ResendUtils(context: Context) {
         return message
     }
 
-    fun queuePartForResending(part: ShoutMessagePart, phoneNumber: String) {
-        // TODO: Anything else necessary here for processing the parts? They should be ready to go.
-
-
-        outgoingShoutUtils.queueMessagesForTimeReleaseSending(part, phoneNumber)
-    }
 
 }
 

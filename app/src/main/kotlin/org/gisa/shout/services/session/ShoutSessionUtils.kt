@@ -3,7 +3,6 @@ package org.gisa.shout.services.session
 import android.content.Context
 import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
-import android.util.Base64
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.fossify.messages.activities.shout.NewHandshakeActivity
@@ -16,7 +15,7 @@ import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.Conversation
 import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
-import org.gisa.shout.services.UtilMisc
+import org.gisa.shout.services.UtilsMisc
 import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
@@ -113,7 +112,7 @@ class ShoutSessionUtils(val context: Context) {
 
         val newSession = ShoutSession(
             id = null,
-            createdAt = UtilMisc.timestamp().toInt(),
+            createdAt = UtilsMisc.timestamp().toInt(),
             localUserIsInviter = isInviter,
             invitationHash = invitationHash,
             localSessionNonce = localSessionNonce.bytes,

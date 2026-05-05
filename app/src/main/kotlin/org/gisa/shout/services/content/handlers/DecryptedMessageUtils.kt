@@ -53,39 +53,29 @@ class DecryptedMessageUtils(val context: Context) {
     val contentMessageUtils = context.chatMessageUtils
 
     // TODO: Use buffer ID to manage relationship between placeholder, finished Shout.
-    suspend fun handleFreshlyDecryptedMessage(decryptedBytes: ByteArray, phoneNumber: String, threadId: ThreadId, bufferId: BufferId) {
+    suspend fun handleFreshlyDecryptedMessage(decryptedBytes: ByteArray, phoneNumber: String) {
         val contentMeta = ContentMeta.decodeAtStartOfBody(decryptedBytes)
         val length = contentMeta.length // TODO: Use for looping through multiple short messages
 
         val category = contentMeta.category
 
-        val session =
-            shoutSessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
-
         val payloadBytes = decryptedBytes.drop(2) .toByteArray()
 
         // TODO: Deprecate the need for ThreadId here, we only need e.164 phone number as our primary ID.
 
-        val conversationRecord = ShoutConversationRecord(
-            threadId = threadId,
-            phoneNumber = phoneNumber,
-            session = session,     // The only time a blank session is OK is if we are still handshaking.
-            bufferId = bufferId     // This is used to manage relationship between message parts, placeholder, Shout
-        )
-
-        assignMessageToAppropriateHandler(payloadBytes, category, conversationRecord)
+        assignMessageToAppropriateHandler(payloadBytes, category, phoneNumber)
     }
 
     // TODO: DRY
 
-    private suspend fun assignMessageToAppropriateHandler(decryptedBytes: ByteArray, category: ShoutSMSCategory, shoutConversation: ShoutConversationRecord) {
+    private suspend fun assignMessageToAppropriateHandler(decryptedBytes: ByteArray, category: ShoutSMSCategory, phoneNumber: String) {
 
         when(category) {
-            ShoutSMSCategory.CONTENT_COMPRESSED, ShoutSMSCategory.CONTENT_UNCOMPRESSED-> contentMessageUtils.handleDecryptedMessage(decryptedBytes, shoutConversation)
-            ShoutSMSCategory.HANDSHAKE -> incomingHandshakeMessageUtils.handleDecryptedMessage(decryptedBytes, shoutConversation)
+            ShoutSMSCategory.CONTENT_COMPRESSED, ShoutSMSCategory.CONTENT_UNCOMPRESSED-> contentMessageUtils.handleDecryptedMessage(decryptedBytes, phoneNumber)
+            ShoutSMSCategory.HANDSHAKE -> incomingHandshakeMessageUtils.handleDecryptedMessage(decryptedBytes, phoneNumber)
             ShoutSMSCategory.RATCHET -> { }     // TODO: Check if we can retire this enum case
-            ShoutSMSCategory.ERROR -> errorMessageUtils.handleDecryptedMessage(decryptedBytes, shoutConversation)
-            ShoutSMSCategory.DATA -> dataMessageUtils.handleDecryptedMessage(decryptedBytes, shoutConversation)
+            ShoutSMSCategory.ERROR -> errorMessageUtils.handleDecryptedMessage(decryptedBytes, phoneNumber)
+            ShoutSMSCategory.DATA -> dataMessageUtils.handleDecryptedMessage(decryptedBytes, phoneNumber)
         }
     }
 

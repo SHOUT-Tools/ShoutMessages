@@ -2,7 +2,7 @@ package org.fossify.messages.models.shout
 
 import android.os.Build
 import org.gisa.shout.Constants
-import org.gisa.shout.services.UtilMisc.toHexStringWith
+import org.gisa.shout.services.UtilsMisc.toHexStringWith
 import org.gisa.shout.services.codec.BufferId
 
 /**
