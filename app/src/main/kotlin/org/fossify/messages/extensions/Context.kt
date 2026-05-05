@@ -109,6 +109,7 @@ import org.gisa.shout.services.events.EventUtils
 import org.gisa.shout.services.images.ImageUtils
 import org.gisa.shout.services.notifications.NotificationUtils
 import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
+import org.gisa.shout.services.retry.ResendUtils
 import org.gisa.shout.services.sending.OutgoingShoutUtils
 import org.gisa.shout.services.session.ShoutSessionUtils
 
@@ -192,8 +193,8 @@ val Context.decryptedMessageUtils
 val Context.loggingUtils
     get() = LoggingUtils(this)
 
-//val Context.resendUtils
-//    get() = RetrySendingUtils(this)
+val Context.resendUtils
+    get() = ResendUtils(this)
 
 val Context.outgoingShoutUtils
     get() = OutgoingShoutUtils(this)

@@ -24,20 +24,25 @@ import org.fossify.messages.models.Message
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.debugging.LoggingUtils
 import org.gisa.shout.services.codec.TransportDecodingUtils
+import org.gisa.shout.services.codec.seemsLikeResendRequest
 import org.gisa.shout.services.codec.seemsLikeShoutHandshake
 import org.gisa.shout.services.codec.seemsLikeShoutMessage
 import org.gisa.shout.services.content.handlers.IncomingHandshakeMessagesUtils
+import org.gisa.shout.services.retry.ResendUtils
 
 class SmsReceiver : BroadcastReceiver() {
 
     private lateinit var transportDecodingUtils: TransportDecodingUtils
     private lateinit var incomingHandshakeMessagesUtils: IncomingHandshakeMessagesUtils
+    private lateinit var resendUtils: ResendUtils
     private var loggingUtils: LoggingUtils? = null
+
 
     override fun onReceive(context: Context, intent: Intent) {
         this.transportDecodingUtils = context.transportDecodingUtils
         this.incomingHandshakeMessagesUtils = context.incomingHandshakeMessagesUtils
         this.loggingUtils = context.loggingUtils
+        this.resendUtils = context.resendUtils
 
         // TODO: Fine-tune this because it was rejecting legit SMS intents
 //        if (intent.action != "android.provider.Telephony.SMS_RECEIVED") {
@@ -144,6 +149,10 @@ class SmsReceiver : BroadcastReceiver() {
 
                     val phoneNumberString = phoneNumber.value
 
+                    if (message.seemsLikeResendRequest(context)) {
+                        handleRequestForResend(message, phoneNumberString)
+                    }
+
                     if (message.seemsLikeShoutHandshake(context)) {
                         handleShoutHandshake(message, phoneNumberString)
                         refreshMessages()
@@ -164,6 +173,12 @@ class SmsReceiver : BroadcastReceiver() {
     }
 
     val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+
+    private fun handleRequestForResend(message: Message, phoneNumber: String) {
+        coroutineScope.launch {
+            resendUtils.handleRequestForResend(message.body, phoneNumber)
+        }
+    }
 
     private fun handleShoutMessage(message: Message, phoneNumber: String, threadId: ThreadId) {
 

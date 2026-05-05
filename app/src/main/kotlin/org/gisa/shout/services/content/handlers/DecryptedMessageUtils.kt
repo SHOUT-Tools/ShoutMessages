@@ -70,7 +70,7 @@ class DecryptedMessageUtils(val context: Context) {
             threadId = threadId,
             phoneNumber = phoneNumber,
             session = session,     // The only time a blank session is OK is if we are still handshaking.
-            bufferId = bufferId
+            bufferId = bufferId     // This is used to manage relationship between message parts, placeholder, Shout
         )
 
         assignMessageToAppropriateHandler(payloadBytes, category, conversationRecord)
@@ -78,17 +78,15 @@ class DecryptedMessageUtils(val context: Context) {
 
     // TODO: DRY
 
-
     private suspend fun assignMessageToAppropriateHandler(decryptedBytes: ByteArray, category: ShoutSMSCategory, shoutConversation: ShoutConversationRecord) {
 
         when(category) {
             ShoutSMSCategory.CONTENT_COMPRESSED, ShoutSMSCategory.CONTENT_UNCOMPRESSED-> contentMessageUtils.handleDecryptedMessage(decryptedBytes, shoutConversation)
             ShoutSMSCategory.HANDSHAKE -> incomingHandshakeMessageUtils.handleDecryptedMessage(decryptedBytes, shoutConversation)
-            ShoutSMSCategory.RATCHET -> TODO("Ratchet not yet implemented")
+            ShoutSMSCategory.RATCHET -> { }     // TODO: Check if we can retire this enum case
             ShoutSMSCategory.ERROR -> errorMessageUtils.handleDecryptedMessage(decryptedBytes, shoutConversation)
             ShoutSMSCategory.DATA -> dataMessageUtils.handleDecryptedMessage(decryptedBytes, shoutConversation)
         }
     }
-
 
 }

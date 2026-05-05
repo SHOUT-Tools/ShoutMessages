@@ -5,11 +5,12 @@ import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.services.codec.BufferId
 
 
+
+// TODO: Retire this ungainly object in favor of phone number as sole session lookup key
 class ShoutConversationRecord(
     val threadId: ThreadId,
     val phoneNumber: String,
     val session: ShoutSession?,
-    val bufferId: BufferId
 ) {
 }
 
@@ -19,7 +20,6 @@ interface IDecryptedContentHandler {
     suspend fun handleDecryptedMessage(bytes: ByteArray, shoutConversation: ShoutConversationRecord) {
 
     }
-
     // TODO: Get phone number, participants, anything else? from thread
 
 }

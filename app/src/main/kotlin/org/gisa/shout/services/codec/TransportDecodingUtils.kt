@@ -8,8 +8,8 @@ import org.fossify.messages.extensions.deleteMessage
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.loggingUtils
-import org.fossify.messages.extensions.messagesDB
 import org.fossify.messages.extensions.reassemblyUtils
+import org.fossify.messages.extensions.resendUtils
 import org.fossify.messages.extensions.shoutMessagePartsDB
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutsDB
@@ -48,6 +48,14 @@ private const val SHOUT_HANDSHAKE_IDENTIFIER_LENGTH = 1
  *
  */
 
+fun Message.seemsLikeResendRequest(context: Context): Boolean {
+    return context.resendUtils.isResendRequest(this.body)
+}
+
+fun Message.seemsLikeRequestedResend(context: Context): Boolean {
+    return context.resendUtils.isRequestedResend(this.body)
+}
+
 fun Message.seemsLikeShoutHandshake(context: Context): Boolean {
     return context.incomingHandshakeMessagesUtils.isShoutHandshake(this.body)
 }
@@ -73,8 +81,6 @@ class TransportDecodingUtils(private val context: Context) {
     private val encryptionUtils = context.encryptionUtils
     private val decryptedMessageUtils = context.decryptedMessageUtils
     private val loggingUtils = context.loggingUtils
-
-
 
 
 
@@ -164,29 +170,29 @@ class TransportDecodingUtils(private val context: Context) {
     }
 
     // Creates blank initial message. Used in testing and message completion checks.
-    private fun createPlaceholder(phone: String, numParts: Int) {
+    private fun createPlaceholder(phoneNumber: String, numParts: Int, bufferId: BufferId) {
         // TODO: Fill this in based on below old placeholder
 
         val newPlaceholderShout = Shout(
-            id = TODO(),
-            body = TODO(),
-            type = TODO(),
+            id = 0,
+            body = "#",
+            type = Constants.MESSAGE_DIRECTION_INCOMING,
             status = TODO(),
-            participants = TODO(),
+            participants = arrayListOf(phoneNumber),
             date = UtilMisc.timestamp().toInt(),
-            read = TODO(),
+            read = false,
             threadId = TODO(),
-            isMMS = TODO(),
-            attachment = TODO(),
-            senderPhoneNumber = phone,
+            isMMS = false,
+            attachment = null,
+            senderPhoneNumber = phoneNumber,
             senderName = TODO(),
             isPlaceholder = true,
             numParts = numParts,
             senderPhotoUri = TODO(),
             subscriptionId = TODO(),
-            isScheduled = TODO(),
+            isScheduled = false,
             sessionId = TODO(),
-            bufferId = TODO()
+            bufferId = bufferId
         )
         shoutsDb.insertOrUpdate(newPlaceholderShout)
     }

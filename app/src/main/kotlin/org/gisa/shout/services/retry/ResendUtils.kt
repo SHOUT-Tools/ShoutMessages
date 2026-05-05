@@ -1,0 +1,68 @@
+package org.gisa.shout.services.retry
+
+import android.content.Context
+import android.util.Base64
+import org.fossify.messages.interfaces.ShoutMessagePartsDao
+import org.gisa.shout.models.ShoutMessagePart
+import org.gisa.shout.services.UtilMisc
+import org.gisa.shout.services.codec.BufferId
+import java.util.regex.Pattern
+
+class ResendUtils(context: Context) {
+
+    lateinit var messagePartsDb: ShoutMessagePartsDao
+
+    suspend fun handleRequestForResend(smsText: String, phoneNumber: String) {
+        val requestForDroppedParts = getRequestedPartsToResend(smsText) ?: throw Error("Could not parse resend request from $phoneNumber")
+        selectDroppedPartsFromDbAndResend(requestForDroppedParts, phoneNumber)
+    }
+
+    fun isResendRequest(rawText: String): Boolean {
+        val decodedBytes = Base64.decode(rawText, Base64.NO_WRAP)
+        val text = String(decodedBytes, Charsets.UTF_8)
+
+        if (!text.contains("R|")) {
+            return false
+        }
+
+        getRequestedPartsToResend(text.drop(2))?.also {
+            return true
+        }
+        return false
+    }
+
+    fun getRequestedPartsToResend(messageText: String): RequestedParts? {
+        val indices = ArrayList<Int?>()
+        val pattern = Pattern.compile("R\\|([0-9A-F]{2})([0-9A-F]{3,60})")
+        val matcher = pattern.matcher(messageText)
+        var bufferId = -1
+        if (matcher.find()) {
+            bufferId = UtilMisc.hexToInt(matcher.group(1))
+            val allIndices = matcher.group(2)
+            if (allIndices.length % 3 == 0) {
+                var i = 0
+                while (i <= allIndices.length - 3) {
+                    indices.add(UtilMisc.hexToInt(allIndices.substring(i, i + 3)))
+                    i += 3
+                }
+            }
+        }
+
+        return RequestedParts(bufferId, indices.mapNotNull { it })
+    }
+
+    fun selectDroppedPartsFromDbAndResend(requestedParts: RequestedParts, phoneNumber: String) {
+        for (index in requestedParts.indices) {
+            messagePartsDb.getMessagePart(requestedParts.bufferId, index)?.also {
+                queuePartForResending(it, phoneNumber)
+            }
+        }
+    }
+
+    fun queuePartForResending(part: ShoutMessagePart, phoneNumber: String) {
+        
+    }
+
+}
+
+data class RequestedParts(val bufferId: BufferId, val indices: List<Int>)
