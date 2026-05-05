@@ -7,7 +7,10 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import org.fossify.commons.models.PhoneNumber
 import org.fossify.commons.models.SimpleContact
+import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.getNameAndPhotoFromPhoneNumber
+import org.fossify.messages.extensions.getSessionId
+import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.messaging.MessagingUtils
 import org.fossify.messages.models.IChatMessage
 import org.fossify.messages.models.Message
@@ -73,19 +76,22 @@ data class Shout(
 
         fun createNewShout(
             plaintext: String,
-            shoutConversation: ShoutConversationRecord,
+            phoneNumber: String,
+            sessionId: ShoutSessionId,
+            isIncoming: Boolean,
             photoUri: String? = null,
             attachment: MessageAttachment? = null,
-            context: Context, isReceived: Boolean): Shout {
+            isPlaceholder: Boolean,
+            subId: Int?,
+            context: Context): Shout {
 
-            val phoneNumber = shoutConversation.phoneNumber
-            val threadId = shoutConversation.threadId
-            val sessionId = shoutConversation.session?.id ?: throw Error("No Shout session ID found for message from ${phoneNumber} in thread ${threadId}.")
-
-            val type = if (isReceived) Telephony.Sms.MESSAGE_TYPE_INBOX else Telephony.Sms.MESSAGE_TYPE_SENT
+            val type = if (isIncoming) Telephony.Sms.MESSAGE_TYPE_INBOX else Telephony.Sms.MESSAGE_TYPE_SENT
             val STATUS_COMPLETE = 0
             val participants = getParticipants(phoneNumber, context) as ArrayList<SimpleContact>
             val senderNumber = phoneNumber
+
+            val threadId = context.getThreadId(phoneNumber)
+
             val newShout = Shout(
                 id = 0, // In other words, autogenerate
                 body = plaintext,
@@ -101,8 +107,8 @@ data class Shout(
                 senderName = senderNumber,
                 senderPhotoUri = photoUri ?: "#",
                 isScheduled = false,
-                isPlaceholder = false,
-                subscriptionId = 0, // TODO: Figure out what to do with this
+                isPlaceholder = isPlaceholder,
+                subscriptionId = subId ?: context.getHandshakeSubId(phoneNumber),
                 bufferId = 0,
                 numParts = 0,
                 sessionId = sessionId

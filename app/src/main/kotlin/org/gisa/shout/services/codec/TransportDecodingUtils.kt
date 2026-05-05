@@ -52,10 +52,6 @@ fun Message.seemsLikeResendRequest(context: Context): Boolean {
     return context.resendUtils.isResendRequest(this.body)
 }
 
-fun Message.seemsLikeRequestedResend(context: Context): Boolean {
-    return context.resendUtils.isRequestedResend(this.body)
-}
-
 fun Message.seemsLikeShoutHandshake(context: Context): Boolean {
     return context.incomingHandshakeMessagesUtils.isShoutHandshake(this.body)
 }
@@ -63,7 +59,7 @@ fun Message.seemsLikeShoutHandshake(context: Context): Boolean {
 fun Message.seemsLikeShoutMessage(): Boolean {
     try {
         val potentialHeader = body.take(SHOUT_PREFIX_LENGTH_BASE64)
-        val decodedBytes = Base64.decode(potentialHeader, Base64.NO_WRAP)
+        val decodedBytes = Base64.decode(potentialHeader, NO_WRAP)
         val decodedText = String(decodedBytes, Charsets.UTF_8)
         return SHOUT_METADATA_REGEX.containsMatchIn(decodedText)
     }
@@ -137,7 +133,7 @@ class TransportDecodingUtils(private val context: Context) {
     // TODO: Move implementation details into ShoutTransportMeta
     fun getTransportMetaFromBody(body: String): ShoutTransportMeta? {
         val transportPrefix = body.take(SHOUT_PREFIX_LENGTH_BASE64)
-        val decoded = Base64.decode(transportPrefix, Base64.NO_WRAP)
+        val decoded = Base64.decode(transportPrefix, NO_WRAP)
         val ascii = String(decoded)
 
         return ShoutTransportMeta.fromString(ascii)
@@ -171,28 +167,16 @@ class TransportDecodingUtils(private val context: Context) {
 
     // Creates blank initial message. Used in testing and message completion checks.
     private fun createPlaceholder(phoneNumber: String, numParts: Int, bufferId: BufferId) {
-        // TODO: Fill this in based on below old placeholder
 
-        val newPlaceholderShout = Shout(
-            id = 0,
-            body = "#",
-            type = Constants.MESSAGE_DIRECTION_INCOMING,
-            status = TODO(),
-            participants = arrayListOf(phoneNumber),
-            date = UtilMisc.timestamp().toInt(),
-            read = false,
-            threadId = TODO(),
-            isMMS = false,
-            attachment = null,
-            senderPhoneNumber = phoneNumber,
-            senderName = TODO(),
-            isPlaceholder = true,
-            numParts = numParts,
-            senderPhotoUri = TODO(),
-            subscriptionId = TODO(),
-            isScheduled = false,
-            sessionId = TODO(),
-            bufferId = bufferId
+        val newPlaceholderShout = Shout.createNewShout(
+            plaintext = "#",
+            shoutConversation = TODO(),
+            isIncoming = true,
+            photoUri = TODO(),
+            attachment = TODO(),
+            isPlaceholder = TODO(),
+            subId = TODO(),
+            context = TODO()
         )
         shoutsDb.insertOrUpdate(newPlaceholderShout)
     }

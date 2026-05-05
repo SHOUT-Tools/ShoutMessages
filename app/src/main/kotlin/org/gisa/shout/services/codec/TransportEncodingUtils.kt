@@ -134,12 +134,20 @@ class TransportEncodingUtils(context: Context) {
     }
 
     private fun savePartsToDBForPotentialResending(parts: smsTexts, phoneNumber: String, bufferId: BufferId) {
-            // TODO: What else do we need here?
 
-            for (text in smsTexts) {
+            for (indexedText in smsTexts.withIndex()) {
+                val i = indexedText.index
+                val isConcludingPart: Boolean = (i == parts.count)
+
                 val newMessagePart = ShoutMessagePart(
-
+                    id = 0,
+                    bufferId = bufferId,
+                    index = i,
+                    direction = Constants.MESSAGE_DIRECTION_OUTGOING
+                    timestamp = UtilsMisc.timestamp()
                 )
+
+
             }
     }
 }

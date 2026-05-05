@@ -141,7 +141,15 @@ class OutgoingShoutUtils(val context: Context) {
             MessageAttachment(0, "image", attachments.toArrayList())
         }
 
-        val newShout = Shout.createNewShout(text, newShoutConversationRecord, null, messageAttachment, context, false)
+        val newShout = Shout.createNewShout(text,
+            newShoutConversationRecord,
+            false,
+            null,
+            messageAttachment,
+            false,
+            getSubId(standardizedPhoneNumber),
+            context)
+
         chatMessageUtils.updateDbWithNewShout(newShout) // So that the snippet updates too
     }
 
@@ -188,11 +196,7 @@ class OutgoingShoutUtils(val context: Context) {
         // TODO: Handshake validation.
 
         val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeIntoE164(address)
-
-        var subId = context.getHandshakeSubId(standardizedPhoneNumber)
-        if(subId == -1) {
-            subId = Settings.DEFAULT_SUBSCRIPTION_ID
-        }
+        val subId = getSubId(standardizedPhoneNumber)
 
         messagingUtils.sendSmsMessage(
             text = encodedHandshakeMessage,
@@ -204,6 +208,14 @@ class OutgoingShoutUtils(val context: Context) {
         // TODO: And update session snippet?
     }
 
+    private fun getSubId(phone: String): Int {
+        var subId = context.getHandshakeSubId(phone)
+        if(subId == -1) {
+            subId = Settings.DEFAULT_SUBSCRIPTION_ID
+        }
+        return subId
+
+    }
 
 
 
