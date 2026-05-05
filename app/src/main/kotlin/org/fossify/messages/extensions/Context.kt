@@ -111,6 +111,7 @@ import org.gisa.shout.services.notifications.NotificationUtils
 import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
 import org.gisa.shout.services.retry.ResendUtils
 import org.gisa.shout.services.sending.OutgoingShoutUtils
+import org.gisa.shout.services.sending.OutgoingTimeReleaseSmsSendUtils
 import org.gisa.shout.services.session.ShoutSessionUtils
 
 val Context.config: Config
@@ -198,6 +199,9 @@ val Context.resendUtils
 
 val Context.outgoingShoutUtils
     get() = OutgoingShoutUtils(this)
+
+val Context.outgoingSmsQueueUtils
+    get() = OutgoingTimeReleaseSmsSendUtils(this)
 
 val Context.keyAgreementUtils
     get() = KeyAgreementUtils(this)

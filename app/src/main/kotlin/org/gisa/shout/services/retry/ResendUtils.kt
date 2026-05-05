@@ -2,15 +2,24 @@ package org.gisa.shout.services.retry
 
 import android.content.Context
 import android.util.Base64
+import org.fossify.messages.extensions.outgoingShoutUtils
+import org.fossify.messages.extensions.shoutMessagePartsDB
 import org.fossify.messages.interfaces.ShoutMessagePartsDao
 import org.gisa.shout.models.ShoutMessagePart
 import org.gisa.shout.services.UtilMisc
 import org.gisa.shout.services.codec.BufferId
+import org.gisa.shout.services.sending.OutgoingShoutUtils
+import org.gisa.shout.services.sending.OutgoingTimeReleaseSmsSendUtils
 import java.util.regex.Pattern
+
+
+// TODO: Make sure our chunks are kept in the DB when sending. Then they should be easy to reconstitute
 
 class ResendUtils(context: Context) {
 
-    lateinit var messagePartsDb: ShoutMessagePartsDao
+    var messagePartsDb: ShoutMessagePartsDao = context.shoutMessagePartsDB
+    var outgoingShoutUtils: OutgoingShoutUtils = context.outgoingShoutUtils
+    var outgoingTimeReleaseSmsSendUtils: OutgoingTimeReleaseSmsSendUtils = context.outgoingSmsQueueUtils
 
     suspend fun handleRequestForResend(smsText: String, phoneNumber: String) {
         val requestForDroppedParts = getRequestedPartsToResend(smsText) ?: throw Error("Could not parse resend request from $phoneNumber")
@@ -31,7 +40,7 @@ class ResendUtils(context: Context) {
         return false
     }
 
-    fun getRequestedPartsToResend(messageText: String): RequestedParts? {
+    fun getRequestedPartsToResend(messageText: String): RequestedParts {
         val indices = ArrayList<Int?>()
         val pattern = Pattern.compile("R\\|([0-9A-F]{2})([0-9A-F]{3,60})")
         val matcher = pattern.matcher(messageText)
@@ -59,8 +68,19 @@ class ResendUtils(context: Context) {
         }
     }
 
+    fun buildResendRequest(bufferId: Int, missingParts: MutableList<Int?>): String {
+        var message = String.format("R|%02X", bufferId)
+        for (partIdx in missingParts) {
+            message += String.format("%03X", partIdx)
+        }
+        return message
+    }
+
     fun queuePartForResending(part: ShoutMessagePart, phoneNumber: String) {
-        
+        // TODO: Anything else necessary here for processing the parts? They should be ready to go.
+
+
+        outgoingShoutUtils.queueMessagesForTimeReleaseSending(part, phoneNumber)
     }
 
 }

@@ -61,6 +61,8 @@ class TransportEncodingUtils(context: Context) {
             Base64.encodeToString(it, Base64.NO_WRAP)
         }
 
+        savePartsToDBForPotentialResending(sendableTexts, phoneNumber)
+
         return sendableTexts
     }
 
@@ -131,4 +133,13 @@ class TransportEncodingUtils(context: Context) {
         return chunks.size + 1
     }
 
+    private fun savePartsToDBForPotentialResending(parts: smsTexts, phoneNumber: String, bufferId: BufferId) {
+            // TODO: What else do we need here?
+
+            for (text in smsTexts) {
+                val newMessagePart = ShoutMessagePart(
+
+                )
+            }
+    }
 }

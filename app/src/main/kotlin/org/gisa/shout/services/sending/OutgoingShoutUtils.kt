@@ -20,16 +20,15 @@ import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.toArrayList
 import org.fossify.messages.models.MessageAttachment
+import org.gisa.shout.models.ShoutMessagePart
 import org.gisa.shout.models.ShoutSession
 
 
 /**
  * These functions add Shoutified encrypted text and data and control messages to the default sending functions in Messaging.
  *
- * TODO: Handle attachments sent by user.
- * TODO: For resending we should be able to save as Message Parts, right? Or is that not recreated until the resend request?
  * TODO: Compression
- * TODO: Request resends.
+ * TODO: Make sure all outgoing message parts are being saved in DB
  */
 
 class OutgoingShoutUtils(val context: Context) {
@@ -95,6 +94,8 @@ class OutgoingShoutUtils(val context: Context) {
                 phoneNumber
             )
 
+            // TODO: Queue these into 5-second delay using time release utils
+
             for (smsText in textAsSMSParts) {
 
                 messagingUtils.sendSmsMessage(
@@ -115,7 +116,6 @@ class OutgoingShoutUtils(val context: Context) {
 
         // TODO: If a Shout failed to send, show in UI with, e.g., error badge and greyed-out block
 
-
         if (text.isNotEmpty()) {
             insertNewShoutForSentChatMessage(text, threadId, phoneNumber, session, attachments)
         }
@@ -134,7 +134,6 @@ class OutgoingShoutUtils(val context: Context) {
             standardizedPhoneNumber,
             session
         )
-
 
         val messageAttachment = if (attachments == null || attachments.isEmpty()) {
             null
@@ -204,6 +203,7 @@ class OutgoingShoutUtils(val context: Context) {
 
         // TODO: And update session snippet?
     }
+
 
 
 
