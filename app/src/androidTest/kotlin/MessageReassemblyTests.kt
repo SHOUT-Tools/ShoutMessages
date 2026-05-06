@@ -7,9 +7,9 @@ import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import org.fossify.messages.extensions.shoutMessagePartsDB
 import org.fossify.messages.interfaces.ShoutMessagePartsDao
 import org.gisa.shout.Constants
-import org.gisa.shout.services.UtilMisc
+import org.gisa.shout.utils.UtilMisc
 import org.gisa.shout.models.ShoutMessagePart
-import org.gisa.shout.services.codec.ReassemblyUtils
+import org.gisa.shout.utils.codec.ReassemblyUtils
 import org.junit.After
 import org.junit.Assert
 import org.junit.Before

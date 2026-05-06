@@ -193,7 +193,6 @@ dependencies {
     implementation(libs.operator.ecdh)
     implementation(libs.aesandroid)
     implementation(libs.unishox2android)
-//    implementation("org.bouncycastle:bcprov-jdk15to18:1.83")
 
     // Testing
 
@@ -210,11 +209,13 @@ dependencies {
     // Import the Firebase BoM
     implementation(platform(libs.firebase.bom))
 
-    // When using the BoM, you don't specify versions in Firebase library dependencies
-
     // Add the dependency for the Firebase SDK for Google Analytics
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.crashlytics)
+
+    implementation(libs.work.runtime)
+    implementation(libs.work.runtime.ktx)
+
 
     implementation("net.zetetic:sqlcipher-android:4.12.0@aar")
     implementation("androidx.sqlite:sqlite:2.6.2")
@@ -229,10 +230,6 @@ dependencies {
     androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
     androidTestImplementation("androidx.test.espresso:espresso-intents:3.5.1")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.10.0")
-
-//    annotationProcessor("org.greenrobot:eventbus-annotation-processor:3.3.1")
-
-
 
 
 }

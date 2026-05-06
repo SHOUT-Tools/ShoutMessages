@@ -6,8 +6,8 @@ import androidx.room.PrimaryKey
 import org.fossify.messages.models.shout.ShoutOngoingStatus
 import org.fossify.messages.models.shout.ShoutTransportMeta
 import org.gisa.shout.Constants
-import org.gisa.shout.services.UtilsMisc
-import org.gisa.shout.services.UtilsMisc.toHexStringWith
+import org.gisa.shout.utils.UtilsMisc
+import org.gisa.shout.utils.UtilsMisc.toHexStringWith
 import java.text.MessageFormat
 
 @Entity(tableName = "message_parts")

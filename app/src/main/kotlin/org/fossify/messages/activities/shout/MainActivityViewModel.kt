@@ -18,9 +18,9 @@ import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.models.Conversation
 import org.gisa.shout.debugging.LoggingUtils
 import org.gisa.shout.models.ShoutSession
-import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
-import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
-import org.gisa.shout.services.session.ShoutSessionUtils
+import org.gisa.shout.utils.content.handlers.OutgoingHandshakeUtils
+import org.gisa.shout.utils.phone.StandardizedPhoneNumberUtils
+import org.gisa.shout.utils.session.ShoutSessionUtils
 
 class MainActivityViewModel: ViewModel() {
     lateinit var sessionsDb: ShoutSessionsDao

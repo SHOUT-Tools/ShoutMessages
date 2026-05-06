@@ -21,11 +21,6 @@ import android.telephony.SmsManager
 import android.telephony.SmsMessage
 import android.telephony.SubscriptionInfo
 import android.text.TextUtils
-import android.text.format.DateUtils
-import android.text.format.DateUtils.FORMAT_NO_YEAR
-import android.text.format.DateUtils.FORMAT_SHOW_DATE
-import android.text.format.DateUtils.FORMAT_SHOW_TIME
-import android.util.Log
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.KeyEvent
@@ -56,10 +51,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withContext
 import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.commons.dialogs.FeatureLockedDialog
 import org.fossify.commons.dialogs.PermissionRequiredDialog
@@ -70,8 +62,6 @@ import org.fossify.commons.extensions.applyColorFilter
 import org.fossify.commons.extensions.beGone
 import org.fossify.commons.extensions.beVisible
 import org.fossify.commons.extensions.beVisibleIf
-import org.fossify.commons.extensions.darkenColor
-import org.fossify.commons.extensions.formatDate
 import org.fossify.commons.extensions.getBottomNavigationBackgroundColor
 import org.fossify.commons.extensions.getContrastColor
 import org.fossify.commons.extensions.getFilenameFromUri
@@ -218,9 +208,9 @@ import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.handshake.HandshakeEvent
-import org.gisa.shout.services.codec.TransportDecodingUtils
-import org.gisa.shout.services.codec.TransportEncodingUtils
-import org.gisa.shout.services.images.ImageUtils
+import org.gisa.shout.utils.codec.TransportDecodingUtils
+import org.gisa.shout.utils.codec.TransportEncodingUtils
+import org.gisa.shout.utils.images.ImageUtils
 
 
 class ThreadActivity : SimpleActivity() {

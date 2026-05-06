@@ -2,8 +2,8 @@ package org.fossify.messages.models.shout
 
 import android.os.Build
 import org.gisa.shout.Constants
-import org.gisa.shout.services.UtilsMisc.toHexStringWith
-import org.gisa.shout.services.codec.BufferId
+import org.gisa.shout.utils.UtilsMisc.toHexStringWith
+import org.gisa.shout.utils.codec.BufferId
 
 /**
  * Shout Transport-Level Metadata

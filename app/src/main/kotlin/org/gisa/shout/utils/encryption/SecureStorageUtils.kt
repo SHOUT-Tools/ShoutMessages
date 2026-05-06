@@ -1,0 +1,46 @@
+package org.gisa.shout.utils.encryption
+
+import android.content.Context
+import org.gisa.shout.handshake.Keystore
+import org.gisa.shout.models.ShoutSessionId
+import org.operatorfoundation.madh.Curve25519KeyPair
+import org.operatorfoundation.madh.Curve25519PublicKey
+
+class SecureStorageUtils(val context: Context) {
+
+    fun putLongtermKeypairForConvo(keyPair: Curve25519KeyPair, sessionId: ShoutSessionId, address: String): Keystore{
+        return try {
+            Keystore(
+                sessionId = sessionId,
+                address = address,
+                publicKey = keyPair.publicKey.bytes,
+                privateKey = keyPair.privateKey.bytes,
+            ).also {
+                it.save(context)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            throw e
+        }
+    }
+
+    fun getLongtermLocalPublicKeyForConvo(sessionId: ShoutSessionId): Curve25519PublicKey {
+        return Keystore.get(context, sessionId)?.run {
+            Curve25519PublicKey(this.publicKey!!)
+        } ?: throw Exception("Cannot find keystore for session id: $sessionId")
+    }
+
+    fun getLongtermRemotePublicKeyForConvo(sessionId: ShoutSessionId): Curve25519PublicKey {
+        return Keystore.get(context, sessionId)?.run {
+            Curve25519PublicKey(this.remotePublicKey!!)
+        } ?: throw Exception("Cannot find keystore for session id: $sessionId")
+    }
+
+    fun putLongtermRemotePublicKeyForConvo(publicKey: Curve25519PublicKey, sessionId: ShoutSessionId) {
+        Keystore.get(context, sessionId)?.let {
+            it.remotePublicKey = publicKey.bytes
+            it.update(context)
+        } ?: throw Exception("Cannot find keystore for session id: $sessionId")
+    }
+
+}

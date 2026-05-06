@@ -14,7 +14,7 @@ import org.fossify.messages.messaging.MessagingUtils
 import org.fossify.messages.models.IChatMessage
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.MessageAttachment
-import org.gisa.shout.services.UtilsMisc
+import org.gisa.shout.utils.UtilsMisc
 
 @Entity(tableName = "shouts")
 

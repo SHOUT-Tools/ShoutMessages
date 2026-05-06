@@ -1,0 +1,23 @@
+package org.gisa.shout.utils.content.handlers
+
+import org.fossify.messages.models.shout.ThreadId
+import org.gisa.shout.models.ShoutSession
+
+
+// TODO: Retire this ungainly object in favor of phone number as sole session lookup key
+class ShoutConversationRecord(
+    val threadId: ThreadId,
+    val phoneNumber: String,
+    val session: ShoutSession?,
+) {
+}
+
+interface IDecryptedContentHandler {
+
+    // TODO: Add fields as needed. Anything else that can't be derived from threadId?
+    suspend fun handleDecryptedMessage(bytes: ByteArray, phoneNumber: String) {
+
+    }
+    // TODO: Get phone number, participants, anything else? from thread
+
+}

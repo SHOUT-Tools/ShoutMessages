@@ -93,9 +93,9 @@ import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.debugging.LoggingUtils
 import org.gisa.shout.dialogs.BottomSheetSmsDefault
-import org.gisa.shout.services.events.EventUtils
-import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
-import org.gisa.shout.services.session.ShoutSessionUtils
+import org.gisa.shout.utils.events.EventUtils
+import org.gisa.shout.utils.phone.StandardizedPhoneNumberUtils
+import org.gisa.shout.utils.session.ShoutSessionUtils
 
 
 

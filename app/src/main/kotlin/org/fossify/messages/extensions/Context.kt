@@ -1,7 +1,7 @@
 package org.fossify.messages.extensions
 
 import android.Manifest
-import org.gisa.shout.services.encryption.KeyAgreementUtils
+import org.gisa.shout.utils.encryption.KeyAgreementUtils
 import android.annotation.SuppressLint
 import android.app.Application
 import android.content.ContentResolver
@@ -77,7 +77,7 @@ import org.fossify.messages.interfaces.MessagesDao
 import org.fossify.messages.interfaces.ShoutAttachmentsDao
 import org.fossify.messages.messaging.MessagingUtils
 import org.fossify.messages.messaging.MessagingUtils.Companion.ADDRESS_SEPARATOR
-import org.gisa.shout.services.codec.TransportDecodingUtils
+import org.gisa.shout.utils.codec.TransportDecodingUtils
 import org.fossify.messages.messaging.SmsSender
 import org.fossify.messages.models.Attachment
 import org.fossify.messages.models.Conversation
@@ -94,25 +94,25 @@ import org.fossify.messages.interfaces.ShoutMessagePartsDao
 import org.gisa.shout.debugging.LoggingUtils
 import org.gisa.shout.handshake.Keystore
 import org.gisa.shout.models.ShoutSessionId
-import org.gisa.shout.services.codec.TransportEncodingUtils
-import org.gisa.shout.services.codec.ReassemblyUtils
-import org.gisa.shout.services.content.handlers.DecryptedMessageUtils
-import org.gisa.shout.services.encryption.EncryptionUtils
-import org.gisa.shout.services.encryption.KeyHelpers
-import org.gisa.shout.services.content.handlers.ChatMessageUtils
-import org.gisa.shout.services.content.handlers.DataMessageUtils
-import org.gisa.shout.services.content.handlers.ErrorMessageUtils
-import org.gisa.shout.services.content.handlers.IncomingHandshakeMessagesUtils
-import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
-import org.gisa.shout.services.encryption.SecureStorageUtils
-import org.gisa.shout.services.events.EventUtils
-import org.gisa.shout.services.images.ImageUtils
-import org.gisa.shout.services.notifications.NotificationUtils
-import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
-import org.gisa.shout.services.retry.ResendUtils
-import org.gisa.shout.services.sending.OutgoingShoutUtils
-import org.gisa.shout.services.sending.OutgoingTimeReleaseSmsSendUtils
-import org.gisa.shout.services.session.ShoutSessionUtils
+import org.gisa.shout.utils.codec.TransportEncodingUtils
+import org.gisa.shout.utils.codec.ReassemblyUtils
+import org.gisa.shout.utils.content.handlers.DecryptedMessageUtils
+import org.gisa.shout.utils.encryption.EncryptionUtils
+import org.gisa.shout.utils.encryption.KeyHelpers
+import org.gisa.shout.utils.content.handlers.ChatMessageUtils
+import org.gisa.shout.utils.content.handlers.DataMessageUtils
+import org.gisa.shout.utils.content.handlers.ErrorMessageUtils
+import org.gisa.shout.utils.content.handlers.IncomingHandshakeMessagesUtils
+import org.gisa.shout.utils.content.handlers.OutgoingHandshakeUtils
+import org.gisa.shout.utils.encryption.SecureStorageUtils
+import org.gisa.shout.utils.events.EventUtils
+import org.gisa.shout.utils.images.ImageUtils
+import org.gisa.shout.utils.notifications.NotificationUtils
+import org.gisa.shout.utils.phone.StandardizedPhoneNumberUtils
+import org.gisa.shout.utils.retry.ResendUtils
+import org.gisa.shout.utils.sending.OutgoingShoutUtils
+import org.gisa.shout.utils.sending.OutgoingTimeReleaseSmsSendUtils
+import org.gisa.shout.utils.session.ShoutSessionUtils
 
 val Context.config: Config
     get() = Config.newInstance(applicationContext)

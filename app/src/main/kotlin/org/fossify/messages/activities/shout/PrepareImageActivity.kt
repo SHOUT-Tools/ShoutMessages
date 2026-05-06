@@ -18,10 +18,9 @@ import org.fossify.commons.extensions.viewBinding
 import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.databinding.ActivityPrepareImageBinding
-import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants
-import org.gisa.shout.services.codec.TransportEncodingUtils
-import org.gisa.shout.services.images.ImageUtils
+import org.gisa.shout.utils.codec.TransportEncodingUtils
+import org.gisa.shout.utils.images.ImageUtils
 
 class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListener {
 
