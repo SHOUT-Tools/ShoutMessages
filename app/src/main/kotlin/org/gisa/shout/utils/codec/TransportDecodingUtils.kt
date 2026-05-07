@@ -25,10 +25,7 @@ import org.gisa.shout.utils.misc.TimeUtils
 
 typealias BufferId = Int
 typealias Ciphertext = String
-
-
 typealias SendableShoutString = String
-
 
 
 private val SHOUT_METADATA_REGEX = Regex("[||\\]][0-9A-F]{5}")
@@ -88,7 +85,12 @@ class TransportDecodingUtils(private val context: Context) {
             val messagePayload = getMessagePayloadFromBody(message.body)
 
             val newMessagePart = createMessagePart(transportMeta, messagePayload) ?: throw Exception("Trouble creating a message part")
-            messagePartsDb.insertOrUpdate(newMessagePart)
+            if (!isDuplicate(newMessagePart)) {
+                messagePartsDb.insertOrUpdate(newMessagePart)
+            }
+            else {
+                return
+            }
 
             val bufferId = newMessagePart.bufferId // Parent ID for the set of all parts we are trying to reassemble
             var completionState: ShoutMessageCompletionStatus? = null
@@ -97,7 +99,7 @@ class TransportDecodingUtils(private val context: Context) {
                 createMessageBuffer(newMessagePart)
             }
             else {
-                updateMessageBufferBecausePartCameIn(newMessagePart.bufferId)
+                updateMessageBufferBecauseSuccessivePartCameIn(newMessagePart.bufferId)
             }
 
             if (newMessagePart.potentiallyCompletesShoutMessage()) {
@@ -126,13 +128,13 @@ class TransportDecodingUtils(private val context: Context) {
         }
     }
 
-    private fun handleIncompleteMessage(bufferId: BufferId) {
+    private suspend fun handleIncompleteMessage(bufferId: BufferId) {
         requestAnyMissingMessageParts(bufferId)
     }
 
-    private fun requestAnyMissingMessageParts(bufferId: BufferId) {
-        updateMessageBufferForLatestRequestMade()
+    private suspend fun requestAnyMissingMessageParts(bufferId: BufferId) {
         TODO("Retry protocol not yet implemented")
+        updateMessageBufferForLatestRequestMade(bufferId)
     }
 
     private fun getCompletionStatus(bufferId: BufferId): ShoutMessageCompletionStatus {
@@ -168,10 +170,7 @@ class TransportDecodingUtils(private val context: Context) {
 
     fun decryptReassembledString(completeEncryptedString: String, sessionId: ShoutSessionId, address: String): ByteArray {
         val allEncryptedBytes = Base64.decode(completeEncryptedString, NO_WRAP)
-
-        val ciphertext = allEncryptedBytes
-
-        val decryptedBytes = encryptionUtils.decrypt(ciphertext, address)
+        val decryptedBytes = encryptionUtils.decrypt(allEncryptedBytes, address)
         return decryptedBytes.bytes
     }
 
@@ -181,10 +180,11 @@ class TransportDecodingUtils(private val context: Context) {
         bufferDb.insertOrUpdate(messagePart.toBuffer())
     }
 
-    private suspend fun updateMessageBufferBecausePartCameIn(bufferId: BufferId) {
+    private suspend fun updateMessageBufferBecauseSuccessivePartCameIn(bufferId: BufferId) {
         val oldBuffer = bufferDb.getBuffer(bufferId)
         oldBuffer?.also {
             it.tsLatestPartReceived = TimeUtils.getTimestampNow().toInt()
+            it.numPartsReceived += 1
             bufferDb.insertOrUpdate(it)
         } ?: throw Error("Couldn't find existing message buffer for arriving part")
     }
@@ -230,6 +230,14 @@ class TransportDecodingUtils(private val context: Context) {
 
     suspend fun deleteDecodedSMSMessage(message: Message) {
         context.deleteMessage(message.id, false)
+    }
+
+    suspend fun isDuplicate(newMessagePart: ShoutMessagePart): Boolean {
+        val partWeAlreadyHave = messagePartsDb.getMessagePart(newMessagePart.bufferId, newMessagePart.index)
+        partWeAlreadyHave?.also {
+            return true
+        }
+        return false
     }
 
 }
