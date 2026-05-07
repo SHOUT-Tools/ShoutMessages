@@ -24,7 +24,7 @@ body:
       description: "Which app version were you using when you found the bug?"
       placeholder: "x.x.x - Go to App Main Menu > About > Version."
     validations:
-      required: false
+      required: true
 
   - type: input
     id: device-os-info
@@ -34,7 +34,7 @@ body:
         What operating system and version were you using when you encounter the bug?
       placeholder: "Example: Android 12 / LineageOS 18.1"
     validations:
-      required: false
+      required: true
 
   - type: input
     id: device-model-info
@@ -44,7 +44,7 @@ body:
         What device model were you using when you encountered the bug?
       placeholder: "Example: Pixel 8 Pro / Samsung Galaxy S20"
     validations:
-      required: false
+      required: true
 
   - type: input
     id: sim-card-situation
