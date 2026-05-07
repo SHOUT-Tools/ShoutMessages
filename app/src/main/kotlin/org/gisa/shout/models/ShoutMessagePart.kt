@@ -6,14 +6,16 @@ import androidx.room.PrimaryKey
 import org.fossify.messages.models.shout.ShoutOngoingStatus
 import org.fossify.messages.models.shout.ShoutTransportMeta
 import org.gisa.shout.Constants
-import org.gisa.shout.utils.UtilsMisc
-import org.gisa.shout.utils.UtilsMisc.toHexStringWith
+import org.gisa.shout.utils.misc.UtilsMisc
+import org.gisa.shout.utils.misc.UtilsMisc.toHexStringWith
 import java.text.MessageFormat
 
 @Entity(tableName = "message_parts")
 data class ShoutMessagePart(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
+
+    // TODO: DB relationship here
 
     @ColumnInfo(name = "buffer_id")
     val bufferId: Int,   // Two-character hex bytes to associate it with other parts of the same message.
@@ -75,10 +77,6 @@ data class ShoutMessagePart(
         return UtilsMisc.printDateTime(this.timestamp)
     }
 
-    fun shouldCreatePlaceholder(): Boolean {
-        return index == 0 && !this.concludesMessage && !this.isResend
-    }
-
     val toReadyToSendString: String
         get() = this.toMetadataString() + this.content
 
@@ -99,5 +97,16 @@ data class ShoutMessagePart(
         return this.concludesMessage
     }
 
+    fun shouldCreateMessageBuffer(): Boolean {
+        return index == 0 && !this.concludesMessage // TODO: And is not resend
+    }
+
+    fun toBuffer(): ShoutMessageBuffer {
+        return ShoutMessageBuffer(
+            id = bufferId.toLong(),
+            tsCreated = timestamp.toInt(),
+            tsLatestPartReceived = timestamp.toInt()
+        )
+    }
 
 }

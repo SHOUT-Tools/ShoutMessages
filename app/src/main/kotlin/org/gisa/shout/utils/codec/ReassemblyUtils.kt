@@ -1,12 +1,15 @@
 package org.gisa.shout.utils.codec
 
 import android.content.Context
+import org.fossify.messages.extensions.shoutMessageBufferDB
 import org.fossify.messages.extensions.shoutMessagePartsDB
+import org.fossify.messages.interfaces.ShoutMessageBufferDao
 import org.fossify.messages.interfaces.ShoutMessagePartsDao
 import org.gisa.shout.Constants
-import org.gisa.shout.utils.UtilsMisc
+import org.gisa.shout.utils.misc.UtilsMisc
 import org.gisa.shout.models.ShoutMessageCompletionStatus
 import org.gisa.shout.models.ShoutMessagePart
+import org.gisa.shout.utils.misc.TimeUtils
 
 /**
  * Utilities for splitting and reassembling messages, and checking completion state.
@@ -15,7 +18,7 @@ import org.gisa.shout.models.ShoutMessagePart
  */
 
 class ReassemblyUtils(val context: Context) {
-    var messagePartsDb: ShoutMessagePartsDao = context.shoutMessagePartsDB
+    val messagePartsDb: ShoutMessagePartsDao = context.shoutMessagePartsDB
 
     // Reassembly
     fun checkForCompletion(messageId: BufferId): ShoutMessageCompletionStatus {
@@ -57,7 +60,7 @@ class ReassemblyUtils(val context: Context) {
     }
 
     private fun getCutoffTime(): Long {
-        return UtilsMisc.timestamp() - 60 * Constants.INCOMING_SMS_RECENT_MINS // Received in last 10 minutes
+        return TimeUtils.getTimestampNow() - 60 * Constants.INCOMING_SMS_RECENT_MINS // Received in last 10 minutes
     }
 
     fun reassemblePayloadStringFromParts(bufferId: BufferId): String? {

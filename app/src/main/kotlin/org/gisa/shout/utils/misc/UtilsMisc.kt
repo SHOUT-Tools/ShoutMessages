@@ -1,4 +1,4 @@
-package org.gisa.shout.utils
+package org.gisa.shout.utils.misc
 
 import android.Manifest
 import android.app.Activity
@@ -21,10 +21,7 @@ import java.util.Random
 
 object UtilsMisc {
 
-    fun timestamp(): Long {
-        // Return: time in seconds
-        return System.currentTimeMillis() / 1000L
-    }
+
 
     fun isoDate(): String {
         val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
@@ -42,7 +39,7 @@ object UtilsMisc {
     }
 
     fun printTimeSince(timestamp: Long): String {
-        val secondsSince: Long = timestamp() - timestamp
+        val secondsSince: Long = getTimestampNow() - timestamp
         val minutes = secondsSince.toInt() / 60
         val hours = minutes / 60
         val days = hours / 24

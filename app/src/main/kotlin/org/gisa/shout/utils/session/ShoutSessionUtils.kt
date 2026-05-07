@@ -15,7 +15,7 @@ import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.Conversation
 import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
-import org.gisa.shout.utils.UtilsMisc
+import org.gisa.shout.utils.misc.UtilsMisc
 import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
@@ -112,7 +112,7 @@ class ShoutSessionUtils(val context: Context) {
 
         val newSession = ShoutSession(
             id = null,
-            createdAt = UtilsMisc.timestamp().toInt(),
+            createdAt = UtilsMisc.getTimestampNow().toInt(),
             localUserIsInviter = isInviter,
             invitationHash = invitationHash,
             localSessionNonce = localSessionNonce.bytes,

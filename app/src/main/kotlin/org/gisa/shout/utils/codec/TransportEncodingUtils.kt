@@ -7,7 +7,7 @@ import org.fossify.messages.models.shout.ShoutOngoingStatus
 import org.fossify.messages.models.shout.ShoutTransportMeta
 import org.gisa.shout.Constants
 import org.gisa.shout.Constants.MAX_CONTENT_BYTES_PER_PART
-import org.gisa.shout.utils.UtilsMisc
+import org.gisa.shout.utils.misc.UtilsMisc
 import org.gisa.shout.models.ShoutMessagePart
 import org.gisa.shout.utils.codec.models.ContentMeta
 import org.gisa.shout.utils.content.handlers.ShoutSMSCategory
@@ -116,7 +116,7 @@ class TransportEncodingUtils(context: Context) {
             messageId.toLong(),
             bufferId = 0, // TODO: Generate incrementing buffer IDs
             concludesMessage = false,
-            timestamp = UtilsMisc.timestamp(),
+            timestamp = UtilsMisc.getTimestampNow(),
             index = 0,
             content = ciphertext,
             direction = Constants.MESSAGE_DIRECTION_OUTGOING,
@@ -145,7 +145,7 @@ class TransportEncodingUtils(context: Context) {
                     bufferId = bufferId,
                     index = i,
                     direction = Constants.MESSAGE_DIRECTION_OUTGOING,
-                    timestamp = UtilsMisc.timestamp(),
+                    timestamp = UtilsMisc.getTimestampNow(),
                     concludesMessage = isConcludingPart,
                     phone = phoneNumber
                 )

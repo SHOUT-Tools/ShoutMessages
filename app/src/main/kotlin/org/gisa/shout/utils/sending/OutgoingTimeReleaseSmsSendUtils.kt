@@ -26,16 +26,17 @@ class OutgoingTimeReleaseSmsSendUtils(val context: Context) {
     suspend fun queueTextsForSending(smsTexts: List<String>, phoneNumber: String) {
         withContext(Dispatchers.IO) {
 
-        for (smsText in smsTexts) {
+            for (smsText in smsTexts) {
 
-            delay(secondsTimeDelayBetweenSends * 1000)
-            messagingUtils.sendSmsMessage(
-                text = smsText,
-                addresses = setOf(phoneNumber),
-                subId = context.getHandshakeSubId(phoneNumber),
-                requireDeliveryReport = settings.deliveryReports,
-                messageId = null
-            )
+                delay(secondsTimeDelayBetweenSends * 1000)
+                messagingUtils.sendSmsMessage(
+                    text = smsText,
+                    addresses = setOf(phoneNumber),
+                    subId = context.getHandshakeSubId(phoneNumber),
+                    requireDeliveryReport = settings.deliveryReports,
+                    messageId = null
+                )
+            }
         }
     }
 

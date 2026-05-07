@@ -14,7 +14,7 @@ import org.fossify.messages.messaging.MessagingUtils
 import org.fossify.messages.models.IChatMessage
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.MessageAttachment
-import org.gisa.shout.utils.UtilsMisc
+import org.gisa.shout.utils.misc.UtilsMisc
 
 @Entity(tableName = "shouts")
 
@@ -35,9 +35,7 @@ data class Shout(
     @ColumnInfo(name = "sender_photo_uri") override val senderPhotoUri: String,
     @ColumnInfo(name = "subscription_id") override var subscriptionId: Int,
     @ColumnInfo(name = "is_scheduled") override var isScheduled: Boolean = false,
-    @ColumnInfo(name= "buffer_id") var bufferId: Int?,
-    @ColumnInfo(name= "is_placeholder") var isPlaceholder: Boolean = false,
-    @ColumnInfo(name= "num_parts") var numParts: Int?
+    @ColumnInfo(name= "buffer_id") var bufferId: Int?
 
     ) : IChatMessage {
 
@@ -79,7 +77,6 @@ data class Shout(
             isIncoming: Boolean,
             photoUri: String? = null,
             attachment: MessageAttachment? = null,
-            isPlaceholder: Boolean,
             subId: Int?,
             context: Context): Shout {
 
@@ -96,7 +93,7 @@ data class Shout(
                 type = type,
                 status = STATUS_COMPLETE,
                 participants = participants,
-                date = UtilsMisc.timestamp().toInt(),
+                date = UtilsMisc.getTimestampNow().toInt(),
                 read = false,
                 threadId = threadId,
                 isMMS = false,
@@ -105,7 +102,6 @@ data class Shout(
                 senderName = senderNumber,
                 senderPhotoUri = photoUri ?: "#",
                 isScheduled = false,
-                isPlaceholder = isPlaceholder,
                 subscriptionId = subId ?: context.getHandshakeSubId(phoneNumber),
                 bufferId = 0,
                 numParts = 0,

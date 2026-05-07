@@ -6,7 +6,7 @@ import org.fossify.messages.extensions.outgoingShoutUtils
 import org.fossify.messages.extensions.outgoingSmsQueueUtils
 import org.fossify.messages.extensions.shoutMessagePartsDB
 import org.fossify.messages.interfaces.ShoutMessagePartsDao
-import org.gisa.shout.utils.UtilsMisc
+import org.gisa.shout.utils.misc.UtilsMisc
 import org.gisa.shout.utils.codec.BufferId
 import org.gisa.shout.utils.sending.OutgoingShoutUtils
 import org.gisa.shout.utils.sending.OutgoingTimeReleaseSmsSendUtils
