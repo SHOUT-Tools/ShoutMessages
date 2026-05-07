@@ -46,6 +46,20 @@ body:
     validations:
       required: false
 
+  - type: input
+    id: sim-card-situation
+    attributes:
+      label: Do you have multiple SIM cards?
+      description: |
+        Does your phone have multiple SIM cards?
+
+  - type: input
+    id: countries
+    attributes:
+      label: Countries you were trying to communicate between
+      description: |
+        What two countries were the users in?
+      placeholder: "Example: Cameroon, Czechia"
 
   - type: textarea
     id: steps-to-reproduce
