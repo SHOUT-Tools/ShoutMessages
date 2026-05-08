@@ -158,25 +158,26 @@ class NewHandshakeActivity : SimpleActivity() {
                     verificationHolder.visibility = View.VISIBLE
                     binding.verificationTextView.text = verificationCode
                     binding.theyMatchButton.setOnClickListener {
-
-                        lifecycleScope.launch(Dispatchers.IO) {
-                            viewModel.phoneNumber?.also {
-                                viewModel.updateSessionForVerificationHappened()
-                                val standardized = applicationContext.phoneNumberUtils.standardizeIntoE164(it)
-                                Ratchets(applicationContext, standardized).start()
-                                withContext(Dispatchers.Main) {
-                                    launchChatActivity(standardized, "")
-                                }
-                            }
-                        }
+                        onClickTheyMatch()
                     }
                     binding.theyDontMatchButton.setOnClickListener {
-
-                        lifecycleScope.launch(Dispatchers.IO) {
-                            onClickTheyDontMatch()
-                        }
-
+                        onClickTheyDontMatch()
                     }
+                }
+            }
+        }
+    }
+
+    private fun onClickTheyMatch() {
+        lifecycleScope.launch(Dispatchers.IO) {
+            viewModel.phoneNumber?.also {
+                viewModel.updateSessionForVerificationHappened()
+
+                val standardized = applicationContext.phoneNumberUtils.standardizeIntoE164(it)
+                viewModel.startRatchet(standardized, applicationContext)
+
+                withContext(Dispatchers.Main) {
+                    launchChatActivity(standardized, "")
                 }
             }
         }
@@ -185,9 +186,8 @@ class NewHandshakeActivity : SimpleActivity() {
 
     private fun onClickTheyDontMatch() {
         binding.theyDontMatchButton.setOnClickListener {
-            CoroutineScope(Dispatchers.IO).launch {
-                Ratchets(applicationContext, viewModel.phoneNumber!!).clear()
-            }
+            val standardized = applicationContext.phoneNumberUtils.standardizeIntoE164(it)
+            viewModel.clearRatchet(standardized, applicationContext)
         }
     }
 

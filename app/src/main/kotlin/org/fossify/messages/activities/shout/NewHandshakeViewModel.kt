@@ -3,6 +3,7 @@ package org.fossify.messages.activities.shout
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,6 +24,7 @@ import org.gisa.shout.debugging.KEY_HANDSHAKE_STATE
 import org.gisa.shout.debugging.LoggingUtils
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
+import org.gisa.shout.ratchets.Ratchets
 import org.gisa.shout.services.content.handlers.IncomingHandshakeMessagesUtils
 import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
@@ -66,6 +68,8 @@ class NewHandshakeViewModel: ViewModel() {
 
     private var sessionObserverJob: Job? = null
 
+    var weHaveStartedRatchet: Boolean = false
+
     fun setSubscriptionId(context: Context, address: String, subId: Int) {
         context.setHandshakeSubId(address, subId)
     }
@@ -106,6 +110,19 @@ class NewHandshakeViewModel: ViewModel() {
             currentState.copy(
                 buttonIsVisible = false
             )
+        }
+    }
+
+    fun startRatchet(phoneNumber: String, context: Context) {
+        if (!weHaveStartedRatchet) {
+            Ratchets(context, phoneNumber).start()
+            weHaveStartedRatchet = true
+        }
+    }
+
+    fun clearRatchet(phoneNumber: String, context: Context) {
+        viewModelScope.launch(Dispatchers.IO) {
+            Ratchets(context, phoneNumber).clear()
         }
     }
 
@@ -226,7 +243,6 @@ class NewHandshakeViewModel: ViewModel() {
 
 
     // TODO: Localize
-
 
     suspend fun updateSessionForVerificationHappened() {
         require(sessionId != null) { "Could not find session ID to update verification state"}
