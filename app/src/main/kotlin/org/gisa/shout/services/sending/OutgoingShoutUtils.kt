@@ -115,7 +115,6 @@ class OutgoingShoutUtils(val context: Context) {
 
         // TODO: If a Shout failed to send, show in UI with, e.g., error badge and greyed-out block
 
-
         if (text.isNotEmpty()) {
             insertNewShoutForSentChatMessage(text, threadId, phoneNumber, session, attachments)
         }

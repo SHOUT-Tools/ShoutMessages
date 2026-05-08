@@ -169,6 +169,9 @@ class NewHandshakeActivity : SimpleActivity() {
     }
 
     private fun onClickTheyMatch() {
+
+        binding.theyMatchButton.isEnabled = false
+
         lifecycleScope.launch(Dispatchers.IO) {
             viewModel.phoneNumber?.also {
                 viewModel.updateSessionForVerificationHappened()
@@ -185,10 +188,9 @@ class NewHandshakeActivity : SimpleActivity() {
 
 
     private fun onClickTheyDontMatch() {
-        binding.theyDontMatchButton.setOnClickListener {
-            val standardized = applicationContext.phoneNumberUtils.standardizeIntoE164(viewModel.phoneNumber!!)
-            viewModel.clearRatchet(standardized, applicationContext)
-        }
+        binding.theyDontMatchButton.isEnabled = false
+        val standardized = applicationContext.phoneNumberUtils.standardizeIntoE164(viewModel.phoneNumber!!)
+        viewModel.clearRatchet(standardized, applicationContext)
     }
 
     fun setupExtras() {
