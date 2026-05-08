@@ -117,6 +117,10 @@ class NewHandshakeViewModel: ViewModel() {
         if (!weHaveStartedRatchet) {
             Ratchets(context, phoneNumber).start()
             weHaveStartedRatchet = true
+            loggingUtils.log("Starting ratchet for $phoneNumber")
+        }
+        else {
+            loggingUtils.log("We tried to start a ratchet for ${phoneNumber} that already started.")
         }
     }
 

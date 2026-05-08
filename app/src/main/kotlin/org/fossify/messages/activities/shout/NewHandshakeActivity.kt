@@ -186,7 +186,7 @@ class NewHandshakeActivity : SimpleActivity() {
 
     private fun onClickTheyDontMatch() {
         binding.theyDontMatchButton.setOnClickListener {
-            val standardized = applicationContext.phoneNumberUtils.standardizeIntoE164(it)
+            val standardized = applicationContext.phoneNumberUtils.standardizeIntoE164(viewModel.phoneNumber!!)
             viewModel.clearRatchet(standardized, applicationContext)
         }
     }
