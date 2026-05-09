@@ -4,6 +4,10 @@ import android.content.Context
 import android.provider.Telephony.Threads
 import android.util.Log
 import com.klinker.android.send_message.Settings
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import org.fossify.commons.extensions.toast
 import org.fossify.messages.extensions.chatMessageUtils
 import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.transportEncodingUtils
@@ -167,6 +171,10 @@ class OutgoingShoutUtils(val context: Context) {
 
                 val shoutTextsEncodingAttachment = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, addresses.first())
 
+                withContext(Dispatchers.Main) {
+                    context.toast("Sending image in ${shoutTextsEncodingAttachment.count()} texts")
+                }
+
                 for (text in shoutTextsEncodingAttachment) {
                     messagingUtils.sendSmsMessage(
                         text = text,
@@ -175,6 +183,7 @@ class OutgoingShoutUtils(val context: Context) {
                         requireDeliveryReport = settings.deliveryReports,
                         messageId = messageId
                     )
+                    delay(5000) // TODO: Replace with better queueing
                 }
             }
         } catch (e: Exception) {
@@ -203,8 +212,6 @@ class OutgoingShoutUtils(val context: Context) {
 
         // TODO: And update session snippet?
     }
-
-
 
 
 }

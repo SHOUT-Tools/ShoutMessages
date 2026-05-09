@@ -1,6 +1,8 @@
 package org.fossify.messages.activities.shout
 
 import android.content.Context
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineScope
@@ -56,6 +58,8 @@ class NewHandshakeViewModel: ViewModel() {
     private var _uiState: MutableStateFlow<HandshakeUiState> = MutableStateFlow(getLoadingUIState())
     val uiState: StateFlow<HandshakeUiState> = _uiState.asStateFlow()
 
+    var verificationCode: MutableLiveData<String?> = MutableLiveData(null)
+
     var sessionId: ShoutSessionId? = null
 
     var shoutSessionDb: ShoutSessionsDao? = null
@@ -65,6 +69,7 @@ class NewHandshakeViewModel: ViewModel() {
     lateinit var loggingUtils: LoggingUtils
 
     var isInvitingParty: Boolean? = null
+
 
     private var sessionObserverJob: Job? = null
 
@@ -135,6 +140,10 @@ class NewHandshakeViewModel: ViewModel() {
         val state = session.getSessionState()
 
         loggingUtils.setStringKey(KEY_HANDSHAKE_STATE, state.name)
+
+        if (session.isVerifying()) {
+            calculateOobConfirmationCode(session)
+        }
 
         return HandshakeUiState(
             headline = getHeadlineForState(state),
@@ -260,17 +269,16 @@ class NewHandshakeViewModel: ViewModel() {
 
     // Begin: Verification
 
-    suspend fun getOobConfirmationCode(context: Context): String {
-        require(sessionId != null) { "Missing session ID needed to get confirmation code" }
+    fun calculateOobConfirmationCode(session: ShoutSession) {
+        if (verificationCode.value != null) { return }
 
-        sessionId.also {
+        viewModelScope.launch(Dispatchers.IO) {
+            require(sessionId != null) { "Missing session ID needed to get confirmation code" }
             val session = shoutSessionDb?.getShoutSession(sessionId!!)
             require(session != null) { "Couldn't get shout session needed for OOB calculation" }
-            return incomingHandshakeUtils!!.getVerificationCode(session, isInvitingParty!!)
+            verificationCode.value = incomingHandshakeUtils!!.getVerificationCode(session, isInvitingParty!!)
         }
-
     }
-
 
     private fun getHeadlineForState(state: ShoutSession.SessionState): String {
         return when(state) {

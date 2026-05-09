@@ -11,6 +11,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.appcompat.widget.PopupMenu
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.gson.Gson
@@ -78,7 +79,9 @@ class NewHandshakeActivity : SimpleActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect {
                     if (it.isVerifying) {
-                        setupVerificationUI(it)
+                        runOnUiThread {
+                            setupVerificationUI(it)
+                        }
                     } else {
                         runOnUiThread {
                             setupHandshakeUI(it)
@@ -87,6 +90,11 @@ class NewHandshakeActivity : SimpleActivity() {
                 }
             }
         }
+
+        val verificationCodeObserver = Observer<String?> { newVerificationCode ->
+            binding.textViewVerificationCode.text = newVerificationCode
+        }
+        viewModel.verificationCode.observe(this, verificationCodeObserver)
 
         setupBackButton()
 
@@ -147,23 +155,16 @@ class NewHandshakeActivity : SimpleActivity() {
         }
     }
 
-    private suspend fun setupVerificationUI(state: HandshakeUiState) {
-        lifecycleScope.launch(Dispatchers.IO) {
-
-            val verificationCode = viewModel.getOobConfirmationCode(applicationContext)
-
-            withContext(Dispatchers.Main) {
-                binding.apply {
-                    newShoutRelationshipHolder.visibility = View.GONE
-                    verificationHolder.visibility = View.VISIBLE
-                    binding.verificationTextView.text = verificationCode
-                    binding.theyMatchButton.setOnClickListener {
-                        onClickTheyMatch()
-                    }
-                    binding.theyDontMatchButton.setOnClickListener {
-                        onClickTheyDontMatch()
-                    }
-                }
+    private fun setupVerificationUI(state: HandshakeUiState) {
+        binding.apply {
+            newShoutRelationshipHolder.visibility = View.GONE
+            verificationHolder.visibility = View.VISIBLE
+            binding.verificationTextView.visibility = View.VISIBLE
+            binding.theyMatchButton.setOnClickListener {
+                onClickTheyMatch()
+            }
+            binding.theyDontMatchButton.setOnClickListener {
+                onClickTheyDontMatch()
             }
         }
     }
@@ -182,7 +183,7 @@ class NewHandshakeActivity : SimpleActivity() {
                 withContext(Dispatchers.Main) {
                     launchChatActivity(standardized, "")
                 }
-            }
+            } ?: throw Error("No phone number found for starting ratchet")
         }
     }
 
