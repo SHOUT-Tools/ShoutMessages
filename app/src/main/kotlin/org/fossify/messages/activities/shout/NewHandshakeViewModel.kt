@@ -1,11 +1,9 @@
 package org.fossify.messages.activities.shout
 
 import android.content.Context
-import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -142,7 +140,7 @@ class NewHandshakeViewModel: ViewModel() {
         loggingUtils.setStringKey(KEY_HANDSHAKE_STATE, state.name)
 
         if (session.isVerifying()) {
-            calculateOobConfirmationCode(session)
+            calculateVerificationCode(session)
         }
 
         return HandshakeUiState(
@@ -163,7 +161,6 @@ class NewHandshakeViewModel: ViewModel() {
     var phoneNumber: String? = null
 
     val HEADLINE_INVITE = "Invite"
-    val HEADLINE_INVITE_SENT = "Invite Sent"
     val HEADLINE_ACCEPT_INVITE = "Accept Invite"
     val HEADLINE_PROCESSING = "Processing..."
     val HEADLINE_VERIFY = "Verify"
@@ -269,14 +266,14 @@ class NewHandshakeViewModel: ViewModel() {
 
     // Begin: Verification
 
-    fun calculateOobConfirmationCode(session: ShoutSession) {
+    fun calculateVerificationCode(session: ShoutSession) {
         if (verificationCode.value != null) { return }
 
         viewModelScope.launch(Dispatchers.IO) {
-            require(sessionId != null) { "Missing session ID needed to get confirmation code" }
-            val session = shoutSessionDb?.getShoutSession(sessionId!!)
-            require(session != null) { "Couldn't get shout session needed for OOB calculation" }
-            verificationCode.value = incomingHandshakeUtils!!.getVerificationCode(session, isInvitingParty!!)
+            val newVerificationCode = incomingHandshakeUtils!!.getVerificationCode(session, isInvitingParty!!)
+            withContext(Dispatchers.Main) {
+                verificationCode.value = newVerificationCode
+            }
         }
     }
 

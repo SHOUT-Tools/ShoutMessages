@@ -10,14 +10,13 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.appcompat.widget.PopupMenu
+import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.gson.Gson
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.fossify.commons.extensions.hideKeyboard
@@ -44,7 +43,6 @@ import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.gisa.shout.handshake.HandshakeEvent
-import org.gisa.shout.ratchets.Ratchets
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
@@ -68,7 +66,7 @@ class NewHandshakeActivity : SimpleActivity() {
 
         updateMaterialActivityViews(
             mainCoordinatorLayout = binding.newShoutRelationshipCoordinator,
-            nestedView = binding.newShoutRelationshipHolder,
+            nestedView = binding.newSessionHolder,
             useTransparentNavigation = true,
             useTopSearchMenu = false
         )
@@ -80,7 +78,7 @@ class NewHandshakeActivity : SimpleActivity() {
                 viewModel.uiState.collect {
                     if (it.isVerifying) {
                         runOnUiThread {
-                            setupVerificationUI(it)
+                            setupVerificationUI()
                         }
                     } else {
                         runOnUiThread {
@@ -92,7 +90,9 @@ class NewHandshakeActivity : SimpleActivity() {
         }
 
         val verificationCodeObserver = Observer<String?> { newVerificationCode ->
-            binding.textViewVerificationCode.text = newVerificationCode
+            newVerificationCode?.also {
+                binding.textViewVerificationCode.text = newVerificationCode
+            }
         }
         viewModel.verificationCode.observe(this, verificationCodeObserver)
 
@@ -155,15 +155,18 @@ class NewHandshakeActivity : SimpleActivity() {
         }
     }
 
-    private fun setupVerificationUI(state: HandshakeUiState) {
+    private fun setupVerificationUI() {
         binding.apply {
-            newShoutRelationshipHolder.visibility = View.GONE
+            newSessionHolder.visibility = View.GONE
             verificationHolder.visibility = View.VISIBLE
-            binding.verificationTextView.visibility = View.VISIBLE
-            binding.theyMatchButton.setOnClickListener {
+            textViewVerificationCode.visibility = View.VISIBLE
+            updateHolder.visibility = View.VISIBLE
+
+            textViewVerificationCode.isVisible = true
+            theyMatchButton.setOnClickListener {
                 onClickTheyMatch()
             }
-            binding.theyDontMatchButton.setOnClickListener {
+            theyDontMatchButton.setOnClickListener {
                 onClickTheyDontMatch()
             }
         }
