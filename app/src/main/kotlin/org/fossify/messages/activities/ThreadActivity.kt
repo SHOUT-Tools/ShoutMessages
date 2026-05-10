@@ -1760,17 +1760,17 @@ class ThreadActivity : SimpleActivity() {
     }
 
 
-    private fun sendImmediateMessage(text: String, subscriptionId: Int): ThreadId? {
+    private fun sendImmediateMessage(text: String, subscriptionId: Int) {
         if (isPotentiallyALargeSMSBurst) {
             showSMSBurstWarning(text, subscriptionId)
         }
         else {
-            return proceedWithSendingImmediateMessage(text, subscriptionId)
+            proceedWithSendingImmediateMessage(text, subscriptionId)
         }
-        return null
+        return
     }
 
-    private fun proceedWithSendingImmediateMessage(text: String, subscriptionId: Int): {
+    private fun proceedWithSendingImmediateMessage(text: String, subscriptionId: Int) {
 
         lifecycleScope.launch {
 
@@ -1810,7 +1810,7 @@ class ThreadActivity : SimpleActivity() {
                 )
             }
         }
-        return null
+        return
 
     }
 
