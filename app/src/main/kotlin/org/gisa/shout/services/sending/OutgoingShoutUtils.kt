@@ -53,10 +53,10 @@ class OutgoingShoutUtils(val context: Context) {
         attachments: List<Attachment>,
         messageId: Long? = null,
         isShout: Boolean
-    ): ThreadId? {
+    ) {
 
         if (isShout) {
-            return sendChatMessageAsShout(
+            sendChatMessageAsShout(
                 text,
                 addresses,
                 subscriptionId,
@@ -72,7 +72,6 @@ class OutgoingShoutUtils(val context: Context) {
                 attachments,
                 messageId
             )
-            return null
         }
     }
 
@@ -162,7 +161,6 @@ class OutgoingShoutUtils(val context: Context) {
     ) {
 
         try {
-            val phoneNumber = addresses.toList()[0]
             val attachment = attachments[0]
 
             val uri = attachment.getUri()
@@ -184,7 +182,7 @@ class OutgoingShoutUtils(val context: Context) {
                         messageId = messageId
                     )
                     if (shouldSendChunksWithDelay) {
-                    delay(5000) // TODO: Replace with better queueing
+                        delay(5000) // TODO: Replace with better queueing
                     }
                 }
             }

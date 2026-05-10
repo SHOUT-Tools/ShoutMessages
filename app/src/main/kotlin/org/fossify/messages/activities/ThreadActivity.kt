@@ -1770,44 +1770,45 @@ class ThreadActivity : SimpleActivity() {
         return null
     }
 
-    private fun proceedWithSendingImmediateMessage(text: String, subscriptionId: Int): ThreadId? {
-        val addresses = participants.getAddresses()
-        val attachments = buildMessageAttachments()
+    private fun proceedWithSendingImmediateMessage(text: String, subscriptionId: Int): {
 
-        try {
-            refreshedSinceSent = false
+        lifecycleScope.launch {
 
-            lifecycleScope.launch(Dispatchers.IO) {
+            val addresses = participants.getAddresses()
+            val attachments = buildMessageAttachments()
 
-                outgoingShoutUtils.sendMessageNormallyOrViaShout(
-                    text, addresses.toSet(), subscriptionId, attachments, messageToResend, shouldUserSendAsShout()
-                )
+            try {
+                refreshedSinceSent = false
 
-            }
-
-            ensureBackgroundThread {
-                val messageIds = messages.map { it.id }
-                val messages = getMessages(
-                    threadId = threadId,
-                    getImageResolutions = true,
-                    limit = maxOf(1, attachments.size)
-                )
-                    .filter { it.id !in messageIds }
-                for (message in messages) {
-                    insertOrUpdateMessage(message)
+                withContext(Dispatchers.IO) {
+                    outgoingShoutUtils.sendMessageNormallyOrViaShout(
+                        text, addresses.toSet(), subscriptionId, attachments, messageToResend, shouldUserSendAsShout()
+                    )
                 }
-            }
-            clearCurrentMessage()
-            return threadId
 
-        } catch (e: Exception) {
-            if (e !is android.util.AndroidRuntimeException) {
-                showErrorToast(e)
+                ensureBackgroundThread {
+                    val messageIds = messages.map { it.id }
+                    val messages = getMessages(
+                        threadId = threadId,
+                        getImageResolutions = true,
+                        limit = maxOf(1, attachments.size)
+                    )
+                        .filter { it.id !in messageIds }
+                    for (message in messages) {
+                        insertOrUpdateMessage(message)
+                    }
+                }
+                clearCurrentMessage()
+
+            } catch (e: Exception) {
+                if (e !is android.util.AndroidRuntimeException) {
+                    showErrorToast(e)
+                }
+            } catch (e: Error) {
+                showErrorToast(
+                    e.localizedMessage ?: getString(org.fossify.commons.R.string.unknown_error_occurred)
+                )
             }
-        } catch (e: Error) {
-            showErrorToast(
-                e.localizedMessage ?: getString(org.fossify.commons.R.string.unknown_error_occurred)
-            )
         }
         return null
 
