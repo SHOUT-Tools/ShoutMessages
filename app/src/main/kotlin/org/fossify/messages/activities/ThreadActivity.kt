@@ -1817,6 +1817,7 @@ class ThreadActivity : SimpleActivity() {
     private fun clearCurrentMessage() {
         binding.messageHolder.threadTypeMessage.setText("")
         getAttachmentsAdapter()?.clear()
+        estimatedNumMessagesForShoutAttachment = 0
         checkSendMessageAvailability()
     }
 
