@@ -30,14 +30,12 @@ import org.gisa.shout.models.ShoutSession
 /**
  * These functions add Shoutified encrypted text and data and control messages to the default sending functions in Messaging.
  *
- * TODO: Handle attachments sent by user.
  * TODO: For resending we should be able to save as Message Parts, right? Or is that not recreated until the resend request?
  * TODO: Compression
  * TODO: Request resends.
  */
 
 class OutgoingShoutUtils(val context: Context) {
-
     val transportEncodingUtils by lazy { context.transportEncodingUtils }
     val messagingUtils by lazy { context.messagingUtils }
     val chatMessageUtils by lazy { context.chatMessageUtils }
@@ -45,6 +43,8 @@ class OutgoingShoutUtils(val context: Context) {
     val standardizedPhoneNumberUtils by lazy { context.phoneNumberUtils }
 
     val settings by lazy { context.getSendMessageSettings() }
+
+    val shouldSendChunksWithDelay = false
 
     suspend fun sendMessageNormallyOrViaShout(
         text: String,
@@ -183,7 +183,9 @@ class OutgoingShoutUtils(val context: Context) {
                         requireDeliveryReport = settings.deliveryReports,
                         messageId = messageId
                     )
+                    if (shouldSendChunksWithDelay) {
                     delay(5000) // TODO: Replace with better queueing
+                    }
                 }
             }
         } catch (e: Exception) {
