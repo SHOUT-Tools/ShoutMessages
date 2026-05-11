@@ -87,6 +87,13 @@ class NewHandshakeActivity : SimpleActivity() {
             }
         }
 
+        viewModel.ratchetHasInitialized.observe(this, Observer { hasInitialized ->
+            if (hasInitialized == true) {
+                launchChatActivity(viewModel.phoneNumber!!, "")
+            }
+        })
+
+
         val verificationCodeObserver = Observer<String?> { newVerificationCode ->
             newVerificationCode?.also {
                 binding.textViewVerificationCode.text = newVerificationCode
@@ -171,16 +178,9 @@ class NewHandshakeActivity : SimpleActivity() {
     }
 
     private fun onClickTheyMatch() {
-
         binding.theyMatchButton.isEnabled = false
-
         viewModel.updateSessionWithVerification()
-
-        viewModel.startRatchet(applicationContext) {
-            launchChatActivity(viewModel.phoneNumber!!, "")
-        }
-
-
+        viewModel.startRatchet(applicationContext)
     }
 
 

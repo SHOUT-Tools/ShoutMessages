@@ -56,6 +56,8 @@ class NewHandshakeViewModel: ViewModel() {
     private var _uiState: MutableStateFlow<HandshakeUiState> = MutableStateFlow(getLoadingUIState())
     val uiState: StateFlow<HandshakeUiState> = _uiState.asStateFlow()
 
+    val ratchetHasInitialized: MutableLiveData<Boolean> = MutableLiveData(false)
+
     var verificationCode: MutableLiveData<String?> = MutableLiveData(null)
 
     var sessionId: ShoutSessionId? = null
@@ -116,17 +118,22 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-    fun startRatchet(context: Context, completion: ()->Unit) {
+    fun startRatchet(context: Context) {
         require(phoneNumber != null) { "No phone number when starting ratchet"}
 
         if (haveClickedBeginRatchet) { return }
+        haveClickedBeginRatchet = true
+
+        loggingUtils.log("Starting ratchet for $phoneNumber")
 
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
                 Ratchets(context, phoneNumber!!).start()
-                haveClickedBeginRatchet = true
-                loggingUtils.log("Starting ratchet for $phoneNumber")
-                completion()
+                loggingUtils.log("Ratchet has initialized for $phoneNumber")
+
+                withContext(Dispatchers.Main) {
+                    ratchetHasInitialized.value = true
+                }
             }
         }
     }
