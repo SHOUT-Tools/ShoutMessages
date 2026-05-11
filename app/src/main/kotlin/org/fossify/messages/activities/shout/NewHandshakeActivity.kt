@@ -175,9 +175,11 @@ class NewHandshakeActivity : SimpleActivity() {
         binding.theyMatchButton.isEnabled = false
 
         viewModel.updateSessionWithVerification()
-        viewModel.startRatchet(applicationContext)
 
-        launchChatActivity(standardized, "")
+        viewModel.startRatchet(applicationContext) {
+            launchChatActivity(viewModel.phoneNumber!!, "")
+        }
+
 
     }
 

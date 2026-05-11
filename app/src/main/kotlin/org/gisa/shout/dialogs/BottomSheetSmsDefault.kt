@@ -2,7 +2,6 @@ package org.gisa.shout.dialogs
 
 import android.app.Activity
 import android.app.role.RoleManager
-import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Telephony
@@ -11,21 +10,16 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.google.firebase.Firebase
-import com.google.firebase.crashlytics.crashlytics
-import org.fossify.commons.dialogs.PermissionRequiredDialog
-import org.fossify.commons.extensions.openNotificationSettings
-import org.fossify.commons.helpers.PERMISSION_READ_CONTACTS
-import org.fossify.commons.helpers.PERMISSION_READ_SMS
-import org.fossify.commons.helpers.PERMISSION_SEND_SMS
 import org.fossify.commons.helpers.isQPlus
 import org.fossify.messages.databinding.BottomSheetDefaultSmsBinding
-import org.greenrobot.eventbus.EventBus
 
-class BottomSheetSmsDefault(val completionHandler: () -> Unit): BottomSheetDialogFragment() {
+class BottomSheetSmsDefault(): BottomSheetDialogFragment() {
 
     private var _binding: BottomSheetDefaultSmsBinding? = null
     private val binding get() = _binding!!
+
+    var completionHandler: (() -> Unit)? = null
+
 
     private val roleRequestLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -75,8 +69,9 @@ class BottomSheetSmsDefault(val completionHandler: () -> Unit): BottomSheetDialo
 
 
     private fun onDefaultHasBeenSet() {
-        completionHandler()
+        completionHandler?.invoke()
         dismiss()
     }
+
 
 }

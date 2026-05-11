@@ -256,7 +256,7 @@ class Ratchets(
      * from perhaps Base64.
      */
     fun forReceiving(msg: ByteArray) : PlaintextMessage? {
-        val closeableState = state ?: throw Exception("States for found for ratcheting")
+        val closeableState = state ?: throw Exception("States not found for ratcheting")
         val (publicKey, ciphertext) = msg.toOperatorCiphertext()
 
         var plaintextMessage: PlaintextMessage? = null

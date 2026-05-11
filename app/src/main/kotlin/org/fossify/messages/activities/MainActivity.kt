@@ -836,7 +836,10 @@ class MainActivity : SimpleActivity() {
 
     private fun summonDefaultSMSSheet() {
         try {
-            bottomSheetSettingSmsDefault = BottomSheetSmsDefault(::onFinishedSettingDefaultSMS).apply {
+            bottomSheetSettingSmsDefault = BottomSheetSmsDefault().apply {
+                completionHandler = {
+                    onFinishedSettingDefaultSMS()
+                }
                 show(supportFragmentManager, "DefaultSMSbottomSheet")
             }
         } catch (e: Exception) {

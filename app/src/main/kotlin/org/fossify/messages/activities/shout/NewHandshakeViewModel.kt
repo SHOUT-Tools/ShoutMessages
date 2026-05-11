@@ -71,7 +71,7 @@ class NewHandshakeViewModel: ViewModel() {
 
     private var sessionObserverJob: Job? = null
 
-    var weHaveStartedRatchet: Boolean = false
+    var haveClickedBeginRatchet: Boolean = false
 
     fun setSubscriptionId(context: Context, address: String, subId: Int) {
         context.setHandshakeSubId(address, subId)
@@ -116,19 +116,19 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-    fun startRatchet(context: Context) {
+    fun startRatchet(context: Context, completion: ()->Unit) {
         require(phoneNumber != null) { "No phone number when starting ratchet"}
 
-        if (weHaveStartedRatchet) { return }
+        if (haveClickedBeginRatchet) { return }
 
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
                 Ratchets(context, phoneNumber!!).start()
-                weHaveStartedRatchet = true
+                haveClickedBeginRatchet = true
                 loggingUtils.log("Starting ratchet for $phoneNumber")
+                completion()
             }
         }
-
     }
 
     fun clearRatchet(phoneNumber: String, context: Context) {
