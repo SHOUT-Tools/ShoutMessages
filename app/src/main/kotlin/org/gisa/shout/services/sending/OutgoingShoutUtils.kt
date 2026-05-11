@@ -169,9 +169,8 @@ class OutgoingShoutUtils(val context: Context) {
 
                 val shoutTextsEncodingAttachment = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, addresses.first())
 
-                withContext(Dispatchers.Main) {
-                    context.toast("Sending image in ${shoutTextsEncodingAttachment.count()} texts")
-                }
+                val phoneNumber = addresses.toList().first()
+                showLargeShoutProgressMessage(shoutTextsEncodingAttachment.count(), threadId, phoneNumber)
 
                 for (text in shoutTextsEncodingAttachment) {
                     messagingUtils.sendSmsMessage(
@@ -211,6 +210,18 @@ class OutgoingShoutUtils(val context: Context) {
         )
 
         // TODO: And update session snippet?
+    }
+
+    private suspend fun showLargeShoutProgressMessage(numSegments: Int, threadId: ThreadId, phoneNumber: String) {
+        //
+        // Refresh
+        val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber) ?: throw Error("Could not get session needed for inserting message")
+
+        insertNewShoutForSentChatMessage(
+            "Sending image in $numSegments SMS text messages.",
+            threadId, phoneNumber, session, null
+        )
+
     }
 
 
