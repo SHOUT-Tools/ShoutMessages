@@ -1747,7 +1747,7 @@ class ThreadActivity : SimpleActivity() {
         lifecycleScope.launch(Dispatchers.Main) {
             ConfirmationDialog(
                 activity = this@ThreadActivity,
-                message = "Are you sure you want to send $estimateTotalNumMessagesForShout SMS messages?",
+                message = "Are you sure you want to send approximately $estimateTotalNumMessagesForShout SMS messages?",
                 messageId = R.string.send_many_messages_confirmation,
                 positive = org.fossify.commons.R.string.yes,
                 negative = org.fossify.commons.R.string.no
