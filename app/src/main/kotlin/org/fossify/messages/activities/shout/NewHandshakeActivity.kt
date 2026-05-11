@@ -16,9 +16,7 @@ import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.gson.Gson
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.fossify.commons.extensions.hideKeyboard
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.commons.helpers.NavigationIcon
@@ -176,18 +174,11 @@ class NewHandshakeActivity : SimpleActivity() {
 
         binding.theyMatchButton.isEnabled = false
 
-        lifecycleScope.launch(Dispatchers.IO) {
-            viewModel.phoneNumber?.also {
-                viewModel.updateSessionForVerificationHappened()
+        viewModel.updateSessionWithVerification()
+        viewModel.startRatchet(applicationContext)
 
-                val standardized = applicationContext.phoneNumberUtils.standardizeIntoE164(it)
-                viewModel.startRatchet(standardized, applicationContext)
+        launchChatActivity(standardized, "")
 
-                withContext(Dispatchers.Main) {
-                    launchChatActivity(standardized, "")
-                }
-            } ?: throw Error("No phone number found for starting ratchet")
-        }
     }
 
 

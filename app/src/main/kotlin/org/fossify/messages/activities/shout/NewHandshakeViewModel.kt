@@ -116,15 +116,19 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-    fun startRatchet(phoneNumber: String, context: Context) {
-        if (!weHaveStartedRatchet) {
-            Ratchets(context, phoneNumber).start()
-            weHaveStartedRatchet = true
-            loggingUtils.log("Starting ratchet for $phoneNumber")
+    fun startRatchet(context: Context) {
+        require(phoneNumber != null) { "No phone number when starting ratchet"}
+
+        if (weHaveStartedRatchet) { return }
+
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                Ratchets(context, phoneNumber!!).start()
+                weHaveStartedRatchet = true
+                loggingUtils.log("Starting ratchet for $phoneNumber")
+            }
         }
-        else {
-            loggingUtils.log("We tried to start a ratchet for ${phoneNumber} that already started.")
-        }
+
     }
 
     fun clearRatchet(phoneNumber: String, context: Context) {
@@ -254,14 +258,17 @@ class NewHandshakeViewModel: ViewModel() {
 
     // TODO: Localize
 
-    suspend fun updateSessionForVerificationHappened() {
+    fun updateSessionWithVerification() {
         require(sessionId != null) { "Could not find session ID to update verification state"}
 
-        withContext(Dispatchers.IO) {
-            sessionId?.also {
-                sessionUtils!!.updateSessionAsVerified(it)
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                sessionId?.also {
+                    sessionUtils!!.updateSessionAsVerified(it)
+                }
             }
         }
+
     }
 
     // Begin: Verification
