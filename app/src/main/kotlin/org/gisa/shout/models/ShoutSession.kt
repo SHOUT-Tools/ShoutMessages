@@ -41,7 +41,9 @@ data class ShoutSession (
 
     @ColumnInfo("snippet") var snippet: String? = "Secure chat",
 
-    @ColumnInfo("is_verified") var isVerified: Boolean = false
+    @ColumnInfo("is_verified") var isVerified: Boolean = false,
+
+    @ColumnInfo("failed_verification") var failedVerification: Boolean = false
 
     ) {
 
@@ -56,12 +58,15 @@ data class ShoutSession (
 
         NEEDS_VERIFICATION,
         VERIFIED,
-
-        NEEDS_RETRY
-
+        NEEDS_RETRY,
+        FAILED_VERIFICATION
     }
 
     fun getSessionState(): SessionState {
+        if (failedVerification) {
+            return SessionState.FAILED_VERIFICATION
+        }
+
         if (errorState) {
             return SessionState.NEEDS_RETRY
         }
@@ -160,7 +165,6 @@ data class ShoutSession (
     }
 
     fun haveFinishedExchangingKeys(isInvitingParty: Boolean): Boolean {
-
         if (isInvitingParty) {
             if (!localUserHasSentInvitation) {
                 return false

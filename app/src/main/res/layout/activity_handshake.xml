@@ -185,4 +185,55 @@
 
 
     </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/failed_verification_holder"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:padding="20dp"
+        android:orientation="vertical"
+        android:visibility="gone"
+        >
+
+        <TextView
+            android:id="@+id/failed_text_view_headline"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Headline"
+            android:textColor="@android:color/black"
+            android:paddingBottom="24dp"
+            android:textSize="24sp"
+            />
+
+        <TextView
+            android:id="@+id/failed_text_view_blurb"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Action"
+            android:textColor="@android:color/black"
+            android:textSize="18sp"
+            />
+
+        <Button
+            android:id="@+id/failed_reinvite_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Send Invitation"
+            android:textColor="@color/white"
+            android:layout_marginTop="16dp"
+            android:textSize="18dp"
+            />
+
+        <Button
+            android:id="@+id/failed_delete_invite_button"
+            android:backgroundTint="@color/white"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Back"
+            android:layout_marginTop="16dp"
+            android:textSize="18dp"
+        />
+
+    </LinearLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

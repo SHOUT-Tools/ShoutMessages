@@ -63,6 +63,13 @@ class ShoutSessionUtils(val context: Context) {
         sessionsDb.insertOrUpdate(latest)
     }
 
+    suspend fun updateSessionAsFailedVerification(sessionId: ShoutSessionId) {
+
+        val latest = sessionsDb.getShoutSession(sessionId) ?: throw Error("Could not retrieve session to verify")
+        latest.failedVerification = true
+        sessionsDb.insertOrUpdate(latest)
+    }
+
     private suspend fun markPublicKeyReceived(sessionId: ShoutSessionId) {
         sessionsDb.getShoutSession(sessionId)?.also {
             if (!it.remoteUserHasSentPublicKey) {

@@ -48,6 +48,7 @@ data class HandshakeUiState (
     var hasFinished: Boolean = false,
     var isVerifying: Boolean = false,
     var spinnyWheel: Boolean = false,
+    var hasFailedValidation: Boolean = false,
 )
 
 // TODO: Retry button
@@ -176,6 +177,7 @@ class NewHandshakeViewModel: ViewModel() {
     val HEADLINE_PROCESSING = "Processing..."
     val HEADLINE_VERIFY = "Verify"
     val HEADLINE_RETRY = "Retry"
+    val HEADLINE_FAILED_VERIFICATION = "Failed verification"
 
     val BLURB_INVITE get() = "Invite $name to a private chat."
     val BLURB_ACCEPT_INVITE = "Press the button to accept this invitation to a secure Shout chat."
@@ -187,6 +189,7 @@ class NewHandshakeViewModel: ViewModel() {
 
     val BLURB_RETRY get() = "Having some trouble sending."
     val BLURB_LOADING = ""
+    val BLURB_FAILED_VERIFICATION = ""
 
     fun setupFromExtras(
         name: String?,
@@ -301,6 +304,7 @@ class NewHandshakeViewModel: ViewModel() {
             ShoutSession.SessionState.NEEDS_VERIFICATION -> HEADLINE_VERIFY
             ShoutSession.SessionState.VERIFIED -> HEADLINE_VERIFY
             ShoutSession.SessionState.NEEDS_RETRY -> HEADLINE_RETRY
+            ShoutSession.SessionState.FAILED_VERIFICATION -> HEADLINE_FAILED_VERIFICATION
         }
     }
 
@@ -314,6 +318,7 @@ class NewHandshakeViewModel: ViewModel() {
             ShoutSession.SessionState.NEEDS_VERIFICATION -> BLURB_VERIFY
             ShoutSession.SessionState.VERIFIED -> BLURB_VERIFY
             ShoutSession.SessionState.NEEDS_RETRY -> BLURB_RETRY
+            ShoutSession.SessionState.FAILED_VERIFICATION -> BLURB_FAILED_VERIFICATION
         }
     }
 
@@ -327,6 +332,7 @@ class NewHandshakeViewModel: ViewModel() {
             ShoutSession.SessionState.NEEDS_VERIFICATION -> 3
             ShoutSession.SessionState.VERIFIED -> 4
             ShoutSession.SessionState.NEEDS_RETRY -> 2
+            ShoutSession.SessionState.FAILED_VERIFICATION -> 0
         }
         return getProgressPercentage(numSteps)
     }
@@ -349,6 +355,8 @@ class NewHandshakeViewModel: ViewModel() {
             ShoutSession.SessionState.NEEDS_VERIFICATION -> false
             ShoutSession.SessionState.VERIFIED -> false
             ShoutSession.SessionState.NEEDS_RETRY -> true
+            ShoutSession.SessionState.FAILED_VERIFICATION -> false // TODO: Unify logic
+
         }
     }
 
@@ -362,6 +370,7 @@ class NewHandshakeViewModel: ViewModel() {
             ShoutSession.SessionState.NEEDS_VERIFICATION -> null
             ShoutSession.SessionState.VERIFIED -> null
             ShoutSession.SessionState.NEEDS_RETRY -> buttonRetrySendingPublicKeyAction
+            ShoutSession.SessionState.FAILED_VERIFICATION -> null
         }
     }
 
@@ -397,4 +406,19 @@ class NewHandshakeViewModel: ViewModel() {
             }
         }
     }
+
+    fun updateSessionAsHavingFailedVerification() {
+        viewModelScope.launch(Dispatchers.IO) {
+            sessionUtils?.updateSessionAsFailedVerification(sessionId!!)
+        }
+    }
+
+    fun deleteSession(context: Context) {
+        
+    }
+
+    fun reinvite(context: Context) {
+
+    }
+
 }

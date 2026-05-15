@@ -31,6 +31,7 @@ import org.fossify.messages.extensions.getSubscriptionName
 import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.isDualSim
 import org.fossify.messages.extensions.phoneNumberUtils
+import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URI
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URIS
 import org.fossify.messages.helpers.THREAD_ID
@@ -74,15 +75,18 @@ class NewHandshakeActivity : SimpleActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect {
-                    if (it.isVerifying) {
-                        runOnUiThread {
+                    runOnUiThread {
+                        if (it.hasFailedValidation) {
+                            setupFailedVerificationUI()
+                        }
+                        else if (it.isVerifying) {
                             setupVerificationUI()
                         }
-                    } else {
-                        runOnUiThread {
+                        else {
                             setupHandshakeUI(it)
                         }
                     }
+
                 }
             }
         }
@@ -160,6 +164,22 @@ class NewHandshakeActivity : SimpleActivity() {
         }
     }
 
+    private fun setupFailedVerificationUI() {
+        binding.apply {
+            newSessionHolder.visibility = View.GONE
+            verificationHolder.visibility = View.GONE
+            failedVerificationHolder.visibility = View.VISIBLE
+            failedTextViewHeadline.text = "Codes Don't Match"
+            failedTextViewBlurb.text = "The person you want to connect with did not verify matching emojis with you. If you believe this was done by mistake, send a new invite to start again."
+            failedReinviteButton.setOnClickListener {
+                onReinvite()
+            }
+            failedDeleteInviteButton.setOnClickListener {
+                onDeleteSession()
+            }
+        }
+    }
+
     private fun setupVerificationUI() {
         binding.apply {
             newSessionHolder.visibility = View.GONE
@@ -179,6 +199,8 @@ class NewHandshakeActivity : SimpleActivity() {
 
     private fun onClickTheyMatch() {
         binding.theyMatchButton.isEnabled = false
+        binding.theyDontMatchButton.isEnabled = false
+
         viewModel.updateSessionWithVerification()
         viewModel.startRatchet(applicationContext)
     }
@@ -186,9 +208,10 @@ class NewHandshakeActivity : SimpleActivity() {
 
     private fun onClickTheyDontMatch() {
         binding.theyDontMatchButton.isEnabled = false
-        val standardized = applicationContext.phoneNumberUtils.standardizeIntoE164(viewModel.phoneNumber!!)
-        viewModel.clearRatchet(standardized, applicationContext)
-    }
+        binding.theyMatchButton.isEnabled = false
+
+        viewModel.updateSessionAsHavingFailedVerification()
+s    }
 
     fun setupExtras() {
         intent.apply {
@@ -288,6 +311,15 @@ class NewHandshakeActivity : SimpleActivity() {
         }
     }
 
+    // Begin: Failed verificaton buttons
+
+    fun onDeleteSession() {
+        viewModel.deleteSession()
+    }
+
+    fun onReinvite() {
+        viewModel.reinvite()
+    }
 
 
 }
