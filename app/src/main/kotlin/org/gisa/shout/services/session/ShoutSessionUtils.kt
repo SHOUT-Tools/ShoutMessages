@@ -182,5 +182,11 @@ class ShoutSessionUtils(val context: Context) {
         return SessionIdentifier(secretBytes)
     }
 
+    suspend fun deleteSession(sessionId: ShoutSessionId) {
+        withContext(Dispatchers.IO) {
+            sessionsDb.deleteShoutSession(sessionId)
+        }
+    }
+
 
 }

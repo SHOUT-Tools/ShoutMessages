@@ -413,11 +413,17 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-    fun deleteSession(context: Context) {
-        
+    fun deleteSession() {
+        viewModelScope.launch(Dispatchers.IO) {
+            sessionUtils?.deleteSession(sessionId!!)
+        }
     }
 
-    fun reinvite(context: Context) {
+    fun reinvite() {
+        viewModelScope.launch(Dispatchers.IO) {
+            sessionUtils?.clearOldSessionAndBeginNewOne(false, phoneNumber, existingSession.id, invitationHash)
+        }
+
 
     }
 

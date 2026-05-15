@@ -164,30 +164,6 @@ data class ShoutSession (
         return "Secure chat."
     }
 
-    fun haveFinishedExchangingKeys(isInvitingParty: Boolean): Boolean {
-        if (isInvitingParty) {
-            if (!localUserHasSentInvitation) {
-                return false
-            }
-            if (!remoteUserHasSentPublicKey) {
-                return false
-            }
-            if (!localUserHasSentPublicKey) {
-                return false
-            }
-            return true
-        }
-        else {
-            if (!this.localUserHasSentPublicKey) {
-                return false
-            }
-            if (!this.remoteUserHasSentPublicKey) {
-                return false
-            }
-            return true
-        }
-    }
-
 
 
 }

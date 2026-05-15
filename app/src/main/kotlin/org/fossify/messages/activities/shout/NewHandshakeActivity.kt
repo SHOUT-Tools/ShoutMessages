@@ -211,7 +211,7 @@ class NewHandshakeActivity : SimpleActivity() {
         binding.theyMatchButton.isEnabled = false
 
         viewModel.updateSessionAsHavingFailedVerification()
-s    }
+    }
 
     fun setupExtras() {
         intent.apply {
@@ -315,6 +315,7 @@ s    }
 
     fun onDeleteSession() {
         viewModel.deleteSession()
+        finish()
     }
 
     fun onReinvite() {
