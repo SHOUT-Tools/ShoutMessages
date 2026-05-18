@@ -50,7 +50,7 @@ import org.gisa.shout.ratchets.RatchetsStatesDao
         Keystore::class,
         RatchetsStates::class,
     ],
-    version = 3
+    version = 4
 //    autoMigrations = [AutoMigration(1, 2)]
 )
 @TypeConverters(Converters::class)

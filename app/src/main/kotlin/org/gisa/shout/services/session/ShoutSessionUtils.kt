@@ -64,7 +64,6 @@ class ShoutSessionUtils(val context: Context) {
     }
 
     suspend fun updateSessionAsFailedVerification(sessionId: ShoutSessionId) {
-
         val latest = sessionsDb.getShoutSession(sessionId) ?: throw Error("Could not retrieve session to verify")
         latest.failedVerification = true
         sessionsDb.insertOrUpdate(latest)

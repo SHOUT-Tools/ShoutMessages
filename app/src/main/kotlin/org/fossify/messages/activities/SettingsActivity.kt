@@ -130,7 +130,12 @@ class SettingsActivity : SimpleActivity() {
         setupAppPasswordProtection()
         setupMessagesExport()
         setupMessagesImport()
+
+        // Begin: Shout
+        setupShoutEmojiVerification()
         updateTextColors(binding.settingsNestedScrollview)
+
+        // End: Shout
 
         if (
             blockedNumbersAtPause != -1 && blockedNumbersAtPause != getBlockedNumbers().hashCode()
@@ -162,6 +167,14 @@ class SettingsActivity : SimpleActivity() {
     private fun setupMessagesImport() {
         binding.settingsImportMessagesHolder.setOnClickListener {
             getContent.launch(messageImportFileTypes.toTypedArray())
+        }
+    }
+
+    private fun setupShoutEmojiVerification() {
+        binding.apply {
+            settingsEmojiVerification.setOnClickListener {
+                config.useEmojiVerification = settingsEmojiVerification.isChecked
+            }
         }
     }
 

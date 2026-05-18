@@ -143,4 +143,16 @@ class Config(context: Context) : BaseConfig(context) {
         get() = prefs.getString(LAST_BLOCKED_KEYWORD_EXPORT_PATH, "")!!
         set(lastBlockedNumbersExportPath) = prefs.edit()
             .putString(LAST_BLOCKED_KEYWORD_EXPORT_PATH, lastBlockedNumbersExportPath).apply()
+
+
+    // Begin: Shout
+
+    var useEmojiVerification: Boolean
+        get() = prefs.getBoolean(USE_EMOJI_VERIFICATION, true)
+        set(shouldUseEmojiVerification) = prefs.edit()
+            .putBoolean(USE_EMOJI_VERIFICATION, shouldUseEmojiVerification).apply()
+
+
+
+
 }

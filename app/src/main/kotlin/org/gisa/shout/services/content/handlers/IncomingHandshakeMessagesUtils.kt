@@ -7,8 +7,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.keyAgreementUtils
-import org.fossify.messages.extensions.messagesDB
 import org.fossify.messages.extensions.notificationUtils
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.phoneNumberUtils
@@ -17,6 +17,7 @@ import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.Message
+import org.gisa.shout.extensions.secureCopy
 import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.handshake.OOBImpl
 import org.gisa.shout.models.ShoutSession
@@ -49,6 +50,9 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
     val outgoingHandshakeUtils = context.outgoingHandshakeUtils
 
     val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+
+    val shouldUseEmojis: Boolean
+        get() = context.config.useEmojiVerification
 
 
     // Starting point for incoming handshake messages
@@ -198,16 +202,24 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         require(aliceSessionNonce != null) { "Alice's session nonce could not be found for OOB calculation"}
         require(bobSessionNonce != null) { "Bob's session nonce could not be found for OOB calculation"}
 
-        val calculation = OOBImpl.getOobCalculation(
+        val alicePublicKey = if (isInviter) { localPublicKey } else { remotePublicKey }
+        val bobPublicKey = if (isInviter) { remotePublicKey } else { localPublicKey }
+
+        val verificationHash = OOBImpl.getRawOobHash(
             context = context,
-            isInviter = isInviter,
             aliceSessionNonce = aliceSessionNonce,
             bobSessionNonce = bobSessionNonce,
-            longTermIdentificationPublicKey = localPublicKey,
-            incomingLongTermIdentificationPublicKey = remotePublicKey
+            aliceLongTermIdentificationPublicKey = alicePublicKey,
+            bobLongTermIdentificationPublicKey = bobPublicKey
         )
 
-        return OOBImpl.getEmojis(calculation)
+        if (shouldUseEmojis) {
+            return OOBImpl.getVerificationCodeAsEmoji(verificationHash, context)
+        }
+        else {
+            return OOBImpl.getVerificationCodeAsSixDigits(verificationHash)
+        }
+
     }
 
     fun isShoutHandshake(rawSmsText: String): Boolean {

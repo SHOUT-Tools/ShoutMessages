@@ -420,11 +420,11 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
     fun reinvite() {
-        viewModelScope.launch(Dispatchers.IO) {
-            sessionUtils?.clearOldSessionAndBeginNewOne(false, phoneNumber, existingSession.id, invitationHash)
-        }
-
-
+//      TODO. Should only be for inviter.
+//
+//        viewModelScope.launch(Dispatchers.IO) {
+//            sessionUtils?.clearOldSessionAndBeginNewOne(false, phoneNumber!!, existingSession.id, invitationHash)
+//        }
     }
 
 }

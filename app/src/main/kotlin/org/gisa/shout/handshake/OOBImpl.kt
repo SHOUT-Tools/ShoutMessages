@@ -4,33 +4,22 @@ import android.content.Context
 import org.gisa.shout.extensions.hash256
 import org.gisa.shout.extensions.secureCopy
 import org.operatorfoundation.madh.Curve25519PublicKey
+import java.math.BigInteger
 
 object OOBImpl {
 
-    fun getOobCalculation(
+    fun getRawOobHash(
         context: Context,
-        isInviter: Boolean,
         aliceSessionNonce: ByteArray,
         bobSessionNonce: ByteArray,
-        longTermIdentificationPublicKey: Curve25519PublicKey,
-        incomingLongTermIdentificationPublicKey: Curve25519PublicKey
+        aliceLongTermIdentificationPublicKey: Curve25519PublicKey,
+        bobLongTermIdentificationPublicKey: Curve25519PublicKey
     ) : ByteArray {
         val hashIda = context.hash256(aliceSessionNonce)
         val hashIdb = context.hash256(bobSessionNonce)
 
-        val longTIPK1 = if (isInviter) {
-            longTermIdentificationPublicKey
-        } else {
-            incomingLongTermIdentificationPublicKey
-        }
-        val longTIPK2 = if (isInviter) {
-            incomingLongTermIdentificationPublicKey
-        } else {
-            longTermIdentificationPublicKey
-        }
-
-        val hashLongTIPK1 = context.hash256(longTIPK1.bytes)
-        val hashLongTIPK2 = context.hash256(longTIPK2.bytes)
+        val hashLongTIPK1 = context.hash256(aliceLongTermIdentificationPublicKey.bytes)
+        val hashLongTIPK2 = context.hash256(bobLongTermIdentificationPublicKey.bytes)
 
         val inputHash = context.hash256(
             hashIda +
@@ -38,13 +27,12 @@ object OOBImpl {
                 hashLongTIPK1 +
                 hashLongTIPK2
         )
-        return context.secureCopy(inputHash, 24 / 8) // 24 bits = 3 bytes
+
+        return inputHash
     }
     val baseEmojis = arrayOf(
-        "😀","😃","😄","😁","😆","😅","😂","🤣","😊","😇",
-        "🙂","🙃","😉","😌","😍","🥰","😘","😗","😙","😚",
-        "😋","😛","😝","😜","🤪","🤩","🥳","😎","🤓","🧐",
-        "😏","😺","😸","😹","😻","😼","😽","🙀","😿","😾",
+        "😀", "✋", "👁️", "🌎", "🌲", "🔑", "❤️", "♠︎", "♣︎", "♦️",
+        "✂️", "🍄", "☃️", "⚽️", "🔔", "😺",
         "🐶","🐱","🐭","🐹","🐰","🦊","🐻","🐼","🐨","🐯",
         "🦁","🐮","🐷","🐸","🐵","🙈","🙉","🙊","🐔","🐧",
         "🐦","🐤","🐣","🐥","🦆","🦉","🦅","🦇","🐺","🐗",
@@ -80,7 +68,9 @@ object OOBImpl {
         return byteToEmoji[b.toInt() and 0xFF]
     }
 
-    fun getEmojis(input : ByteArray) : String {
+    fun getVerificationCodeAsEmoji(hash : ByteArray, context: Context) : String {
+        val input = context.secureCopy(hash, 3)
+
         return input.run {
             var emojis = ""
             this.forEach { byte ->
@@ -88,5 +78,13 @@ object OOBImpl {
             }
             emojis
         }
+    }
+
+    // Given 256 bit hash, produce six digit verification code
+    fun getVerificationCodeAsSixDigits(hashBytes : ByteArray) : String {
+        val integer = BigInteger(1, hashBytes)
+        val modulo = integer.mod(BigInteger.valueOf(1000000))
+        val rawText = String.format("%06d", modulo)
+        return StringBuilder(rawText).insert(3, "-").toString()
     }
 }
