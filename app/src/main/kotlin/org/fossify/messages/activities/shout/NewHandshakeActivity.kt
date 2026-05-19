@@ -105,6 +105,14 @@ class NewHandshakeActivity : SimpleActivity() {
         }
         viewModel.verificationCode.observe(this, verificationCodeObserver)
 
+        binding.theyMatchButton.setOnClickListener {
+            onClickTheyMatch()
+        }
+
+        binding.theyDontMatchButton.setOnClickListener {
+            onClickTheyDontMatch()
+        }
+
         setupBackButton()
 
     }
@@ -188,28 +196,16 @@ class NewHandshakeActivity : SimpleActivity() {
             updateHolder.visibility = View.VISIBLE
 
             textViewVerificationCode.isVisible = true
-            theyMatchButton.setOnClickListener {
-                onClickTheyMatch()
-            }
-            theyDontMatchButton.setOnClickListener {
-                onClickTheyDontMatch()
-            }
         }
     }
 
     private fun onClickTheyMatch() {
-        binding.theyMatchButton.isEnabled = false
-        binding.theyDontMatchButton.isEnabled = false
-
         viewModel.updateSessionWithVerification()
         viewModel.startRatchet(applicationContext)
     }
 
 
     private fun onClickTheyDontMatch() {
-        binding.theyDontMatchButton.isEnabled = false
-        binding.theyMatchButton.isEnabled = false
-
         viewModel.updateSessionAsHavingFailedVerification()
     }
 
