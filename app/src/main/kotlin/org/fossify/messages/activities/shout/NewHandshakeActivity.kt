@@ -76,10 +76,7 @@ class NewHandshakeActivity : SimpleActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect {
                     runOnUiThread {
-                        if (it.hasFailedValidation) {
-                            setupFailedVerificationUI()
-                        }
-                        else if (it.isVerifying) {
+                        if (it.isVerifying) {
                             setupVerificationUI()
                         }
                         else {
@@ -176,9 +173,11 @@ class NewHandshakeActivity : SimpleActivity() {
         binding.apply {
             newSessionHolder.visibility = View.GONE
             verificationHolder.visibility = View.GONE
+
             failedVerificationHolder.visibility = View.VISIBLE
             failedTextViewHeadline.text = "Codes Don't Match"
             failedTextViewBlurb.text = "The person you want to connect with did not verify matching emojis with you. If you believe this was done by mistake, send a new invite to start again."
+
             failedReinviteButton.setOnClickListener {
                 onReinvite()
             }
@@ -206,7 +205,7 @@ class NewHandshakeActivity : SimpleActivity() {
 
 
     private fun onClickTheyDontMatch() {
-        viewModel.updateSessionAsHavingFailedVerification()
+        setupFailedVerificationUI()
     }
 
     fun setupExtras() {

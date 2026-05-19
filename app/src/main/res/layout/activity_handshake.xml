@@ -148,16 +148,6 @@
             android:padding="20dp"
         />
 
-<!--        <TextView-->
-<!--            android:id="@+id/text_view_verification_code"-->
-<!--            android:layout_width="match_parent"-->
-<!--            android:layout_height="wrap_content"-->
-<!--            android:text=""-->
-<!--            android:textSize="48dp"-->
-<!--            android:textColor="@color/md_grey_black"-->
-<!--            android:visibility="invisible"-->
-<!--            />-->
-
         <TextView
             android:id="@+id/verification_caption"
             android:layout_width="wrap_content"
@@ -223,7 +213,6 @@
             android:textColor="@color/white"
             android:layout_marginTop="16dp"
             android:textSize="18dp"
-            android:visibility="gone"
             />
 
         <Button
