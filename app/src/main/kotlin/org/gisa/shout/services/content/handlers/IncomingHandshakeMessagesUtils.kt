@@ -17,7 +17,7 @@ import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.Message
-import org.gisa.shout.extensions.secureCopy
+import org.gisa.shout.extensions.bytesToDecimal
 import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.handshake.OOBImpl
 import org.gisa.shout.models.ShoutSession
@@ -202,22 +202,25 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         require(aliceSessionNonce != null) { "Alice's session nonce could not be found for OOB calculation"}
         require(bobSessionNonce != null) { "Bob's session nonce could not be found for OOB calculation"}
 
-        val alicePublicKey = if (isInviter) { localPublicKey } else { remotePublicKey }
-        val bobPublicKey = if (isInviter) { remotePublicKey } else { localPublicKey }
+//        val alicePublicKey = if (isInviter) { localPublicKey } else { remotePublicKey }
+//        val bobPublicKey = if (isInviter) { remotePublicKey } else { localPublicKey }
 
-        val verificationHash = OOBImpl.getRawOobHash(
+        val oobCalculation = OOBImpl.getOobCalculation(
             context = context,
+            isInviter = isInviter,
             aliceSessionNonce = aliceSessionNonce,
             bobSessionNonce = bobSessionNonce,
-            aliceLongTermIdentificationPublicKey = alicePublicKey,
-            bobLongTermIdentificationPublicKey = bobPublicKey
+            longTermIdentificationPublicKey = localPublicKey,
+            incomingLongTermIdentificationPublicKey = remotePublicKey
         )
 
         if (shouldUseEmojis) {
-            return OOBImpl.getVerificationCodeAsEmoji(verificationHash, context)
+            return OOBImpl.getVerificationCodeAsEmoji(oobCalculation, context)
         }
         else {
-            return OOBImpl.getVerificationCodeAsSixDigits(verificationHash)
+            val decimals = context.bytesToDecimal(oobCalculation)
+            val firstSixDigits = decimals.take(6)
+            return StringBuilder(firstSixDigits).insert(3, "-").toString()
         }
 
     }

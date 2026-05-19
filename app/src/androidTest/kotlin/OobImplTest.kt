@@ -56,13 +56,13 @@ class OobImplTest {
         val incomingLongTermIdentificationPublicKey = "00000000000000000000000000000000".encodeToByteArray()
 
         val expected = "6566062"
-        val output = OOBImpl.getRawOobHash(
+        val output = OOBImpl.getOobCalculation(
             context = context,
             isInviter = true,
             aliceSessionNonce = aliceSessionNonce,
             bobSessionNonce = bobSessionNonce,
-            aliceLongTermIdentificationPublicKey = Curve25519PublicKey(longTermIdentificationPublicKey),
-            bobLongTermIdentificationPublicKey = Curve25519PublicKey(incomingLongTermIdentificationPublicKey),
+            longTermIdentificationPublicKey = Curve25519PublicKey(longTermIdentificationPublicKey),
+            incomingLongTermIdentificationPublicKey = Curve25519PublicKey(incomingLongTermIdentificationPublicKey),
         )
 
         assertEquals(expected, context.bytesToDecimal(output))
@@ -71,7 +71,7 @@ class OobImplTest {
     @Test
     fun testEmojis() {
         val emojisExpected = "😀😀😀"
-        val emojisOutput = OOBImpl.getVerificationCodeAsEmoji(byteArrayOf(0, 0, 0))
+        val emojisOutput = OOBImpl.getVerificationCodeAsEmoji(byteArrayOf(0, 0, 0), context)
         assertEquals(emojisExpected, emojisOutput)
     }
 }
