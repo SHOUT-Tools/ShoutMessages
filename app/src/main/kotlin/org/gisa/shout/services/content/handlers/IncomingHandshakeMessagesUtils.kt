@@ -218,9 +218,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
             return OOBImpl.getVerificationCodeAsEmoji(oobCalculation, context)
         }
         else {
-            val decimals = context.bytesToDecimal(oobCalculation)
-            val firstSixDigits = decimals.take(6)
-            return StringBuilder(firstSixDigits).insert(3, "-").toString()
+            return OOBImpl.getVerificationCodeAsDecimals(oobCalculation, context)
         }
 
     }

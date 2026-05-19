@@ -1,6 +1,7 @@
 package org.gisa.shout.handshake
 
 import android.content.Context
+import org.gisa.shout.extensions.bytesToDecimal
 import org.gisa.shout.extensions.hash256
 import org.gisa.shout.extensions.secureCopy
 import org.operatorfoundation.madh.Curve25519PublicKey
@@ -89,6 +90,13 @@ object OOBImpl {
             }
             emojis
         }
+    }
+
+    fun getVerificationCodeAsDecimals(hash: ByteArray, context: Context): String {
+        val decimals = context.bytesToDecimal(hash)
+        val droppedSign = decimals.drop(1)
+        val firstSixDigits = droppedSign.take(6)
+        return StringBuilder(firstSixDigits).insert(3, "-").toString()
     }
 
 }

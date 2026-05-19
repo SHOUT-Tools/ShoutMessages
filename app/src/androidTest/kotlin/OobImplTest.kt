@@ -44,7 +44,8 @@ class OobImplTest {
     fun testSecureCopy() {
         val expected = "6430ae".hexToByteArray()
         val output = context.secureCopy(
-            "6430ae8085ac76ec525a29d78dad223b51cd90a5e8c2cd997dc4af19b23c887a".hexToByteArray(), 3)
+            "6430ae8085ac76ec525a29d78dad223b51cd90a5e8c2cd997dc4af19b23c887a".hexToByteArray(), 3
+        )
         assertArrayEquals(expected, output)
     }
 
@@ -74,4 +75,6 @@ class OobImplTest {
         val emojisOutput = OOBImpl.getVerificationCodeAsEmoji(byteArrayOf(0, 0, 0), context)
         assertEquals(emojisExpected, emojisOutput)
     }
+
 }
+
