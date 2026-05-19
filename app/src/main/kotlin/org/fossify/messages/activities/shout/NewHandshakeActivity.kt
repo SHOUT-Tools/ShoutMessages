@@ -30,8 +30,6 @@ import org.fossify.messages.extensions.getSubscriptionBitmap
 import org.fossify.messages.extensions.getSubscriptionName
 import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.isDualSim
-import org.fossify.messages.extensions.phoneNumberUtils
-import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URI
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URIS
 import org.fossify.messages.helpers.THREAD_ID
@@ -175,14 +173,16 @@ class NewHandshakeActivity : SimpleActivity() {
             verificationHolder.visibility = View.GONE
 
             failedVerificationHolder.visibility = View.VISIBLE
-            failedTextViewHeadline.text = "Codes Don't Match"
-            failedTextViewBlurb.text = "The person you want to connect with did not verify matching emojis with you. If you believe this was done by mistake, send a new invite to start again."
+            failedStartOverButton.visibility = View.VISIBLE
 
-            failedReinviteButton.setOnClickListener {
-                onReinvite()
-            }
-            failedDeleteInviteButton.setOnClickListener {
-                onDeleteSession()
+            failedTextViewHeadline.text = "Codes Don't Match"
+            failedTextViewBlurb.text = "The verification code didn't match at both ends, so we couldn't establish a secure connection."
+
+//            failedReinviteButton.setOnClickListener {
+//                onReinvite()
+//            }
+            failedDeleteSessionButton.setOnClickListener {
+                onHitDelete()
             }
         }
     }
@@ -306,11 +306,12 @@ class NewHandshakeActivity : SimpleActivity() {
         }
     }
 
-    // Begin: Failed verificaton buttons
+    // Begin: Failed verification buttons
 
-    fun onDeleteSession() {
-        viewModel.deleteSession()
-        finish()
+    fun onHitDelete() {
+        viewModel.deleteSession() {
+            finish()
+        }
     }
 
     fun onReinvite() {

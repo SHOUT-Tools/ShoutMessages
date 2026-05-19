@@ -413,9 +413,10 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-    fun deleteSession() {
+    fun deleteSession(backFunction: ()->Unit) {
         viewModelScope.launch(Dispatchers.IO) {
             sessionUtils?.deleteSession(sessionId!!)
+            backFunction.invoke()
         }
     }
 
