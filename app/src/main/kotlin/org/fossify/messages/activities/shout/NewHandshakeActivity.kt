@@ -166,7 +166,7 @@ class NewHandshakeActivity : SimpleActivity() {
             }
         }
     }
-    
+
     private fun setupVerificationUI() {
         binding.apply {
             newSessionHolder.visibility = View.GONE

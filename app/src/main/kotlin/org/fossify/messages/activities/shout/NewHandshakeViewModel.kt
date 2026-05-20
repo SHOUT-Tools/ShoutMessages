@@ -1,5 +1,6 @@
 package org.fossify.messages.activities.shout
 
+import android.app.Activity
 import android.content.Context
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -113,8 +114,9 @@ class NewHandshakeViewModel: ViewModel() {
 
     val buttonDeleteSessionAction: HandshakeButtonAction = { context ->
         viewModelScope.launch(Dispatchers.IO) {
+            hideButton()
             deleteSession()
-            back()
+            (context as Activity).finish()
         }
 
     }
@@ -197,7 +199,7 @@ class NewHandshakeViewModel: ViewModel() {
 
     val BLURB_RETRY get() = "Having some trouble sending."
     val BLURB_LOADING = ""
-    val BLURB_FAILED_VERIFICATION = "The verification code didn't match at both ends, so we couldn't establish a secure connection."
+    val BLURB_FAILED_VERIFICATION = "The verification code didn't match for both of you, so we couldn't set up a private chat."
 
     fun setupFromExtras(
         name: String?,
@@ -427,9 +429,7 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-    fun back() {
 
-    }
 
     fun reinvite() {
 //      TODO. Should only be for inviter.
