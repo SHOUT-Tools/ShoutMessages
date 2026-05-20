@@ -58,7 +58,7 @@ class NewHandshakeActivity : SimpleActivity() {
         isMaterialActivity = true
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
-        title = getString(R.string.new_shout_relationship)
+        title = "Setting up private chat"
 
         updateMaterialActivityViews(
             mainCoordinatorLayout = binding.newShoutRelationshipCoordinator,

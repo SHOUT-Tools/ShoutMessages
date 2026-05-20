@@ -348,9 +348,9 @@ class NewConversationActivity : SimpleActivity() {
                 val preexistingSession = sessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
 
                 if (preexistingSession != null) {
-//                    returnToPreexistingSession(preexistingSession, name)
-                    askToReplaceSession(preexistingSession, name)
-                    loggingUtils.log( "Tried to start a Shout session with $standardizedPhoneNumber but one was there already")
+                    returnToPreexistingSession(preexistingSession, name)
+//                    askToReplaceSession(preexistingSession, name)
+//                    loggingUtils.log( "Tried to start a Shout session with $standardizedPhoneNumber but one was there already")
                 }
 
                 val newSessionId = shoutSessionUtils.establishWithContact(true,  standardizedPhoneNumber) ?: throw Error("Could not create new session ID for invitation")
@@ -383,7 +383,7 @@ class NewConversationActivity : SimpleActivity() {
     private fun launchChatActivity(phoneNumber: String, name: String, session: ShoutSession?) {
         val threadId = Threads.getOrCreateThreadId(applicationContext, phoneNumber)
 
-        Intent(this, ThreadActivity::class.java).apply {
+        val chatIntent = Intent(this, ThreadActivity::class.java).apply {
             putExtra(THREAD_ID, threadId)
             putExtra(THREAD_TITLE, name)
 //            putExtra(THREAD_TEXT, body.ifEmpty { intent.getStringExtra(Intent.EXTRA_TEXT) })
@@ -401,11 +401,12 @@ class NewConversationActivity : SimpleActivity() {
                 val uris = intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)
                 putExtra(THREAD_ATTACHMENT_URIS, uris)
             }
-
-            finish()
-            startActivity(this)
-         }
         }
+
+        startActivity(chatIntent)
+        finish()
+
+    }
 
     private fun setupDynamicTitle() {
             val newTitle = if (isShoutEnabled()) {
