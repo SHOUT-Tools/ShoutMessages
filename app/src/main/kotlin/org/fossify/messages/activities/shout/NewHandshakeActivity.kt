@@ -141,7 +141,10 @@ class NewHandshakeActivity : SimpleActivity() {
 
     private fun setupHandshakeUI(state: HandshakeUiState) {
         state.apply {
-            val proceedButtonText = if (isInvitingParty) {
+            val proceedButtonText = if (state.hasFailedVerification) {
+                "Start over"
+            }
+            else if (isInvitingParty) {
                 "Send invitation"
             } else {
                 "Accept invitation"
@@ -164,6 +167,10 @@ class NewHandshakeActivity : SimpleActivity() {
                     proceedButton.visibility = View.VISIBLE
                 } else {
                     proceedButton.visibility = View.INVISIBLE
+                }
+
+                if (hasFailedVerification) {
+                    textViewMoneyWarning.visibility = View.INVISIBLE
                 }
             }
         }
