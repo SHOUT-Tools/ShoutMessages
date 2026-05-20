@@ -73,7 +73,7 @@ class NewHandshakeActivity : SimpleActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect {
                     runOnUiThread {
-                        if (it.isVerifying) {
+                        if ((it.isVerifying) && (!it.hasFailedVerification)) {
                             setupVerificationUI()
                         } else {
                             setupHandshakeUI(it)
@@ -147,6 +147,8 @@ class NewHandshakeActivity : SimpleActivity() {
                 "Accept invitation"
             }
             binding.apply {
+                newSessionHolder.visibility = View.VISIBLE
+
                 proceedButton.text = proceedButtonText
                 textViewHeadline.text = headline
                 textViewBlurb.text = blurb
@@ -170,6 +172,7 @@ class NewHandshakeActivity : SimpleActivity() {
     private fun setupVerificationUI() {
         binding.apply {
             newSessionHolder.visibility = View.GONE
+
             verificationHolder.visibility = View.VISIBLE
             textViewVerificationCode.visibility = View.VISIBLE
             updateHolder.visibility = View.VISIBLE

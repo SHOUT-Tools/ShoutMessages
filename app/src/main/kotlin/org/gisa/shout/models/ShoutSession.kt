@@ -139,6 +139,10 @@ data class ShoutSession (
     }
 
     private fun getHandshakeStatusMessageInvitee(name: String): String {
+        if (failedVerification) {
+            return "The codes don't match."
+        }
+
         if (!localUserHasSentPublicKey) {
             return "$name has invited you to a secure chat. Tap to accept."
         }
@@ -152,6 +156,10 @@ data class ShoutSession (
     }
 
     private fun getHandshakeStatusMessageInviter(name: String): String {
+        if (failedVerification) {
+            return "The codes don't match."
+        }
+
         if (!localUserHasSentInvitation) {
             return "Waiting for you to send an invitation to a secure chat."
         }
