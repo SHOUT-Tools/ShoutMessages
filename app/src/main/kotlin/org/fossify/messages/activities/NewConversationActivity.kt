@@ -352,9 +352,10 @@ class NewConversationActivity : SimpleActivity() {
 //                    askToReplaceSession(preexistingSession, name)
 //                    loggingUtils.log( "Tried to start a Shout session with $standardizedPhoneNumber but one was there already")
                 }
-
-                val newSessionId = shoutSessionUtils.establishWithContact(true,  standardizedPhoneNumber) ?: throw Error("Could not create new session ID for invitation")
-                launchNewShoutSessionActivity(newSessionId, phoneNumber, name)
+                else {
+                    val newSessionId = shoutSessionUtils.establishWithContact(true,  standardizedPhoneNumber) ?: throw Error("Could not create new session ID for invitation")
+                    launchNewShoutSessionActivity(newSessionId, phoneNumber, name)
+                }
             }
         }
         else {
