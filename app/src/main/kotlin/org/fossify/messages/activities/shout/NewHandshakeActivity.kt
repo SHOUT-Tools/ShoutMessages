@@ -170,7 +170,9 @@ class NewHandshakeActivity : SimpleActivity() {
                 }
 
                 if (hasFailedVerification) {
+                    verificationHolder.visibility = View.GONE
                     textViewMoneyWarning.visibility = View.INVISIBLE
+                    proceedButton.text = "Start over"
                 }
             }
         }
