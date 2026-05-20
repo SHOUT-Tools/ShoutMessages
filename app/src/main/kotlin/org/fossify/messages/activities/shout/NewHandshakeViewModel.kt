@@ -112,14 +112,6 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-    val buttonDeleteSessionAction: HandshakeButtonAction = { context ->
-        viewModelScope.launch(Dispatchers.IO) {
-            hideButton()
-            deleteSession()
-            (context as Activity).finish()
-        }
-
-    }
 
     private fun hideButton() {
         _uiState.update { currentState ->
@@ -380,7 +372,7 @@ class NewHandshakeViewModel: ViewModel() {
             ShoutSession.SessionState.NEEDS_VERIFICATION -> null
             ShoutSession.SessionState.VERIFIED -> null
             ShoutSession.SessionState.NEEDS_RETRY -> buttonRetrySendingPublicKeyAction
-            ShoutSession.SessionState.FAILED_VERIFICATION -> buttonDeleteSessionAction
+            ShoutSession.SessionState.FAILED_VERIFICATION -> null // Set for now in Activity because of the need to go back()
         }
     }
 
@@ -423,9 +415,10 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-    fun deleteSession() {
+    fun deleteSession(callback: ()-> Unit) {
         viewModelScope.launch(Dispatchers.IO) {
             sessionUtils?.deleteSession(sessionId!!)
+            callback.invoke()
         }
     }
 

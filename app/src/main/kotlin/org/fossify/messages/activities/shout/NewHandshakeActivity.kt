@@ -173,6 +173,11 @@ class NewHandshakeActivity : SimpleActivity() {
                     verificationHolder.visibility = View.GONE
                     textViewMoneyWarning.visibility = View.INVISIBLE
                     proceedButton.text = "Start over"
+                    proceedButton.setOnClickListener {
+                        viewModel.deleteSession() {
+                            back()
+                        }
+                    }
                 }
             }
         }
