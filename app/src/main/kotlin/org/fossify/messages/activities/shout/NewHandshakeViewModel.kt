@@ -48,7 +48,7 @@ data class HandshakeUiState (
     var hasFinished: Boolean = false,
     var isVerifying: Boolean = false,
     var spinnyWheel: Boolean = false,
-    var hasFailedValidation: Boolean = false,
+    var hasFailedVerification: Boolean = false
 )
 
 // TODO: Retry button
@@ -111,6 +111,14 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
+    val buttonDeleteSessionAction: HandshakeButtonAction = { context ->
+        viewModelScope.launch(Dispatchers.IO) {
+            deleteSession()
+            back()
+        }
+
+    }
+
     private fun hideButton() {
         _uiState.update { currentState ->
             currentState.copy(
@@ -146,7 +154,6 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
     private fun getNewUIState(session: ShoutSession): HandshakeUiState {
-
         val state = session.getSessionState()
 
         loggingUtils.setStringKey(KEY_HANDSHAKE_STATE, state.name)
@@ -164,7 +171,8 @@ class NewHandshakeViewModel: ViewModel() {
             isSending = false,  // TODO: Needed?
             hasFinished = session.isVerified,
             spinnyWheel = getSpinnyWheelState(state),
-            isVerifying = (session.isVerifying())
+            isVerifying = (session.isVerifying()),
+            hasFailedVerification = (session.failedVerification)
         )
     }
 
@@ -177,7 +185,7 @@ class NewHandshakeViewModel: ViewModel() {
     val HEADLINE_PROCESSING = "Processing..."
     val HEADLINE_VERIFY = "Verify"
     val HEADLINE_RETRY = "Retry"
-    val HEADLINE_FAILED_VERIFICATION = "Failed verification"
+    val HEADLINE_FAILED_VERIFICATION = "Codes don't match"
 
     val BLURB_INVITE get() = "Invite $name to a private chat."
     val BLURB_ACCEPT_INVITE = "Press the button to accept this invitation to a secure Shout chat."
@@ -189,7 +197,7 @@ class NewHandshakeViewModel: ViewModel() {
 
     val BLURB_RETRY get() = "Having some trouble sending."
     val BLURB_LOADING = ""
-    val BLURB_FAILED_VERIFICATION = ""
+    val BLURB_FAILED_VERIFICATION = "The verification code didn't match at both ends, so we couldn't establish a secure connection."
 
     fun setupFromExtras(
         name: String?,
@@ -355,7 +363,7 @@ class NewHandshakeViewModel: ViewModel() {
             ShoutSession.SessionState.NEEDS_VERIFICATION -> false
             ShoutSession.SessionState.VERIFIED -> false
             ShoutSession.SessionState.NEEDS_RETRY -> true
-            ShoutSession.SessionState.FAILED_VERIFICATION -> false // TODO: Unify logic
+            ShoutSession.SessionState.FAILED_VERIFICATION -> true
 
         }
     }
@@ -370,7 +378,7 @@ class NewHandshakeViewModel: ViewModel() {
             ShoutSession.SessionState.NEEDS_VERIFICATION -> null
             ShoutSession.SessionState.VERIFIED -> null
             ShoutSession.SessionState.NEEDS_RETRY -> buttonRetrySendingPublicKeyAction
-            ShoutSession.SessionState.FAILED_VERIFICATION -> null
+            ShoutSession.SessionState.FAILED_VERIFICATION -> buttonDeleteSessionAction
         }
     }
 
@@ -413,11 +421,14 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-    fun deleteSession(backFunction: ()->Unit) {
+    fun deleteSession() {
         viewModelScope.launch(Dispatchers.IO) {
             sessionUtils?.deleteSession(sessionId!!)
-            backFunction.invoke()
         }
+    }
+
+    fun back() {
+
     }
 
     fun reinvite() {

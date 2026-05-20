@@ -46,7 +46,6 @@ import org.greenrobot.eventbus.ThreadMode
 import kotlin.getValue
 
 
-
 class NewHandshakeActivity : SimpleActivity() {
 
     private val binding: ActivityHandshakeBinding by viewBinding(ActivityHandshakeBinding::inflate)
@@ -76,8 +75,7 @@ class NewHandshakeActivity : SimpleActivity() {
                     runOnUiThread {
                         if (it.isVerifying) {
                             setupVerificationUI()
-                        }
-                        else {
+                        } else {
                             setupHandshakeUI(it)
                         }
                     }
@@ -143,7 +141,11 @@ class NewHandshakeActivity : SimpleActivity() {
 
     private fun setupHandshakeUI(state: HandshakeUiState) {
         state.apply {
-            val proceedButtonText = if (isInvitingParty) { "Send invitation" } else { "Accept invitation" }
+            val proceedButtonText = if (isInvitingParty) {
+                "Send invitation"
+            } else {
+                "Accept invitation"
+            }
             binding.apply {
                 proceedButton.text = proceedButtonText
                 textViewHeadline.text = headline
@@ -152,41 +154,19 @@ class NewHandshakeActivity : SimpleActivity() {
 
                 buttonAction?.also { buttonAction ->
                     proceedButton.setOnClickListener {
-                        // Either Send Invite or Accept Invitation.
                         buttonAction(applicationContext)
                     }
                 }
 
                 if (buttonIsVisible) {
                     proceedButton.visibility = View.VISIBLE
-                }
-                else {
+                } else {
                     proceedButton.visibility = View.INVISIBLE
                 }
             }
         }
     }
-
-    private fun setupFailedVerificationUI() {
-        binding.apply {
-            newSessionHolder.visibility = View.GONE
-            verificationHolder.visibility = View.GONE
-
-            failedVerificationHolder.visibility = View.VISIBLE
-            failedStartOverButton.visibility = View.VISIBLE
-
-            failedTextViewHeadline.text = "Codes Don't Match"
-            failedTextViewBlurb.text = "The verification code didn't match at both ends, so we couldn't establish a secure connection."
-
-//            failedReinviteButton.setOnClickListener {
-//                onReinvite()
-//            }
-            failedDeleteSessionButton.setOnClickListener {
-                onHitDelete()
-            }
-        }
-    }
-
+    
     private fun setupVerificationUI() {
         binding.apply {
             newSessionHolder.visibility = View.GONE
@@ -205,7 +185,7 @@ class NewHandshakeActivity : SimpleActivity() {
 
 
     private fun onClickTheyDontMatch() {
-        setupFailedVerificationUI()
+        viewModel.updateSessionAsHavingFailedVerification()
     }
 
     fun setupExtras() {
@@ -224,10 +204,12 @@ class NewHandshakeActivity : SimpleActivity() {
             )
         }
 
-        if(org.fossify.messages.BuildConfig.DEBUG || isDualSim()) {
+        if (org.fossify.messages.BuildConfig.DEBUG || isDualSim()) {
             val phoneNumber = intent.getStringExtra(EXTRA_PHONE_NUMBER).toString()
             var subId = viewModel.getSubscriptionId(applicationContext, phoneNumber)
-            if(subId == -1) { subId = getDefaultSimSubscription()?.toInt() ?: throw Exception("Cannot find sms simcard") }
+            if (subId == -1) {
+                subId = getDefaultSimSubscription()?.toInt() ?: throw Exception("Cannot find sms simcard")
+            }
 
             binding.simChooserLayout.visibility = View.VISIBLE
             binding.simChooserName.visibility = View.VISIBLE
@@ -296,27 +278,19 @@ class NewHandshakeActivity : SimpleActivity() {
 
     @Subscribe(threadMode = ThreadMode.ASYNC)
     fun handleEvent(event: Any) {
-        when(event) {
+        when (event) {
             is HandshakeEvent.InvalidateSession -> {
                 viewModel.resetWithNewSessionId(event.sessionId)
             }
+
             else -> {
                 return
             }
         }
     }
 
-    // Begin: Failed verification buttons
-
-    fun onHitDelete() {
-        viewModel.deleteSession() {
-            finish()
-        }
+    fun back() {
+        finish()
     }
-
-    fun onReinvite() {
-        viewModel.reinvite()
-    }
-
 
 }
