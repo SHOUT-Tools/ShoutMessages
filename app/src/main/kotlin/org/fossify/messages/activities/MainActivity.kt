@@ -15,6 +15,7 @@ import androidx.activity.viewModels
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.lifecycle.lifecycleScope
+import com.google.common.base.Utf8
 import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.crashlytics
 import kotlinx.coroutines.Dispatchers
@@ -818,20 +819,34 @@ class MainActivity : SimpleActivity() {
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, resultData: Intent?) {
-        super.onActivityResult(requestCode, resultCode, Intent)
+        super.onActivityResult(requestCode, resultCode, resultData)
 
         if (requestCode == RESULT_CODE_SAVE_LOG && resultCode == RESULT_OK) {
             val uri = resultData?.getData()
 
             try {
-                if (uri == null) { return }
-                val output: OutputStream = applicationContext.getContentResolver().openOutputStream(uri)!!
+                uri?.also {
+                    val outputStream: OutputStream = applicationContext.contentResolver.openOutputStream(it)!!
 
-                output.write(loggingUtils.getShoutLog().getBytes())
-                output.flush()
-                output.close()
+                    val log = loggingUtils.getShoutLog().toByteArray()
+                    outputStream.write(log)
+                    outputStream.flush()
+                    outputStream.close()
+
+                    var fileName = "Log.txt"
+                    applicationContext.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+                        val nameIndex = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+                        if (nameIndex != -1 && cursor.moveToFirst()) {
+                            fileName = cursor.getString(nameIndex)
+                        }
+                    }
+
+                    toast("Saved log file to $fileName.")
+
+                    // TODO: Share button to make this easier
+                }
             } catch (e: IOException) {
-                Toast.makeText(applicationContext, "Error", Toast.LENGTH_SHORT).show()
+                Toast.makeText(applicationContext, "Error saving Shout log", Toast.LENGTH_SHORT).show()
             }
         }
     }

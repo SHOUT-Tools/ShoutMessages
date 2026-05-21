@@ -30,7 +30,7 @@ class LoggingUtils(context: Context) {
     fun getShoutLog(): String {
         val process = Runtime.getRuntime().exec("logcat -d")
         val bufferedReader = BufferedReader(
-            InputStreamReader(process.getInputStream())
+            InputStreamReader(process.inputStream)
         )
 
         val log = StringBuilder()
