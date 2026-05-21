@@ -7,7 +7,6 @@ import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.outgoingShoutUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.sessionsDb
-import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
@@ -124,9 +123,6 @@ class OutgoingHandshakeUtils(val context: Context) {
 
     suspend fun sendPublicKey(session: ShoutSession) {
         require(session.id != null) { "Session ID was null "}
-
-        session.localUserHasSentPublicKey = true                // TODO: DRY with the above
-        sessionsDb.insertOrUpdate(session)
 
         val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.OFFER_PUBLIC_KEY, session.id, session.phoneNumber)
         performHandshakeAction(handshakeEvent, true)

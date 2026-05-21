@@ -80,7 +80,6 @@ class MainActivityViewModel: ViewModel() {
             loggingUtils.log("While we were asleep, a public key came in.")
             outgoingHandshakeUtils.sendPublicKey(session)
         }
-        refreshMessages()
     }
 
     fun getShoutSessionForPhoneNumber(phoneNumber: String): ShoutSession? {
