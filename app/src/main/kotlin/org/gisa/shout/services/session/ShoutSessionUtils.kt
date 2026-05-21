@@ -37,13 +37,13 @@ class ShoutSessionUtils(val context: Context) {
     suspend fun updateSessionForEvent(event: HandshakeEvent) {
 
         when(event) {
-            is HandshakeEvent.PublicKeyCameIn -> {
-                val session = event.session
-                markPublicKeyReceived(session.id!!)
-            }
             is HandshakeEvent.InvitationCameIn -> {
                 val session = event.session
                 markInvitationCameIn(session.id!!)
+            }
+            is HandshakeEvent.PublicKeyCameIn -> {
+                val session = event.session
+                markPublicKeyReceived(session.id!!)
             }
             is HandshakeEvent.SmsFailedToSend -> {
 //                markRetryNeeded(session)
@@ -161,16 +161,18 @@ class ShoutSessionUtils(val context: Context) {
     }
 
     private fun invalidateEarlierSession(sessionId: ShoutSessionId) {
+        loggingUtils.log("Invalidating earlier session")
         EventBus.getDefault().post(HandshakeEvent.InvalidateSession(sessionId))
     }
 
     suspend fun clearOldSessionAndBeginNewOne(isInviter: Boolean, standardizedPhoneNumber: String, oldId: ShoutSessionId?, invitationHash: ByteArray) {
+        loggingUtils.log("Clearing old session and beginning a new one.")
 
         oldId?.also {
             clearOldSession(it)
             establishWithContact(isInviter, standardizedPhoneNumber, invitationHash)
             invalidateEarlierSession(it)
-        }
+        } ?: throw Error("Could not find old session ID to clear")
     }
 
     private fun generateLocalSessionIdentifier(): SessionIdentifier {

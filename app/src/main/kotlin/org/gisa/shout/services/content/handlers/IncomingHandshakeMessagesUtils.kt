@@ -9,6 +9,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.keyAgreementUtils
+import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.notificationUtils
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.phoneNumberUtils
@@ -17,7 +18,6 @@ import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.Message
-import org.gisa.shout.extensions.bytesToDecimal
 import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.handshake.OOBImpl
 import org.gisa.shout.models.ShoutSession
@@ -25,6 +25,7 @@ import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.codec.models.ShoutEncodableHandshakeMessage
 import org.operatorfoundation.madh.Curve25519PublicKey
 import org.operatorfoundation.madh.SessionIdentifier
+import kotlin.math.log
 
 
 enum class ShoutHandshakeCode(val byteValue: Byte) {
@@ -48,6 +49,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
     val shoutSessionUtils = context.shoutSessionUtils
     val keyAgreementUtils = context.keyAgreementUtils
     val outgoingHandshakeUtils = context.outgoingHandshakeUtils
+    val loggingUtils = context.loggingUtils
 
     val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
@@ -61,12 +63,14 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         val bytes = Base64.decode(message.body, NO_WRAP)
         val decoded = ShoutEncodableHandshakeMessage.decodeIncomingHandshakePayload(bytes)
 
-        deleteDecodedSMSMessage(message)
+        deleteEncryptedSMSHandshakeMessage(message)
 
         val shoutSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
 
         if (decoded !is ShoutEncodableHandshakeMessage.InvitationToShout) {
-            require(shoutSession?.id != null) { throw Error("Couldn't find the session ID needed to handle a handshake message") }
+            require(shoutSession?.id != null) {
+                throw Error("Couldn't find the session ID needed to handle a handshake message")
+            }
         }
 
         when (decoded) {
@@ -83,6 +87,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
 
     // They have sent us a hash of their public key that we will use later to authenticate the whole public key.
     private suspend fun handleIncomingInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String) {
+        loggingUtils.log("Handling incoming invitation.")
         val invitationHash = message.invitationHash
         val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber) // TODO: Check if necessary
         val existingSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
@@ -101,6 +106,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
      * Handle the event in which a public key comes in, along with session identifier.
      */
     private suspend fun handleIncomingPublicKey(message: ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionIdentifier, shoutSession: ShoutSession) {
+        loggingUtils.log("Handling incoming public key $message.key")
         stashRemoteKey(message.key, shoutSession)
         val updatedSession = updateSessionWithPublicKeyCameIn(shoutSession, message.sessionIdentifier)
         if (shoutSession.isInvitee()) {
@@ -108,6 +114,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
                 onPublicKeyCameIn(updatedSession)
             }
             else {
+                loggingUtils.log("The public key failed to match the initial invitation hash.")
                 onVerificationFailure(updatedSession)
             }
         }
@@ -157,7 +164,6 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         updateSessionForHandshakeMessageResult(newEvent)
         coroutineScope.launch(Dispatchers.IO) {
             outgoingHandshakeUtils.replyIfNeeded(session)
-            refreshMessages()
         }
     }
 
@@ -169,7 +175,6 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
     private fun updateSessionForHandshakeMessageResult(event: HandshakeEvent) {
         coroutineScope.launch(Dispatchers.IO) {
             shoutSessionUtils.updateSessionForEvent(event)
-            refreshMessages()   // TODO: Replace with MainActivity session observer
         }
 
     }
@@ -227,17 +232,26 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         try {
             val potentialIdentifierBytes = Base64.decode(rawSmsText, Base64.NO_WRAP)
             if (potentialIdentifierBytes.first() != HANDSHAKE_DECLARATION_BYTE) {
+                loggingUtils.log("This can't be a handshake because it has no handshake declaration byte")
                 return false
             }
             val potentialHandshakeCategoryByte = potentialIdentifierBytes.get(1)
-            return potentialHandshakeCategoryByte == ShoutHandshakeCode.INVITE_TO_SHOUT.byteValue || potentialHandshakeCategoryByte == ShoutHandshakeCode.OFFER_PUBLIC_KEY.byteValue
+            val correctlyHasHandshakeCategoryByte = potentialHandshakeCategoryByte == ShoutHandshakeCode.INVITE_TO_SHOUT.byteValue || potentialHandshakeCategoryByte == ShoutHandshakeCode.OFFER_PUBLIC_KEY.byteValue
+            if (correctlyHasHandshakeCategoryByte) {
+                loggingUtils.log("Valid Shout handshake with identifier and category")
+            }
+            else {
+                loggingUtils.log("Not identified as a handshake, because no category byte.")
+            }
+            return correctlyHasHandshakeCategoryByte
         }
         catch(e: Exception) {
+            loggingUtils.log("Not recognized as Shout handshake")
             return false
         }
     }
 
-    suspend fun deleteDecodedSMSMessage(message: Message) {
+    suspend fun deleteEncryptedSMSHandshakeMessage(message: Message) {
 //        context.deleteMessage(message.id, false)
     }
 

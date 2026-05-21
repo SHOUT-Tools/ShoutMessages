@@ -32,7 +32,7 @@ class SmsReceiver : BroadcastReceiver() {
 
     private lateinit var transportDecodingUtils: TransportDecodingUtils
     private lateinit var incomingHandshakeMessagesUtils: IncomingHandshakeMessagesUtils
-    private var loggingUtils: LoggingUtils? = null
+    private lateinit var loggingUtils: LoggingUtils
 
     override fun onReceive(context: Context, intent: Intent) {
         this.transportDecodingUtils = context.transportDecodingUtils
@@ -95,6 +95,7 @@ class SmsReceiver : BroadcastReceiver() {
             return
         }
 
+
         val photoUri = SimpleContactsHelper(context).getPhotoUriFromPhoneNumber(address)
         val bitmap = context.getNotificationBitmap(photoUri)
         Handler(Looper.getMainLooper()).post {
@@ -119,6 +120,8 @@ class SmsReceiver : BroadcastReceiver() {
                     val participant = SimpleContact(0, 0, senderName, photoUri, arrayListOf(phoneNumber), ArrayList(), ArrayList())
                     val participants = arrayListOf(participant)
                     val messageDate = (date / 1000).toInt()
+
+                    loggingUtils.log("New message from $phoneNumber just came in: $body")
 
                     val message =
                         Message(
@@ -145,15 +148,18 @@ class SmsReceiver : BroadcastReceiver() {
                     val phoneNumberString = phoneNumber.value
 
                     if (message.seemsLikeShoutHandshake(context)) {
+                        loggingUtils.log("Seems like a Shout handshake message.")
                         handleShoutHandshake(message, phoneNumberString)
-                        refreshMessages()
+//                        refreshMessages()
                         return@ensureBackgroundThread
                     }
 
                     if (!message.seemsLikeShoutMessage()) {
+                        loggingUtils.log("Seems like a normal default SMS message.")
                         context.showReceivedMessageNotification(newMessageId, address, body, threadId, bitmap)
                     }
                     else {
+                        loggingUtils.log("Seems like an encrypted Shout chat message.")
                         handleShoutMessage(message, phoneNumberString, threadId)
                     }
 
@@ -165,19 +171,19 @@ class SmsReceiver : BroadcastReceiver() {
 
     val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
-    private fun handleShoutMessage(message: Message, phoneNumber: String, threadId: ThreadId) {
-
-        coroutineScope.launch {
-            transportDecodingUtils.handleShoutSMS(message, phoneNumber, threadId)
-        }
-    }
-
     private fun handleShoutHandshake(message: Message, phoneNumber: String) {
 
         coroutineScope.launch {
             incomingHandshakeMessagesUtils.handleHandshakeSMS(message, phoneNumber)
         }
 
+    }
+
+    private fun handleShoutMessage(message: Message, phoneNumber: String, threadId: ThreadId) {
+
+        coroutineScope.launch {
+            transportDecodingUtils.handleShoutSMS(message, phoneNumber, threadId)
+        }
     }
 
 }

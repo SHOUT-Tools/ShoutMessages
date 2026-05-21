@@ -79,8 +79,6 @@ class MainActivity : SimpleActivity() {
         isMaterialActivity = true
         super.onCreate(savedInstanceState)
 
-        Log.d("SHOUT", "Application starts up.")
-
         viewModel.setup(applicationContext)
         viewModel.sessions.observe(this) { sessions ->
             initMessenger()
