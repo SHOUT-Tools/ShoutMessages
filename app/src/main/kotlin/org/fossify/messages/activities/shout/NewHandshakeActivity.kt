@@ -6,10 +6,12 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.Menu
 import android.view.View
+import android.widget.ImageView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.appcompat.widget.PopupMenu
+import androidx.appcompat.widget.Toolbar
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
@@ -86,6 +88,7 @@ class NewHandshakeActivity : SimpleActivity() {
 
         viewModel.ratchetHasInitialized.observe(this, Observer { hasInitialized ->
             if (hasInitialized == true) {
+                hideUI()
                 launchChatActivity(viewModel.phoneNumber!!, "")
             }
         })
@@ -107,8 +110,17 @@ class NewHandshakeActivity : SimpleActivity() {
         }
 
         setupBackButton()
-
     }
+
+    private fun hideUI() {
+        binding.apply {
+            newSessionHolder.visibility = View.GONE
+            verificationHolder.visibility = View.GONE
+            updateHolder.visibility = View.GONE
+        }
+    }
+
+
 
     override fun onStart() {
         super.onStart()
@@ -176,20 +188,27 @@ class NewHandshakeActivity : SimpleActivity() {
                 }
 
                 if (hasFailedVerification) {
-                    verificationHolder.visibility = View.GONE
-                    textViewMoneyWarning.visibility = View.INVISIBLE
-                    proceedButton.text = "Okay"
-                    proceedButton.setOnClickListener {
-                        viewModel.deleteSession() {
-                            back()
-                        }
-                    }
+                    setupFailedVerificationUI()
                 }
 
                 declineButton.setOnClickListener {
                     viewModel.deleteSession() {
                         back()
                     }
+                }
+            }
+        }
+    }
+
+    private fun setupFailedVerificationUI() {
+        binding.apply {
+            newShoutRelationshipToolbar.visibility = View.INVISIBLE
+            verificationHolder.visibility = View.GONE
+            textViewMoneyWarning.visibility = View.INVISIBLE
+            proceedButton.text = "Okay"
+            proceedButton.setOnClickListener {
+                viewModel.deleteSession() {
+                    back()
                 }
             }
         }

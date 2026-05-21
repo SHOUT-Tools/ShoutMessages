@@ -2,6 +2,7 @@ package org.gisa.shout.debugging
 
 import android.R
 import android.content.Context
+import android.util.Log
 import android.widget.TextView
 import com.google.firebase.BuildConfig
 import com.google.firebase.Firebase
@@ -19,6 +20,7 @@ class LoggingUtils(context: Context) {
 
     fun log(text: String) {
         if (BuildConfig.DEBUG) {
+            Log.d("SHOUT", text)
             Firebase.crashlytics.log(text)
         }
     }

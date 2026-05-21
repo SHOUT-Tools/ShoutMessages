@@ -166,7 +166,7 @@
             android:layout_height="wrap_content"
             android:textColor="@android:color/black"
             android:textSize="22dp"
-            android:text="Check to see if the emojis match the emojis shown to your chat partner."
+            android:text="Check to see if the code matches the code shown to your chat partner."
         />
 
         <Button

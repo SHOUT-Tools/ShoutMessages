@@ -34,8 +34,8 @@ class OutgoingHandshakeUtils(val context: Context) {
 
     suspend fun performHandshakeAction(action: ShoutHandshakeAction, isInviter: Boolean) {
         if (action is ShoutHandshakeAction.OutgoingHandshakeEvent) {
-            sendHandshakeMessage(action, isInviter)
             updateShoutSessionToRememberOutgoingHandshakeEvent(action)
+            sendHandshakeMessage(action, isInviter)
         }
         else {
             // Incoming handshake event, handled elsewhere
@@ -58,7 +58,6 @@ class OutgoingHandshakeUtils(val context: Context) {
                 )
             }
         }
-
         sessionsDb.insertOrUpdate(updatedSession)
     }
 
@@ -138,7 +137,6 @@ class OutgoingHandshakeUtils(val context: Context) {
 
         val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.OFFER_PUBLIC_KEY, session.id, session.phoneNumber)
         performHandshakeAction(handshakeEvent, true)
-
     }
 
     suspend fun replyIfNeeded(session: ShoutSession) {

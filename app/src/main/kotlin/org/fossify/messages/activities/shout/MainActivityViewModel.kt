@@ -75,8 +75,7 @@ class MainActivityViewModel: ViewModel() {
     // TODO: Keep some kind of log of events to make sure we don't duplicate sending a public key
 
     suspend fun replyToMissedHandshakes(session: ShoutSession) {
-        val state = session.getSessionState()
-        if (state == ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY) {
+        if (session.getSessionState() == ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY) {
             loggingUtils.log("While we were asleep, a public key came in.")
             outgoingHandshakeUtils.sendPublicKey(session)
         }

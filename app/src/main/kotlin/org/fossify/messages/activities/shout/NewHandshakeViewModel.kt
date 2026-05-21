@@ -194,7 +194,7 @@ class NewHandshakeViewModel: ViewModel() {
 
     val BLURB_PROCESSING_INVITER get() = "$name accepted your invite. This won't take long..."
     val BLURB_PROCESSING_INVITEE get() = "You've accepted $name's invite. This won't take long..."
-    val BLURB_VERIFY get() = "Check to see if the emojis match the emojis shown to $name."
+    val BLURB_VERIFY get() = "Check to see if the code matches the code shown to $name."
 
     val BLURB_RETRY get() = "Having some trouble sending."
     val BLURB_LOADING = ""
