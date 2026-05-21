@@ -28,7 +28,7 @@ class LoggingUtils(context: Context) {
     }
 
     fun getShoutLog(): String {
-        val process = Runtime.getRuntime().exec("logcat -d")
+        val process = Runtime.getRuntime().exec("logcat -d tag")
         val bufferedReader = BufferedReader(
             InputStreamReader(process.inputStream)
         )
@@ -36,7 +36,9 @@ class LoggingUtils(context: Context) {
         val log = StringBuilder()
         var line: String? = ""
         while ((bufferedReader.readLine().also { line = it }) != null) {
-            log.append(line)
+            if (line != null && line.contains("SHOUT")) {
+                log.append(line)
+            }
         }
         return log.toString()
     }

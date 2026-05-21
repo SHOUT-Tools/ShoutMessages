@@ -10,6 +10,7 @@ import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
 import android.provider.Telephony
 import android.text.TextUtils
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.content.res.AppCompatResources
@@ -77,6 +78,8 @@ class MainActivity : SimpleActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         isMaterialActivity = true
         super.onCreate(savedInstanceState)
+
+        Log.d("SHOUT", "Application starts up.")
 
         viewModel.setup(applicationContext)
         viewModel.sessions.observe(this) { sessions ->
@@ -812,7 +815,7 @@ class MainActivity : SimpleActivity() {
     private fun launchLogDump() {
         val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
         intent.addCategory(Intent.CATEGORY_OPENABLE);
-        intent.setType("text/plain"); //not needed, but maybe usefull
+        intent.type = "text/plain";
         intent.putExtra(Intent.EXTRA_TITLE, "log.txt");
         startActivityForResult(intent, RESULT_CODE_SAVE_LOG);
 
@@ -839,9 +842,9 @@ class MainActivity : SimpleActivity() {
                         if (nameIndex != -1 && cursor.moveToFirst()) {
                             fileName = cursor.getString(nameIndex)
                         }
+                        toast("Saved log file to $fileName.")
                     }
 
-                    toast("Saved log file to $fileName.")
 
                     // TODO: Share button to make this easier
                 }
