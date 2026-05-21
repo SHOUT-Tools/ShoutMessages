@@ -1,6 +1,5 @@
 package org.fossify.messages.activities.shout
 
-import android.app.Activity
 import android.content.Context
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -43,7 +42,8 @@ data class HandshakeUiState (
 
     var progress: Int = 0,
 
-    var buttonIsVisible: Boolean = true,
+    var proceedButtonIsVisible: Boolean = true,
+    var declineButtonIsVisible: Boolean = false,
     var buttonAction:HandshakeButtonAction? = null,
     var isSending: Boolean = false,
     var hasFinished: Boolean = false,
@@ -105,6 +105,12 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
+    val buttonRejectAction: HandshakeButtonAction = { context: Context ->
+
+
+    }
+
+
     val buttonRetrySendingPublicKeyAction: HandshakeButtonAction = { context: Context ->
         viewModelScope.launch(Dispatchers.IO) {
             hideButton()
@@ -116,7 +122,7 @@ class NewHandshakeViewModel: ViewModel() {
     private fun hideButton() {
         _uiState.update { currentState ->
             currentState.copy(
-                buttonIsVisible = false
+                proceedButtonIsVisible = false
             )
         }
     }
@@ -161,7 +167,8 @@ class NewHandshakeViewModel: ViewModel() {
             blurb = getBlurbForState(state),
             progress = getProgressForState(state),
             buttonAction = getButtonActionForState(state),
-            buttonIsVisible = getButtonVisibilityForState(state),
+            proceedButtonIsVisible = getButtonVisibilityForState(state),
+            declineButtonIsVisible = getDeclineButtonVisibilityForState(state),
             isSending = false,  // TODO: Needed?
             hasFinished = session.isVerified,
             spinnyWheel = getSpinnyWheelState(state),
@@ -358,7 +365,13 @@ class NewHandshakeViewModel: ViewModel() {
             ShoutSession.SessionState.VERIFIED -> false
             ShoutSession.SessionState.NEEDS_RETRY -> true
             ShoutSession.SessionState.FAILED_VERIFICATION -> true
+        }
+    }
 
+    private fun getDeclineButtonVisibilityForState(state: ShoutSession.SessionState): Boolean {
+        return when(state) {
+            ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> true
+            else -> false
         }
     }
 
@@ -388,7 +401,7 @@ class NewHandshakeViewModel: ViewModel() {
             blurb = BLURB_LOADING,
             progress = 0,                           // TODO: Make this resumable, it really ought to be state based
             buttonAction = (if (isInviter) { buttonInvitationAction} else { buttonAcceptingAction }),
-            buttonIsVisible = true,
+            proceedButtonIsVisible = true,
             isSending = false,
             hasFinished = false,
             spinnyWheel = false

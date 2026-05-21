@@ -120,6 +120,17 @@
             />
 
         <Button
+            android:id="@+id/decline_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Reject Invitation"
+            android:textColor="@color/white"
+            android:layout_marginTop="16dp"
+            android:textSize="18dp"
+            android:visibility="invisible"
+        />
+
+        <Button
             android:id="@+id/back_button"
             android:backgroundTint="@color/white"
             android:layout_width="wrap_content"
