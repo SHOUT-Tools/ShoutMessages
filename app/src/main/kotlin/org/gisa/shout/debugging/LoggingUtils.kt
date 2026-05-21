@@ -1,9 +1,15 @@
 package org.gisa.shout.debugging
 
+import android.R
 import android.content.Context
+import android.widget.TextView
 import com.google.firebase.BuildConfig
 import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.crashlytics
+import java.io.BufferedReader
+import java.io.IOException
+import java.io.InputStreamReader
+
 
 const val KEY_HANDSHAKE_STATE = "handshake_state"
 const val TAG_HANDSHAKE_STATE = "HANDSHAKE"
@@ -19,6 +25,20 @@ class LoggingUtils(context: Context) {
 
     fun setStringKey(keyName: String, value: String) {
         Firebase.crashlytics.setCustomKey(keyName, value)
+    }
+
+    fun getShoutLog(): String {
+        val process = Runtime.getRuntime().exec("logcat -d")
+        val bufferedReader = BufferedReader(
+            InputStreamReader(process.getInputStream())
+        )
+
+        val log = StringBuilder()
+        var line: String? = ""
+        while ((bufferedReader.readLine().also { line = it }) != null) {
+            log.append(line)
+        }
+        return log.toString()
     }
 
 }
