@@ -76,8 +76,16 @@ class OutgoingHandshakeUtils(val context: Context) {
             ShoutHandshakeCode.OFFER_PUBLIC_KEY -> buildPublicKeyMessage(session)
         }
 
-        val encodedHandshakeMessage = handshakeMessage.toBytesForSending()
+        when(action) {
+            ShoutHandshakeCode.INVITE_TO_SHOUT -> {
+                loggingUtils.log("Sending an invitation to Shout.")
+            }
+            ShoutHandshakeCode.OFFER_PUBLIC_KEY -> {
+                loggingUtils.log("Sending our public key.")
+            }
+        }
 
+        val encodedHandshakeMessage = handshakeMessage.toBytesForSending()
         val readyToSend = Base64.encodeToString(encodedHandshakeMessage, Base64.NO_WRAP)
 
         outgoingShoutUtils.sendHandshakeMessage(
@@ -112,9 +120,13 @@ class OutgoingHandshakeUtils(val context: Context) {
 
         val publicKey = securePrefs.getLongtermLocalPublicKeyForConvo(session.id)
 
-        val localSessionIdentifier = SessionIdentifier(session.localSessionNonce!!)
+        loggingUtils.log("Our public key is $publicKey")
 
-        return ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionIdentifier(publicKey, localSessionIdentifier)
+        val localSessionNonce = SessionIdentifier(session.localSessionNonce!!)
+
+        loggingUtils.log("Our session nonce is $localSessionNonce")
+
+        return ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionIdentifier(publicKey, localSessionNonce)
     }
 
     suspend fun resend(text: String, address: String) {

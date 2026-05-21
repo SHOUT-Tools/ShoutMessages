@@ -4,12 +4,10 @@ import android.content.Context
 import android.provider.Telephony.Threads
 import android.util.Log
 import com.klinker.android.send_message.Settings
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
-import org.fossify.commons.extensions.toast
 import org.fossify.messages.extensions.chatMessageUtils
 import org.fossify.messages.extensions.getHandshakeSubId
+import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.transportEncodingUtils
 import org.fossify.messages.extensions.messagingUtils
 import org.fossify.messages.messaging.getSendMessageSettings
@@ -41,8 +39,8 @@ class OutgoingShoutUtils(val context: Context) {
     val chatMessageUtils by lazy { context.chatMessageUtils }
     val sessionsDb by lazy { context.sessionsDb }
     val standardizedPhoneNumberUtils by lazy { context.phoneNumberUtils }
-
     val settings by lazy { context.getSendMessageSettings() }
+    val loggingUtils = context.loggingUtils
 
     val shouldSendChunksWithDelay = false
 
@@ -99,7 +97,6 @@ class OutgoingShoutUtils(val context: Context) {
             )
 
             for (smsText in textAsSMSParts) {
-
                 messagingUtils.sendSmsMessage(
                     text = smsText,
                     addresses = setOf(phoneNumber),
@@ -130,13 +127,12 @@ class OutgoingShoutUtils(val context: Context) {
 
     suspend fun insertNewShoutForSentChatMessage(text: String, threadId: ThreadId, standardizedPhoneNumber: String, session: ShoutSession, attachments: List<Attachment>? = null) {
 
-        // TODO: Retire this in favor of only needing the phone number.
+        // TODO: Retire this legacy object class in favor of only needing the phone number.
         val newShoutConversationRecord = ShoutConversationRecord(
             threadId,
             standardizedPhoneNumber,
             session
         )
-
 
         val messageAttachment = if (attachments == null || attachments.isEmpty()) {
             null
@@ -193,8 +189,6 @@ class OutgoingShoutUtils(val context: Context) {
 
     // Handshakes are sent differently because they are not part of the same Shout transport protocol
     suspend fun sendHandshakeMessage(encodedHandshakeMessage: Ciphertext, address: String) {
-        // TODO: Handshake validation.
-
         val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeIntoE164(address)
 
         var subId = context.getHandshakeSubId(standardizedPhoneNumber)
@@ -202,14 +196,14 @@ class OutgoingShoutUtils(val context: Context) {
             subId = Settings.DEFAULT_SUBSCRIPTION_ID
         }
 
+        loggingUtils.log("Our outgoing handshake SMS: $encodedHandshakeMessage")
+
         messagingUtils.sendSmsMessage(
             text = encodedHandshakeMessage,
             addresses = setOf(standardizedPhoneNumber),
             subId = subId,
             requireDeliveryReport = false
         )
-
-        // TODO: And update session snippet?
     }
 
     private suspend fun showLargeShoutProgressMessage(numSegments: Int, threadId: ThreadId, phoneNumber: String) {
