@@ -31,7 +31,7 @@ class ChatMessageUtils(val context: Context): IDecryptedContentHandler {
         val photoUri = conversation.photoUri
 
         val plaintext = String(bytes, Charsets.UTF_8)
-        loggingUtils.log("Decrypted message: $plaintext")
+        loggingUtils.log("Decrypted chat message: $plaintext")
 
         val newShout = Shout.createNewShout(plaintext, shoutConversation, photoUri, null, context, true)
 

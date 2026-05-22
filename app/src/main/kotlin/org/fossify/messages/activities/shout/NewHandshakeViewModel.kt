@@ -228,7 +228,7 @@ class NewHandshakeViewModel: ViewModel() {
     suspend fun sendInvitation() {
         val latest = shoutSessionDb?.getShoutSession(sessionId!!)
         latest!!.localUserHasSentInvitation = true
-        shoutSessionDb?.insertOrUpdate(latest)
+        shoutSessionDb?.update(latest)
 
         val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, sessionId!!, phoneNumber!!)
         outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent, isInvitingParty!!)
@@ -240,7 +240,7 @@ class NewHandshakeViewModel: ViewModel() {
 
         val latest = shoutSessionDb?.getShoutSession(sessionId!!)
         latest!!.localUserHasSentPublicKey = true
-        shoutSessionDb?.insertOrUpdate(latest)
+        shoutSessionDb?.update(latest)
 
         if (isInvitingParty!!) {
             return
@@ -259,7 +259,7 @@ class NewHandshakeViewModel: ViewModel() {
         val session = shoutSessionDb?.getShoutSession(sessionId!!)
         session!!.localUserHasSentPublicKey = true
         withContext(Dispatchers.IO) {
-            shoutSessionDb?.insertOrUpdate(session)
+            shoutSessionDb?.update(session)
         }
 
         val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.OFFER_PUBLIC_KEY, session.id!!, phoneNumber!!)

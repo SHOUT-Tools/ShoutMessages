@@ -148,7 +148,6 @@ class SmsReceiver : BroadcastReceiver() {
                     val phoneNumberString = phoneNumber.value
 
                     if (message.seemsLikeShoutHandshake(context)) {
-                        loggingUtils.log("Seems like a Shout handshake message.")
                         handleShoutHandshake(message, phoneNumberString)
 //                        refreshMessages()
                         return@ensureBackgroundThread

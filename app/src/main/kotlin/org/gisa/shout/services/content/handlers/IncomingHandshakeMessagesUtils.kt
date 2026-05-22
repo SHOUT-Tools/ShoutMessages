@@ -145,7 +145,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         session.remoteUserHasSentPublicKey = true
         session.remoteSessionNonce = remoteSessionNonce.bytes
 
-        shoutSessionsDb.insertOrUpdate(session)
+        shoutSessionsDb.update(session)
         return session
     }
 

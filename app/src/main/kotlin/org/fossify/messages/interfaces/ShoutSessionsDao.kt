@@ -5,6 +5,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
@@ -13,6 +14,12 @@ import org.gisa.shout.models.ShoutSessionId
 interface ShoutSessionsDao {
     @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
     fun insertOrUpdate(shoutSession: ShoutSession): ShoutSessionId
+
+    @Transaction
+    fun update(shoutSession: ShoutSession) {
+        shoutSession.stateLastUpdated = System.currentTimeMillis().toInt() / 1000
+        insertOrUpdate(shoutSession)
+    }
 
     @Query("SELECT * FROM shout_sessions")
     fun getAll(): List<ShoutSession>

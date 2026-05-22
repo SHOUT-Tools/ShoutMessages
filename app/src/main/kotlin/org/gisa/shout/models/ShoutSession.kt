@@ -1,6 +1,5 @@
 package org.gisa.shout.models
 
-import android.util.Log
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
@@ -23,6 +22,7 @@ data class ShoutSession (
     @ColumnInfo("id") val id: ShoutSessionId?,
     @ColumnInfo(name="thread_id") var threadId: ThreadId? = null,
     @ColumnInfo(name="created_at") val createdAt: Int,
+    @ColumnInfo(name="updated_at") var stateLastUpdated: Int,
     @ColumnInfo(name="local_user_is_inviter") val localUserIsInviter: Boolean,
 
     @ColumnInfo(name="remote_invitation_hash") var invitationHash: ByteArray?,

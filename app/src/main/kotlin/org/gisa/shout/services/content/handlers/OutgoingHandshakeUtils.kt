@@ -58,7 +58,7 @@ class OutgoingHandshakeUtils(val context: Context) {
                 )
             }
         }
-        sessionsDb.insertOrUpdate(updatedSession)
+        sessionsDb.update(updatedSession)
     }
 
 
@@ -96,7 +96,7 @@ class OutgoingHandshakeUtils(val context: Context) {
             ShoutHandshakeCode.OFFER_PUBLIC_KEY -> {
                 val latest = sessionsDb.getShoutSession(event.sessionId)
                 latest!!.localUserHasSentPublicKey = true
-                sessionsDb.insertOrUpdate(latest)
+                sessionsDb.update(latest)
 
             }
             else -> {

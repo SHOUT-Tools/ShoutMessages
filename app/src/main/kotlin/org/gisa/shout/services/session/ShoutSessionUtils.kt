@@ -3,7 +3,6 @@ package org.gisa.shout.services.session
 import android.content.Context
 import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
-import android.util.Base64
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.fossify.messages.activities.shout.NewHandshakeActivity
@@ -60,20 +59,20 @@ class ShoutSessionUtils(val context: Context) {
     suspend fun updateSessionAsVerified(sessionId: ShoutSessionId) {
         val latest = sessionsDb.getShoutSession(sessionId) ?: throw Error("Could not retrieve session to verify")
         latest.isVerified = true
-        sessionsDb.insertOrUpdate(latest)
+        sessionsDb.update(latest)
     }
 
     suspend fun updateSessionAsFailedVerification(sessionId: ShoutSessionId) {
         val latest = sessionsDb.getShoutSession(sessionId) ?: throw Error("Could not retrieve session to verify")
         latest.failedVerification = true
-        sessionsDb.insertOrUpdate(latest)
+        sessionsDb.update(latest)
     }
 
     private suspend fun markPublicKeyReceived(sessionId: ShoutSessionId) {
         sessionsDb.getShoutSession(sessionId)?.also {
             if (!it.remoteUserHasSentPublicKey) {
                 it.remoteUserHasSentPublicKey = true
-                sessionsDb.insertOrUpdate(it)
+                sessionsDb.update(it)
             }
         }
     }
@@ -82,14 +81,14 @@ class ShoutSessionUtils(val context: Context) {
         sessionsDb.getShoutSession(sessionId)?.also {
             if (!it.localUserHasSentInvitation) {
                 it.localUserHasSentInvitation = true
-                sessionsDb.insertOrUpdate(it)
+                sessionsDb.update(it)
             }
         }
     }
 
     private suspend fun markInvitationCameIn(sessionId: ShoutSessionId) {
         sessionsDb.getShoutSession(sessionId)?.also {
-            sessionsDb.insertOrUpdate(it)       // No-op
+            sessionsDb.update(it)       // No-op
         }
     }
 
@@ -120,6 +119,7 @@ class ShoutSessionUtils(val context: Context) {
         val newSession = ShoutSession(
             id = null,
             createdAt = UtilMisc.timestamp().toInt(),
+            stateLastUpdated = UtilMisc.timestamp().toInt(),
             localUserIsInviter = isInviter,
             invitationHash = invitationHash,
             localSessionNonce = localSessionNonce.bytes,
