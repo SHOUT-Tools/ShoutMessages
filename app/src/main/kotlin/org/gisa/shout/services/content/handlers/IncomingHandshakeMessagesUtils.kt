@@ -106,7 +106,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
      * Handle the event in which a public key comes in, along with session identifier.
      */
     private suspend fun handleIncomingPublicKey(message: ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionIdentifier, shoutSession: ShoutSession) {
-        val bytes = message.key.bytes
+        val bytes = message.key.bytes.contentToString()
         loggingUtils.log("Incoming public key: $bytes")
 
         stashRemoteKey(message.key, shoutSession)
