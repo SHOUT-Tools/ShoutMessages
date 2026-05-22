@@ -58,6 +58,7 @@ class MainActivityViewModel: ViewModel() {
     }
 
     // For responding to handshake messages that came in while the app was asleep
+    // TODO: Run this periodically to see if any handshakes are stuck.
     suspend fun handleUnfinishedBusiness() {
         sessionsDb.getAll().also {
             it.forEach { session ->
@@ -76,7 +77,7 @@ class MainActivityViewModel: ViewModel() {
 
     suspend fun replyToMissedHandshakes(session: ShoutSession) {
         if (session.getSessionState() == ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY) {
-            loggingUtils.log("While we were asleep, a public key came in.")
+            loggingUtils.log("While we were away, a public key came in from ${session.phoneNumber}.")
             outgoingHandshakeUtils.sendPublicKey(session)
         }
     }

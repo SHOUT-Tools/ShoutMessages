@@ -121,7 +121,7 @@ class SmsReceiver : BroadcastReceiver() {
                     val participants = arrayListOf(participant)
                     val messageDate = (date / 1000).toInt()
 
-                    loggingUtils.log("New message from $phoneNumber just came in: $body")
+                    loggingUtils.log("New message from ${phoneNumber.normalizedNumber} just came in: $body")
 
                     val message =
                         Message(

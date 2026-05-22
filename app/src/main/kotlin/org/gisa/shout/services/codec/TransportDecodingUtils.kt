@@ -65,7 +65,6 @@ fun Message.seemsLikeShoutMessage(): Boolean {
 
 
 class TransportDecodingUtils(private val context: Context) {
-    private val messagesDb = context.messagesDB
     private val messagePartsDb = context.shoutMessagePartsDB
     private val shoutsDb = context.shoutsDB
     private val sessionsDb = context.sessionsDb
@@ -73,9 +72,6 @@ class TransportDecodingUtils(private val context: Context) {
     private val encryptionUtils = context.encryptionUtils
     private val decryptedMessageUtils = context.decryptedMessageUtils
     private val loggingUtils = context.loggingUtils
-
-
-
 
 
     // Main handler flow for SMS messages that may constitute Shout message parts
@@ -140,7 +136,6 @@ class TransportDecodingUtils(private val context: Context) {
     private suspend fun decodeMessageUsingShoutTransportMeta(meta: ShoutTransportMeta, phoneNumber: String, sessionId: ShoutSessionId?, threadId: ThreadId) {
         try {
             val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.bufferId) ?: throw Error("Could not reassemble string")
-
             deletePartsWeUsedToAssemblePayload(meta.bufferId)
 
 

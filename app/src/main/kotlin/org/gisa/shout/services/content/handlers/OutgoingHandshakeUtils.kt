@@ -80,7 +80,7 @@ class OutgoingHandshakeUtils(val context: Context) {
                 loggingUtils.log("Sending an invitation to Shout.")
             }
             ShoutHandshakeCode.OFFER_PUBLIC_KEY -> {
-                loggingUtils.log("Sending our public key.")
+                loggingUtils.log("Sending our own public key.")
             }
         }
 

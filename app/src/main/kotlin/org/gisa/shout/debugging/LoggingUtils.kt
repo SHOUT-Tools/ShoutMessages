@@ -16,13 +16,13 @@ const val KEY_HANDSHAKE_STATE = "handshake_state"
 const val TAG_HANDSHAKE_STATE = "HANDSHAKE"
 const val TAG_SHOUT = "SHOUT"
 
+// TODO: Disable in release by replacing with a no-op in source set.
+
 class LoggingUtils(context: Context) {
 
     fun log(text: String) {
-        if (BuildConfig.DEBUG) {
-            Log.d("SHOUT", text)
-            Firebase.crashlytics.log(text)
-        }
+        Log.d("SHOUT", text)
+        Firebase.crashlytics.log(text)
     }
 
     fun setStringKey(keyName: String, value: String) {

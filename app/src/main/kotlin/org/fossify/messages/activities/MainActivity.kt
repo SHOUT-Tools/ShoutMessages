@@ -97,6 +97,8 @@ class MainActivity : SimpleActivity() {
         loggingUtils = applicationContext.loggingUtils
         standardizedPhoneNumberUtils = applicationContext.phoneNumberUtils
 
+        loggingUtils.log("Start of Shout app.")
+
         setupOptionsMenu()
         refreshMenuItems()
 
