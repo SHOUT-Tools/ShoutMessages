@@ -41,7 +41,7 @@ mockito-kotlin = "5.4"
 encrypted-prefs="1.1.0"
 tikaCore = "3.2.3"
 tikaParsersStandardPackage = "3.2.3"
-work = "2.10.5"
+work = "2.11.2"
 mockk = "1.14"
 mockk-android = "1.14.6"
 lib-phonenumber = "9.0.1"
@@ -119,15 +119,11 @@ androidx-activity = { group = "androidx.activity", name = "activity", version.re
 #
 
 
-#EncryptedSharedPreferences
-#encryptedPrefs = { module = "dev.spght:encryptedprefs-core", version.ref = "encrypted-prefs"}
-#encryptedPrefs-ktx = { module = "dev.spght:encryptedprefs-ktx", version.ref = "encrypted-prefs" }
-#work-runtime = { module = "androidx.work:work-runtime", version.ref = "work" }
-#work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
-#work-rxjava2 = { module = "androidx.work:work-rxjava2", version.ref = "work" }
-#work-gcm = { module = "androidx.work:work-gcm", version.ref = "work" }
-#work-testing = { module = "androidx.work:work-testing", version.ref = "work" }
-#work-multiprocess = { module = "androidx.work:work-multiprocess", version.ref = "work" }
+
+work-runtime = { module = "androidx.work:work-runtime", version.ref = "work" }
+work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
+work-testing = { module = "androidx.work:work-testing", version.ref = "work" }
+work-multiprocess = { module = "androidx.work:work-multiprocess", version.ref = "work" }
 
 
 [bundles]

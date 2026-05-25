@@ -13,7 +13,6 @@ import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutSessionUtils
-import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.models.Conversation
 import org.gisa.shout.debugging.LoggingUtils
@@ -53,29 +52,23 @@ class MainActivityViewModel: ViewModel() {
         isReady.value = true
 
         viewModelScope.launch(Dispatchers.IO) {
-            handleUnfinishedBusiness()
+            catchUpOnPublicKeys()
         }
+
     }
 
-    // For responding to handshake messages that came in while the app was asleep
-    // TODO: Run this periodically to see if any handshakes are stuck.
-    suspend fun handleUnfinishedBusiness() {
+    // For responding to public keys that came in while the app was asleep
+    suspend fun catchUpOnPublicKeys() {
         sessionsDb.getAll().also {
             it.forEach { session ->
                 replyToMissedHandshakes(session)
             }
         }
+        sessionUtils.launchSessionDaemon()
     }
-
-    fun checkForStuckSessions() {
-        viewModelScope.launch(Dispatchers.IO) {
-            handleUnfinishedBusiness()
-        }
-    }
-
-    // TODO: Keep some kind of log of events to make sure we don't duplicate sending a public key
 
     suspend fun replyToMissedHandshakes(session: ShoutSession) {
+
         if (session.getSessionState() == ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY) {
             loggingUtils.log("While we were away, a public key came in from ${session.phoneNumber}.")
             outgoingHandshakeUtils.sendPublicKey(session)
@@ -119,6 +112,5 @@ class MainActivityViewModel: ViewModel() {
             return if (matches.isNotEmpty()) { matches[0] } else null
         }
     }
-
 
 }

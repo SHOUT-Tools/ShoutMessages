@@ -11,10 +11,13 @@ import org.fossify.messages.models.shout.ThreadId
  * For each conversation, our user generates a public-private key pair.
  * The corresponding private key can be kept in the Android keystore
  *
- * TODO: Make sure foreign keys are set up
+ * TODO: Make sure foreign key relationships are set up
  */
 
 typealias ShoutSessionId = Long
+
+const val SESSION_SECONDS_FOR_THROTTLING = 5
+const val SESSION_SECONDS_BEFORE_CONSIDERED_STALE = 10
 
 @Entity(tableName = "shout_sessions")
 data class ShoutSession (
@@ -172,6 +175,12 @@ data class ShoutSession (
         return "Secure chat."
     }
 
+    fun isDueForCheck(): Boolean {
+        return ((System.currentTimeMillis() / 1000) - stateLastUpdated > SESSION_SECONDS_FOR_THROTTLING)
+    }
 
+    fun hasGoneStale(): Boolean {
+        return ((System.currentTimeMillis() / 1000) - stateLastUpdated > SESSION_SECONDS_BEFORE_CONSIDERED_STALE)
+    }
 
 }

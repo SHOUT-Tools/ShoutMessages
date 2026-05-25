@@ -183,6 +183,7 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
     implementation(libs.androidx.activity)
+    implementation(libs.work.runtime.ktx)
 
 
     ksp(libs.androidx.room.compiler)

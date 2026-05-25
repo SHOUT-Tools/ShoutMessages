@@ -3,6 +3,10 @@ package org.gisa.shout.services.session
 import android.content.Context
 import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
+import java.util.concurrent.TimeUnit.SECONDS
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.fossify.messages.activities.shout.NewHandshakeActivity
@@ -22,7 +26,8 @@ import org.gisa.shout.models.ShoutSessionId
 import org.greenrobot.eventbus.EventBus
 import org.operatorfoundation.madh.SessionIdentifier
 import java.security.SecureRandom
-
+import androidx.work.Worker
+import androidx.work.WorkerParameters
 
 class ShoutSessionUtils(val context: Context) {
     val sessionsDb = context.sessionsDb
@@ -187,6 +192,56 @@ class ShoutSessionUtils(val context: Context) {
         withContext(Dispatchers.IO) {
             sessionsDb.deleteShoutSession(sessionId)
         }
+    }
+
+    fun launchSessionDaemon() {
+        val periodicDaemonRequest: WorkRequest =
+            PeriodicWorkRequestBuilder<SessionDaemon>(
+                repeatInterval = 10,
+                repeatIntervalTimeUnit = SECONDS
+            )
+        .build()
+
+        WorkManager.getInstance(context)
+            .enqueue(periodicDaemonRequest)
+    }
+
+    // TODO: If we resend a key, or need to show a button, use intents rather than the old event bus!
+
+    class SessionDaemon(val appContext: Context, workerParams: WorkerParameters): Worker(appContext, workerParams)  {
+        override fun doWork(): Result {
+            checkOnStaleSessions()
+            return Result.success()
+        }
+
+        private fun checkOnStaleSessions() {
+            val allSessionsDueForCheck = appContext.sessionsDb.getAll().filter {
+                it.isDueForCheck()
+            }
+            for (session in allSessionsDueForCheck) {
+                checkIfSessionIsStuck(session)
+            }
+        }
+
+        private fun checkIfSessionIsStuck(session: ShoutSession) {
+            if (session.isInviter()) {
+                checkIfInviterSessionIsStuck(session)
+            }
+            else {
+                checkIfInviteeSessionIsStuck(session)
+            }
+        }
+
+        private fun checkIfInviterSessionIsStuck(session: ShoutSession) {
+            // Check if we owe the other party a public key.
+            
+            // Check if we need to re-invite.
+        }
+
+        private fun checkIfInviteeSessionIsStuck(session: ShoutSession) {
+            // Check if we need to send our public key again.
+        }
+
     }
 
 

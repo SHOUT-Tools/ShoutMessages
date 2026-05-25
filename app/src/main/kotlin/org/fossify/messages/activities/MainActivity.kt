@@ -10,13 +10,11 @@ import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
 import android.provider.Telephony
 import android.text.TextUtils
-import android.util.Log
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.lifecycle.lifecycleScope
-import com.google.common.base.Utf8
 import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.crashlytics
 import kotlinx.coroutines.Dispatchers
@@ -127,7 +125,7 @@ class MainActivity : SimpleActivity() {
         updateMenuColors()
         refreshMenuItems()
 
-        viewModel.checkForStuckSessions()
+        viewModel.catchUpOnPublicKeys()
 
         setupToolbar(
             toolbar = binding.toolbar,
@@ -816,7 +814,7 @@ class MainActivity : SimpleActivity() {
         val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.type = "text/plain";
-        intent.putExtra(Intent.EXTRA_TITLE, "log.txt");
+        intent.putExtra(Intent.EXTRA_TITLE, "ShoutLog.txt");
         startActivityForResult(intent, RESULT_CODE_SAVE_LOG);
 
     }
@@ -836,7 +834,7 @@ class MainActivity : SimpleActivity() {
                     outputStream.flush()
                     outputStream.close()
 
-                    var fileName = "Log.txt"
+                    var fileName = "ShoutLog.txt"
                     applicationContext.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
                         val nameIndex = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
                         if (nameIndex != -1 && cursor.moveToFirst()) {
