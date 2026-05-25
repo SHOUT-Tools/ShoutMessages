@@ -55,8 +55,9 @@ data class ShoutSession (
         INVITEE_NEEDS_TO_ACCEPT_INVITE,
 
         INVITER_WAITING_FOR_ACCEPTANCE,
+        INVITER_WAITING_FOR_ACCEPTANCE_STALE,
         INVITEE_WAITING_FOR_PUBLIC_KEY,
-
+        INVITEE_WAITING_FOR_PUBLIC_KEY_STALE,
         INVITER_NEEDS_TO_SEND_PUBLIC_KEY,
 
         NEEDS_VERIFICATION,
@@ -86,7 +87,12 @@ data class ShoutSession (
             return SessionState.INVITER_NEEDS_TO_SEND_INVITE
         }
         if (!remoteUserHasSentPublicKey) {
-            return SessionState.INVITER_WAITING_FOR_ACCEPTANCE
+            if (isStale()) {
+                return SessionState.INVITER_WAITING_FOR_ACCEPTANCE_STALE
+            }
+            else {
+                return SessionState.INVITER_WAITING_FOR_ACCEPTANCE
+            }
         }
         if (!localUserHasSentPublicKey) {
             return SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY
@@ -99,7 +105,12 @@ data class ShoutSession (
             return SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE
         }
         if (!remoteUserHasSentPublicKey) {
-            return SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY
+            if (isStale()) {
+                return SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY_STALE
+            }
+            else {
+                return SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY
+            }
         }
         return getVerificationState()
     }
@@ -179,7 +190,7 @@ data class ShoutSession (
         return ((System.currentTimeMillis() / 1000) - stateLastUpdated > SESSION_SECONDS_FOR_THROTTLING)
     }
 
-    fun hasGoneStale(): Boolean {
+    fun isStale(): Boolean {
         return ((System.currentTimeMillis() / 1000) - stateLastUpdated > SESSION_SECONDS_BEFORE_CONSIDERED_STALE)
     }
 
@@ -187,7 +198,7 @@ data class ShoutSession (
         return (getSessionState() == SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY)
     }
 
-    fun theyNeedtoAcceptOurInvite(): Boolean {
+    fun theyNeedToAcceptOurInvite(): Boolean {
         return (getSessionState() == SessionState.INVITER_WAITING_FOR_ACCEPTANCE)
     }
 

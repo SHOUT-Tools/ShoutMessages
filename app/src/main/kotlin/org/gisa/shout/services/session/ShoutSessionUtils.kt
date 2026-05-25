@@ -206,9 +206,7 @@ class ShoutSessionUtils(val context: Context) {
             .enqueue(periodicDaemonRequest)
     }
 
-    // TODO: If we resend a key, or need to show a button, use intents rather than the old event bus!
-
-    class SessionDaemon(val appContext: Context, workerParams: WorkerParameters): Worker(appContext, workerParams)  {
+    class SessionDaemon(val appContext: Context, workerParams: WorkerParameters, val sendPublicKey: ()->Unit): Worker(appContext, workerParams)  {
         override fun doWork(): Result {
             checkOnStaleSessions()
             return Result.success()
@@ -227,29 +225,13 @@ class ShoutSessionUtils(val context: Context) {
             if (session.isInviter()) {
                 checkIfInviterSessionIsStuck(session)
             }
-            else {
-                checkIfInviteeSessionIsStuck(session)
-            }
         }
 
         private fun checkIfInviterSessionIsStuck(session: ShoutSession) {
             // Check if we owe the other party a public key.
             if (session.weOwePublicKey()) {
-                // TODO: Trigger sending public key, but without circular dependency.
+                sendPublicKey.invoke()
             }
-
-            if (session.theyNeedtoAcceptOurInvite()) {
-                // TODO: Allow us to retry sending, and figure out how that will happen in UI state.
-            }
-        }
-
-        private fun checkIfInviteeSessionIsStuck(session: ShoutSession) {
-            // If we never received a public key, we can re-send our acceptance.
-
-            if (session.theyOwePublicKey()) {
-                // TODO: Allow us to retry accepting, and figure out how that will happen in UI state.
-            }
-
         }
 
     }

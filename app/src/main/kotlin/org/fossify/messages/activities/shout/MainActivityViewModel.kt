@@ -58,13 +58,15 @@ class MainActivityViewModel: ViewModel() {
     }
 
     // For responding to public keys that came in while the app was asleep
-    suspend fun catchUpOnPublicKeys() {
-        sessionsDb.getAll().also {
-            it.forEach { session ->
-                replyToMissedHandshakes(session)
+    fun catchUpOnPublicKeys() {
+        viewModelScope.launch(Dispatchers.IO) {
+            sessionsDb.getAll().also {
+                it.forEach { session ->
+                    replyToMissedHandshakes(session)
+                }
             }
+            sessionUtils.launchSessionDaemon()
         }
-        sessionUtils.launchSessionDaemon()
     }
 
     suspend fun replyToMissedHandshakes(session: ShoutSession) {
