@@ -183,4 +183,16 @@ data class ShoutSession (
         return ((System.currentTimeMillis() / 1000) - stateLastUpdated > SESSION_SECONDS_BEFORE_CONSIDERED_STALE)
     }
 
+    fun weOwePublicKey(): Boolean {
+        return (getSessionState() == SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY)
+    }
+
+    fun theyNeedtoAcceptOurInvite(): Boolean {
+        return (getSessionState() == SessionState.INVITER_WAITING_FOR_ACCEPTANCE)
+    }
+
+    fun theyOwePublicKey(): Boolean {
+        return (getSessionState() == SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY)
+    }
+
 }

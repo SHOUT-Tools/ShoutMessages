@@ -234,12 +234,22 @@ class ShoutSessionUtils(val context: Context) {
 
         private fun checkIfInviterSessionIsStuck(session: ShoutSession) {
             // Check if we owe the other party a public key.
-            
-            // Check if we need to re-invite.
+            if (session.weOwePublicKey()) {
+                // TODO: Trigger sending public key, but without circular dependency.
+            }
+
+            if (session.theyNeedtoAcceptOurInvite()) {
+                // TODO: Allow us to retry sending, and figure out how that will happen in UI state.
+            }
         }
 
         private fun checkIfInviteeSessionIsStuck(session: ShoutSession) {
-            // Check if we need to send our public key again.
+            // If we never received a public key, we can re-send our acceptance.
+
+            if (session.theyOwePublicKey()) {
+                // TODO: Allow us to retry accepting, and figure out how that will happen in UI state.
+            }
+
         }
 
     }

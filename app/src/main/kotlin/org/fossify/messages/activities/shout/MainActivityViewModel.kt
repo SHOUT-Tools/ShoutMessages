@@ -68,8 +68,7 @@ class MainActivityViewModel: ViewModel() {
     }
 
     suspend fun replyToMissedHandshakes(session: ShoutSession) {
-
-        if (session.getSessionState() == ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY) {
+        if (session.weOwePublicKey()) {
             loggingUtils.log("While we were away, a public key came in from ${session.phoneNumber}.")
             outgoingHandshakeUtils.sendPublicKey(session)
         }
