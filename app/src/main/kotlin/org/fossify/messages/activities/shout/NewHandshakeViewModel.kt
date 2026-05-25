@@ -167,7 +167,7 @@ class NewHandshakeViewModel: ViewModel() {
             blurb = getBlurbForState(state),
             progress = getProgressForState(state),
             buttonAction = getButtonActionForState(state),
-            proceedButtonIsVisible = getButtonVisibilityForState(state),
+            proceedButtonIsVisible = getPrimaryButtonVisibilityForState(state),
             declineButtonIsVisible = getDeclineButtonVisibilityForState(state),
             isSending = false,  // TODO: Needed?
             hasFinished = session.isVerified,
@@ -187,6 +187,12 @@ class NewHandshakeViewModel: ViewModel() {
     val HEADLINE_VERIFY = "Verify"
     val HEADLINE_RETRY = "Retry"
     val HEADLINE_FAILED_VERIFICATION = "Codes don't match"
+
+    val HEADLINE_STALE_WAITING_FOR_ACCEPTANCE = "Try again to invite?"
+    val HEADLINE_STALE_WAITING_FOR_PUBLIC_KEY = "Try again to accept?"
+
+    val BLURB_STALE_WAITING_FOR_ACCEPTANCE = "You invited them, but no response yet."
+    val BLURB_STALE_WAITING_FOR_PUBLIC_KEY = "You accepted, but no response yet."
 
     val BLURB_INVITE get() = "Invite $name to a private chat."
     val BLURB_ACCEPT_INVITE = "Press the button to accept this invitation to a secure Shout chat."
@@ -312,8 +318,9 @@ class NewHandshakeViewModel: ViewModel() {
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY -> HEADLINE_PROCESSING
             ShoutSession.SessionState.NEEDS_VERIFICATION -> HEADLINE_VERIFY
             ShoutSession.SessionState.VERIFIED -> HEADLINE_VERIFY
-            ShoutSession.SessionState.NEEDS_RETRY -> HEADLINE_RETRY
             ShoutSession.SessionState.FAILED_VERIFICATION -> HEADLINE_FAILED_VERIFICATION
+            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE_STALE -> HEADLINE_STALE_WAITING_FOR_ACCEPTANCE
+            ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY_STALE -> HEADLINE_STALE_WAITING_FOR_PUBLIC_KEY
         }
     }
 
@@ -326,8 +333,9 @@ class NewHandshakeViewModel: ViewModel() {
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY -> BLURB_PROCESSING_INVITER
             ShoutSession.SessionState.NEEDS_VERIFICATION -> BLURB_VERIFY
             ShoutSession.SessionState.VERIFIED -> BLURB_VERIFY
-            ShoutSession.SessionState.NEEDS_RETRY -> BLURB_RETRY
             ShoutSession.SessionState.FAILED_VERIFICATION -> BLURB_FAILED_VERIFICATION
+            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE_STALE -> BLURB_STALE_WAITING_FOR_ACCEPTANCE
+            ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY_STALE -> BLURB_STALE_WAITING_FOR_PUBLIC_KEY
         }
     }
 
@@ -336,11 +344,12 @@ class NewHandshakeViewModel: ViewModel() {
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> 0
             ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> 0
             ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> 1
+            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE_STALE -> 1
             ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY -> 1
+            ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY_STALE -> 1
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY -> 2
             ShoutSession.SessionState.NEEDS_VERIFICATION -> 3
             ShoutSession.SessionState.VERIFIED -> 4
-            ShoutSession.SessionState.NEEDS_RETRY -> 2
             ShoutSession.SessionState.FAILED_VERIFICATION -> 0
         }
         return getProgressPercentage(numSteps)
@@ -354,16 +363,17 @@ class NewHandshakeViewModel: ViewModel() {
         return ceil(percentageNumber).toInt()
     }
 
-    private fun getButtonVisibilityForState(state: ShoutSession.SessionState): Boolean {
+    private fun getPrimaryButtonVisibilityForState(state: ShoutSession.SessionState): Boolean {
         return when(state) {
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> true
             ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> true
             ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> false
+            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE_STALE -> false
             ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY -> false
+            ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY_STALE -> true
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY -> false
             ShoutSession.SessionState.NEEDS_VERIFICATION -> false
             ShoutSession.SessionState.VERIFIED -> false
-            ShoutSession.SessionState.NEEDS_RETRY -> true
             ShoutSession.SessionState.FAILED_VERIFICATION -> true
         }
     }
@@ -380,11 +390,12 @@ class NewHandshakeViewModel: ViewModel() {
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> buttonInvitationAction
             ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> buttonAcceptingAction
             ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> null
+            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE_STALE -> buttonInvitationAction
             ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY -> null
+            ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY_STALE -> buttonAcceptingAction
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY -> null
             ShoutSession.SessionState.NEEDS_VERIFICATION -> null
             ShoutSession.SessionState.VERIFIED -> null
-            ShoutSession.SessionState.NEEDS_RETRY -> buttonRetrySendingPublicKeyAction
             ShoutSession.SessionState.FAILED_VERIFICATION -> null // Set for now in Activity because of the need to go back()
         }
     }

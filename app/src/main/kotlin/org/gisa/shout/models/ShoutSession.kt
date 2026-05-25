@@ -62,17 +62,12 @@ data class ShoutSession (
 
         NEEDS_VERIFICATION,
         VERIFIED,
-        NEEDS_RETRY,
         FAILED_VERIFICATION
     }
 
     fun getSessionState(): SessionState {
         if (failedVerification) {
             return SessionState.FAILED_VERIFICATION
-        }
-
-        if (errorState) {
-            return SessionState.NEEDS_RETRY
         }
 
         return if (isInviter()) {
