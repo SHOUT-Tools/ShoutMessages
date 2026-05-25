@@ -111,7 +111,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
 
         stashRemoteKey(message.key, shoutSession)
         val updatedSession = updateSessionWithPublicKeyCameIn(shoutSession, message.sessionIdentifier)
-        if (shoutSession.isInvitee()) {
+        if (shoutSession.isInvitee) {
             if (verifyInvitersPublicKeyMatchesInvitation(shoutSession.invitationHash, message.key)) {
                 onPublicKeyCameIn(updatedSession)
             }
@@ -121,7 +121,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
             }
         }
 
-        if (shoutSession.isInviter()) {
+        if (shoutSession.isInviter) {
             onPublicKeyCameIn(updatedSession)
         }
 

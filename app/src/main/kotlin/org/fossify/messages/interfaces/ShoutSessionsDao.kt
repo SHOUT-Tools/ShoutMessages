@@ -17,7 +17,7 @@ interface ShoutSessionsDao {
 
     @Transaction
     fun update(shoutSession: ShoutSession) {
-        shoutSession.stateLastUpdated = System.currentTimeMillis().toInt() / 1000
+        shoutSession.stateLastUpdated = (System.currentTimeMillis() / 1000).toInt()
         insertOrUpdate(shoutSession)
     }
 

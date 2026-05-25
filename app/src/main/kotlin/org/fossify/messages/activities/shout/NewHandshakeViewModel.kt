@@ -72,7 +72,6 @@ class NewHandshakeViewModel: ViewModel() {
 
     var isInvitingParty: Boolean? = null
 
-
     private var sessionObserverJob: Job? = null
 
     var haveClickedBeginRatchet: Boolean = false
@@ -84,7 +83,6 @@ class NewHandshakeViewModel: ViewModel() {
     fun getSubscriptionId(context: Context, address: String): Int {
         return context.getHandshakeSubId(address)
     }
-
 
     val buttonInvitationAction: HandshakeButtonAction = { context: Context ->
         if (phoneNumber == null) { throw Error("No phone number was available when trying to send a handshake invitation") }
@@ -104,20 +102,6 @@ class NewHandshakeViewModel: ViewModel() {
             sendPublicKey()
         }
     }
-
-    val buttonRejectAction: HandshakeButtonAction = { context: Context ->
-
-
-    }
-
-
-    val buttonRetrySendingPublicKeyAction: HandshakeButtonAction = { context: Context ->
-        viewModelScope.launch(Dispatchers.IO) {
-            hideButton()
-            sendPublicKey()
-        }
-    }
-
 
     private fun hideButton() {
         _uiState.update { currentState ->
@@ -158,7 +142,7 @@ class NewHandshakeViewModel: ViewModel() {
 
         loggingUtils.setStringKey(KEY_HANDSHAKE_STATE, state.name)
 
-        if (session.isVerifying()) {
+        if (session.isVerifying) {
             calculateVerificationCode(session)
         }
 
@@ -172,7 +156,7 @@ class NewHandshakeViewModel: ViewModel() {
             isSending = false,  // TODO: Needed?
             hasFinished = session.isVerified,
             spinnyWheel = getSpinnyWheelState(state),
-            isVerifying = (session.isVerifying()),
+            isVerifying = (session.isVerifying),
             hasFailedVerification = (session.failedVerification)
         )
     }

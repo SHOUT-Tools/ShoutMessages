@@ -214,7 +214,7 @@ class ShoutSessionUtils(val context: Context) {
 
         private fun checkOnStaleSessions() {
             val allSessionsDueForCheck = appContext.sessionsDb.getAll().filter {
-                it.isDueForCheck()
+                it.isDueForCheck
             }
             for (session in allSessionsDueForCheck) {
                 checkIfSessionIsStuck(session)
@@ -222,19 +222,18 @@ class ShoutSessionUtils(val context: Context) {
         }
 
         private fun checkIfSessionIsStuck(session: ShoutSession) {
-            if (session.isInviter()) {
+            if (session.isInviter) {
                 checkIfInviterSessionIsStuck(session)
             }
         }
 
         private fun checkIfInviterSessionIsStuck(session: ShoutSession) {
             // Check if we owe the other party a public key.
-            if (session.weOwePublicKey()) {
+            if (session.weOwePublicKey) {
                 sendPublicKey.invoke()
             }
         }
 
     }
-
 
 }

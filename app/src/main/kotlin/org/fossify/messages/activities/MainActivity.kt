@@ -513,7 +513,7 @@ class MainActivity : SimpleActivity() {
     private suspend fun handleShoutConversationClick(conversation: Conversation) {
         val session =
             viewModel.getShoutSessionForPhoneNumber(conversation.phoneNumber) ?: throw Error("Could not find shout session for conversation on main screen")
-        if (session.isStillInHandshake()) {
+        if (session.isStillInHandshake) {
             shoutSessionUtils.startOrResumeHandshakeActivity(conversation, session)
         } else {
             startChat(conversation)

@@ -3,6 +3,7 @@ package org.gisa.shout.models
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import org.fossify.commons.extensions.toInt
 import org.fossify.messages.models.shout.ThreadId
 
 /**
@@ -70,7 +71,7 @@ data class ShoutSession (
             return SessionState.FAILED_VERIFICATION
         }
 
-        return if (isInviter()) {
+        return if (isInviter) {
             getInviterSessionState()
         } else {
             getInviteeSessionState()
@@ -114,21 +115,17 @@ data class ShoutSession (
         if (isVerified) { return SessionState.VERIFIED } else { return SessionState.NEEDS_VERIFICATION }
     }
 
-    fun isStillInHandshake(): Boolean {
-        return !isVerified
-    }
+    val isStillInHandshake: Boolean
+    get() = !isVerified
 
-    fun isVerifying(): Boolean {
-        return remoteUserHasSentPublicKey && localUserHasSentPublicKey && !isVerified
-    }
+    val isVerifying: Boolean
+    get() = remoteUserHasSentPublicKey && localUserHasSentPublicKey && !isVerified
 
-    fun isInviter(): Boolean {
-        return localUserIsInviter
-    }
+    val isInviter: Boolean
+    get() = localUserIsInviter
 
-    fun isInvitee(): Boolean {
-        return !isInviter()
-    }
+    val isInvitee: Boolean
+    get() = !isInviter
 
     fun getSnippetMessage(name: String? = "User"): String {
         if (!isVerified) {
@@ -181,24 +178,17 @@ data class ShoutSession (
         return "Secure chat."
     }
 
-    fun isDueForCheck(): Boolean {
-        return ((System.currentTimeMillis() / 1000) - stateLastUpdated > SESSION_SECONDS_FOR_THROTTLING)
-    }
+    val isDueForCheck: Boolean
+    get() = currentTime - stateLastUpdated > (SESSION_SECONDS_FOR_THROTTLING * 1000)
 
     fun isStale(): Boolean {
-        return ((System.currentTimeMillis() / 1000) - stateLastUpdated > SESSION_SECONDS_BEFORE_CONSIDERED_STALE)
+        return (currentTime - stateLastUpdated) > (SESSION_SECONDS_BEFORE_CONSIDERED_STALE)
     }
 
-    fun weOwePublicKey(): Boolean {
-        return (getSessionState() == SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY)
-    }
 
-    fun theyNeedToAcceptOurInvite(): Boolean {
-        return (getSessionState() == SessionState.INVITER_WAITING_FOR_ACCEPTANCE)
-    }
+    val weOwePublicKey: Boolean
+    get() = getSessionState() == SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY
 
-    fun theyOwePublicKey(): Boolean {
-        return (getSessionState() == SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY)
-    }
-
+    private val currentTime: Int
+    get() = (System.currentTimeMillis() / 1000).toInt()
 }
