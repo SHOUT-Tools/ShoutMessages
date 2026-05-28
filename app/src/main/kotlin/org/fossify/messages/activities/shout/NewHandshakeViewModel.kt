@@ -54,6 +54,8 @@ data class HandshakeUiState (
 
 // TODO: Retry button
 
+const val RETRY_BUTTONS_ENABLED = false
+
 class NewHandshakeViewModel: ViewModel() {
     private var _uiState: MutableStateFlow<HandshakeUiState> = MutableStateFlow(getLoadingUIState())
     val uiState: StateFlow<HandshakeUiState> = _uiState.asStateFlow()
@@ -106,14 +108,16 @@ class NewHandshakeViewModel: ViewModel() {
 
     private fun launchSessionGoneStaleChecker() {
 
-        viewModelScope.launch {
-            while (true) {
-                delay(20000)
-                cachedSession?.also {
-                    if (it.isStale()) {
-                        val staleUIState = getNewUIState(it)
-                        if (staleUIState != _uiState.value) {
-                            _uiState.value = staleUIState
+        if (RETRY_BUTTONS_ENABLED) {
+            viewModelScope.launch {
+                while (true) {
+                    delay(20000)
+                    cachedSession?.also {
+                        if (it.isStale()) {
+                            val staleUIState = getNewUIState(it)
+                            if (staleUIState != _uiState.value) {
+                                _uiState.value = staleUIState
+                            }
                         }
                     }
                 }

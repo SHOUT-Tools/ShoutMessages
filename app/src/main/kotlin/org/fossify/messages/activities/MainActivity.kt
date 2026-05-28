@@ -846,7 +846,7 @@ class MainActivity : SimpleActivity() {
                             .make(binding.mainCoordinator, "Saved to $fileName", Snackbar.LENGTH_INDEFINITE)
                             .setAction("SHARE") {
                                 val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                    type = "text/plain" // Replace with your file's MIME type
+                                    type = "text/plain"
                                     putExtra(Intent.EXTRA_STREAM, uri)
                                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                 }

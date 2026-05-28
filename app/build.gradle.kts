@@ -46,12 +46,10 @@ android {
             arg("room.schemaLocation", "$projectDir/schemas")
         }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-//        javaCompileOptions {
-//            annotationProcessorOptions {
-//                arguments = [ eventBusIndex: 'org.fossify.messages.MyEventBusIndex' ]
-//            }
-//        }
+
     }
+
+
 
     signingConfigs {
         if (keystorePropertiesFile.exists()) {

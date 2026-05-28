@@ -3,7 +3,7 @@ package org.gisa.shout.models
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import org.fossify.commons.extensions.toInt
+import org.fossify.messages.activities.shout.RETRY_BUTTONS_ENABLED
 import org.fossify.messages.models.shout.ThreadId
 
 /**
@@ -181,6 +181,8 @@ data class ShoutSession (
     get() = currentTime - stateLastUpdated > (SESSION_SECONDS_FOR_THROTTLING * 1000)
 
     fun isStale(): Boolean {
+        if (!RETRY_BUTTONS_ENABLED) { return false }
+
         val secondsElapsedSinceStateChanged = currentTime - stateLastUpdated
         return secondsElapsedSinceStateChanged > SESSION_SECONDS_BEFORE_CONSIDERED_STALE
     }
