@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -104,8 +105,10 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
     private fun launchSessionGoneStaleChecker() {
+
         viewModelScope.launch {
             while (true) {
+                delay(20000)
                 cachedSession?.also {
                     if (it.isStale()) {
                         val staleUIState = getNewUIState(it)
@@ -116,6 +119,7 @@ class NewHandshakeViewModel: ViewModel() {
                 }
             }
         }
+
     }
 
     fun startRatchet(context: Context) {

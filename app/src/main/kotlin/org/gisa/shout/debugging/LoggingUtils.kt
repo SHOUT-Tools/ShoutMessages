@@ -37,9 +37,12 @@ class LoggingUtils(context: Context) {
 
         val log = StringBuilder()
         var line: String? = ""
+        val newLine = System.getProperty("line.separator")
+
         while ((bufferedReader.readLine().also { line = it }) != null) {
             if (line != null && line.contains("SHOUT")) {
-                log.append(line).append("\r\n")
+                log.append(line)
+                log.append(newLine)
             }
         }
         return log.toString()
