@@ -9,7 +9,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.fossify.messages.extensions.getHandshakeSubId
@@ -42,7 +41,7 @@ data class HandshakeUiState (
 
     var progress: Int = 0,
 
-    var proceedButtonIsVisible: Boolean = true,
+    var primaryButtonIsVisible: Boolean = true,
     var declineButtonIsVisible: Boolean = false,
     var buttonAction:HandshakeButtonAction? = null,
     var isSending: Boolean = false,
@@ -63,6 +62,7 @@ class NewHandshakeViewModel: ViewModel() {
     var verificationCode: MutableLiveData<String?> = MutableLiveData(null)
 
     var sessionId: ShoutSessionId? = null
+    var cachedSession: ShoutSession? = null
 
     var shoutSessionDb: ShoutSessionsDao? = null
     var sessionUtils: ShoutSessionUtils? = null
@@ -87,8 +87,8 @@ class NewHandshakeViewModel: ViewModel() {
     val buttonInvitationAction: HandshakeButtonAction = { context: Context ->
         if (phoneNumber == null) { throw Error("No phone number was available when trying to send a handshake invitation") }
 
-        hideButton()
         viewModelScope.launch(Dispatchers.IO) {
+            launchSessionGoneStaleChecker()
             sendInvitation()
         }
 
@@ -97,17 +97,24 @@ class NewHandshakeViewModel: ViewModel() {
     val buttonAcceptingAction: HandshakeButtonAction = { context: Context ->
         if (phoneNumber == null) { throw Error("No phone number was available when trying to send a handshake invitation") }
 
-        hideButton()
         viewModelScope.launch(Dispatchers.IO) {
+            launchSessionGoneStaleChecker()
             sendPublicKey()
         }
     }
 
-    private fun hideButton() {
-        _uiState.update { currentState ->
-            currentState.copy(
-                proceedButtonIsVisible = false
-            )
+    private fun launchSessionGoneStaleChecker() {
+        viewModelScope.launch {
+            while (true) {
+                cachedSession?.also {
+                    if (it.isStale()) {
+                        val staleUIState = getNewUIState(it)
+                        if (staleUIState != _uiState.value) {
+                            _uiState.value = staleUIState
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -151,7 +158,7 @@ class NewHandshakeViewModel: ViewModel() {
             blurb = getBlurbForState(state),
             progress = getProgressForState(state),
             buttonAction = getButtonActionForState(state),
-            proceedButtonIsVisible = getPrimaryButtonVisibilityForState(state),
+            primaryButtonIsVisible = getPrimaryButtonVisibilityForState(state),
             declineButtonIsVisible = getDeclineButtonVisibilityForState(state),
             isSending = false,  // TODO: Needed?
             hasFinished = session.isVerified,
@@ -352,7 +359,7 @@ class NewHandshakeViewModel: ViewModel() {
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> true
             ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> true
             ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> false
-            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE_STALE -> false
+            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE_STALE -> true
             ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY -> false
             ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY_STALE -> true
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY -> false
@@ -396,7 +403,7 @@ class NewHandshakeViewModel: ViewModel() {
             blurb = BLURB_LOADING,
             progress = 0,                           // TODO: Make this resumable, it really ought to be state based
             buttonAction = (if (isInviter) { buttonInvitationAction} else { buttonAcceptingAction }),
-            proceedButtonIsVisible = true,
+            primaryButtonIsVisible = true,
             isSending = false,
             hasFinished = false,
             spinnyWheel = false
@@ -411,6 +418,7 @@ class NewHandshakeViewModel: ViewModel() {
         sessionObserverJob = viewModelScope.launch {
             shoutSessionDb?.watchSession(sessionId)?.collect { updated ->
                 updated?.also {
+                    cachedSession = it
                     _uiState.value = getNewUIState(it)
                 }
             }

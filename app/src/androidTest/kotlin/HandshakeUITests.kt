@@ -22,7 +22,6 @@ import androidx.test.uiautomator.Until
 import junit.framework.TestCase.*
 import org.fossify.messages.R
 import org.fossify.messages.activities.MainActivity
-import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -132,7 +131,7 @@ class HandshakeUITests() {
         onView(withText("Invite $address to a private chat."))
             .check(matches(isDisplayed()))
 
-        onView(withId(R.id.proceed_button))
+        onView(withId(R.id.primary_button))
             .check(matches(isDisplayed()))
             .perform(click())
 
@@ -181,7 +180,7 @@ class HandshakeUITests() {
             onView(withText("Invite $address to a private chat."))
                 .check(matches(isDisplayed()))
 
-            onView(withId(R.id.proceed_button))
+            onView(withId(R.id.primary_button))
                 .check(matches(isDisplayed()))
                 .perform(click())
 

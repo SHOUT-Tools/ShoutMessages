@@ -28,6 +28,10 @@ import org.operatorfoundation.madh.SessionIdentifier
 import java.security.SecureRandom
 import androidx.work.Worker
 import androidx.work.WorkerParameters
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import org.fossify.messages.extensions.outgoingHandshakeUtils
 
 class ShoutSessionUtils(val context: Context) {
     val sessionsDb = context.sessionsDb
@@ -206,7 +210,7 @@ class ShoutSessionUtils(val context: Context) {
             .enqueue(periodicDaemonRequest)
     }
 
-    class SessionDaemon(val appContext: Context, workerParams: WorkerParameters, val sendPublicKey: ()->Unit): Worker(appContext, workerParams)  {
+    class SessionDaemon(val appContext: Context, workerParams: WorkerParameters): Worker(appContext, workerParams)  {
         override fun doWork(): Result {
             checkOnStaleSessions()
             return Result.success()
@@ -225,13 +229,23 @@ class ShoutSessionUtils(val context: Context) {
             if (session.isInviter) {
                 checkIfInviterSessionIsStuck(session)
             }
+            else {
+                checkIfInviteeSessionIsStuck(session)
+            }
         }
 
         private fun checkIfInviterSessionIsStuck(session: ShoutSession) {
-            // Check if we owe the other party a public key.
             if (session.weOwePublicKey) {
-                sendPublicKey.invoke()
+                val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+                coroutineScope.launch {
+                    appContext.loggingUtils.log("Session daemon: This session seems stuck and we are going to send our public key.")
+                    appContext.outgoingHandshakeUtils.sendPublicKey(session)
+                }
             }
+        }
+
+        private fun checkIfInviteeSessionIsStuck(session: ShoutSession) {
+            // TODO: Manage any state here that can't be fixed with an isStale() button
         }
 
     }

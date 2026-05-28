@@ -18,7 +18,7 @@ import org.fossify.messages.models.shout.ThreadId
 typealias ShoutSessionId = Long
 
 const val SESSION_SECONDS_FOR_THROTTLING = 5
-const val SESSION_SECONDS_BEFORE_CONSIDERED_STALE = 10
+const val SESSION_SECONDS_BEFORE_CONSIDERED_STALE = 15
 
 @Entity(tableName = "shout_sessions")
 data class ShoutSession (
@@ -128,11 +128,10 @@ data class ShoutSession (
     get() = !isInviter
 
     fun getSnippetMessage(name: String? = "User"): String {
-        if (!isVerified) {
-            return getHandshakeStatusMessage(name!!)
-        }
-        else {
-            return snippet ?: "Secure chat"
+        return if (!isVerified) {
+            getHandshakeStatusMessage(name!!)
+        } else {
+            snippet ?: "Secure chat"
         }
     }
 
@@ -182,9 +181,9 @@ data class ShoutSession (
     get() = currentTime - stateLastUpdated > (SESSION_SECONDS_FOR_THROTTLING * 1000)
 
     fun isStale(): Boolean {
-        return (currentTime - stateLastUpdated) > (SESSION_SECONDS_BEFORE_CONSIDERED_STALE)
+        val secondsElapsedSinceStateChanged = currentTime - stateLastUpdated
+        return secondsElapsedSinceStateChanged > SESSION_SECONDS_BEFORE_CONSIDERED_STALE
     }
-
 
     val weOwePublicKey: Boolean
     get() = getSessionState() == SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY

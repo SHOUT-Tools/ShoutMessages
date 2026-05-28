@@ -162,21 +162,21 @@ class NewHandshakeActivity : SimpleActivity() {
             binding.apply {
                 newSessionHolder.visibility = View.VISIBLE
 
-                proceedButton.text = proceedButtonText
+                primaryButton.text = proceedButtonText
                 textViewHeadline.text = headline
                 textViewBlurb.text = blurb
                 progressBar.progress = progress
 
                 buttonAction?.also { buttonAction ->
-                    proceedButton.setOnClickListener {
+                    primaryButton.setOnClickListener {
                         buttonAction(applicationContext)
                     }
                 }
 
-                if (proceedButtonIsVisible) {
-                    proceedButton.visibility = View.VISIBLE
+                if (primaryButtonIsVisible) {
+                    primaryButton.visibility = View.VISIBLE
                 } else {
-                    proceedButton.visibility = View.INVISIBLE
+                    primaryButton.visibility = View.INVISIBLE
                 }
 
                 if (declineButtonIsVisible) {
@@ -203,8 +203,8 @@ class NewHandshakeActivity : SimpleActivity() {
             newShoutRelationshipToolbar.visibility = View.INVISIBLE
             verificationHolder.visibility = View.GONE
             textViewMoneyWarning.visibility = View.INVISIBLE
-            proceedButton.text = "Okay"
-            proceedButton.setOnClickListener {
+            primaryButton.text = "Okay"
+            primaryButton.setOnClickListener {
                 viewModel.deleteSession() {
                     back()
                 }

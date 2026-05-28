@@ -2,6 +2,10 @@ package org.gisa.shout.services.content.handlers
 
 import android.content.Context
 import android.util.Base64
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.outgoingShoutUtils
@@ -20,8 +24,6 @@ interface EncodableShoutMessage {
 sealed class ShoutHandshakeAction {
     class OutgoingHandshakeEvent(val action: ShoutHandshakeCode, val sessionId: ShoutSessionId, val phoneNumber: String) : ShoutHandshakeAction()
 }
-
-
 
 
 class OutgoingHandshakeUtils(val context: Context) {
@@ -132,6 +134,9 @@ class OutgoingHandshakeUtils(val context: Context) {
         outgoingShoutUtils.sendHandshakeMessage(text, address)
     }
 
+
+
+    // TODO: Deprecate unnecessary event binding left over from earlier architecture
     suspend fun sendPublicKey(session: ShoutSession) {
         require(session.id != null) { "Session ID was null "}
 

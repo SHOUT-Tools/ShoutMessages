@@ -39,7 +39,7 @@ class LoggingUtils(context: Context) {
         var line: String? = ""
         while ((bufferedReader.readLine().also { line = it }) != null) {
             if (line != null && line.contains("SHOUT")) {
-                log.append(line)
+                log.append(line).append("\r\n")
             }
         }
         return log.toString()

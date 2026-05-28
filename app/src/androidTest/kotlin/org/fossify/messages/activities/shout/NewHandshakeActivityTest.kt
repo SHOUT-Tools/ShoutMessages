@@ -66,8 +66,8 @@ class NewHandshakeActivityTest {
         ActivityScenario.launch<NewHandshakeActivity>(intent).use {
             onView(withId(R.id.text_view_headline)).check(matches(withText("Invite")))
             onView(withId(R.id.text_view_blurb)).check(matches(withText("Invite $contactName to a private chat.")))
-            onView(withId(R.id.proceed_button)).check(matches(withText("Send invitation")))
-            onView(withId(R.id.proceed_button)).check(matches(isDisplayed()))
+            onView(withId(R.id.primary_button)).check(matches(withText("Send invitation")))
+            onView(withId(R.id.primary_button)).check(matches(isDisplayed()))
         }
     }
 
@@ -95,8 +95,8 @@ class NewHandshakeActivityTest {
         ActivityScenario.launch<NewHandshakeActivity>(intent).use {
             onView(withId(R.id.text_view_headline)).check(matches(withText("Accept Invite")))
             onView(withId(R.id.text_view_blurb)).check(matches(withText("Press the button to accept this invitation to a secure Shout chat.")))
-            onView(withId(R.id.proceed_button)).check(matches(withText("Accept invitation")))
-            onView(withId(R.id.proceed_button)).check(matches(isDisplayed()))
+            onView(withId(R.id.primary_button)).check(matches(withText("Accept invitation")))
+            onView(withId(R.id.primary_button)).check(matches(isDisplayed()))
             onView(withId(R.id.decline_button)).check(matches(isDisplayed()))
         }
     }
@@ -127,7 +127,7 @@ class NewHandshakeActivityTest {
         ActivityScenario.launch<NewHandshakeActivity>(intent).use {
             onView(withId(R.id.text_view_headline)).check(matches(withText("Processing...")))
             onView(withId(R.id.text_view_blurb)).check(matches(withText("You've started a secure chat with $contactName. Waiting for them to accept the invite.")))
-            onView(withId(R.id.proceed_button)).check(matches(not(isDisplayed())))
+            onView(withId(R.id.primary_button)).check(matches(not(isDisplayed())))
         }
     }
 
@@ -204,8 +204,8 @@ class NewHandshakeActivityTest {
         ActivityScenario.launch<NewHandshakeActivity>(intent).use {
             onView(withId(R.id.text_view_headline)).check(matches(withText("Codes don't match")))
             onView(withId(R.id.text_view_blurb)).check(matches(withText("The verification code didn't match for both of you, so we couldn't set up a private chat.")))
-            onView(withId(R.id.proceed_button)).check(matches(withText("Okay")))
-            onView(withId(R.id.proceed_button)).check(matches(isDisplayed()))
+            onView(withId(R.id.primary_button)).check(matches(withText("Okay")))
+            onView(withId(R.id.primary_button)).check(matches(isDisplayed()))
         }
     }
 }
