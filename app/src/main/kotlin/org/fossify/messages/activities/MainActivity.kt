@@ -15,6 +15,7 @@ import androidx.activity.viewModels
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.snackbar.Snackbar
 import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.crashlytics
 import kotlinx.coroutines.Dispatchers
@@ -840,11 +841,22 @@ class MainActivity : SimpleActivity() {
                         if (nameIndex != -1 && cursor.moveToFirst()) {
                             fileName = cursor.getString(nameIndex)
                         }
-                        toast("Saved log file to $fileName.")
+
+                        val snack = Snackbar
+                            .make(binding.mainCoordinator, "Saved to $fileName", Snackbar.LENGTH_INDEFINITE)
+                            .setAction("SHARE") {
+                                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "text/plain" // Replace with your file's MIME type
+                                    putExtra(Intent.EXTRA_STREAM, uri)
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                }
+
+                                val chooser = Intent.createChooser(shareIntent, "Share file via")
+                                this.startActivity(chooser)
+                            }
+                        snack.show()
+
                     }
-
-
-                    // TODO: Share button to make this easier
                 }
             } catch (e: IOException) {
                 Toast.makeText(applicationContext, "Error saving Shout log", Toast.LENGTH_SHORT).show()
