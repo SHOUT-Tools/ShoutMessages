@@ -102,7 +102,7 @@ class ShoutSessionUtils(val context: Context) {
         }
     }
 
-    suspend fun establishWithContact(isInviter: Boolean, phoneNumber: String, invitationHash: ByteArray): ShoutSessionId? {
+    suspend fun establishWithContact(isInviter: Boolean, phoneNumber: String, invitationHash: ByteArray? = null): ShoutSessionId? {
 
         val logText = when(isInviter) {
             true -> "We are establishing a Shout Session while inviting $phoneNumber to chat."
