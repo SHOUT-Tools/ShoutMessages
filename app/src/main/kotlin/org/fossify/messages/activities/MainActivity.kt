@@ -21,7 +21,6 @@ import com.google.firebase.crashlytics.crashlytics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.bouncycastle.util.encoders.UTF8
 import org.fossify.commons.dialogs.PermissionRequiredDialog
 import org.fossify.commons.extensions.*
 import org.fossify.commons.helpers.*
@@ -830,18 +829,13 @@ class MainActivity : SimpleActivity() {
 
             try {
                 uri?.also {
-                    val outputStream: OutputStream = applicationContext.contentResolver.openOutputStream(it)!!
 
                     lifecycleScope.launch(Dispatchers.IO) {
-                        val log = loggingUtils.waitForNextShoutLog()
-                        if (log == null) {
-                            withContext(Dispatchers.Main) {
-                                applicationContext.toast("Couldn't find anything in the log.")
-                                return@withContext
-                            }
-                        }
-                        val logBytes = log!!.toByteArray()
-                        outputStream.write(logBytes)
+                        val outputStream: OutputStream = applicationContext.contentResolver.openOutputStream(it)!!
+
+                        val log = loggingUtils.getShoutLog().toByteArray()
+
+                        outputStream.write(log)
                         outputStream.flush()
                         outputStream.close()
 
@@ -863,7 +857,7 @@ class MainActivity : SimpleActivity() {
                                         }
 
                                         val chooser = Intent.createChooser(shareIntent, "Share file via")
-                                        applicationContext.startActivity(chooser)
+                                        this@MainActivity.startActivity(chooser)
                                     }
                                 snack.show()
                             }

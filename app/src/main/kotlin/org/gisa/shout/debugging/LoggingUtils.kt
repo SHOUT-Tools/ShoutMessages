@@ -7,11 +7,6 @@ import android.widget.TextView
 import com.google.firebase.BuildConfig
 import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.crashlytics
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withTimeoutOrNull
 import java.io.BufferedReader
 import java.io.IOException
 import java.io.InputStreamReader
@@ -25,29 +20,18 @@ const val TAG_SHOUT = "SHOUT"
 
 class LoggingUtils(context: Context) {
 
-    suspend fun waitForNextShoutLog(timeoutMillis: Long = 5000): String? {
-        return withTimeoutOrNull(timeoutMillis) {
-            logFlow.first()
-        }
+    val newLine = System.getProperty("line.separator")
+
+    fun log(text: String) {
+        Log.d("SHOUT", text)
+        Firebase.crashlytics.log(text)
     }
-
-    private val _logFlow = MutableSharedFlow<String>(extraBufferCapacity = 64)
-    val logFlow: SharedFlow<String> = _logFlow.asSharedFlow()
-
-    fun log(message: String) {
-        Firebase.crashlytics.log(message)
-
-        if (message.contains("SHOUT")) {
-            _logFlow.tryEmit(message)
-        }
-    }
-
 
     fun setStringKey(keyName: String, value: String) {
         Firebase.crashlytics.setCustomKey(keyName, value)
     }
 
-    fun getShoutLog(): String {
+    suspend fun getShoutLog(): String {
         val process = Runtime.getRuntime().exec("logcat -d tag")
         val bufferedReader = BufferedReader(
             InputStreamReader(process.inputStream)
@@ -55,7 +39,6 @@ class LoggingUtils(context: Context) {
 
         val log = StringBuilder()
         var line: String? = ""
-        val newLine = System.getProperty("line.separator")
 
         while ((bufferedReader.readLine().also { line = it }) != null) {
             if (line != null && line.contains("SHOUT")) {
@@ -63,7 +46,21 @@ class LoggingUtils(context: Context) {
                 log.append(newLine)
             }
         }
+
+        val phoneInformation = getPhoneInformation()
+        log.append(newLine)
+        log.append(phoneInformation)
         return log.toString()
+    }
+
+    private fun getPhoneInformation(): String {
+        val osVersion = System.getProperty("os.version")
+        val apiLevel = android.os.Build.VERSION.SDK_INT
+        val device = android.os.Build.DEVICE
+        val model = android.os.Build.MODEL
+        val product = android.os.Build.PRODUCT
+
+        return "device $device, model $model, OS version: $osVersion, apiLevel $apiLevel, product $product"
     }
 
 }
