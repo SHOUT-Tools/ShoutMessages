@@ -1,15 +1,13 @@
 package org.gisa.shout.debugging
 
-import android.R
 import android.content.Context
 import android.util.Log
-import android.widget.TextView
-import com.google.firebase.BuildConfig
 import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.crashlytics
 import java.io.BufferedReader
-import java.io.IOException
 import java.io.InputStreamReader
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 
 const val KEY_HANDSHAKE_STATE = "handshake_state"
@@ -18,13 +16,19 @@ const val TAG_SHOUT = "SHOUT"
 
 // TODO: Disable in release by replacing with a no-op in source set.
 
-class LoggingUtils(context: Context) {
+class LoggingUtils(val context: Context) {
 
-    val newLine = System.getProperty("line.separator")
+    private val internalLogFilename = "log.txt"
+    val newLine = System.getProperty("line.separator") ?: "\n"
+    private val timestampFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS")
 
     fun log(text: String) {
-        Log.d("SHOUT", text)
-        Firebase.crashlytics.log(text)
+        context.openFileOutput(internalLogFilename, Context.MODE_APPEND).use { output ->
+            val currentTimestamp = LocalDateTime.now().format(timestampFormatter)
+            val logEntry = "$currentTimestamp [$TAG_SHOUT] $text$newLine"
+            output.write(logEntry.toByteArray())
+            Firebase.crashlytics.log(text)
+        }
     }
 
     fun setStringKey(keyName: String, value: String) {
@@ -60,7 +64,7 @@ class LoggingUtils(context: Context) {
         val model = android.os.Build.MODEL
         val product = android.os.Build.PRODUCT
 
-        return "device $device, model $model, OS version: $osVersion, apiLevel $apiLevel, product $product"
+        return "device $device, model $model, OS version: $osVersion, apiLevel $apiLevel"
     }
 
 }
