@@ -20,6 +20,8 @@ import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.crashlytics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.bouncycastle.util.encoders.UTF8
 import org.fossify.commons.dialogs.PermissionRequiredDialog
 import org.fossify.commons.extensions.*
 import org.fossify.commons.helpers.*
@@ -830,32 +832,42 @@ class MainActivity : SimpleActivity() {
                 uri?.also {
                     val outputStream: OutputStream = applicationContext.contentResolver.openOutputStream(it)!!
 
-                    val log = loggingUtils.getShoutLog().toByteArray()
-                    outputStream.write(log)
-                    outputStream.flush()
-                    outputStream.close()
-
-                    var fileName = "ShoutLog.txt"
-                    applicationContext.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
-                        val nameIndex = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
-                        if (nameIndex != -1 && cursor.moveToFirst()) {
-                            fileName = cursor.getString(nameIndex)
-                        }
-
-                        val snack = Snackbar
-                            .make(binding.mainCoordinator, "Saved to $fileName", Snackbar.LENGTH_INDEFINITE)
-                            .setAction("SHARE") {
-                                val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                    type = "text/plain"
-                                    putExtra(Intent.EXTRA_STREAM, uri)
-                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                }
-
-                                val chooser = Intent.createChooser(shareIntent, "Share file via")
-                                this.startActivity(chooser)
+                    lifecycleScope.launch(Dispatchers.IO) {
+                        val log = loggingUtils.waitForNextShoutLog()
+                        if (log == null) {
+                            withContext(Dispatchers.Main) {
+                                applicationContext.toast("Couldn't find anything in the log.")
+                                return@withContext
                             }
-                        snack.show()
+                        }
+                        val logBytes = log!!.toByteArray()
+                        outputStream.write(logBytes)
+                        outputStream.flush()
+                        outputStream.close()
 
+                        var fileName = "ShoutLog.txt"
+                        applicationContext.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+                            val nameIndex = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+                            if (nameIndex != -1 && cursor.moveToFirst()) {
+                                fileName = cursor.getString(nameIndex)
+                            }
+
+                            withContext(Dispatchers.Main) {
+                                val snack = Snackbar
+                                    .make(binding.mainCoordinator, "Saved to $fileName", Snackbar.LENGTH_INDEFINITE)
+                                    .setAction("SHARE") {
+                                        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                            type = "text/plain"
+                                            putExtra(Intent.EXTRA_STREAM, uri)
+                                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                        }
+
+                                        val chooser = Intent.createChooser(shareIntent, "Share file via")
+                                        applicationContext.startActivity(chooser)
+                                    }
+                                snack.show()
+                            }
+                        }
                     }
                 }
             } catch (e: IOException) {

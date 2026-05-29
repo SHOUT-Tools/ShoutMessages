@@ -7,6 +7,11 @@ import android.widget.TextView
 import com.google.firebase.BuildConfig
 import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.crashlytics
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.BufferedReader
 import java.io.IOException
 import java.io.InputStreamReader
@@ -20,10 +25,23 @@ const val TAG_SHOUT = "SHOUT"
 
 class LoggingUtils(context: Context) {
 
-    fun log(text: String) {
-        Log.d("SHOUT", text)
-        Firebase.crashlytics.log(text)
+    suspend fun waitForNextShoutLog(timeoutMillis: Long = 5000): String? {
+        return withTimeoutOrNull(timeoutMillis) {
+            logFlow.first()
+        }
     }
+
+    private val _logFlow = MutableSharedFlow<String>(extraBufferCapacity = 64)
+    val logFlow: SharedFlow<String> = _logFlow.asSharedFlow()
+
+    fun log(message: String) {
+        Firebase.crashlytics.log(message)
+
+        if (message.contains("SHOUT")) {
+            _logFlow.tryEmit(message)
+        }
+    }
+
 
     fun setStringKey(keyName: String, value: String) {
         Firebase.crashlytics.setCustomKey(keyName, value)
