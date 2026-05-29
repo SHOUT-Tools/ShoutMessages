@@ -102,7 +102,7 @@ class ShoutSessionUtils(val context: Context) {
         }
     }
 
-    suspend fun establishWithContact(isInviter: Boolean, phoneNumber: String, invitationHash: ByteArray? = null): ShoutSessionId? {
+    suspend fun establishWithContact(isInviter: Boolean, phoneNumber: String, invitationHash: ByteArray): ShoutSessionId? {
 
         val logText = when(isInviter) {
             true -> "We are establishing a Shout Session while inviting $phoneNumber to chat."
@@ -116,7 +116,7 @@ class ShoutSessionUtils(val context: Context) {
             loggingUtils.log( "Tried to start a Shout conversation but a session existed already.")
             preexistingSession.id?.also {
                 clearOldSession(preexistingSession)
-                establishWithContact(isInviter, phoneNumber)
+                establishWithContact(isInviter, phoneNumber, invitationHash)
                 invalidateEarlierSession(it)
             } ?: throw Error("Tried to clear old session but couldn't find an ID for it to work with.")
         }
@@ -180,7 +180,7 @@ class ShoutSessionUtils(val context: Context) {
         EventBus.getDefault().post(HandshakeEvent.InvalidateSession(sessionId))
     }
 
-    suspend fun clearOldSessionAndBeginNewOne(isInviter: Boolean, oldSession: ShoutSession, invitationHash: ByteArray?) {
+    suspend fun clearOldSessionAndBeginNewOne(isInviter: Boolean, oldSession: ShoutSession, invitationHash: ByteArray) {
         loggingUtils.log("Clearing old session and beginning a new one.")
 
         clearOldSession(oldSession)

@@ -36,6 +36,7 @@ enum class ShoutHandshakeCode(val byteValue: Byte) {
 const val HANDSHAKE_DECLARATION_BYTE: Byte = 0x48              // "H"
 
 
+const val SHOULD_VERIFY_INVITATION_HASH = true
 
 // TODO: Resync, retry
 
@@ -93,7 +94,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         val existingSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
         if (existingSession != null) {
             loggingUtils.log("There was an old invitation already.")
-            shoutSessionUtils.clearOldSessionAndBeginNewOne(false, existingSession, existingSession.invitationHash)
+            shoutSessionUtils.clearOldSessionAndBeginNewOne(false, existingSession, invitationHash)
         }
         val newSessionId = shoutSessionUtils.establishWithContact(false, standardizedPhoneNumber, invitationHash)
         require(newSessionId != null) { "We tried to create a shout session with $phoneNumber but no session came back" }
@@ -113,14 +114,19 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         stashRemoteKey(message.key, shoutSession)
         val updatedSession = updateSessionWithPublicKeyCameIn(shoutSession, message.sessionIdentifier)
         if (shoutSession.isInvitee) {
-            onPublicKeyCameIn(updatedSession)
-        //            if (verifyInvitersPublicKeyMatchesInvitation(shoutSession.invitationHash, message.key)) {
-//                onPublicKeyCameIn(updatedSession)
-//            }
-//            else {
-//                loggingUtils.log("The public key failed to match the initial invitation hash.")
-//                onVerificationFailure(updatedSession)
-//            }
+            if (SHOULD_VERIFY_INVITATION_HASH) {
+                if (verifyInvitersPublicKeyMatchesInvitation(shoutSession.invitationHash, message.key)) {
+                    onPublicKeyCameIn(updatedSession)
+                }
+                else {
+                    loggingUtils.log("The public key failed to match the initial invitation hash.")
+                    onVerificationFailure(updatedSession)
+                }
+            }
+            else {
+                onPublicKeyCameIn(updatedSession)
+            }
+
         }
 
         if (shoutSession.isInviter) {
