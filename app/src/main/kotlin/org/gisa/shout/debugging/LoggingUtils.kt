@@ -4,6 +4,8 @@ import android.content.Context
 import android.util.Log
 import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.crashlytics
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.time.LocalDateTime
@@ -11,7 +13,6 @@ import java.time.format.DateTimeFormatter
 
 
 const val KEY_HANDSHAKE_STATE = "handshake_state"
-const val TAG_HANDSHAKE_STATE = "HANDSHAKE"
 const val TAG_SHOUT = "SHOUT"
 
 // TODO: Disable in release by replacing with a no-op in source set.
@@ -35,26 +36,28 @@ class LoggingUtils(val context: Context) {
         Firebase.crashlytics.setCustomKey(keyName, value)
     }
 
-    suspend fun getShoutLog(): String {
-        val process = Runtime.getRuntime().exec("logcat -d tag")
-        val bufferedReader = BufferedReader(
-            InputStreamReader(process.inputStream)
-        )
-
+    suspend fun getShoutLog(): String = withContext(Dispatchers.IO) {
         val log = StringBuilder()
-        var line: String? = ""
 
-        while ((bufferedReader.readLine().also { line = it }) != null) {
-            if (line != null && line.contains("SHOUT")) {
-                log.append(line)
-                log.append(newLine)
+        try {
+            context.openFileInput(internalLogFilename).use { input ->
+                BufferedReader(InputStreamReader(input)).use { reader ->
+                    var line: String?
+                    while (reader.readLine().also { line = it } != null) {
+                        log.append(line).append(newLine)
+                    }
+                }
             }
+        } catch (e: java.io.FileNotFoundException) {
+            log.append("No local logs found.").append(newLine)
+        } catch (e: Exception) {
+            com.google.firebase.Firebase.crashlytics.recordException(e)
+            log.append("Error reading logs: ${e.message}").append(newLine)
         }
-
         val phoneInformation = getPhoneInformation()
         log.append(newLine)
         log.append(phoneInformation)
-        return log.toString()
+        return@withContext log.toString()
     }
 
     private fun getPhoneInformation(): String {
@@ -62,8 +65,7 @@ class LoggingUtils(val context: Context) {
         val apiLevel = android.os.Build.VERSION.SDK_INT
         val device = android.os.Build.DEVICE
         val model = android.os.Build.MODEL
-        val product = android.os.Build.PRODUCT
-
+        
         return "device $device, model $model, OS version: $osVersion, apiLevel $apiLevel"
     }
 
