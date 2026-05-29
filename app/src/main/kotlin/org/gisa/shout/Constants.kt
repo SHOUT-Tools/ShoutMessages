@@ -44,7 +44,7 @@ object Constants {
     var WINDOW_RECHECK_INTERVAL_SEC: Int = 5
     var RESEND_AFTER_SECS: Int = 30 // Delay after latest part received to request resend
     var INCOMING_SMS_RECENT_MINS: Int = 10
-    var PACKAGE_NAME: String = "tools.shout.mobile"
+    var PACKAGE_NAME: String = "org.gisa.shout"
     var TAB_NAMES: Array<String?> = arrayOf<String?>("Conversations", "Contacts")
 
     // Notifications

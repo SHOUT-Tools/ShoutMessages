@@ -1,16 +1,11 @@
 package org.gisa.shout.services.encryption
 
 import android.content.Context
-import android.content.SharedPreferences
-import androidx.core.content.edit
-import org.fossify.commons.extensions.getSharedPrefs
 import org.gisa.shout.handshake.Keystore
 import org.gisa.shout.models.ShoutSessionId
 import org.operatorfoundation.madh.Curve25519KeyPair
-import org.operatorfoundation.madh.Curve25519PrivateKey
 import org.operatorfoundation.madh.Curve25519PublicKey
-import javax.crypto.SecretKey
-import javax.crypto.spec.SecretKeySpec
+
 
 class SecureStorageUtils(val context: Context) {
 
