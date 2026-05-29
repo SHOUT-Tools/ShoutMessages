@@ -54,7 +54,7 @@ data class HandshakeUiState (
 
 // TODO: Retry button
 
-const val RETRY_BUTTONS_ENABLED = false
+const val RETRY_BUTTONS_ENABLED = true
 
 class NewHandshakeViewModel: ViewModel() {
     private var _uiState: MutableStateFlow<HandshakeUiState> = MutableStateFlow(getLoadingUIState())

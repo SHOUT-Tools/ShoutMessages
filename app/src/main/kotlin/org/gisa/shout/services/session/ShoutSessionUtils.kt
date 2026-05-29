@@ -32,6 +32,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.outgoingHandshakeUtils
+import org.gisa.shout.handshake.Keystore
 
 class ShoutSessionUtils(val context: Context) {
     val sessionsDb = context.sessionsDb
@@ -101,22 +102,21 @@ class ShoutSessionUtils(val context: Context) {
         }
     }
 
-    suspend fun establishWithContact(isInviter: Boolean, rawPhoneNumber: String, invitationHash: ByteArray? = null): ShoutSessionId? {
-        val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(rawPhoneNumber)
+    suspend fun establishWithContact(isInviter: Boolean, phoneNumber: String, invitationHash: ByteArray? = null): ShoutSessionId? {
 
         val logText = when(isInviter) {
-            true -> "We are establishing a Shout Session while inviting $standardizedPhoneNumber to chat."
-            false -> "We are establishing a Shout session while accepting an invitation from $standardizedPhoneNumber to chat."
+            true -> "We are establishing a Shout Session while inviting $phoneNumber to chat."
+            false -> "We are establishing a Shout session while accepting an invitation from $phoneNumber to chat."
         }
         loggingUtils.log(logText)
 
-        val preexistingSession = getPreexistingSession(standardizedPhoneNumber, context)
+        val preexistingSession = getPreexistingSession(phoneNumber, context)
 
         if (preexistingSession != null) {
             loggingUtils.log( "Tried to start a Shout conversation but a session existed already.")
             preexistingSession.id?.also {
-                clearOldSession(it)
-                establishWithContact(isInviter, rawPhoneNumber)
+                clearOldSession(preexistingSession)
+                establishWithContact(isInviter, phoneNumber)
                 invalidateEarlierSession(it)
             } ?: throw Error("Tried to clear old session but couldn't find an ID for it to work with.")
         }
@@ -133,12 +133,12 @@ class ShoutSessionUtils(val context: Context) {
             invitationHash = invitationHash,
             localSessionNonce = localSessionNonce.bytes,
             remoteSessionNonce = null,                         // Sent later
-            phoneNumber = standardizedPhoneNumber
+            phoneNumber = phoneNumber
         )
 
         withContext(Dispatchers.IO) {
             newSessionId = context.sessionsDb.insertOrUpdate(newSession)
-            context.keyAgreementUtils.issueAndStashKeys(newSessionId, standardizedPhoneNumber)
+            context.keyAgreementUtils.issueAndStashKeys(newSessionId, phoneNumber)
             return@withContext (newSessionId)
         }
 
@@ -164,9 +164,11 @@ class ShoutSessionUtils(val context: Context) {
         context.startActivity(intent)
     }
 
-    suspend fun clearOldSession(oldId: ShoutSessionId) {
+    suspend fun clearOldSession(oldSession: ShoutSession) {
         loggingUtils.log("Clearing old session.")
-        sessionsDb.deleteShoutSession(oldId)
+        sessionsDb.deleteShoutSession(oldSession.id!!)
+        Keystore.clear(context, oldSession.phoneNumber)
+
     }
 
     private fun invalidateEarlierSession(sessionId: ShoutSessionId) {
@@ -174,14 +176,12 @@ class ShoutSessionUtils(val context: Context) {
         EventBus.getDefault().post(HandshakeEvent.InvalidateSession(sessionId))
     }
 
-    suspend fun clearOldSessionAndBeginNewOne(isInviter: Boolean, standardizedPhoneNumber: String, oldId: ShoutSessionId?, invitationHash: ByteArray) {
+    suspend fun clearOldSessionAndBeginNewOne(isInviter: Boolean, oldSession: ShoutSession, invitationHash: ByteArray) {
         loggingUtils.log("Clearing old session and beginning a new one.")
 
-        oldId?.also {
-            clearOldSession(it)
-            establishWithContact(isInviter, standardizedPhoneNumber, invitationHash)
-            invalidateEarlierSession(it)
-        } ?: throw Error("Could not find old session ID to clear")
+        clearOldSession(oldSession)
+        establishWithContact(isInviter, oldSession.phoneNumber, invitationHash)
+        invalidateEarlierSession(oldSession.id!!)
     }
 
     private fun generateLocalSessionIdentifier(): SessionIdentifier {

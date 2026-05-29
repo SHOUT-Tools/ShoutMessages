@@ -37,7 +37,7 @@ class OutgoingHandshakeUtils(val context: Context) {
     suspend fun performHandshakeAction(action: ShoutHandshakeAction, isInviter: Boolean) {
         if (action is ShoutHandshakeAction.OutgoingHandshakeEvent) {
             updateShoutSessionToRememberOutgoingHandshakeEvent(action)
-            sendHandshakeMessage(action, isInviter)
+            sendHandshakeMessage(action)
         }
         else {
             // Incoming handshake event, handled elsewhere
