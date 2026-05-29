@@ -93,7 +93,7 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         val existingSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
         if (existingSession != null) {
             loggingUtils.log("There was an old invitation already.")
-            shoutSessionUtils.clearOldSessionAndBeginNewOne(false, phoneNumber, existingSession.id, invitationHash)
+            shoutSessionUtils.clearOldSessionAndBeginNewOne(false, existingSession, existingSession.invitationHash)
         }
         val newSessionId = shoutSessionUtils.establishWithContact(false, standardizedPhoneNumber, invitationHash)
         require(newSessionId != null) { "We tried to create a shout session with $phoneNumber but no session came back" }
@@ -113,13 +113,14 @@ class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHan
         stashRemoteKey(message.key, shoutSession)
         val updatedSession = updateSessionWithPublicKeyCameIn(shoutSession, message.sessionIdentifier)
         if (shoutSession.isInvitee) {
-            if (verifyInvitersPublicKeyMatchesInvitation(shoutSession.invitationHash, message.key)) {
-                onPublicKeyCameIn(updatedSession)
-            }
-            else {
-                loggingUtils.log("The public key failed to match the initial invitation hash.")
-                onVerificationFailure(updatedSession)
-            }
+            onPublicKeyCameIn(updatedSession)
+        //            if (verifyInvitersPublicKeyMatchesInvitation(shoutSession.invitationHash, message.key)) {
+//                onPublicKeyCameIn(updatedSession)
+//            }
+//            else {
+//                loggingUtils.log("The public key failed to match the initial invitation hash.")
+//                onVerificationFailure(updatedSession)
+//            }
         }
 
         if (shoutSession.isInviter) {

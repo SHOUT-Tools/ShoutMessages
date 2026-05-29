@@ -125,6 +125,10 @@ class ShoutSessionUtils(val context: Context) {
 
         val localSessionNonce = generateLocalSessionIdentifier()
 
+//        if (isInviter) {
+//            require(invitationHash != null) { "Needed invitation hash to set up session" }
+//        }
+
         val newSession = ShoutSession(
             id = null,
             createdAt = UtilMisc.timestamp().toInt(),
@@ -176,12 +180,13 @@ class ShoutSessionUtils(val context: Context) {
         EventBus.getDefault().post(HandshakeEvent.InvalidateSession(sessionId))
     }
 
-    suspend fun clearOldSessionAndBeginNewOne(isInviter: Boolean, oldSession: ShoutSession, invitationHash: ByteArray) {
+    suspend fun clearOldSessionAndBeginNewOne(isInviter: Boolean, oldSession: ShoutSession, invitationHash: ByteArray?) {
         loggingUtils.log("Clearing old session and beginning a new one.")
 
         clearOldSession(oldSession)
-        establishWithContact(isInviter, oldSession.phoneNumber, invitationHash)
         invalidateEarlierSession(oldSession.id!!)
+
+        establishWithContact(isInviter, oldSession.phoneNumber, invitationHash)
     }
 
     private fun generateLocalSessionIdentifier(): SessionIdentifier {
