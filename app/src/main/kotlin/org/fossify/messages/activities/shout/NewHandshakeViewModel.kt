@@ -52,9 +52,10 @@ data class HandshakeUiState (
     var hasFailedVerification: Boolean = false
 )
 
-// TODO: Retry button
 
 const val RETRY_BUTTONS_ENABLED = true
+const val STALE_INVITE_SECONDS = 120
+const val STALE_ACCEPTANCE_SECONDS = 15
 
 class NewHandshakeViewModel: ViewModel() {
     private var _uiState: MutableStateFlow<HandshakeUiState> = MutableStateFlow(getLoadingUIState())
@@ -106,24 +107,35 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
+    val appropriateTimeDelay: Long
+        get() {
+            val seconds = if (isInvitingParty!!) {
+                STALE_INVITE_SECONDS
+            } else {
+                STALE_ACCEPTANCE_SECONDS
+            }
+            return (seconds * 1000).toLong()
+        }
+
     private fun launchSessionGoneStaleChecker() {
 
         if (RETRY_BUTTONS_ENABLED) {
-            viewModelScope.launch {
+            viewModelScope.launch(Dispatchers.IO) {
                 while (true) {
-                    delay(20000)
+                    delay(appropriateTimeDelay)
                     cachedSession?.also {
-                        if (it.isStale()) {
-                            val staleUIState = getNewUIState(it)
-                            if (staleUIState != _uiState.value) {
-                                _uiState.value = staleUIState
+                        withContext(Dispatchers.Main) {
+                            if (it.isStale()) {
+                                val staleUIState = getNewUIState(it)
+                                if (staleUIState != _uiState.value) {
+                                    _uiState.value = staleUIState
+                                }
                             }
                         }
                     }
                 }
             }
         }
-
     }
 
     fun startRatchet(context: Context) {
@@ -190,8 +202,8 @@ class NewHandshakeViewModel: ViewModel() {
     val HEADLINE_STALE_WAITING_FOR_ACCEPTANCE = "Try again to invite?"
     val HEADLINE_STALE_WAITING_FOR_PUBLIC_KEY = "Try again to accept?"
 
-    val BLURB_STALE_WAITING_FOR_ACCEPTANCE = "You invited them, but no response yet."
-    val BLURB_STALE_WAITING_FOR_PUBLIC_KEY = "You accepted, but no response yet."
+    val BLURB_STALE_WAITING_FOR_ACCEPTANCE = "You invited them, but no response yet. You can retry or keep waiting."
+    val BLURB_STALE_WAITING_FOR_PUBLIC_KEY = "You accepted, but nothing seemed to happen. You can retry or keep waiting."
 
     val BLURB_INVITE get() = "Invite $name to a private chat."
     val BLURB_ACCEPT_INVITE = "Press the button to accept this invitation to a secure Shout chat."
@@ -271,13 +283,6 @@ class NewHandshakeViewModel: ViewModel() {
         outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent, isInvitingParty!!)
     }
 
-
-    // TODO: Support error state but do this outside the view Model.
-    suspend fun handleSmsFailedSending(text: String?, address: String?) {
-        if (text != null && address != null) {
-            outgoingHandshakeUtils!!.resend(text, address)
-        }
-    }
 
 
     // TODO: Localize
@@ -426,11 +431,27 @@ class NewHandshakeViewModel: ViewModel() {
         sessionObserverJob = viewModelScope.launch {
             shoutSessionDb?.watchSession(sessionId)?.collect { updated ->
                 updated?.also {
-                    cachedSession = it
-                    _uiState.value = getNewUIState(it)
+                    if (it.messageFailedToSend) {
+//                        handleFailureOfMessageToSend(it)
+                        loggingUtils.log("Message failed to send. This will be handled in an upcoming build")
+                        return@also
+                    }
+                    else {
+                        cachedSession = it
+                        _uiState.value = getNewUIState(it)
+                    }
                 }
             }
         }
+    }
+
+    private fun handleFailureOfMessageToSend(session: ShoutSession) {
+        // New state from prefs.
+        // val lastHandshakeTypeSent = getLastHandshakeTypeSent()
+
+//        val newSession = session.copy(
+//            messageFailedToSend = false
+//        )
     }
 
     fun updateSessionAsHavingFailedVerification() {

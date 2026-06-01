@@ -14,27 +14,25 @@ import androidx.core.net.toUri
 import com.klinker.android.send_message.Message
 import com.klinker.android.send_message.Settings
 import com.klinker.android.send_message.Transaction
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
 import org.fossify.commons.extensions.showErrorToast
 import org.fossify.commons.extensions.toast
 import org.fossify.messages.R
 import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.isPlainTextMimeType
+import org.fossify.messages.extensions.loggingUtils
+import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.smsSender
 import org.fossify.messages.messaging.SmsException.Companion.ERROR_PERSISTING_MESSAGE
 import org.fossify.messages.models.Attachment
 import org.fossify.messages.models.shout.ThreadId
 import org.fossify.messages.receivers.MmsSentReceiver
 import org.fossify.messages.receivers.SendStatusReceiver
-import org.gisa.shout.handshake.HandshakeEvent
-import org.greenrobot.eventbus.EventBus
+
 
 class MessagingUtils(val context: Context) {
     private val incomingHandshakeUtils = context.incomingHandshakeMessagesUtils
+    private val loggingUtils = context.loggingUtils
 
     /**
      * Insert an SMS to the given URI with thread_id specified.
@@ -127,6 +125,7 @@ class MessagingUtils(val context: Context) {
                     requireDeliveryReport = requireDeliveryReport, messageUri = messageUri
                 )
             } catch (e: Exception) {
+                loggingUtils.log("Message utils detected failed send.")
                 updateSmsMessageSendingStatus(messageUri, Sms.Outbox.MESSAGE_TYPE_FAILED)
 //                letShoutKnowAboutFailedSend(text, address)
                 throw e // propagate error to caller
@@ -228,27 +227,9 @@ class MessagingUtils(val context: Context) {
         }
     }
 
-    // Let Shout know that messages have gone out OK.
-    // TODO: Add granularity, should know ID of sent message.
-
-    fun letShoutKnowMessageHasSent(type: Int) {
-        val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob()) // Per https://stackoverflow.com/questions/68164790/how-to-get-coroutine-scope-in-lower-level-manager-class
-        coroutineScope.launch {
-            val newEvent = (
-                if (type == Sms.MESSAGE_TYPE_SENT) {
-                    HandshakeEvent.SmsSent()
-                }
-                else {
-                    HandshakeEvent.SmsFailedToSend()
-                }
-            )
-            EventBus.getDefault().post(newEvent)
-        }
-
-    }
-
 
     // Begin: Let Shout know
+    // TODO: This was an awkward technique and it seems like we can find a better way.
 
     fun getThreadIdForLastSentMessage(): ThreadId? {
         val content_uri = "content://sms/sent".toUri()
@@ -265,9 +246,14 @@ class MessagingUtils(val context: Context) {
         return threadId
     }
 
-    private fun letShoutKnowAboutFailedSend(text: String, address: String) {
-        val newEvent = HandshakeEvent.SmsFailedToSend(text, address)
-        EventBus.getDefault().post(newEvent)
+    private suspend fun letShoutKnowAboutFailedSend(address: String) {
+        val sessionDb = context.sessionsDb
+        sessionDb.getShoutSessionWithPhoneNumber(address)?.also {
+            if (it.isStillInHandshake) {
+                it.messageFailedToSend = true
+            }
+        }
+
     }
 
     companion object {

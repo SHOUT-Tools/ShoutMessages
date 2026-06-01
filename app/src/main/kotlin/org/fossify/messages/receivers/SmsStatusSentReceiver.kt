@@ -33,7 +33,11 @@ class SmsStatusSentReceiver : SendStatusReceiver() {
             resultCode = resultCode,
             errorCode = intent.getIntExtra(EXTRA_ERROR_CODE, NO_ERROR_CODE)
         )
-        messagingUtils.letShoutKnowMessageHasSent(type)
+
+        // TODO: Can we get the session ID of the message? Or even the phone number, which would allow this?
+
+        // val sessionId = ...
+        // then update shout session, if possible, to establish error state.
     }
 
     override fun updateAppDatabase(context: Context, intent: Intent, receiverResultCode: Int) {

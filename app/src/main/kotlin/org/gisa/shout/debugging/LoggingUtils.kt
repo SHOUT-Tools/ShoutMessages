@@ -1,11 +1,12 @@
 package org.gisa.shout.debugging
 
 import android.content.Context
-import android.util.Log
+import android.content.pm.PackageInfo
 import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.crashlytics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.fossify.messages.BuildConfig
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.time.LocalDateTime
@@ -43,6 +44,8 @@ class LoggingUtils(val context: Context) {
             context.openFileInput(internalLogFilename).use { input ->
                 BufferedReader(InputStreamReader(input)).use { reader ->
                     var line: String?
+                    log.append(shoutVersionInformation)
+                    log.append(phoneInformation)
                     while (reader.readLine().also { line = it } != null) {
                         log.append(line).append(newLine)
                     }
@@ -54,19 +57,27 @@ class LoggingUtils(val context: Context) {
             com.google.firebase.Firebase.crashlytics.recordException(e)
             log.append("Error reading logs: ${e.message}").append(newLine)
         }
-        val phoneInformation = getPhoneInformation()
-        log.append(newLine)
-        log.append(phoneInformation)
+
         return@withContext log.toString()
     }
 
-    private fun getPhoneInformation(): String {
-        val osVersion = System.getProperty("os.version")
-        val apiLevel = android.os.Build.VERSION.SDK_INT
-        val device = android.os.Build.DEVICE
-        val model = android.os.Build.MODEL
-        
-        return "device $device, model $model, OS version: $osVersion, apiLevel $apiLevel"
-    }
+    val phoneInformation: String
+        get() {
+            val osVersion = System.getProperty("os.version")
+            val apiLevel = android.os.Build.VERSION.SDK_INT
+            val device = android.os.Build.DEVICE
+            val model = android.os.Build.MODEL
+
+            return "device $device, model $model, OS version: $osVersion, apiLevel $apiLevel"
+        }
+
+    val shoutVersionInformation: String
+        get() {
+            val versionCode: Int = BuildConfig.VERSION_CODE
+            val versionName: String = BuildConfig.VERSION_NAME
+
+            return "ShoutSMS v. $versionCode ($versionName)"
+        }
+
 
 }

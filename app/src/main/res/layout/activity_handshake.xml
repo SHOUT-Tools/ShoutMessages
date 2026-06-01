@@ -69,8 +69,6 @@
                 android:textSize="18sp"
                 />
 
-
-
         </LinearLayout>
 
         <LinearLayout
@@ -174,7 +172,6 @@
             android:gravity="left|center_vertical"
             android:text="They Don't Match"
         />
-
 
     </LinearLayout>
 

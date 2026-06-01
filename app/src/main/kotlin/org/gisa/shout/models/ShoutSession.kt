@@ -7,12 +7,8 @@ import org.fossify.messages.activities.shout.RETRY_BUTTONS_ENABLED
 import org.fossify.messages.models.shout.ThreadId
 
 /**
- * PublicKey
+ * ShoutSession
  *
- * For each conversation, our user generates a public-private key pair.
- * The corresponding private key can be kept in the Android keystore
- *
- * TODO: Make sure foreign key relationships are set up
  */
 
 typealias ShoutSessionId = Long
@@ -41,7 +37,7 @@ data class ShoutSession (
 
     @ColumnInfo(name="remote_user_sent_public_key") var remoteUserHasSentPublicKey: Boolean = false,
 
-    @ColumnInfo(name="error_state") var errorState: Boolean = false,
+    @ColumnInfo(name="error_state") var messageFailedToSend: Boolean = false,
 
     @ColumnInfo("snippet") var snippet: String? = "Secure chat",
 
@@ -78,16 +74,20 @@ data class ShoutSession (
         }
     }
 
+    private fun handleMessageSendingFailure() {
+
+    }
+
     private fun getInviterSessionState(): SessionState {
+
         if (!localUserHasSentInvitation) {
             return SessionState.INVITER_NEEDS_TO_SEND_INVITE
         }
         if (!remoteUserHasSentPublicKey) {
-            if (isStale()) {
-                return SessionState.INVITER_WAITING_FOR_ACCEPTANCE_STALE
-            }
-            else {
-                return SessionState.INVITER_WAITING_FOR_ACCEPTANCE
+            return if (isStale()) {
+                SessionState.INVITER_WAITING_FOR_ACCEPTANCE_STALE
+            } else {
+                SessionState.INVITER_WAITING_FOR_ACCEPTANCE
             }
         }
         if (!localUserHasSentPublicKey) {
@@ -101,18 +101,21 @@ data class ShoutSession (
             return SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE
         }
         if (!remoteUserHasSentPublicKey) {
-            if (isStale()) {
-                return SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY_STALE
-            }
-            else {
-                return SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY
+            return if (isStale()) {
+                SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY_STALE
+            } else {
+                SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY
             }
         }
         return getVerificationState()
     }
 
     private fun getVerificationState(): SessionState {
-        if (isVerified) { return SessionState.VERIFIED } else { return SessionState.NEEDS_VERIFICATION }
+        return if (isVerified) {
+            SessionState.VERIFIED
+        } else {
+            SessionState.NEEDS_VERIFICATION
+        }
     }
 
     val isStillInHandshake: Boolean
