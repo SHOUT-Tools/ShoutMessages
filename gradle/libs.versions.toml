@@ -1,6 +1,7 @@
 [versions]
 #jetbrains
 aesandroid = "v1.0.0"
+commonsVersion = "4.0.1"
 core = "1.7.0"
 firebaseBom = "34.9.0"
 fragmentKtx = "1.8.9"
@@ -31,7 +32,7 @@ eventbus = "3.3.1"
 #Room
 room = "2.8.3"
 #Fossify
-commons = "4.1.0"
+commons = "4.1.0-shout"
 android-smsmms = "c3e678befd"
 indicator-fast-scroll = "4524cd0b61"
 #Mockito
@@ -48,7 +49,7 @@ lib-phonenumber = "9.0.1"
 #hilt-version = "2.44"
 
 #Gradle
-gradlePlugins-agp = "9.1.0"
+gradlePlugins-agp = "9.2.1"
 #build
 app-build-compileSDKVersion = "36"
 app-build-targetSDK = "34"
@@ -73,6 +74,7 @@ androidx-lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", 
 androidx-lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "androidx-lifecycleviewmodel" }
 androidx-swiperefreshlayout = { module = "androidx.swiperefreshlayout:swiperefreshlayout", version.ref = "androidx-swiperefreshlayout" }
 androidx-runner = { module = "androidx.test:runner", version.ref = "androidx-runner" }
+commons = { module = "org.fossify:commons", version.ref = "commonsVersion" }
 firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
 firebase-appdistribution = { module = "com.google.firebase:firebase-appdistribution" }
 firebase-appdistribution-api = { module = "com.google.firebase:firebase-appdistribution-api" }
@@ -90,7 +92,8 @@ androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "
 androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 #Fossify
-fossify-commons = { module = "org.fossify:commons", version.ref = "commons" }
+
+#fossify-commons = { module = "org.fossify:commons", version.ref = "commons" }
 indicator-fast-scroll = { module = "org.fossify:IndicatorFastScroll", version.ref = "indicator-fast-scroll" }
 android-smsmms = { module = "org.fossify:android-smsmms", version.ref = "android-smsmms" }
 #EventBus
