@@ -1,48 +1,48 @@
 {
-  "project_info": {
-    "project_number": "790221626768",
-    "project_id": "shoutsms-9c9f2",
-    "storage_bucket": "shoutsms-9c9f2.firebasestorage.app"
-  },
-  "client": [
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:790221626768:android:8f6ed6b6bebeefb8ea6715",
-        "android_client_info": {
-          "package_name": "org.gisa.shout"
-        }
-      },
-      "oauth_client": [],
-      "api_key": [
-        {
-          "current_key": "AIzaSyAXANQbRmEMmc-mhAfB9RilZ08WCYbKXXw"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": []
-        }
-      }
+    "project_info": {
+        "project_number": "260390283761",
+        "project_id": "shoutmessenger",
+        "storage_bucket": "shoutmessenger.firebasestorage.app"
     },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:790221626768:android:aad44c174571ac7fea6715",
-        "android_client_info": {
-          "package_name": "org.gisa.shout.debug"
-        }
-      },
-      "oauth_client": [],
-      "api_key": [
+    "client": [
         {
-          "current_key": "AIzaSyAXANQbRmEMmc-mhAfB9RilZ08WCYbKXXw"
+            "client_info": {
+                "mobilesdk_app_id": "1:260390283761:android:5458a8e0a0ad5c4f0ebc50",
+                "android_client_info": {
+                    "package_name": "org.fossify.messages"
+                }
+            },
+            "oauth_client": [],
+            "api_key": [
+                {
+                    "current_key": "AIzaSyCnmu6B6537eYY1P1z5iNY94r30DZuwxlc"
+                }
+            ],
+            "services": {
+                "appinvite_service": {
+                    "other_platform_oauth_client": []
+                }
+            }
+        },
+        {
+            "client_info": {
+                "mobilesdk_app_id": "1:260390283761:android:1f90c1246033df150ebc50",
+                "android_client_info": {
+                    "package_name": "org.fossify.messages.debug"
+                }
+            },
+            "oauth_client": [],
+            "api_key": [
+                {
+                    "current_key": "AIzaSyCnmu6B6537eYY1P1z5iNY94r30DZuwxlc"
+                }
+            ],
+            "services": {
+                "appinvite_service": {
+                    "other_platform_oauth_client": []
+                }
+            }
         }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": []
-        }
-      }
-    }
-  ],
-  "configuration_version": "1"
+    ],
+    "configuration_version": "1"
 }
