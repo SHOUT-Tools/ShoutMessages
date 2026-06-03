@@ -1,7 +1,7 @@
 [versions]
 #jetbrains
 aesandroid = "v1.0.0"
-commonsVersion = "4.1.0"
+commonsVersion = "4.1.0b"
 core = "1.7.0"
 firebaseBom = "34.9.0"
 fragmentKtx = "1.8.9"
@@ -32,7 +32,7 @@ eventbus = "3.3.1"
 #Room
 room = "2.8.3"
 #Fossify
-commons = "4.1.0-shout"
+commons = "4.1.0b"
 android-smsmms = "c3e678befd"
 indicator-fast-scroll = "4524cd0b61"
 #Mockito
@@ -74,7 +74,7 @@ androidx-lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", 
 androidx-lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "androidx-lifecycleviewmodel" }
 androidx-swiperefreshlayout = { module = "androidx.swiperefreshlayout:swiperefreshlayout", version.ref = "androidx-swiperefreshlayout" }
 androidx-runner = { module = "androidx.test:runner", version.ref = "androidx-runner" }
-commons = { module = "org.fossify:commons", version.ref = "commonsVersion" }
+commons = { module = "com.github.johngoren:commons", version.ref = "commonsVersion" }
 firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
 firebase-appdistribution = { module = "com.google.firebase:firebase-appdistribution" }
 firebase-appdistribution-api = { module = "com.google.firebase:firebase-appdistribution-api" }
