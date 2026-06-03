@@ -64,26 +64,6 @@ class KeyAgreementUtils(val context: Context) {
 
     }
 
-    // TODO: Use the digest described in the design specs
-    fun deriveKeyFromSecret(secret: ByteArray): SecretKey {
-        val keyFactory = SecretKeyFactory.getInstance(SECRET_KEY_FACTORY_ALGORITHM)
-        val secretChars = keyUtils.bytesToBase64String(secret).toCharArray()
-
-        val ks = PBEKeySpec(
-            secretChars, Constants.PBKDF2_SALT.toByteArray(
-                StandardCharsets.UTF_8
-            ), 1024, 256
-        )
-        return keyFactory.generateSecret(ks)
-    }
-
-    fun verifyHashFromInvitationMatches(): Boolean {
-        TODO("Not yet implemented")
-    }
-
-    fun issueVerificationCode(): Int {
-        TODO("Not yet implemented")
-    }
 
 
 

@@ -18,8 +18,4 @@ dependencyResolutionManagement {
     }
 }
 include(":app")
-includeBuild("./commons") {
-    dependencySubstitution {
-        substitute(module("org.fossify:commons")).using(project(":commons"))
-    }
-}
+

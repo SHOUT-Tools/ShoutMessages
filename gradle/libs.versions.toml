@@ -1,7 +1,7 @@
 [versions]
 #jetbrains
 aesandroid = "v1.0.0"
-commonsVersion = "4.0.1"
+commonsVersion = "4.1.0"
 core = "1.7.0"
 firebaseBom = "34.9.0"
 fragmentKtx = "1.8.9"
