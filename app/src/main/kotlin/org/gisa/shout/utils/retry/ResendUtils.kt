@@ -21,7 +21,6 @@ class ResendUtils(context: Context) {
     var outgoingSmsQueueUtils: OutgoingTimeReleaseSmsSendUtils = context.outgoingSmsQueueUtils
 
 
-
     suspend fun handleRequestForResend(smsText: String, phoneNumber: String) {
         val requestForDroppedParts = getRequestedPartsToResend(smsText)
         selectDroppedPartsFromDbAndResend(requestForDroppedParts, phoneNumber)

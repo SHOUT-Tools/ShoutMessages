@@ -30,10 +30,10 @@ class MissingPartsUtils(val context: Context) {
     private suspend fun updateMessageBufferWithTimeOfLatestRequest(bufferId: BufferId) {
         val oldBuffer = bufferDb.getBuffer(bufferId)
         oldBuffer?.also {
-            it.timeLatestPartReceived = TimeUtils.getTimestampNow().toInt()
+            it.timeLatestPartReceived = TimeUtils.getTimestampSeconds().toInt()
 
             if (it.timeFirstRequestedResend == null) {
-                it.timeFirstRequestedResend = TimeUtils.getTimestampNow().toInt()
+                it.timeFirstRequestedResend = TimeUtils.getTimestampSeconds().toInt()
             }
             bufferDb.insertOrUpdate(it)
         } ?: throw Error("Couldn't find existing message buffer $bufferId")

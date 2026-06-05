@@ -60,7 +60,7 @@ class ReassemblyUtils(val context: Context) {
     }
 
     private fun getCutoffTime(): Long {
-        return TimeUtils.getTimestampNow() - 60 * Constants.INCOMING_SMS_RECENT_MINS // Received in last 10 minutes
+        return TimeUtils.getTimestampSeconds() - 60 * Constants.INCOMING_SMS_RECENT_MINS // Received in last 10 minutes
     }
 
     fun reassemblePayloadStringFromParts(bufferId: BufferId): String? {

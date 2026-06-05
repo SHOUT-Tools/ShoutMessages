@@ -2,13 +2,13 @@ package org.gisa.shout.utils.misc
 
 object TimeUtils {
 
-    fun getTimestampNow(): Long {
+    fun getTimestampSeconds(): Long {
         // Return: time in seconds
         return System.currentTimeMillis() / 1000L
     }
 
     fun timeElapsedSince(since: Long): Long {
-        return getTimestampNow() - since
+        return getTimestampSeconds() - since
     }
 
     fun timeElapsedSince(since: Int): Long {

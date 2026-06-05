@@ -25,14 +25,14 @@ data class ShoutIncomingMessageBuffer(
     @ColumnInfo(name="phone_number") var phoneNumber: String,
     @ColumnInfo(name="num_total_parts") var numTotalParts: Int? = null,     // For UI
     @ColumnInfo(name="num_parts_received") var numPartsReceived: Int = 1,   // For UI
-    @ColumnInfo(name = "time_created") val timeCreated: Int = TimeUtils.getTimestampNow().toInt(),
+    @ColumnInfo(name = "time_created") val timeCreated: Int = TimeUtils.getTimestampSeconds().toInt(),
     @ColumnInfo(name = "time_we_last_received_part") var timeLatestPartReceived: Int? = null,
     @ColumnInfo(name = "time_we_first_requested_resend") var timeFirstRequestedResend: Int? = null,
     @ColumnInfo(name = "time_we_last_requested_resend") var timeMostRecentResendRequest: Int? = null
 ) {
 
     fun getNow(): Int {
-        return TimeUtils.getTimestampNow().toInt()
+        return TimeUtils.getTimestampSeconds().toInt()
     }
 
     // The last part received was so long ago, we might give up

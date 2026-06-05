@@ -2,12 +2,13 @@ package org.gisa.shout.utils.codec
 
 import android.content.Context
 import android.util.Base64
+import org.gisa.shout.utils.misc.TimeUtils
 import org.fossify.messages.extensions.encryptionUtils
+import org.fossify.messages.extensions.shoutMessagePartsDB
 import org.fossify.messages.models.shout.ShoutOngoingStatus
 import org.fossify.messages.models.shout.ShoutTransportMeta
-import org.gisa.shout.Constants
 import org.gisa.shout.Constants.MAX_CONTENT_BYTES_PER_PART
-import org.gisa.shout.utils.misc.UtilsMisc
+import org.gisa.shout.MESSAGE_DIRECTION_OUTGOING
 import org.gisa.shout.models.ShoutMessagePart
 import org.gisa.shout.utils.codec.models.ContentMeta
 import org.gisa.shout.utils.content.handlers.ShoutSMSCategory
@@ -27,9 +28,10 @@ import kotlin.text.chunked
 
 class TransportEncodingUtils(context: Context) {
     private var encryptionUtils = context.encryptionUtils
+    private var messagePartsDb = context.shoutMessagePartsDB
     private val randomNumberGenerator = Random
 
-    fun encodeAndEncrypt(
+    suspend fun encodeAndEncrypt(
         untouchedPlaintext: String,
         category: ShoutSMSCategory,
         address: String
@@ -38,7 +40,7 @@ class TransportEncodingUtils(context: Context) {
         return encodeAndEncryptData(plainBytes, category, address)
     }
 
-    fun encodeAndEncryptData(
+    suspend fun encodeAndEncryptData(
         plainBytes: ByteArray,
         category: ShoutSMSCategory,
         phoneNumber: String
@@ -52,16 +54,15 @@ class TransportEncodingUtils(context: Context) {
 
         val chunks = breakEncryptedBytesIntoChunks(ciphertext)
 
-        // A buffer ID represents a single message that can be split up on this phone, sent and then recombined on the other phone. Might rename it to something like parentMessageID, or completeMessageID or recombinedMessageID...
-        val bufferId = generateNewBufferId() // TODO: Avoid repeats/collisions.
+        val parentId = getNextParentId() // TODO: Avoid repeats/collisions.
 
-        val phoneTextsAsBytes = annotateChunkedContentWithTransportMeta(chunks, bufferId)
+        val phoneTextsAsBytes = annotateChunkedContentWithTransportMeta(chunks, parentId)
 
         val sendableTexts = phoneTextsAsBytes.map {
             Base64.encodeToString(it, Base64.NO_WRAP)
         }
 
-        savePartsToDBForPotentialResending(sendableTexts, phoneNumber, bufferId)
+        savePartsToDBForPotentialResending(sendableTexts, phoneNumber, parentId)
 
         return sendableTexts
     }
@@ -106,24 +107,9 @@ class TransportEncodingUtils(context: Context) {
     }
 
 
-    fun generateNewBufferId(): BufferId {
+    fun getNextParentId(): BufferId {
         print("Warning: We should be checking to make sure we don't have message ID collisions")
         return randomNumberGenerator.nextInt(256)
-    }
-
-    fun annotateSingleChunkWithTransportMetadata(messageId: BufferId, index: Int, isLastOne: Boolean, ciphertext: String, phoneNumber: String): String {
-        val annotated = ShoutMessagePart(
-            messageId.toLong(),
-            parentId = 0, // TODO: Generate incrementing buffer IDs
-            concludesMessage = false,
-            timestamp = UtilsMisc.getTimestampNow(),
-            index = 0,
-            content = ciphertext,
-            direction = Constants.MESSAGE_DIRECTION_OUTGOING,
-            phone = phoneNumber,
-            isResend = false
-        )
-        return annotated.toReadyToSendString
     }
 
     fun estimateNumTexts(bytes: ByteArray): Int {
@@ -133,7 +119,7 @@ class TransportEncodingUtils(context: Context) {
         return chunks.size + 1
     }
 
-    private fun savePartsToDBForPotentialResending(smsTexts: List<String>, phoneNumber: String, bufferId: BufferId) {
+    private suspend fun savePartsToDBForPotentialResending(smsTexts: List<String>, phoneNumber: String, parentId: BufferId) {
 
             for (indexedText in smsTexts.withIndex()) {
                 val i = indexedText.index
@@ -142,15 +128,15 @@ class TransportEncodingUtils(context: Context) {
                 val newMessagePart = ShoutMessagePart(
                     id = 0,
                     content = indexedText.value,
-                    parentId = bufferId,
+                    parentId = parentId,
                     index = i,
-                    direction = Constants.MESSAGE_DIRECTION_OUTGOING,
-                    timestamp = UtilsMisc.getTimestampNow(),
+                    direction = MESSAGE_DIRECTION_OUTGOING,
+                    timestamp = TimeUtils.getTimestampSeconds(),
                     concludesMessage = isConcludingPart,
                     phone = phoneNumber
                 )
 
-
+                messagePartsDb.insertOrUpdate(newMessagePart)
             }
     }
 }

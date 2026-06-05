@@ -18,7 +18,6 @@ import org.fossify.messages.models.Message
 import org.fossify.messages.models.shout.ShoutOngoingStatus
 import org.fossify.messages.models.shout.ShoutTransportMeta
 import org.fossify.messages.models.shout.ThreadId
-import org.gisa.shout.Constants
 import org.gisa.shout.MESSAGE_DIRECTION_INCOMING
 import org.gisa.shout.models.ShoutMessageCompletionStatus
 import org.gisa.shout.models.ShoutMessagePart
@@ -178,7 +177,7 @@ class TransportDecodingUtils(private val context: Context) {
     private suspend fun updateMessageBufferBecauseSuccessivePartCameIn(bufferId: BufferId) {
         val oldBuffer = bufferDb.getBuffer(bufferId)
         oldBuffer?.also {
-            it.timeLatestPartReceived = TimeUtils.getTimestampNow().toInt()
+            it.timeLatestPartReceived = TimeUtils.getTimestampSeconds().toInt()
             it.numPartsReceived += 1
             bufferDb.insertOrUpdate(it)
         } ?: throw Error("Couldn't find existing message buffer for arriving part")
@@ -203,7 +202,7 @@ class TransportDecodingUtils(private val context: Context) {
             parentId = bufferId,
             index = index,
             concludesMessage = concludesMessage,
-            timestamp = TimeUtils.getTimestampNow(),
+            timestamp = TimeUtils.getTimestampSeconds(),
             content = payloadText,
             direction = MESSAGE_DIRECTION_INCOMING,
             phone = phoneNumber,

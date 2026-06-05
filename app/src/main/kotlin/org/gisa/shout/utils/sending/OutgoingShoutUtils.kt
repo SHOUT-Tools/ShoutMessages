@@ -91,9 +91,6 @@ class OutgoingShoutUtils(val context: Context) {
                 shoutSmsCategory,
                 phoneNumber
             )
-
-
-
             outgoingTimeReleaseSendUtils.queueTextsForSending(textAsSMSParts, phoneNumber)
 
         }
@@ -113,12 +110,9 @@ class OutgoingShoutUtils(val context: Context) {
         return
     }
 
-
-    // If a Shout conversation has just started we may need to retrieve this
-
     suspend fun insertNewShoutForSentChatMessage(text: String, threadId: ThreadId, standardizedPhoneNumber: String, sessionId: ShoutSessionId, attachments: List<Attachment>? = null) {
 
-        val messageAttachment = if (attachments == null || attachments.isEmpty()) {
+        val messageAttachment = if (attachments.isNullOrEmpty()) {
             null
         } else {
             MessageAttachment(0, "image", attachments.toArrayList())
@@ -136,9 +130,6 @@ class OutgoingShoutUtils(val context: Context) {
         )
         chatMessageUtils.updateDbWithNewShout(newShout) // So that the snippet updates too
     }
-
-    // TODO: Intents that come back afterwards to manage sending progress.
-    // TODO: Support more than one attachment.
 
     suspend fun sendAttachmentsAsSMSParts(
         text: String,
@@ -172,8 +163,6 @@ class OutgoingShoutUtils(val context: Context) {
 
     // Handshakes are sent differently because they are not part of the same Shout transport protocol
     suspend fun sendHandshakeMessage(encodedHandshakeMessage: Ciphertext, address: String) {
-        // TODO: Handshake validation.
-
         val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeIntoE164(address)
 
         var subId = context.getHandshakeSubId(standardizedPhoneNumber)
@@ -188,10 +177,6 @@ class OutgoingShoutUtils(val context: Context) {
             requireDeliveryReport = false
         )
 
-        // TODO: And update session snippet?
     }
-
-
-
 
 }
