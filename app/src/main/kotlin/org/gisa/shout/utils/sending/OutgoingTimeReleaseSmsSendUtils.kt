@@ -14,6 +14,7 @@ import org.fossify.messages.extensions.messagingUtils
 import org.fossify.messages.messaging.getSendMessageSettings
 import java.util.Calendar
 import kotlin.jvm.java
+import kotlin.time.Duration.Companion.milliseconds
 
 // TODO: Decide if we need a foreground service for this
 
@@ -28,7 +29,7 @@ class OutgoingTimeReleaseSmsSendUtils(val context: Context) {
 
             for (smsText in smsTexts) {
 
-                delay(secondsTimeDelayBetweenSends * 1000)
+                delay((secondsTimeDelayBetweenSends * 1000).milliseconds)
                 messagingUtils.sendSmsMessage(
                     text = smsText,
                     addresses = setOf(phoneNumber),

@@ -114,7 +114,7 @@ class TransportEncodingUtils(context: Context) {
     fun annotateSingleChunkWithTransportMetadata(messageId: BufferId, index: Int, isLastOne: Boolean, ciphertext: String, phoneNumber: String): String {
         val annotated = ShoutMessagePart(
             messageId.toLong(),
-            bufferId = 0, // TODO: Generate incrementing buffer IDs
+            parentId = 0, // TODO: Generate incrementing buffer IDs
             concludesMessage = false,
             timestamp = UtilsMisc.getTimestampNow(),
             index = 0,
@@ -142,7 +142,7 @@ class TransportEncodingUtils(context: Context) {
                 val newMessagePart = ShoutMessagePart(
                     id = 0,
                     content = indexedText.value,
-                    bufferId = bufferId,
+                    parentId = bufferId,
                     index = i,
                     direction = Constants.MESSAGE_DIRECTION_OUTGOING,
                     timestamp = UtilsMisc.getTimestampNow(),

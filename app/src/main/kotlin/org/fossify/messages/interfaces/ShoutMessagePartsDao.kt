@@ -6,19 +6,26 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import org.gisa.shout.models.ShoutMessagePart
 import org.gisa.shout.utils.codec.BufferId
+import org.gisa.shout.utils.codec.ParentId
 
 @Dao
 interface ShoutMessagePartsDao {
     @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
     fun insertOrUpdate(messagePart: ShoutMessagePart)
 
-    @Query("SELECT * FROM message_parts WHERE buffer_id =:bufferId ORDER BY part_index ASC")
-    fun getMessageParts(bufferId: BufferId): List<ShoutMessagePart>
+    @Query("SELECT * FROM message_parts WHERE parent_id = :parentId AND direction = 0 ORDER BY part_index ASC")
+    fun getIncomingMessageParts(parentId: ParentId): List<ShoutMessagePart>
 
-    @Query("SELECT * FROM message_parts WHERE buffer_id = :bufferId AND part_index =:index")
-    fun getMessagePart(bufferId: BufferId, index: Int): ShoutMessagePart?
+    @Query("SELECT * FROM message_parts WHERE parent_id = :parentId AND direction = 1 ORDER BY part_index ASC")
+    fun getOutgoingMessageParts(parentId: ParentId): List<ShoutMessagePart>
 
-    @Query("DELETE FROM message_parts WHERE buffer_id = :bufferId")
-    fun deleteMessageParts(bufferId: BufferId)
+    @Query("SELECT * FROM message_parts WHERE parent_id = :parentId AND direction = 0 AND part_index =:index")
+    fun getIncomingMessagePart(parentId: ParentId, index: Int): ShoutMessagePart?
+
+    @Query("SELECT * FROM message_parts WHERE parent_id = :parentId AND direction = 1 AND part_index =:index")
+    fun getOutgoingMessagePart(parentId: ParentId, index: Int): ShoutMessagePart?
+
+    @Query("DELETE FROM message_parts WHERE parent_id = :parentId AND direction=:direction")
+    fun deleteMessageParts(parentId: ParentId, direction: Int)
 
 }

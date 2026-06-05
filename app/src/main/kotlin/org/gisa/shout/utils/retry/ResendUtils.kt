@@ -8,11 +8,9 @@ import org.fossify.messages.extensions.shoutMessageBufferDB
 import org.fossify.messages.extensions.shoutMessagePartsDB
 import org.gisa.shout.utils.misc.UtilsMisc
 import org.gisa.shout.utils.codec.BufferId
-import org.gisa.shout.utils.misc.TimeUtils
 import org.gisa.shout.utils.sending.OutgoingShoutUtils
 import org.gisa.shout.utils.sending.OutgoingTimeReleaseSmsSendUtils
 import java.util.regex.Pattern
-
 
 
 class ResendUtils(context: Context) {
@@ -65,8 +63,7 @@ class ResendUtils(context: Context) {
 
     suspend fun selectDroppedPartsFromDbAndResend(requestedParts: RequestedParts, phoneNumber: String) {
         val smsTextsForResending = requestedParts.indices.mapNotNull {
-            partsDb
-                .getMessagePart(requestedParts.bufferId, it)?.content
+            partsDb.getIncomingMessagePart(requestedParts.bufferId, it)?.content
         }
         outgoingSmsQueueUtils.queueTextsForSending(smsTextsForResending, phoneNumber)
     }

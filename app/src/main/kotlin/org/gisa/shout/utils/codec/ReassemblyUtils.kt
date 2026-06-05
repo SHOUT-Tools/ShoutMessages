@@ -53,7 +53,7 @@ class ReassemblyUtils(val context: Context) {
 
     fun queryRecentPartsOfIncomingMessage(bufferId: BufferId): List<ShoutMessagePart> {
         val cutoffTime = getCutoffTime()
-        val parts = messagePartsDb.getMessageParts(bufferId)
+        val parts = messagePartsDb.getIncomingMessageParts(bufferId)
         return parts.filter {
             it.timestamp > cutoffTime
         }

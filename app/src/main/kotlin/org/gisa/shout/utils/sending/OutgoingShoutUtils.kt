@@ -26,10 +26,7 @@ import org.gisa.shout.models.ShoutSessionId
 /**
  * These functions add Shoutified encrypted text and data and control messages to the default sending functions in Messaging.
  *
- * TODO: Handle attachments sent by user.
- * TODO: For resending we should be able to save as Message Parts, right? Or is that not recreated until the resend request?
  * TODO: Compression
- * TODO: Request resends.
  */
 
 class OutgoingShoutUtils(val context: Context) {
@@ -59,7 +56,6 @@ class OutgoingShoutUtils(val context: Context) {
                 addresses,
                 subscriptionId,
                 attachments,
-                messageId,
                 ShoutSMSCategory.CONTENT_UNCOMPRESSED
             )
         } else {
@@ -79,7 +75,6 @@ class OutgoingShoutUtils(val context: Context) {
         addresses: Set<String>,
         subId: Int,
         attachments: List<Attachment>,
-        messageId: Long? = null,
         shoutSmsCategory: ShoutSMSCategory
     ) {
         val phoneNumber = addresses.first()
@@ -96,6 +91,8 @@ class OutgoingShoutUtils(val context: Context) {
                 shoutSmsCategory,
                 phoneNumber
             )
+
+
 
             outgoingTimeReleaseSendUtils.queueTextsForSending(textAsSMSParts, phoneNumber)
 
@@ -134,7 +131,6 @@ class OutgoingShoutUtils(val context: Context) {
             isIncoming = false,
             photoUri = "#",
             attachment = messageAttachment,
-            isPlaceholder = false,
             subId = context.getHandshakeSubId(standardizedPhoneNumber),
             context = context
         )

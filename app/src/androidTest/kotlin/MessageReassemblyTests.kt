@@ -37,7 +37,7 @@ class MessageReassemblyTests {
 
     @Test
     fun reassemblesMessagesFromPartsInDB() {
-        val noPartsYet = messagePartsDb.getMessageParts(TEST_BUFFER_ID)
+        val noPartsYet = messagePartsDb.getIncomingMessageParts(TEST_BUFFER_ID)
         Assert.assertEquals(noPartsYet.size, 0)
 
         val originalString = getLongString()
@@ -62,7 +62,7 @@ class MessageReassemblyTests {
 
         return chunks.mapIndexed { i, chunk ->
             ShoutMessagePart(
-                bufferId = TEST_BUFFER_ID,
+                parentId = TEST_BUFFER_ID,
                 index = i,
                 concludesMessage = ( i == chunks.lastIndex),
                 timestamp = UtilMisc.timestamp(),
