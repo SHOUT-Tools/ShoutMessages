@@ -110,6 +110,7 @@ import org.gisa.shout.utils.events.EventUtils
 import org.gisa.shout.utils.images.ImageUtils
 import org.gisa.shout.utils.notifications.NotificationUtils
 import org.gisa.shout.utils.phone.StandardizedPhoneNumberUtils
+import org.gisa.shout.utils.retry.MissingPartsUtils
 import org.gisa.shout.utils.retry.ResendUtils
 import org.gisa.shout.utils.sending.OutgoingShoutUtils
 import org.gisa.shout.utils.sending.OutgoingTimeReleaseSmsSendUtils
@@ -145,7 +146,7 @@ val Context.shoutMessagePartsDB: ShoutMessagePartsDao
     get() = getMessagesDB().ShoutMessagePartsDao()
 
 val Context.shoutMessageBufferDB: ShoutMessageBufferDao
-    get() = getMessagesDB().ShoutMessagePartCollectionDao
+    get() = getMessagesDB().ShoutMessageBufferDao()
 
 val Context.shoutAttachmentsDb: ShoutAttachmentsDao
     get() = getMessagesDB().ShoutAttachmentsDao()
@@ -197,6 +198,9 @@ val Context.decryptedMessageUtils
 
 val Context.loggingUtils
     get() = LoggingUtils(this)
+
+val Context.missingPartsUtils
+    get() = MissingPartsUtils(this)
 
 val Context.resendUtils
     get() = ResendUtils(this)

@@ -15,8 +15,6 @@ data class ShoutMessagePart(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
 
-    // TODO: DB relationship here
-
     @ColumnInfo(name = "buffer_id")
     val bufferId: Int,   // Two-character hex bytes to associate it with other parts of the same message.
 
@@ -97,15 +95,16 @@ data class ShoutMessagePart(
         return this.concludesMessage
     }
 
-    fun shouldCreateMessageBuffer(): Boolean {
-        return index == 0 && !this.concludesMessage // TODO: And is not resend
+    fun warrantsNewMessageBuffer(): Boolean {
+        return index == 0 && !this.concludesMessage
     }
 
-    fun toBuffer(): ShoutMessageBuffer {
-        return ShoutMessageBuffer(
+    fun toBuffer(): ShoutIncomingMessageBuffer {
+        return ShoutIncomingMessageBuffer(
             id = bufferId.toLong(),
-            tsCreated = timestamp.toInt(),
-            tsLatestPartReceived = timestamp.toInt()
+            timeCreated = timestamp.toInt(),
+            timeLatestPartReceived = timestamp.toInt(),
+            phoneNumber = phone
         )
     }
 

@@ -4,10 +4,11 @@ import android.content.Context
 import android.util.Base64
 import org.fossify.messages.extensions.outgoingShoutUtils
 import org.fossify.messages.extensions.outgoingSmsQueueUtils
+import org.fossify.messages.extensions.shoutMessageBufferDB
 import org.fossify.messages.extensions.shoutMessagePartsDB
-import org.fossify.messages.interfaces.ShoutMessagePartsDao
 import org.gisa.shout.utils.misc.UtilsMisc
 import org.gisa.shout.utils.codec.BufferId
+import org.gisa.shout.utils.misc.TimeUtils
 import org.gisa.shout.utils.sending.OutgoingShoutUtils
 import org.gisa.shout.utils.sending.OutgoingTimeReleaseSmsSendUtils
 import java.util.regex.Pattern
@@ -16,12 +17,15 @@ import java.util.regex.Pattern
 
 class ResendUtils(context: Context) {
 
-    var messagePartsDb: ShoutMessagePartsDao = context.shoutMessagePartsDB
+    var partsDb = context.shoutMessagePartsDB
+    var bufferDb = context.shoutMessageBufferDB
     var outgoingShoutUtils: OutgoingShoutUtils = context.outgoingShoutUtils
     var outgoingSmsQueueUtils: OutgoingTimeReleaseSmsSendUtils = context.outgoingSmsQueueUtils
 
+
+
     suspend fun handleRequestForResend(smsText: String, phoneNumber: String) {
-        val requestForDroppedParts = getRequestedPartsToResend(smsText) ?: throw Error("Could not parse resend request from $phoneNumber")
+        val requestForDroppedParts = getRequestedPartsToResend(smsText)
         selectDroppedPartsFromDbAndResend(requestForDroppedParts, phoneNumber)
     }
 
@@ -61,19 +65,12 @@ class ResendUtils(context: Context) {
 
     suspend fun selectDroppedPartsFromDbAndResend(requestedParts: RequestedParts, phoneNumber: String) {
         val smsTextsForResending = requestedParts.indices.mapNotNull {
-            messagePartsDb
+            partsDb
                 .getMessagePart(requestedParts.bufferId, it)?.content
         }
         outgoingSmsQueueUtils.queueTextsForSending(smsTextsForResending, phoneNumber)
     }
 
-    fun buildResendRequest(bufferId: Int, missingParts: MutableList<Int?>): String {
-        var message = String.format("R|%02X", bufferId)
-        for (partIdx in missingParts) {
-            message += String.format("%03X", partIdx)
-        }
-        return message
-    }
 
 
 }

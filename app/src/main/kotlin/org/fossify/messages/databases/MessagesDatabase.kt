@@ -30,7 +30,7 @@ import org.gisa.shout.handshake.KeystoreDAO
 import org.gisa.shout.models.Secret
 import org.gisa.shout.models.ShoutAttachment
 import org.gisa.shout.models.ShoutMessagePart
-import org.gisa.shout.models.ShoutMessageBuffer
+import org.gisa.shout.models.ShoutIncomingMessageBuffer
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.ratchets.RatchetsStates
 import org.gisa.shout.ratchets.RatchetsStatesDao
@@ -45,7 +45,7 @@ import org.gisa.shout.ratchets.RatchetsStatesDao
         Draft::class,
         ShoutAttachment::class,
         ShoutMessagePart::class,
-        ShoutMessageBuffer::class,
+        ShoutIncomingMessageBuffer::class,
         Shout::class,
         ShoutSession::class,
         Secret::class,
@@ -68,7 +68,7 @@ abstract class MessagesDatabase : RoomDatabase() {
 
     abstract fun ShoutMessagePartsDao(): ShoutMessagePartsDao
 
-    abstract fun ShoutMessagePartCollectionDao(): ShoutMessageBufferDao
+    abstract fun ShoutMessageBufferDao(): ShoutMessageBufferDao
 
     abstract fun AttachmentsDao(): AttachmentsDao
 

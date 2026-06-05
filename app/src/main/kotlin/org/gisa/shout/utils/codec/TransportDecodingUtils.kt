@@ -8,6 +8,7 @@ import org.fossify.messages.extensions.deleteMessage
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.loggingUtils
+import org.fossify.messages.extensions.missingPartsUtils
 import org.fossify.messages.extensions.reassemblyUtils
 import org.fossify.messages.extensions.resendUtils
 import org.fossify.messages.extensions.shoutMessagePartsDB
@@ -67,13 +68,13 @@ fun Message.seemsLikeShoutMessage(): Boolean {
 
 class TransportDecodingUtils(private val context: Context) {
     private val messagePartsDb = context.shoutMessagePartsDB
-
     private val bufferDb = context.shoutMessageBufferDB
     private val sessionsDb = context.sessionsDb
     private val reassemblyUtils = context.reassemblyUtils
     private val encryptionUtils = context.encryptionUtils
     private val decryptedMessageUtils = context.decryptedMessageUtils
     private val loggingUtils = context.loggingUtils
+    private val missingSomethingUtils = context.missingPartsUtils
 
 
 
@@ -84,7 +85,7 @@ class TransportDecodingUtils(private val context: Context) {
             val transportMeta = getTransportMetaFromBody(message.body) ?: throw Exception("Could not retrieve transport meta from SMS message body.")
             val messagePayload = getMessagePayloadFromBody(message.body)
 
-            val newMessagePart = createMessagePart(transportMeta, messagePayload) ?: throw Exception("Trouble creating a message part")
+            val newMessagePart = createMessagePart(transportMeta, messagePayload, phoneNumber) ?: throw Exception("Trouble creating a message part")
             if (!isDuplicate(newMessagePart)) {
                 messagePartsDb.insertOrUpdate(newMessagePart)
             }
@@ -95,7 +96,7 @@ class TransportDecodingUtils(private val context: Context) {
             val bufferId = newMessagePart.bufferId // Parent ID for the set of all parts we are trying to reassemble
             var completionState: ShoutMessageCompletionStatus? = null
 
-            if (newMessagePart.shouldCreateMessageBuffer()) {
+            if (shouldCreateMessageBuffer(newMessagePart)) {
                 createMessageBuffer(newMessagePart)
             }
             else {
@@ -115,7 +116,7 @@ class TransportDecodingUtils(private val context: Context) {
                     decodeMessageUsingShoutTransportMeta(transportMeta, phoneNumber, session?.id, threadId)
                 }
                 is ShoutMessageCompletionStatus.IncompleteFinishedWithMissingParts -> {
-                    handleIncompleteMessage(bufferId)
+                    handleIncompleteMessage(bufferId, completionState.missingPartsIndices)
                 }
                 is ShoutMessageCompletionStatus.IncompleteStillAwaitingFinishMarkerStatus -> return // Still waiting for remaining parts
                 else -> { return }
@@ -128,13 +129,8 @@ class TransportDecodingUtils(private val context: Context) {
         }
     }
 
-    private suspend fun handleIncompleteMessage(bufferId: BufferId) {
-        requestAnyMissingMessageParts(bufferId)
-    }
-
-    private suspend fun requestAnyMissingMessageParts(bufferId: BufferId) {
-        TODO("Retry protocol not yet implemented")
-        updateMessageBufferForLatestRequestMade(bufferId)
+    private suspend fun handleIncompleteMessage(bufferId: BufferId, missingIndices: List<Int>) {
+        missingSomethingUtils.requestMissingSegments(bufferId, missingIndices)
     }
 
     private fun getCompletionStatus(bufferId: BufferId): ShoutMessageCompletionStatus {
@@ -154,7 +150,6 @@ class TransportDecodingUtils(private val context: Context) {
     private suspend fun decodeMessageUsingShoutTransportMeta(meta: ShoutTransportMeta, phoneNumber: String, sessionId: ShoutSessionId?, threadId: ThreadId) {
         try {
             val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.bufferId) ?: throw Error("Could not reassemble string")
-
             deletePartsWeUsedToAssemblePayload(meta.bufferId)
 
             require(sessionId != null) { "We received an encrypted message but had no session ID available to decrypt with" }
@@ -183,19 +178,12 @@ class TransportDecodingUtils(private val context: Context) {
     private suspend fun updateMessageBufferBecauseSuccessivePartCameIn(bufferId: BufferId) {
         val oldBuffer = bufferDb.getBuffer(bufferId)
         oldBuffer?.also {
-            it.tsLatestPartReceived = TimeUtils.getTimestampNow().toInt()
+            it.timeLatestPartReceived = TimeUtils.getTimestampNow().toInt()
             it.numPartsReceived += 1
             bufferDb.insertOrUpdate(it)
         } ?: throw Error("Couldn't find existing message buffer for arriving part")
     }
 
-    private suspend fun updateMessageBufferForLatestRequestMade(bufferId: BufferId) {
-        val oldBuffer = bufferDb.getBuffer(bufferId)
-        oldBuffer?.also {
-            it.tsLastResendRequest = TimeUtils.getTimestampNow().toInt()
-            bufferDb.insertOrUpdate(it)
-        } ?: throw Error("Couldn't find existing message buffer $bufferId")
-    }
 
     private suspend fun deleteBufferBecauseReassemblyIsComplete(bufferId: BufferId) {
         bufferDb.deleteShoutMessageBuffer(bufferId)
@@ -205,7 +193,7 @@ class TransportDecodingUtils(private val context: Context) {
         messagePartsDb.deleteMessageParts(bufferId)
     }
 
-    fun createMessagePart(transportMeta: ShoutTransportMeta, payloadText: String, phoneNumber: String? = null): ShoutMessagePart? {
+    fun createMessagePart(transportMeta: ShoutTransportMeta, payloadText: String, phoneNumber: String): ShoutMessagePart {
         val bufferId = transportMeta.bufferId
         val index = transportMeta.segmentIndex
         val concludesMessage = transportMeta.ongoingStatus == ShoutOngoingStatus.MESSAGE_CONCLUDES
@@ -235,6 +223,17 @@ class TransportDecodingUtils(private val context: Context) {
     suspend fun isDuplicate(newMessagePart: ShoutMessagePart): Boolean {
         val partWeAlreadyHave = messagePartsDb.getMessagePart(newMessagePart.bufferId, newMessagePart.index)
         partWeAlreadyHave?.also {
+            return true
+        }
+        return false
+    }
+
+    private suspend fun shouldCreateMessageBuffer(newMessagePart: ShoutMessagePart): Boolean {
+        val alreadyExistingMessageBuffer = bufferDb.getBuffer(newMessagePart.bufferId)
+        if (alreadyExistingMessageBuffer != null) {
+            return false
+        }
+        if (newMessagePart.warrantsNewMessageBuffer()) {
             return true
         }
         return false
