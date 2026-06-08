@@ -69,7 +69,7 @@ class DataMessageUtils(val context: Context): IDecryptedContentHandler {
             val subId = context.getHandshakeSubId(phoneNumber)
 
             val newShout = Shout.
-                createNewShout(caption, phoneNumber, session, true, "#", messageAttachment, false, subId, context)
+                createNewShout(caption, phoneNumber, session, true, "#", messageAttachment, subId, context)
             updateDbWithNewShout(newShout)
 
         } catch(e: Error) {
@@ -130,7 +130,3 @@ class DataMessageUtils(val context: Context): IDecryptedContentHandler {
         }
     }
 }
-//
-//fun MediaType.isImage(): Boolean {
-//    return this.type == "image"
-//}

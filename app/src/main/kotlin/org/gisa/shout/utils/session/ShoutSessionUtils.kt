@@ -19,6 +19,7 @@ import org.gisa.shout.utils.misc.UtilsMisc
 import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
+import org.gisa.shout.utils.misc.TimeUtils
 import org.greenrobot.eventbus.EventBus
 import org.operatorfoundation.madh.SessionIdentifier
 import java.security.SecureRandom
@@ -112,7 +113,7 @@ class ShoutSessionUtils(val context: Context) {
 
         val newSession = ShoutSession(
             id = null,
-            createdAt = UtilsMisc.getTimestampNow().toInt(),
+            createdAt = TimeUtils.getTimestampSeconds(),
             localUserIsInviter = isInviter,
             invitationHash = invitationHash,
             localSessionNonce = localSessionNonce.bytes,

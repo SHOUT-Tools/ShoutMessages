@@ -23,7 +23,7 @@ class ReassemblyUtils(val context: Context) {
     // Reassembly
     fun checkForCompletion(messageId: BufferId): ShoutMessageCompletionStatus {
         val recentParts = queryRecentPartsOfIncomingMessage(messageId)
-        val mostRecentPartTimestamp = recentParts.last().timestamp
+        val mostRecentPartTimestamp = recentParts.last().timestampMs
         val hasTerminal = recentParts.last().isTerminal()
 
         if (!hasTerminal) {
@@ -52,15 +52,17 @@ class ReassemblyUtils(val context: Context) {
     }
 
     fun queryRecentPartsOfIncomingMessage(bufferId: BufferId): List<ShoutMessagePart> {
-        val cutoffTime = getCutoffTime()
+        val cutoffTime = getCutoffTimeMilliseconds()
         val parts = messagePartsDb.getIncomingMessageParts(bufferId)
         return parts.filter {
-            it.timestamp > cutoffTime
+            it.timestampMs > cutoffTime
         }
     }
 
-    private fun getCutoffTime(): Long {
-        return TimeUtils.getTimestampSeconds() - 60 * Constants.INCOMING_SMS_RECENT_MINS // Received in last 10 minutes
+    private fun getCutoffTimeMilliseconds(): Long {
+        val nowMs = TimeUtils.getNowTimestampMs()
+        val elapsedMsSinceCutoff = (Constants.INCOMING_SMS_RECENT_MINS * 60 * 1000)
+        return nowMs - elapsedMsSinceCutoff
     }
 
     fun reassemblePayloadStringFromParts(bufferId: BufferId): String? {

@@ -25,19 +25,17 @@ data class ShoutIncomingMessageBuffer(
     @ColumnInfo(name="phone_number") var phoneNumber: String,
     @ColumnInfo(name="num_total_parts") var numTotalParts: Int? = null,     // For UI
     @ColumnInfo(name="num_parts_received") var numPartsReceived: Int = 1,   // For UI
-    @ColumnInfo(name = "time_created") val timeCreated: Int = TimeUtils.getTimestampSeconds().toInt(),
-    @ColumnInfo(name = "time_we_last_received_part") var timeLatestPartReceived: Int? = null,
-    @ColumnInfo(name = "time_we_first_requested_resend") var timeFirstRequestedResend: Int? = null,
-    @ColumnInfo(name = "time_we_last_requested_resend") var timeMostRecentResendRequest: Int? = null
+    @ColumnInfo(name = "time_created_ms") val createdAtMs: Long = TimeUtils.getNowTimestampMs(),
+    @ColumnInfo(name = "time_we_last_received_part_ms") var latestPartReceivedMs: Long? = null,
+    @ColumnInfo(name = "time_we_first_requested_resend_ms") var timeFirstRequestedResend: Long? = null,
+    @ColumnInfo(name = "time_we_last_requested_resend_ms") var timeMostRecentResendRequest: Long? = null
 ) {
 
-    fun getNow(): Int {
-        return TimeUtils.getTimestampSeconds().toInt()
-    }
-
     // The last part received was so long ago, we might give up
+    // TODO: Check ms vs. s
+
     fun hasGoneStale(): Boolean {
-        timeLatestPartReceived?.also {
+        latestPartReceivedMs?.also {
             return TimeUtils.timeElapsedSince(it) > MAX_SECONDS_SINCE_LATEST_PART
         }
         return false
@@ -51,14 +49,12 @@ data class ShoutIncomingMessageBuffer(
         // Return true if delay since first receipt is > RESEND_AFTER_SECS seconds, and we haven't yet sent
         // an (in progress?) resend request.
 
-        timeLatestPartReceived?.also {
+        latestPartReceivedMs?.also {
             val secsSinceReceipt = TimeUtils.timeElapsedSince(it)
             val enoughTimeHasPassedToRequestResend = (secsSinceReceipt > RESEND_AFTER_SECS)
             return enoughTimeHasPassedToRequestResend
         }
         return false
     }
-
-
 
 }

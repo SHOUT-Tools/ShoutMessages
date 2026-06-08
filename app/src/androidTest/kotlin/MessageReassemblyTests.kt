@@ -65,7 +65,7 @@ class MessageReassemblyTests {
                 parentId = TEST_BUFFER_ID,
                 index = i,
                 concludesMessage = ( i == chunks.lastIndex),
-                timestamp = UtilMisc.timestamp(),
+                timestampMs = UtilMisc.timestamp(),
                 content = chunk,
                 direction = Constants.MESSAGE_DIRECTION_INCOMING,
                 phone = TEST_PHONE,

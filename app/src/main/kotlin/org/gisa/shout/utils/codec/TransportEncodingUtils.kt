@@ -26,7 +26,8 @@ import kotlin.text.chunked
  *
  */
 
-class TransportEncodingUtils(context: Context) {
+
+class TransportEncodingUtils(val context: Context) {
     private var encryptionUtils = context.encryptionUtils
     private var messagePartsDb = context.shoutMessagePartsDB
     private val randomNumberGenerator = Random
@@ -54,7 +55,7 @@ class TransportEncodingUtils(context: Context) {
 
         val chunks = breakEncryptedBytesIntoChunks(ciphertext)
 
-        val parentId = getNextParentId() // TODO: Avoid repeats/collisions.
+        val parentId = getNextParentId()
 
         val phoneTextsAsBytes = annotateChunkedContentWithTransportMeta(chunks, parentId)
 
@@ -65,12 +66,6 @@ class TransportEncodingUtils(context: Context) {
         savePartsToDBForPotentialResending(sendableTexts, phoneNumber, parentId)
 
         return sendableTexts
-    }
-
-    private fun validatePlainBytesWithContentMetadata(bytes: ByteArray) {
-        val contentMetadata = ContentMeta.decodeAtStartOfBody(bytes)
-        val length = contentMetadata.length
-        val category = contentMetadata.category
     }
 
     fun breakEncryptedBytesIntoChunks(encryptedBytes: ByteArray): List<ByteArray> {
@@ -106,10 +101,10 @@ class TransportEncodingUtils(context: Context) {
         }
     }
 
-
     fun getNextParentId(): BufferId {
-        print("Warning: We should be checking to make sure we don't have message ID collisions")
-        return randomNumberGenerator.nextInt(256)
+        val lastNumber = getHighestParentIdFromDB()
+        val newNumber = lastNumber + 1
+        return newNumber
     }
 
     fun estimateNumTexts(bytes: ByteArray): Int {
@@ -131,7 +126,7 @@ class TransportEncodingUtils(context: Context) {
                     parentId = parentId,
                     index = i,
                     direction = MESSAGE_DIRECTION_OUTGOING,
-                    timestamp = TimeUtils.getTimestampSeconds(),
+                    timestampMs = TimeUtils.getNowTimestampMs(),
                     concludesMessage = isConcludingPart,
                     phone = phoneNumber
                 )
@@ -139,4 +134,9 @@ class TransportEncodingUtils(context: Context) {
                 messagePartsDb.insertOrUpdate(newMessagePart)
             }
     }
+
+    private fun getHighestParentIdFromDB(): Int {
+        return messagePartsDb.getLastOutgoingParentId()
+    }
+
 }

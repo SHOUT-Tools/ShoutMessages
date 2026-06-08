@@ -177,7 +177,7 @@ class TransportDecodingUtils(private val context: Context) {
     private suspend fun updateMessageBufferBecauseSuccessivePartCameIn(bufferId: BufferId) {
         val oldBuffer = bufferDb.getBuffer(bufferId)
         oldBuffer?.also {
-            it.timeLatestPartReceived = TimeUtils.getTimestampSeconds().toInt()
+            it.latestPartReceivedMs = TimeUtils.getNowTimestampMs()
             it.numPartsReceived += 1
             bufferDb.insertOrUpdate(it)
         } ?: throw Error("Couldn't find existing message buffer for arriving part")
@@ -202,7 +202,7 @@ class TransportDecodingUtils(private val context: Context) {
             parentId = bufferId,
             index = index,
             concludesMessage = concludesMessage,
-            timestamp = TimeUtils.getTimestampSeconds(),
+            timestampMs = TimeUtils.getNowTimestampMs(),
             content = payloadText,
             direction = MESSAGE_DIRECTION_INCOMING,
             phone = phoneNumber,

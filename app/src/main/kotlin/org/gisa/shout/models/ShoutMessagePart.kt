@@ -6,6 +6,7 @@ import androidx.room.PrimaryKey
 import org.fossify.messages.models.shout.ShoutOngoingStatus
 import org.fossify.messages.models.shout.ShoutTransportMeta
 import org.gisa.shout.Constants
+import org.gisa.shout.MESSAGE_DIRECTION_INCOMING
 import org.gisa.shout.utils.misc.UtilsMisc
 import org.gisa.shout.utils.misc.UtilsMisc.toHexStringWith
 import java.text.MessageFormat
@@ -25,7 +26,7 @@ data class ShoutMessagePart(
     val concludesMessage: Boolean,
 
     @ColumnInfo(name = "ts")
-    val timestamp: Long,
+    val timestampMs: Long,
 
     @ColumnInfo(name = "content")
     val content: String,
@@ -68,11 +69,11 @@ data class ShoutMessagePart(
     }
 
     fun printDirection(): String {
-        return if (this.direction == Constants.MESSAGE_DIRECTION_INCOMING) "in" else "out"
+        return if (this.direction == MESSAGE_DIRECTION_INCOMING) "in" else "out"
     }
 
     fun printDate(): String {
-        return UtilsMisc.printDateTime(this.timestamp)
+        return UtilsMisc.printDateTime(this.timestampMs)
     }
 
     val toReadyToSendString: String
@@ -102,8 +103,8 @@ data class ShoutMessagePart(
     fun toBuffer(): ShoutIncomingMessageBuffer {
         return ShoutIncomingMessageBuffer(
             parentMessageId = parentId,
-            timeCreated = timestamp.toInt(),
-            timeLatestPartReceived = timestamp.toInt(),
+            createdAtMs = timestampMs,
+            latestPartReceivedMs = timestampMs,
             phoneNumber = phone
         )
     }

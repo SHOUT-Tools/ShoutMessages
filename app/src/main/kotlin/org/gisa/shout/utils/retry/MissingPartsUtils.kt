@@ -30,7 +30,7 @@ class MissingPartsUtils(val context: Context) {
     private suspend fun updateMessageBufferWithTimeOfLatestRequest(bufferId: BufferId) {
         val oldBuffer = bufferDb.getBuffer(bufferId)
         oldBuffer?.also {
-            it.timeLatestPartReceived = TimeUtils.getTimestampSeconds().toInt()
+            it.latestPartReceivedMs = TimeUtils.getTimestampSeconds().toInt()
 
             if (it.timeFirstRequestedResend == null) {
                 it.timeFirstRequestedResend = TimeUtils.getTimestampSeconds().toInt()

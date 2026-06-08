@@ -41,7 +41,6 @@ class ChatMessageUtils(val context: Context): IDecryptedContentHandler {
             isIncoming = true,
             photoUri = "#",
             attachment = null,
-            isPlaceholder = false,
             subId = context.getHandshakeSubId(phoneNumber),
             context = context
         )
