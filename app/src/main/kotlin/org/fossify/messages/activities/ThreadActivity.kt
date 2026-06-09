@@ -2381,7 +2381,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun getShoutImageFilename(): String {
-        return "temp.jpg"   // TODO: Make dynamic
+        return "temp.webp"   // TODO: Make dynamic
     }
 
     private fun updateEstimatedNumShoutsUI() {

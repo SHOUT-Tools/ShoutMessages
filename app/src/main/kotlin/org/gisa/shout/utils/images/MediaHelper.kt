@@ -16,23 +16,22 @@ class ImageUtils(val context: Context) {
 
     private val contentResolver = context.contentResolver
 
-    // TODO: Support WebP
     fun saveShoutPreparedImageLocally(filename: String?, bitmap: Bitmap): Uri {
         try {
             val imageUri: Uri?
-            val type = ".jpeg" // Or .jpg
+            val type = ".webp"
             val filenameWithType = filename + type
 
             val contentValues = ContentValues()
             contentValues.put(MediaStore.MediaColumns.DISPLAY_NAME, filenameWithType)
-            contentValues.put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg")
+            contentValues.put(MediaStore.MediaColumns.MIME_TYPE, "image/webp")
             contentValues.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES)
 
             imageUri = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues) ?: throw Exception("Could not get imageUri")
 
             val stream = contentResolver.openOutputStream(imageUri)
 
-            bitmap.compress(Bitmap.CompressFormat.JPEG, 100, stream!!)
+            bitmap.compress(Bitmap.CompressFormat.WEBP, 100, stream!!)
 
             stream.close()
 
@@ -59,7 +58,7 @@ class ImageUtils(val context: Context) {
     fun getCompressedScaledBitmap(imageUri: Uri?, scaleFactor: Float, quality: Int): Bitmap? {
         val bmp = getScaledBitmap(imageUri, scaleFactor)
         val out = ByteArrayOutputStream()
-        bmp.compress(Bitmap.CompressFormat.JPEG, quality, out)
+        bmp.compress(Bitmap.CompressFormat.WEBP, quality, out)
         return BitmapFactory.decodeStream(ByteArrayInputStream(out.toByteArray()))
     }
 }

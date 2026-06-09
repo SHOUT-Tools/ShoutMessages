@@ -7,7 +7,7 @@ fun String.getExtensionFromMimeType(): String {
         "image/webp" -> ".webp"
         "image/svg+xml" -> ".svg"
         "image/gif" -> ".gif"
-        else -> ".jpg"
+        else -> ".webp"
     }
 }
 
