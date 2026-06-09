@@ -12,7 +12,7 @@ import org.gisa.shout.utils.misc.UtilsMisc.toHexStringWith
 import java.text.MessageFormat
 
 @Entity(tableName = "message_parts")
-data class ShoutMessagePart(
+data class ShoutMessageSegment(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
 
@@ -83,7 +83,6 @@ data class ShoutMessagePart(
         get() = Constants.THIS_IS_A_RESEND_SYMBOL + this.toReadyToSendString
 
     fun toMetadataString(): String {
-        // TODO: And resend symbol?
         val div: String? = if (concludesMessage) Constants.END_SYMBOL else Constants.DIV_SYMBOL
         return "$div${parentId.toHexStringWith(2)}${index.toHexStringWith(3)}"
     }

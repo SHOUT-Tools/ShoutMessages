@@ -25,7 +25,6 @@
 //
 //// TODO: Do this with Work Manager
 //
-//// TODO: Idea of "stale"
 //
 //
 //class CheckToSeeIfWeNeedToRequestResendsReceiver : BroadcastReceiver() {

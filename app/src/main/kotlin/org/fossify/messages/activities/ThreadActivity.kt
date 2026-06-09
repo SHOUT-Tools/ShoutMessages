@@ -2387,7 +2387,6 @@ class ThreadActivity : SimpleActivity() {
     private fun updateEstimatedNumShoutsUI() {
 //        binding.messageHolder
         // TODO: Estimate num for text.
-        // TODO: Find where to update this on screen.
     }
 
     private fun isSendShoutMode(): Boolean {

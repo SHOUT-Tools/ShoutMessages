@@ -8,10 +8,10 @@ import org.fossify.messages.extensions.deleteMessage
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.loggingUtils
-import org.fossify.messages.extensions.missingPartsUtils
+import org.fossify.messages.extensions.missingSegmentsUtils
 import org.fossify.messages.extensions.reassemblyUtils
 import org.fossify.messages.extensions.resendUtils
-import org.fossify.messages.extensions.shoutMessagePartsDB
+import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutMessageBufferDB
 import org.fossify.messages.models.Message
@@ -20,7 +20,7 @@ import org.fossify.messages.models.shout.ShoutTransportMeta
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.MESSAGE_DIRECTION_INCOMING
 import org.gisa.shout.models.ShoutMessageCompletionStatus
-import org.gisa.shout.models.ShoutMessagePart
+import org.gisa.shout.models.ShoutMessageSegment
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.utils.misc.TimeUtils
 
@@ -68,20 +68,20 @@ fun Message.seemsLikeShoutMessage(): Boolean {
 
 
 class TransportDecodingUtils(private val context: Context) {
-    private val messagePartsDb = context.shoutMessagePartsDB
+    private val messagePartsDb = context.shoutMessageSegmentsDb
     private val bufferDb = context.shoutMessageBufferDB
     private val sessionsDb = context.sessionsDb
     private val reassemblyUtils = context.reassemblyUtils
     private val encryptionUtils = context.encryptionUtils
     private val decryptedMessageUtils = context.decryptedMessageUtils
     private val loggingUtils = context.loggingUtils
-    private val missingSomethingUtils = context.missingPartsUtils
+    private val missingSomethingUtils = context.missingSegmentsUtils
 
 
 
     suspend fun handleShoutSMS(message: Message, phoneNumber: String, threadId: ThreadId) {
         try {
-            val transportMeta = getTransportMetaFromBody(message.body) ?: throw Exception("Could not retrieve transport meta from SMS message body.")
+            val transportMeta = ShoutTransportMeta.fromBody(message.body, SHOUT_PREFIX_LENGTH) ?: throw Exception("Could not retrieve transport meta from SMS message body.")
             val messagePayload = getMessagePayloadFromBody(message.body)
 
             val newMessagePart = createMessagePart(transportMeta, messagePayload, phoneNumber) ?: throw Exception("Trouble creating a message part")
@@ -137,15 +137,6 @@ class TransportDecodingUtils(private val context: Context) {
         return completionState
     }
 
-    // TODO: Move implementation details into ShoutTransportMeta
-    fun getTransportMetaFromBody(body: String): ShoutTransportMeta? {
-        val transportPrefix = body.take(SHOUT_PREFIX_LENGTH_BASE64)
-        val decoded = Base64.decode(transportPrefix, NO_WRAP)
-        val ascii = String(decoded)
-
-        return ShoutTransportMeta.fromString(ascii)
-    }
-
     private suspend fun decodeMessageUsingShoutTransportMeta(meta: ShoutTransportMeta, phoneNumber: String, sessionId: ShoutSessionId?, threadId: ThreadId) {
         try {
             val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.bufferId) ?: throw Error("Could not reassemble string")
@@ -170,7 +161,7 @@ class TransportDecodingUtils(private val context: Context) {
 
     // Creates buffer used for keeping track of reassembly process
     
-    private suspend fun createMessageBuffer(messagePart: ShoutMessagePart) {
+    private suspend fun createMessageBuffer(messagePart: ShoutMessageSegment) {
         bufferDb.insertOrUpdate(messagePart.toBuffer())
     }
 
@@ -189,16 +180,16 @@ class TransportDecodingUtils(private val context: Context) {
     }
 
     private fun deletePartsWeUsedToAssemblePayload(bufferId: BufferId) {
-        messagePartsDb.deleteMessageParts(bufferId, MESSAGE_DIRECTION_INCOMING)
+        messagePartsDb.deleteIncomingMessageParts(bufferId)
     }
 
-    fun createMessagePart(transportMeta: ShoutTransportMeta, payloadText: String, phoneNumber: String): ShoutMessagePart {
+    fun createMessagePart(transportMeta: ShoutTransportMeta, payloadText: String, phoneNumber: String): ShoutMessageSegment {
         val bufferId = transportMeta.bufferId
         val index = transportMeta.segmentIndex
         val concludesMessage = transportMeta.ongoingStatus == ShoutOngoingStatus.MESSAGE_CONCLUDES
         val isResend = transportMeta.isResend
 
-        val newPart = ShoutMessagePart(
+        val newPart = ShoutMessageSegment(
             parentId = bufferId,
             index = index,
             concludesMessage = concludesMessage,
@@ -219,7 +210,7 @@ class TransportDecodingUtils(private val context: Context) {
         context.deleteMessage(message.id, false)
     }
 
-    suspend fun isDuplicate(newMessagePart: ShoutMessagePart): Boolean {
+    suspend fun isDuplicate(newMessagePart: ShoutMessageSegment): Boolean {
         val partWeAlreadyHave = messagePartsDb.getIncomingMessagePart(newMessagePart.parentId, newMessagePart.index)
         partWeAlreadyHave?.also {
             return true
@@ -227,7 +218,7 @@ class TransportDecodingUtils(private val context: Context) {
         return false
     }
 
-    private suspend fun shouldCreateMessageBuffer(newMessagePart: ShoutMessagePart): Boolean {
+    private suspend fun shouldCreateMessageBuffer(newMessagePart: ShoutMessageSegment): Boolean {
         val alreadyExistingMessageBuffer = bufferDb.getBuffer(newMessagePart.parentId)
         if (alreadyExistingMessageBuffer != null) {
             return false

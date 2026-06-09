@@ -4,33 +4,29 @@ import android.content.Context
 import android.util.Base64
 import org.gisa.shout.utils.misc.TimeUtils
 import org.fossify.messages.extensions.encryptionUtils
-import org.fossify.messages.extensions.shoutMessagePartsDB
+import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import org.fossify.messages.models.shout.ShoutOngoingStatus
 import org.fossify.messages.models.shout.ShoutTransportMeta
 import org.gisa.shout.Constants.MAX_CONTENT_BYTES_PER_PART
 import org.gisa.shout.MESSAGE_DIRECTION_OUTGOING
-import org.gisa.shout.models.ShoutMessagePart
+import org.gisa.shout.models.ShoutMessageSegment
 import org.gisa.shout.utils.codec.models.ContentMeta
 import org.gisa.shout.utils.content.handlers.ShoutSMSCategory
 import org.operatorfoundation.ratchet.PlaintextMessage
 import org.operatorfoundation.ratchet.PlaintextMessageType
-import kotlin.random.Random
 import kotlin.text.chunked
 
 /**
  * Shout utilities class for encoding tasks, like splitting outgoing messages
  * into encrypted chunks and annotating them with metadata.
  *
- * TODO: Implement resend
- * TODO: Make sure we do not repeat random numbers for buffer ID
  *
  */
 
 
 class TransportEncodingUtils(val context: Context) {
     private var encryptionUtils = context.encryptionUtils
-    private var messagePartsDb = context.shoutMessagePartsDB
-    private val randomNumberGenerator = Random
+    private var messagePartsDb = context.shoutMessageSegmentsDb
 
     suspend fun encodeAndEncrypt(
         untouchedPlaintext: String,
@@ -52,19 +48,14 @@ class TransportEncodingUtils(val context: Context) {
             bytes = plainBytesWithContentMetadata,
         )
         val ciphertext = encryptionUtils.encrypt(plainTextMessage, phoneNumber)
-
         val chunks = breakEncryptedBytesIntoChunks(ciphertext)
-
         val parentId = getNextParentId()
-
         val phoneTextsAsBytes = annotateChunkedContentWithTransportMeta(chunks, parentId)
-
         val sendableTexts = phoneTextsAsBytes.map {
             Base64.encodeToString(it, Base64.NO_WRAP)
         }
 
         savePartsToDBForPotentialResending(sendableTexts, phoneNumber, parentId)
-
         return sendableTexts
     }
 
@@ -101,10 +92,8 @@ class TransportEncodingUtils(val context: Context) {
         }
     }
 
-    fun getNextParentId(): BufferId {
-        val lastNumber = getHighestParentIdFromDB()
-        val newNumber = lastNumber + 1
-        return newNumber
+    fun getNextParentId(): ParentId {
+        return getHighestParentIdFromDB() + 1
     }
 
     fun estimateNumTexts(bytes: ByteArray): Int {
@@ -114,29 +103,28 @@ class TransportEncodingUtils(val context: Context) {
         return chunks.size + 1
     }
 
-    private suspend fun savePartsToDBForPotentialResending(smsTexts: List<String>, phoneNumber: String, parentId: BufferId) {
+    private fun savePartsToDBForPotentialResending(smsTexts: List<String>, phoneNumber: String, parentId: BufferId) {
+        for (indexedText in smsTexts.withIndex()) {
+            val i = indexedText.index
+            val isConcludingSegment: Boolean = (i == smsTexts.count())
 
-            for (indexedText in smsTexts.withIndex()) {
-                val i = indexedText.index
-                val isConcludingPart: Boolean = (i == smsTexts.count())
+            val newMessagePart = ShoutMessageSegment(
+                id = 0,
+                content = indexedText.value,
+                parentId = parentId,
+                index = i,
+                direction = MESSAGE_DIRECTION_OUTGOING,
+                timestampMs = TimeUtils.getNowTimestampMs(),
+                concludesMessage = isConcludingSegment,
+                phone = phoneNumber
+            )
 
-                val newMessagePart = ShoutMessagePart(
-                    id = 0,
-                    content = indexedText.value,
-                    parentId = parentId,
-                    index = i,
-                    direction = MESSAGE_DIRECTION_OUTGOING,
-                    timestampMs = TimeUtils.getNowTimestampMs(),
-                    concludesMessage = isConcludingPart,
-                    phone = phoneNumber
-                )
-
-                messagePartsDb.insertOrUpdate(newMessagePart)
-            }
+            messagePartsDb.insertOrUpdate(newMessagePart)
+        }
     }
 
     private fun getHighestParentIdFromDB(): Int {
-        return messagePartsDb.getLastOutgoingParentId()
+        return messagePartsDb.getPreviousOutgoingParentId()
     }
 
 }

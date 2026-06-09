@@ -434,8 +434,6 @@ class NewConversationActivity : SimpleActivity() {
         dialog.sessionId = session.id ?: throw Error("Could not get session ID")
         dialog.buttonAction = ::proceedWithRestart
         dialog.show(supportFragmentManager, "INVALIDATE")
-
-        // TODO: Summon dialogue to ask if you want to go ahead and do this.
     }
 
     private fun proceedWithRestart(sessionId: ShoutSessionId) {

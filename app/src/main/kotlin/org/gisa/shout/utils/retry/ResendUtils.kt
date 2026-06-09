@@ -5,7 +5,7 @@ import android.util.Base64
 import org.fossify.messages.extensions.outgoingShoutUtils
 import org.fossify.messages.extensions.outgoingSmsQueueUtils
 import org.fossify.messages.extensions.shoutMessageBufferDB
-import org.fossify.messages.extensions.shoutMessagePartsDB
+import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import org.gisa.shout.utils.misc.UtilsMisc
 import org.gisa.shout.utils.codec.BufferId
 import org.gisa.shout.utils.sending.OutgoingShoutUtils
@@ -15,7 +15,7 @@ import java.util.regex.Pattern
 
 class ResendUtils(context: Context) {
 
-    var partsDb = context.shoutMessagePartsDB
+    var partsDb = context.shoutMessageSegmentsDb
     var bufferDb = context.shoutMessageBufferDB
     var outgoingShoutUtils: OutgoingShoutUtils = context.outgoingShoutUtils
     var outgoingSmsQueueUtils: OutgoingTimeReleaseSmsSendUtils = context.outgoingSmsQueueUtils

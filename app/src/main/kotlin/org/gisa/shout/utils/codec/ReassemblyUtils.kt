@@ -2,12 +2,12 @@ package org.gisa.shout.utils.codec
 
 import android.content.Context
 import org.fossify.messages.extensions.shoutMessageBufferDB
-import org.fossify.messages.extensions.shoutMessagePartsDB
+import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import org.fossify.messages.interfaces.ShoutMessageBufferDao
-import org.fossify.messages.interfaces.ShoutMessagePartsDao
+import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
 import org.gisa.shout.Constants
 import org.gisa.shout.models.ShoutMessageCompletionStatus
-import org.gisa.shout.models.ShoutMessagePart
+import org.gisa.shout.models.ShoutMessageSegment
 import org.gisa.shout.utils.misc.TimeUtils
 
 /**
@@ -18,7 +18,7 @@ import org.gisa.shout.utils.misc.TimeUtils
 
 class ReassemblyUtils(val context: Context) {
     val messageBufferDb: ShoutMessageBufferDao = context.shoutMessageBufferDB
-    val messagePartsDb: ShoutMessagePartsDao = context.shoutMessagePartsDB
+    val messagePartsDb: ShoutMessageSegmentsDao = context.shoutMessageSegmentsDb
 
     // Reassembly
     fun checkForCompletion(messageId: BufferId): ShoutMessageCompletionStatus {
@@ -39,7 +39,7 @@ class ReassemblyUtils(val context: Context) {
         )
     }
 
-    private fun getMissingPartsIndices(recentParts: List<ShoutMessagePart>): List<Int>? {
+    private fun getMissingPartsIndices(recentParts: List<ShoutMessageSegment>): List<Int>? {
         val messageLength = recentParts.last().index + 1
         val neededIndices = (0 until messageLength).toList()
         val indicesActuallyReceived = recentParts.map { it.index }
@@ -51,7 +51,7 @@ class ReassemblyUtils(val context: Context) {
         } else return missingIndices
     }
 
-    fun queryRecentPartsOfIncomingMessage(bufferId: BufferId): List<ShoutMessagePart> {
+    fun queryRecentPartsOfIncomingMessage(bufferId: BufferId): List<ShoutMessageSegment> {
         val cutoffTime = getCutoffTimeMilliseconds()
         val parts = messagePartsDb.getIncomingMessageParts(bufferId)
         return parts.filter {

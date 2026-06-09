@@ -33,10 +33,6 @@ enum class ShoutHandshakeCode(val byteValue: Byte) {
 const val HANDSHAKE_DECLARATION_BYTE: Byte = 0x48              // "H"
 
 
-
-// TODO: Resync, retry
-
-
 class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHandler {
 
     val notificationUtils = context.notificationUtils

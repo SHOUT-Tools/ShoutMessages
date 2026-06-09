@@ -48,7 +48,6 @@ data class HandshakeUiState (
     var spinnyWheel: Boolean = false,
 )
 
-// TODO: Retry button
 
 class NewHandshakeViewModel: ViewModel() {
     private var _uiState: MutableStateFlow<HandshakeUiState> = MutableStateFlow(getLoadingUIState())
@@ -217,16 +216,11 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
 
-    // TODO: Support error state but do this outside the view Model.
     suspend fun handleSmsFailedSending(text: String?, address: String?) {
         if (text != null && address != null) {
             outgoingHandshakeUtils!!.resend(text, address)
         }
     }
-
-
-    // TODO: Localize
-
 
     suspend fun updateSessionForVerificationHappened() {
         require(sessionId != null) { "Could not find session ID to update verification state"}
@@ -327,7 +321,7 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
     private fun getSpinnyWheelState(state: ShoutSession.SessionState): Boolean {
-        return false // TODO: Improve
+        return false
     }
 
     private fun getLoadingUIState(): HandshakeUiState {

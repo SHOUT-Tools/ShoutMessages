@@ -91,7 +91,7 @@ import org.xmlpull.v1.XmlPullParserException
 import java.io.FileNotFoundException
 import org.fossify.messages.interfaces.ShoutsDao
 import org.fossify.messages.interfaces.ShoutSessionsDao
-import org.fossify.messages.interfaces.ShoutMessagePartsDao
+import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
 import org.gisa.shout.debugging.LoggingUtils
 import org.gisa.shout.handshake.Keystore
 import org.gisa.shout.models.ShoutSessionId
@@ -108,9 +108,10 @@ import org.gisa.shout.utils.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.utils.encryption.SecureStorageUtils
 import org.gisa.shout.utils.events.EventUtils
 import org.gisa.shout.utils.images.ImageUtils
+import org.gisa.shout.utils.misc.TimeUtils
 import org.gisa.shout.utils.notifications.NotificationUtils
 import org.gisa.shout.utils.phone.StandardizedPhoneNumberUtils
-import org.gisa.shout.utils.retry.MissingPartsUtils
+import org.gisa.shout.utils.retry.MissingSegmentsUtils
 import org.gisa.shout.utils.retry.ResendUtils
 import org.gisa.shout.utils.sending.OutgoingShoutUtils
 import org.gisa.shout.utils.sending.OutgoingTimeReleaseSmsSendUtils
@@ -142,7 +143,7 @@ val Context.messagesDB: MessagesDao
 val Context.shoutsDB: ShoutsDao
     get() = getMessagesDB().ShoutsDao()
 
-val Context.shoutMessagePartsDB: ShoutMessagePartsDao
+val Context.shoutMessageSegmentsDb: ShoutMessageSegmentsDao
     get() = getMessagesDB().ShoutMessagePartsDao()
 
 val Context.shoutMessageBufferDB: ShoutMessageBufferDao
@@ -199,8 +200,8 @@ val Context.decryptedMessageUtils
 val Context.loggingUtils
     get() = LoggingUtils(this)
 
-val Context.missingPartsUtils
-    get() = MissingPartsUtils(this)
+val Context.missingSegmentsUtils
+    get() = MissingSegmentsUtils(this)
 
 val Context.resendUtils
     get() = ResendUtils(this)

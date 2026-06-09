@@ -7,7 +7,7 @@ import org.fossify.messages.messaging.sendMessageCompat
 import org.gisa.shout.utils.codec.BufferId
 import org.gisa.shout.utils.misc.TimeUtils
 
-class MissingPartsUtils(val context: Context) {
+class MissingSegmentsUtils(val context: Context) {
     private val bufferDb = context.shoutMessageBufferDB
 
     suspend fun requestMissingSegments(bufferId: BufferId, missingIndices: List<Int>) {
@@ -26,14 +26,13 @@ class MissingPartsUtils(val context: Context) {
         return message
     }
 
-    // TODO: Move this to actual entity
-    private suspend fun updateMessageBufferWithTimeOfLatestRequest(bufferId: BufferId) {
+    private fun updateMessageBufferWithTimeOfLatestRequest(bufferId: BufferId) {
         val oldBuffer = bufferDb.getBuffer(bufferId)
         oldBuffer?.also {
-            it.latestPartReceivedMs = TimeUtils.getTimestampSeconds().toInt()
+            it.latestPartReceivedMs = TimeUtils.getNowTimestampMs()
 
             if (it.timeFirstRequestedResend == null) {
-                it.timeFirstRequestedResend = TimeUtils.getTimestampSeconds().toInt()
+                it.timeFirstRequestedResend = TimeUtils.getNowTimestampMs()
             }
             bufferDb.insertOrUpdate(it)
         } ?: throw Error("Couldn't find existing message buffer $bufferId")

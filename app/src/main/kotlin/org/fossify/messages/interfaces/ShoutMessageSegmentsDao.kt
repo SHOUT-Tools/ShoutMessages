@@ -4,30 +4,30 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import org.gisa.shout.models.ShoutMessagePart
+import org.gisa.shout.models.ShoutMessageSegment
 import org.gisa.shout.utils.codec.ParentId
 
 @Dao
-interface ShoutMessagePartsDao {
+interface ShoutMessageSegmentsDao {
     @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
-    fun insertOrUpdate(messagePart: ShoutMessagePart)
+    fun insertOrUpdate(messagePart: ShoutMessageSegment)
 
     @Query("SELECT * FROM message_parts WHERE parent_id = :parentId AND direction = 0 ORDER BY part_index ASC")
-    fun getIncomingMessageParts(parentId: ParentId): List<ShoutMessagePart>
+    fun getIncomingMessageParts(parentId: ParentId): List<ShoutMessageSegment>
 
     @Query("SELECT * FROM message_parts WHERE parent_id = :parentId AND direction = 1 ORDER BY part_index ASC")
-    fun getOutgoingMessageParts(parentId: ParentId): List<ShoutMessagePart>
+    fun getOutgoingMessageParts(parentId: ParentId): List<ShoutMessageSegment>
 
     @Query("SELECT * FROM message_parts WHERE parent_id = :parentId AND direction = 0 AND part_index =:index")
-    fun getIncomingMessagePart(parentId: ParentId, index: Int): ShoutMessagePart?
+    fun getIncomingMessagePart(parentId: ParentId, index: Int): ShoutMessageSegment?
 
     @Query("SELECT * FROM message_parts WHERE parent_id = :parentId AND direction = 1 AND part_index =:index")
-    fun getOutgoingMessagePart(parentId: ParentId, index: Int): ShoutMessagePart?
+    fun getOutgoingMessagePart(parentId: ParentId, index: Int): ShoutMessageSegment?
 
-    @Query("DELETE FROM message_parts WHERE parent_id = :parentId AND direction=:direction")
-    fun deleteMessageParts(parentId: ParentId, direction: Int)
+    @Query("DELETE FROM message_parts WHERE parent_id = :parentId AND direction = 0")
+    fun deleteIncomingMessageParts(parentId: ParentId)
 
     @Query("SELECT MAX(parent_id) FROM message_parts WHERE direction = 1")
-    fun getLastOutgoingParentId(): Int
+    fun getPreviousOutgoingParentId(): Int
 
 }

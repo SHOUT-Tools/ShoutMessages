@@ -3,13 +3,12 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.Base64
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
-import org.fossify.messages.extensions.shoutMessagePartsDB
-import org.fossify.messages.interfaces.ShoutMessagePartsDao
-import org.gisa.shout.Constants
-import org.gisa.shout.utils.UtilMisc
-import org.gisa.shout.models.ShoutMessagePart
+import org.fossify.messages.extensions.shoutMessageSegmentsDb
+import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
+import org.gisa.shout.MESSAGE_DIRECTION_INCOMING
+import org.gisa.shout.models.ShoutMessageSegment
 import org.gisa.shout.utils.codec.ReassemblyUtils
+import org.gisa.shout.utils.misc.TimeUtils
 import org.junit.After
 import org.junit.Assert
 import org.junit.Before
@@ -19,20 +18,19 @@ import java.io.ByteArrayOutputStream
 
 
 @RunWith(AndroidJUnit4::class)
-class MessageReassemblyTests {
+class IncomingMessagesReassemblyTests {
     lateinit var context: Context
     lateinit var reassemblyUtils: ReassemblyUtils
-    lateinit var messagePartsDb: ShoutMessagePartsDao
+    lateinit var messagePartsDb: ShoutMessageSegmentsDao
     val TEST_BUFFER_ID = 999
     val TEST_PHONE = "8056440275"
     val TEST_RES_NAME = "shout_concept"
 
     @Before
     fun setup() {
-        context = getInstrumentation().targetContext
         reassemblyUtils = ReassemblyUtils(context)
-        messagePartsDb = context.shoutMessagePartsDB
-        messagePartsDb.deleteMessageParts(TEST_BUFFER_ID)
+        messagePartsDb = context.shoutMessageSegmentsDb
+        messagePartsDb.deleteIncomingMessageParts(TEST_BUFFER_ID)
     }
 
     @Test
@@ -45,7 +43,7 @@ class MessageReassemblyTests {
         Assert.assertTrue(originalString.isNotEmpty())
 
         val chunks = reassemblyUtils.splitIntoChunks(originalString)
-        val parts = processChunksIntoMessageParts(chunks)
+        val parts = processChunksIntoMessageSegments(chunks)
         for (part in parts) {
             messagePartsDb.insertOrUpdate(part)
         }
@@ -58,21 +56,20 @@ class MessageReassemblyTests {
         Assert.assertEquals(reassembledText, originalString)
     }
 
-    private fun processChunksIntoMessageParts(chunks: List<String>): List<ShoutMessagePart> {
+    private fun processChunksIntoMessageSegments(chunks: List<String>): List<ShoutMessageSegment> {
 
         return chunks.mapIndexed { i, chunk ->
-            ShoutMessagePart(
+            ShoutMessageSegment(
                 parentId = TEST_BUFFER_ID,
                 index = i,
                 concludesMessage = ( i == chunks.lastIndex),
-                timestampMs = UtilMisc.timestamp(),
+                timestampMs = TimeUtils.getNowTimestampMs(),
                 content = chunk,
-                direction = Constants.MESSAGE_DIRECTION_INCOMING,
+                direction = MESSAGE_DIRECTION_INCOMING,
                 phone = TEST_PHONE,
                 isResend = false
             )
         }
-
     }
 
     private fun getLongString():String {
@@ -86,8 +83,7 @@ class MessageReassemblyTests {
 
     @After
     fun tearDown() {
-        messagePartsDb.deleteMessageParts(TEST_BUFFER_ID)
+        messagePartsDb.deleteIncomingMessageParts(TEST_BUFFER_ID)
     }
-
 
 }
