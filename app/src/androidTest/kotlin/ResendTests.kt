@@ -20,6 +20,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.fossify.messages.R
+import org.fossify.messages.extensions.resendUtils
 
 @RunWith(AndroidJUnit4::class)
 class ResendTests {
@@ -43,12 +44,14 @@ class ResendTests {
         missingSegmentsUtils = context.missingSegmentsUtils
         transportDecodingUtils = context.transportDecodingUtils
         transportEncodingUtils = context.transportEncodingUtils
+        resendUtils = context.resendUtils
 
+        bobBuildsResendRequest()
         setupOutgoingAliceSegments()
     }
 
     private fun setupOutgoingAliceSegments() {
-        val imageTextSegments = getSMSTextsDeliveringImage().map {
+        getSMSTextsDeliveringImage().map {
             segmentsDb.insertOrUpdate(it)
         }
     }
@@ -100,8 +103,6 @@ class ResendTests {
         Assert.assertNotNull(resendRequest)
 
         val segments = segmentsDb.getOutgoingMessageSegments(ALICE_PARENT_ID)
-
-
 
         // TODO: Can also fetch necessary parts from DB.
     }

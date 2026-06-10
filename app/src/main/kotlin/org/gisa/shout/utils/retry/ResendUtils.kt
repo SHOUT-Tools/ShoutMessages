@@ -65,7 +65,6 @@ class ResendUtils(context: Context) {
         }
         outgoingSmsQueueUtils.queueTextsForSending(smsTextsForResending, phoneNumber)
     }
-
 }
 
 data class ResendRequest(val parentId: ParentId, val indices: List<Int>)

@@ -1,6 +1,7 @@
 package org.gisa.shout.utils.retry
 
 import android.content.Context
+import android.util.Base64
 import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.shoutMessageBufferDB
 import org.fossify.messages.messaging.sendMessageCompat
@@ -19,11 +20,12 @@ class MissingSegmentsUtils(val context: Context) {
     }
 
     fun buildResendRequest(bufferId: Int, missingParts: List<Int>): String {
-        var message = String.format("R|%02X", bufferId)
+        var rawRequestText = String.format("R|%02X", bufferId)
         for (segmentIndex in missingParts) {
-            message += String.format("%03X", segmentIndex)
+            rawRequestText += String.format("%03X", segmentIndex)
         }
-        return message
+        val bytes = rawRequestText.toByteArray(Charsets.UTF_8)
+        return Base64.encodeToString(bytes, Base64.DEFAULT)
     }
 
     private fun updateMessageBufferWithTimeOfLatestRequest(bufferId: BufferId) {
