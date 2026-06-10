@@ -2,7 +2,7 @@ package org.gisa.shout.utils.codec
 
 import android.content.Context
 import android.util.Base64
-import org.gisa.shout.utils.misc.TimeUtils
+import org.gisa.shout.utils.misc.Timestamp
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import org.fossify.messages.models.shout.ShoutOngoingStatus
@@ -99,7 +99,7 @@ class TransportEncodingUtils(val context: Context) {
     fun estimateNumTexts(bytes: ByteArray): Int {
         val chunks = Base64
             .encodeToString(bytes, Base64.NO_WRAP)
-            .chunked(MAX_CONTENT_BYTES_PER_PART)        // TODO: Make accurate and consistent with other method
+            .chunked(MAX_CONTENT_BYTES_PER_PART)
         return chunks.size + 1
     }
 
@@ -114,8 +114,8 @@ class TransportEncodingUtils(val context: Context) {
                 parentId = parentId,
                 index = i,
                 direction = MESSAGE_DIRECTION_OUTGOING,
-                timestampMs = TimeUtils.getNowTimestampMs(),
-                concludesMessage = isConcludingSegment,
+                timestampMs = Timestamp.inMs(),
+                isConclusion = isConcludingSegment,
                 phone = phoneNumber
             )
 

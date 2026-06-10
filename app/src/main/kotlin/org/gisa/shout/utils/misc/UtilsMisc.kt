@@ -12,7 +12,7 @@ import android.widget.Button
 import androidx.annotation.ColorInt
 import androidx.core.content.ContextCompat
 import org.gisa.shout.Constants
-import org.gisa.shout.utils.misc.TimeUtils.getTimestampSeconds
+import org.gisa.shout.utils.misc.Timestamp.inSeconds
 import java.nio.charset.StandardCharsets
 import java.text.MessageFormat
 import java.text.SimpleDateFormat
@@ -40,7 +40,7 @@ object UtilsMisc {
     }
 
     fun printTimeSince(timestamp: Long): String {
-        val secondsSince: Long = getTimestampSeconds() - timestamp
+        val secondsSince: Long = inSeconds() - timestamp
         val minutes = secondsSince.toInt() / 60
         val hours = minutes / 60
         val days = hours / 24

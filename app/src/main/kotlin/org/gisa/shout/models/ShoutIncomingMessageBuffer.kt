@@ -4,7 +4,7 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import org.gisa.shout.Constants.RESEND_AFTER_SECS
-import org.gisa.shout.utils.misc.TimeUtils
+import org.gisa.shout.utils.misc.Timestamp
 
 
 // If any of these is found in the DB, we continue attempting completion.
@@ -25,7 +25,8 @@ data class ShoutIncomingMessageBuffer(
     @ColumnInfo(name="phone_number") var phoneNumber: String,
     @ColumnInfo(name="num_total_parts") var numTotalParts: Int? = null,     // For UI
     @ColumnInfo(name="num_parts_received") var numPartsReceived: Int = 1,   // For UI
-    @ColumnInfo(name = "time_created_ms") val createdAtMs: Long = TimeUtils.getNowTimestampMs(),
+    @ColumnInfo("has_concluded") var hasConcluded: Boolean = false,
+    @ColumnInfo(name = "time_created_ms") val createdAtMs: Long = Timestamp.inMs(),
     @ColumnInfo(name = "time_we_last_received_part_ms") var latestPartReceivedMs: Long? = null,
     @ColumnInfo(name = "time_we_first_requested_resend_ms") var timeFirstRequestedResend: Long? = null,
     @ColumnInfo(name = "time_we_last_requested_resend_ms") var timeMostRecentResendRequest: Long? = null
@@ -36,7 +37,7 @@ data class ShoutIncomingMessageBuffer(
 
     fun hasGoneStale(): Boolean {
         latestPartReceivedMs?.also {
-            return TimeUtils.timeElapsedSince(it) > MAX_SECONDS_SINCE_LATEST_PART
+            return Timestamp.timeElapsedSince(it) > MAX_SECONDS_SINCE_LATEST_PART
         }
         return false
     }
@@ -50,7 +51,7 @@ data class ShoutIncomingMessageBuffer(
         // an (in progress?) resend request.
 
         latestPartReceivedMs?.also {
-            val secsSinceReceipt = TimeUtils.timeElapsedSince(it)
+            val secsSinceReceipt = Timestamp.timeElapsedSince(it)
             val enoughTimeHasPassedToRequestResend = (secsSinceReceipt > RESEND_AFTER_SECS)
             return enoughTimeHasPassedToRequestResend
         }

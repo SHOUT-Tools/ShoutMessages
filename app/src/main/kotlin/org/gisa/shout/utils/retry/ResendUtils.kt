@@ -7,7 +7,7 @@ import org.fossify.messages.extensions.outgoingSmsQueueUtils
 import org.fossify.messages.extensions.shoutMessageBufferDB
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import org.gisa.shout.utils.misc.UtilsMisc
-import org.gisa.shout.utils.codec.BufferId
+import org.gisa.shout.utils.codec.ParentId
 import org.gisa.shout.utils.sending.OutgoingShoutUtils
 import org.gisa.shout.utils.sending.OutgoingTimeReleaseSmsSendUtils
 import java.util.regex.Pattern
@@ -39,10 +39,10 @@ class ResendUtils(context: Context) {
         return false
     }
 
-    fun getRequestedPartsToResend(messageText: String): RequestedParts {
+    fun getRequestedPartsToResend(resendRequestString: String): ResendRequest {
         val indices = ArrayList<Int?>()
         val pattern = Pattern.compile("R\\|([0-9A-F]{2})([0-9A-F]{3,60})")
-        val matcher = pattern.matcher(messageText)
+        val matcher = pattern.matcher(resendRequestString)
         var bufferId = -1
         if (matcher.find()) {
             bufferId = UtilsMisc.hexToInt(matcher.group(1))
@@ -56,18 +56,16 @@ class ResendUtils(context: Context) {
             }
         }
 
-        return RequestedParts(bufferId, indices.mapNotNull { it })
+        return ResendRequest(bufferId, indices.mapNotNull { it })
     }
 
-    suspend fun selectDroppedPartsFromDbAndResend(requestedParts: RequestedParts, phoneNumber: String) {
-        val smsTextsForResending = requestedParts.indices.mapNotNull {
-            partsDb.getIncomingMessagePart(requestedParts.bufferId, it)?.content
+    suspend fun selectDroppedPartsFromDbAndResend(resendRequest: ResendRequest, phoneNumber: String) {
+        val smsTextsForResending = resendRequest.indices.mapNotNull {
+            partsDb.getIncomingMessageSegment(resendRequest.parentId, it)?.content
         }
         outgoingSmsQueueUtils.queueTextsForSending(smsTextsForResending, phoneNumber)
     }
 
-
-
 }
 
-data class RequestedParts(val bufferId: BufferId, val indices: List<Int>)
+data class ResendRequest(val parentId: ParentId, val indices: List<Int>)

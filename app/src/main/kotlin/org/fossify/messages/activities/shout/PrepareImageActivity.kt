@@ -117,15 +117,8 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
     }
 
     fun updateIsImageAcceptable(isAcceptableNow: Boolean) {
-        if (isAcceptableNow) {
-            binding.buttonSend.isActivated = true
-        }
-        else {
-            binding.buttonSend.isActivated = false
-        }
+        binding.buttonSend.isActivated = isAcceptableNow
     }
-
-
 
     // End: UI update
 
@@ -177,9 +170,6 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
     }
 
     // End: Choosers
-
-
-
 
     // Begin: Image picker
 

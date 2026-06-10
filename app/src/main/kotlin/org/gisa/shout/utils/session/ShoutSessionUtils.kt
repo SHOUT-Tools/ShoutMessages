@@ -15,11 +15,10 @@ import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.Conversation
 import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
-import org.gisa.shout.utils.misc.UtilsMisc
 import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
-import org.gisa.shout.utils.misc.TimeUtils
+import org.gisa.shout.utils.misc.Timestamp
 import org.greenrobot.eventbus.EventBus
 import org.operatorfoundation.madh.SessionIdentifier
 import java.security.SecureRandom
@@ -113,7 +112,7 @@ class ShoutSessionUtils(val context: Context) {
 
         val newSession = ShoutSession(
             id = null,
-            createdAt = TimeUtils.getTimestampSeconds(),
+            createdAt = Timestamp.inSeconds(),
             localUserIsInviter = isInviter,
             invitationHash = invitationHash,
             localSessionNonce = localSessionNonce.bytes,

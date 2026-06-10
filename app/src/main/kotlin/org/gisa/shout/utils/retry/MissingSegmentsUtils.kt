@@ -5,7 +5,7 @@ import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.shoutMessageBufferDB
 import org.fossify.messages.messaging.sendMessageCompat
 import org.gisa.shout.utils.codec.BufferId
-import org.gisa.shout.utils.misc.TimeUtils
+import org.gisa.shout.utils.misc.Timestamp
 
 class MissingSegmentsUtils(val context: Context) {
     private val bufferDb = context.shoutMessageBufferDB
@@ -29,10 +29,10 @@ class MissingSegmentsUtils(val context: Context) {
     private fun updateMessageBufferWithTimeOfLatestRequest(bufferId: BufferId) {
         val oldBuffer = bufferDb.getBuffer(bufferId)
         oldBuffer?.also {
-            it.latestPartReceivedMs = TimeUtils.getNowTimestampMs()
+            it.latestPartReceivedMs = Timestamp.inMs()
 
             if (it.timeFirstRequestedResend == null) {
-                it.timeFirstRequestedResend = TimeUtils.getNowTimestampMs()
+                it.timeFirstRequestedResend = Timestamp.inMs()
             }
             bufferDb.insertOrUpdate(it)
         } ?: throw Error("Couldn't find existing message buffer $bufferId")

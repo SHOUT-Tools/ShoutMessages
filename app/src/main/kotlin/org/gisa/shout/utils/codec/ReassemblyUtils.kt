@@ -8,7 +8,7 @@ import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
 import org.gisa.shout.Constants
 import org.gisa.shout.models.ShoutMessageCompletionStatus
 import org.gisa.shout.models.ShoutMessageSegment
-import org.gisa.shout.utils.misc.TimeUtils
+import org.gisa.shout.utils.misc.Timestamp
 
 /**
  * Utilities for splitting and reassembling messages, and checking completion state.
@@ -24,7 +24,7 @@ class ReassemblyUtils(val context: Context) {
     fun checkForCompletion(messageId: BufferId): ShoutMessageCompletionStatus {
         val recentParts = queryRecentPartsOfIncomingMessage(messageId)
         val mostRecentPartTimestamp = recentParts.last().timestampMs
-        val hasTerminal = recentParts.last().isTerminal()
+        val hasTerminal = recentParts.last().isConclusion()
 
         if (!hasTerminal) {
             return ShoutMessageCompletionStatus.IncompleteStillAwaitingFinishMarkerStatus(recentParts.size, mostRecentPartTimestamp)
@@ -53,14 +53,14 @@ class ReassemblyUtils(val context: Context) {
 
     fun queryRecentPartsOfIncomingMessage(bufferId: BufferId): List<ShoutMessageSegment> {
         val cutoffTime = getCutoffTimeMilliseconds()
-        val parts = messagePartsDb.getIncomingMessageParts(bufferId)
+        val parts = messagePartsDb.getIncomingMessageSegments(bufferId)
         return parts.filter {
             it.timestampMs > cutoffTime
         }
     }
 
     private fun getCutoffTimeMilliseconds(): Long {
-        val nowMs = TimeUtils.getNowTimestampMs()
+        val nowMs = Timestamp.inMs()
         val elapsedMsSinceCutoff = (Constants.INCOMING_SMS_RECENT_MINS * 60 * 1000)
         return nowMs - elapsedMsSinceCutoff
     }

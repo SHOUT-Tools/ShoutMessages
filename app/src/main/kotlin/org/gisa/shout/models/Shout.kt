@@ -14,7 +14,7 @@ import org.fossify.messages.messaging.MessagingUtils
 import org.fossify.messages.models.IChatMessage
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.MessageAttachment
-import org.gisa.shout.utils.misc.TimeUtils
+import org.gisa.shout.utils.misc.Timestamp
 
 @Entity(tableName = "shouts")
 
@@ -93,7 +93,7 @@ data class Shout(
                 type = type,
                 status = STATUS_COMPLETE,
                 participants = participants,
-                date = TimeUtils.getTimestampSeconds(),
+                date = Timestamp.inSeconds(),
                 read = false,
                 threadId = threadId,
                 isMMS = false,

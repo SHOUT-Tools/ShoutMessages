@@ -8,7 +8,7 @@ import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
 import org.gisa.shout.MESSAGE_DIRECTION_INCOMING
 import org.gisa.shout.models.ShoutMessageSegment
 import org.gisa.shout.utils.codec.ReassemblyUtils
-import org.gisa.shout.utils.misc.TimeUtils
+import org.gisa.shout.utils.misc.Timestamp
 import org.junit.After
 import org.junit.Assert
 import org.junit.Before
@@ -30,12 +30,12 @@ class IncomingMessagesReassemblyTests {
     fun setup() {
         reassemblyUtils = ReassemblyUtils(context)
         messagePartsDb = context.shoutMessageSegmentsDb
-        messagePartsDb.deleteIncomingMessageParts(TEST_BUFFER_ID)
+        messagePartsDb.deleteIncomingMessageSegments(TEST_BUFFER_ID)
     }
 
     @Test
     fun reassemblesMessagesFromPartsInDB() {
-        val noPartsYet = messagePartsDb.getIncomingMessageParts(TEST_BUFFER_ID)
+        val noPartsYet = messagePartsDb.getIncomingMessageSegments(TEST_BUFFER_ID)
         Assert.assertEquals(noPartsYet.size, 0)
 
         val originalString = getLongString()
@@ -62,12 +62,11 @@ class IncomingMessagesReassemblyTests {
             ShoutMessageSegment(
                 parentId = TEST_BUFFER_ID,
                 index = i,
-                concludesMessage = ( i == chunks.lastIndex),
-                timestampMs = TimeUtils.getNowTimestampMs(),
+                isConclusion = ( i == chunks.lastIndex),
+                timestampMs = Timestamp.inMs(),
                 content = chunk,
                 direction = MESSAGE_DIRECTION_INCOMING,
-                phone = TEST_PHONE,
-                isResend = false
+                phone = TEST_PHONE
             )
         }
     }
@@ -83,7 +82,7 @@ class IncomingMessagesReassemblyTests {
 
     @After
     fun tearDown() {
-        messagePartsDb.deleteIncomingMessageParts(TEST_BUFFER_ID)
+        messagePartsDb.deleteIncomingMessageSegments(TEST_BUFFER_ID)
     }
 
 }
