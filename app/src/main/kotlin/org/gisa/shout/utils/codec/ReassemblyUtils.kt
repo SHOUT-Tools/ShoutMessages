@@ -24,7 +24,7 @@ class ReassemblyUtils(val context: Context) {
     fun checkForCompletion(messageId: BufferId): ShoutMessageCompletionStatus {
         val recentParts = queryRecentPartsOfIncomingMessage(messageId)
         val mostRecentPartTimestamp = recentParts.last().timestampMs
-        val hasTerminal = recentParts.last().isConclusion()
+        val hasTerminal = recentParts.last().concludesMessage
 
         if (!hasTerminal) {
             return ShoutMessageCompletionStatus.IncompleteStillAwaitingFinishMarkerStatus(recentParts.size, mostRecentPartTimestamp)

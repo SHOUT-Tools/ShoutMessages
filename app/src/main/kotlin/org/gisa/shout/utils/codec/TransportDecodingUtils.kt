@@ -106,7 +106,7 @@ class TransportDecodingUtils(private val context: Context) {
 
             require(buffer != null) { throw Exception("Could not get needed buffer") }
 
-            if (newMessagePart.isConclusion || buffer.hasConcluded) {
+            if (newMessagePart.concludesMessage || buffer.hasConcluded) {
                 completionState = getCompletionStatus(parentId)
             }
 
@@ -177,7 +177,7 @@ class TransportDecodingUtils(private val context: Context) {
             it.latestPartReceivedMs = Timestamp.inMs()
             it.numPartsReceived += 1
 
-            if (newSegment.isConclusion()) {
+            if (newSegment.concludesMessage) {
                 it.hasConcluded = true
             }
 
@@ -202,7 +202,7 @@ class TransportDecodingUtils(private val context: Context) {
         val newPart = ShoutMessageSegment(
             parentId = bufferId,
             index = index,
-            isConclusion = concludesMessage,
+            concludesMessage = concludesMessage,
             timestampMs = Timestamp.inMs(),
             content = payloadText,
             direction = MESSAGE_DIRECTION_INCOMING,

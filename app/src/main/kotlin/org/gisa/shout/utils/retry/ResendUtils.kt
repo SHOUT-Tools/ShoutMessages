@@ -33,7 +33,7 @@ class ResendUtils(context: Context) {
             return false
         }
 
-        getRequestedPartsToResend(text.drop(2))?.also {
+        getRequestedPartsToResend(text.drop(2)).also {
             return true
         }
         return false

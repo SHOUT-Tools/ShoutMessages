@@ -1,4 +1,3 @@
-import android.R
 import android.content.Context
 import android.util.Base64
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -20,7 +19,7 @@ import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-
+import org.fossify.messages.R
 
 @RunWith(AndroidJUnit4::class)
 class ResendTests {
@@ -68,7 +67,7 @@ class ResendTests {
                 id = 0,
                 parentId = ALICE_PARENT_ID,
                 index = index,
-                isConclusion = (index == chunks.lastIndex),
+                concludesMessage = (index == chunks.lastIndex),
                 timestampMs = Timestamp.inMs(),
                 content = chunk,
                 direction = MESSAGE_DIRECTION_OUTGOING,

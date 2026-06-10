@@ -23,7 +23,7 @@ data class ShoutMessageSegment(
     val index: Int,      // Three-character hex bytes to know which part of the message it is
 
     @ColumnInfo(name = "concludes_message")
-    val isConclusion: Boolean,
+    val concludesMessage: Boolean,
 
     @ColumnInfo(name = "ts")
     val timestampMs: Long,
@@ -43,7 +43,7 @@ data class ShoutMessageSegment(
     override fun toString(): String {
         return MessageFormat.format(
             "Part index={0}, message_id={1}, direction={2} {3}",
-            this.index, this.parentId, this.printDirection(), if (this.isConclusion) "TERMINAL" else ""
+            this.index, this.parentId, this.printDirection(), if (this.concludesMessage) "TERMINAL" else ""
         )
     }
 
@@ -57,7 +57,7 @@ data class ShoutMessageSegment(
     }
 
     private fun getStatus(): ShoutOngoingStatus {
-        if ( isConclusion ) { return ShoutOngoingStatus.MESSAGE_CONCLUDES }
+        if ( concludesMessage ) { return ShoutOngoingStatus.MESSAGE_CONCLUDES }
         return ShoutOngoingStatus.MESSAGE_CONTINUES
     }
 
@@ -80,20 +80,20 @@ data class ShoutMessageSegment(
         get() = Constants.THIS_IS_A_RESEND_SYMBOL + this.toReadyToSendString
 
     fun toMetadataString(): String {
-        val div: String? = if (isConclusion) Constants.END_SYMBOL else Constants.DIV_SYMBOL
+        val div: String? = if (concludesMessage) Constants.END_SYMBOL else Constants.DIV_SYMBOL
         return "$div${parentId.toHexStringWith(2)}${index.toHexStringWith(3)}"
     }
 
     fun potentiallyCompletesShoutMessage(): Boolean {
-        return this.isConclusion
+        return this.concludesMessage
     }
 
     fun isConclusion(): Boolean {
-        return this.isConclusion
+        return this.concludesMessage
     }
 
     fun warrantsNewMessageBuffer(): Boolean {
-        return index == 0 && !this.isConclusion
+        return index == 0 && !this.concludesMessage
     }
 
     fun toBuffer(): ShoutIncomingMessageBuffer {

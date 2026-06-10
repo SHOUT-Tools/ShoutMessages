@@ -62,7 +62,7 @@ class IncomingMessagesReassemblyTests {
             ShoutMessageSegment(
                 parentId = TEST_BUFFER_ID,
                 index = i,
-                isConclusion = ( i == chunks.lastIndex),
+                concludesMessage = ( i == chunks.lastIndex),
                 timestampMs = Timestamp.inMs(),
                 content = chunk,
                 direction = MESSAGE_DIRECTION_INCOMING,
