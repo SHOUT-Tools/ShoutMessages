@@ -98,7 +98,7 @@ data class ShoutMessageSegment(
 
     fun toBuffer(): ShoutIncomingMessageBuffer {
         return ShoutIncomingMessageBuffer(
-            parentMessageId = parentId,
+            id = parentId,
             createdAtMs = timestampMs,
             latestPartReceivedMs = timestampMs,
             phoneNumber = phone

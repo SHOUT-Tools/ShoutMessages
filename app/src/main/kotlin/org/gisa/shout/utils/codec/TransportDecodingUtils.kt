@@ -27,7 +27,9 @@ import org.gisa.shout.utils.misc.Timestamp
 
 typealias BufferId = Int
 typealias ParentId = Int
+
 typealias Ciphertext = String
+
 typealias SendableShoutString = String
 
 
@@ -76,37 +78,37 @@ class TransportDecodingUtils(private val context: Context) {
     private val encryptionUtils = context.encryptionUtils
     private val decryptedMessageUtils = context.decryptedMessageUtils
     private val loggingUtils = context.loggingUtils
-    private val missingSomethingUtils = context.missingSegmentsUtils
+    private val missingSegmentsUtils = context.missingSegmentsUtils
 
 
     suspend fun handleShoutSMS(message: Message, phoneNumber: String, threadId: ThreadId) {
         try {
             val transportMeta = ShoutTransportMeta.fromBody(message.body, SHOUT_PREFIX_LENGTH) ?: throw Exception("Could not retrieve transport meta from SMS message body.")
             val messagePayload = getMessagePayloadFromBody(message.body)
+            val newMessageSegment = createMessageSegment(transportMeta, messagePayload, phoneNumber) ?: throw Exception("Trouble creating a message part")
 
-            val newMessagePart = createMessagePart(transportMeta, messagePayload, phoneNumber) ?: throw Exception("Trouble creating a message part")
-            if (!isDuplicate(newMessagePart)) {
-                messagePartsDb.insertOrUpdate(newMessagePart)
+            if (!isDuplicate(newMessageSegment)) {
+                messagePartsDb.insertOrUpdate(newMessageSegment)
             }
             else {
                 return
             }
 
-            val parentId = newMessagePart.parentId
+            val parentId = newMessageSegment.parentId
             var completionState: ShoutMessageCompletionStatus? = null
             var buffer: ShoutIncomingMessageBuffer? = null
 
-            if (shouldCreateMessageBuffer(newMessagePart)) {
-                buffer = createMessageBuffer(newMessagePart)
+            if (shouldCreateMessageBuffer(newMessageSegment)) {
+                buffer = createMessageBuffer(newMessageSegment)
             }
             else {
-                buffer = bufferDb.getBuffer(newMessagePart.parentId)
-                updateMessageBufferBecauseSuccessivePartCameIn(newMessagePart)
+                buffer = bufferDb.getBuffer(newMessageSegment.parentId)
+                updateMessageBufferBecauseSuccessivePartCameIn(newMessageSegment)
             }
 
             require(buffer != null) { throw Exception("Could not get needed buffer") }
 
-            if (newMessagePart.concludesMessage || buffer.hasConcluded) {
+            if (newMessageSegment.concludesMessage || buffer.hasConcluded) {
                 completionState = getCompletionStatus(parentId)
             }
 
@@ -133,7 +135,7 @@ class TransportDecodingUtils(private val context: Context) {
     }
 
     private suspend fun handleIncompleteMessage(bufferId: BufferId, missingIndices: List<Int>) {
-        missingSomethingUtils.requestMissingSegments(bufferId, missingIndices)
+        missingSegmentsUtils.requestMissingSegments(bufferId, missingIndices)
     }
 
     private fun getCompletionStatus(bufferId: BufferId): ShoutMessageCompletionStatus {
@@ -165,8 +167,8 @@ class TransportDecodingUtils(private val context: Context) {
 
     // Creates buffer used for keeping track of reassembly process
     
-    private suspend fun createMessageBuffer(messagePart: ShoutMessageSegment): ShoutIncomingMessageBuffer {
-        val newBuffer = messagePart.toBuffer()
+    private suspend fun createMessageBuffer(messageSegment: ShoutMessageSegment): ShoutIncomingMessageBuffer {
+        val newBuffer = messageSegment.toBuffer()
         bufferDb.insertOrUpdate(newBuffer)
         return newBuffer
     }
@@ -194,7 +196,7 @@ class TransportDecodingUtils(private val context: Context) {
         messagePartsDb.deleteIncomingMessageSegments(bufferId)
     }
 
-    fun createMessagePart(transportMeta: ShoutTransportMeta, payloadText: String, phoneNumber: String): ShoutMessageSegment {
+    fun createMessageSegment(transportMeta: ShoutTransportMeta, payloadText: String, phoneNumber: String): ShoutMessageSegment {
         val bufferId = transportMeta.bufferId
         val index = transportMeta.segmentIndex
         val concludesMessage = transportMeta.ongoingStatus == ShoutOngoingStatus.MESSAGE_CONCLUDES

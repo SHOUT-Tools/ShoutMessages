@@ -21,7 +21,6 @@ const val MAX_SECONDS_SINCE_LATEST_PART = 120
 @Entity(tableName = "shout_message_buffers")
 data class ShoutIncomingMessageBuffer(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
-    @ColumnInfo(name="parent_message_id") var parentMessageId: Int,
     @ColumnInfo(name="phone_number") var phoneNumber: String,
     @ColumnInfo(name="num_total_parts") var numTotalParts: Int? = null,     // For UI
     @ColumnInfo(name="num_parts_received") var numPartsReceived: Int = 1,   // For UI

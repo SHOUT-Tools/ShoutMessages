@@ -108,7 +108,6 @@ class ResendTests {
 
         Assert.assertTrue(segments.count() == 2)
 
-        // TODO: Can also fetch necessary parts from DB.
     }
 
 }
