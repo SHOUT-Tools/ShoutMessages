@@ -21,6 +21,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.fossify.messages.R
 import org.fossify.messages.extensions.resendUtils
+import org.gisa.shout.utils.retry.ResendRequest
 
 @RunWith(AndroidJUnit4::class)
 class ResendTests {
@@ -32,10 +33,8 @@ class ResendTests {
     lateinit var transportDecodingUtils: TransportDecodingUtils
     lateinit var transportEncodingUtils: TransportEncodingUtils
 
-    var resendRequestSMS: String? = ""
-
     val ALICE_PARENT_ID = 1
-    val MISSING_SEGMENTS_INDICES = listOf<Int>(2, 4)
+    val MISSING_SEGMENTS_INDICES = listOf(2, 4)
 
     @Before
     fun setup() {
@@ -46,7 +45,6 @@ class ResendTests {
         transportEncodingUtils = context.transportEncodingUtils
         resendUtils = context.resendUtils
 
-        bobBuildsResendRequest()
         setupOutgoingAliceSegments()
     }
 
@@ -90,15 +88,19 @@ class ResendTests {
             MISSING_SEGMENTS_INDICES
         )
         Assert.assertNotNull(requestSms)
-        resendRequestSMS = requestSms
     }
 
     @Test
     fun aliceParsesResendRequest() {
-        val seemsLikeResendRequest = resendUtils.isResendRequest(resendRequestSMS!!)
+        val requestSms = missingSegmentsUtils.buildResendRequest(
+            ALICE_PARENT_ID,
+            MISSING_SEGMENTS_INDICES
+        )
+
+        val seemsLikeResendRequest = resendUtils.isResendRequest(requestSms)
         Assert.assertTrue(seemsLikeResendRequest)
 
-        val resendRequest = resendUtils.getRequestedPartsToResend(resendRequestSMS!!)
+        val resendRequest = ResendRequest.fromSMSString(requestSms)
 
         Assert.assertNotNull(resendRequest)
 

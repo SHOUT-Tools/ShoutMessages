@@ -19,12 +19,11 @@ class MissingSegmentsUtils(val context: Context) {
         sendResendRequest(requestSmsText, buffer.phoneNumber)
     }
 
-    fun buildResendRequest(bufferId: Int, missingParts: List<Int>): String {
-        var rawRequestText = String.format("R|%02X", bufferId)
-        for (segmentIndex in missingParts) {
-            rawRequestText += String.format("%03X", segmentIndex)
-        }
-        val bytes = rawRequestText.toByteArray(Charsets.UTF_8)
+    fun buildResendRequest(parentId: Int, missingParts: List<Int>): String {
+        val baseResendRequest = "R|$parentId|"
+        val segmentRequests = missingParts.joinToString { it.toString() }
+        val completeResendString = "$baseResendRequest${segmentRequests}"
+        val bytes = completeResendString.toByteArray(Charsets.UTF_8)
         return Base64.encodeToString(bytes, Base64.DEFAULT)
     }
 
