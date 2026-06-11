@@ -33,4 +33,6 @@ interface ShoutMessageSegmentsDao {
     @Query("SELECT MAX(parent_id) FROM message_parts WHERE direction = 1")
     fun getPreviousOutgoingParentId(): Int
 
+    @Query("DELETE FROM message_parts")
+    fun clear()
 }
