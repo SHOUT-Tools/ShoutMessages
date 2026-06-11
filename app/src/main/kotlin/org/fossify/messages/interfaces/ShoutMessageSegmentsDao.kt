@@ -27,6 +27,9 @@ interface ShoutMessageSegmentsDao {
     @Query("DELETE FROM message_parts WHERE parent_id = :parentId AND direction = 0")
     fun deleteIncomingMessageSegments(parentId: ParentId)
 
+    @Query("SELECT * from message_parts WHERE parent_id = :parentId AND part_index IN(:indices) AND direction = 1")
+    fun getRequestedMessageSegments(parentId: ParentId, indices: List<Int>): List<ShoutMessageSegment>
+
     @Query("SELECT MAX(parent_id) FROM message_parts WHERE direction = 1")
     fun getPreviousOutgoingParentId(): Int
 

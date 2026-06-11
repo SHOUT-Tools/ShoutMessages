@@ -104,7 +104,9 @@ class ResendTests {
 
         Assert.assertNotNull(resendRequest)
 
-        val segments = segmentsDb.getOutgoingMessageSegments(ALICE_PARENT_ID)
+        val segments = segmentsDb.getRequestedMessageSegments(resendRequest!!.parentId, resendRequest!!.indices)
+
+        Assert.assertTrue(segments.count() == 2)
 
         // TODO: Can also fetch necessary parts from DB.
     }
