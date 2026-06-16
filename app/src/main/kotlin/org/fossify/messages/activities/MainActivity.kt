@@ -10,20 +10,53 @@ import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
 import android.provider.Telephony
 import android.text.TextUtils
-import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.lifecycle.lifecycleScope
-import com.google.android.material.snackbar.Snackbar
 import com.google.firebase.Firebase
 import com.google.firebase.crashlytics.crashlytics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.fossify.commons.dialogs.PermissionRequiredDialog
-import org.fossify.commons.extensions.*
-import org.fossify.commons.helpers.*
+import org.fossify.commons.extensions.adjustAlpha
+import org.fossify.commons.extensions.appLaunched
+import org.fossify.commons.extensions.appLockManager
+import org.fossify.commons.extensions.applyColorFilter
+import org.fossify.commons.extensions.areSystemAnimationsEnabled
+import org.fossify.commons.extensions.beGone
+import org.fossify.commons.extensions.beGoneIf
+import org.fossify.commons.extensions.beVisible
+import org.fossify.commons.extensions.beVisibleIf
+import org.fossify.commons.extensions.checkAppSideloading
+import org.fossify.commons.extensions.checkWhatsNew
+import org.fossify.commons.extensions.convertToBitmap
+import org.fossify.commons.extensions.fadeIn
+import org.fossify.commons.extensions.formatDateOrTime
+import org.fossify.commons.extensions.getMyContactsCursor
+import org.fossify.commons.extensions.getProperBackgroundColor
+import org.fossify.commons.extensions.getProperPrimaryColor
+import org.fossify.commons.extensions.getProperTextColor
+import org.fossify.commons.extensions.hideKeyboard
+import org.fossify.commons.extensions.navigationBarHeight
+import org.fossify.commons.extensions.onTabSelectionChanged
+import org.fossify.commons.extensions.openNotificationSettings
+import org.fossify.commons.extensions.toast
+import org.fossify.commons.extensions.underlineText
+import org.fossify.commons.extensions.updateTextColors
+import org.fossify.commons.extensions.viewBinding
+import org.fossify.commons.helpers.LICENSE_EVENT_BUS
+import org.fossify.commons.helpers.LICENSE_INDICATOR_FAST_SCROLL
+import org.fossify.commons.helpers.LICENSE_SMS_MMS
+import org.fossify.commons.helpers.LOWER_ALPHA
+import org.fossify.commons.helpers.MyContactsContentProvider
+import org.fossify.commons.helpers.NavigationIcon
+import org.fossify.commons.helpers.PERMISSION_READ_CONTACTS
+import org.fossify.commons.helpers.PERMISSION_READ_SMS
+import org.fossify.commons.helpers.PERMISSION_SEND_SMS
+import org.fossify.commons.helpers.SHORT_ANIMATION_DURATION
+import org.fossify.commons.helpers.ensureBackgroundThread
+import org.fossify.commons.helpers.isQPlus
 import org.fossify.commons.models.FAQItem
 import org.fossify.commons.models.Release
 import org.fossify.messages.BuildConfig
@@ -32,7 +65,21 @@ import org.fossify.messages.activities.shout.MainActivityViewModel
 import org.fossify.messages.adapters.ConversationsAdapter
 import org.fossify.messages.adapters.SearchResultsAdapter
 import org.fossify.messages.databinding.ActivityMainBinding
-import org.fossify.messages.extensions.*
+import org.fossify.messages.extensions.checkAndDeleteOldRecycleBinMessages
+import org.fossify.messages.extensions.clearAllMessagesIfNeeded
+import org.fossify.messages.extensions.clearExpiredScheduledMessages
+import org.fossify.messages.extensions.clearSystemDrafts
+import org.fossify.messages.extensions.config
+import org.fossify.messages.extensions.conversationsDB
+import org.fossify.messages.extensions.eventUtils
+import org.fossify.messages.extensions.getConversations
+import org.fossify.messages.extensions.getMessages
+import org.fossify.messages.extensions.insertOrUpdateConversation
+import org.fossify.messages.extensions.loggingUtils
+import org.fossify.messages.extensions.messagesDB
+import org.fossify.messages.extensions.phoneNumberUtils
+import org.fossify.messages.extensions.shoutSessionUtils
+import org.fossify.messages.extensions.updateUnreadCountBadge
 import org.fossify.messages.helpers.SEARCHED_MESSAGE_ID
 import org.fossify.messages.helpers.THREAD_ID
 import org.fossify.messages.helpers.THREAD_TITLE
@@ -127,7 +174,7 @@ class MainActivity : SimpleActivity() {
         updateMenuColors()
         refreshMenuItems()
 
-        viewModel.catchUpOnPublicKeys()
+        viewModel.checkForStuckSessions()
 
         setupToolbar(
             toolbar = binding.toolbar,
@@ -515,7 +562,7 @@ class MainActivity : SimpleActivity() {
     private suspend fun handleShoutConversationClick(conversation: Conversation) {
         val session =
             viewModel.getShoutSessionForPhoneNumber(conversation.phoneNumber) ?: throw Error("Could not find shout session for conversation on main screen")
-        if (session.isStillInHandshake) {
+        if (session.isStillInHandshake()) {
             shoutSessionUtils.startOrResumeHandshakeActivity(conversation, session)
         } else {
             startChat(conversation)

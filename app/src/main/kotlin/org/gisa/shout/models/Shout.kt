@@ -7,13 +7,14 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import org.fossify.commons.models.PhoneNumber
 import org.fossify.commons.models.SimpleContact
+import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.getNameAndPhotoFromPhoneNumber
+import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.messaging.MessagingUtils
 import org.fossify.messages.models.IChatMessage
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.MessageAttachment
-import org.gisa.shout.services.UtilMisc
-import org.gisa.shout.services.content.handlers.ShoutConversationRecord
+import org.gisa.shout.utils.misc.Timestamp
 
 @Entity(tableName = "shouts")
 
@@ -27,16 +28,14 @@ data class Shout(
     @ColumnInfo(name = "read") override val read: Boolean,
     @ColumnInfo(name = "thread_id") override val threadId: Long,
     @ColumnInfo(name = "session_id") val sessionId: ShoutSessionId,
-    @ColumnInfo(name = "is_mms") override val isMMS: Boolean,
-    @ColumnInfo(name = "attachment") override val attachment: MessageAttachment?,
+    @ColumnInfo(name = "is_mms") override val isMMS: Boolean = false,
+    @ColumnInfo(name = "attachment") override val attachment: MessageAttachment? = null,
     @ColumnInfo(name = "sender_phone_number") override val senderPhoneNumber: String,
     @ColumnInfo(name = "sender_name") override var senderName: String,
     @ColumnInfo(name = "sender_photo_uri") override val senderPhotoUri: String,
     @ColumnInfo(name = "subscription_id") override var subscriptionId: Int,
     @ColumnInfo(name = "is_scheduled") override var isScheduled: Boolean = false,
-    @ColumnInfo(name= "buffer_id") var bufferId: Int?,
-    @ColumnInfo(name= "is_placeholder") var isPlaceholder: Boolean = false,
-    @ColumnInfo(name= "num_parts") var numParts: Int?
+    @ColumnInfo(name= "buffer_id") var bufferId: Int?
 
     ) : IChatMessage {
 
@@ -71,23 +70,22 @@ data class Shout(
 
     companion object {
 
-        // TODO: A Shout should also support images and other attachments.
-
         fun createNewShout(
             plaintext: String,
-            shoutConversation: ShoutConversationRecord,
+            phoneNumber: String,
+            sessionId: ShoutSessionId,
+            isIncoming: Boolean,
             photoUri: String? = null,
             attachment: MessageAttachment? = null,
-            context: Context, isReceived: Boolean): Shout {
+            subId: Int?,
+            context: Context): Shout {
 
-            val phoneNumber = shoutConversation.phoneNumber
-            val threadId = shoutConversation.threadId
-            val sessionId = shoutConversation.session?.id ?: throw Error("No Shout session ID found for message from ${phoneNumber} in thread ${threadId}.")
-
-            val type = if (isReceived) Telephony.Sms.MESSAGE_TYPE_INBOX else Telephony.Sms.MESSAGE_TYPE_SENT
+            val type = if (isIncoming) Telephony.Sms.MESSAGE_TYPE_INBOX else Telephony.Sms.MESSAGE_TYPE_SENT
             val STATUS_COMPLETE = 0
             val participants = getParticipants(phoneNumber, context) as ArrayList<SimpleContact>
             val senderNumber = phoneNumber
+
+            val threadId = context.getThreadId(phoneNumber)
 
             val newShout = Shout(
                 id = 0, // In other words, autogenerate
@@ -95,7 +93,7 @@ data class Shout(
                 type = type,
                 status = STATUS_COMPLETE,
                 participants = participants,
-                date = UtilMisc.timestamp().toInt(),
+                date = Timestamp.inSeconds(),
                 read = false,
                 threadId = threadId,
                 isMMS = false,
@@ -104,10 +102,8 @@ data class Shout(
                 senderName = senderNumber,
                 senderPhotoUri = photoUri ?: "#",
                 isScheduled = false,
-                isPlaceholder = false,
-                subscriptionId = 0, // TODO: Figure out what to do with this
+                subscriptionId = subId ?: context.getHandshakeSubId(phoneNumber),
                 bufferId = 0,
-                numParts = 0,
                 sessionId = sessionId
             )
             return newShout

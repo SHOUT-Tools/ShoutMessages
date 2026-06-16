@@ -1,9 +1,11 @@
 package org.fossify.messages.models.shout
 
 import android.os.Build
+import android.util.Base64
+import android.util.Base64.NO_WRAP
 import org.gisa.shout.Constants
-import org.gisa.shout.services.UtilMisc.toHexStringWith
-import org.gisa.shout.services.codec.BufferId
+import org.gisa.shout.utils.misc.UtilsMisc.toHexStringWith
+import org.gisa.shout.utils.codec.BufferId
 
 /**
  * Shout Transport-Level Metadata
@@ -82,7 +84,15 @@ data class ShoutTransportMeta(
         const val BEGINNING_SEGMENT_ID_POS = 3
         const val END_SEGMENT_ID_POS = 6
 
-        fun fromString(body: String): ShoutTransportMeta? {
+        fun fromBody(body: String, prefixLength: Int): ShoutTransportMeta? {
+            val transportPrefix = body.take(prefixLength)
+            val decoded = Base64.decode(transportPrefix, NO_WRAP)
+            val ascii = String(decoded)
+
+            return getTransportDataFromRawString(ascii)
+    }
+
+        private fun getTransportDataFromRawString(body: String): ShoutTransportMeta? {
             try {
                 if (body.length < 5) {
                     throw Exception("Tried to parse Shout transport meta but at {$body.length} it is the wrong length")

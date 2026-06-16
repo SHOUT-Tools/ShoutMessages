@@ -6,7 +6,6 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
-import org.fossify.messages.BuildConfig
 import org.fossify.messages.helpers.Converters
 import org.fossify.messages.interfaces.AttachmentsDao
 import org.fossify.messages.interfaces.ConversationsDao
@@ -14,7 +13,8 @@ import org.fossify.messages.interfaces.DraftsDao
 import org.fossify.messages.interfaces.MessageAttachmentsDao
 import org.fossify.messages.interfaces.MessagesDao
 import org.fossify.messages.interfaces.ShoutAttachmentsDao
-import org.fossify.messages.interfaces.ShoutMessagePartsDao
+import org.fossify.messages.interfaces.ShoutMessageBufferDao
+import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutsDao
 import org.fossify.messages.models.Attachment
@@ -29,7 +29,8 @@ import org.gisa.shout.handshake.Keystore
 import org.gisa.shout.handshake.KeystoreDAO
 import org.gisa.shout.models.Secret
 import org.gisa.shout.models.ShoutAttachment
-import org.gisa.shout.models.ShoutMessagePart
+import org.gisa.shout.models.ShoutMessageSegment
+import org.gisa.shout.models.ShoutIncomingMessageBuffer
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.ratchets.RatchetsStates
 import org.gisa.shout.ratchets.RatchetsStatesDao
@@ -43,7 +44,8 @@ import org.gisa.shout.ratchets.RatchetsStatesDao
         RecycleBinMessage::class,
         Draft::class,
         ShoutAttachment::class,
-        ShoutMessagePart::class,
+        ShoutMessageSegment::class,
+        ShoutIncomingMessageBuffer::class,
         Shout::class,
         ShoutSession::class,
         Secret::class,
@@ -64,7 +66,9 @@ abstract class MessagesDatabase : RoomDatabase() {
 
     abstract fun ShoutSessionsDao(): ShoutSessionsDao
 
-    abstract fun ShoutMessagePartsDao(): ShoutMessagePartsDao
+    abstract fun ShoutMessagePartsDao(): ShoutMessageSegmentsDao
+
+    abstract fun ShoutMessageBufferDao(): ShoutMessageBufferDao
 
     abstract fun AttachmentsDao(): AttachmentsDao
 

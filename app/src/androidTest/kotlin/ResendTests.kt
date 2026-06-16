@@ -1,0 +1,142 @@
+import android.content.Context
+import android.util.Base64
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
+import org.fossify.messages.extensions.missingSegmentsUtils
+import org.fossify.messages.extensions.shoutMessageSegmentsDb
+import org.fossify.messages.extensions.transportDecodingUtils
+import org.fossify.messages.extensions.transportEncodingUtils
+import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
+import org.gisa.shout.Constants.MAX_CONTENT_BYTES_PER_PART
+import org.gisa.shout.MESSAGE_DIRECTION_OUTGOING
+import org.gisa.shout.models.ShoutMessageSegment
+import org.gisa.shout.utils.codec.TransportDecodingUtils
+import org.gisa.shout.utils.codec.TransportEncodingUtils
+import org.gisa.shout.utils.misc.Timestamp
+import org.gisa.shout.utils.retry.MissingSegmentsUtils
+import org.gisa.shout.utils.retry.ResendUtils
+import org.junit.Assert
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.fossify.messages.R
+import org.fossify.messages.extensions.resendUtils
+import org.fossify.messages.extensions.shoutMessageBufferDB
+import org.fossify.messages.interfaces.ShoutMessageBufferDao
+import org.gisa.shout.models.ShoutIncomingMessageBuffer
+import org.gisa.shout.utils.codec.ParentId
+import org.gisa.shout.utils.retry.ResendRequest
+import org.junit.After
+
+@RunWith(AndroidJUnit4::class)
+class ResendTests {
+
+    lateinit var context: Context
+    lateinit var resendUtils: ResendUtils
+    lateinit var segmentsDb: ShoutMessageSegmentsDao
+    lateinit var bufferDb: ShoutMessageBufferDao
+    lateinit var missingSegmentsUtils: MissingSegmentsUtils
+    lateinit var transportDecodingUtils: TransportDecodingUtils
+    lateinit var transportEncodingUtils: TransportEncodingUtils
+
+    val ALICE_PARENT_ID = 1
+    val MISSING_SEGMENTS_INDICES = listOf(2, 4)
+
+    @Before
+    fun setup() {
+        context = getInstrumentation().targetContext
+        segmentsDb = context.shoutMessageSegmentsDb
+        bufferDb = context.shoutMessageBufferDB
+        missingSegmentsUtils = context.missingSegmentsUtils
+        transportDecodingUtils = context.transportDecodingUtils
+        transportEncodingUtils = context.transportEncodingUtils
+        resendUtils = context.resendUtils
+
+        setupOutgoingAliceSegments()
+        setupBobBuffer()
+    }
+
+    private fun setupOutgoingAliceSegments() {
+        getSMSTextsDeliveringImage().map {
+            segmentsDb.insertOrUpdate(it)
+        }
+    }
+
+    private fun setupBobBuffer() {
+        val newBuffer = getSMSTextsDeliveringImage().first().toBuffer()
+        bufferDb.insertOrUpdate(newBuffer)
+    }
+
+    private fun getSMSTextsDeliveringImage(): List<ShoutMessageSegment> {
+        val imageBytes = context.resources.openRawResource(R.raw.globe).use {
+            it.readBytes()
+        }
+
+        val chunks = Base64
+            .encodeToString(imageBytes, Base64.NO_WRAP)
+            .chunked(MAX_CONTENT_BYTES_PER_PART)
+
+        val segments = chunks.mapIndexed { index, chunk ->
+            ShoutMessageSegment(
+                id = 0,
+                parentId = ALICE_PARENT_ID,
+                index = index,
+                concludesMessage = (index == chunks.lastIndex),
+                timestampMs = Timestamp.inMs(),
+                content = chunk,
+                direction = MESSAGE_DIRECTION_OUTGOING,
+                phone = "555-1212"
+            )
+        }
+
+        return segments
+    }
+
+    @Test
+    fun bobBuildsResendRequest() {
+        // "I'm going to need parts 2 and 4 of 5 parts"
+        val requestSms = missingSegmentsUtils.buildResendRequest(
+            ALICE_PARENT_ID,
+            MISSING_SEGMENTS_INDICES
+        )
+        Assert.assertNotNull(requestSms)
+    }
+
+    @Test
+    fun aliceParsesResendRequest() {
+        val requestSms = missingSegmentsUtils.buildResendRequest(
+            ALICE_PARENT_ID,
+            MISSING_SEGMENTS_INDICES
+        )
+
+        val seemsLikeResendRequest = resendUtils.isResendRequest(requestSms)
+        Assert.assertTrue(seemsLikeResendRequest)
+
+        val resendRequest = ResendRequest.fromSMSString(requestSms)
+
+        Assert.assertNotNull(resendRequest)
+
+        val segments = segmentsDb.getRequestedMessageSegments(resendRequest!!.parentId, resendRequest!!.indices)
+
+        Assert.assertTrue(segments.count() == 2)
+    }
+
+    private fun getBufferIdAKAParentId(): ParentId {
+        return getSMSTextsDeliveringImage().first().parentId
+    }
+
+    @Test
+    fun bobDecidesWhetherBufferIsFreshEnough() {
+        val relevantBuffer = bufferDb.getBuffer(getBufferIdAKAParentId())
+
+        Assert.assertNotNull(relevantBuffer)
+    }
+
+
+
+    @After
+    fun teardown() {
+        segmentsDb.clear()
+    }
+
+}

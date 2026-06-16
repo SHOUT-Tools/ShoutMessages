@@ -3,6 +3,9 @@ package org.gisa.shout
 import android.Manifest
 import java.util.Arrays
 
+const val MESSAGE_DIRECTION_INCOMING: Int = 0
+const val MESSAGE_DIRECTION_OUTGOING: Int = 1
+
 object Constants {
 
     // DEBUG FLAGS
@@ -71,8 +74,6 @@ object Constants {
     var MSG_STATUS_FULL: Int = 2
 
     // Message part directions
-    var MESSAGE_DIRECTION_INCOMING: Int = 0
-    var MESSAGE_DIRECTION_OUTGOING: Int = 1
 
 
     // Encryption

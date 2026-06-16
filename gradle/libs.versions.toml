@@ -1,7 +1,6 @@
 [versions]
 #jetbrains
 aesandroid = "v1.0.0"
-commonsVersion = "4.1.0b"
 core = "1.7.0"
 firebaseBom = "34.9.0"
 fragmentKtx = "1.8.9"
@@ -32,16 +31,16 @@ eventbus = "3.3.1"
 #Room
 room = "2.8.3"
 #Fossify
-commons = "4.1.0b"
+commons = "4.1.0"
 android-smsmms = "c3e678befd"
 indicator-fast-scroll = "4524cd0b61"
 #Mockito
 mockito-core = "5.20.0"
 mockito-kotlin = "5.4"
 #EncryptedPreferences
+encrypted-prefs="1.1.0"
 tikaCore = "3.2.3"
 tikaParsersStandardPackage = "3.2.3"
-work = "2.11.2"
 mockk = "1.14"
 mockk-android = "1.14.6"
 lib-phonenumber = "9.0.1"
@@ -74,7 +73,6 @@ androidx-lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", 
 androidx-lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "androidx-lifecycleviewmodel" }
 androidx-swiperefreshlayout = { module = "androidx.swiperefreshlayout:swiperefreshlayout", version.ref = "androidx-swiperefreshlayout" }
 androidx-runner = { module = "androidx.test:runner", version.ref = "androidx-runner" }
-commons = { module = "com.github.johngoren:commons", version.ref = "commonsVersion" }
 firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
 firebase-appdistribution = { module = "com.google.firebase:firebase-appdistribution" }
 firebase-appdistribution-api = { module = "com.google.firebase:firebase-appdistribution-api" }
@@ -92,8 +90,7 @@ androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "
 androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 #Fossify
-
-#fossify-commons = { module = "org.fossify:commons", version.ref = "commons" }
+fossify-commons = { module = "org.fossify:commons", version.ref = "commons" }
 indicator-fast-scroll = { module = "org.fossify:IndicatorFastScroll", version.ref = "indicator-fast-scroll" }
 android-smsmms = { module = "org.fossify:android-smsmms", version.ref = "android-smsmms" }
 #EventBus
@@ -121,11 +118,15 @@ androidx-activity = { group = "androidx.activity", name = "activity", version.re
 #
 
 
-
-work-runtime = { module = "androidx.work:work-runtime", version.ref = "work" }
-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
-work-testing = { module = "androidx.work:work-testing", version.ref = "work" }
-work-multiprocess = { module = "androidx.work:work-multiprocess", version.ref = "work" }
+#EncryptedSharedPreferences
+#encryptedPrefs = { module = "dev.spght:encryptedprefs-core", version.ref = "encrypted-prefs"}
+#encryptedPrefs-ktx = { module = "dev.spght:encryptedprefs-ktx", version.ref = "encrypted-prefs" }
+#work-runtime = { module = "androidx.work:work-runtime", version.ref = "work" }
+#work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
+#work-rxjava2 = { module = "androidx.work:work-rxjava2", version.ref = "work" }
+#work-gcm = { module = "androidx.work:work-gcm", version.ref = "work" }
+#work-testing = { module = "androidx.work:work-testing", version.ref = "work" }
+#work-multiprocess = { module = "androidx.work:work-multiprocess", version.ref = "work" }
 
 
 [bundles]

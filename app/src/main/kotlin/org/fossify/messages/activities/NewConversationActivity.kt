@@ -63,7 +63,7 @@ import org.gisa.shout.dialogs.RestartSessionWarningFragment
 import org.gisa.shout.handshake.HandshakeEvent
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
-import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
+import org.gisa.shout.utils.phone.StandardizedPhoneNumberUtils
 import org.greenrobot.eventbus.EventBus
 import java.net.URLDecoder
 import java.util.Locale
@@ -434,8 +434,6 @@ class NewConversationActivity : SimpleActivity() {
         dialog.sessionId = session.id ?: throw Error("Could not get session ID")
         dialog.buttonAction = ::proceedWithRestart
         dialog.show(supportFragmentManager, "INVALIDATE")
-
-        // TODO: Summon dialogue to ask if you want to go ahead and do this.
     }
 
     private fun proceedWithRestart(sessionId: ShoutSessionId) {

@@ -11,7 +11,6 @@ import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.gisa.shout.models.ShoutSessionId
 
-// TODO: Double-check phone number is standardized
 class ThreadActivityViewModel: ViewModel() {
     lateinit var shoutSessionsDb: ShoutSessionsDao
 
