@@ -7,6 +7,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.notificationUtils
@@ -40,7 +41,7 @@ const val SHOULD_VERIFY_INVITATION_HASH = true
 // TODO: Resync, retry
 
 
-class IncomingHandshakeMessagesUtils(val context: Context): IDecryptedContentHandler {
+class IncomingHandshakeMessagesUtils(val context: Context) {
 
     val notificationUtils = context.notificationUtils
     val shoutSessionsDb = context.sessionsDb

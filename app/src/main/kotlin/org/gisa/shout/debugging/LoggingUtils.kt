@@ -2,8 +2,6 @@ package org.gisa.shout.debugging
 
 import android.content.Context
 import android.content.pm.PackageInfo
-import com.google.firebase.Firebase
-import com.google.firebase.crashlytics.crashlytics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.fossify.messages.BuildConfig
@@ -29,12 +27,12 @@ class LoggingUtils(val context: Context) {
             val currentTimestamp = LocalDateTime.now().format(timestampFormatter)
             val logEntry = "$currentTimestamp [$TAG_SHOUT] $text$newLine"
             output.write(logEntry.toByteArray())
-            Firebase.crashlytics.log(text)
+//            Firebase.crashlytics.log(text)
         }
     }
 
     fun setStringKey(keyName: String, value: String) {
-        Firebase.crashlytics.setCustomKey(keyName, value)
+//        Firebase.crashlytics.setCustomKey(keyName, value)
     }
 
     suspend fun getShoutLog(): String = withContext(Dispatchers.IO) {
@@ -54,7 +52,6 @@ class LoggingUtils(val context: Context) {
         } catch (e: java.io.FileNotFoundException) {
             log.append("No local logs found.").append(newLine)
         } catch (e: Exception) {
-            com.google.firebase.Firebase.crashlytics.recordException(e)
             log.append("Error reading logs: ${e.message}").append(newLine)
         }
 

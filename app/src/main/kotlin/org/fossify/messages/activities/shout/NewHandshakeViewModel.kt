@@ -26,10 +26,10 @@ import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.ratchets.Ratchets
 import org.gisa.shout.services.content.handlers.IncomingHandshakeMessagesUtils
-import org.gisa.shout.services.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
-import org.gisa.shout.services.content.handlers.ShoutHandshakeAction
 import org.gisa.shout.services.session.ShoutSessionUtils
+import org.gisa.shout.utils.content.handlers.OutgoingHandshakeUtils
+import org.gisa.shout.utils.content.handlers.ShoutHandshakeAction
 import kotlin.math.ceil
 
 

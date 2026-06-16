@@ -2,9 +2,9 @@ package org.gisa.shout.utils.codec.models
 
 import org.gisa.shout.Constants.IDENTIFIER_BYTE_LENGTH
 import org.gisa.shout.Constants.PUBLIC_KEY_BYTE_LENGTH
+import org.gisa.shout.services.content.handlers.HANDSHAKE_DECLARATION_BYTE
+import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 import org.gisa.shout.utils.content.handlers.EncodableShoutMessage
-import org.gisa.shout.utils.content.handlers.HANDSHAKE_DECLARATION_BYTE
-import org.gisa.shout.utils.content.handlers.ShoutHandshakeCode
 import org.operatorfoundation.madh.Curve25519PublicKey
 import org.operatorfoundation.madh.SessionIdentifier
 

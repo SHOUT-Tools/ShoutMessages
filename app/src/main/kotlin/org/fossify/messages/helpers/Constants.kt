@@ -1,7 +1,6 @@
 package org.fossify.messages.helpers
 
 import android.util.Log
-import com.google.common.base.Stopwatch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

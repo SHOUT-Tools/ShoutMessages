@@ -13,6 +13,7 @@ import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.sessionsDb
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
+import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
 import org.gisa.shout.utils.codec.models.ShoutEncodableHandshakeMessage
 import org.operatorfoundation.madh.SessionIdentifier
 

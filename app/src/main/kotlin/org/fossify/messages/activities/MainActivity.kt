@@ -10,14 +10,15 @@ import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
 import android.provider.Telephony
 import android.text.TextUtils
+import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.lifecycle.lifecycleScope
-import com.google.firebase.Firebase
-import com.google.firebase.crashlytics.crashlytics
+import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.fossify.commons.dialogs.PermissionRequiredDialog
 import org.fossify.commons.extensions.adjustAlpha
 import org.fossify.commons.extensions.appLaunched
@@ -90,9 +91,9 @@ import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.debugging.LoggingUtils
 import org.gisa.shout.dialogs.BottomSheetSmsDefault
 import org.gisa.shout.models.ShoutSession
-import org.gisa.shout.services.events.EventUtils
-import org.gisa.shout.services.phone.StandardizedPhoneNumberUtils
 import org.gisa.shout.services.session.ShoutSessionUtils
+import org.gisa.shout.utils.events.EventUtils
+import org.gisa.shout.utils.phone.StandardizedPhoneNumberUtils
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
@@ -149,7 +150,6 @@ class MainActivity : SimpleActivity() {
         setupOptionsMenu()
         refreshMenuItems()
 
-
         updateMaterialActivityViews(
             mainCoordinatorLayout = binding.mainCoordinator,
             nestedView = binding.conversationsList,
@@ -174,7 +174,7 @@ class MainActivity : SimpleActivity() {
         updateMenuColors()
         refreshMenuItems()
 
-        viewModel.checkForStuckSessions()
+        viewModel.catchUpOnPublicKeys()
 
         setupToolbar(
             toolbar = binding.toolbar,
@@ -316,7 +316,7 @@ class MainActivity : SimpleActivity() {
                             try {
                                 bus?.register(this)
                             } catch (e: Exception) {
-                                Firebase.crashlytics.log(e.message ?: "Error registering event bus")
+                                loggingUtils.log("Trouble setting up event bus. TODO: Deprecate")
                             }
                         }
                     } else {
@@ -562,7 +562,7 @@ class MainActivity : SimpleActivity() {
     private suspend fun handleShoutConversationClick(conversation: Conversation) {
         val session =
             viewModel.getShoutSessionForPhoneNumber(conversation.phoneNumber) ?: throw Error("Could not find shout session for conversation on main screen")
-        if (session.isStillInHandshake()) {
+        if (session.isStillInHandshake) {
             shoutSessionUtils.startOrResumeHandshakeActivity(conversation, session)
         } else {
             startChat(conversation)
@@ -814,7 +814,7 @@ class MainActivity : SimpleActivity() {
         if (isQPlus()) {
             val roleManager = getSystemService(RoleManager::class.java)
             if (roleManager == null) {
-                Firebase.crashlytics.log("No RoleManager available")
+                loggingUtils.log("No RoleManager available")
             }
             if (roleManager!!.isRoleAvailable(RoleManager.ROLE_SMS)) {
                 if (roleManager.isRoleHeld(RoleManager.ROLE_SMS)) {
@@ -824,7 +824,7 @@ class MainActivity : SimpleActivity() {
                 }
             } else {
                 toast(org.fossify.commons.R.string.unknown_error_occurred)
-                Firebase.crashlytics.log("Unknown RoleManager error occurred")
+                loggingUtils.log("Unknown RoleManager error occurred")
                 finish()
             }
         } else {

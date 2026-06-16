@@ -95,26 +95,26 @@ import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
 import org.gisa.shout.debugging.LoggingUtils
 import org.gisa.shout.handshake.Keystore
 import org.gisa.shout.models.ShoutSessionId
+import org.gisa.shout.services.content.handlers.ChatMessageUtils
+import org.gisa.shout.services.content.handlers.IncomingHandshakeMessagesUtils
+import org.gisa.shout.services.encryption.SecureStorageUtils
+import org.gisa.shout.services.sending.OutgoingShoutUtils
+import org.gisa.shout.services.session.ShoutSessionUtils
 import org.gisa.shout.utils.codec.ReassemblyUtils
 import org.gisa.shout.utils.codec.TransportEncodingUtils
 import org.gisa.shout.utils.content.handlers.DecryptedMessageUtils
 import org.gisa.shout.utils.encryption.EncryptionUtils
 import org.gisa.shout.utils.encryption.KeyHelpers
-import org.gisa.shout.utils.content.handlers.ChatMessageUtils
 import org.gisa.shout.utils.content.handlers.DataMessageUtils
 import org.gisa.shout.utils.content.handlers.ErrorMessageUtils
-import org.gisa.shout.utils.content.handlers.IncomingHandshakeMessagesUtils
 import org.gisa.shout.utils.content.handlers.OutgoingHandshakeUtils
-import org.gisa.shout.utils.encryption.SecureStorageUtils
 import org.gisa.shout.utils.events.EventUtils
 import org.gisa.shout.utils.images.ImageUtils
 import org.gisa.shout.utils.notifications.NotificationUtils
 import org.gisa.shout.utils.phone.StandardizedPhoneNumberUtils
 import org.gisa.shout.utils.retry.MissingSegmentsUtils
 import org.gisa.shout.utils.retry.ResendUtils
-import org.gisa.shout.utils.sending.OutgoingShoutUtils
 import org.gisa.shout.utils.sending.OutgoingTimeReleaseSmsSendUtils
-import org.gisa.shout.utils.session.ShoutSessionUtils
 
 val Context.config: Config
     get() = Config.newInstance(applicationContext)

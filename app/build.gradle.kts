@@ -1,5 +1,4 @@
 import com.android.sdklib.internal.avd.ColdBoot.arguments
-import com.google.firebase.appdistribution.gradle.firebaseAppDistribution
 import org.gradle.kotlin.dsl.androidTestImplementation
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
@@ -12,9 +11,6 @@ plugins {
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.detekt)
-    alias(libs.plugins.googleServices)
-    alias(libs.plugins.firebaseCrashlytics)
-    alias(libs.plugins.firebaseAppDistribution)
 }
 
 val keystorePropertiesFile: File = rootProject.file("keystore.properties")
@@ -80,7 +76,6 @@ android {
     buildTypes {
         debug {
             isMinifyEnabled = false
-            isShrinkResources = false
             applicationIdSuffix = ".debug"
             isDebuggable = true
             resValue("string", "app_name", "ShoutSMS (debug)")
@@ -96,10 +91,7 @@ android {
             if (keystorePropertiesFile.exists() || hasSigningVars()) {
                 signingConfig = signingConfigs.getByName("release")
             }
-            firebaseAppDistribution {
-                artifactType = "APK"
-            }
-        }
+         }
     }
 
     flavorDimensions.add("variants")
@@ -165,7 +157,7 @@ detekt {
 }
 
 dependencies {
-    implementation(libs.commons)
+    implementation(libs.fossify.commons)
     implementation(libs.eventbus)
     implementation(libs.indicator.fast.scroll)
     implementation(libs.android.smsmms)
@@ -207,11 +199,8 @@ dependencies {
     // Firebase
 
     // Import the Firebase BoM
-    implementation(platform(libs.firebase.bom))
 
     // Add the dependency for the Firebase SDK for Google Analytics
-    implementation(libs.firebase.analytics)
-    implementation(libs.firebase.crashlytics)
 
     implementation(libs.work.runtime)
     implementation(libs.work.runtime.ktx)

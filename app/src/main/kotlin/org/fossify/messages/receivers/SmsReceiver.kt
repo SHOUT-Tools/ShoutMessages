@@ -23,11 +23,11 @@ import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.debugging.LoggingUtils
+import org.gisa.shout.services.content.handlers.IncomingHandshakeMessagesUtils
 import org.gisa.shout.utils.codec.TransportDecodingUtils
 import org.gisa.shout.utils.codec.seemsLikeResendRequest
 import org.gisa.shout.utils.codec.seemsLikeShoutHandshake
 import org.gisa.shout.utils.codec.seemsLikeShoutMessage
-import org.gisa.shout.utils.content.handlers.IncomingHandshakeMessagesUtils
 import org.gisa.shout.utils.retry.ResendUtils
 
 class SmsReceiver : BroadcastReceiver() {

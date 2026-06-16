@@ -2,11 +2,14 @@ package org.gisa.shout.services.content.handlers
 
 import android.content.Context
 import org.fossify.messages.extensions.conversationsDB
+import org.fossify.messages.extensions.getHandshakeSubId
+import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutsDB
 import org.fossify.messages.helpers.refreshMessages
 import org.gisa.shout.models.Shout
+import org.gisa.shout.utils.content.handlers.IDecryptedContentHandler
 
 /**
  * ContentMessageUtils

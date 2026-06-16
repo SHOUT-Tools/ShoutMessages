@@ -68,8 +68,8 @@ class DecryptedMessageUtils(val context: Context) {
 
         when(category) {
             ShoutSMSCategory.CONTENT_COMPRESSED, ShoutSMSCategory.CONTENT_UNCOMPRESSED-> contentMessageUtils.handleDecryptedMessage(decryptedBytes, phoneNumber)
-            ShoutSMSCategory.HANDSHAKE -> incomingHandshakeMessageUtils.handleDecryptedMessage(decryptedBytes, phoneNumber)
-            ShoutSMSCategory.RATCHET -> { }     // TODO: Check if we can retire this enum case
+            ShoutSMSCategory.HANDSHAKE -> { throw Error("Handshake should not be handled as content category") }
+            ShoutSMSCategory.RATCHET -> { throw Error("Ratchet should not be handled as content category ") }     // TODO: Check if we can retire this enum case
             ShoutSMSCategory.ERROR -> errorMessageUtils.handleDecryptedMessage(decryptedBytes, phoneNumber)
             ShoutSMSCategory.DATA -> dataMessageUtils.handleDecryptedMessage(decryptedBytes, phoneNumber)
         }

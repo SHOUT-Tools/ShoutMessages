@@ -15,14 +15,13 @@ import org.fossify.messages.messaging.sendMessageCompat
 import org.fossify.messages.models.Attachment
 import org.gisa.shout.models.Shout
 import org.fossify.messages.models.shout.ThreadId
-import org.gisa.shout.services.codec.Ciphertext
-import org.gisa.shout.services.content.handlers.ShoutConversationRecord
-import org.gisa.shout.services.content.handlers.ShoutSMSCategory
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.toArrayList
 import org.fossify.messages.models.MessageAttachment
 import org.gisa.shout.models.ShoutSession
+import org.gisa.shout.utils.codec.Ciphertext
+import org.gisa.shout.utils.content.handlers.ShoutSMSCategory
 
 
 /**
@@ -116,7 +115,12 @@ class OutgoingShoutUtils(val context: Context) {
         // TODO: If a Shout failed to send, show in UI with, e.g., error badge and greyed-out block
 
         if (text.isNotEmpty()) {
-            insertNewShoutForSentChatMessage(text, threadId, phoneNumber, session, attachments)
+            insertNewShoutForSentChatMessage(
+                text = text,
+                standardizedPhoneNumber = phoneNumber,
+                session = session,
+                attachments = null
+            )
         }
 
         return threadId ?: 0        // TODO: Deprecate need for threadId
@@ -125,22 +129,24 @@ class OutgoingShoutUtils(val context: Context) {
 
     // If a Shout conversation has just started we may need to retrieve this
 
-    suspend fun insertNewShoutForSentChatMessage(text: String, threadId: ThreadId, standardizedPhoneNumber: String, session: ShoutSession, attachments: List<Attachment>? = null) {
+    suspend fun insertNewShoutForSentChatMessage(text: String, standardizedPhoneNumber: String, session: ShoutSession, attachments: List<Attachment>? = null) {
 
-        // TODO: Retire this legacy object class in favor of only needing the phone number.
-        val newShoutConversationRecord = ShoutConversationRecord(
-            threadId,
-            standardizedPhoneNumber,
-            session
-        )
-
-        val messageAttachment = if (attachments == null || attachments.isEmpty()) {
+         val messageAttachment = if (attachments.isNullOrEmpty()) {
             null
         } else {
             MessageAttachment(0, "image", attachments.toArrayList())
         }
 
-        val newShout = Shout.createNewShout(text, newShoutConversationRecord, null, messageAttachment, context, false)
+        require(session.id != null) { "Needed session ID "}
+
+        val newShout = Shout.createNewShout(plaintext = text,
+            phoneNumber = standardizedPhoneNumber,
+            sessionId = session.id,
+            isIncoming = false,
+            photoUri = null,
+            attachment = messageAttachment,
+            subId = context.getHandshakeSubId(standardizedPhoneNumber),
+            context = context)
         chatMessageUtils.updateDbWithNewShout(newShout) // So that the snippet updates too
     }
 
@@ -213,7 +219,7 @@ class OutgoingShoutUtils(val context: Context) {
 
         insertNewShoutForSentChatMessage(
             "Sending image in $numSegments SMS text messages.",
-            threadId, phoneNumber, session, null
+            phoneNumber, session, null
         )
 
     }
