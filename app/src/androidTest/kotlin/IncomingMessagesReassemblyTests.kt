@@ -20,8 +20,8 @@ import java.io.ByteArrayOutputStream
 @RunWith(AndroidJUnit4::class)
 class IncomingMessagesReassemblyTests {
     lateinit var context: Context
-    lateinit var reassemblyUtils: ReassemblyUtils
-    lateinit var messagePartsDb: ShoutMessageSegmentsDao
+    var reassemblyUtils: ReassemblyUtils? = null
+    var messageSegmentsDb: ShoutMessageSegmentsDao? = null
     val TEST_BUFFER_ID = 999
     val TEST_PHONE = "8056440275"
     val TEST_RES_NAME = "shout_concept"
@@ -29,29 +29,29 @@ class IncomingMessagesReassemblyTests {
     @Before
     fun setup() {
         reassemblyUtils = ReassemblyUtils(context)
-        messagePartsDb = context.shoutMessageSegmentsDb
-        messagePartsDb.deleteIncomingMessageSegments(TEST_BUFFER_ID)
+        messageSegmentsDb = context.shoutMessageSegmentsDb
+        messageSegmentsDb!!.deleteIncomingMessageSegments(TEST_BUFFER_ID)
     }
 
     @Test
     fun reassemblesMessagesFromPartsInDB() {
-        val noPartsYet = messagePartsDb.getIncomingMessageSegments(TEST_BUFFER_ID)
+        val noPartsYet = messageSegmentsDb!!.getIncomingMessageSegments(TEST_BUFFER_ID)
         Assert.assertEquals(noPartsYet.size, 0)
 
         val originalString = getLongString()
 
         Assert.assertTrue(originalString.isNotEmpty())
 
-        val chunks = reassemblyUtils.splitIntoChunks(originalString)
+        val chunks = reassemblyUtils!!.splitIntoChunks(originalString)
         val parts = processChunksIntoMessageSegments(chunks)
         for (part in parts) {
-            messagePartsDb.insertOrUpdate(part)
+            messageSegmentsDb!!.insertOrUpdate(part)
         }
-        val fetchedParts = reassemblyUtils.queryRecentPartsOfIncomingMessage(TEST_BUFFER_ID)
+        val fetchedParts = reassemblyUtils!!.queryRecentPartsOfIncomingMessage(TEST_BUFFER_ID)
 
         Assert.assertEquals(fetchedParts.size, parts.size)
 
-        val reassembledText = reassemblyUtils.reassemblePayloadStringFromParts(TEST_BUFFER_ID)
+        val reassembledText = reassemblyUtils!!.reassemblePayloadStringFromParts(TEST_BUFFER_ID)
 
         Assert.assertEquals(reassembledText, originalString)
     }
@@ -82,7 +82,7 @@ class IncomingMessagesReassemblyTests {
 
     @After
     fun tearDown() {
-        messagePartsDb.deleteIncomingMessageSegments(TEST_BUFFER_ID)
+        messageSegmentsDb!!.deleteIncomingMessageSegments(TEST_BUFFER_ID)
     }
 
 }
