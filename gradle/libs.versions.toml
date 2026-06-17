@@ -61,8 +61,10 @@ ez-vcard = "0.11.3"
 shortcut-badger = "1.1.22"
 monitor = "1.8.0"
 appcompat = "1.7.1"
-material = "1.13.0"
+material = "1.14.0"
 activity = "1.13.0"
+
+
 [libraries]
 #AndroidX
 aesandroid = { module = "com.github.OperatorFoundation:AESAndroid", version.ref = "aesandroid" }
@@ -79,9 +81,6 @@ firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "fir
 firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
 operator-ecdh = { module = "com.github.OperatorFoundation:MADHAndroid", version.ref = "madhandroid" }
 mockito-core = { module = "org.mockito:mockito-core", version.ref = "mockito-core" }
-mockito-kotlin = { module = "org.mockito:mockito-kotlin", version.ref = "mockito-kotlin" }
-mockk = { module = "io.mock:mockk", version.ref = "mockk"}
-mockk-android = { module = "io.mockk:mockk-android", version.ref = "mockk-android" }
 
 
 #Room
@@ -89,6 +88,9 @@ androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "
 androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 #Fossify
+
+
+
 
 #noinspection GlobalOptionInConsumerRules
 fossify-commons = { module = "com.github.johngoren:commons", version.ref = "commons" }

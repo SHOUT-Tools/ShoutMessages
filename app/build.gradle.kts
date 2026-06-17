@@ -176,7 +176,6 @@ dependencies {
     implementation(libs.androidx.activity)
     implementation(libs.work.runtime.ktx)
 
-
     ksp(libs.androidx.room.compiler)
 
     // Operator Foundation encryption libraries

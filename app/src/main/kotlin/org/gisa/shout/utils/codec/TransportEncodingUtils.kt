@@ -2,6 +2,7 @@ package org.gisa.shout.utils.codec
 
 import android.content.Context
 import android.util.Base64
+import androidx.core.content.edit
 import org.gisa.shout.utils.misc.Timestamp
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
@@ -23,6 +24,7 @@ import kotlin.text.chunked
  *
  */
 
+const val MAX_BUFFER_ID = 65535
 
 class TransportEncodingUtils(val context: Context) {
     private var encryptionUtils = context.encryptionUtils
@@ -93,7 +95,21 @@ class TransportEncodingUtils(val context: Context) {
     }
 
     fun getNextParentId(): ParentId {
-        return getHighestParentIdFromDB() + 1
+        val currentParentId = getParentId()
+        incrementParentId(currentParentId)
+        return currentParentId
+    }
+
+    private fun incrementParentId(fromNum: Int) {
+        val nextNum = (
+            if (fromNum + 1 > MAX_BUFFER_ID) {
+                0
+            }
+            else {
+                fromNum + 1
+            }
+        )
+        putParentId(nextNum)
     }
 
     fun estimateNumTexts(bytes: ByteArray): Int {
@@ -123,8 +139,16 @@ class TransportEncodingUtils(val context: Context) {
         }
     }
 
-    private fun getHighestParentIdFromDB(): Int {
-        return messagePartsDb.getPreviousOutgoingParentId()
+    fun putParentId(newId: Int) {
+        getSharedPreferences( "Codec_settings", Context.MODE_PRIVATE).edit {
+            putInt("_nextParentId", newId)
+            apply()
+        }
     }
+    fun getParentId() : Int {
+        return getSharedPreferences( "Codec_settings", Context.MODE_PRIVATE)
+            .getInt("_nextParentId", -1)
+    }
+
 
 }
