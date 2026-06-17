@@ -14,10 +14,6 @@ tasks.register<Delete>("clean") {
     }
 }
 
-// Source - https://stackoverflow.com/a/69930299
-// Posted by Blundell
-// Retrieved 2026-03-23, License - CC BY-SA 4.0
-
 // Test Logging
 tasks.withType<Test> {
     testLogging {

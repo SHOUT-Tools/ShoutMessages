@@ -1,6 +1,7 @@
 package org.gisa.shout.dialogs
 
 import android.app.Activity
+import android.app.Dialog
 import android.app.role.RoleManager
 import android.content.Intent
 import android.os.Bundle
@@ -9,6 +10,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import org.fossify.commons.helpers.isQPlus
 import org.fossify.messages.databinding.BottomSheetDefaultSmsBinding
@@ -25,10 +27,9 @@ class BottomSheetSmsDefault(): BottomSheetDialogFragment() {
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
-            onDefaultHasBeenSet() // Execute the success logic (e.g., askPermissions)
+            onDefaultHasBeenSet()
             dismiss()
         } else {
-            // If the user cancels or fails, finish the host activity
             activity?.finish()
         }
     }
@@ -42,10 +43,17 @@ class BottomSheetSmsDefault(): BottomSheetDialogFragment() {
         return binding.root
     }
 
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog
+    {
+        val dialog = super.onCreateDialog(savedInstanceState) as BottomSheetDialog
+        dialog.setCanceledOnTouchOutside(false)
+        dialog.setCancelable(false)
+        return dialog
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Assign the intent logic to the click handler
         binding.buttonSetSms.setOnClickListener {
             val intent = if (isQPlus()) {
                 val roleManager = requireContext().getSystemService(RoleManager::class.java)

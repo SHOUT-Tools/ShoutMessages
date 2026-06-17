@@ -33,7 +33,7 @@ android {
 
     defaultConfig {
         namespace = "org.fossify.messages"
-        applicationId = "org.gisa.shout"
+        applicationId = "org.collaborativefutures.shout"
         minSdk = project.libs.versions.app.build.minimumSDK.get().toInt()
         targetSdk = project.libs.versions.app.build.targetSDK.get().toInt()
         versionName = project.property("VERSION_NAME").toString()
