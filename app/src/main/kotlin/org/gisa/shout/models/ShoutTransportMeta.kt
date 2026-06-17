@@ -81,7 +81,7 @@ data class ShoutTransportMeta(
         const val BEGINNING_SEGMENT_ID_POS = 5
         const val END_SEGMENT_ID_POS = 8
 
-        fun fromBody(body: String, prefixLength: Int): ShoutTransportMeta? {
+        fun decodedFromBody(body: String, prefixLength: Int): ShoutTransportMeta? {
             val transportPrefix = body.take(prefixLength)
             val decoded = Base64.decode(transportPrefix, NO_WRAP)
             val ascii = String(decoded)

@@ -89,7 +89,7 @@ class OutgoingShoutUtils(val context: Context) {
         // TODO: Bundle both text and attachment into one Shout sequence. Right now we just do one or the other, text or data message.
 
         if (text.isNotEmpty()) {
-            val textAsSMSParts = transportEncodingUtils.encodeAndEncrypt(
+            val textAsSMSParts = transportEncodingUtils.encodeAndEncryptText(
                 text,
                 shoutSmsCategory,
                 phoneNumber

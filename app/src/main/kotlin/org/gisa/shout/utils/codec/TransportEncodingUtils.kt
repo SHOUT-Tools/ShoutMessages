@@ -31,7 +31,8 @@ class TransportEncodingUtils(val context: Context) {
     private var encryptionUtils = context.encryptionUtils
     private var messagePartsDb = context.shoutMessageSegmentsDb
 
-    suspend fun encodeAndEncrypt(
+
+    suspend fun encodeAndEncryptText(
         untouchedPlaintext: String,
         category: ShoutSMSCategory,
         address: String
@@ -62,6 +63,7 @@ class TransportEncodingUtils(val context: Context) {
         return sendableTexts
     }
 
+
     fun breakEncryptedBytesIntoChunks(encryptedBytes: ByteArray): List<ByteArray> {
         return encryptedBytes
             .toList()
@@ -71,12 +73,12 @@ class TransportEncodingUtils(val context: Context) {
             }
     }
 
-    fun annotateChunkedContentWithTransportMeta(encryptedChunks: List<ByteArray>, bufferId: Int): List<ByteArray> {
+    fun annotateChunkedContentWithTransportMeta(encryptedChunks: List<ByteArray>, parentMessageId: Int): List<ByteArray> {
         return encryptedChunks.mapIndexed { i, encryptedChunk ->
             val ongoingStatus = getOngoingStatusBasedOnLastOneOrNot(i, encryptedChunks.lastIndex)
 
             val newTransportMetadata = ShoutTransportMeta(
-                parentMessageId = bufferId,
+                parentMessageId = parentMessageId,
                 segmentIndex = i,
                 ongoingStatus = ongoingStatus
             )
@@ -114,10 +116,9 @@ class TransportEncodingUtils(val context: Context) {
     }
 
     fun estimateNumTexts(bytes: ByteArray): Int {
-        val chunks = Base64
-            .encodeToString(bytes, Base64.NO_WRAP)
-            .chunked(MAX_CONTENT_BYTES_PER_PART)
-        return chunks.size + 1
+        val encrypted = encryptionUtils.encryptWithDisposableCipher(bytes)
+        val chunked = breakEncryptedBytesIntoChunks(encrypted)
+        return chunked.size
     }
 
     private fun savePartsToDBForPotentialResending(smsTexts: List<String>, phoneNumber: String, parentId: BufferId) {

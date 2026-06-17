@@ -36,8 +36,8 @@ typealias SendableShoutString = String
 private val SHOUT_METADATA_REGEX = Regex("[||\\]][0-9A-F]{5}")
 private const val POS_METADATA_FINISHES = 6
 private const val POS_BODY_STARTS = 6
-private const val SHOUT_PREFIX_LENGTH = 6
-private const val SHOUT_PREFIX_LENGTH_BASE64 = 8
+private const val SHOUT_PREFIX_LENGTH = 8
+private const val SHOUT_PREFIX_LENGTH_BASE64 = 10
 private const val SHOUT_HANDSHAKE_IDENTIFIER_LENGTH = 1
 
 
@@ -83,7 +83,7 @@ class TransportDecodingUtils(private val context: Context) {
 
     suspend fun handleShoutSMS(message: Message, phoneNumber: String, threadId: ThreadId) {
         try {
-            val transportMeta = ShoutTransportMeta.fromBody(message.body, SHOUT_PREFIX_LENGTH) ?: throw Exception("Could not retrieve transport meta from SMS message body.")
+            val transportMeta = ShoutTransportMeta.decodedFromBody(message.body, SHOUT_PREFIX_LENGTH) ?: throw Exception("Could not retrieve transport meta from SMS message body.")
             val messagePayload = getMessagePayloadFromBody(message.body)
             val newMessageSegment = createMessageSegment(transportMeta, messagePayload, phoneNumber) ?: throw Exception("Trouble creating a message part")
 
