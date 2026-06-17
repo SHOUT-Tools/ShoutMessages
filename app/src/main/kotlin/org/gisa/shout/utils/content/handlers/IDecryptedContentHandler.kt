@@ -1,8 +1,5 @@
 package org.gisa.shout.utils.content.handlers
 
-import org.fossify.messages.models.shout.ThreadId
-import org.gisa.shout.models.ShoutSession
-
 
 interface IDecryptedContentHandler {
 

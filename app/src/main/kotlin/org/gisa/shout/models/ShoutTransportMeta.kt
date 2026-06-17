@@ -1,4 +1,4 @@
-package org.fossify.messages.models.shout
+package org.gisa.shout.models
 
 import android.os.Build
 import android.util.Base64
@@ -6,6 +6,7 @@ import android.util.Base64.NO_WRAP
 import org.gisa.shout.Constants
 import org.gisa.shout.utils.misc.UtilsMisc.toHexStringWith
 import org.gisa.shout.utils.codec.BufferId
+import org.gisa.shout.utils.codec.MAX_PARENT_ID
 
 /**
  * Shout Transport-Level Metadata
@@ -30,19 +31,15 @@ enum class ShoutOngoingStatus(val value: Char) {
 
 data class ShoutTransportMeta(
     val ongoingStatus: ShoutOngoingStatus,
-    val bufferId: BufferId,
+    val parentMessageId: BufferId,
     val segmentIndex: Int = 0,
     val isResend: Boolean = false
 ) {
 
 
     init {
-        require (bufferId in 0..255)
+        require (parentMessageId in 0..MAX_PARENT_ID)
         require (segmentIndex in 0..4095)
-    }
-
-    fun concludesMessage(): Boolean {
-        return ongoingStatus == ShoutOngoingStatus.MESSAGE_CONCLUDES
     }
 
     fun prependToEncryptedString(encryptedChunk: ByteArray): ByteArray
@@ -56,7 +53,7 @@ data class ShoutTransportMeta(
 
     fun getTransportString(): String {
         val ongoingStatusChar = ongoingStatus.value
-        val bufferIdAsHex = bufferId.toHexStringWith(2)
+        val bufferIdAsHex = parentMessageId.toHexStringWith(4)
         val segmentIdAsHex = segmentIndex.toHexStringWith(3)
         val baseMetadata = "${ongoingStatusChar}${bufferIdAsHex}${segmentIdAsHex}"
         if (baseMetadata.length != BASE_METADATA_LENGTH) {
@@ -79,10 +76,10 @@ data class ShoutTransportMeta(
 
     companion object {
         const val ONGOING_STATUS_POS = 0
-        const val BEGINNING_BUFFER_ID_POS = 1
-        const val END_BUFFER_ID_POS = 3     // Remember this is exclusive!
-        const val BEGINNING_SEGMENT_ID_POS = 3
-        const val END_SEGMENT_ID_POS = 6
+        const val BEGINNING_PARENT_ID_POS = 1
+        const val END_BUFFER_ID_POS = 5
+        const val BEGINNING_SEGMENT_ID_POS = 5
+        const val END_SEGMENT_ID_POS = 8
 
         fun fromBody(body: String, prefixLength: Int): ShoutTransportMeta? {
             val transportPrefix = body.take(prefixLength)
@@ -121,7 +118,7 @@ data class ShoutTransportMeta(
         }
 
         fun getBufferIdFromBody(body: String):Int? {
-            val bufferIdString = body.substring(BEGINNING_BUFFER_ID_POS, END_BUFFER_ID_POS)
+            val bufferIdString = body.substring(BEGINNING_PARENT_ID_POS, END_BUFFER_ID_POS)
             return bufferIdString.toInt(16)
         }
 
@@ -142,9 +139,9 @@ data class ShoutTransportMeta(
     }
 
     override fun hashCode(): Int {
-        var result = bufferId
+        var result = parentMessageId
         result = 31 * result + segmentIndex
-        result = 31 * result + bufferId
+        result = 31 * result + parentMessageId
         result = 31 * result + BASE_METADATA_LENGTH
         result = 31 * result + ongoingStatus.hashCode()
         result = 31 * result + RESEND_FLAG.hashCode()

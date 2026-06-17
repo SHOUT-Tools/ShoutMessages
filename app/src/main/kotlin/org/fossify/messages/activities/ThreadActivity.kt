@@ -205,7 +205,6 @@ import java.io.OutputStream
 import kotlin.getValue
 import org.gisa.shout.models.Shout
 import org.fossify.messages.interfaces.ShoutSessionsDao
-import org.fossify.messages.models.shout.ThreadId
 import org.gisa.shout.Constants
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.handshake.HandshakeEvent

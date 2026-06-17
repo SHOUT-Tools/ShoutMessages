@@ -3,8 +3,6 @@ package org.gisa.shout.models
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import org.fossify.messages.models.shout.ShoutOngoingStatus
-import org.fossify.messages.models.shout.ShoutTransportMeta
 import org.gisa.shout.Constants
 import org.gisa.shout.MESSAGE_DIRECTION_INCOMING
 import org.gisa.shout.utils.misc.UtilsMisc
@@ -51,7 +49,7 @@ data class ShoutMessageSegment(
         val status = getStatus()
         return ShoutTransportMeta(
             ongoingStatus = status,
-            bufferId = parentId,
+            parentMessageId = parentId,
             segmentIndex = index
         )
     }

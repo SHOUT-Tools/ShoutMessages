@@ -104,17 +104,18 @@ object UtilsMisc {
 
     fun Int.toHexStringWith(digits: Int): String {
         val value = this
-        require (digits in 2..3)
+        require (digits in 2..4)
         val format = HexFormat {
             upperCase = true
             number {
-                removeLeadingZeros = true
+                removeLeadingZeros = false
                 minLength = digits
             }
         }
         return when(digits) {
             2 -> (value and 0xFF).toHexString(format)
             3 -> (value and 0xFFF).toHexString(format)
+            4 -> (value and 0xFFFF).toHexString(format)
             else -> (value and 0xff).toHexString(format)
         }
 

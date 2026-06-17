@@ -14,7 +14,7 @@ import org.fossify.messages.messaging.getSendMessageSettings
 import org.fossify.messages.messaging.sendMessageCompat
 import org.fossify.messages.models.Attachment
 import org.gisa.shout.models.Shout
-import org.fossify.messages.models.shout.ThreadId
+import org.gisa.shout.models.ThreadId
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.toArrayList

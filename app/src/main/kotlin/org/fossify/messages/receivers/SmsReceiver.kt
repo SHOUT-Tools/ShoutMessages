@@ -21,7 +21,7 @@ import org.fossify.messages.extensions.*
 import org.fossify.messages.helpers.ReceiverUtils.isMessageFilteredOut
 import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.Message
-import org.fossify.messages.models.shout.ThreadId
+import org.gisa.shout.models.ThreadId
 import org.gisa.shout.debugging.LoggingUtils
 import org.gisa.shout.services.content.handlers.IncomingHandshakeMessagesUtils
 import org.gisa.shout.utils.codec.TransportDecodingUtils

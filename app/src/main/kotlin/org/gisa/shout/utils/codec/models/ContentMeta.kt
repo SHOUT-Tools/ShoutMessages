@@ -32,9 +32,7 @@ class ContentMeta(val length: Int, val category: ShoutSMSCategory) {
         const val LENGTH_BYTE_POSITION = 0 // Note that in Shout 2.0 the length bytes will be variable length.
         const val PURPOSE_BYTE_POSITION = 1
 
-        // TODO: Combine multiple Shout chat, ratchet and control messages in complete encrypted string bundle
-
-        fun prependWithPlainBytes(plaintextBytes: ByteArray, category: ShoutSMSCategory): ByteArray {
+        fun prependPlainBytesWithMetaBytes(plaintextBytes: ByteArray, category: ShoutSMSCategory): ByteArray {
             val lengthOfPlaintextBytes = plaintextBytes.size
             val metaBytes = ContentMeta(lengthOfPlaintextBytes, category).encode()
             return metaBytes + plaintextBytes

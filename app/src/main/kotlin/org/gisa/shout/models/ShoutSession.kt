@@ -4,7 +4,6 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import org.fossify.messages.activities.shout.RETRY_BUTTONS_ENABLED
-import org.fossify.messages.models.shout.ThreadId
 
 /**
  * ShoutSession

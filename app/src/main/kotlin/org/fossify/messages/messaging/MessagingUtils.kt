@@ -25,7 +25,7 @@ import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.smsSender
 import org.fossify.messages.messaging.SmsException.Companion.ERROR_PERSISTING_MESSAGE
 import org.fossify.messages.models.Attachment
-import org.fossify.messages.models.shout.ThreadId
+import org.gisa.shout.models.ThreadId
 import org.fossify.messages.receivers.MmsSentReceiver
 import org.fossify.messages.receivers.SendStatusReceiver
 

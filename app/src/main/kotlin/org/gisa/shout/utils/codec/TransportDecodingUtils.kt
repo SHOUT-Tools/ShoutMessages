@@ -15,9 +15,9 @@ import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutMessageBufferDB
 import org.fossify.messages.models.Message
-import org.fossify.messages.models.shout.ShoutOngoingStatus
-import org.fossify.messages.models.shout.ShoutTransportMeta
-import org.fossify.messages.models.shout.ThreadId
+import org.gisa.shout.models.ShoutOngoingStatus
+import org.gisa.shout.models.ShoutTransportMeta
+import org.gisa.shout.models.ThreadId
 import org.gisa.shout.MESSAGE_DIRECTION_INCOMING
 import org.gisa.shout.models.ShoutIncomingMessageBuffer
 import org.gisa.shout.models.ShoutMessageCompletionStatus
@@ -145,8 +145,8 @@ class TransportDecodingUtils(private val context: Context) {
 
     private suspend fun decodeMessageUsingShoutTransportMeta(meta: ShoutTransportMeta, phoneNumber: String, sessionId: ShoutSessionId?, threadId: ThreadId) {
         try {
-            val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.bufferId) ?: throw Error("Could not reassemble string")
-            deletePartsWeUsedToAssemblePayload(meta.bufferId)
+            val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.parentMessageId) ?: throw Error("Could not reassemble string")
+            deletePartsWeUsedToAssemblePayload(meta.parentMessageId)
 
             require(sessionId != null) { "We received an encrypted message but had no session ID available to decrypt with" }
 
@@ -197,7 +197,7 @@ class TransportDecodingUtils(private val context: Context) {
     }
 
     fun createMessageSegment(transportMeta: ShoutTransportMeta, payloadText: String, phoneNumber: String): ShoutMessageSegment {
-        val bufferId = transportMeta.bufferId
+        val bufferId = transportMeta.parentMessageId
         val index = transportMeta.segmentIndex
         val concludesMessage = transportMeta.ongoingStatus == ShoutOngoingStatus.MESSAGE_CONCLUDES
 

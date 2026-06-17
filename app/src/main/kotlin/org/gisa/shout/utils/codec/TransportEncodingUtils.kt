@@ -6,8 +6,8 @@ import androidx.core.content.edit
 import org.gisa.shout.utils.misc.Timestamp
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
-import org.fossify.messages.models.shout.ShoutOngoingStatus
-import org.fossify.messages.models.shout.ShoutTransportMeta
+import org.gisa.shout.models.ShoutOngoingStatus
+import org.gisa.shout.models.ShoutTransportMeta
 import org.gisa.shout.Constants.MAX_CONTENT_BYTES_PER_PART
 import org.gisa.shout.MESSAGE_DIRECTION_OUTGOING
 import org.gisa.shout.models.ShoutMessageSegment
@@ -24,7 +24,8 @@ import kotlin.text.chunked
  *
  */
 
-const val MAX_BUFFER_ID = 65535
+const val MAX_PARENT_ID = 65535
+const val MIN_PARENT_ID = 0
 
 class TransportEncodingUtils(val context: Context) {
     private var encryptionUtils = context.encryptionUtils
@@ -39,12 +40,12 @@ class TransportEncodingUtils(val context: Context) {
         return encodeAndEncryptData(plainBytes, category, address)
     }
 
-    suspend fun encodeAndEncryptData(
+    fun encodeAndEncryptData(
         plainBytes: ByteArray,
         category: ShoutSMSCategory,
         phoneNumber: String
     ): List<SendableShoutString> {
-        val plainBytesWithContentMetadata = ContentMeta.prependWithPlainBytes(plainBytes, category)
+        val plainBytesWithContentMetadata = ContentMeta.prependPlainBytesWithMetaBytes(plainBytes, category)
         val plainTextMessage = PlaintextMessage(
             type = PlaintextMessageType.UNCOMPRESSED_TEXT,
             bytes = plainBytesWithContentMetadata,
@@ -52,8 +53,8 @@ class TransportEncodingUtils(val context: Context) {
         val ciphertext = encryptionUtils.encrypt(plainTextMessage, phoneNumber)
         val chunks = breakEncryptedBytesIntoChunks(ciphertext)
         val parentId = getNextParentId()
-        val phoneTextsAsBytes = annotateChunkedContentWithTransportMeta(chunks, parentId)
-        val sendableTexts = phoneTextsAsBytes.map {
+        val withTransportMeta = annotateChunkedContentWithTransportMeta(chunks, parentId)
+        val sendableTexts = withTransportMeta.map {
             Base64.encodeToString(it, Base64.NO_WRAP)
         }
 
@@ -75,7 +76,7 @@ class TransportEncodingUtils(val context: Context) {
             val ongoingStatus = getOngoingStatusBasedOnLastOneOrNot(i, encryptedChunks.lastIndex)
 
             val newTransportMetadata = ShoutTransportMeta(
-                bufferId = bufferId,
+                parentMessageId = bufferId,
                 segmentIndex = i,
                 ongoingStatus = ongoingStatus
             )
@@ -102,8 +103,8 @@ class TransportEncodingUtils(val context: Context) {
 
     private fun incrementParentId(fromNum: Int) {
         val nextNum = (
-            if (fromNum + 1 > MAX_BUFFER_ID) {
-                0
+            if (fromNum + 1 > MAX_PARENT_ID) {
+                MIN_PARENT_ID
             }
             else {
                 fromNum + 1
@@ -140,13 +141,13 @@ class TransportEncodingUtils(val context: Context) {
     }
 
     fun putParentId(newId: Int) {
-        getSharedPreferences( "Codec_settings", Context.MODE_PRIVATE).edit {
+        context.getSharedPreferences( "Codec_settings", Context.MODE_PRIVATE).edit {
             putInt("_nextParentId", newId)
             apply()
         }
     }
     fun getParentId() : Int {
-        return getSharedPreferences( "Codec_settings", Context.MODE_PRIVATE)
+        return context.getSharedPreferences( "Codec_settings", Context.MODE_PRIVATE)
             .getInt("_nextParentId", -1)
     }
 
