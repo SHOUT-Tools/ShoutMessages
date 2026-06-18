@@ -21,8 +21,8 @@ class ReassemblyUtils(val context: Context) {
     val messagePartsDb: ShoutMessageSegmentsDao = context.shoutMessageSegmentsDb
 
     // Reassembly
-    fun checkForCompletion(messageId: ParentMessageId): ShoutMessageCompletionStatus {
-        val recentParts = queryRecentPartsOfIncomingMessage(messageId)
+    fun checkForCompletion(messageId: ParentMessageId, phoneNumber: String): ShoutMessageCompletionStatus {
+        val recentParts = queryRecentPartsOfIncomingMessage(messageId, phoneNumber)
         val mostRecentPartTimestamp = recentParts.last().timestampMs
         val hasTerminal = recentParts.last().concludesMessage
 
@@ -46,14 +46,14 @@ class ReassemblyUtils(val context: Context) {
         val missingIndices = neededIndices.filter {
             !indicesActuallyReceived.contains(it)
         }
-        if (missingIndices.isEmpty()) {
-            return null
-        } else return missingIndices
+        return if (missingIndices.isEmpty()) {
+            null
+        } else missingIndices
     }
 
-    fun queryRecentPartsOfIncomingMessage(bufferId: ParentMessageId): List<ShoutMessageSegment> {
+    fun queryRecentPartsOfIncomingMessage(bufferId: ParentMessageId, phoneNumber: String): List<ShoutMessageSegment> {
         val cutoffTime = getCutoffTimeMilliseconds()
-        val parts = messagePartsDb.getIncomingMessageSegments(bufferId)
+        val parts = messagePartsDb.getIncomingMessageSegments(bufferId, phoneNumber)
         return parts.filter {
             it.timestampMs > cutoffTime
         }
@@ -65,8 +65,8 @@ class ReassemblyUtils(val context: Context) {
         return nowMs - elapsedMsSinceCutoff
     }
 
-    fun reassemblePayloadStringFromParts(bufferId: ParentMessageId): String? {
-        val chunks = queryRecentPartsOfIncomingMessage(bufferId).map {
+    fun reassemblePayloadStringFromParts(bufferId: ParentMessageId, phoneNumber: String): String? {
+        val chunks = queryRecentPartsOfIncomingMessage(bufferId, phoneNumber).map {
             it.content
         }
         return chunks.joinToString("")

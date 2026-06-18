@@ -85,7 +85,7 @@ class TransportDecodingUtils(private val context: Context) {
             val payloadBytesBase64 = Base64.encodeToString(payloadBytes, Base64.NO_WRAP)
             val newMessageSegment = createMessageSegment(transportMeta, payloadBytesBase64, phoneNumber) ?: throw Exception("Trouble creating a message part")
 
-            if (!isDuplicate(newMessageSegment)) {
+            if (!isDuplicate(newMessageSegment, phoneNumber)) {
                 messagePartsDb.insertOrUpdate(newMessageSegment)
             }
             else {
@@ -94,21 +94,14 @@ class TransportDecodingUtils(private val context: Context) {
 
             val parentId = newMessageSegment.parentId
             var completionState: ShoutMessageCompletionStatus? = null
-            var buffer: ShoutIncomingMessageBuffer? = null
-
-            if (shouldCreateMessageBuffer(newMessageSegment, phoneNumber)) {
-                buffer = createMessageBuffer(newMessageSegment)
-            }
+            val buffer: ShoutIncomingMessageBuffer? = bufferDb.getBuffer(newMessageSegment.parentId, phoneNumber)
 
             if (newMessageSegment.index > 0) {
-                buffer = bufferDb.getBuffer(newMessageSegment.parentId, phoneNumber)
                 updateMessageBufferBecauseSuccessivePartCameIn(newMessageSegment, phoneNumber)
             }
 
-            require(buffer != null) { throw Exception("Could not get needed buffer") }
-
-            if (newMessageSegment.concludesMessage || buffer.hasConcluded) {
-                completionState = getCompletionStatus(parentId)
+            if (newMessageSegment.concludesMessage || (buffer != null && buffer.hasConcluded)) {
+                completionState = getCompletionStatus(parentId, phoneNumber)
             }
 
             deleteDecodedSMSMessage(message)
@@ -137,14 +130,14 @@ class TransportDecodingUtils(private val context: Context) {
         missingSegmentsUtils.requestMissingSegments(bufferId, phoneNumber, missingIndices)
     }
 
-    private fun getCompletionStatus(bufferId: ParentMessageId): ShoutMessageCompletionStatus {
-        val completionState = reassemblyUtils.checkForCompletion(bufferId)
+    private fun getCompletionStatus(bufferId: ParentMessageId, phoneNumber: String): ShoutMessageCompletionStatus {
+        val completionState = reassemblyUtils.checkForCompletion(bufferId, phoneNumber)
         return completionState
     }
 
     private suspend fun decodeMessageUsingShoutTransportMeta(meta: ShoutTransportMeta, phoneNumber: String, sessionId: ShoutSessionId?, threadId: ThreadId) {
         try {
-            val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.parentMessageId) ?: throw Error("Could not reassemble string")
+            val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.parentMessageId, phoneNumber) ?: throw Error("Could not reassemble string")
             deletePartsWeUsedToAssemblePayload(meta.parentMessageId)
 
             require(sessionId != null) { "We received an encrypted message but had no session ID available to decrypt with" }
@@ -216,8 +209,8 @@ class TransportDecodingUtils(private val context: Context) {
         context.deleteMessage(message.id, false)
     }
 
-    suspend fun isDuplicate(newMessagePart: ShoutMessageSegment): Boolean {
-        val partWeAlreadyHave = messagePartsDb.getIncomingMessageSegment(newMessagePart.parentId, newMessagePart.index)
+    suspend fun isDuplicate(newMessagePart: ShoutMessageSegment, phoneNumber: String): Boolean {
+        val partWeAlreadyHave = messagePartsDb.getIncomingMessageSegment(newMessagePart.parentId, newMessagePart.index, phoneNumber)
         partWeAlreadyHave?.also {
             return true
         }

@@ -42,7 +42,7 @@ class ResendUtils(context: Context) {
 
        suspend fun selectDroppedPartsFromDbAndResend(resendRequest: ResendRequest, phoneNumber: String) {
         val smsTextsForResending = resendRequest.indices.mapNotNull {
-            partsDb.getIncomingMessageSegment(resendRequest.parentId, it)?.content
+            partsDb.getIncomingMessageSegment(resendRequest.parentId, it, phoneNumber)?.content
         }
         outgoingSmsQueueUtils.queueTextsForSending(smsTextsForResending, phoneNumber)
     }

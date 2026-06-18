@@ -31,7 +31,7 @@ data class ShoutMessageSegment(
     @ColumnInfo(name = "direction")
     val direction: Int = 0, // In SMS parlance, 1 is outgoing
 
-    @ColumnInfo(name = "phone")
+    @ColumnInfo(name = "phoneNumber")
     val phone: String,
 
     ) {
