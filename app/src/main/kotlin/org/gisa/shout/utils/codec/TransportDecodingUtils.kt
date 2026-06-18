@@ -37,10 +37,8 @@ const val SHOUT_PREFIX_BYTES_LENGTH = 5
 const val SHOUT_PREFIX_LENGTH_DEPRECATED = 8
 
 // TODO: Deprecate
-private val SHOUT_METADATA_REGEX = Regex("[||\\]][0-9A-F]{$SHOUT_PREFIX_LENGTH_DEPRECATED}")
 private const val POS_METADATA_FINISHES = 6
 private const val POS_BODY_STARTS = 6
-private const val SHOUT_PREFIX_LENGTH_BASE64 = 10
 private const val SHOUT_HANDSHAKE_IDENTIFIER_LENGTH = 1
 
 
@@ -62,10 +60,15 @@ fun Message.seemsLikeShoutHandshake(context: Context): Boolean {
 
 fun Message.seemsLikeShoutMessage(): Boolean {
     try {
-        val potentialHeader = body.take(SHOUT_PREFIX_LENGTH_BASE64)
-        val decodedBytes = Base64.decode(potentialHeader, NO_WRAP)
-        val decodedText = String(decodedBytes, Charsets.UTF_8)
-        return SHOUT_METADATA_REGEX.containsMatchIn(decodedText)
+        val receivedBytes = Base64.decode(this.body, Base64.NO_WRAP)
+        if (receivedBytes.count() > SHOUT_PREFIX_BYTES_LENGTH) {
+            val potentialHeader = receivedBytes.take(SHOUT_PREFIX_BYTES_LENGTH).toByteArray()
+            val potentialTransportMeta = ShoutTransportMeta.fromBytes(potentialHeader)
+            if (potentialTransportMeta != null) {
+                return true
+            }
+        }
+        return false
     }
     catch (e: Error) {
         return false
@@ -87,14 +90,13 @@ class TransportDecodingUtils(private val context: Context) {
     suspend fun handleShoutSMS(message: Message, phoneNumber: String, threadId: ThreadId) {
         try {
             val decodedFromBase64 = Base64.decode(message.body, Base64.NO_WRAP)
-            val transportBytes = decodedFromBase64.take(SHOUT_PREFIX_LENGTH_DEPRECATED).toByteArray()
-
-            // Is it all encoded in base64? It is right?
+            val transportBytes = decodedFromBase64.take(SHOUT_PREFIX_BYTES_LENGTH).toByteArray()
 
             val transportMeta = ShoutTransportMeta.fromBytes(transportBytes) ?: throw Exception("Could not retrieve transport meta from SMS message body.")
 
-            val messagePayload = getMessagePayloadFromBody(message.body)
-            val newMessageSegment = createMessageSegment(transportMeta, messagePayload, phoneNumber) ?: throw Exception("Trouble creating a message part")
+            val payloadBytes = decodedFromBase64.drop(SHOUT_PREFIX_BYTES_LENGTH).toByteArray()
+            val payloadBytesBase64 = Base64.encodeToString(payloadBytes, Base64.NO_WRAP)
+            val newMessageSegment = createMessageSegment(transportMeta, payloadBytesBase64, phoneNumber) ?: throw Exception("Trouble creating a message part")
 
             if (!isDuplicate(newMessageSegment)) {
                 messagePartsDb.insertOrUpdate(newMessageSegment)
@@ -220,10 +222,6 @@ class TransportDecodingUtils(private val context: Context) {
             phone = phoneNumber
         )
         return newPart
-    }
-
-    private fun getMessagePayloadFromBody(body: String): String {
-        return body.substring(SHOUT_PREFIX_LENGTH_BASE64)
     }
 
     suspend fun deleteDecodedSMSMessage(message: Message) {

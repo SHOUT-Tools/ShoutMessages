@@ -86,9 +86,13 @@ data class ShoutTransportMeta(
         fun fromBytes(transportBytes: ByteArray): ShoutTransportMeta? {
             try {
                 require(transportBytes.count() == SHOUT_PREFIX_BYTES_LENGTH)
+
                 val bitset = transportBytes[0].toBitset()
+
                 val signatureBit = bitset[BIT_POSITION_SHOUT_SIGNATURE]
-                require(signatureBit) { "Could not find required Shout signature to mark this as a Shout message"}
+                if (!signatureBit) {
+                    return null
+                }
 
                 val ongoingStatus = getOngoingStatusFromBitset(bitset)
                 val isResend = getResendStatusFromBitset(bitset)
