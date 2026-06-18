@@ -96,12 +96,13 @@ class TransportDecodingUtils(private val context: Context) {
             var completionState: ShoutMessageCompletionStatus? = null
             var buffer: ShoutIncomingMessageBuffer? = null
 
-            if (shouldCreateMessageBuffer(newMessageSegment)) {
+            if (shouldCreateMessageBuffer(newMessageSegment, phoneNumber)) {
                 buffer = createMessageBuffer(newMessageSegment)
             }
-            else {
-                buffer = bufferDb.getBuffer(newMessageSegment.parentId)
-                updateMessageBufferBecauseSuccessivePartCameIn(newMessageSegment)
+
+            if (newMessageSegment.index > 0) {
+                buffer = bufferDb.getBuffer(newMessageSegment.parentId, phoneNumber)
+                updateMessageBufferBecauseSuccessivePartCameIn(newMessageSegment, phoneNumber)
             }
 
             require(buffer != null) { throw Exception("Could not get needed buffer") }
@@ -119,7 +120,7 @@ class TransportDecodingUtils(private val context: Context) {
                     decodeMessageUsingShoutTransportMeta(transportMeta, phoneNumber, session?.id, threadId)
                 }
                 is ShoutMessageCompletionStatus.IncompleteFinishedWithMissingParts -> {
-                    handleIncompleteMessage(parentId, completionState.missingPartsIndices)
+                    handleIncompleteMessage(parentId, phoneNumber, completionState.missingPartsIndices)
                 }
                 is ShoutMessageCompletionStatus.IncompleteStillAwaitingFinishMarkerStatus -> return // Still waiting for remaining parts
                 else -> { return }
@@ -132,8 +133,8 @@ class TransportDecodingUtils(private val context: Context) {
         }
     }
 
-    private suspend fun handleIncompleteMessage(bufferId: ParentMessageId, missingIndices: List<Int>) {
-        missingSegmentsUtils.requestMissingSegments(bufferId, missingIndices)
+    private suspend fun handleIncompleteMessage(bufferId: ParentMessageId, phoneNumber: String ,missingIndices: List<Int>) {
+        missingSegmentsUtils.requestMissingSegments(bufferId, phoneNumber, missingIndices)
     }
 
     private fun getCompletionStatus(bufferId: ParentMessageId): ShoutMessageCompletionStatus {
@@ -171,8 +172,8 @@ class TransportDecodingUtils(private val context: Context) {
         return newBuffer
     }
 
-    private suspend fun updateMessageBufferBecauseSuccessivePartCameIn(newSegment: ShoutMessageSegment) {
-        val oldBuffer = bufferDb.getBuffer(newSegment.parentId)
+    private fun updateMessageBufferBecauseSuccessivePartCameIn(newSegment: ShoutMessageSegment, phoneNumber: String) {
+        val oldBuffer = bufferDb.getBuffer(newSegment.parentId, phoneNumber)
         oldBuffer?.also {
             it.latestPartReceivedMs = Timestamp.inMs()
             it.numPartsReceived += 1
@@ -223,8 +224,8 @@ class TransportDecodingUtils(private val context: Context) {
         return false
     }
 
-    private suspend fun shouldCreateMessageBuffer(newMessagePart: ShoutMessageSegment): Boolean {
-        val alreadyExistingMessageBuffer = bufferDb.getBuffer(newMessagePart.parentId)
+    private fun shouldCreateMessageBuffer(newMessagePart: ShoutMessageSegment, phoneNumber: String): Boolean {
+        val alreadyExistingMessageBuffer = bufferDb.getBuffer(newMessagePart.parentId, phoneNumber)
         if (alreadyExistingMessageBuffer != null) {
             return false
         }
@@ -233,6 +234,5 @@ class TransportDecodingUtils(private val context: Context) {
         }
         return false
     }
-
 
 }

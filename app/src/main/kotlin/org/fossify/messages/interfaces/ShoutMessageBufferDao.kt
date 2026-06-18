@@ -10,10 +10,10 @@ import org.gisa.shout.utils.codec.ParentMessageId
 @Dao
 interface ShoutMessageBufferDao {
     @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
-    fun insertOrUpdate(collection: ShoutIncomingMessageBuffer)
+    fun insertOrUpdate(newBuffer: ShoutIncomingMessageBuffer)
 
-    @Query("SELECT * FROM shout_message_buffers WHERE id =:id")
-    fun getBuffer(id: ParentMessageId): ShoutIncomingMessageBuffer?
+    @Query("SELECT * FROM shout_message_buffers WHERE id =:id AND phone_number = :phoneNumber")
+    fun getBuffer(id: ParentMessageId, phoneNumber: String): ShoutIncomingMessageBuffer?
 
     @Query("SELECT * FROM shout_message_buffers")
     fun getAll(): List<ShoutIncomingMessageBuffer>?
