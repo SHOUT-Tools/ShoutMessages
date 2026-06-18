@@ -15,7 +15,6 @@ import org.gisa.shout.utils.codec.models.ContentMeta
 import org.gisa.shout.utils.content.handlers.ShoutSMSCategory
 import org.operatorfoundation.ratchet.PlaintextMessage
 import org.operatorfoundation.ratchet.PlaintextMessageType
-import kotlin.text.chunked
 
 /**
  * Shout utilities class for encoding tasks, like splitting outgoing messages
@@ -121,7 +120,7 @@ class TransportEncodingUtils(val context: Context) {
         return chunked.size
     }
 
-    private fun savePartsToDBForPotentialResending(smsTexts: List<String>, phoneNumber: String, parentId: BufferId) {
+    private fun savePartsToDBForPotentialResending(smsTexts: List<String>, phoneNumber: String, parentId: ParentMessageId) {
         for (indexedText in smsTexts.withIndex()) {
             val i = indexedText.index
             val isConcludingSegment: Boolean = (i == smsTexts.count())

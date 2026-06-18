@@ -25,7 +25,7 @@ import org.gisa.shout.models.ShoutMessageSegment
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.utils.misc.Timestamp
 
-typealias BufferId = Int
+typealias ParentMessageId = Int
 typealias ParentId = Int
 
 typealias Ciphertext = String
@@ -33,10 +33,11 @@ typealias Ciphertext = String
 typealias SendableShoutString = String
 
 
-private val SHOUT_METADATA_REGEX = Regex("[||\\]][0-9A-F]{5}")
+const val SHOUT_PREFIX_BYTES_LENGTH = 5
+const val SHOUT_PREFIX_LENGTH = 8
+private val SHOUT_METADATA_REGEX = Regex("[||\\]][0-9A-F]{$SHOUT_PREFIX_LENGTH}")
 private const val POS_METADATA_FINISHES = 6
 private const val POS_BODY_STARTS = 6
-private const val SHOUT_PREFIX_LENGTH = 8
 private const val SHOUT_PREFIX_LENGTH_BASE64 = 10
 private const val SHOUT_HANDSHAKE_IDENTIFIER_LENGTH = 1
 
@@ -83,7 +84,13 @@ class TransportDecodingUtils(private val context: Context) {
 
     suspend fun handleShoutSMS(message: Message, phoneNumber: String, threadId: ThreadId) {
         try {
-            val transportMeta = ShoutTransportMeta.decodedFromBody(message.body, SHOUT_PREFIX_LENGTH) ?: throw Exception("Could not retrieve transport meta from SMS message body.")
+            val decodedFromBase64 = Base64.decode(message.body, Base64.NO_WRAP)
+            val transportBytes = decodedFromBase64.take(SHOUT_PREFIX_LENGTH).toByteArray()
+
+            // Is it all encoded in base64? It is right?
+
+            val transportMeta = ShoutTransportMeta.fromBytes(transportBytes) ?: throw Exception("Could not retrieve transport meta from SMS message body.")
+
             val messagePayload = getMessagePayloadFromBody(message.body)
             val newMessageSegment = createMessageSegment(transportMeta, messagePayload, phoneNumber) ?: throw Exception("Trouble creating a message part")
 
@@ -134,11 +141,11 @@ class TransportDecodingUtils(private val context: Context) {
         }
     }
 
-    private suspend fun handleIncompleteMessage(bufferId: BufferId, missingIndices: List<Int>) {
+    private suspend fun handleIncompleteMessage(bufferId: ParentMessageId, missingIndices: List<Int>) {
         missingSegmentsUtils.requestMissingSegments(bufferId, missingIndices)
     }
 
-    private fun getCompletionStatus(bufferId: BufferId): ShoutMessageCompletionStatus {
+    private fun getCompletionStatus(bufferId: ParentMessageId): ShoutMessageCompletionStatus {
         val completionState = reassemblyUtils.checkForCompletion(bufferId)
         return completionState
     }
@@ -188,11 +195,11 @@ class TransportDecodingUtils(private val context: Context) {
     }
 
 
-    private suspend fun deleteBufferBecauseReassemblyIsComplete(bufferId: BufferId) {
+    private suspend fun deleteBufferBecauseReassemblyIsComplete(bufferId: ParentMessageId) {
         bufferDb.deleteShoutMessageBuffer(bufferId)
     }
 
-    private fun deletePartsWeUsedToAssemblePayload(bufferId: BufferId) {
+    private fun deletePartsWeUsedToAssemblePayload(bufferId: ParentMessageId) {
         messagePartsDb.deleteIncomingMessageSegments(bufferId)
     }
 

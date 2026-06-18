@@ -102,26 +102,6 @@ object UtilsMisc {
 
     private val HEX_ARRAY = "0123456789ABCDEF".toCharArray()
 
-    fun Int.toHexStringWith(digits: Int): String {
-        val value = this
-        require (digits in 2..4)
-        val format = HexFormat {
-            upperCase = true
-            number {
-                removeLeadingZeros = false
-                minLength = digits
-            }
-        }
-        return when(digits) {
-            2 -> (value and 0xFF).toHexString(format)
-            3 -> (value and 0xFFF).toHexString(format)
-            4 -> (value and 0xFFFF).toHexString(format)
-            else -> (value and 0xff).toHexString(format)
-        }
-
-    }
-
-
     fun bytesToHex(bytes: ByteArray): String {
         val hexChars = CharArray(bytes.size * 2)
         for (j in bytes.indices) {

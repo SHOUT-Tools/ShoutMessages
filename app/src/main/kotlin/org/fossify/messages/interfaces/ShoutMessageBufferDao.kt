@@ -5,7 +5,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import org.gisa.shout.models.ShoutIncomingMessageBuffer
-import org.gisa.shout.utils.codec.BufferId
+import org.gisa.shout.utils.codec.ParentMessageId
 
 @Dao
 interface ShoutMessageBufferDao {
@@ -13,12 +13,12 @@ interface ShoutMessageBufferDao {
     fun insertOrUpdate(collection: ShoutIncomingMessageBuffer)
 
     @Query("SELECT * FROM shout_message_buffers WHERE id =:id")
-    fun getBuffer(id: BufferId): ShoutIncomingMessageBuffer?
+    fun getBuffer(id: ParentMessageId): ShoutIncomingMessageBuffer?
 
     @Query("SELECT * FROM shout_message_buffers")
     fun getAll(): List<ShoutIncomingMessageBuffer>?
 
     @Query("DELETE FROM shout_message_buffers WHERE id = :id")
-    fun deleteShoutMessageBuffer(id: BufferId)
+    fun deleteShoutMessageBuffer(id: ParentMessageId)
 
 }

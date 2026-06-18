@@ -21,7 +21,7 @@ class ReassemblyUtils(val context: Context) {
     val messagePartsDb: ShoutMessageSegmentsDao = context.shoutMessageSegmentsDb
 
     // Reassembly
-    fun checkForCompletion(messageId: BufferId): ShoutMessageCompletionStatus {
+    fun checkForCompletion(messageId: ParentMessageId): ShoutMessageCompletionStatus {
         val recentParts = queryRecentPartsOfIncomingMessage(messageId)
         val mostRecentPartTimestamp = recentParts.last().timestampMs
         val hasTerminal = recentParts.last().concludesMessage
@@ -51,7 +51,7 @@ class ReassemblyUtils(val context: Context) {
         } else return missingIndices
     }
 
-    fun queryRecentPartsOfIncomingMessage(bufferId: BufferId): List<ShoutMessageSegment> {
+    fun queryRecentPartsOfIncomingMessage(bufferId: ParentMessageId): List<ShoutMessageSegment> {
         val cutoffTime = getCutoffTimeMilliseconds()
         val parts = messagePartsDb.getIncomingMessageSegments(bufferId)
         return parts.filter {
@@ -65,7 +65,7 @@ class ReassemblyUtils(val context: Context) {
         return nowMs - elapsedMsSinceCutoff
     }
 
-    fun reassemblePayloadStringFromParts(bufferId: BufferId): String? {
+    fun reassemblePayloadStringFromParts(bufferId: ParentMessageId): String? {
         val chunks = queryRecentPartsOfIncomingMessage(bufferId).map {
             it.content
         }

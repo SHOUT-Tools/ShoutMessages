@@ -5,13 +5,13 @@ import android.util.Base64
 import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.shoutMessageBufferDB
 import org.fossify.messages.messaging.sendMessageCompat
-import org.gisa.shout.utils.codec.BufferId
+import org.gisa.shout.utils.codec.ParentMessageId
 import org.gisa.shout.utils.misc.Timestamp
 
 class MissingSegmentsUtils(val context: Context) {
     private val bufferDb = context.shoutMessageBufferDB
 
-    suspend fun requestMissingSegments(bufferId: BufferId, missingIndices: List<Int>) {
+    suspend fun requestMissingSegments(bufferId: ParentMessageId, missingIndices: List<Int>) {
         val buffer = bufferDb.getBuffer(bufferId) ?: throw Error("Could not find buffer for id $bufferId")
         updateMessageBufferWithTimeOfLatestRequest(bufferId)
 
@@ -27,7 +27,7 @@ class MissingSegmentsUtils(val context: Context) {
         return Base64.encodeToString(bytes, Base64.DEFAULT)
     }
 
-    private fun updateMessageBufferWithTimeOfLatestRequest(bufferId: BufferId) {
+    private fun updateMessageBufferWithTimeOfLatestRequest(bufferId: ParentMessageId) {
         val oldBuffer = bufferDb.getBuffer(bufferId)
         oldBuffer?.also {
             it.latestPartReceivedMs = Timestamp.inMs()

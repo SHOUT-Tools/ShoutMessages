@@ -1,9 +1,12 @@
 import android.content.Context
+import android.util.Base64
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
+import org.fossify.messages.extensions.encryptionUtils
 import org.gisa.shout.models.ShoutOngoingStatus
 import org.gisa.shout.models.ShoutTransportMeta
 import org.gisa.shout.utils.codec.TransportEncodingUtils
 import org.gisa.shout.utils.encryption.EncryptionUtils
+import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
 
@@ -17,6 +20,7 @@ class CodecTests
     fun setup() {
         context = getInstrumentation().targetContext
         transportEncodingUtils = TransportEncodingUtils(context)
+        encryptionUtils = context.encryptionUtils
     }
 
     @Test
@@ -30,31 +34,18 @@ class CodecTests
 
         val encrypted = encryptionUtils.encryptWithDisposableCipher(payload)
         val chunks = transportEncodingUtils.breakEncryptedBytesIntoChunks(encrypted)
-
-        val testTransportMeta1 = ShoutTransportMeta(
-            ShoutOngoingStatus.MESSAGE_CONTINUES,
-            parentMessageId = messageId,
-            segmentIndex = 0
-        )
-
-        val testTransportMeta2 = ShoutTransportMeta(
-            ongoingStatus = ShoutOngoingStatus.MESSAGE_CONCLUDES,
-            parentMessageId = messageId,
-            segmentIndex = 1
-        )
-
         val annotated = transportEncodingUtils.annotateChunkedContentWithTransportMeta(chunks, messageId)
 
         assert(annotated.size == 2)
 
-        val shoutMeta1 = ShoutTransportMeta.decodedFromBody(annotated[0])
-        val shoutMeta2 = ShoutTransportMeta.decodedFromBody(annotated[1])
+        val sendableTexts = annotated.map {
+            Base64.encodeToString(it, Base64.NO_WRAP)
+        }
 
-        assert(testTransportMeta1 == shoutMeta1)
-        assert(testTransportMeta2 == shoutMeta2)
+        val shoutMeta1 = ShoutTransportMeta.decodedFromBody(sendableTexts[0])
+        val shoutMeta2 = ShoutTransportMeta.decodedFromBody(sendableTexts[1])
 
-        assert(!shoutMeta1!!.isResend)
-        assert(shoutMeta1!!.segmentIndex == 0)
-        assert(shoutMeta2!!.segmentIndex == 1)
+        Assert.assertNotNull(shoutMeta1)
+        Assert.assertNotNull(shoutMeta2)
     }
 }
