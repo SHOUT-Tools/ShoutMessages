@@ -27,9 +27,6 @@ import org.gisa.shout.utils.content.handlers.ShoutSMSCategory
 /**
  * These functions add Shoutified encrypted text and data and control messages to the default sending functions in Messaging.
  *
- * TODO: For resending we should be able to save as Message Parts, right? Or is that not recreated until the resend request?
- * TODO: Compression
- * TODO: Request resends.
  */
 
 class OutgoingShoutUtils(val context: Context) {

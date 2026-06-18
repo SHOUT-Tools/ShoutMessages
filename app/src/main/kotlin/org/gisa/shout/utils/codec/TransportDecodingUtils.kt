@@ -34,21 +34,8 @@ typealias SendableShoutString = String
 
 
 const val SHOUT_PREFIX_BYTES_LENGTH = 5
-const val SHOUT_PREFIX_LENGTH_DEPRECATED = 8
-
-// TODO: Deprecate
-private const val POS_METADATA_FINISHES = 6
-private const val POS_BODY_STARTS = 6
-private const val SHOUT_HANDSHAKE_IDENTIFIER_LENGTH = 1
 
 
-/**
- * Shout Utils for common Shout decoding tasks like checking
- * completion status
- *
- *  @property context Application context providing access to DBs.
- *
- */
 
 fun Message.seemsLikeResendRequest(context: Context): Boolean {
     return context.resendUtils.isResendRequest(this.body)

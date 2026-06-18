@@ -19,8 +19,6 @@ import org.operatorfoundation.ratchet.PlaintextMessageType
 /**
  * Shout utilities class for encoding tasks, like splitting outgoing messages
  * into encrypted chunks and annotating them with metadata.
- *
- *
  */
 
 const val MAX_PARENT_ID = 65535
@@ -147,8 +145,15 @@ class TransportEncodingUtils(val context: Context) {
         }
     }
     fun getParentId() : Int {
-        return context.getSharedPreferences( "Codec_settings", Context.MODE_PRIVATE)
+        val nextParentId = context.getSharedPreferences( "Codec_settings", Context.MODE_PRIVATE)
             .getInt("_nextParentId", -1)
+        if (nextParentId == -1) {
+            putParentId(1)
+            return 0
+        }
+        else {
+            return nextParentId
+        }
     }
 
 

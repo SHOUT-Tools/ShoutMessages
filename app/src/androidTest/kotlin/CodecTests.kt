@@ -48,12 +48,6 @@ class CodecTests
         val transportMeta = ShoutTransportMeta.fromBytes(transportBytes)
 
         Assert.assertNotNull(transportMeta)
-
-//
-//        val shoutMeta1 = ShoutTransportMeta.decodedFromBody(sendableTexts[0])
-//        val shoutMeta2 = ShoutTransportMeta.decodedFromBody(sendableTexts[1])
-//
-//        Assert.assertNotNull(shoutMeta1)
-//        Assert.assertNotNull(shoutMeta2)
+        Assert.assertTrue(transportMeta!!.parentMessageId == messageId)
     }
 }

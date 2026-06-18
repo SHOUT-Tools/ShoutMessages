@@ -47,7 +47,6 @@ class BottomSheetSmsDefault(): BottomSheetDialogFragment() {
     {
         val dialog = super.onCreateDialog(savedInstanceState) as BottomSheetDialog
         dialog.setCanceledOnTouchOutside(false)
-        dialog.setCancelable(false)
         return dialog
     }
 
