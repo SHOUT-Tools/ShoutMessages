@@ -4,6 +4,7 @@ import org.fossify.commons.extensions.toInt
 import org.gisa.shout.Constants
 import org.gisa.shout.utils.codec.ParentMessageId
 import org.gisa.shout.utils.codec.MAX_PARENT_ID
+import org.gisa.shout.utils.codec.SHOUT_PREFIX_BYTES_LENGTH
 import java.nio.ByteBuffer
 import java.util.BitSet
 import kotlin.collections.forEach
@@ -21,7 +22,7 @@ typealias ThreadId = Long
 
 const val BIT_POSITION_IS_CONCLUSION = 0
 const val BIT_POSITION_IS_RESEND = 1
-const val BIT_POSITION_SHOUT_SIGNATURE = 7
+const val BIT_POSITION_SHOUT_SIGNATURE = 6
 
 
 enum class ShoutOngoingStatus {
@@ -84,6 +85,7 @@ data class ShoutTransportMeta(
 
         fun fromBytes(transportBytes: ByteArray): ShoutTransportMeta? {
             try {
+                require(transportBytes.count() == SHOUT_PREFIX_BYTES_LENGTH)
                 val bitset = transportBytes[0].toBitset()
                 val signatureBit = bitset[BIT_POSITION_SHOUT_SIGNATURE]
                 require(signatureBit) { "Could not find required Shout signature to mark this as a Shout message"}
@@ -101,13 +103,13 @@ data class ShoutTransportMeta(
                     transportBytes[4]
                 )
 
-                val parentMessageId = parentMessageIdBytes.toInt()
-                val segmentIndex = segmentIndexBytes.toInt()
+                val parentMessageId = parentMessageIdBytes.byteShiftedToInt()
+                val segmentIndex = segmentIndexBytes.byteShiftedToInt()
 
                 return ShoutTransportMeta(ongoingStatus, parentMessageId, segmentIndex, isResend)
             }
             catch(e: Exception) {
-                throw Exception("Invalid transport metadata")
+                throw e
             }
         }
 
@@ -144,4 +146,13 @@ fun Byte.toBitset(): BitSet {
         }
     }
     return bitset
+}
+
+fun ByteArray.byteShiftedToInt(): Int {
+    var result = 0
+    for (i in this.indices) {
+        val shift = (this.size - 1 - i) * 8
+        result = result or ((this[i].toInt() and 0xFF) shl shift)
+    }
+    return result
 }

@@ -34,8 +34,10 @@ typealias SendableShoutString = String
 
 
 const val SHOUT_PREFIX_BYTES_LENGTH = 5
-const val SHOUT_PREFIX_LENGTH = 8
-private val SHOUT_METADATA_REGEX = Regex("[||\\]][0-9A-F]{$SHOUT_PREFIX_LENGTH}")
+const val SHOUT_PREFIX_LENGTH_DEPRECATED = 8
+
+// TODO: Deprecate
+private val SHOUT_METADATA_REGEX = Regex("[||\\]][0-9A-F]{$SHOUT_PREFIX_LENGTH_DEPRECATED}")
 private const val POS_METADATA_FINISHES = 6
 private const val POS_BODY_STARTS = 6
 private const val SHOUT_PREFIX_LENGTH_BASE64 = 10
@@ -85,7 +87,7 @@ class TransportDecodingUtils(private val context: Context) {
     suspend fun handleShoutSMS(message: Message, phoneNumber: String, threadId: ThreadId) {
         try {
             val decodedFromBase64 = Base64.decode(message.body, Base64.NO_WRAP)
-            val transportBytes = decodedFromBase64.take(SHOUT_PREFIX_LENGTH).toByteArray()
+            val transportBytes = decodedFromBase64.take(SHOUT_PREFIX_LENGTH_DEPRECATED).toByteArray()
 
             // Is it all encoded in base64? It is right?
 
