@@ -3,21 +3,25 @@ package org.gisa.shout.handshake
 import android.content.Context
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import androidx.room.TypeConverter
+import androidx.room.TypeConverters
 import org.fossify.messages.databases.MessagesDatabase
 import org.gisa.shout.models.ShoutSessionId
+import org.gisa.shout.utils.encryption.KeyStoreEncryptedByteArray
 import org.operatorfoundation.madh.Curve25519KeyPair
 import org.operatorfoundation.madh.Curve25519PrivateKey
 import org.operatorfoundation.madh.Curve25519PublicKey
 
 
 @Entity
+@TypeConverters
 data class Keystore(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
     val sessionId: Long,
     val address: String,
     val publicKey: ByteArray? = null,
-    var privateKey: ByteArray? = null,
+    var privateKey: KeyStoreEncryptedByteArray? = null,
     var remotePublicKey: ByteArray? = null
 ) {
 

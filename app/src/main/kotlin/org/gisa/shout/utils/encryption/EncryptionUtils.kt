@@ -18,7 +18,7 @@ private const val SECURITY_PROVIDER = "AndroidKeyStore"
 private const val SECURITY_KEY_ALIAS = "SecurityKey"
 private const val SECURITY_KEY_LENGTH = 256
 
-private const val IV_PARAMETER_BYTE_LENGTH = 16
+private const val IV_SIZE = 16
 
 class EncryptionUtils(val context: Context) {
 
@@ -62,25 +62,32 @@ class EncryptionUtils(val context: Context) {
 
         private fun encryptPrivateKey(data: ByteArray, secretKey: SecretKey): KeyStoreEncryptedByteArray {
             val cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
-            val ivParameterSpec = IvParameterSpec(getIvByteArray())
-            cipher.init(Cipher.ENCRYPT_MODE, secretKey, ivParameterSpec)
-            return cipher.doFinal(data)
+            cipher.init(Cipher.ENCRYPT_MODE, secretKey)
+            val iv = cipher.iv
+            val cipherbytes = cipher.doFinal(data)
+
+            val combined = ByteArray(iv.size + cipherbytes.size)
+            System.arraycopy(iv, 0, combined, 0, iv.size)
+            System.arraycopy(cipherbytes, 0, combined, iv.size, cipherbytes.size)
+
+            return combined
         }
 
-        private fun decryptPrivateKey(data: KeyStoreEncryptedByteArray, secretKey: SecretKey): ByteArray {
+        private fun decryptPrivateKey(combined: KeyStoreEncryptedByteArray, secretKey: SecretKey): ByteArray {
+            val iv = ByteArray(IV_SIZE)
+            val cipherbytes = ByteArray(combined.size - iv.size)
+
+            System.arraycopy(combined, 0, iv, 0, IV_SIZE)
+            System.arraycopy(combined, IV_SIZE, cipherbytes, 0, cipherbytes.size)
+
             val cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
-            val ivParameterSpec = IvParameterSpec(getIvByteArray())
-            cipher.init(Cipher.DECRYPT_MODE, secretKey, ivParameterSpec)
-            return cipher.doFinal(data)
+            val ivSpec = IvParameterSpec(iv)
+
+            cipher.init(Cipher.DECRYPT_MODE, secretKey, ivSpec)
+            val plainbytes = cipher.doFinal(combined)
+            return plainbytes
         }
 
-
-        private fun getIvByteArray(): ByteArray {
-            // Get IV from prefs.
-            // If it's there, use that.
-            // If not, create it
-            return ByteArray(IV_PARAMETER_BYTE_LENGTH)
-        }
 
         private fun generateAESSecurityKey(): SecretKey {
             val keyGenerator = KeyGenerator.getInstance("AES")
@@ -110,7 +117,6 @@ class EncryptionUtils(val context: Context) {
             keyGenerator.init(spec)
             return keyGenerator.generateKey()
         }
-
 
     }
 
