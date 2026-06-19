@@ -1,21 +1,34 @@
 package org.gisa.shout.utils.encryption
 
 import android.content.Context
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import androidx.room.TypeConverter
 import org.gisa.shout.ratchets.Ratchets
 import org.operatorfoundation.ratchet.PlaintextMessage
+import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
 import javax.crypto.spec.IvParameterSpec
 
+typealias KeyStoreEncryptedByteArray = ByteArray
+
+private const val SECURITY_PROVIDER = "AndroidKeyStore"
+private const val SECURITY_KEY_ALIAS = "SecurityKey"
+private const val SECURITY_KEY_LENGTH = 256
+
+private const val IV_PARAMETER_BYTE_LENGTH = 16
 
 class EncryptionUtils(val context: Context) {
 
-    fun encrypt(message: PlaintextMessage, address: String): ByteArray {
+
+    fun encryptMessage(message: PlaintextMessage, address: String): ByteArray {
         val ratchet = Ratchets(context, address)
         return ratchet.forSending(message) ?: throw Exception("Payload came back null")
     }
 
-    fun decrypt(ciphertext: ByteArray, address: String): PlaintextMessage {
+    fun decryptMessage(ciphertext: ByteArray, address: String): PlaintextMessage {
         val ratchet = Ratchets(context, address)
         return ratchet.forReceiving(ciphertext) ?: throw Exception("Payload came back null")
     }
@@ -35,4 +48,71 @@ class EncryptionUtils(val context: Context) {
         return cipher.doFinal(data)
     }
 
+    class PrivateKeyConverter {
+
+        @TypeConverter
+        fun plaintextKeyToEncryptedKey(plainbytesKey: ByteArray): KeyStoreEncryptedByteArray {
+            return decryptPrivateKey(plainbytesKey, getOrCreateSecurityKey())
+        }
+
+        @TypeConverter
+        fun encryptedKeyToPlaintext(encryptedKey: KeyStoreEncryptedByteArray): ByteArray {
+            return encryptPrivateKey(encryptedKey, getOrCreateSecurityKey())
+        }
+
+        private fun encryptPrivateKey(data: ByteArray, secretKey: SecretKey): KeyStoreEncryptedByteArray {
+            val cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
+            val ivParameterSpec = IvParameterSpec(getIvByteArray())
+            cipher.init(Cipher.ENCRYPT_MODE, secretKey, ivParameterSpec)
+            return cipher.doFinal(data)
+        }
+
+        private fun decryptPrivateKey(data: KeyStoreEncryptedByteArray, secretKey: SecretKey): ByteArray {
+            val cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
+            val ivParameterSpec = IvParameterSpec(getIvByteArray())
+            cipher.init(Cipher.DECRYPT_MODE, secretKey, ivParameterSpec)
+            return cipher.doFinal(data)
+        }
+
+
+        private fun getIvByteArray(): ByteArray {
+            // Get IV from prefs.
+            // If it's there, use that.
+            // If not, create it
+            return ByteArray(IV_PARAMETER_BYTE_LENGTH)
+        }
+
+        private fun generateAESSecurityKey(): SecretKey {
+            val keyGenerator = KeyGenerator.getInstance("AES")
+            keyGenerator.init(SECURITY_KEY_LENGTH)
+            return keyGenerator.generateKey()
+        }
+
+        private fun getOrCreateSecurityKey(): SecretKey {
+            val keyStore = KeyStore.getInstance(SECURITY_PROVIDER).apply {
+                load(null)
+            }
+
+            if (keyStore.containsAlias(SECURITY_KEY_ALIAS)) {
+                return keyStore.getKey(SECURITY_KEY_ALIAS, null) as SecretKey
+            }
+
+            val keyGenerator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, SECURITY_PROVIDER)
+            val spec = KeyGenParameterSpec.Builder(
+                SECURITY_KEY_ALIAS,
+                KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
+            ).apply {
+                setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                setKeySize(SECURITY_KEY_LENGTH)
+            }.build()
+
+            keyGenerator.init(spec)
+            return keyGenerator.generateKey()
+        }
+
+
+    }
+
 }
+

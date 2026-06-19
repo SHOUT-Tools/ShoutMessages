@@ -48,7 +48,7 @@ class TransportEncodingUtils(val context: Context) {
             type = PlaintextMessageType.UNCOMPRESSED_TEXT,
             bytes = plainBytesWithContentMetadata,
         )
-        val ciphertext = encryptionUtils.encrypt(plainTextMessage, phoneNumber)
+        val ciphertext = encryptionUtils.encryptMessage(plainTextMessage, phoneNumber)
         val chunks = breakEncryptedBytesIntoChunks(ciphertext)
         val parentId = getNextParentId()
         val withTransportMeta = annotateChunkedContentWithTransportMeta(chunks, parentId)

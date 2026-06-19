@@ -38,4 +38,5 @@ class Converters {
     fun messageAttachmentToJson(messageAttachment: MessageAttachment?): String? {
         return gson.toJson(messageAttachment)
     }
+
 }

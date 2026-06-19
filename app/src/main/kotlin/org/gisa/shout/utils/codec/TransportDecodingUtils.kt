@@ -153,7 +153,7 @@ class TransportDecodingUtils(private val context: Context) {
 
     fun decryptReassembledString(completeEncryptedString: String, sessionId: ShoutSessionId, address: String): ByteArray {
         val allEncryptedBytes = Base64.decode(completeEncryptedString, NO_WRAP)
-        val decryptedBytes = encryptionUtils.decrypt(allEncryptedBytes, address)
+        val decryptedBytes = encryptionUtils.decryptMessage(allEncryptedBytes, address)
         return decryptedBytes.bytes
     }
 
