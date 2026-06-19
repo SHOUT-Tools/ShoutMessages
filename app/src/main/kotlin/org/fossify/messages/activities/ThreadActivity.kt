@@ -1463,7 +1463,6 @@ class ThreadActivity : SimpleActivity() {
 
         if (!allMessagesFetched && messages.size >= MESSAGES_LIMIT) {
             val threadLoading = ThreadLoading(generateRandomId())
-            // TODO: Reenable when we can make this work with Shout
 //            items.add(0, threadLoading)
         }
 
@@ -1517,14 +1516,12 @@ class ThreadActivity : SimpleActivity() {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "*/*"
             putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes)
-            putExtra(Constants.EXTRA_SESSION_ID, viewModel.getShoutSessionId()) // TODO: Do we need this?
+//            putExtra(Constants.EXTRA_SESSION_ID, viewModel.getShoutSessionId()) //
             launchActivityForResult(this, requestCode)
         }
     }
 
     private fun launchShoutGetContentIntent(mimeTypes: Array<String>, requestCode: Int) {
-        // TODO: Allow other mimetypes besides images.
-
         val intentPrepareImageActivity= Intent(this, PrepareImageActivity::class.java)
         intentPrepareImageActivity.putExtra(EXTRA_PHONE_NUMBER, participants.getAddresses().first())
 
@@ -2350,7 +2347,7 @@ class ThreadActivity : SimpleActivity() {
         newShouts?.let {
             shouts = it
             runOnUiThread {
-                scrollToBottom() // TODO: Depending on mode?
+                scrollToBottom()
             }
         }
         updateEstimatedNumShoutsUI()
@@ -2370,7 +2367,6 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-    // TODO: Make sure we are the same file size / # messages as during preview.
     private fun prepareShoutAttachment(processedBitmap: Bitmap) {
         try {
             val filename = getShoutImageFilename()
@@ -2383,12 +2379,11 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun getShoutImageFilename(): String {
-        return "temp.webp"   // TODO: Make dynamic
+        return "temp.webp"
     }
 
     private fun updateEstimatedNumShoutsUI() {
 //        binding.messageHolder
-        // TODO: Estimate num for text.
     }
 
     private fun isSendShoutMode(): Boolean {

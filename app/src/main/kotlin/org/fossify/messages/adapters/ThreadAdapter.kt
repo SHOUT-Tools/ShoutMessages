@@ -422,8 +422,6 @@ class ThreadAdapter(
             .transform(transformation)
 
         if (isShout) {
-            // TODO: Potentially we treat differently, as a download rather than an in-table image
-
             val encryptedAttachmentId = attachment.id
 
             CoroutineScope(Dispatchers.IO).launch {

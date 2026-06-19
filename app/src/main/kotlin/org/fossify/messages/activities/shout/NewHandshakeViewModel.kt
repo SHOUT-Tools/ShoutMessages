@@ -180,7 +180,7 @@ class NewHandshakeViewModel: ViewModel() {
             buttonAction = getButtonActionForState(state),
             primaryButtonIsVisible = getPrimaryButtonVisibilityForState(state),
             declineButtonIsVisible = getDeclineButtonVisibilityForState(state),
-            isSending = false,  // TODO: Needed?
+            isSending = false,
             hasFinished = session.isVerified,
             spinnyWheel = getSpinnyWheelState(state),
             isVerifying = (session.isVerifying),
@@ -282,10 +282,6 @@ class NewHandshakeViewModel: ViewModel() {
         val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.OFFER_PUBLIC_KEY, session.id!!, phoneNumber!!)
         outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent, isInvitingParty!!)
     }
-
-
-
-    // TODO: Localize
 
     fun updateSessionWithVerification() {
         require(sessionId != null) { "Could not find session ID to update verification state"}
@@ -405,7 +401,7 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
     private fun getSpinnyWheelState(state: ShoutSession.SessionState): Boolean {
-        return false // TODO: Improve
+        return false
     }
 
     private fun getLoadingUIState(): HandshakeUiState {
@@ -414,7 +410,7 @@ class NewHandshakeViewModel: ViewModel() {
         return HandshakeUiState(
             headline= (if (isInviter) { HEADLINE_INVITE } else { HEADLINE_ACCEPT_INVITE }),
             blurb = BLURB_LOADING,
-            progress = 0,                           // TODO: Make this resumable, it really ought to be state based
+            progress = 0,
             buttonAction = (if (isInviter) { buttonInvitationAction} else { buttonAcceptingAction }),
             primaryButtonIsVisible = true,
             isSending = false,

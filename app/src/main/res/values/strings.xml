@@ -143,7 +143,6 @@
     <string name="faq_2_text">MMS size is limited by carriers, you can try setting a smaller limit in the app settings.</string>
     <string name="faq_3_title">Does the app support scheduled messages?</string>
     <string name="faq_3_text">Yes, you can schedule messages to be sent in the future by long pressing the Send button and picking the desired date and time.</string>
-    <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
     <string name="send_many_messages_confirmation">You are about to send a private message broken up into many parts. Depending on your phone plan, this could be expensive. Are you sure?"</string>
     <string name="you_will_be_charged_for_this_sms">* You will be charged for this SMS</string>

@@ -44,11 +44,6 @@ class SmsReceiver : BroadcastReceiver() {
         this.loggingUtils = context.loggingUtils
         this.resendUtils = context.resendUtils
 
-        // TODO: Fine-tune this because it was rejecting legit SMS intents
-//        if (intent.action != "android.provider.Telephony.SMS_RECEIVED") {
-//            return
-//        }
-
         val messages = Telephony.Sms.Intents.getMessagesFromIntent(intent)
         var address = ""
         var body = ""

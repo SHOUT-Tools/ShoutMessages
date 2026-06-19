@@ -229,7 +229,6 @@ class MessagingUtils(val context: Context) {
 
 
     // Begin: Let Shout know
-    // TODO: This was an awkward technique and it seems like we can find a better way.
 
     fun getThreadIdForLastSentMessage(): ThreadId? {
         val content_uri = "content://sms/sent".toUri()

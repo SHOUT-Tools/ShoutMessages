@@ -82,7 +82,6 @@ class PrepareImageViewModel: ViewModel() {
         updatePreview()
     }
 
-    // TODO: Include after update
     fun getIsImageSelectable(): Boolean {
         return uiState.value.numMessages < Constants.MAX_MESSAGES &&
             uiState.value.originalImageUri != null
