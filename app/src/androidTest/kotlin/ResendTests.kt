@@ -22,8 +22,7 @@ import org.junit.runner.RunWith
 import org.fossify.messages.R
 import org.fossify.messages.extensions.resendUtils
 import org.fossify.messages.extensions.shoutMessageBufferDB
-import org.fossify.messages.interfaces.ShoutMessageBufferDao
-import org.gisa.shout.models.ShoutIncomingMessageBuffer
+import org.fossify.messages.interfaces.ShoutMessageReassemblyBufferDao
 import org.gisa.shout.utils.codec.ParentId
 import org.gisa.shout.utils.retry.ResendRequest
 import org.junit.After
@@ -34,7 +33,7 @@ class ResendTests {
     lateinit var context: Context
     lateinit var resendUtils: ResendUtils
     lateinit var segmentsDb: ShoutMessageSegmentsDao
-    lateinit var bufferDb: ShoutMessageBufferDao
+    lateinit var bufferDb: ShoutMessageReassemblyBufferDao
     lateinit var missingSegmentsUtils: MissingSegmentsUtils
     lateinit var transportDecodingUtils: TransportDecodingUtils
     lateinit var transportEncodingUtils: TransportEncodingUtils
@@ -65,7 +64,7 @@ class ResendTests {
     }
 
     private fun setupBobBuffer() {
-        val newBuffer = getSMSTextsDeliveringImage().first().toBuffer()
+        val newBuffer = getSMSTextsDeliveringImage().first().toReassemblyBuffer()
         bufferDb.insertOrUpdate(newBuffer)
     }
 
@@ -81,7 +80,7 @@ class ResendTests {
         val segments = chunks.mapIndexed { index, chunk ->
             ShoutMessageSegment(
                 id = 0,
-                parentId = ALICE_PARENT_ID,
+                parentMessageId = ALICE_PARENT_ID,
                 index = index,
                 concludesMessage = (index == chunks.lastIndex),
                 timestampMs = Timestamp.inMs(),
@@ -124,12 +123,12 @@ class ResendTests {
     }
 
     private fun getBufferIdAKAParentId(): ParentId {
-        return getSMSTextsDeliveringImage().first().parentId
+        return getSMSTextsDeliveringImage().first().parentMessageId
     }
 
     @Test
     fun bobDecidesWhetherBufferIsFreshEnough() {
-        val relevantBuffer = bufferDb.getBuffer(
+        val relevantBuffer = bufferDb.getBufferFromParentMessageId(
             getBufferIdAKAParentId(),
             phoneNumber = TEST_PHONE
         )

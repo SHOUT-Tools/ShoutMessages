@@ -1,3 +1,4 @@
+import android.content.Context
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import kotlinx.coroutines.test.runTest
 import org.fossify.messages.extensions.sessionsDb
@@ -5,6 +6,7 @@ import org.gisa.shout.handshake.Keystore
 import org.gisa.shout.utils.codec.TransportDecodingUtils
 import org.gisa.shout.utils.codec.TransportEncodingUtils
 import org.gisa.shout.utils.content.handlers.ShoutSMSCategory
+import org.gisa.shout.utils.encryption.ProtectablePrivateKey
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -13,7 +15,7 @@ import org.operatorfoundation.madh.MADH
 
 
 class EncryptedMessagingTests {
-    val context = getInstrumentation().targetContext
+    val context: Context = getInstrumentation().targetContext
     val transportEncodingUtils = TransportEncodingUtils(context)
     val transportDecodingUtils = TransportDecodingUtils(context)
     val relationshipsDb = context.sessionsDb
@@ -33,7 +35,7 @@ class EncryptedMessagingTests {
             sessionId = aliceSessionId,
             address = bobAddress,
             publicKey = aliceKeyPair.publicKey.bytes,
-            privateKey = aliceKeyPair.privateKey.bytes,
+            privateKey = ProtectablePrivateKey(aliceKeyPair.privateKey.bytes),
             remotePublicKey = bobKeyPair.publicKey.bytes
         ).save(context)
 
@@ -41,7 +43,7 @@ class EncryptedMessagingTests {
             sessionId = bobSessionId,
             address = aliceAddress,
             publicKey = bobKeyPair.publicKey.bytes,
-            privateKey = bobKeyPair.privateKey.bytes,
+            privateKey = ProtectablePrivateKey(bobKeyPair.privateKey.bytes),
             remotePublicKey = aliceKeyPair.publicKey.bytes
         ).save(context)
     }

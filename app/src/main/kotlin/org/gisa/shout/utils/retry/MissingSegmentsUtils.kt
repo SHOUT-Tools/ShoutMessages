@@ -11,9 +11,9 @@ import org.gisa.shout.utils.misc.Timestamp
 class MissingSegmentsUtils(val context: Context) {
     private val bufferDb = context.shoutMessageBufferDB
 
-    suspend fun requestMissingSegments(bufferId: ParentMessageId, phoneNumber: String, missingIndices: List<Int>) {
-        val buffer = bufferDb.getBuffer(bufferId, phoneNumber) ?: throw Error("Could not find buffer for id $bufferId")
-        updateMessageBufferWithTimeOfLatestRequest(bufferId, phoneNumber)
+    suspend fun requestMissingSegments(bufferId: Long, missingIndices: List<Int>) {
+        val buffer = bufferDb.getBufferById(bufferId)?: throw Error("Could not find buffer for id $bufferId")
+        updateMessageBufferWithTimeOfLatestRequest(bufferId)
 
         val requestSmsText = buildResendRequest(bufferId, missingIndices)
         sendResendRequest(requestSmsText, buffer.phoneNumber)
@@ -27,10 +27,9 @@ class MissingSegmentsUtils(val context: Context) {
         return Base64.encodeToString(bytes, Base64.DEFAULT)
     }
 
-    private fun updateMessageBufferWithTimeOfLatestRequest(bufferId: ParentMessageId, phoneNumber: String) {
-        val oldBuffer = bufferDb.getBuffer(bufferId, phoneNumber)
+    private fun updateMessageBufferWithTimeOfLatestRequest(bufferId: Long) {
+        val oldBuffer = bufferDb.getBufferById(bufferId)
         oldBuffer?.also {
-            it.latestPartReceivedMs = Timestamp.inMs()
 
             if (it.timeFirstRequestedResend == null) {
                 it.timeFirstRequestedResend = Timestamp.inMs()

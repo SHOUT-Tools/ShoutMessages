@@ -13,7 +13,7 @@ import org.fossify.messages.interfaces.DraftsDao
 import org.fossify.messages.interfaces.MessageAttachmentsDao
 import org.fossify.messages.interfaces.MessagesDao
 import org.fossify.messages.interfaces.ShoutAttachmentsDao
-import org.fossify.messages.interfaces.ShoutMessageBufferDao
+import org.fossify.messages.interfaces.ShoutMessageReassemblyBufferDao
 import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutsDao
@@ -30,7 +30,7 @@ import org.gisa.shout.handshake.KeystoreDAO
 import org.gisa.shout.models.Secret
 import org.gisa.shout.models.ShoutAttachment
 import org.gisa.shout.models.ShoutMessageSegment
-import org.gisa.shout.models.ShoutIncomingMessageBuffer
+import org.gisa.shout.models.ShoutMessageReassemblyBuffer
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.ratchets.RatchetsStates
 import org.gisa.shout.ratchets.RatchetsStatesDao
@@ -46,7 +46,7 @@ import org.gisa.shout.utils.encryption.KeystorePrivateKeyConverter
         Draft::class,
         ShoutAttachment::class,
         ShoutMessageSegment::class,
-        ShoutIncomingMessageBuffer::class,
+        ShoutMessageReassemblyBuffer::class,
         Shout::class,
         ShoutSession::class,
         Secret::class,
@@ -69,7 +69,7 @@ abstract class MessagesDatabase : RoomDatabase() {
 
     abstract fun ShoutMessagePartsDao(): ShoutMessageSegmentsDao
 
-    abstract fun ShoutMessageBufferDao(): ShoutMessageBufferDao
+    abstract fun ShoutMessageBufferDao(): ShoutMessageReassemblyBufferDao
 
     abstract fun AttachmentsDao(): AttachmentsDao
 

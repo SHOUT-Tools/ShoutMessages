@@ -75,7 +75,7 @@ import org.fossify.messages.interfaces.DraftsDao
 import org.fossify.messages.interfaces.MessageAttachmentsDao
 import org.fossify.messages.interfaces.MessagesDao
 import org.fossify.messages.interfaces.ShoutAttachmentsDao
-import org.fossify.messages.interfaces.ShoutMessageBufferDao
+import org.fossify.messages.interfaces.ShoutMessageReassemblyBufferDao
 import org.fossify.messages.messaging.MessagingUtils
 import org.fossify.messages.messaging.MessagingUtils.Companion.ADDRESS_SEPARATOR
 import org.gisa.shout.utils.codec.TransportDecodingUtils
@@ -145,7 +145,7 @@ val Context.shoutsDB: ShoutsDao
 val Context.shoutMessageSegmentsDb: ShoutMessageSegmentsDao
     get() = getMessagesDB().ShoutMessagePartsDao()
 
-val Context.shoutMessageBufferDB: ShoutMessageBufferDao
+val Context.shoutMessageBufferDB: ShoutMessageReassemblyBufferDao
     get() = getMessagesDB().ShoutMessageBufferDao()
 
 val Context.shoutAttachmentsDb: ShoutAttachmentsDao

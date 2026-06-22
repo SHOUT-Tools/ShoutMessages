@@ -25,10 +25,6 @@ value class ProtectablePrivateKey(val keyBytes: ByteArray): TypeConvertedPrivate
         return keyBytes
     }
 
-    fun contentEquals(other: ProtectablePrivateKey?): Boolean {
-        return keyBytes.contentEquals(other?.keyBytes)
-    }
-
     fun contentHashCode(): Int {
         return keyBytes.hashCode()
     }

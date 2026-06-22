@@ -11,6 +11,7 @@ import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.phoneNumberUtils
+import org.fossify.messages.extensions.reassemblyUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.interfaces.ShoutSessionsDao
@@ -18,6 +19,7 @@ import org.fossify.messages.models.Conversation
 import org.gisa.shout.debugging.LoggingUtils
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.services.session.ShoutSessionUtils
+import org.gisa.shout.utils.codec.ReassemblyUtils
 import org.gisa.shout.utils.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.utils.phone.StandardizedPhoneNumberUtils
 
@@ -26,6 +28,7 @@ class MainActivityViewModel: ViewModel() {
     lateinit var loggingUtils: LoggingUtils
     lateinit var outgoingHandshakeUtils: OutgoingHandshakeUtils
     lateinit var sessionUtils: ShoutSessionUtils
+    lateinit var reassemblyUtils: ReassemblyUtils
     lateinit var standardizedPhoneNumberUtils: StandardizedPhoneNumberUtils
 
 
@@ -50,13 +53,19 @@ class MainActivityViewModel: ViewModel() {
         outgoingHandshakeUtils = context.outgoingHandshakeUtils
         sessionUtils = context.shoutSessionUtils
         standardizedPhoneNumberUtils = context.phoneNumberUtils
+        reassemblyUtils = context.reassemblyUtils
 
         isReady.value = true
 
         viewModelScope.launch(Dispatchers.IO) {
-            catchUpOnPublicKeys()
+            launchMaintenanceTasks()
         }
 
+    }
+
+    private fun launchMaintenanceTasks() {
+        catchUpOnPublicKeys()
+        cleanupExpiredMessageSegments()
     }
 
     // For responding to public keys that came in while the app was asleep
@@ -68,6 +77,12 @@ class MainActivityViewModel: ViewModel() {
                 }
             }
             sessionUtils.launchSessionDaemon()
+        }
+    }
+
+    private fun cleanupExpiredMessageSegmentsO() {
+        viewModelScope.launch(Dispatchers.IO) {
+            reassemblyUtils.launchCleanupDaemon()
         }
     }
 

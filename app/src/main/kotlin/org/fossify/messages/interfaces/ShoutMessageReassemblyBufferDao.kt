@@ -1,0 +1,27 @@
+package org.fossify.messages.interfaces
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import org.gisa.shout.models.ShoutMessageReassemblyBuffer
+import org.gisa.shout.utils.codec.ParentMessageId
+
+@Dao
+interface ShoutMessageReassemblyBufferDao {
+    @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
+    fun insertOrUpdate(newBuffer: ShoutMessageReassemblyBuffer): Long?
+
+    @Query("SELECT * FROM shout_message_buffers WHERE id=:id")
+    fun getBufferById(id: Long): ShoutMessageReassemblyBuffer
+
+    @Query("SELECT * FROM shout_message_buffers WHERE parent_message_id=:parentMessageId AND phone_number = :phoneNumber")
+    fun getBufferFromParentMessageId(parentMessageId: ParentMessageId, phoneNumber: String): ShoutMessageReassemblyBuffer?
+
+    @Query("SELECT * FROM shout_message_buffers")
+    fun getAll(): List<ShoutMessageReassemblyBuffer>?
+
+    @Query("DELETE FROM shout_message_buffers WHERE id = :id")
+    fun deleteShoutMessageBuffer(id: Long)
+
+}

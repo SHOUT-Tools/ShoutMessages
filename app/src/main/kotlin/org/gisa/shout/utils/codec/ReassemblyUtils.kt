@@ -1,14 +1,21 @@
 package org.gisa.shout.utils.codec
 
 import android.content.Context
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkRequest
+import androidx.work.Worker
+import androidx.work.WorkerParameters
 import org.fossify.messages.extensions.shoutMessageBufferDB
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
-import org.fossify.messages.interfaces.ShoutMessageBufferDao
+import org.fossify.messages.interfaces.ShoutMessageReassemblyBufferDao
 import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
 import org.gisa.shout.Constants
+import org.gisa.shout.models.ShoutMessageReassemblyBuffer
 import org.gisa.shout.models.ShoutMessageCompletionStatus
 import org.gisa.shout.models.ShoutMessageSegment
 import org.gisa.shout.utils.misc.Timestamp
+import java.util.concurrent.TimeUnit
 
 /**
  * Utilities for splitting and reassembling messages, and checking completion state.
@@ -17,7 +24,7 @@ import org.gisa.shout.utils.misc.Timestamp
  */
 
 class ReassemblyUtils(val context: Context) {
-    val messageBufferDb: ShoutMessageBufferDao = context.shoutMessageBufferDB
+    val messageBufferDb: ShoutMessageReassemblyBufferDao = context.shoutMessageBufferDB
     val messagePartsDb: ShoutMessageSegmentsDao = context.shoutMessageSegmentsDb
 
     // Reassembly
@@ -51,9 +58,9 @@ class ReassemblyUtils(val context: Context) {
         } else missingIndices
     }
 
-    fun queryRecentPartsOfIncomingMessage(bufferId: ParentMessageId, phoneNumber: String): List<ShoutMessageSegment> {
+    fun queryRecentPartsOfIncomingMessage(parentMessageId: ParentMessageId, phoneNumber: String): List<ShoutMessageSegment> {
         val cutoffTime = getCutoffTimeMilliseconds()
-        val parts = messagePartsDb.getIncomingMessageSegments(bufferId, phoneNumber)
+        val parts = messagePartsDb.getIncomingMessageSegments(parentMessageId, phoneNumber)
         return parts.filter {
             it.timestampMs > cutoffTime
         }
@@ -77,6 +84,40 @@ class ReassemblyUtils(val context: Context) {
 
     fun splitIntoChunks(text: String): List<String> {
         return text.chunked(Constants.ENCODED_SMS_SPLIT_LEN)
+    }
+
+    // Cleanup
+
+    fun launchCleanupDaemon() {
+        val periodicDaemonRequest: WorkRequest =
+            PeriodicWorkRequestBuilder<CleanupDaemon>(
+                repeatInterval = 5,
+                repeatIntervalTimeUnit = TimeUnit.MINUTES
+            )
+            .build()
+
+            WorkManager.getInstance(context)
+                .enqueue(periodicDaemonRequest)
+    }
+
+    class CleanupDaemon(val appContext: Context, workerParams: WorkerParameters): Worker(appContext, workerParams)  {
+        override fun doWork(): Result {
+            cleanupExpiredSegmentsAndBuffers()
+            return Result.success()
+        }
+
+        private fun cleanupExpiredSegmentsAndBuffers() {
+            appContext.shoutMessageBufferDB.getAll()?.forEach {
+                deleteBufferAndPartsIfExpired(it)
+            }
+        }
+
+        private fun deleteBufferAndPartsIfExpired(buffer: ShoutMessageReassemblyBuffer) {
+            if (buffer.startedTooLongAgo && buffer.hasntUpdatedInTooLong) {
+                appContext.shoutMessageBufferDB.deleteShoutMessageBuffer(buffer.id)
+            }
+        }
+
     }
 
 }

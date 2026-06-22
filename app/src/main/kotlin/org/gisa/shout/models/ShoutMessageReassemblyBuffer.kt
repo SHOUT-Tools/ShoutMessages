@@ -4,52 +4,47 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import org.gisa.shout.Constants.RESEND_AFTER_SECS
+import org.gisa.shout.utils.codec.ParentMessageId
 import org.gisa.shout.utils.misc.Timestamp
 
 
-// If any of these is found in the DB, we continue attempting completion.
 
-// The presence in the DB also allows a placeholder if a message has not finished coming in.
+const val CREATED_TOO_MANY_SECONDS_AGO = 1000
+const val UPDATED_TOO_MANY_SECONDS_AGO = 120
 
-
-// Clarify seconds vs. milliseconds...
-
-
-
-const val MAX_SECONDS_SINCE_LATEST_PART = 120
 
 @Entity(tableName = "shout_message_buffers")
-data class ShoutIncomingMessageBuffer(
-    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+data class ShoutMessageReassemblyBuffer(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo("parent_message_id") var parentMessageId: ParentMessageId,
     @ColumnInfo(name="phone_number") var phoneNumber: String,
     @ColumnInfo(name="num_total_parts") var numTotalParts: Int? = null,     // For UI
     @ColumnInfo(name="num_parts_received") var numPartsReceived: Int = 1,   // For UI
     @ColumnInfo("has_concluded") var hasConcluded: Boolean = false,
     @ColumnInfo(name = "time_created_ms") val createdAtMs: Long = Timestamp.inMs(),
-    @ColumnInfo(name = "time_we_last_received_part_ms") var latestPartReceivedMs: Long? = null,
+    @ColumnInfo(name = "time_we_last_received_part_ms") var latestPartReceivedMs: Long = Timestamp.inMs(),
     @ColumnInfo(name = "time_we_first_requested_resend_ms") var timeFirstRequestedResend: Long? = null,
     @ColumnInfo(name = "time_we_last_requested_resend_ms") var timeMostRecentResendRequest: Long? = null
 ) {
 
-    // The last part received was so long ago, we might give up
-    // TODO: Check ms vs. s
-
-    fun hasGoneStale(): Boolean {
-        latestPartReceivedMs?.also {
-            return Timestamp.timeElapsedSince(it) > MAX_SECONDS_SINCE_LATEST_PART
+    val startedTooLongAgo: Boolean
+        get() {
+            val secondsSinceCreation = Timestamp.inSeconds() - (createdAtMs / 1000L)
+            return secondsSinceCreation > CREATED_TOO_MANY_SECONDS_AGO
         }
-        return false
-    }
 
-    fun hasEverRequestedResend(): Boolean {
-        return this.timeFirstRequestedResend != null
-    }
+    val hasntUpdatedInTooLong: Boolean
+        get() {
+            val secondsSinceUpdate = Timestamp.inSeconds() - (latestPartReceivedMs / 1000L)
+            return secondsSinceUpdate > UPDATED_TOO_MANY_SECONDS_AGO
+        }
+
 
     fun isDueForResendRequest(): Boolean {
         // Return true if delay since first receipt is > RESEND_AFTER_SECS seconds, and we haven't yet sent
         // an (in progress?) resend request.
 
-        latestPartReceivedMs?.also {
+        latestPartReceivedMs.also {
             val secsSinceReceipt = Timestamp.timeElapsedSince(it)
             val enoughTimeHasPassedToRequestResend = (secsSinceReceipt > RESEND_AFTER_SECS)
             return enoughTimeHasPassedToRequestResend
