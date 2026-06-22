@@ -12,14 +12,9 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.IvParameterSpec
 
-private const val SECURITY_PROVIDER = "AndroidKeyStore"
-private const val SECURITY_KEY_ALIAS = "SecurityKey"
-private const val SECURITY_KEY_LENGTH = 256
 
-private const val IV_SIZE = 16
 
 class EncryptionUtils(val context: Context) {
-
 
     fun encryptMessage(message: PlaintextMessage, address: String): ByteArray {
         val ratchet = Ratchets(context, address)
@@ -46,73 +41,7 @@ class EncryptionUtils(val context: Context) {
         return cipher.doFinal(data)
     }
 
-    class PrivateKeyConverter {
 
-        @JvmInline
-        value class KeyStoreEncryptedByteArray(val key: ByteArray)
-
-        @TypeConverter
-        fun plaintextKeyToEncryptedKey(plainbytesKey: ByteArray): KeyStoreEncryptedByteArray {
-            return encryptPrivateKey(plainbytesKey, getOrCreateSecurityKey())
-        }
-
-        @TypeConverter
-        fun encryptedKeyToPlaintext(encryptedKey: KeyStoreEncryptedByteArray): ByteArray {
-            return decryptPrivateKey(encryptedKey, getOrCreateSecurityKey())
-        }
-
-        private fun encryptPrivateKey(data: ByteArray, secretKey: SecretKey): KeyStoreEncryptedByteArray {
-            val cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
-            cipher.init(Cipher.ENCRYPT_MODE, secretKey)
-            val iv = cipher.iv
-            val cipherbytes = cipher.doFinal(data)
-
-            val combined = ByteArray(iv.size + cipherbytes.size)
-            System.arraycopy(iv, 0, combined, 0, iv.size)
-            System.arraycopy(cipherbytes, 0, combined, iv.size, cipherbytes.size)
-
-            return KeyStoreEncryptedByteArray(combined)
-        }
-
-        private fun decryptPrivateKey(combined: KeyStoreEncryptedByteArray, secretKey: SecretKey): ByteArray {
-            val iv = ByteArray(IV_SIZE)
-            val cipherbytes = ByteArray(combined.key.size - iv.size)
-
-            System.arraycopy(combined, 0, iv, 0, IV_SIZE)
-            System.arraycopy(combined, IV_SIZE, cipherbytes, 0, cipherbytes.size)
-
-            val cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
-            val ivSpec = IvParameterSpec(iv)
-
-            cipher.init(Cipher.DECRYPT_MODE, secretKey, ivSpec)
-            val plainbytes = cipher.doFinal(cipherbytes)
-            return plainbytes
-        }
-
-        private fun getOrCreateSecurityKey(): SecretKey {
-            val keyStore = KeyStore.getInstance(SECURITY_PROVIDER).apply {
-                load(null)
-            }
-
-            if (keyStore.containsAlias(SECURITY_KEY_ALIAS)) {
-                return keyStore.getKey(SECURITY_KEY_ALIAS, null) as SecretKey
-            }
-
-            val keyGenerator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, SECURITY_PROVIDER)
-            val spec = KeyGenParameterSpec.Builder(
-                SECURITY_KEY_ALIAS,
-                KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
-            ).apply {
-                setBlockModes(KeyProperties.BLOCK_MODE_GCM)
-                setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-                setKeySize(SECURITY_KEY_LENGTH)
-            }.build()
-
-            keyGenerator.init(spec)
-            return keyGenerator.generateKey()
-        }
-
-    }
 
 }
 
