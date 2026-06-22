@@ -316,7 +316,7 @@ class MainActivity : SimpleActivity() {
                             try {
                                 bus?.register(this)
                             } catch (e: Exception) {
-                                loggingUtils.log("Trouble setting up event bus. TODO: Deprecate")
+                                loggingUtils.log("Trouble setting up event bus.")
                             }
                         }
                     } else {

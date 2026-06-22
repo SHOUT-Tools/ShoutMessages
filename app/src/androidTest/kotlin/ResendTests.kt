@@ -41,6 +41,8 @@ class ResendTests {
 
     val ALICE_PARENT_ID = 1
     val MISSING_SEGMENTS_INDICES = listOf(2, 4)
+    val TEST_PHONE = "+18056440275"
+
 
     @Before
     fun setup() {
@@ -127,7 +129,10 @@ class ResendTests {
 
     @Test
     fun bobDecidesWhetherBufferIsFreshEnough() {
-        val relevantBuffer = bufferDb.getBuffer(getBufferIdAKAParentId())
+        val relevantBuffer = bufferDb.getBuffer(
+            getBufferIdAKAParentId(),
+            phoneNumber = TEST_PHONE
+        )
 
         Assert.assertNotNull(relevantBuffer)
     }

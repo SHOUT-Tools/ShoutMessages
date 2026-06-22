@@ -23,19 +23,22 @@ class IncomingMessagesReassemblyTests {
     var reassemblyUtils: ReassemblyUtils? = null
     var messageSegmentsDb: ShoutMessageSegmentsDao? = null
     val TEST_BUFFER_ID = 999
-    val TEST_PHONE = "8056440275"
+    val TEST_PHONE = "+18056440275"
     val TEST_RES_NAME = "shout_concept"
 
     @Before
     fun setup() {
         reassemblyUtils = ReassemblyUtils(context)
         messageSegmentsDb = context.shoutMessageSegmentsDb
-        messageSegmentsDb!!.deleteIncomingMessageSegments(TEST_BUFFER_ID)
+        messageSegmentsDb!!.deleteIncomingMessageSegments(TEST_BUFFER_ID, TEST_PHONE)
     }
 
     @Test
     fun reassemblesMessagesFromPartsInDB() {
-        val noPartsYet = messageSegmentsDb!!.getIncomingMessageSegments(TEST_BUFFER_ID)
+        val noPartsYet = messageSegmentsDb!!.getIncomingMessageSegments(
+            TEST_BUFFER_ID,
+            phoneNumber = TEST_PHONE
+        )
         Assert.assertEquals(noPartsYet.size, 0)
 
         val originalString = getLongString()
@@ -47,11 +50,17 @@ class IncomingMessagesReassemblyTests {
         for (part in parts) {
             messageSegmentsDb!!.insertOrUpdate(part)
         }
-        val fetchedParts = reassemblyUtils!!.queryRecentPartsOfIncomingMessage(TEST_BUFFER_ID)
+        val fetchedParts = reassemblyUtils!!.queryRecentPartsOfIncomingMessage(
+            TEST_BUFFER_ID,
+            phoneNumber = TEST_PHONE
+        )
 
         Assert.assertEquals(fetchedParts.size, parts.size)
 
-        val reassembledText = reassemblyUtils!!.reassemblePayloadStringFromParts(TEST_BUFFER_ID)
+        val reassembledText = reassemblyUtils!!.reassemblePayloadStringFromParts(
+            TEST_BUFFER_ID,
+            phoneNumber = TEST_PHONE
+        )
 
         Assert.assertEquals(reassembledText, originalString)
     }
@@ -82,7 +91,7 @@ class IncomingMessagesReassemblyTests {
 
     @After
     fun tearDown() {
-        messageSegmentsDb!!.deleteIncomingMessageSegments(TEST_BUFFER_ID)
+        messageSegmentsDb!!.deleteIncomingMessageSegments(TEST_BUFFER_ID, TEST_PHONE)
     }
 
 }

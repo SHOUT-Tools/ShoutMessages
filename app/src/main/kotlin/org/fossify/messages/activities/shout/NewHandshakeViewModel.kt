@@ -464,13 +464,4 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
 
-
-    fun reinvite() {
-//      TODO. Should only be for inviter.
-//
-//        viewModelScope.launch(Dispatchers.IO) {
-//            sessionUtils?.clearOldSessionAndBeginNewOne(false, phoneNumber!!, existingSession.id, invitationHash)
-//        }
-    }
-
 }

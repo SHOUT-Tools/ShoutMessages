@@ -138,7 +138,7 @@ class TransportDecodingUtils(private val context: Context) {
     private suspend fun decodeMessageUsingShoutTransportMeta(meta: ShoutTransportMeta, phoneNumber: String, sessionId: ShoutSessionId?, threadId: ThreadId) {
         try {
             val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.parentMessageId, phoneNumber) ?: throw Error("Could not reassemble string")
-            deletePartsWeUsedToAssemblePayload(meta.parentMessageId)
+            deletePartsWeUsedToAssemblePayload(meta.parentMessageId, phoneNumber)
 
             require(sessionId != null) { "We received an encrypted message but had no session ID available to decrypt with" }
 
@@ -184,8 +184,8 @@ class TransportDecodingUtils(private val context: Context) {
         bufferDb.deleteShoutMessageBuffer(bufferId)
     }
 
-    private fun deletePartsWeUsedToAssemblePayload(bufferId: ParentMessageId) {
-        messagePartsDb.deleteIncomingMessageSegments(bufferId)
+    private fun deletePartsWeUsedToAssemblePayload(bufferId: ParentMessageId, phoneNumber: String) {
+        messagePartsDb.deleteIncomingMessageSegments(bufferId, phoneNumber)
     }
 
     fun createMessageSegment(transportMeta: ShoutTransportMeta, payloadText: String, phoneNumber: String): ShoutMessageSegment {
