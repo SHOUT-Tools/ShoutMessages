@@ -3,10 +3,9 @@ package org.gisa.shout.handshake
 import android.content.Context
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import androidx.room.TypeConverter
-import androidx.room.TypeConverters
 import org.fossify.messages.databases.MessagesDatabase
 import org.gisa.shout.models.ShoutSessionId
+import org.gisa.shout.utils.encryption.UnprotectedPrivateKey
 import org.operatorfoundation.madh.Curve25519KeyPair
 import org.operatorfoundation.madh.Curve25519PrivateKey
 import org.operatorfoundation.madh.Curve25519PublicKey
@@ -19,7 +18,7 @@ data class Keystore(
     val sessionId: Long,
     val address: String,
     val publicKey: ByteArray? = null,
-    var privateKey: ByteArray? = null,
+    var privateKey: UnprotectedPrivateKey? = null,
     var remotePublicKey: ByteArray? = null
 ) {
 
@@ -61,7 +60,9 @@ data class Keystore(
         fun computeECDH(context: Context, sessionId: ShoutSessionId, publicKey: Curve25519PublicKey): ByteArray {
             return MessagesDatabase.getInstance(context).KeystoreDAO()
                 .fetchWithPrivateKey(sessionId)?.run {
-                    ecdh(Curve25519PrivateKey(this.privateKey!!), publicKey)
+                    ecdh(Curve25519PrivateKey(
+                        this.privateKey!!.keyBytes)
+                        , publicKey)
                 } ?: throw Exception("No private key found for session $sessionId")
         }
 
@@ -109,7 +110,7 @@ data class Keystore(
         if (sessionId != other.sessionId) return false
         if (address != other.address) return false
         if (!publicKey.contentEquals(other.publicKey)) return false
-        if (!privateKey.contentEquals(other.privateKey)) return false
+        if (!privateKey?.keyBytes.contentEquals(other.privateKey?.keyBytes)) return false
         if (!remotePublicKey.contentEquals(other.remotePublicKey)) return false
 
         return true

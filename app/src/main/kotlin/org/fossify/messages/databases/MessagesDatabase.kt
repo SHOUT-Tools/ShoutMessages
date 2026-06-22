@@ -34,7 +34,7 @@ import org.gisa.shout.models.ShoutIncomingMessageBuffer
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.ratchets.RatchetsStates
 import org.gisa.shout.ratchets.RatchetsStatesDao
-import org.gisa.shout.utils.encryption.EncryptionUtils
+import org.gisa.shout.utils.encryption.KeystorePrivateKeyConverter
 
 @Database(
     entities = [
@@ -56,7 +56,7 @@ import org.gisa.shout.utils.encryption.EncryptionUtils
     version = 4
 //    autoMigrations = [AutoMigration(1, 2)]
 )
-@TypeConverters(Converters::class, EncryptionUtils.PrivateKeyConverter::class)
+@TypeConverters(Converters::class, KeystorePrivateKeyConverter::class)
 abstract class MessagesDatabase : RoomDatabase() {
 
     init {
