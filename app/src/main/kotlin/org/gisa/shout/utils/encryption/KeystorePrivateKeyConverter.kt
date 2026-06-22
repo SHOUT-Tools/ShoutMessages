@@ -7,30 +7,25 @@ import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
-import javax.crypto.spec.IvParameterSpec
+import javax.crypto.spec.GCMParameterSpec
 
 private const val SECURITY_PROVIDER = "AndroidKeyStore"
 private const val SECURITY_KEY_ALIAS = "SecurityKey"
 private const val SECURITY_KEY_LENGTH = 256
 
-private const val IV_SIZE = 16
+const val SECURITY_KEY_TRANSFORMATION = "AES/GCM/NoPadding"
+
+
+private const val IV_SIZE = 12
 
 @JvmInline
-value class ProtectedPrivateKey(val keyBytes: ByteArray): IBoxedPrivateKey {
-
-    override fun getBytes(): ByteArray {
-        return keyBytes
-    }
-}
-
-@JvmInline
-value class UnprotectedPrivateKey(val keyBytes: ByteArray): IBoxedPrivateKey {
+value class ProtectablePrivateKey(val keyBytes: ByteArray): IBoxedPrivateKey {
 
     override fun getBytes(): ByteArray {
         return keyBytes
     }
 
-    fun contentEquals(other: UnprotectedPrivateKey?): Boolean {
+    fun contentEquals(other: ProtectablePrivateKey?): Boolean {
         return keyBytes.contentEquals(other?.keyBytes)
     }
 
@@ -46,44 +41,41 @@ interface IBoxedPrivateKey {
 
 }
 
+
 class KeystorePrivateKeyConverter {
 
     @TypeConverter
-    fun plaintextKeyToEncryptedKey(plainbytesKey: UnprotectedPrivateKey): ProtectedPrivateKey {
-        return encryptPrivateKey(plainbytesKey, getOrCreateSecurityKey())
-    }
+    fun toDatabase(unprotectedKey: ProtectablePrivateKey): ByteArray {
+        val secretKey = getOrCreateSecurityKey()
 
-    @TypeConverter
-    fun encryptedKeyToPlaintext(encryptedKey: ProtectedPrivateKey): UnprotectedPrivateKey {
-        return decryptPrivateKey(encryptedKey, getOrCreateSecurityKey())
-    }
-
-    private fun encryptPrivateKey(plainbytesKey: UnprotectedPrivateKey, secretKey: SecretKey): ProtectedPrivateKey {
-        val cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
+        val cipher = Cipher.getInstance(SECURITY_KEY_TRANSFORMATION)
         cipher.init(Cipher.ENCRYPT_MODE, secretKey)
         val iv = cipher.iv
-        val cipherbytes = cipher.doFinal(plainbytesKey.keyBytes)
+        val cipherbytes = cipher.doFinal(unprotectedKey.keyBytes)
 
         val combined = ByteArray(iv.size + cipherbytes.size)
         System.arraycopy(iv, 0, combined, 0, iv.size)
         System.arraycopy(cipherbytes, 0, combined, iv.size, cipherbytes.size)
 
-        return ProtectedPrivateKey(combined)
+        return combined
     }
 
-    private fun decryptPrivateKey(combined: ProtectedPrivateKey, secretKey: SecretKey): UnprotectedPrivateKey {
+    @TypeConverter
+    fun fromDatabase(encryptedKey: ByteArray): ProtectablePrivateKey {
+        val secretKey = getOrCreateSecurityKey()
+
         val iv = ByteArray(IV_SIZE)
-        val cipherbytes = ByteArray(combined.keyBytes.size - iv.size)
+        val cipherbytes = ByteArray(encryptedKey.size - iv.size)
 
-        System.arraycopy(combined, 0, iv, 0, IV_SIZE)
-        System.arraycopy(combined, IV_SIZE, cipherbytes, 0, cipherbytes.size)
+        System.arraycopy(encryptedKey, 0, iv, 0, IV_SIZE)
+        System.arraycopy(encryptedKey, IV_SIZE, cipherbytes, 0, cipherbytes.size)
 
-        val cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
-        val ivSpec = IvParameterSpec(iv)
+        val cipher = Cipher.getInstance(SECURITY_KEY_TRANSFORMATION)
+        val ivSpec = GCMParameterSpec(128, iv)
 
         cipher.init(Cipher.DECRYPT_MODE, secretKey, ivSpec)
         val plainbytes = cipher.doFinal(cipherbytes)
-        return UnprotectedPrivateKey(plainbytes)
+        return ProtectablePrivateKey(plainbytes)
     }
 
     private fun getOrCreateSecurityKey(): SecretKey {
