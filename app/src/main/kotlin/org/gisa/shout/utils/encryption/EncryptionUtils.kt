@@ -12,8 +12,6 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.IvParameterSpec
 
-typealias KeyStoreEncryptedByteArray = ByteArray
-
 private const val SECURITY_PROVIDER = "AndroidKeyStore"
 private const val SECURITY_KEY_ALIAS = "SecurityKey"
 private const val SECURITY_KEY_LENGTH = 256
@@ -50,14 +48,17 @@ class EncryptionUtils(val context: Context) {
 
     class PrivateKeyConverter {
 
+        @JvmInline
+        value class KeyStoreEncryptedByteArray(val key: ByteArray)
+
         @TypeConverter
         fun plaintextKeyToEncryptedKey(plainbytesKey: ByteArray): KeyStoreEncryptedByteArray {
-            return decryptPrivateKey(plainbytesKey, getOrCreateSecurityKey())
+            return encryptPrivateKey(plainbytesKey, getOrCreateSecurityKey())
         }
 
         @TypeConverter
         fun encryptedKeyToPlaintext(encryptedKey: KeyStoreEncryptedByteArray): ByteArray {
-            return encryptPrivateKey(encryptedKey, getOrCreateSecurityKey())
+            return decryptPrivateKey(encryptedKey, getOrCreateSecurityKey())
         }
 
         private fun encryptPrivateKey(data: ByteArray, secretKey: SecretKey): KeyStoreEncryptedByteArray {
@@ -70,12 +71,12 @@ class EncryptionUtils(val context: Context) {
             System.arraycopy(iv, 0, combined, 0, iv.size)
             System.arraycopy(cipherbytes, 0, combined, iv.size, cipherbytes.size)
 
-            return combined
+            return KeyStoreEncryptedByteArray(combined)
         }
 
         private fun decryptPrivateKey(combined: KeyStoreEncryptedByteArray, secretKey: SecretKey): ByteArray {
             val iv = ByteArray(IV_SIZE)
-            val cipherbytes = ByteArray(combined.size - iv.size)
+            val cipherbytes = ByteArray(combined.key.size - iv.size)
 
             System.arraycopy(combined, 0, iv, 0, IV_SIZE)
             System.arraycopy(combined, IV_SIZE, cipherbytes, 0, cipherbytes.size)
@@ -84,15 +85,8 @@ class EncryptionUtils(val context: Context) {
             val ivSpec = IvParameterSpec(iv)
 
             cipher.init(Cipher.DECRYPT_MODE, secretKey, ivSpec)
-            val plainbytes = cipher.doFinal(combined)
+            val plainbytes = cipher.doFinal(cipherbytes)
             return plainbytes
-        }
-
-
-        private fun generateAESSecurityKey(): SecretKey {
-            val keyGenerator = KeyGenerator.getInstance("AES")
-            keyGenerator.init(SECURITY_KEY_LENGTH)
-            return keyGenerator.generateKey()
         }
 
         private fun getOrCreateSecurityKey(): SecretKey {
