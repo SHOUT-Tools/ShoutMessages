@@ -5,22 +5,21 @@ import android.util.Base64
 import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.shoutMessageBufferDB
 import org.fossify.messages.messaging.sendMessageCompat
-import org.gisa.shout.utils.codec.ParentMessageId
 import org.gisa.shout.utils.misc.Timestamp
 
 class MissingSegmentsUtils(val context: Context) {
     private val bufferDb = context.shoutMessageBufferDB
 
-    suspend fun requestMissingSegments(bufferId: Long, missingIndices: List<Int>) {
-        val buffer = bufferDb.getBufferById(bufferId)?: throw Error("Could not find buffer for id $bufferId")
-        updateMessageBufferWithTimeOfLatestRequest(bufferId)
+    suspend fun requestMissingSegments(messageIdentityId: Long, missingIndices: List<Int>) {
+        val buffer = bufferDb.getBufferById(messageIdentityId)?: throw Error("Could not find buffer for id $messageIdentityId")
+        updateMessageBufferWithTimeOfLatestRequest(messageIdentityId)
 
-        val requestSmsText = buildResendRequest(bufferId, missingIndices)
+        val requestSmsText = buildResendRequest(buffer.messageIdentifierId, missingIndices)
         sendResendRequest(requestSmsText, buffer.phoneNumber)
     }
 
-    fun buildResendRequest(parentId: Int, missingParts: List<Int>): String {
-        val baseResendRequest = "R|$parentId|"
+    fun buildResendRequest(messageIdentityId: Int, missingParts: List<Int>): String {
+        val baseResendRequest = "R|$messageIdentityId|"
         val segmentRequests = missingParts.joinToString { it.toString() }
         val completeResendString = "$baseResendRequest${segmentRequests}"
         val bytes = completeResendString.toByteArray(Charsets.UTF_8)

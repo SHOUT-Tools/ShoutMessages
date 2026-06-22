@@ -69,7 +69,7 @@ class IncomingMessagesReassemblyTests {
 
         return chunks.mapIndexed { i, chunk ->
             ShoutMessageSegment(
-                parentMessageId = TEST_BUFFER_ID,
+                messageIdentityId = TEST_BUFFER_ID,
                 index = i,
                 concludesMessage = ( i == chunks.lastIndex),
                 timestampMs = Timestamp.inMs(),

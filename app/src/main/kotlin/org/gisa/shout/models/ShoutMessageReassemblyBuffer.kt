@@ -4,7 +4,7 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import org.gisa.shout.Constants.RESEND_AFTER_SECS
-import org.gisa.shout.utils.codec.ParentMessageId
+import org.gisa.shout.utils.codec.MessageIdentityId
 import org.gisa.shout.utils.misc.Timestamp
 
 
@@ -16,7 +16,7 @@ const val UPDATED_TOO_MANY_SECONDS_AGO = 120
 @Entity(tableName = "shout_message_buffers")
 data class ShoutMessageReassemblyBuffer(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    @ColumnInfo("parent_message_id") var parentMessageId: ParentMessageId,
+    @ColumnInfo("message_identity_id") var messageIdentifierId: MessageIdentityId,
     @ColumnInfo(name="phone_number") var phoneNumber: String,
     @ColumnInfo(name="num_total_parts") var numTotalParts: Int? = null,     // For UI
     @ColumnInfo(name="num_parts_received") var numPartsReceived: Int = 1,   // For UI

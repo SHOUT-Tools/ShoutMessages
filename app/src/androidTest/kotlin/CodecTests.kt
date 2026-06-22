@@ -48,6 +48,6 @@ class CodecTests
         val transportMeta = ShoutTransportMeta.fromBytes(transportBytes)
 
         Assert.assertNotNull(transportMeta)
-        Assert.assertTrue(transportMeta!!.parentMessageId == messageId)
+        Assert.assertTrue(transportMeta!!.messageIdentityId == messageId)
     }
 }

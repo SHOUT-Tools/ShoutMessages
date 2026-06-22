@@ -1,14 +1,11 @@
 package org.gisa.shout.models
 
-import org.fossify.commons.extensions.toInt
-import org.gisa.shout.Constants
-import org.gisa.shout.utils.codec.ParentMessageId
+import org.gisa.shout.utils.codec.MessageIdentityId
 import org.gisa.shout.utils.codec.MAX_PARENT_ID
 import org.gisa.shout.utils.codec.SHOUT_PREFIX_BYTES_LENGTH
 import java.nio.ByteBuffer
 import java.util.BitSet
 import kotlin.collections.forEach
-import kotlin.experimental.and
 
 /**
  * Shout Transport-Level Metadata
@@ -32,13 +29,13 @@ enum class ShoutOngoingStatus {
 
 data class ShoutTransportMeta(
     val ongoingStatus: ShoutOngoingStatus,
-    val parentMessageId: ParentMessageId,
+    val messageIdentityId: MessageIdentityId,
     val segmentIndex: Int = 0,
     val isResend: Boolean = false
 ) {
 
     init {
-        require (parentMessageId in 0..MAX_PARENT_ID)
+        require (messageIdentityId in 0..MAX_PARENT_ID)
         require (segmentIndex in 0..4095)
     }
 
@@ -66,7 +63,7 @@ data class ShoutTransportMeta(
     }
 
     private fun getParentMessageIdBytes(): ByteArray {
-        return ByteBuffer.allocate(Short.SIZE_BYTES).putShort(parentMessageId.toShort()).array()
+        return ByteBuffer.allocate(Short.SIZE_BYTES).putShort(messageIdentityId.toShort()).array()
     }
 
     private fun getSegmentIndexBytes(): ByteArray {
@@ -134,8 +131,8 @@ data class ShoutTransportMeta(
     }
 
     override fun hashCode(): Int {
-        var result = parentMessageId
-        result = 31 * result + parentMessageId
+        var result = messageIdentityId
+        result = 31 * result + messageIdentityId
         result = 31 * result + segmentIndex
         return result
     }

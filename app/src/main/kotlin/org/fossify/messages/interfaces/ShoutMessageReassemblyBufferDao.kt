@@ -5,7 +5,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import org.gisa.shout.models.ShoutMessageReassemblyBuffer
-import org.gisa.shout.utils.codec.ParentMessageId
+import org.gisa.shout.utils.codec.MessageIdentityId
 
 @Dao
 interface ShoutMessageReassemblyBufferDao {
@@ -15,8 +15,8 @@ interface ShoutMessageReassemblyBufferDao {
     @Query("SELECT * FROM shout_message_buffers WHERE id=:id")
     fun getBufferById(id: Long): ShoutMessageReassemblyBuffer
 
-    @Query("SELECT * FROM shout_message_buffers WHERE parent_message_id=:parentMessageId AND phone_number = :phoneNumber")
-    fun getBufferFromParentMessageId(parentMessageId: ParentMessageId, phoneNumber: String): ShoutMessageReassemblyBuffer?
+    @Query("SELECT * FROM shout_message_buffers WHERE parent_message_id=:messageIdentityId AND phone_number = :phoneNumber")
+    fun getBufferFromParentMessageId(messageIdentityId: MessageIdentityId, phoneNumber: String): ShoutMessageReassemblyBuffer?
 
     @Query("SELECT * FROM shout_message_buffers")
     fun getAll(): List<ShoutMessageReassemblyBuffer>?

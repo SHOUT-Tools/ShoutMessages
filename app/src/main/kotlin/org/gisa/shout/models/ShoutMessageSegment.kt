@@ -26,7 +26,7 @@ data class ShoutMessageSegment(
     val id: Long = 0,
 
     @ColumnInfo(name = "parent_id")
-    val parentMessageId: Int,
+    val messageIdentityId: Int,
 
     @ColumnInfo("reassembly_buffer_id")
     var reassemblyBufferId: Long?,
@@ -55,7 +55,7 @@ data class ShoutMessageSegment(
     override fun toString(): String {
         return MessageFormat.format(
             "Part index={0}, message_id={1}, direction={2} {3}",
-            this.index, this.parentMessageId, this.printDirection(), if (this.concludesMessage) "TERMINAL" else ""
+            this.index, this.messageIdentityId, this.printDirection(), if (this.concludesMessage) "TERMINAL" else ""
         )
     }
 
@@ -63,7 +63,7 @@ data class ShoutMessageSegment(
         val status = getStatus()
         return ShoutTransportMeta(
             ongoingStatus = status,
-            parentMessageId = parentMessageId,
+            messageIdentityId = messageIdentityId,
             segmentIndex = index
         )
     }
@@ -74,7 +74,7 @@ data class ShoutMessageSegment(
     }
 
     fun primaryKey(): String {
-        return this.phone + "_" + this.parentMessageId + "_" + this.index + "_" + this.printDirection()
+        return this.phone + "_" + this.messageIdentityId + "_" + this.index + "_" + this.printDirection()
     }
 
     fun printDirection(): String {
@@ -100,7 +100,7 @@ data class ShoutMessageSegment(
     fun toReassemblyBuffer(): ShoutMessageReassemblyBuffer {
         return ShoutMessageReassemblyBuffer(
             id = 0,
-            parentMessageId = this.parentMessageId,
+            messageIdentifierId = this.messageIdentityId,
             createdAtMs = timestampMs,
             latestPartReceivedMs = timestampMs,
             phoneNumber = phone

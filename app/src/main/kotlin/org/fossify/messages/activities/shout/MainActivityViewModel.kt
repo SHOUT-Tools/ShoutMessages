@@ -80,7 +80,7 @@ class MainActivityViewModel: ViewModel() {
         }
     }
 
-    private fun cleanupExpiredMessageSegmentsO() {
+    private fun cleanupExpiredMessageSegments() {
         viewModelScope.launch(Dispatchers.IO) {
             reassemblyUtils.launchCleanupDaemon()
         }

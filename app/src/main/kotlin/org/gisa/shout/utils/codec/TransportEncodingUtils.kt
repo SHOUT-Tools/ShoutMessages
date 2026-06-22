@@ -75,7 +75,7 @@ class TransportEncodingUtils(val context: Context) {
             val ongoingStatus = getOngoingStatusBasedOnLastOneOrNot(i, encryptedChunks.lastIndex)
 
             val newTransportMetadata = ShoutTransportMeta(
-                parentMessageId = parentMessageId,
+                messageIdentityId = parentMessageId,
                 segmentIndex = i,
                 ongoingStatus = ongoingStatus
             )
@@ -118,7 +118,7 @@ class TransportEncodingUtils(val context: Context) {
         return chunked.size
     }
 
-    private fun savePartsToDBForPotentialResending(smsTexts: List<String>, phoneNumber: String, parentId: ParentMessageId) {
+    private fun savePartsToDBForPotentialResending(smsTexts: List<String>, phoneNumber: String, parentId: MessageIdentityId) {
         for (indexedText in smsTexts.withIndex()) {
             val i = indexedText.index
             val isConcludingSegment: Boolean = (i == smsTexts.count())
@@ -126,12 +126,13 @@ class TransportEncodingUtils(val context: Context) {
             val newMessagePart = ShoutMessageSegment(
                 id = 0,
                 content = indexedText.value,
-                parentMessageId = parentId,
+                messageIdentityId = parentId,
                 index = i,
                 direction = MESSAGE_DIRECTION_OUTGOING,
                 timestampMs = Timestamp.inMs(),
                 concludesMessage = isConcludingSegment,
-                phone = phoneNumber
+                phone = phoneNumber,
+                reassemblyBufferId = null
             )
 
             messagePartsDb.insertOrUpdate(newMessagePart)

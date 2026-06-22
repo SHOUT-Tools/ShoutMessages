@@ -80,7 +80,7 @@ class ResendTests {
         val segments = chunks.mapIndexed { index, chunk ->
             ShoutMessageSegment(
                 id = 0,
-                parentMessageId = ALICE_PARENT_ID,
+                messageIdentityId = ALICE_PARENT_ID,
                 index = index,
                 concludesMessage = (index == chunks.lastIndex),
                 timestampMs = Timestamp.inMs(),
@@ -117,13 +117,13 @@ class ResendTests {
 
         Assert.assertNotNull(resendRequest)
 
-        val segments = segmentsDb.getRequestedMessageSegments(resendRequest!!.parentId, resendRequest!!.indices)
+        val segments = segmentsDb.getRequestedMessageSegments(resendRequest!!.messageIdentityId, resendRequest!!.indices)
 
         Assert.assertTrue(segments.count() == 2)
     }
 
     private fun getBufferIdAKAParentId(): ParentId {
-        return getSMSTextsDeliveringImage().first().parentMessageId
+        return getSMSTextsDeliveringImage().first().messageIdentityId
     }
 
     @Test
