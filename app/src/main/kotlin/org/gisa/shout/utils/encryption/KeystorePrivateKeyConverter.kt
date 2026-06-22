@@ -19,7 +19,7 @@ const val SECURITY_KEY_TRANSFORMATION = "AES/GCM/NoPadding"
 private const val IV_SIZE = 12
 
 @JvmInline
-value class ProtectablePrivateKey(val keyBytes: ByteArray): IBoxedPrivateKey {
+value class ProtectablePrivateKey(val keyBytes: ByteArray): TypeConvertedPrivateKey {
 
     override fun getBytes(): ByteArray {
         return keyBytes
@@ -35,7 +35,7 @@ value class ProtectablePrivateKey(val keyBytes: ByteArray): IBoxedPrivateKey {
 
 }
 
-interface IBoxedPrivateKey {
+interface TypeConvertedPrivateKey {
 
     fun getBytes(): ByteArray
 

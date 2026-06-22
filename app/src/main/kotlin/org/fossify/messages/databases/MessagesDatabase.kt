@@ -53,7 +53,7 @@ import org.gisa.shout.utils.encryption.KeystorePrivateKeyConverter
         Keystore::class,
         RatchetsStates::class,
     ],
-    version = 4
+    version = 5
 //    autoMigrations = [AutoMigration(1, 2)]
 )
 @TypeConverters(Converters::class, KeystorePrivateKeyConverter::class)
