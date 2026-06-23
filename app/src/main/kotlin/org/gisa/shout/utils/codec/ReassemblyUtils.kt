@@ -30,7 +30,7 @@ class ReassemblyUtils(val context: Context) {
     // Reassembly
     fun checkForCompletion(messageId: MessageIdentityId, phoneNumber: String): ShoutMessageCompletionStatus {
         val recentParts = queryRecentPartsOfIncomingMessage(messageId, phoneNumber)
-        val mostRecentPartTimestamp = recentParts.last().timestampMs
+        val mostRecentPartTimestamp = recentParts.last().timestampArrivedMs
         val hasTerminal = recentParts.last().concludesMessage
 
         if (!hasTerminal) {
@@ -62,7 +62,7 @@ class ReassemblyUtils(val context: Context) {
         val cutoffTime = getCutoffTimeMilliseconds()
         val parts = messagePartsDb.getIncomingMessageSegments(messageIdentityId, phoneNumber)
         return parts.filter {
-            it.timestampMs > cutoffTime
+            it.timestampArrivedMs > cutoffTime
         }
     }
 
@@ -75,6 +75,9 @@ class ReassemblyUtils(val context: Context) {
     fun reassemblePayloadStringFromParts(bufferId: MessageIdentityId, phoneNumber: String): String? {
         val chunks = queryRecentPartsOfIncomingMessage(bufferId, phoneNumber).map {
             it.content
+        }
+        if (chunks.isEmpty()) {
+            return null
         }
         return chunks.joinToString("")
     }
@@ -89,8 +92,7 @@ class ReassemblyUtils(val context: Context) {
     // Cleanup
 
     fun launchCleanupDaemon() {
-        val periodicDaemonRequest: WorkRequest =
-            PeriodicWorkRequestBuilder<CleanupDaemon>(
+        val periodicDaemonRequest: WorkRequest = PeriodicWorkRequestBuilder<CleanupDaemon>(
                 repeatInterval = 5,
                 repeatIntervalTimeUnit = TimeUnit.MINUTES
             )

@@ -2,10 +2,11 @@ package Ratchets
 
 import android.content.Context
 import androidx.test.platform.app.InstrumentationRegistry
-import org.gisa.shout.handshake.Keystore
+import org.gisa.shout.handshake.ShoutKeystore
 import org.gisa.shout.ratchets.Ratchets
 import org.gisa.shout.ratchets.serialize
 import org.gisa.shout.ratchets.toOperatorCiphertext
+import org.gisa.shout.utils.encryption.ProtectablePrivateKey
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -32,26 +33,26 @@ class RatchetTest {
     @Before
     fun setup() {
         context = InstrumentationRegistry.getInstrumentation().targetContext
-        Keystore(
+        ShoutKeystore(
             sessionId = aliceSessionId,
             address = bobAddress,
             publicKey = aliceKeypair.publicKey.bytes,
-            privateKey = aliceKeypair.privateKey.bytes,
+            privateKey = ProtectablePrivateKey(aliceKeypair.privateKey.bytes),
             remotePublicKey = bobKeypair.publicKey.bytes
         ).save(context)
 
-        Keystore(
+        ShoutKeystore(
             sessionId = bobSessionId,
             address = aliceAddress,
             publicKey = bobKeypair.publicKey.bytes,
-            privateKey = bobKeypair.privateKey.bytes,
+            privateKey = ProtectablePrivateKey(bobKeypair.privateKey.bytes),
             remotePublicKey = aliceKeypair.publicKey.bytes
         ).save(context)
     }
 
     @After
     fun reset() {
-        Keystore.clearAll(context)
+        ShoutKeystore.clearAll(context)
     }
 
     @Test

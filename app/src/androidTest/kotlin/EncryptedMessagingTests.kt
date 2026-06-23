@@ -2,7 +2,7 @@ import android.content.Context
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import kotlinx.coroutines.test.runTest
 import org.fossify.messages.extensions.sessionsDb
-import org.gisa.shout.handshake.Keystore
+import org.gisa.shout.handshake.ShoutKeystore
 import org.gisa.shout.utils.codec.TransportDecodingUtils
 import org.gisa.shout.utils.codec.TransportEncodingUtils
 import org.gisa.shout.utils.content.handlers.ShoutSMSCategory
@@ -31,7 +31,7 @@ class EncryptedMessagingTests {
         val aliceKeyPair = MADH.generateKeypair()
         val bobKeyPair = MADH.generateKeypair()
 
-        Keystore(
+        ShoutKeystore(
             sessionId = aliceSessionId,
             address = bobAddress,
             publicKey = aliceKeyPair.publicKey.bytes,
@@ -39,7 +39,7 @@ class EncryptedMessagingTests {
             remotePublicKey = bobKeyPair.publicKey.bytes
         ).save(context)
 
-        Keystore(
+        ShoutKeystore(
             sessionId = bobSessionId,
             address = aliceAddress,
             publicKey = bobKeyPair.publicKey.bytes,

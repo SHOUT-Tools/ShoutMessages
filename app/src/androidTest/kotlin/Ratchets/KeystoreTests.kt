@@ -3,7 +3,8 @@ package Ratchets
 import android.content.Context
 import androidx.test.platform.app.InstrumentationRegistry
 import junit.framework.TestCase
-import org.gisa.shout.handshake.Keystore
+import org.gisa.shout.handshake.ShoutKeystore
+import org.gisa.shout.utils.encryption.ProtectablePrivateKey
 import org.junit.Before
 import org.junit.Test
 import org.operatorfoundation.madh.MADH
@@ -25,17 +26,17 @@ class KeystoreTests {
         val sessionId = 0L
 
         val address = "+123456789"
-        val expectedKeystore = Keystore(
+        val expectedKeystore = ShoutKeystore(
             sessionId = sessionId,
             address = address,
             publicKey = aliceKeypair.publicKey.bytes,
-            privateKey = aliceKeypair.privateKey.bytes,
+            privateKey = ProtectablePrivateKey(aliceKeypair.privateKey.bytes),
             remotePublicKey = bobKeypair.publicKey.bytes
         )
 
         expectedKeystore.save(context)
 
-        val outputKeystore = Keystore.Companion.get(context, address)
+        val outputKeystore = ShoutKeystore.Companion.get(context, address)
         TestCase.assertEquals(expectedKeystore.hashCode(), outputKeystore.hashCode())
     }
 }

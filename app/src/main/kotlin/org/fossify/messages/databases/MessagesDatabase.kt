@@ -25,8 +25,8 @@ import org.fossify.messages.models.MessageAttachment
 import org.fossify.messages.models.RecycleBinMessage
 import org.gisa.shout.models.Shout
 import org.gisa.shout.encryption.KeystoreHelpers.getDatabasePassword
-import org.gisa.shout.handshake.Keystore
-import org.gisa.shout.handshake.KeystoreDAO
+import org.gisa.shout.handshake.ShoutKeystore
+import org.gisa.shout.handshake.ShoutKeystoreDAO
 import org.gisa.shout.models.Secret
 import org.gisa.shout.models.ShoutAttachment
 import org.gisa.shout.models.ShoutMessageSegment
@@ -50,7 +50,7 @@ import org.gisa.shout.utils.encryption.KeystorePrivateKeyConverter
         Shout::class,
         ShoutSession::class,
         Secret::class,
-        Keystore::class,
+        ShoutKeystore::class,
         RatchetsStates::class,
     ],
     version = 5
@@ -67,9 +67,9 @@ abstract class MessagesDatabase : RoomDatabase() {
 
     abstract fun ShoutSessionsDao(): ShoutSessionsDao
 
-    abstract fun ShoutMessagePartsDao(): ShoutMessageSegmentsDao
+    abstract fun ShoutMessageSegmentsDao(): ShoutMessageSegmentsDao
 
-    abstract fun ShoutMessageBufferDao(): ShoutMessageReassemblyBufferDao
+    abstract fun ShoutMessageReassemblyBufferDao(): ShoutMessageReassemblyBufferDao
 
     abstract fun AttachmentsDao(): AttachmentsDao
 
@@ -83,7 +83,7 @@ abstract class MessagesDatabase : RoomDatabase() {
 
     abstract fun DraftsDao(): DraftsDao
 
-    abstract fun KeystoreDAO(): KeystoreDAO
+    abstract fun KeystoreDAO(): ShoutKeystoreDAO
     abstract fun RatchetsStatesDao(): RatchetsStatesDao
 
     companion object {
@@ -93,7 +93,6 @@ abstract class MessagesDatabase : RoomDatabase() {
 
         @JvmField
         var databaseName: String = "org.gisa.shout.db"
-//        var databaseName: String = "conversations.db"
 
         @Synchronized
         fun getInstance(context: Context): MessagesDatabase {

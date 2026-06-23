@@ -93,7 +93,7 @@ import org.fossify.messages.interfaces.ShoutsDao
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
 import org.gisa.shout.debugging.LoggingUtils
-import org.gisa.shout.handshake.Keystore
+import org.gisa.shout.handshake.ShoutKeystore
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.services.content.handlers.ChatMessageUtils
 import org.gisa.shout.services.content.handlers.IncomingHandshakeMessagesUtils
@@ -143,10 +143,10 @@ val Context.shoutsDB: ShoutsDao
     get() = getMessagesDB().ShoutsDao()
 
 val Context.shoutMessageSegmentsDb: ShoutMessageSegmentsDao
-    get() = getMessagesDB().ShoutMessagePartsDao()
+    get() = getMessagesDB().ShoutMessageSegmentsDao()
 
 val Context.shoutMessageBufferDB: ShoutMessageReassemblyBufferDao
-    get() = getMessagesDB().ShoutMessageBufferDao()
+    get() = getMessagesDB().ShoutMessageReassemblyBufferDao()
 
 val Context.shoutAttachmentsDb: ShoutAttachmentsDao
     get() = getMessagesDB().ShoutAttachmentsDao()
@@ -984,7 +984,7 @@ fun Context.deleteConversation(threadId: Long) {
 
     phoneNumber?.also {
         sessionsDb.deleteShoutSessionWithPhoneNumber(it)
-        Keystore.clear(this, it)
+        ShoutKeystore.clear(this, it)
 
     } ?: throw Error("Couldn't find phone number for deleting Shout Session")
 

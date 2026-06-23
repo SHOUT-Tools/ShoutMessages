@@ -4,16 +4,11 @@ import android.content.Context
 //import org.bouncycastle.jce.provider.BouncyCastleProvider
 import org.fossify.messages.extensions.keyUtils
 import org.fossify.messages.extensions.securePrefs
-import org.gisa.shout.Constants
-import org.gisa.shout.handshake.Keystore
+import org.gisa.shout.handshake.ShoutKeystore
 import org.gisa.shout.models.ShoutSessionId
 import org.operatorfoundation.madh.Curve25519PublicKey
 import org.operatorfoundation.madh.MADH
-import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
-import javax.crypto.SecretKey
-import javax.crypto.SecretKeyFactory
-import javax.crypto.spec.PBEKeySpec
 
 class KeyAgreementUtils(val context: Context) {
 
@@ -23,7 +18,7 @@ class KeyAgreementUtils(val context: Context) {
     val keyUtils = context.keyUtils
     val securePrefs = context.securePrefs
 
-    fun issueAndStashKeys(sessionId: ShoutSessionId, address: String): Keystore {
+    fun issueAndStashKeys(sessionId: ShoutSessionId, address: String): ShoutKeystore {
         return securePrefs.putLongtermKeypairForConvo(MADH.generateKeypair(), sessionId, address)
     }
 
@@ -43,7 +38,7 @@ class KeyAgreementUtils(val context: Context) {
         sessionId: ShoutSessionId,
     ): ByteArray {
         return try {
-            Keystore.computeECDH(context, sessionId, remotePublicKey)
+            ShoutKeystore.computeECDH(context, sessionId, remotePublicKey)
         } catch(e: Exception) {
             e.printStackTrace()
             throw e

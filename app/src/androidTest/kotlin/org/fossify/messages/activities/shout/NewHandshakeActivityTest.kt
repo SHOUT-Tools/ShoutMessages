@@ -15,8 +15,9 @@ import android.content.Intent.EXTRA_PHONE_NUMBER
 import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
 import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.hamcrest.Matchers.not
-import org.gisa.shout.handshake.Keystore
+import org.gisa.shout.handshake.ShoutKeystore
 import org.gisa.shout.models.ShoutSession
+import org.gisa.shout.utils.encryption.ProtectablePrivateKey
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -155,11 +156,11 @@ class NewHandshakeActivityTest {
         context.sessionsDb.insertOrUpdate(session)
 
         // Setup Keystore for OOB calculation
-        val keystore = Keystore(
+        val keystore = ShoutKeystore(
             sessionId = sessionId,
             address = phoneNumber,
             publicKey = aliceKeyPair.publicKey.bytes,
-            privateKey = aliceKeyPair.privateKey.bytes,
+            privateKey = ProtectablePrivateKey(aliceKeyPair.privateKey.bytes),
             remotePublicKey = bobKeyPair.publicKey.bytes
         )
         keystore.save(context)

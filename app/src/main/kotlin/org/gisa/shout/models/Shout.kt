@@ -34,8 +34,7 @@ data class Shout(
     @ColumnInfo(name = "sender_name") override var senderName: String,
     @ColumnInfo(name = "sender_photo_uri") override val senderPhotoUri: String,
     @ColumnInfo(name = "subscription_id") override var subscriptionId: Int,
-    @ColumnInfo(name = "is_scheduled") override var isScheduled: Boolean = false,
-    @ColumnInfo(name= "buffer_id") var bufferId: Int?
+    @ColumnInfo(name = "is_scheduled") override var isScheduled: Boolean = false
 
     ) : IChatMessage {
 
@@ -103,7 +102,6 @@ data class Shout(
                 senderPhotoUri = photoUri ?: "#",
                 isScheduled = false,
                 subscriptionId = subId ?: context.getHandshakeSubId(phoneNumber),
-                bufferId = 0,
                 sessionId = sessionId
             )
             return newShout

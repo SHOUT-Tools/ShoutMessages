@@ -158,7 +158,7 @@ class SmsReceiver : BroadcastReceiver() {
                         context.showReceivedMessageNotification(newMessageId, address, body, threadId, bitmap)
                     }
                     else {
-                        handleShoutMessage(message, phoneNumberString, threadId)
+                        handleShoutMessage(message, phoneNumberString)
                     }
 
                     refreshMessages()
@@ -175,10 +175,10 @@ class SmsReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun handleShoutMessage(message: Message, phoneNumber: String, threadId: ThreadId) {
+    private fun handleShoutMessage(message: Message, phoneNumber: String) {
 
         coroutineScope.launch {
-            transportDecodingUtils.handleShoutSMS(message, phoneNumber, threadId)
+            transportDecodingUtils.handleShoutSMS(message, phoneNumber)
         }
     }
 

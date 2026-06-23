@@ -12,7 +12,7 @@ import org.operatorfoundation.madh.Curve25519PublicKey
 
 
 @Entity
-data class Keystore(
+data class ShoutKeystore(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
     val sessionId: Long,
@@ -66,11 +66,11 @@ data class Keystore(
                 } ?: throw Exception("No private key found for session $sessionId")
         }
 
-        fun get(context: Context, sessionId: ShoutSessionId): Keystore? {
+        fun get(context: Context, sessionId: ShoutSessionId): ShoutKeystore? {
             return MessagesDatabase.getInstance(context).KeystoreDAO()
                 .fetchWithoutPrivateKey(sessionId)
         }
-        fun get(context: Context, address: String): Keystore? {
+        fun get(context: Context, address: String): ShoutKeystore? {
             return MessagesDatabase.getInstance(context).KeystoreDAO()
                 .fetchWithoutPrivateKey(address)
         }
@@ -104,7 +104,7 @@ data class Keystore(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as Keystore
+        other as ShoutKeystore
 
         if (id != other.id) return false
         if (sessionId != other.sessionId) return false

@@ -31,7 +31,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.outgoingHandshakeUtils
-import org.gisa.shout.handshake.Keystore
+import org.gisa.shout.handshake.ShoutKeystore
 import org.gisa.shout.utils.misc.Timestamp
 
 class ShoutSessionUtils(val context: Context) {
@@ -171,7 +171,7 @@ class ShoutSessionUtils(val context: Context) {
     suspend fun clearOldSession(oldSession: ShoutSession) {
         loggingUtils.log("Clearing old session.")
         sessionsDb.deleteShoutSession(oldSession.id!!)
-        Keystore.clear(context, oldSession.phoneNumber)
+        ShoutKeystore.clear(context, oldSession.phoneNumber)
 
     }
 

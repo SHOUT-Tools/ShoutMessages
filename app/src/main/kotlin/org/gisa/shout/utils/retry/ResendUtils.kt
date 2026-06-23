@@ -14,8 +14,6 @@ import org.gisa.shout.utils.sending.OutgoingTimeReleaseSmsSendUtils
 class ResendUtils(context: Context) {
 
     var partsDb = context.shoutMessageSegmentsDb
-    var bufferDb = context.shoutMessageBufferDB
-    var outgoingShoutUtils: OutgoingShoutUtils = context.outgoingShoutUtils
     var outgoingSmsQueueUtils: OutgoingTimeReleaseSmsSendUtils = context.outgoingSmsQueueUtils
 
     suspend fun handleRequestForResend(smsText: String, phoneNumber: String) {

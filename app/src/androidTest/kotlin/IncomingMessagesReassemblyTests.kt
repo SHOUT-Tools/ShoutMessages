@@ -3,6 +3,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.Base64
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
 import org.gisa.shout.MESSAGE_DIRECTION_INCOMING
@@ -19,10 +20,11 @@ import java.io.ByteArrayOutputStream
 
 @RunWith(AndroidJUnit4::class)
 class IncomingMessagesReassemblyTests {
-    lateinit var context: Context
+    val context: Context = getInstrumentation().targetContext
     var reassemblyUtils: ReassemblyUtils? = null
     var messageSegmentsDb: ShoutMessageSegmentsDao? = null
-    val TEST_BUFFER_ID = 999
+    val TEST_MESSAGE_IDENTIFIER = 999
+    val TEST_REASSEMBLY_BUFFER_ID = null // TODO: Test actual buffer here.
     val TEST_PHONE = "+18056440275"
     val TEST_RES_NAME = "shout_concept"
 
@@ -30,13 +32,13 @@ class IncomingMessagesReassemblyTests {
     fun setup() {
         reassemblyUtils = ReassemblyUtils(context)
         messageSegmentsDb = context.shoutMessageSegmentsDb
-        messageSegmentsDb!!.deleteIncomingMessageSegments(TEST_BUFFER_ID, TEST_PHONE)
+        messageSegmentsDb!!.deleteIncomingMessageSegments(TEST_MESSAGE_IDENTIFIER, TEST_PHONE)
     }
 
     @Test
     fun reassemblesMessagesFromPartsInDB() {
         val noPartsYet = messageSegmentsDb!!.getIncomingMessageSegments(
-            TEST_BUFFER_ID,
+            TEST_MESSAGE_IDENTIFIER,
             phoneNumber = TEST_PHONE
         )
         Assert.assertEquals(noPartsYet.size, 0)
@@ -51,14 +53,14 @@ class IncomingMessagesReassemblyTests {
             messageSegmentsDb!!.insertOrUpdate(part)
         }
         val fetchedParts = reassemblyUtils!!.queryRecentPartsOfIncomingMessage(
-            TEST_BUFFER_ID,
+            TEST_MESSAGE_IDENTIFIER,
             phoneNumber = TEST_PHONE
         )
 
         Assert.assertEquals(fetchedParts.size, parts.size)
 
         val reassembledText = reassemblyUtils!!.reassemblePayloadStringFromParts(
-            TEST_BUFFER_ID,
+            TEST_MESSAGE_IDENTIFIER,
             phoneNumber = TEST_PHONE
         )
 
@@ -69,13 +71,14 @@ class IncomingMessagesReassemblyTests {
 
         return chunks.mapIndexed { i, chunk ->
             ShoutMessageSegment(
-                messageIdentityId = TEST_BUFFER_ID,
+                messageIdentifierId = TEST_MESSAGE_IDENTIFIER,
                 index = i,
                 concludesMessage = ( i == chunks.lastIndex),
-                timestampMs = Timestamp.inMs(),
+                timestampArrivedMs = Timestamp.inMs(),
                 content = chunk,
                 direction = MESSAGE_DIRECTION_INCOMING,
-                phone = TEST_PHONE
+                phone = TEST_PHONE,
+                reassemblyBufferId = TEST_REASSEMBLY_BUFFER_ID
             )
         }
     }
@@ -91,7 +94,7 @@ class IncomingMessagesReassemblyTests {
 
     @After
     fun tearDown() {
-        messageSegmentsDb!!.deleteIncomingMessageSegments(TEST_BUFFER_ID, TEST_PHONE)
+        messageSegmentsDb!!.deleteIncomingMessageSegments(TEST_MESSAGE_IDENTIFIER, TEST_PHONE)
     }
 
 }

@@ -7,7 +7,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromStream
 import kotlinx.serialization.json.encodeToStream
 import org.fossify.messages.databases.MessagesDatabase
-import org.gisa.shout.handshake.Keystore
+import org.gisa.shout.handshake.ShoutKeystore
 import org.operatorfoundation.aes.Ciphertext
 import org.operatorfoundation.aes.Nonce
 import org.operatorfoundation.madh.Curve25519KeyPair
@@ -199,11 +199,11 @@ class Ratchets(
         stateInit.use { state ->
             saveStates(context, state)
         }
-        Keystore.clear(context, address)
+        ShoutKeystore.clear(context, address)
     }
 
     fun clear() {
-        Keystore.clear(context, address)
+        ShoutKeystore.clear(context, address)
         RatchetsStates.clear(context, address)
     }
 

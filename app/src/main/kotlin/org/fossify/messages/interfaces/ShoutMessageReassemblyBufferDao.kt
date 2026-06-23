@@ -15,7 +15,7 @@ interface ShoutMessageReassemblyBufferDao {
     @Query("SELECT * FROM shout_message_buffers WHERE id=:id")
     fun getBufferById(id: Long): ShoutMessageReassemblyBuffer
 
-    @Query("SELECT * FROM shout_message_buffers WHERE parent_message_id=:messageIdentityId AND phone_number = :phoneNumber")
+    @Query("SELECT * FROM shout_message_buffers WHERE message_identity_id=:messageIdentityId AND phone_number = :phoneNumber")
     fun getBufferFromParentMessageId(messageIdentityId: MessageIdentityId, phoneNumber: String): ShoutMessageReassemblyBuffer?
 
     @Query("SELECT * FROM shout_message_buffers")

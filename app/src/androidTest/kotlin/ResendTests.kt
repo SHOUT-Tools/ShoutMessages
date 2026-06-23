@@ -38,7 +38,8 @@ class ResendTests {
     lateinit var transportDecodingUtils: TransportDecodingUtils
     lateinit var transportEncodingUtils: TransportEncodingUtils
 
-    val ALICE_PARENT_ID = 1
+    val ALICE_MESSAGE_IDENTIFIER_ID = 1
+    val TEST_REASSEMBLY_ID = 10L
     val MISSING_SEGMENTS_INDICES = listOf(2, 4)
     val TEST_PHONE = "+18056440275"
 
@@ -80,13 +81,14 @@ class ResendTests {
         val segments = chunks.mapIndexed { index, chunk ->
             ShoutMessageSegment(
                 id = 0,
-                messageIdentityId = ALICE_PARENT_ID,
+                messageIdentifierId = ALICE_MESSAGE_IDENTIFIER_ID,
                 index = index,
                 concludesMessage = (index == chunks.lastIndex),
-                timestampMs = Timestamp.inMs(),
+                timestampArrivedMs = Timestamp.inMs(),
                 content = chunk,
                 direction = MESSAGE_DIRECTION_OUTGOING,
-                phone = "555-1212"
+                phone = "555-1212",
+                reassemblyBufferId = TEST_REASSEMBLY_ID
             )
         }
 
@@ -97,7 +99,7 @@ class ResendTests {
     fun bobBuildsResendRequest() {
         // "I'm going to need parts 2 and 4 of 5 parts"
         val requestSms = missingSegmentsUtils.buildResendRequest(
-            ALICE_PARENT_ID,
+            ALICE_MESSAGE_IDENTIFIER_ID,
             MISSING_SEGMENTS_INDICES
         )
         Assert.assertNotNull(requestSms)
@@ -106,7 +108,7 @@ class ResendTests {
     @Test
     fun aliceParsesResendRequest() {
         val requestSms = missingSegmentsUtils.buildResendRequest(
-            ALICE_PARENT_ID,
+            ALICE_MESSAGE_IDENTIFIER_ID,
             MISSING_SEGMENTS_INDICES
         )
 
@@ -123,7 +125,7 @@ class ResendTests {
     }
 
     private fun getBufferIdAKAParentId(): ParentId {
-        return getSMSTextsDeliveringImage().first().messageIdentityId
+        return getSMSTextsDeliveringImage().first().messageIdentifierId
     }
 
     @Test

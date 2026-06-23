@@ -10,13 +10,13 @@ import org.gisa.shout.models.Shout
 
 @Dao
 interface ShoutsDao {
-    @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertOrUpdate(shout: Shout)
 
-    @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertRecycleBinEntry(recycleBinMessage: RecycleBinMessage)
 
-    @Insert(onConflict = OnConflictStrategy.Companion.IGNORE)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     fun insertOrIgnore(message: Shout): Long
 
     @Query("SELECT * FROM shouts")

@@ -80,9 +80,9 @@ class TransportDecodingUtils(private val context: Context) {
             val payloadBytes = decodedFromBase64.drop(SHOUT_PREFIX_BYTES_LENGTH).toByteArray()
             val payloadBytesBase64 = Base64.encodeToString(payloadBytes, NO_WRAP)
 
-            val newSegment = createMessageSegment(transportMeta, payloadBytesBase64, phoneNumber) ?: throw Exception("Trouble creating a message part")
+            val newSegment = createMessageSegment(transportMeta, payloadBytesBase64, phoneNumber)
 
-            if ((!isDuplicate(newSegment, phoneNumber)) && shouldCreateMessageReassemblyBuffer(newSegment, phoneNumber)) {
+            if ((!isDuplicate(newSegment, phoneNumber)) && shouldCreateMessageReassemblyBuffer(newSegment)) {
                 val reassemblyBufferId = insertMessageBuffer(newSegment)
                 newSegment.reassemblyBufferId = reassemblyBufferId
             }
@@ -94,7 +94,7 @@ class TransportDecodingUtils(private val context: Context) {
                 return
             }
 
-            val parentId = newSegment.messageIdentityId
+            val parentId = newSegment.messageIdentifierId
             var completionState: ShoutMessageCompletionStatus? = null
 
             var buffer: ShoutMessageReassemblyBuffer? = null
@@ -202,10 +202,10 @@ class TransportDecodingUtils(private val context: Context) {
         val concludesMessage = transportMeta.ongoingStatus == ShoutOngoingStatus.MESSAGE_CONCLUDES
 
         val newSegment = ShoutMessageSegment(
-            messageIdentityId = parentId,
+            messageIdentifierId = parentId,
             index = index,
             concludesMessage = concludesMessage,
-            timestampMs = Timestamp.inMs(),
+            timestampArrivedMs = Timestamp.inMs(),
             content = payloadText,
             direction = MESSAGE_DIRECTION_INCOMING,
             phone = phoneNumber,
@@ -219,14 +219,14 @@ class TransportDecodingUtils(private val context: Context) {
     }
 
     suspend fun isDuplicate(newMessagePart: ShoutMessageSegment, phoneNumber: String): Boolean {
-        val partWeAlreadyHave = messagePartsDb.getIncomingMessageSegment(newMessagePart.messageIdentityId, newMessagePart.index, phoneNumber)
+        val partWeAlreadyHave = messagePartsDb.getIncomingMessageSegment(newMessagePart.messageIdentifierId, newMessagePart.index, phoneNumber)
         partWeAlreadyHave?.also {
             return true
         }
         return false
     }
 
-    private fun shouldCreateMessageReassemblyBuffer(newMessagePart: ShoutMessageSegment, phoneNumber: String): Boolean {
+    private fun shouldCreateMessageReassemblyBuffer(newMessagePart: ShoutMessageSegment): Boolean {
         newMessagePart.reassemblyBufferId?.also {
             return false
         }

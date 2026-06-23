@@ -26,7 +26,7 @@ data class ShoutMessageSegment(
     val id: Long = 0,
 
     @ColumnInfo(name = "parent_id")
-    val messageIdentityId: Int,
+    val messageIdentifierId: Int,
 
     @ColumnInfo("reassembly_buffer_id")
     var reassemblyBufferId: Long?,
@@ -37,14 +37,14 @@ data class ShoutMessageSegment(
     @ColumnInfo(name = "concludes_message")
     val concludesMessage: Boolean,
 
-    @ColumnInfo(name = "ts")
-    val timestampMs: Long,
+    @ColumnInfo(name = "ts_arrived")
+    val timestampArrivedMs: Long,
 
     @ColumnInfo(name = "content")
     val content: String,
 
     @ColumnInfo(name = "direction")
-    val direction: Int = 0, // In SMS parlance, 1 is outgoing
+    val direction: Int = 0, // In SMS parlance, 0 is incoming, 1 is outgoing
 
     @ColumnInfo(name = "phoneNumber")
     val phone: String,
@@ -55,7 +55,7 @@ data class ShoutMessageSegment(
     override fun toString(): String {
         return MessageFormat.format(
             "Part index={0}, message_id={1}, direction={2} {3}",
-            this.index, this.messageIdentityId, this.printDirection(), if (this.concludesMessage) "TERMINAL" else ""
+            this.index, this.messageIdentifierId, this.printDirection(), if (this.concludesMessage) "TERMINAL" else ""
         )
     }
 
@@ -63,7 +63,7 @@ data class ShoutMessageSegment(
         val status = getStatus()
         return ShoutTransportMeta(
             ongoingStatus = status,
-            messageIdentityId = messageIdentityId,
+            messageIdentityId = messageIdentifierId,
             segmentIndex = index
         )
     }
@@ -74,7 +74,7 @@ data class ShoutMessageSegment(
     }
 
     fun primaryKey(): String {
-        return this.phone + "_" + this.messageIdentityId + "_" + this.index + "_" + this.printDirection()
+        return this.phone + "_" + this.messageIdentifierId + "_" + this.index + "_" + this.printDirection()
     }
 
     fun printDirection(): String {
@@ -82,7 +82,7 @@ data class ShoutMessageSegment(
     }
 
     fun printDate(): String {
-        return UtilsMisc.printDateTime(this.timestampMs)
+        return UtilsMisc.printDateTime(this.timestampArrivedMs)
     }
 
     fun potentiallyCompletesShoutMessage(): Boolean {
@@ -100,9 +100,9 @@ data class ShoutMessageSegment(
     fun toReassemblyBuffer(): ShoutMessageReassemblyBuffer {
         return ShoutMessageReassemblyBuffer(
             id = 0,
-            messageIdentifierId = this.messageIdentityId,
-            createdAtMs = timestampMs,
-            latestPartReceivedMs = timestampMs,
+            messageIdentifierId = this.messageIdentifierId,
+            createdAtMs = timestampArrivedMs,
+            latestPartReceivedMs = timestampArrivedMs,
             phoneNumber = phone
         )
     }
