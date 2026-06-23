@@ -24,8 +24,9 @@ class IncomingMessagesReassemblyTests {
     var reassemblyUtils: ReassemblyUtils? = null
     var messageSegmentsDb: ShoutMessageSegmentsDao? = null
     val TEST_MESSAGE_IDENTIFIER = 999
-    val TEST_REASSEMBLY_BUFFER_ID = null // TODO: Test actual buffer here.
+    val TEST_REASSEMBLY_BUFFER_ID = null
     val TEST_PHONE = "+18056440275"
+    val INCORRECT_PHONE_NUMBER = "+15304005588"
     val TEST_RES_NAME = "shout_concept"
 
     @Before
@@ -43,15 +44,21 @@ class IncomingMessagesReassemblyTests {
         )
         Assert.assertEquals(noPartsYet.size, 0)
 
-        val originalString = getLongString()
+        val largeDataString = getLongString()
 
-        Assert.assertTrue(originalString.isNotEmpty())
+        Assert.assertTrue(largeDataString.isNotEmpty())
 
-        val chunks = reassemblyUtils!!.splitIntoChunks(originalString)
+        val chunks = reassemblyUtils!!.splitIntoChunks(largeDataString)
         val parts = processChunksIntoMessageSegments(chunks)
         for (part in parts) {
             messageSegmentsDb!!.insertOrUpdate(part)
         }
+
+        val fetchedPartsWithWrongPhoneNumber = reassemblyUtils!!.queryRecentPartsOfIncomingMessage(
+            TEST_MESSAGE_IDENTIFIER, INCORRECT_PHONE_NUMBER
+        )
+        Assert.assertEquals(fetchedPartsWithWrongPhoneNumber.size, 0)
+
         val fetchedParts = reassemblyUtils!!.queryRecentPartsOfIncomingMessage(
             TEST_MESSAGE_IDENTIFIER,
             phoneNumber = TEST_PHONE
@@ -64,7 +71,7 @@ class IncomingMessagesReassemblyTests {
             phoneNumber = TEST_PHONE
         )
 
-        Assert.assertEquals(reassembledText, originalString)
+        Assert.assertEquals(reassembledText, largeDataString)
     }
 
     private fun processChunksIntoMessageSegments(chunks: List<String>): List<ShoutMessageSegment> {
