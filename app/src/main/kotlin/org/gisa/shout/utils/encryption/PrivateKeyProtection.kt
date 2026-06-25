@@ -19,21 +19,15 @@ const val SECURITY_KEY_TRANSFORMATION = "AES/GCM/NoPadding"
 private const val IV_SIZE = 12
 
 @JvmInline
-value class ProtectablePrivateKey(val keyBytes: ByteArray): TypeConvertedPrivateKey {
+value class EncryptableCurve25519PrivateKey(private val keyBytes: ByteArray) {
 
-    override fun getBytes(): ByteArray {
+     fun getKeyBytes(): ByteArray {
         return keyBytes
     }
 
-    fun contentHashCode(): Int {
-        return keyBytes.hashCode()
+    fun zeroize() {
+        keyBytes.fill(0)
     }
-
-}
-
-interface TypeConvertedPrivateKey {
-
-    fun getBytes(): ByteArray
 
 }
 
@@ -41,13 +35,13 @@ interface TypeConvertedPrivateKey {
 class KeystorePrivateKeyConverter {
 
     @TypeConverter
-    fun toDatabase(unprotectedKey: ProtectablePrivateKey): ByteArray {
-        val secretKey = getOrCreateSecurityKey()
+    fun toDatabase(plainbytesKey: EncryptableCurve25519PrivateKey): ByteArray {
+        val secretKey = getOrCreateAESKeyForProtectingPrivateKey()
 
         val cipher = Cipher.getInstance(SECURITY_KEY_TRANSFORMATION)
         cipher.init(Cipher.ENCRYPT_MODE, secretKey)
         val iv = cipher.iv
-        val cipherbytes = cipher.doFinal(unprotectedKey.keyBytes)
+        val cipherbytes = cipher.doFinal(plainbytesKey.getKeyBytes())
 
         val combined = ByteArray(iv.size + cipherbytes.size)
         System.arraycopy(iv, 0, combined, 0, iv.size)
@@ -57,8 +51,8 @@ class KeystorePrivateKeyConverter {
     }
 
     @TypeConverter
-    fun fromDatabase(encryptedKey: ByteArray): ProtectablePrivateKey {
-        val secretKey = getOrCreateSecurityKey()
+    fun fromDatabase(encryptedKey: ByteArray): EncryptableCurve25519PrivateKey {
+        val secretKey = getOrCreateAESKeyForProtectingPrivateKey()
 
         val iv = ByteArray(IV_SIZE)
         val cipherbytes = ByteArray(encryptedKey.size - iv.size)
@@ -71,10 +65,10 @@ class KeystorePrivateKeyConverter {
 
         cipher.init(Cipher.DECRYPT_MODE, secretKey, ivSpec)
         val plainbytes = cipher.doFinal(cipherbytes)
-        return ProtectablePrivateKey(plainbytes)
+        return EncryptableCurve25519PrivateKey(plainbytes)
     }
 
-    private fun getOrCreateSecurityKey(): SecretKey {
+    private fun getOrCreateAESKeyForProtectingPrivateKey(): SecretKey {
         val keyStore = KeyStore.getInstance(SECURITY_PROVIDER).apply {
             load(null)
         }

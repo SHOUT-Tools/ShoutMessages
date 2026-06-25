@@ -59,12 +59,16 @@ class IncomingMessagesReassemblyTests {
         )
         Assert.assertEquals(fetchedPartsWithWrongPhoneNumber.size, 0)
 
-        val fetchedParts = reassemblyUtils!!.queryRecentPartsOfIncomingMessage(
+        val fetchedPartsWithCorrectPhoneNumber = reassemblyUtils!!.queryRecentPartsOfIncomingMessage(
             TEST_MESSAGE_IDENTIFIER,
             phoneNumber = TEST_PHONE
         )
 
-        Assert.assertEquals(fetchedParts.size, parts.size)
+        Assert.assertEquals(fetchedPartsWithCorrectPhoneNumber.size, parts.size)
+
+        val appGetsLongSequenceAndDecidesToBuildReassemblyBuffer = fetchedPartsWithWrongPhoneNumber[0].warrantsNewMessageBuffer()
+
+        Assert.assertTrue(appGetsLongSequenceAndDecidesToBuildReassemblyBuffer)
 
         val reassembledText = reassemblyUtils!!.reassemblePayloadStringFromParts(
             TEST_MESSAGE_IDENTIFIER,

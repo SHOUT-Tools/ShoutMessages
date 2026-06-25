@@ -172,7 +172,7 @@ class Ratchets(
     }
 
     private val stateInit get(): ClosableRatchetState {
-        val entity = MessagesDatabase.getInstance(context).KeystoreDAO().fetchWithPrivateKey(address)
+        val entity = MessagesDatabase.getInstance(context).ShoutKeystoreDAO().fetchWithPrivateKey(address)
             ?: throw Exception("No private key found")
         try {
             require(entity.publicKey != null) { "Need longterm public key"}
@@ -182,13 +182,13 @@ class Ratchets(
             val state = Ratchet.newRatchetState(
                 Curve25519KeyPair(
                     publicKey = Curve25519PublicKey(entity.publicKey.copyOf()),
-                    privateKey = Curve25519PrivateKey(entity.privateKey!!.keyBytes.copyOf())
+                    privateKey = Curve25519PrivateKey(entity.privateKey!!.getKeyBytes().copyOf())
                 ),
                 Curve25519PublicKey(entity.remotePublicKey!!.copyOf())
             )
             return ClosableRatchetState(state)
         } finally {
-            entity.privateKey?.keyBytes?.fill(0)
+            entity.privateKey?.getKeyBytes()?.fill(0)
             entity.publicKey?.fill(0)
             entity.remotePublicKey?.fill(0)
         }

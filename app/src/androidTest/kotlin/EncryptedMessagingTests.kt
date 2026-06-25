@@ -6,7 +6,7 @@ import org.gisa.shout.handshake.ShoutKeystore
 import org.gisa.shout.utils.codec.TransportDecodingUtils
 import org.gisa.shout.utils.codec.TransportEncodingUtils
 import org.gisa.shout.utils.content.handlers.ShoutSMSCategory
-import org.gisa.shout.utils.encryption.ProtectablePrivateKey
+import org.gisa.shout.utils.encryption.EncryptableCurve25519PrivateKey
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -35,7 +35,7 @@ class EncryptedMessagingTests {
             sessionId = aliceSessionId,
             address = bobAddress,
             publicKey = aliceKeyPair.publicKey.bytes,
-            privateKey = ProtectablePrivateKey(aliceKeyPair.privateKey.bytes),
+            privateKey = EncryptableCurve25519PrivateKey(aliceKeyPair.privateKey.bytes),
             remotePublicKey = bobKeyPair.publicKey.bytes
         ).save(context)
 
@@ -43,7 +43,7 @@ class EncryptedMessagingTests {
             sessionId = bobSessionId,
             address = aliceAddress,
             publicKey = bobKeyPair.publicKey.bytes,
-            privateKey = ProtectablePrivateKey(bobKeyPair.privateKey.bytes),
+            privateKey = EncryptableCurve25519PrivateKey(bobKeyPair.privateKey.bytes),
             remotePublicKey = aliceKeyPair.publicKey.bytes
         ).save(context)
     }

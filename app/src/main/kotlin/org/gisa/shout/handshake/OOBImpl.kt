@@ -33,13 +33,14 @@ object OOBImpl {
         val hashLongTIPK1 = context.hash256(longTIPK1.bytes)
         val hashLongTIPK2 = context.hash256(longTIPK2.bytes)
 
-        val inputHash = context.hash256(
+        context.hash256(
             hashIda +
                 hashIdb +
                 hashLongTIPK1 +
                 hashLongTIPK2
-        )
-        return context.secureCopy(inputHash, 24 / 8) // 24 bits = 3 bytes
+        ).also {
+            return context.secureCopy(it, 24 / 8)
+        }
     }
 
     val baseEmojis = arrayOf(

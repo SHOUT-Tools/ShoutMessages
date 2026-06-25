@@ -3,7 +3,7 @@ package org.gisa.shout.services.encryption
 import android.content.Context
 import org.gisa.shout.handshake.ShoutKeystore
 import org.gisa.shout.models.ShoutSessionId
-import org.gisa.shout.utils.encryption.ProtectablePrivateKey
+import org.gisa.shout.utils.encryption.EncryptableCurve25519PrivateKey
 import org.operatorfoundation.madh.Curve25519KeyPair
 import org.operatorfoundation.madh.Curve25519PublicKey
 
@@ -16,9 +16,10 @@ class SecureStorageUtils(val context: Context) {
                 sessionId = sessionId,
                 address = address,
                 publicKey = keyPair.publicKey.bytes,
-                privateKey = ProtectablePrivateKey(keyPair.privateKey.bytes),
+                privateKey = EncryptableCurve25519PrivateKey(keyPair.privateKey.bytes),
             ).also {
                 it.save(context)
+                it.privateKey!!.zeroize()
             }
         } catch (e: Exception) {
             e.printStackTrace()

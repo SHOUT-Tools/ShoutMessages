@@ -17,7 +17,7 @@ import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.hamcrest.Matchers.not
 import org.gisa.shout.handshake.ShoutKeystore
 import org.gisa.shout.models.ShoutSession
-import org.gisa.shout.utils.encryption.ProtectablePrivateKey
+import org.gisa.shout.utils.encryption.EncryptableCurve25519PrivateKey
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -160,7 +160,7 @@ class NewHandshakeActivityTest {
             sessionId = sessionId,
             address = phoneNumber,
             publicKey = aliceKeyPair.publicKey.bytes,
-            privateKey = ProtectablePrivateKey(aliceKeyPair.privateKey.bytes),
+            privateKey = EncryptableCurve25519PrivateKey(aliceKeyPair.privateKey.bytes),
             remotePublicKey = bobKeyPair.publicKey.bytes
         )
         keystore.save(context)

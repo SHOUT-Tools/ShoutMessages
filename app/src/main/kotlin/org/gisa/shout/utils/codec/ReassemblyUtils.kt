@@ -72,8 +72,8 @@ class ReassemblyUtils(val context: Context) {
         return nowMs - elapsedMsSinceCutoff
     }
 
-    fun reassemblePayloadStringFromParts(bufferId: MessageIdentityId, phoneNumber: String): String? {
-        val chunks = queryRecentPartsOfIncomingMessage(bufferId, phoneNumber).map {
+    fun reassemblePayloadStringFromParts(messageIdentityId: MessageIdentityId, phoneNumber: String): String? {
+        val chunks = queryRecentPartsOfIncomingMessage(messageIdentityId, phoneNumber).map {
             it.content
         }
         if (chunks.isEmpty()) {

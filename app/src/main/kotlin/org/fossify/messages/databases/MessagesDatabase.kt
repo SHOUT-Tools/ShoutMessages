@@ -83,7 +83,7 @@ abstract class MessagesDatabase : RoomDatabase() {
 
     abstract fun DraftsDao(): DraftsDao
 
-    abstract fun KeystoreDAO(): ShoutKeystoreDAO
+    abstract fun ShoutKeystoreDAO(): ShoutKeystoreDAO
     abstract fun RatchetsStatesDao(): RatchetsStatesDao
 
     companion object {

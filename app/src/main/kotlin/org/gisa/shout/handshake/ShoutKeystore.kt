@@ -5,30 +5,30 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import org.fossify.messages.databases.MessagesDatabase
 import org.gisa.shout.models.ShoutSessionId
-import org.gisa.shout.utils.encryption.ProtectablePrivateKey
+import org.gisa.shout.utils.encryption.EncryptableCurve25519PrivateKey
 import org.operatorfoundation.madh.Curve25519KeyPair
 import org.operatorfoundation.madh.Curve25519PrivateKey
 import org.operatorfoundation.madh.Curve25519PublicKey
 
 
 @Entity
-data class ShoutKeystore(
+class ShoutKeystore(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
     val sessionId: Long,
     val address: String,
     val publicKey: ByteArray? = null,
-    var privateKey: ProtectablePrivateKey? = null,
+    var privateKey: EncryptableCurve25519PrivateKey? = null,
     var remotePublicKey: ByteArray? = null
 ) {
 
     fun update(context: Context) {
-        return MessagesDatabase.getInstance(context).KeystoreDAO()
+        return MessagesDatabase.getInstance(context).ShoutKeystoreDAO()
             .update(this)
     }
 
     fun save(context: Context) {
-        return MessagesDatabase.getInstance(context).KeystoreDAO()
+        return MessagesDatabase.getInstance(context).ShoutKeystoreDAO()
             .insertOrUpdate(this)
     }
 
@@ -57,21 +57,12 @@ data class ShoutKeystore(
             return sharedSecret
         }
 
-        fun computeECDH(context: Context, sessionId: ShoutSessionId, publicKey: Curve25519PublicKey): ByteArray {
-            return MessagesDatabase.getInstance(context).KeystoreDAO()
-                .fetchWithPrivateKey(sessionId)?.run {
-                    ecdh(Curve25519PrivateKey(
-                        this.privateKey!!.keyBytes)
-                        , publicKey)
-                } ?: throw Exception("No private key found for session $sessionId")
-        }
-
-        fun get(context: Context, sessionId: ShoutSessionId): ShoutKeystore? {
-            return MessagesDatabase.getInstance(context).KeystoreDAO()
+          fun get(context: Context, sessionId: ShoutSessionId): ShoutKeystore? {
+            return MessagesDatabase.getInstance(context).ShoutKeystoreDAO()
                 .fetchWithoutPrivateKey(sessionId)
         }
         fun get(context: Context, address: String): ShoutKeystore? {
-            return MessagesDatabase.getInstance(context).KeystoreDAO()
+            return MessagesDatabase.getInstance(context).ShoutKeystoreDAO()
                 .fetchWithoutPrivateKey(address)
         }
 
@@ -92,38 +83,13 @@ data class ShoutKeystore(
         }
 
         fun clear(context: Context, address: String) {
-            MessagesDatabase.getInstance(context).KeystoreDAO().delete(address)
+            MessagesDatabase.getInstance(context).ShoutKeystoreDAO().delete(address)
         }
 
         fun clearAll(context: Context) {
-            MessagesDatabase.getInstance(context).KeystoreDAO().clear()
+            MessagesDatabase.getInstance(context).ShoutKeystoreDAO().clear()
         }
     }
 
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (javaClass != other?.javaClass) return false
-
-        other as ShoutKeystore
-
-        if (id != other.id) return false
-        if (sessionId != other.sessionId) return false
-        if (address != other.address) return false
-        if (!publicKey.contentEquals(other.publicKey)) return false
-        if (!privateKey?.keyBytes.contentEquals(other.privateKey?.keyBytes)) return false
-        if (!remotePublicKey.contentEquals(other.remotePublicKey)) return false
-
-        return true
-    }
-
-    override fun hashCode(): Int {
-        var result = id.hashCode()
-        result = 31 * result + sessionId.hashCode()
-        result = 31 * result + address.hashCode()
-        result = 31 * result + (publicKey?.contentHashCode() ?: 0)
-        result = 31 * result + (privateKey?.contentHashCode() ?: 0)
-        result = 31 * result + (remotePublicKey?.contentHashCode() ?: 0)
-        return result
-    }
 }
 

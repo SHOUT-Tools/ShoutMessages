@@ -38,8 +38,6 @@ const val HANDSHAKE_DECLARATION_BYTE: Byte = 0x48              // "H"
 
 const val SHOULD_VERIFY_INVITATION_HASH = true
 
-// TODO: Resync, retry
-
 
 class IncomingHandshakeMessagesUtils(val context: Context) {
 
@@ -99,7 +97,6 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
         val newSessionId = shoutSessionUtils.establishWithContact(false, standardizedPhoneNumber, invitationHash)
         require(newSessionId != null) { "We tried to create a shout session with $phoneNumber but no session came back" }
 
-//        val name = standardizedPhoneNumber // TODO: Try to get actual name from Contacts
 //        notifyUserOfInvitation(message, phoneNumber, newSessionId, name) // with notification action for entering handshake activity
 
     }
@@ -147,7 +144,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
         }
     }
 
-    private suspend fun updateSessionWithPublicKeyCameIn(shoutSession: ShoutSession, remoteSessionNonce: SessionIdentifier): ShoutSession {
+    private fun updateSessionWithPublicKeyCameIn(shoutSession: ShoutSession, remoteSessionNonce: SessionIdentifier): ShoutSession {
         val session = shoutSessionsDb.getShoutSession(shoutSession.id!!) ?: shoutSession
 
         session.remoteUserHasSentPublicKey = true
@@ -216,9 +213,6 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
         require(aliceSessionNonce != null) { "Alice's session nonce could not be found for OOB calculation"}
         require(bobSessionNonce != null) { "Bob's session nonce could not be found for OOB calculation"}
-
-//        val alicePublicKey = if (isInviter) { localPublicKey } else { remotePublicKey }
-//        val bobPublicKey = if (isInviter) { remotePublicKey } else { localPublicKey }
 
         val oobCalculation = OOBImpl.getOobCalculation(
             context = context,
