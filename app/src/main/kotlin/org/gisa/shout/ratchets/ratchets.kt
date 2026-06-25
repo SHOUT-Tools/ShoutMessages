@@ -154,6 +154,14 @@ class Ratchets(
             block(this)
         }
 
+        override fun equals(other: Any?): Boolean {
+            return false
+        }
+
+        override fun hashCode(): Int {
+            return -1
+        }
+
     }
 
     @OptIn(ExperimentalSerializationApi::class)
@@ -182,7 +190,7 @@ class Ratchets(
             val state = Ratchet.newRatchetState(
                 Curve25519KeyPair(
                     publicKey = Curve25519PublicKey(entity.publicKey.copyOf()),
-                    privateKey = Curve25519PrivateKey(entity.privateKey!!.getKeyBytes().copyOf())
+                    privateKey = Curve25519PrivateKey(entity.privateKey!!.getKeyBytes())
                 ),
                 Curve25519PublicKey(entity.remotePublicKey!!.copyOf())
             )
