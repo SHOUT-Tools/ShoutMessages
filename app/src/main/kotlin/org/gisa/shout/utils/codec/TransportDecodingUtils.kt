@@ -164,7 +164,7 @@ class TransportDecodingUtils(private val context: Context) {
         }
     }
 
-    private fun checkDBForCompleteSetOfSegments(messageIdentityId: MessageIdentityId, phoneNumber: String): ShoutMessageCompletionStatus {
+    private suspend fun checkDBForCompleteSetOfSegments(messageIdentityId: MessageIdentityId, phoneNumber: String): ShoutMessageCompletionStatus {
         val completionState = reassemblyUtils.checkForCompletion(messageIdentityId, phoneNumber)
         return completionState
     }
@@ -215,7 +215,7 @@ class TransportDecodingUtils(private val context: Context) {
 
 
 
-    private fun deleteAllMessageDataBecauseAssemblyIsComplete(parentId: MessageIdentityId, phoneNumber: String, bufferId: BufferId?) {
+    private suspend fun deleteAllMessageDataBecauseAssemblyIsComplete(parentId: MessageIdentityId, phoneNumber: String, bufferId: BufferId?) {
         bufferId?.also {
             reassemblyProjectDb.deleteShoutMessageBuffer(bufferId) // And cascade-delete the segments
         }
@@ -244,7 +244,7 @@ class TransportDecodingUtils(private val context: Context) {
         context.deleteMessage(message.id, false)
     }
 
-    fun isDuplicate(newSegment: ShoutMessageSegment): Boolean {
+    suspend fun isDuplicate(newSegment: ShoutMessageSegment): Boolean {
         val partWeAlreadyHave = messagePartsDb.getIncomingMessageSegment(newSegment.messageIdentifierId, newSegment.index, newSegment.phoneNumber)
         partWeAlreadyHave?.also {
             return true

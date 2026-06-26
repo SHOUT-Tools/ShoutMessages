@@ -38,7 +38,7 @@ class TransportEncodingUtils(val context: Context) {
         return encodeAndEncryptData(plainBytes, category, address)
     }
 
-    fun encodeAndEncryptData(
+    suspend fun encodeAndEncryptData(
         plainBytes: ByteArray,
         category: ShoutSMSCategory,
         phoneNumber: String
@@ -118,7 +118,7 @@ class TransportEncodingUtils(val context: Context) {
         return chunked.size
     }
 
-    private fun savePartsToDBForPotentialResending(smsTexts: List<String>, phoneNumber: String, parentId: MessageIdentityId) {
+    private suspend fun savePartsToDBForPotentialResending(smsTexts: List<String>, phoneNumber: String, parentId: MessageIdentityId) {
         for (indexedText in smsTexts.withIndex()) {
             val i = indexedText.index
             val isConcludingSegment: Boolean = (i == smsTexts.count())
