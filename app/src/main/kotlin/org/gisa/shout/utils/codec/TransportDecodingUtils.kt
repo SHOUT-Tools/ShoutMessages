@@ -94,7 +94,7 @@ class TransportDecodingUtils(private val context: Context) {
                 return
             }
 
-            val parentId = newSegment.messageIdentifierId
+            val messageIdentityId = newSegment.messageIdentifierId
             var completionState: ShoutMessageCompletionStatus? = null
 
             var buffer: ShoutMessageReassemblyBuffer? = null
@@ -107,7 +107,7 @@ class TransportDecodingUtils(private val context: Context) {
             }
 
             if (newSegment.concludesMessage || (buffer != null && buffer.hasConcluded)) {
-                completionState = getCompletionStatus(parentId, phoneNumber)
+                completionState = getCompletionStatus(messageIdentityId, phoneNumber)
             }
 
             deleteDecodedSMSMessage(message)
@@ -121,7 +121,10 @@ class TransportDecodingUtils(private val context: Context) {
                     handleIncompleteMessage(newSegment, completionState.missingPartsIndices)
                 }
                 is ShoutMessageCompletionStatus.IncompleteStillAwaitingFinishMarkerStatus -> return // Still waiting for remaining parts
-                else -> { return }
+                else -> {
+                    // More to come
+                    return
+                }
             }
         } catch(e: Exception) {
             val errText = e.message ?: "Something went wrong in decoding this message."

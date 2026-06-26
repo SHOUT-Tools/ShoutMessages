@@ -25,29 +25,43 @@ class CodecTests
 
     @Test
     fun codecBytesConsistentlyEncodeAndDecode() {
-        val messageId = 5
+        val messageIdentityId = 5
 
-        val simpleMessage1 = "Hello, I'm Joe Pera."
-        val simpleMessage2 = "I'd like to talk with you about geology."
+        val simpleMessage1 = "Iron. It makes up most of the Earth's core and is in our blood. It is also the reason we're here, for the most part. In 1844, the Marquette Iron Range was discovered."
 
-        val payload = simpleMessage1.toByteArray() + simpleMessage2.toByteArray()
+        val payload = simpleMessage1.toByteArray()
 
         val encrypted = encryptionUtils.encryptWithDisposableCipher(payload)
         val chunks = transportEncodingUtils.breakEncryptedBytesIntoChunks(encrypted)
-        val annotated = transportEncodingUtils.annotateChunkedContentWithTransportMeta(chunks, messageId)
+        val annotated = transportEncodingUtils.annotateChunkedContentWithTransportMeta(chunks, messageIdentityId)
 
-        val lengthening = annotated[0].size - chunks[0].size
-        Assert.assertTrue(lengthening == SHOUT_PREFIX_BYTES_LENGTH)
+        // Testing the initial segment
 
-        val sendableText = Base64.encodeToString(annotated[0], Base64.NO_WRAP)
+        val lengthening1 = annotated[0].size - chunks[0].size
+        Assert.assertTrue(lengthening1 == SHOUT_PREFIX_BYTES_LENGTH)
 
-        val receivedBytes = Base64.decode(sendableText, Base64.NO_WRAP)
-        Assert.assertTrue(receivedBytes.contentToString() == annotated[0].contentToString())
+        val sendableText1 = Base64.encodeToString(annotated[0], Base64.NO_WRAP)
 
-        val transportBytes = receivedBytes.take(SHOUT_PREFIX_BYTES_LENGTH).toByteArray()
-        val transportMeta = ShoutTransportMeta.fromBytes(transportBytes)
+        val receivedBytes1 = Base64.decode(sendableText1, Base64.NO_WRAP)
+        Assert.assertTrue(receivedBytes1.contentToString() == annotated[0].contentToString())
 
-        Assert.assertNotNull(transportMeta)
-        Assert.assertTrue(transportMeta!!.messageIdentityId == messageId)
+        val transportBytes1 = receivedBytes1.take(SHOUT_PREFIX_BYTES_LENGTH).toByteArray()
+        val transportMeta1 = ShoutTransportMeta.fromBytes(transportBytes1)
+
+        Assert.assertNotNull(transportMeta1)
+        Assert.assertTrue(transportMeta1!!.messageIdentityId == messageIdentityId)
+
+        // Testing the concluding segment
+
+        val sendableText3 = Base64.encodeToString(annotated.last(), Base64.NO_WRAP)
+
+        val receivedBytes3 = Base64.decode(sendableText3, Base64.NO_WRAP)
+        Assert.assertTrue(receivedBytes3.contentToString() == annotated[2].contentToString())
+
+        val transportBytes3 = receivedBytes3.take(SHOUT_PREFIX_BYTES_LENGTH).toByteArray()
+        val transportMeta3 = ShoutTransportMeta.fromBytes(transportBytes3)
+
+        Assert.assertNotNull(transportMeta3)
+        Assert.assertTrue(transportMeta3!!.messageIdentityId == messageIdentityId)
     }
 }

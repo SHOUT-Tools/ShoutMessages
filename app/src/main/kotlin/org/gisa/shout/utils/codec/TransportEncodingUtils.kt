@@ -71,12 +71,12 @@ class TransportEncodingUtils(val context: Context) {
     }
 
     fun annotateChunkedContentWithTransportMeta(encryptedChunks: List<ByteArray>, parentMessageId: Int): List<ByteArray> {
-        return encryptedChunks.mapIndexed { i, encryptedChunk ->
-            val ongoingStatus = getOngoingStatusBasedOnLastOneOrNot(i, encryptedChunks.lastIndex)
+        return encryptedChunks.mapIndexed { segmentIndex, encryptedChunk ->
+            val ongoingStatus = getOngoingStatusBasedOnLastOneOrNot(segmentIndex, encryptedChunks.lastIndex)
 
             val newTransportMetadata = ShoutTransportMeta(
                 messageIdentityId = parentMessageId,
-                segmentIndex = i,
+                segmentIndex = segmentIndex,
                 ongoingStatus = ongoingStatus
             )
 
