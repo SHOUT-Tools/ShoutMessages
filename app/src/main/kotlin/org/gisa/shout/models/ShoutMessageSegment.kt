@@ -47,7 +47,7 @@ data class ShoutMessageSegment(
     val direction: Int = 0, // In SMS parlance, 0 is incoming, 1 is outgoing
 
     @ColumnInfo(name = "phoneNumber")
-    val phone: String,
+    val phoneNumber: String,
 
     ) {
 
@@ -74,7 +74,7 @@ data class ShoutMessageSegment(
     }
 
     fun primaryKey(): String {
-        return this.phone + "_" + this.messageIdentifierId + "_" + this.index + "_" + this.printDirection()
+        return this.phoneNumber + "_" + this.messageIdentifierId + "_" + this.index + "_" + this.printDirection()
     }
 
     fun printDirection(): String {
@@ -85,17 +85,15 @@ data class ShoutMessageSegment(
         return UtilsMisc.printDateTime(this.timestampArrivedMs)
     }
 
-    fun potentiallyCompletesShoutMessage(): Boolean {
-        return this.concludesMessage
-    }
+    val isStartOfOngoingSequence: Boolean
+        get() {
+            return index == 0 && !this.concludesMessage
+        }
 
-    fun isConclusion(): Boolean {
-        return this.concludesMessage
-    }
-
-    fun warrantsNewMessageBuffer(): Boolean {
-        return index == 0 && !this.concludesMessage
-    }
+    val continuesOngoingSequence: Boolean
+        get() {
+            return index > 0
+        }
 
     fun toReassemblyBuffer(): ShoutMessageReassemblyBuffer {
         return ShoutMessageReassemblyBuffer(
@@ -103,7 +101,7 @@ data class ShoutMessageSegment(
             messageIdentifierId = this.messageIdentifierId,
             createdAtMs = timestampArrivedMs,
             latestPartReceivedMs = timestampArrivedMs,
-            phoneNumber = phone
+            phoneNumber = phoneNumber
         )
     }
 

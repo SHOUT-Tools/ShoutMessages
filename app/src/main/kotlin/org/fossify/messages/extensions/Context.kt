@@ -127,6 +127,9 @@ val Context.conversationsDB: ConversationsDao
 val Context.sessionsDb: ShoutSessionsDao
     get() = getMessagesDB().ShoutSessionsDao()
 
+val Context.reassemblyProjectDb: ShoutMessageReassemblyBufferDao
+    get() = getMessagesDB().ShoutMessageReassemblyBufferDao()
+
 val Context.shoutSessionUtils: ShoutSessionUtils
     get() = ShoutSessionUtils(this)
 

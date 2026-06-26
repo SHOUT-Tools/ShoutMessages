@@ -87,7 +87,7 @@ class ResendTests {
                 timestampArrivedMs = Timestamp.inMs(),
                 content = chunk,
                 direction = MESSAGE_DIRECTION_OUTGOING,
-                phone = "555-1212",
+                phoneNumber = "555-1212",
                 reassemblyBufferId = TEST_REASSEMBLY_ID
             )
         }
@@ -130,7 +130,7 @@ class ResendTests {
 
     @Test
     fun bobDecidesWhetherBufferIsFreshEnough() {
-        val relevantBuffer = bufferDb.getBufferFromParentMessageId(
+        val relevantBuffer = bufferDb.getReassemblyBufferFromMessageIdentifierId(
             getBufferIdAKAParentId(),
             phoneNumber = TEST_PHONE
         )

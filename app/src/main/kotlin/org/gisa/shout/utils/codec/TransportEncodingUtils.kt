@@ -131,7 +131,7 @@ class TransportEncodingUtils(val context: Context) {
                 direction = MESSAGE_DIRECTION_OUTGOING,
                 timestampArrivedMs = Timestamp.inMs(),
                 concludesMessage = isConcludingSegment,
-                phone = phoneNumber,
+                phoneNumber = phoneNumber,
                 reassemblyBufferId = null
             )
 

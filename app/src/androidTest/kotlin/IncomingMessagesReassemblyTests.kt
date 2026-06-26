@@ -66,7 +66,7 @@ class IncomingMessagesReassemblyTests {
 
         Assert.assertEquals(fetchedPartsWithCorrectPhoneNumber.size, parts.size)
 
-        val appGetsLongSequenceAndDecidesToBuildReassemblyBuffer = fetchedPartsWithCorrectPhoneNumber[0].warrantsNewMessageBuffer()
+        val appGetsLongSequenceAndDecidesToBuildReassemblyBuffer = fetchedPartsWithCorrectPhoneNumber[0].needsMessageBufferToManageReassembly()
 
         Assert.assertTrue(appGetsLongSequenceAndDecidesToBuildReassemblyBuffer)
 
@@ -88,7 +88,7 @@ class IncomingMessagesReassemblyTests {
                 timestampArrivedMs = Timestamp.inMs(),
                 content = chunk,
                 direction = MESSAGE_DIRECTION_INCOMING,
-                phone = TEST_PHONE,
+                phoneNumber = TEST_PHONE,
                 reassemblyBufferId = TEST_REASSEMBLY_BUFFER_ID
             )
         }

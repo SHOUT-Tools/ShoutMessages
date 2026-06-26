@@ -2,6 +2,7 @@ import android.content.Context
 import android.util.Base64
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import org.fossify.messages.extensions.encryptionUtils
+import org.gisa.shout.models.ShoutOngoingStatus
 import org.gisa.shout.models.ShoutTransportMeta
 import org.gisa.shout.utils.codec.SHOUT_PREFIX_BYTES_LENGTH
 import org.gisa.shout.utils.codec.TransportEncodingUtils
@@ -63,5 +64,7 @@ class CodecTests
 
         Assert.assertNotNull(transportMeta3)
         Assert.assertTrue(transportMeta3!!.messageIdentityId == messageIdentityId)
+
+        Assert.assertTrue(transportMeta3.ongoingStatus == ShoutOngoingStatus.MESSAGE_CONCLUDES)
     }
 }

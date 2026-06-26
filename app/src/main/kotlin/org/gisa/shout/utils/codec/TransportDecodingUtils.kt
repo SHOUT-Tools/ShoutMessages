@@ -9,6 +9,7 @@ import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.missingSegmentsUtils
+import org.fossify.messages.extensions.reassemblyProjectDb
 import org.fossify.messages.extensions.reassemblyUtils
 import org.fossify.messages.extensions.resendUtils
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
@@ -63,8 +64,8 @@ fun Message.seemsLikeShoutMessage(): Boolean {
 
 class TransportDecodingUtils(private val context: Context) {
     private val messagePartsDb = context.shoutMessageSegmentsDb
-    private val bufferDb = context.shoutMessageBufferDB
     private val sessionsDb = context.sessionsDb
+    private val reassemblyProjectDb = context.reassemblyProjectDb
     private val reassemblyUtils = context.reassemblyUtils
     private val encryptionUtils = context.encryptionUtils
     private val decryptedMessageUtils = context.decryptedMessageUtils
@@ -81,56 +82,65 @@ class TransportDecodingUtils(private val context: Context) {
             val payloadBytesBase64 = Base64.encodeToString(payloadBytes, NO_WRAP)
 
             val newSegment = createMessageSegment(transportMeta, payloadBytesBase64, phoneNumber)
+            handleNewSegment(newSegment, transportMeta, message)
 
-            if ((!isDuplicate(newSegment, phoneNumber)) && shouldCreateMessageReassemblyBuffer(newSegment)) {
-                val reassemblyBufferId = insertMessageBuffer(newSegment)
-                newSegment.reassemblyBufferId = reassemblyBufferId
-            }
-
-            if (!isDuplicate(newSegment, phoneNumber)) {
-                messagePartsDb.insertOrUpdate(newSegment)
-            }
-            else {
-                return
-            }
-
-            val messageIdentityId = newSegment.messageIdentifierId
-            var completionState: ShoutMessageCompletionStatus? = null
-
-            var buffer: ShoutMessageReassemblyBuffer? = null
-            newSegment.reassemblyBufferId?.also {
-                buffer = bufferDb.getBufferById(it)
-            }
-
-            if (newSegment.index > 0) {
-                updateMessageBufferBecauseSuccessivePartCameIn(newSegment)
-            }
-
-            if (newSegment.concludesMessage || (buffer != null && buffer.hasConcluded)) {
-                completionState = getCompletionStatus(messageIdentityId, phoneNumber)
-            }
-
-            deleteDecodedSMSMessage(message)
-            val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
-
-            when (completionState) {
-                ShoutMessageCompletionStatus.CompleteStatus -> {
-                    decodeMessageUsingShoutTransportMeta(transportMeta, phoneNumber, session?.id, buffer?.id)
-                }
-                is ShoutMessageCompletionStatus.IncompleteFinishedWithMissingParts -> {
-                    handleIncompleteMessage(newSegment, completionState.missingPartsIndices)
-                }
-                is ShoutMessageCompletionStatus.IncompleteStillAwaitingFinishMarkerStatus -> return // Still waiting for remaining parts
-                else -> {
-                    // More to come
-                    return
-                }
-            }
-        } catch(e: Exception) {
+        } catch (e: Exception) {
             val errText = e.message ?: "Something went wrong in decoding this message."
 
             loggingUtils.log(errText)
             loggingUtils.log("Message from $phoneNumber was: $message")
+        }
+    }
+
+    private suspend fun handleNewSegment(newSegment: ShoutMessageSegment, transportMeta: ShoutTransportMeta, message: Message) {
+        if (isDuplicate(newSegment)) { return }
+        
+        if (newSegment.isStartOfOngoingSequence) {
+            val reassemblyManagerId = insertMessageBuffer(newSegment)
+            newSegment.reassemblyBufferId = reassemblyManagerId
+        }
+        if (newSegment.continuesOngoingSequence) {
+            reassemblyProjectDb.getReassemblyBufferFromMessageIdentifierId(newSegment.messageIdentifierId, newSegment.phoneNumber)?.also {
+                newSegment.reassemblyBufferId = it.id
+            } ?: {
+                val reassemblyManagerId = insertMessageBuffer(newSegment)
+                newSegment.reassemblyBufferId = reassemblyManagerId
+            }
+        }
+
+        messagePartsDb.insertOrUpdate(newSegment)
+
+        var completionState: ShoutMessageCompletionStatus? = null
+
+        var reassemblyBuffer: ShoutMessageReassemblyBuffer? = null
+        newSegment.reassemblyBufferId?.also {
+            reassemblyBuffer = reassemblyProjectDb.getBufferById(it)
+        }
+
+        if (newSegment.continuesOngoingSequence) {
+            updateMessageBufferBecauseSuccessivePartCameIn(newSegment)
+        }
+
+        if (newSegment.concludesMessage || (reassemblyBuffer != null && reassemblyBuffer.hasConcluded)) {
+            completionState = getCompletionStatus(newSegment.messageIdentifierId, newSegment.phoneNumber)
+        }
+
+        deleteDecodedSMSMessage(message)
+
+        val session = sessionsDb.getShoutSessionWithPhoneNumber(newSegment.phoneNumber)
+
+        when (completionState) {
+            ShoutMessageCompletionStatus.CompleteStatus -> {
+                decodeMessageUsingShoutTransportMeta(transportMeta, newSegment.phoneNumber, session?.id, reassemblyBuffer?.id)
+            }
+            is ShoutMessageCompletionStatus.IncompleteFinishedWithMissingParts -> {
+                handleIncompleteMessage(newSegment, completionState.missingPartsIndices)
+            }
+            is ShoutMessageCompletionStatus.IncompleteStillAwaitingFinishMarkerStatus -> return // Still waiting for remaining parts
+            else -> {
+                // More to come
+                return
+            }
         }
     }
 
@@ -172,14 +182,14 @@ class TransportDecodingUtils(private val context: Context) {
     
     private fun insertMessageBuffer(messageSegment: ShoutMessageSegment): Long? {
         val newBuffer = messageSegment.toReassemblyBuffer()
-        return bufferDb.insertOrUpdate(newBuffer)
+        return reassemblyProjectDb.insertOrUpdate(newBuffer)
 
     }
 
     private fun updateMessageBufferBecauseSuccessivePartCameIn(newSegment: ShoutMessageSegment) {
         require(newSegment.reassemblyBufferId != null) { "Needed buffer ID to update reassembly progress, couldn't find it" }
 
-        val oldBuffer = bufferDb.getBufferById(newSegment.reassemblyBufferId!!)
+        val oldBuffer = reassemblyProjectDb.getBufferById(newSegment.reassemblyBufferId!!)
         oldBuffer.latestPartReceivedMs = Timestamp.inMs()
         oldBuffer.numPartsReceived += 1
 
@@ -187,14 +197,14 @@ class TransportDecodingUtils(private val context: Context) {
             oldBuffer.hasConcluded = true
         }
 
-        bufferDb.insertOrUpdate(oldBuffer)
+        reassemblyProjectDb.insertOrUpdate(oldBuffer)
     }
 
 
 
     private fun deleteAllMessageDataBecauseAssemblyIsComplete(parentId: MessageIdentityId, phoneNumber: String, bufferId: BufferId?) {
         bufferId?.also {
-            bufferDb.deleteShoutMessageBuffer(bufferId) // And cascade-delete the segments
+            reassemblyProjectDb.deleteShoutMessageBuffer(bufferId) // And cascade-delete the segments
         }
         messagePartsDb.deleteIncomingMessageSegments(parentId, phoneNumber)
     }
@@ -211,7 +221,7 @@ class TransportDecodingUtils(private val context: Context) {
             timestampArrivedMs = Timestamp.inMs(),
             content = payloadText,
             direction = MESSAGE_DIRECTION_INCOMING,
-            phone = phoneNumber,
+            phoneNumber = phoneNumber,
             reassemblyBufferId = null
         )
         return newSegment
@@ -221,23 +231,13 @@ class TransportDecodingUtils(private val context: Context) {
         context.deleteMessage(message.id, false)
     }
 
-    suspend fun isDuplicate(newMessagePart: ShoutMessageSegment, phoneNumber: String): Boolean {
-        val partWeAlreadyHave = messagePartsDb.getIncomingMessageSegment(newMessagePart.messageIdentifierId, newMessagePart.index, phoneNumber)
+    suspend fun isDuplicate(newSegment: ShoutMessageSegment): Boolean {
+        val partWeAlreadyHave = messagePartsDb.getIncomingMessageSegment(newSegment.messageIdentifierId, newSegment.index, newSegment.phoneNumber)
         partWeAlreadyHave?.also {
             return true
         }
         return false
     }
 
-    private fun shouldCreateMessageReassemblyBuffer(newMessagePart: ShoutMessageSegment): Boolean {
-        newMessagePart.reassemblyBufferId?.also {
-            return false
-        }
-
-        if (newMessagePart.warrantsNewMessageBuffer()) {
-            return true
-        }
-        return false
-    }
 
 }
