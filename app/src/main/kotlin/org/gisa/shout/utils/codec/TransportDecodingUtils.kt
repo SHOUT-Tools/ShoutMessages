@@ -14,7 +14,6 @@ import org.fossify.messages.extensions.reassemblyUtils
 import org.fossify.messages.extensions.resendUtils
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import org.fossify.messages.extensions.sessionsDb
-import org.fossify.messages.extensions.shoutMessageBufferDB
 import org.fossify.messages.models.Message
 import org.gisa.shout.models.ShoutOngoingStatus
 import org.gisa.shout.models.ShoutTransportMeta
@@ -94,7 +93,7 @@ class TransportDecodingUtils(private val context: Context) {
 
     private suspend fun handleNewSegment(newSegment: ShoutMessageSegment, transportMeta: ShoutTransportMeta, message: Message) {
         if (isDuplicate(newSegment)) { return }
-        
+
         if (newSegment.isStartOfOngoingSequence) {
             val reassemblyManagerId = insertMessageBuffer(newSegment)
             newSegment.reassemblyBufferId = reassemblyManagerId
@@ -110,8 +109,6 @@ class TransportDecodingUtils(private val context: Context) {
 
         messagePartsDb.insertOrUpdate(newSegment)
 
-        var completionState: ShoutMessageCompletionStatus? = null
-
         var reassemblyBuffer: ShoutMessageReassemblyBuffer? = null
         newSegment.reassemblyBufferId?.also {
             reassemblyBuffer = reassemblyProjectDb.getBufferById(it)
@@ -121,13 +118,19 @@ class TransportDecodingUtils(private val context: Context) {
             updateMessageBufferBecauseSuccessivePartCameIn(newSegment)
         }
 
-        if (newSegment.concludesMessage || (reassemblyBuffer != null && reassemblyBuffer.hasConcluded)) {
-            completionState = getCompletionStatus(newSegment.messageIdentifierId, newSegment.phoneNumber)
+        var completionState: ShoutMessageCompletionStatus? = null
+        if (shouldCheckForCompletion(newSegment, reassemblyBuffer)) {
+            completionState = checkDBForCompleteSetOfSegments(newSegment.messageIdentifierId, newSegment.phoneNumber)
         }
 
         deleteDecodedSMSMessage(message)
 
         val session = sessionsDb.getShoutSessionWithPhoneNumber(newSegment.phoneNumber)
+
+        if (completionState == null) {
+            // We didn't need to check
+            return
+        }
 
         when (completionState) {
             ShoutMessageCompletionStatus.CompleteStatus -> {
@@ -137,11 +140,17 @@ class TransportDecodingUtils(private val context: Context) {
                 handleIncompleteMessage(newSegment, completionState.missingPartsIndices)
             }
             is ShoutMessageCompletionStatus.IncompleteStillAwaitingFinishMarkerStatus -> return // Still waiting for remaining parts
-            else -> {
-                // More to come
-                return
-            }
+         }
+    }
+
+    private fun shouldCheckForCompletion(segment: ShoutMessageSegment, reassemblyBuffer: ShoutMessageReassemblyBuffer?): Boolean {
+        if (segment.concludesMessage) { return true }
+        if (reassemblyBuffer == null) { return false }
+
+        if (reassemblyBuffer.hasConcluded) {
+            return true
         }
+        return false
     }
 
     private suspend fun handleIncompleteMessage(segment: ShoutMessageSegment, missingIndices: List<Int>) {
@@ -150,7 +159,7 @@ class TransportDecodingUtils(private val context: Context) {
         }
     }
 
-    private fun getCompletionStatus(parentId: MessageIdentityId, phoneNumber: String): ShoutMessageCompletionStatus {
+    private fun checkDBForCompleteSetOfSegments(parentId: MessageIdentityId, phoneNumber: String): ShoutMessageCompletionStatus {
         val completionState = reassemblyUtils.checkForCompletion(parentId, phoneNumber)
         return completionState
     }
