@@ -71,7 +71,6 @@ class EncryptedMessagingTests {
 
         val decoded = transportDecodingUtils.decryptReassembledString(
             payload,
-            bobSessionId,
             aliceAddress
         )
 

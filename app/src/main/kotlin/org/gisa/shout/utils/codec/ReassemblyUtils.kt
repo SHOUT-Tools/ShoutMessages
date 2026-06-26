@@ -24,14 +24,13 @@ import java.util.concurrent.TimeUnit
  */
 
 class ReassemblyUtils(val context: Context) {
-    val messageBufferDb: ShoutMessageReassemblyBufferDao = context.shoutMessageBufferDB
-    val messagePartsDb: ShoutMessageSegmentsDao = context.shoutMessageSegmentsDb
+    val messageSegmentsDb: ShoutMessageSegmentsDao = context.shoutMessageSegmentsDb
 
     // Reassembly
     fun checkForCompletion(messageId: MessageIdentityId, phoneNumber: String): ShoutMessageCompletionStatus {
         val recentParts = queryRecentPartsOfIncomingMessage(messageId, phoneNumber)
         val mostRecentPartTimestamp = recentParts.last().timestampArrivedMs
-        val hasTerminal = recentParts.last().concludesMessage
+        val hasTerminal = recentParts.last().concludesMessage // Order right?
 
         if (!hasTerminal) {
             return ShoutMessageCompletionStatus.IncompleteStillAwaitingFinishMarkerStatus(recentParts.size, mostRecentPartTimestamp)
@@ -60,7 +59,7 @@ class ReassemblyUtils(val context: Context) {
 
     fun queryRecentPartsOfIncomingMessage(messageIdentityId: MessageIdentityId, phoneNumber: String): List<ShoutMessageSegment> {
         val cutoffTime = getCutoffTimeMilliseconds()
-        val parts = messagePartsDb.getIncomingMessageSegments(messageIdentityId, phoneNumber)
+        val parts = messageSegmentsDb.getIncomingMessageSegments(messageIdentityId, phoneNumber)
         return parts.filter {
             it.timestampArrivedMs > cutoffTime
         }

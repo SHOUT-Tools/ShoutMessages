@@ -26,7 +26,6 @@ import org.gisa.shout.utils.misc.Timestamp
 
 typealias BufferId = Long
 typealias MessageIdentityId = Int
-typealias ParentId = Int
 typealias Ciphertext = String
 typealias SendableShoutString = String
 
@@ -94,19 +93,7 @@ class TransportDecodingUtils(private val context: Context) {
     private suspend fun handleNewSegment(newSegment: ShoutMessageSegment, transportMeta: ShoutTransportMeta, message: Message) {
         if (isDuplicate(newSegment)) { return }
 
-        if (newSegment.isStartOfOngoingSequence) {
-            val reassemblyManagerId = insertMessageBuffer(newSegment)
-            newSegment.reassemblyBufferId = reassemblyManagerId
-        }
-        if (newSegment.continuesOngoingSequence) {
-            reassemblyProjectDb.getReassemblyBufferFromMessageIdentifierId(newSegment.messageIdentifierId, newSegment.phoneNumber)?.also {
-                newSegment.reassemblyBufferId = it.id
-            } ?: {
-                val reassemblyManagerId = insertMessageBuffer(newSegment)
-                newSegment.reassemblyBufferId = reassemblyManagerId
-            }
-        }
-
+        newSegment.reassemblyBufferId = assignReassemblyBufferIfNeeded(newSegment)
         messagePartsDb.insertOrUpdate(newSegment)
 
         var reassemblyBuffer: ShoutMessageReassemblyBuffer? = null
@@ -143,6 +130,24 @@ class TransportDecodingUtils(private val context: Context) {
          }
     }
 
+    private fun assignReassemblyBufferIfNeeded(newSegment: ShoutMessageSegment): BufferId? {
+        if (newSegment.isStartOfOngoingSequence) {
+            val reassemblyManagerId = insertMessageBuffer(newSegment)
+            return reassemblyManagerId
+        }
+        if (newSegment.continuesOngoingSequence) {
+            reassemblyProjectDb.getReassemblyBufferFromMessageIdentifierId(newSegment.messageIdentifierId, newSegment.phoneNumber)?.also {
+                return it.id
+            }
+        }
+        else {
+            return null
+        }
+        return null
+    }
+
+
+
     private fun shouldCheckForCompletion(segment: ShoutMessageSegment, reassemblyBuffer: ShoutMessageReassemblyBuffer?): Boolean {
         if (segment.concludesMessage) { return true }
         if (reassemblyBuffer == null) { return false }
@@ -159,8 +164,8 @@ class TransportDecodingUtils(private val context: Context) {
         }
     }
 
-    private fun checkDBForCompleteSetOfSegments(parentId: MessageIdentityId, phoneNumber: String): ShoutMessageCompletionStatus {
-        val completionState = reassemblyUtils.checkForCompletion(parentId, phoneNumber)
+    private fun checkDBForCompleteSetOfSegments(messageIdentityId: MessageIdentityId, phoneNumber: String): ShoutMessageCompletionStatus {
+        val completionState = reassemblyUtils.checkForCompletion(messageIdentityId, phoneNumber)
         return completionState
     }
 
@@ -169,10 +174,9 @@ class TransportDecodingUtils(private val context: Context) {
             val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.messageIdentityId, phoneNumber) ?: throw Error("Could not reassemble string")
 
             deleteAllMessageDataBecauseAssemblyIsComplete(meta.messageIdentityId, phoneNumber, bufferId)
-
             require(sessionId != null) { "We received an encrypted message but had no session ID available to decrypt with" }
 
-            val decryptedBytes = decryptReassembledString(completePayloadString, sessionId, phoneNumber)
+            val decryptedBytes = decryptReassembledString(completePayloadString, phoneNumber)
             decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedBytes, phoneNumber)
 
         }
@@ -181,7 +185,7 @@ class TransportDecodingUtils(private val context: Context) {
         }
     }
 
-    fun decryptReassembledString(completeEncryptedString: String, sessionId: ShoutSessionId, address: String): ByteArray {
+    fun decryptReassembledString(completeEncryptedString: String, address: String): ByteArray {
         val allEncryptedBytes = Base64.decode(completeEncryptedString, NO_WRAP)
         val decryptedBytes = encryptionUtils.decryptMessage(allEncryptedBytes, address)
         return decryptedBytes.bytes
@@ -236,11 +240,11 @@ class TransportDecodingUtils(private val context: Context) {
         return newSegment
     }
 
-    suspend fun deleteDecodedSMSMessage(message: Message) {
+    fun deleteDecodedSMSMessage(message: Message) {
         context.deleteMessage(message.id, false)
     }
 
-    suspend fun isDuplicate(newSegment: ShoutMessageSegment): Boolean {
+    fun isDuplicate(newSegment: ShoutMessageSegment): Boolean {
         val partWeAlreadyHave = messagePartsDb.getIncomingMessageSegment(newSegment.messageIdentifierId, newSegment.index, newSegment.phoneNumber)
         partWeAlreadyHave?.also {
             return true

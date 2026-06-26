@@ -94,7 +94,7 @@ class TransportEncodingUtils(val context: Context) {
         }
     }
 
-    fun getNextParentId(): ParentId {
+    fun getNextParentId(): MessageIdentityId {
         val currentParentId = getParentId()
         incrementParentId(currentParentId)
         return currentParentId

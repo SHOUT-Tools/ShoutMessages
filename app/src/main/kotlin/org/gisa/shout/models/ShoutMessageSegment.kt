@@ -25,7 +25,7 @@ data class ShoutMessageSegment(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
 
-    @ColumnInfo(name = "parent_id")
+    @ColumnInfo(name = "message_identity_id")
     val messageIdentifierId: Int,
 
     @ColumnInfo("reassembly_buffer_id")
@@ -44,7 +44,7 @@ data class ShoutMessageSegment(
     val content: String,
 
     @ColumnInfo(name = "direction")
-    val direction: Int = 0, // In SMS parlance, 0 is incoming, 1 is outgoing
+    val direction: Int = 0, // 0 is incoming, 1 is outgoing
 
     @ColumnInfo(name = "phoneNumber")
     val phoneNumber: String,
@@ -59,30 +59,13 @@ data class ShoutMessageSegment(
         )
     }
 
-    fun toMeta(): ShoutTransportMeta {
-        val status = getStatus()
-        return ShoutTransportMeta(
-            ongoingStatus = status,
-            messageIdentityId = messageIdentifierId,
-            segmentIndex = index
-        )
-    }
-
     private fun getStatus(): ShoutOngoingStatus {
         if ( concludesMessage ) { return ShoutOngoingStatus.MESSAGE_CONCLUDES }
         return ShoutOngoingStatus.MESSAGE_CONTINUES
     }
 
-    fun primaryKey(): String {
-        return this.phoneNumber + "_" + this.messageIdentifierId + "_" + this.index + "_" + this.printDirection()
-    }
-
     fun printDirection(): String {
         return if (this.direction == MESSAGE_DIRECTION_INCOMING) "in" else "out"
-    }
-
-    fun printDate(): String {
-        return UtilsMisc.printDateTime(this.timestampArrivedMs)
     }
 
     val isStartOfOngoingSequence: Boolean

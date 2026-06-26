@@ -23,7 +23,7 @@ import org.fossify.messages.R
 import org.fossify.messages.extensions.resendUtils
 import org.fossify.messages.extensions.shoutMessageBufferDB
 import org.fossify.messages.interfaces.ShoutMessageReassemblyBufferDao
-import org.gisa.shout.utils.codec.ParentId
+import org.gisa.shout.utils.codec.MessageIdentityId
 import org.gisa.shout.utils.retry.ResendRequest
 import org.junit.After
 
@@ -124,7 +124,7 @@ class ResendTests {
         Assert.assertTrue(segments.count() == 2)
     }
 
-    private fun getBufferIdAKAParentId(): ParentId {
+    private fun getBufferIdAKAParentId(): MessageIdentityId {
         return getSMSTextsDeliveringImage().first().messageIdentifierId
     }
 
