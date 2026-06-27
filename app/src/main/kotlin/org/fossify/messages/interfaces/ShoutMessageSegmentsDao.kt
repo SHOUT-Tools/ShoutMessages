@@ -12,27 +12,27 @@ interface ShoutMessageSegmentsDao {
     @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
     suspend fun insertOrUpdate(messagePart: ShoutMessageSegment): Long?
 
-    @Query("SELECT * FROM message_parts WHERE message_identity_id =:messageIdentityId AND direction = 0 AND phoneNumber = :phoneNumber ORDER BY part_index ASC")
+    @Query("SELECT * FROM message_segments WHERE message_identity_id =:messageIdentityId AND direction = 0 AND phoneNumber = :phoneNumber ORDER BY part_index ASC")
     suspend fun getIncomingMessageSegments(messageIdentityId: MessageIdentityId, phoneNumber: String): List<ShoutMessageSegment>
 
-    @Query("SELECT * FROM message_parts WHERE message_identity_id =:messageIdentityId AND direction = 1 ORDER BY part_index ASC")
+    @Query("SELECT * FROM message_segments WHERE message_identity_id =:messageIdentityId AND direction = 1 ORDER BY part_index ASC")
     suspend fun getOutgoingMessageSegments(messageIdentityId: MessageIdentityId): List<ShoutMessageSegment>
 
-    @Query("SELECT * FROM message_parts WHERE message_identity_id =:messageIdentityId AND direction = 0 AND part_index =:index AND phoneNumber = :phoneNumber")
+    @Query("SELECT * FROM message_segments WHERE message_identity_id =:messageIdentityId AND direction = 0 AND part_index =:index AND phoneNumber = :phoneNumber")
     suspend fun getIncomingMessageSegment(messageIdentityId: MessageIdentityId, index: Int, phoneNumber: String): ShoutMessageSegment?
 
-    @Query("SELECT * FROM message_parts WHERE message_identity_id =:messageIdentityId AND direction = 1 AND part_index =:index")
+    @Query("SELECT * FROM message_segments WHERE message_identity_id =:messageIdentityId AND direction = 1 AND part_index =:index")
     suspend fun getOutgoingMessageSegment(messageIdentityId: MessageIdentityId, index: Int): ShoutMessageSegment?
 
-    @Query("DELETE FROM message_parts WHERE message_identity_id =:messageIdentityId AND direction = 0 AND phoneNumber =:phoneNumber")
+    @Query("DELETE FROM message_segments WHERE message_identity_id =:messageIdentityId AND direction = 0 AND phoneNumber =:phoneNumber")
     suspend fun deleteIncomingMessageSegments(messageIdentityId: MessageIdentityId, phoneNumber: String)
 
-    @Query("SELECT * from message_parts WHERE message_identity_id =:messageIdentityId AND part_index IN(:indices) AND direction = 1")
+    @Query("SELECT * from message_segments WHERE message_identity_id =:messageIdentityId AND part_index IN(:indices) AND direction = 1")
     suspend fun getRequestedMessageSegments(messageIdentityId: MessageIdentityId, indices: List<Int>): List<ShoutMessageSegment>
 
-    @Query("SELECT * from message_parts")
+    @Query("SELECT * from message_segments")
     suspend fun getAllMessageSegments(): List<ShoutMessageSegment>
 
-    @Query("DELETE FROM message_parts")
+    @Query("DELETE FROM message_segments")
     suspend fun clear()
 }

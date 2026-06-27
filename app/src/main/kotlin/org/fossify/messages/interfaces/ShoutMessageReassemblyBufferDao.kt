@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Update
 import org.gisa.shout.models.ShoutMessageReassemblyBuffer
 import org.gisa.shout.utils.codec.MessageIdentityId
 
@@ -11,6 +12,9 @@ import org.gisa.shout.utils.codec.MessageIdentityId
 interface ShoutMessageReassemblyBufferDao {
     @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
     suspend fun insertOrUpdate(newBuffer: ShoutMessageReassemblyBuffer): Long?
+
+    @Update
+    suspend fun updateBuffer(buffer: ShoutMessageReassemblyBuffer)
 
     @Query("SELECT * FROM shout_message_buffers WHERE id=:id")
     suspend fun getBufferById(id: Long): ShoutMessageReassemblyBuffer

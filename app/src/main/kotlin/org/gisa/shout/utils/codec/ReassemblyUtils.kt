@@ -1,6 +1,7 @@
 package org.gisa.shout.utils.codec
 
 import android.content.Context
+import android.util.Log
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkRequest
@@ -29,6 +30,11 @@ class ReassemblyUtils(val context: Context) {
     suspend fun checkForCompletion(latestSegment: ShoutMessageSegment): ShoutMessageCompletionStatus {
         val recentParts = queryRecentSegmentsOfIncomingMessage(latestSegment.messageIdentityId, latestSegment.phoneNumber)
 
+        val allParts = messageSegmentsDb.getAllMessageSegments()
+
+        Log.d("SHOUT", "Found ${recentParts.count()} parts of message ${latestSegment.messageIdentityId}")
+        Log.d("SHOUT", "Found ${allParts.count()} parts in DB")
+
         val mostRecentPartTimestamp = recentParts.last().timestampArrivedMs
         val hasTerminal = recentParts.last().concludesMessage
 
@@ -36,7 +42,14 @@ class ReassemblyUtils(val context: Context) {
             return ShoutMessageCompletionStatus.IncompleteStillAwaitingFinishMarkerStatus(recentParts.size, mostRecentPartTimestamp)
         }
 
-        val missingPartIndices = getMissingPartsIndices(recentParts) ?: return ShoutMessageCompletionStatus.CompleteStatus
+        val missingPartIndices = getMissingPartsIndices(recentParts)
+
+        if (missingPartIndices == null) {
+            return ShoutMessageCompletionStatus.CompleteStatus
+        }
+        else {
+            Log.d("SHOUT", "Found ${missingPartIndices.count()} missing parts")
+        }
 
         return ShoutMessageCompletionStatus.IncompleteFinishedWithMissingParts(
             numParts = recentParts.size,
@@ -59,6 +72,8 @@ class ReassemblyUtils(val context: Context) {
 
     suspend fun queryRecentSegmentsOfIncomingMessage(messageIdentifierId: MessageIdentityId, phoneNumber: String): List<ShoutMessageSegment> {
         val segments = messageSegmentsDb.getIncomingMessageSegments(messageIdentifierId, phoneNumber)
+
+        return segments
 
         val cutoffTime = getCutoffTimeMilliseconds()
         return segments.filter {

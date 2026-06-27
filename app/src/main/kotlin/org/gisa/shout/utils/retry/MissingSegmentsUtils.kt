@@ -33,7 +33,7 @@ class MissingSegmentsUtils(val context: Context) {
             if (it.timeFirstRequestedResend == null) {
                 it.timeFirstRequestedResend = Timestamp.inMs()
             }
-            bufferDb.insertOrUpdate(it)
+            bufferDb.updateBuffer(it)
         } ?: throw Error("Couldn't find existing message buffer $bufferId")
     }
 

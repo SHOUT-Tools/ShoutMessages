@@ -5,21 +5,11 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
 import org.gisa.shout.MESSAGE_DIRECTION_INCOMING
+import org.gisa.shout.utils.misc.Timestamp
 import java.text.MessageFormat
 
 @Entity
-    (tableName = "message_parts",
-        foreignKeys = [
-            ForeignKey(
-                entity = ShoutMessageReassemblyBuffer::class,
-                parentColumns = arrayOf("id"),
-                childColumns = arrayOf("reassembly_buffer_id"),
-                onUpdate = ForeignKey.CASCADE,
-                onDelete = ForeignKey.CASCADE
-            )
-        ]
-
-    )
+    (tableName = "message_segments")
 
 class ShoutMessageSegment(
     @PrimaryKey(autoGenerate = true)
@@ -54,8 +44,8 @@ class ShoutMessageSegment(
     // Debug string, not Shout string
     override fun toString(): String {
         return MessageFormat.format(
-            "Part index={0}, message_id={1}, direction={2} {3}, arrived={4}",
-            this.index, this.messageIdentityId, this.printDirection(), if (this.concludesMessage) "TERMINAL" else "ONGOING", this.timestampArrivedMs
+            "Part index={0}, message_id={1}, direction={2} continues={3}, arrived={4}",
+            this.index, this.messageIdentityId, this.printDirection(), if (this.concludesMessage) "CONCLUSION" else "ONGOING", Timestamp.getHumanReadable(this.timestampArrivedMs)
         )
     }
 
@@ -63,9 +53,9 @@ class ShoutMessageSegment(
         return if (this.direction == MESSAGE_DIRECTION_INCOMING) "incoming" else "outgoing"
     }
 
-    val isStartOfOngoingSequence: Boolean
-        get() {
-            return index == 0 && !this.concludesMessage
+    val isOneAndDone: Boolean
+        get () {
+            return (index == 0 && this.concludesMessage)
         }
 
     val continuesOngoingSequence: Boolean

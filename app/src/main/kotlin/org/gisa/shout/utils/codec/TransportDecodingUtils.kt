@@ -3,6 +3,7 @@ package org.gisa.shout.utils.codec
 import android.content.Context
 import android.util.Base64
 import android.util.Base64.NO_WRAP
+import android.util.Log
 import org.fossify.messages.extensions.decryptedMessageUtils
 import org.fossify.messages.extensions.deleteMessage
 import org.fossify.messages.extensions.encryptionUtils
@@ -65,11 +66,14 @@ class TransportDecodingUtils(private val context: Context) {
     private suspend fun handleNewSegment(newSegment: ShoutMessageSegment, transportMeta: ShoutTransportMeta, message: Message) {
         if (isDuplicate(newSegment)) { return }
 
-        newSegment.reassemblyBufferId = assignReassemblyBufferIfNeeded(newSegment)
+        newSegment.reassemblyBufferId = assignReassemblyBuffer(newSegment)
         val insert = messageSegmentsDb.insertOrUpdate(newSegment)
 
         if (insert != null && insert < 0) {
-            throw Error("Trouble inserting Shout message segment")
+            throw Exception("Trouble inserting Shout message segment")
+        }
+        else {
+            Log.d("SHOUT", "Inserted $newSegment")
         }
 
         var reassemblyBuffer: ShoutMessageReassemblyBuffer? = null
@@ -81,17 +85,9 @@ class TransportDecodingUtils(private val context: Context) {
             updateMessageBufferBecauseSuccessivePartCameIn(newSegment)
         }
 
-        var completionState: ShoutMessageCompletionStatus? = null
-        if (shouldCheckForCompletion(newSegment, reassemblyBuffer)) {
-            completionState = checkDBForCompleteSetOfSegments(newSegment)
-        }
+        val completionState = checkDBForCompleteSetOfSegments(newSegment)
 
         deleteDecodedSMSMessage(message)
-
-        if (completionState == null) {
-            // We didn't need to check
-            return
-        }
 
         val session = sessionsDb.getShoutSessionWithPhoneNumber(newSegment.phoneNumber)
 
@@ -106,18 +102,15 @@ class TransportDecodingUtils(private val context: Context) {
          }
     }
 
-    private suspend fun assignReassemblyBufferIfNeeded(newSegment: ShoutMessageSegment): BufferId? {
-        if (newSegment.isStartOfOngoingSequence) {
-            val reassemblyManagerId = insertMessageBuffer(newSegment)
-            return reassemblyManagerId
+    private suspend fun assignReassemblyBuffer(newSegment: ShoutMessageSegment): BufferId? {
+        if (newSegment.index == 0 && newSegment.concludesMessage) {
+            return null // No reassembly needed.
         }
-        if (newSegment.continuesOngoingSequence) {
-            reassemblyProjectDb.getReassemblyBufferFromMessageIdentifierId(newSegment.messageIdentityId, newSegment.phoneNumber)?.also {
-                return it.id
-            }
+        reassemblyProjectDb.getReassemblyBufferFromMessageIdentifierId(newSegment.messageIdentityId, newSegment.phoneNumber)?.also {
+            return it.id
         }
-        else {
-            return null
+        insertMessageBuffer(newSegment)?.also {
+            return it
         }
         return null
     }
@@ -141,6 +134,7 @@ class TransportDecodingUtils(private val context: Context) {
     }
 
     private suspend fun checkDBForCompleteSetOfSegments(newSegment: ShoutMessageSegment): ShoutMessageCompletionStatus {
+        Log.d("SHOUT", "Checking for a complete set of segments.")
         val completionState = reassemblyUtils.checkForCompletion(newSegment)
         return completionState
     }
@@ -185,7 +179,7 @@ class TransportDecodingUtils(private val context: Context) {
             oldBuffer.hasConcluded = true
         }
 
-        reassemblyProjectDb.insertOrUpdate(oldBuffer)
+        reassemblyProjectDb.updateBuffer(oldBuffer)
     }
 
     private suspend fun deleteAllMessageDataBecauseAssemblyIsComplete(parentId: MessageIdentityId, phoneNumber: String, bufferId: BufferId?) {
@@ -250,7 +244,7 @@ fun Message.seemsLikeShoutMessage(): Boolean {
         }
         return false
     }
-    catch (e: Error) {
-        return false
+    catch (e: Exception) {
+        throw e
     }
 }

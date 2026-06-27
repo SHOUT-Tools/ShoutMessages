@@ -124,7 +124,6 @@ class TransportEncodingUtils(val context: Context) {
             val isConcludingSegment: Boolean = (i == smsTexts.count())
 
             val newMessagePart = ShoutMessageSegment(
-                id = 0,
                 content = indexedText.value,
                 messageIdentityId = parentId,
                 index = i,
