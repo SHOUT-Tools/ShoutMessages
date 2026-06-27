@@ -10,18 +10,18 @@ import org.gisa.shout.utils.codec.MessageIdentityId
 @Dao
 interface ShoutMessageReassemblyBufferDao {
     @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
-    fun insertOrUpdate(newBuffer: ShoutMessageReassemblyBuffer): Long?
+    suspend fun insertOrUpdate(newBuffer: ShoutMessageReassemblyBuffer): Long?
 
     @Query("SELECT * FROM shout_message_buffers WHERE id=:id")
-    fun getBufferById(id: Long): ShoutMessageReassemblyBuffer
+    suspend fun getBufferById(id: Long): ShoutMessageReassemblyBuffer
 
     @Query("SELECT * FROM shout_message_buffers WHERE message_identity_id=:messageIdentityId AND phone_number = :phoneNumber")
-    fun getReassemblyBufferFromMessageIdentifierId(messageIdentityId: MessageIdentityId, phoneNumber: String): ShoutMessageReassemblyBuffer?
+    suspend fun getReassemblyBufferFromMessageIdentifierId(messageIdentityId: MessageIdentityId, phoneNumber: String): ShoutMessageReassemblyBuffer?
 
     @Query("SELECT * FROM shout_message_buffers")
-    fun getAll(): List<ShoutMessageReassemblyBuffer>?
+    suspend fun getAll(): List<ShoutMessageReassemblyBuffer>?
 
     @Query("DELETE FROM shout_message_buffers WHERE id = :id")
-    fun deleteShoutMessageBuffer(id: Long)
+    suspend fun deleteShoutMessageBuffer(id: Long)
 
 }

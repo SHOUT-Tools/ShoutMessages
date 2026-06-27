@@ -10,7 +10,7 @@ import org.gisa.shout.utils.codec.MessageIdentityId
 @Dao
 interface ShoutMessageSegmentsDao {
     @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
-    suspend fun insertOrUpdate(messagePart: ShoutMessageSegment)
+    suspend fun insertOrUpdate(messagePart: ShoutMessageSegment): Long?
 
     @Query("SELECT * FROM message_parts WHERE message_identity_id =:messageIdentityId AND direction = 0 AND phoneNumber = :phoneNumber ORDER BY part_index ASC")
     suspend fun getIncomingMessageSegments(messageIdentityId: MessageIdentityId, phoneNumber: String): List<ShoutMessageSegment>

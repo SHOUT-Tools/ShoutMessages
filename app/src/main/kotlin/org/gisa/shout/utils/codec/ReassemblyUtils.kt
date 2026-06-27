@@ -8,7 +8,6 @@ import androidx.work.Worker
 import androidx.work.WorkerParameters
 import org.fossify.messages.extensions.shoutMessageBufferDB
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
-import org.fossify.messages.interfaces.ShoutMessageReassemblyBufferDao
 import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
 import org.gisa.shout.Constants
 import org.gisa.shout.models.ShoutMessageReassemblyBuffer
@@ -24,13 +23,14 @@ import java.util.concurrent.TimeUnit
  */
 
 class ReassemblyUtils(val context: Context) {
-    val messageSegmentsDb: ShoutMessageSegmentsDao = context.shoutMessageSegmentsDb
+    private val messageSegmentsDb: ShoutMessageSegmentsDao = context.shoutMessageSegmentsDb
 
     // Reassembly
-    suspend fun checkForCompletion(messageId: MessageIdentityId, phoneNumber: String): ShoutMessageCompletionStatus {
-        val recentParts = queryRecentPartsOfIncomingMessage(messageId, phoneNumber)
+    suspend fun checkForCompletion(latestSegment: ShoutMessageSegment): ShoutMessageCompletionStatus {
+        val recentParts = queryRecentSegmentsOfIncomingMessage(latestSegment.messageIdentityId, latestSegment.phoneNumber)
+
         val mostRecentPartTimestamp = recentParts.last().timestampArrivedMs
-        val hasTerminal = recentParts.last().concludesMessage // Order right?
+        val hasTerminal = recentParts.last().concludesMessage
 
         if (!hasTerminal) {
             return ShoutMessageCompletionStatus.IncompleteStillAwaitingFinishMarkerStatus(recentParts.size, mostRecentPartTimestamp)
@@ -57,10 +57,11 @@ class ReassemblyUtils(val context: Context) {
         } else missingIndices
     }
 
-    suspend fun queryRecentPartsOfIncomingMessage(messageIdentityId: MessageIdentityId, phoneNumber: String): List<ShoutMessageSegment> {
+    suspend fun queryRecentSegmentsOfIncomingMessage(messageIdentifierId: MessageIdentityId, phoneNumber: String): List<ShoutMessageSegment> {
+        val segments = messageSegmentsDb.getIncomingMessageSegments(messageIdentifierId, phoneNumber)
+
         val cutoffTime = getCutoffTimeMilliseconds()
-        val parts = messageSegmentsDb.getIncomingMessageSegments(messageIdentityId, phoneNumber)
-        return parts.filter {
+        return segments.filter {
             it.timestampArrivedMs > cutoffTime
         }
     }
@@ -72,11 +73,11 @@ class ReassemblyUtils(val context: Context) {
     }
 
     suspend fun reassemblePayloadStringFromParts(messageIdentityId: MessageIdentityId, phoneNumber: String): String? {
-        val chunks = queryRecentPartsOfIncomingMessage(messageIdentityId, phoneNumber).map {
+        val chunks = queryRecentSegmentsOfIncomingMessage(messageIdentityId, phoneNumber).map {
             it.content
         }
         if (chunks.isEmpty()) {
-            return null
+            throw Error("Tried to reassemble a payload string, but found no segments to work with.")
         }
         return chunks.joinToString("")
     }
@@ -103,17 +104,17 @@ class ReassemblyUtils(val context: Context) {
 
     class CleanupDaemon(val appContext: Context, workerParams: WorkerParameters): Worker(appContext, workerParams)  {
         override fun doWork(): Result {
-            cleanupExpiredSegmentsAndBuffers()
+//            cleanupExpiredSegmentsAndBuffers()
             return Result.success()
         }
 
-        private fun cleanupExpiredSegmentsAndBuffers() {
+        private suspend fun cleanupExpiredSegmentsAndBuffers() {
             appContext.shoutMessageBufferDB.getAll()?.forEach {
                 deleteBufferAndPartsIfExpired(it)
             }
         }
 
-        private fun deleteBufferAndPartsIfExpired(buffer: ShoutMessageReassemblyBuffer) {
+        private suspend fun deleteBufferAndPartsIfExpired(buffer: ShoutMessageReassemblyBuffer) {
             if (buffer.startedTooLongAgo && buffer.hasntUpdatedInTooLong) {
                 appContext.shoutMessageBufferDB.deleteShoutMessageBuffer(buffer.id)
             }

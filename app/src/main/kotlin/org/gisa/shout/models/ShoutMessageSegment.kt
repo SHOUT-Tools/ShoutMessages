@@ -5,7 +5,6 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
 import org.gisa.shout.MESSAGE_DIRECTION_INCOMING
-import org.gisa.shout.utils.misc.UtilsMisc
 import java.text.MessageFormat
 
 @Entity
@@ -21,12 +20,13 @@ import java.text.MessageFormat
         ]
 
     )
-data class ShoutMessageSegment(
+
+class ShoutMessageSegment(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
 
     @ColumnInfo(name = "message_identity_id")
-    val messageIdentifierId: Int,
+    val messageIdentityId: Int,
 
     @ColumnInfo("reassembly_buffer_id")
     var reassemblyBufferId: Long?,
@@ -54,18 +54,13 @@ data class ShoutMessageSegment(
     // Debug string, not Shout string
     override fun toString(): String {
         return MessageFormat.format(
-            "Part index={0}, message_id={1}, direction={2} {3}",
-            this.index, this.messageIdentifierId, this.printDirection(), if (this.concludesMessage) "TERMINAL" else ""
+            "Part index={0}, message_id={1}, direction={2} {3}, arrived={4}",
+            this.index, this.messageIdentityId, this.printDirection(), if (this.concludesMessage) "TERMINAL" else "ONGOING", this.timestampArrivedMs
         )
     }
 
-    private fun getStatus(): ShoutOngoingStatus {
-        if ( concludesMessage ) { return ShoutOngoingStatus.MESSAGE_CONCLUDES }
-        return ShoutOngoingStatus.MESSAGE_CONTINUES
-    }
-
     fun printDirection(): String {
-        return if (this.direction == MESSAGE_DIRECTION_INCOMING) "in" else "out"
+        return if (this.direction == MESSAGE_DIRECTION_INCOMING) "incoming" else "outgoing"
     }
 
     val isStartOfOngoingSequence: Boolean
@@ -81,7 +76,7 @@ data class ShoutMessageSegment(
     fun toReassemblyBuffer(): ShoutMessageReassemblyBuffer {
         return ShoutMessageReassemblyBuffer(
             id = 0,
-            messageIdentifierId = this.messageIdentifierId,
+            messageIdentifierId = this.messageIdentityId,
             createdAtMs = timestampArrivedMs,
             latestPartReceivedMs = timestampArrivedMs,
             phoneNumber = phoneNumber
