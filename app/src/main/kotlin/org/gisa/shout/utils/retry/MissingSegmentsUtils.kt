@@ -26,14 +26,14 @@ class MissingSegmentsUtils(val context: Context) {
         return Base64.encodeToString(bytes, Base64.DEFAULT)
     }
 
-    private fun updateMessageBufferWithTimeOfLatestRequest(bufferId: Long) {
+    private suspend fun updateMessageBufferWithTimeOfLatestRequest(bufferId: Long) {
         val oldBuffer = bufferDb.getBufferById(bufferId)
         oldBuffer?.also {
 
             if (it.timeFirstRequestedResend == null) {
                 it.timeFirstRequestedResend = Timestamp.inMs()
             }
-            bufferDb.insertOrUpdate(it)
+            bufferDb.updateBuffer(it)
         } ?: throw Error("Couldn't find existing message buffer $bufferId")
     }
 

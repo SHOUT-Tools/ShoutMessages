@@ -1,6 +1,18 @@
 package org.gisa.shout.utils.misc
 
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+
 object Timestamp {
+
+    fun getHumanReadable(ms: Long): String {
+        val formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+        val instant = Instant.ofEpochMilli(1575959745000L)
+        val date = LocalDateTime.ofInstant(instant, ZoneId.systemDefault())
+        return formatter.format(date)
+    }
 
     fun inSeconds(): Int {
         // Return: time in seconds
@@ -8,7 +20,7 @@ object Timestamp {
     }
 
     fun inMs(): Long {
-        return (System.currentTimeMillis() / 1000L)
+        return (System.currentTimeMillis())
     }
 
     fun timeElapsedSince(since: Long): Long {

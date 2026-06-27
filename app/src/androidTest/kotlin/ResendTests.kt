@@ -23,7 +23,7 @@ import org.fossify.messages.R
 import org.fossify.messages.extensions.resendUtils
 import org.fossify.messages.extensions.shoutMessageBufferDB
 import org.fossify.messages.interfaces.ShoutMessageReassemblyBufferDao
-import org.gisa.shout.utils.codec.ParentId
+import org.gisa.shout.utils.codec.MessageIdentityId
 import org.gisa.shout.utils.retry.ResendRequest
 import org.junit.After
 
@@ -81,13 +81,13 @@ class ResendTests {
         val segments = chunks.mapIndexed { index, chunk ->
             ShoutMessageSegment(
                 id = 0,
-                messageIdentifierId = ALICE_MESSAGE_IDENTIFIER_ID,
+                messageIdentityId = ALICE_MESSAGE_IDENTIFIER_ID,
                 index = index,
                 concludesMessage = (index == chunks.lastIndex),
                 timestampArrivedMs = Timestamp.inMs(),
                 content = chunk,
                 direction = MESSAGE_DIRECTION_OUTGOING,
-                phone = "555-1212",
+                phoneNumber = "555-1212",
                 reassemblyBufferId = TEST_REASSEMBLY_ID
             )
         }
@@ -124,13 +124,13 @@ class ResendTests {
         Assert.assertTrue(segments.count() == 2)
     }
 
-    private fun getBufferIdAKAParentId(): ParentId {
-        return getSMSTextsDeliveringImage().first().messageIdentifierId
+    private fun getBufferIdAKAParentId(): MessageIdentityId {
+        return getSMSTextsDeliveringImage().first().messageIdentityId
     }
 
     @Test
     fun bobDecidesWhetherBufferIsFreshEnough() {
-        val relevantBuffer = bufferDb.getBufferFromParentMessageId(
+        val relevantBuffer = bufferDb.getReassemblyBufferFromMessageIdentifierId(
             getBufferIdAKAParentId(),
             phoneNumber = TEST_PHONE
         )

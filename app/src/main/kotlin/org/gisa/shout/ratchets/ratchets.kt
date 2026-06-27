@@ -242,12 +242,12 @@ class Ratchets(
 
     fun forSending(msg: PlaintextMessage) : ByteArray? {
         val closeableState = state ?: throw Exception("States not found for ratcheting")
-        var ciphertext: ByteArray? = null
+        var cipherTextPrependedWithEphemeralKey: ByteArray? = null
         closeableState.use { state ->
             val result = Ratchet.ratchetForSend(state)
             try {
                 val cipherText = Ratchet.encrypt(result.state.messageKey!!, msg)
-                ciphertext = (result.ephemeralPublicKeyToSend.bytes + cipherText.serialize())
+                cipherTextPrependedWithEphemeralKey = (result.ephemeralPublicKeyToSend.bytes + cipherText.serialize())
                 saveStates(context, result.state)
             } catch (e: Exception)  {
                 e.printStackTrace()
@@ -256,7 +256,7 @@ class Ratchets(
                 result.state.close()
             }
         }
-        return ciphertext
+        return cipherTextPrependedWithEphemeralKey
     }
 
     /**

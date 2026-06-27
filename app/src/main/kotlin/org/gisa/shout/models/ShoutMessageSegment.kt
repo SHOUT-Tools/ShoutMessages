@@ -5,11 +5,11 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
 import org.gisa.shout.MESSAGE_DIRECTION_INCOMING
-import org.gisa.shout.utils.misc.UtilsMisc
+import org.gisa.shout.utils.misc.Timestamp
 import java.text.MessageFormat
 
 @Entity
-    (tableName = "message_parts",
+    (tableName = "message_segments",
         foreignKeys = [
             ForeignKey(
                 entity = ShoutMessageReassemblyBuffer::class,
@@ -21,12 +21,13 @@ import java.text.MessageFormat
         ]
 
     )
-data class ShoutMessageSegment(
+
+class ShoutMessageSegment(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
 
-    @ColumnInfo(name = "parent_id")
-    val messageIdentifierId: Int,
+    @ColumnInfo(name = "message_identity_id")
+    val messageIdentityId: Int,
 
     @ColumnInfo("reassembly_buffer_id")
     var reassemblyBufferId: Long?,
@@ -44,66 +45,42 @@ data class ShoutMessageSegment(
     val content: String,
 
     @ColumnInfo(name = "direction")
-    val direction: Int = 0, // In SMS parlance, 0 is incoming, 1 is outgoing
+    val direction: Int = 0, // 0 is incoming, 1 is outgoing
 
     @ColumnInfo(name = "phoneNumber")
-    val phone: String,
+    val phoneNumber: String,
 
     ) {
 
     // Debug string, not Shout string
     override fun toString(): String {
         return MessageFormat.format(
-            "Part index={0}, message_id={1}, direction={2} {3}",
-            this.index, this.messageIdentifierId, this.printDirection(), if (this.concludesMessage) "TERMINAL" else ""
+            "Part index={0}, message_id={1}, direction={2} continues={3}, arrived={4}",
+            this.index, this.messageIdentityId, this.printDirection(), if (this.concludesMessage) "CONCLUSION" else "ONGOING", Timestamp.getHumanReadable(this.timestampArrivedMs)
         )
-    }
-
-    fun toMeta(): ShoutTransportMeta {
-        val status = getStatus()
-        return ShoutTransportMeta(
-            ongoingStatus = status,
-            messageIdentityId = messageIdentifierId,
-            segmentIndex = index
-        )
-    }
-
-    private fun getStatus(): ShoutOngoingStatus {
-        if ( concludesMessage ) { return ShoutOngoingStatus.MESSAGE_CONCLUDES }
-        return ShoutOngoingStatus.MESSAGE_CONTINUES
-    }
-
-    fun primaryKey(): String {
-        return this.phone + "_" + this.messageIdentifierId + "_" + this.index + "_" + this.printDirection()
     }
 
     fun printDirection(): String {
-        return if (this.direction == MESSAGE_DIRECTION_INCOMING) "in" else "out"
+        return if (this.direction == MESSAGE_DIRECTION_INCOMING) "incoming" else "outgoing"
     }
 
-    fun printDate(): String {
-        return UtilsMisc.printDateTime(this.timestampArrivedMs)
-    }
+    val isOneAndDone: Boolean
+        get () {
+            return (index == 0 && this.concludesMessage)
+        }
 
-    fun potentiallyCompletesShoutMessage(): Boolean {
-        return this.concludesMessage
-    }
-
-    fun isConclusion(): Boolean {
-        return this.concludesMessage
-    }
-
-    fun warrantsNewMessageBuffer(): Boolean {
-        return index == 0 && !this.concludesMessage
-    }
+    val continuesOngoingSequence: Boolean
+        get() {
+            return index > 0
+        }
 
     fun toReassemblyBuffer(): ShoutMessageReassemblyBuffer {
         return ShoutMessageReassemblyBuffer(
             id = 0,
-            messageIdentifierId = this.messageIdentifierId,
+            messageIdentifierId = this.messageIdentityId,
             createdAtMs = timestampArrivedMs,
             latestPartReceivedMs = timestampArrivedMs,
-            phoneNumber = phone
+            phoneNumber = phoneNumber
         )
     }
 

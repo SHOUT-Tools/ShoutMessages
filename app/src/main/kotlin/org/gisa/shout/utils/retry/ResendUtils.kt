@@ -2,12 +2,9 @@ package org.gisa.shout.utils.retry
 
 import android.content.Context
 import android.util.Base64
-import org.fossify.messages.extensions.outgoingShoutUtils
 import org.fossify.messages.extensions.outgoingSmsQueueUtils
-import org.fossify.messages.extensions.shoutMessageBufferDB
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
-import org.gisa.shout.services.sending.OutgoingShoutUtils
-import org.gisa.shout.utils.codec.ParentId
+import org.gisa.shout.utils.codec.MessageIdentityId
 import org.gisa.shout.utils.sending.OutgoingTimeReleaseSmsSendUtils
 
 
@@ -46,7 +43,7 @@ class ResendUtils(context: Context) {
     }
 }
 
-data class ResendRequest(val messageIdentityId: ParentId, val indices: List<Int>) {
+data class ResendRequest(val messageIdentityId: MessageIdentityId, val indices: List<Int>) {
 
     companion object {
 

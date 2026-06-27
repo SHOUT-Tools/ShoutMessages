@@ -11,7 +11,6 @@ import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.getNameAndPhotoFromPhoneNumber
 import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.messaging.MessagingUtils
-import org.fossify.messages.models.IChatMessage
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.MessageAttachment
 import org.gisa.shout.utils.misc.Timestamp
@@ -19,28 +18,28 @@ import org.gisa.shout.utils.misc.Timestamp
 @Entity(tableName = "shouts")
 
 data class Shout(
-    @PrimaryKey(autoGenerate = true) override val id: Long,
-    @ColumnInfo(name = "body") override val body: String,
-    @ColumnInfo(name = "type") override val type: Int,
-    @ColumnInfo(name = "status") override val status: Int,
-    @ColumnInfo(name = "participants") override val participants: ArrayList<SimpleContact>,
-    @ColumnInfo(name = "date") override val date: Int,
-    @ColumnInfo(name = "read") override val read: Boolean,
-    @ColumnInfo(name = "thread_id") override val threadId: Long,
+    @PrimaryKey(autoGenerate = true)  val id: Long,
+    @ColumnInfo(name = "body")  val body: String,
+    @ColumnInfo(name = "type")  val type: Int,
+    @ColumnInfo(name = "status")  val status: Int,
+    @ColumnInfo(name = "participants")  val participants: ArrayList<SimpleContact>,
+    @ColumnInfo(name = "date")  val date: Int,
+    @ColumnInfo(name = "read")  val read: Boolean,
+    @ColumnInfo(name = "thread_id")  val threadId: Long,
     @ColumnInfo(name = "session_id") val sessionId: ShoutSessionId,
-    @ColumnInfo(name = "is_mms") override val isMMS: Boolean = false,
-    @ColumnInfo(name = "attachment") override val attachment: MessageAttachment? = null,
-    @ColumnInfo(name = "sender_phone_number") override val senderPhoneNumber: String,
-    @ColumnInfo(name = "sender_name") override var senderName: String,
-    @ColumnInfo(name = "sender_photo_uri") override val senderPhotoUri: String,
-    @ColumnInfo(name = "subscription_id") override var subscriptionId: Int,
-    @ColumnInfo(name = "is_scheduled") override var isScheduled: Boolean = false
+    @ColumnInfo(name = "is_mms")  val isMMS: Boolean = false,
+    @ColumnInfo(name = "attachment")  val attachment: MessageAttachment? = null,
+    @ColumnInfo(name = "sender_phone_number")  val senderPhoneNumber: String,
+    @ColumnInfo(name = "sender_name")  var senderName: String,
+    @ColumnInfo(name = "sender_photo_uri")  val senderPhotoUri: String,
+    @ColumnInfo(name = "subscription_id")  var subscriptionId: Int,
+    @ColumnInfo(name = "is_scheduled")  var isScheduled: Boolean = false
 
-    ) : IChatMessage {
+    ) {
 
-    override fun isReceivedMessage() = type == Telephony.Sms.MESSAGE_TYPE_INBOX
+     fun isReceivedMessage() = type == Telephony.Sms.MESSAGE_TYPE_INBOX
 
-    override fun millis() = date * 1000L
+     fun millis() = date * 1000L
 
     fun getSender(): SimpleContact? =
         participants.firstOrNull { it.doesHavePhoneNumber(senderPhoneNumber) }

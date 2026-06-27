@@ -3,6 +3,8 @@ import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import kotlinx.coroutines.test.runTest
 import org.fossify.messages.extensions.sessionsDb
 import org.gisa.shout.handshake.ShoutKeystore
+import org.gisa.shout.ratchets.Ratchets
+import org.gisa.shout.utils.codec.SHOUT_PREFIX_BYTES_LENGTH
 import org.gisa.shout.utils.codec.TransportDecodingUtils
 import org.gisa.shout.utils.codec.TransportEncodingUtils
 import org.gisa.shout.utils.content.handlers.ShoutSMSCategory
@@ -13,6 +15,7 @@ import org.junit.Test
 import org.operatorfoundation.madh.MADH
 
 
+// TODO: Get test to pass with ratchets.
 
 class EncryptedMessagingTests {
     val context: Context = getInstrumentation().targetContext
@@ -60,11 +63,14 @@ class EncryptedMessagingTests {
 
         // Meanwhile on Bob's phone...
 
-        val payload = readyToSend.joinToString("") { it.drop(6) }
+
+        val payload = readyToSend.joinToString("") { it.drop(SHOUT_PREFIX_BYTES_LENGTH) }
+
+        Ratchets(context, aliceAddress).start()
+        Ratchets(context, bobAddress).start()
 
         val decoded = transportDecodingUtils.decryptReassembledString(
             payload,
-            bobSessionId,
             aliceAddress
         )
 

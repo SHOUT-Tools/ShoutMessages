@@ -38,7 +38,7 @@ class TransportEncodingUtils(val context: Context) {
         return encodeAndEncryptData(plainBytes, category, address)
     }
 
-    fun encodeAndEncryptData(
+    suspend fun encodeAndEncryptData(
         plainBytes: ByteArray,
         category: ShoutSMSCategory,
         phoneNumber: String
@@ -71,12 +71,12 @@ class TransportEncodingUtils(val context: Context) {
     }
 
     fun annotateChunkedContentWithTransportMeta(encryptedChunks: List<ByteArray>, parentMessageId: Int): List<ByteArray> {
-        return encryptedChunks.mapIndexed { i, encryptedChunk ->
-            val ongoingStatus = getOngoingStatusBasedOnLastOneOrNot(i, encryptedChunks.lastIndex)
+        return encryptedChunks.mapIndexed { segmentIndex, encryptedChunk ->
+            val ongoingStatus = getOngoingStatusBasedOnLastOneOrNot(segmentIndex, encryptedChunks.lastIndex)
 
             val newTransportMetadata = ShoutTransportMeta(
                 messageIdentityId = parentMessageId,
-                segmentIndex = i,
+                segmentIndex = segmentIndex,
                 ongoingStatus = ongoingStatus
             )
 
@@ -94,7 +94,7 @@ class TransportEncodingUtils(val context: Context) {
         }
     }
 
-    fun getNextParentId(): ParentId {
+    fun getNextParentId(): MessageIdentityId {
         val currentParentId = getParentId()
         incrementParentId(currentParentId)
         return currentParentId
@@ -118,20 +118,19 @@ class TransportEncodingUtils(val context: Context) {
         return chunked.size
     }
 
-    private fun savePartsToDBForPotentialResending(smsTexts: List<String>, phoneNumber: String, parentId: MessageIdentityId) {
+    private suspend fun savePartsToDBForPotentialResending(smsTexts: List<String>, phoneNumber: String, parentId: MessageIdentityId) {
         for (indexedText in smsTexts.withIndex()) {
             val i = indexedText.index
             val isConcludingSegment: Boolean = (i == smsTexts.count())
 
             val newMessagePart = ShoutMessageSegment(
-                id = 0,
                 content = indexedText.value,
-                messageIdentifierId = parentId,
+                messageIdentityId = parentId,
                 index = i,
                 direction = MESSAGE_DIRECTION_OUTGOING,
                 timestampArrivedMs = Timestamp.inMs(),
                 concludesMessage = isConcludingSegment,
-                phone = phoneNumber,
+                phoneNumber = phoneNumber,
                 reassemblyBufferId = null
             )
 

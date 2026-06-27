@@ -54,21 +54,17 @@ class IncomingMessagesReassemblyTests {
             messageSegmentsDb!!.insertOrUpdate(part)
         }
 
-        val fetchedPartsWithWrongPhoneNumber = reassemblyUtils!!.queryRecentPartsOfIncomingMessage(
+        val fetchedPartsWithWrongPhoneNumber = reassemblyUtils!!.queryRecentSegmentsOfIncomingMessage(
             TEST_MESSAGE_IDENTIFIER, INCORRECT_PHONE_NUMBER
         )
         Assert.assertEquals(fetchedPartsWithWrongPhoneNumber.size, 0)
 
-        val fetchedPartsWithCorrectPhoneNumber = reassemblyUtils!!.queryRecentPartsOfIncomingMessage(
+        val fetchedPartsWithCorrectPhoneNumber = reassemblyUtils!!.queryRecentSegmentsOfIncomingMessage(
             TEST_MESSAGE_IDENTIFIER,
             phoneNumber = TEST_PHONE
         )
 
         Assert.assertEquals(fetchedPartsWithCorrectPhoneNumber.size, parts.size)
-
-        val appGetsLongSequenceAndDecidesToBuildReassemblyBuffer = fetchedPartsWithWrongPhoneNumber[0].warrantsNewMessageBuffer()
-
-        Assert.assertTrue(appGetsLongSequenceAndDecidesToBuildReassemblyBuffer)
 
         val reassembledText = reassemblyUtils!!.reassemblePayloadStringFromParts(
             TEST_MESSAGE_IDENTIFIER,
@@ -82,13 +78,13 @@ class IncomingMessagesReassemblyTests {
 
         return chunks.mapIndexed { i, chunk ->
             ShoutMessageSegment(
-                messageIdentifierId = TEST_MESSAGE_IDENTIFIER,
+                messageIdentityId = TEST_MESSAGE_IDENTIFIER,
                 index = i,
                 concludesMessage = ( i == chunks.lastIndex),
                 timestampArrivedMs = Timestamp.inMs(),
                 content = chunk,
                 direction = MESSAGE_DIRECTION_INCOMING,
-                phone = TEST_PHONE,
+                phoneNumber = TEST_PHONE,
                 reassemblyBufferId = TEST_REASSEMBLY_BUFFER_ID
             )
         }

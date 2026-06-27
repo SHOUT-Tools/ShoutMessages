@@ -83,8 +83,6 @@ class OutgoingShoutUtils(val context: Context) {
 
         require(session.id != null) { "Session was missing the ID we needed for sending an encrypted message" }
 
-        // TODO: Bundle both text and attachment into one Shout sequence. Right now we just do one or the other, text or data message.
-
         if (text.isNotEmpty()) {
             val textAsSMSParts = transportEncodingUtils.encodeAndEncryptText(
                 text,

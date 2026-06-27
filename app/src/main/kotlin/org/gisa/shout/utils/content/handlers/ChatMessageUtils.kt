@@ -37,7 +37,6 @@ class ChatMessageUtils(val context: Context): IDecryptedContentHandler {
         val plaintext = String(bytes, Charsets.UTF_8)
         loggingUtils.log("Decrypted chat message: $plaintext")
 
-
         val newShout = Shout.createNewShout(
             plaintext = plaintext,
             phoneNumber = phoneNumber,
@@ -59,14 +58,8 @@ class ChatMessageUtils(val context: Context): IDecryptedContentHandler {
 
     // TODO: Smarter snippet
     suspend fun updateConversationSnippet(newShout: Shout) {
-        try {
-            val session = sessionsDb.getShoutSession(newShout.sessionId) ?: throw Error("No session found for Shout")
-            session.snippet = newShout.body
-            sessionsDb.insertOrUpdate(session)
-        }
-        catch(e: Error) {
-            print(e.stackTrace)
-        }
+        val session = sessionsDb.getShoutSession(newShout.sessionId) ?: throw Error("No session found for Shout")
+        session.snippet = newShout.body
+        sessionsDb.insertOrUpdate(session)
     }
-
 }

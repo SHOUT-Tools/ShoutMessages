@@ -17,7 +17,7 @@ import kotlin.collections.forEach
 
 typealias ThreadId = Long
 
-const val BIT_POSITION_IS_CONCLUSION = 0
+const val BIT_POSITION_IS_CONCLUSION = 5
 const val BIT_POSITION_IS_RESEND = 1
 const val BIT_POSITION_SHOUT_SIGNATURE = 6
 
@@ -94,7 +94,7 @@ data class ShoutTransportMeta(
                 val ongoingStatus = getOngoingStatusFromBitset(bitset)
                 val isResend = getResendStatusFromBitset(bitset)
 
-                val parentMessageIdBytes = byteArrayOf(
+                val messageIdentifierBytes = byteArrayOf(
                     transportBytes[1],
                     transportBytes[2]
                 )
@@ -104,10 +104,10 @@ data class ShoutTransportMeta(
                     transportBytes[4]
                 )
 
-                val parentMessageId = parentMessageIdBytes.byteShiftedToInt()
+                val messageIdentityId = messageIdentifierBytes.byteShiftedToInt()
                 val segmentIndex = segmentIndexBytes.byteShiftedToInt()
 
-                return ShoutTransportMeta(ongoingStatus, parentMessageId, segmentIndex, isResend)
+                return ShoutTransportMeta(ongoingStatus, messageIdentityId, segmentIndex, isResend)
             }
             catch(e: Exception) {
                 throw e
