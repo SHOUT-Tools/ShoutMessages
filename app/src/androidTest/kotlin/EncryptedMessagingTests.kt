@@ -15,8 +15,6 @@ import org.junit.Test
 import org.operatorfoundation.madh.MADH
 
 
-// TODO: Get test to pass with ratchets.
-
 class EncryptedMessagingTests {
     val context: Context = getInstrumentation().targetContext
     val transportEncodingUtils = TransportEncodingUtils(context)

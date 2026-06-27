@@ -34,11 +34,6 @@ class ReassemblyUtils(val context: Context) {
     suspend fun checkForCompletion(latestSegment: ShoutMessageSegment): ShoutMessageCompletionStatus {
         val recentParts = queryRecentSegmentsOfIncomingMessage(latestSegment.messageIdentityId, latestSegment.phoneNumber)
 
-        val allParts = messageSegmentsDb.getAllMessageSegments()
-
-        Log.d("SHOUT", "Found ${recentParts.count()} parts of message ${latestSegment.messageIdentityId}")
-        Log.d("SHOUT", "Found ${allParts.count()} parts in DB")
-
         val mostRecentPartTimestamp = recentParts.last().timestampArrivedMs
         val hasTerminal = recentParts.last().concludesMessage
 
@@ -46,14 +41,7 @@ class ReassemblyUtils(val context: Context) {
             return ShoutMessageCompletionStatus.IncompleteStillAwaitingFinishMarkerStatus(recentParts.size, mostRecentPartTimestamp)
         }
 
-        val missingPartIndices = getMissingPartsIndices(recentParts)
-
-        if (missingPartIndices == null) {
-            return ShoutMessageCompletionStatus.CompleteStatus
-        }
-        else {
-            Log.d("SHOUT", "Found ${missingPartIndices.count()} missing parts")
-        }
+        val missingPartIndices = getMissingPartsIndices(recentParts) ?: return ShoutMessageCompletionStatus.CompleteStatus
 
         return ShoutMessageCompletionStatus.IncompleteFinishedWithMissingParts(
             numParts = recentParts.size,
@@ -81,8 +69,6 @@ class ReassemblyUtils(val context: Context) {
         return segments.filter {
             it.timestampArrivedMs > cutoffTime
         }
-
-        return segments
     }
 
     private fun getCutoffTimeMilliseconds(): Long {
