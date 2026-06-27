@@ -7,6 +7,10 @@ import androidx.work.WorkManager
 import androidx.work.WorkRequest
 import androidx.work.Worker
 import androidx.work.WorkerParameters
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.shoutMessageBufferDB
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
@@ -73,12 +77,12 @@ class ReassemblyUtils(val context: Context) {
     suspend fun queryRecentSegmentsOfIncomingMessage(messageIdentifierId: MessageIdentityId, phoneNumber: String): List<ShoutMessageSegment> {
         val segments = messageSegmentsDb.getIncomingMessageSegments(messageIdentifierId, phoneNumber)
 
-        return segments
-
         val cutoffTime = getCutoffTimeMilliseconds()
         return segments.filter {
             it.timestampArrivedMs > cutoffTime
         }
+
+        return segments
     }
 
     private fun getCutoffTimeMilliseconds(): Long {
@@ -119,7 +123,11 @@ class ReassemblyUtils(val context: Context) {
 
     class CleanupDaemon(val appContext: Context, workerParams: WorkerParameters): Worker(appContext, workerParams)  {
         override fun doWork(): Result {
-//            cleanupExpiredSegmentsAndBuffers()
+            val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+
+            coroutineScope.launch {
+                cleanupExpiredSegmentsAndBuffers()
+            }
             return Result.success()
         }
 
