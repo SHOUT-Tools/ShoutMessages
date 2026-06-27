@@ -9,7 +9,18 @@ import org.gisa.shout.utils.misc.Timestamp
 import java.text.MessageFormat
 
 @Entity
-    (tableName = "message_segments")
+    (tableName = "message_segments",
+        foreignKeys = [
+            ForeignKey(
+                entity = ShoutMessageReassemblyBuffer::class,
+                parentColumns = arrayOf("id"),
+                childColumns = arrayOf("reassembly_buffer_id"),
+                onUpdate = ForeignKey.CASCADE,
+                onDelete = ForeignKey.CASCADE
+            )
+        ]
+
+    )
 
 class ShoutMessageSegment(
     @PrimaryKey(autoGenerate = true)
