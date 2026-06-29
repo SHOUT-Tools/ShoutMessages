@@ -59,9 +59,6 @@ class NotificationUtils(val context: Context) {
         }
     }
 
-    // TODO: Add name parameter
-    // TODO: If you're already in a session? If it's validated, don't send the notification.
-
     fun notifyUserOfInvitationToShout(
             message: ShoutEncodableHandshakeMessage.InvitationToShout,
             phoneNumber: String,
@@ -69,13 +66,11 @@ class NotificationUtils(val context: Context) {
             sessionId: ShoutSessionId?
         ) {
 
-        val sender = phoneNumber // TODO: Make this smarter
+        val sender = phoneNumber
         val channelId = Constants.SHOUT_HANDSHAKE_CHANNEL
         createChannel(channelId, "Handshake request")
-        val inviteTitle = "Invitation to a secure Shout chat"
+        val inviteTitle = "Invitation‰ to a secure Shout chat"
         val inviteText = "$sender has invited you to set up a private conversation."
-
-        // TODO: DRY this so we don't repeat from MainActivity
 
         val intent = Intent(context, NewHandshakeActivity::class.java).apply {
             putExtra(EXTRA_PHONE_NUMBER, phoneNumber)

@@ -9,7 +9,6 @@ import org.fossify.messages.extensions.sessionsDb
 import org.gisa.shout.utils.codec.models.ContentMeta
 import kotlin.ByteArray
 
-// TODO: Image content becomes Shout attachment
 
 /**
  * ContentMessageUtils
@@ -23,7 +22,6 @@ import kotlin.ByteArray
  */
 
 
-// TODO: Metadata vs. content switch.
 
 enum class ShoutSMSCategory(val byteValue: Byte) {
     HANDSHAKE(0x48),                    // "H"
@@ -48,7 +46,6 @@ class DecryptedMessageUtils(val context: Context) {
     val dataMessageUtils = context.dataMessageUtils
     val contentMessageUtils = context.chatMessageUtils
 
-    // TODO: Use buffer ID to manage relationship between placeholder, finished Shout.
     suspend fun handleFreshlyDecryptedMessage(decryptedBytes: ByteArray, phoneNumber: String) {
         val contentMeta = ContentMeta.decodeAtStartOfBody(decryptedBytes)
         val length = contentMeta.length // TODO: Use for looping through multiple short messages
