@@ -59,7 +59,7 @@ class ChatMessageUtils(val context: Context): IDecryptedContentHandler {
     // TODO: Smarter snippet
     suspend fun updateConversationSnippet(newShout: Shout) {
         val session = sessionsDb.getShoutSession(newShout.sessionId) ?: throw Error("No session found for Shout")
-        session.snippet = newShout.body
+        session.snippet = newShout.body.toString()
         sessionsDb.insertOrUpdate(session)
     }
 }
