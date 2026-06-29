@@ -63,7 +63,7 @@ object KeystoreHelpers {
         IllegalBlockSizeException::class,
         BadPaddingException::class
     )
-    private fun encryptWithKeyStore(context: Context, data: ByteArray, keystoreAlias: String): ByteArray {
+    fun encryptWithKeyStore(context: Context, data: ByteArray, keystoreAlias: String): ByteArray {
         if(!context.isAvailableInKeystore(keystoreAlias))
             createAndStoreSecretKey(keystoreAlias)
 
@@ -92,7 +92,7 @@ object KeystoreHelpers {
         IllegalBlockSizeException::class,
         BadPaddingException::class
     )
-    private fun decryptWithKeyStore(data: ByteArray, keystoreAlias: String): ByteArray? {
+    fun decryptWithKeyStore(data: ByteArray, keystoreAlias: String): ByteArray? {
         val ivSize = 12 // GCM standard
         val iv = data.copyOfRange(0, ivSize)
         val data = data.copyOfRange(ivSize, data.size)
