@@ -167,8 +167,6 @@ class NewHandshakeViewModel: ViewModel() {
     private fun getNewUIState(session: ShoutSession): HandshakeUiState {
         val state = session.getSessionState()
 
-        loggingUtils.setStringKey(KEY_HANDSHAKE_STATE, state.name)
-
         if (session.isVerifying) {
             calculateVerificationCode(session)
         }

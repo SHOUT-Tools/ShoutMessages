@@ -13,13 +13,14 @@ import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.messaging.MessagingUtils
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.MessageAttachment
+import org.gisa.shout.utils.encryption.ProtectedString
 import org.gisa.shout.utils.misc.Timestamp
 
 @Entity(tableName = "shouts")
 
 data class Shout(
     @PrimaryKey(autoGenerate = true)  val id: Long,
-    @ColumnInfo(name = "body")  val body: String,
+    @ColumnInfo(name = "body")  val body: ProtectedString,
     @ColumnInfo(name = "type")  val type: Int,
     @ColumnInfo(name = "status")  val status: Int,
     @ColumnInfo(name = "participants")  val participants: ArrayList<SimpleContact>,
@@ -49,7 +50,7 @@ data class Shout(
     fun toMessage(): Message {
         return Message(
             id = id,
-            body = body,
+            body = body.toString(),
             date = date,
             threadId = threadId,
             isMMS = isMMS,
@@ -86,8 +87,8 @@ data class Shout(
             val threadId = context.getThreadId(phoneNumber)
 
             val newShout = Shout(
-                id = 0, // In other words, autogenerate
-                body = plaintext,
+                id = 0,
+                body = ProtectedString(plaintext),
                 type = type,
                 status = STATUS_COMPLETE,
                 participants = participants,

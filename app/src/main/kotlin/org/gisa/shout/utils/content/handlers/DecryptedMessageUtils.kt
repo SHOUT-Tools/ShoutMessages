@@ -48,21 +48,16 @@ class DecryptedMessageUtils(val context: Context) {
     val dataMessageUtils = context.dataMessageUtils
     val contentMessageUtils = context.chatMessageUtils
 
-    // TODO: Use buffer ID to manage relationship between placeholder, finished Shout.
     suspend fun handleFreshlyDecryptedMessage(decryptedBytes: ByteArray, phoneNumber: String) {
         val contentMeta = ContentMeta.decodeAtStartOfBody(decryptedBytes)
-        val length = contentMeta.length // TODO: Use for looping through multiple short messages
+        val length = contentMeta.length
 
         val category = contentMeta.category
 
         val payloadBytes = decryptedBytes.drop(2) .toByteArray()
 
-        // TODO: Deprecate the need for ThreadId here, we only need e.164 phone number as our primary ID.
-
         assignMessageToAppropriateHandler(payloadBytes, category, phoneNumber)
     }
-
-    // TODO: DRY
 
     private suspend fun assignMessageToAppropriateHandler(decryptedBytes: ByteArray, category: ShoutSMSCategory, phoneNumber: String) {
 
