@@ -107,8 +107,6 @@ class OutgoingShoutUtils(val context: Context) {
             sendAttachmentsAsSMSParts(text, threadId, addresses, subId, attachments)
         }
 
-        // TODO: If a Shout failed to send, show in UI with, e.g., error badge and greyed-out block
-
         if (text.isNotEmpty()) {
             insertNewShoutForSentChatMessage(
                 text = text,

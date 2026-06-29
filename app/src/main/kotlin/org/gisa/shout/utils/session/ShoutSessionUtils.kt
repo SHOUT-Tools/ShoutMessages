@@ -42,7 +42,6 @@ class ShoutSessionUtils(val context: Context) {
     // Begin: All events that modify the Session in DB.
 
     // Main function for handling changes to Session
-    // TODO: We are in the process of deprecating this.
     suspend fun updateSessionForEvent(event: HandshakeEvent) {
 
         when(event) {
@@ -250,7 +249,7 @@ class ShoutSessionUtils(val context: Context) {
         }
 
         private fun checkIfInviteeSessionIsStuck(session: ShoutSession) {
-            // TODO: Manage any state here that can't be fixed with an isStale() button
+            //
         }
 
     }

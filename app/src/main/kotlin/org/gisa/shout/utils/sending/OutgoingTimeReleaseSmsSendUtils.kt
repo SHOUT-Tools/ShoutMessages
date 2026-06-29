@@ -16,7 +16,6 @@ import java.util.Calendar
 import kotlin.jvm.java
 import kotlin.time.Duration.Companion.milliseconds
 
-// TODO: Decide if we need a foreground service for this
 
 class OutgoingTimeReleaseSmsSendUtils(val context: Context) {
     val messagingUtils = context.messagingUtils

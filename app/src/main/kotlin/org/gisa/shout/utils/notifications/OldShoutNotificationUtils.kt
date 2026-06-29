@@ -6,10 +6,6 @@ import org.gisa.shout.models.ShoutMessageCompletionStatus
 
 class OldShoutNotificationUtils(val context: Context) {
 
-    fun notifyOfInvitationToShout() {
-        // TODO: Create an invite that, upon being clicked, takes you to the "accept invitation" activity.
-    }
-
     fun notifyOfCompleteMessage(message: Message) {
 //        val topIntent: Intent = Intent(context, MainPagerActivity::class.java)
 //        val notifyIntent: Intent = Intent(context, ConversationActivity::class.java)
@@ -33,7 +29,6 @@ class OldShoutNotificationUtils(val context: Context) {
 //            .setAutoCancel(true)
 //        builder.setContentIntent(notifyPendingIntent)
 //        val notificationManager = NotificationManagerCompat.from(context)
-//        // TODO: Something better than timestamp for ID?
 //        notificationManager.notify(Util.timestamp() as Int, builder.build())
     }
 
@@ -60,7 +55,6 @@ class OldShoutNotificationUtils(val context: Context) {
 //            .setAutoCancel(true)
 //        builder.setContentIntent(notifyPendingIntent)
 //        val notificationManager = NotificationManagerCompat.from(context)
-//        // TODO: Something better than timestamp for ID?
 //        notificationManager.notify(Util.timestamp() as Int, builder.build())
     }
 
