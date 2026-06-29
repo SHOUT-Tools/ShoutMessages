@@ -9,7 +9,6 @@ import org.fossify.messages.extensions.sessionsDb
 import org.gisa.shout.utils.codec.models.ContentMeta
 import kotlin.ByteArray
 
-// TODO: Image content becomes Shout attachment
 
 /**
  * ContentMessageUtils
@@ -23,7 +22,6 @@ import kotlin.ByteArray
  */
 
 
-// TODO: Metadata vs. content switch.
 
 enum class ShoutSMSCategory(val byteValue: Byte) {
     HANDSHAKE(0x48),                    // "H"

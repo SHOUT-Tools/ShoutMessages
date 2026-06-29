@@ -38,6 +38,7 @@ class ReassemblyUtils(val context: Context) {
         val hasTerminal = recentParts.last().concludesMessage
 
         if (!hasTerminal) {
+            Log.d("SHOUT", "Incomplete, still awaiting finish marker status")
             return ShoutMessageCompletionStatus.IncompleteStillAwaitingFinishMarkerStatus(recentParts.size, mostRecentPartTimestamp)
         }
 

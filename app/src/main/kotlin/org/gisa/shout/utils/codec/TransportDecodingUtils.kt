@@ -66,15 +66,8 @@ class TransportDecodingUtils(private val context: Context) {
     private suspend fun handleNewSegment(newSegment: ShoutMessageSegment, transportMeta: ShoutTransportMeta, message: Message) {
         if (isDuplicate(newSegment)) { return }
 
-        newSegment.reassemblyBufferId = assignReassemblyBuffer(newSegment)
-        val insert = messageSegmentsDb.insertOrUpdate(newSegment)
-
-        if (insert != null && insert < 0) {
-            throw Exception("Trouble inserting Shout message segment")
-        }
-        else {
-            Log.d("SHOUT", "Inserted $newSegment")
-        }
+//        newSegment.reassemblyBufferId = assignReassemblyBuffer(newSegment)
+        messageSegmentsDb.insertOrUpdate(newSegment)
 
         var reassemblyBuffer: ShoutMessageReassemblyBuffer? = null
         newSegment.reassemblyBufferId?.also {
@@ -134,14 +127,13 @@ class TransportDecodingUtils(private val context: Context) {
     }
 
     private suspend fun checkDBForCompleteSetOfSegments(newSegment: ShoutMessageSegment): ShoutMessageCompletionStatus {
-        Log.d("SHOUT", "Checking for a complete set of segments.")
         val completionState = reassemblyUtils.checkForCompletion(newSegment)
         return completionState
     }
 
     private suspend fun decodeMessageUsingShoutTransportMeta(meta: ShoutTransportMeta, phoneNumber: String, sessionId: ShoutSessionId?, bufferId: BufferId?) {
         try {
-            val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.messageIdentityId, phoneNumber) ?: throw Error("Could not reassemble string")
+            val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.messageIdentityId, phoneNumber) ?: throw Exception("Could not reassemble string")
 
             require(sessionId != null) { "We received an encrypted message but had no session ID available to decrypt with" }
 
@@ -151,6 +143,7 @@ class TransportDecodingUtils(private val context: Context) {
 
         }
         catch(e: Exception) {
+            Log.d("SHOUT", e.message!!)
             throw e
         }
     }
