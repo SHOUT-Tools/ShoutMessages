@@ -85,7 +85,7 @@ class IncomingMessagesReassemblyTests {
                 content = chunk,
                 direction = MESSAGE_DIRECTION_INCOMING,
                 phoneNumber = TEST_PHONE,
-                reassemblyBufferId = TEST_REASSEMBLY_BUFFER_ID
+                sequenceId = TEST_REASSEMBLY_BUFFER_ID
             )
         }
     }

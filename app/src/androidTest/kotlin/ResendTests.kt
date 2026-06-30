@@ -22,7 +22,7 @@ import org.junit.runner.RunWith
 import org.fossify.messages.R
 import org.fossify.messages.extensions.resendUtils
 import org.fossify.messages.extensions.shoutMessageBufferDB
-import org.fossify.messages.interfaces.ShoutMessageReassemblyBufferDao
+import org.fossify.messages.interfaces.ShoutSequenceDao
 import org.gisa.shout.utils.codec.MessageIdentityId
 import org.gisa.shout.utils.retry.ResendRequest
 import org.junit.After
@@ -33,7 +33,7 @@ class ResendTests {
     lateinit var context: Context
     lateinit var resendUtils: ResendUtils
     lateinit var segmentsDb: ShoutMessageSegmentsDao
-    lateinit var bufferDb: ShoutMessageReassemblyBufferDao
+    lateinit var bufferDb: ShoutSequenceDao
     lateinit var missingSegmentsUtils: MissingSegmentsUtils
     lateinit var transportDecodingUtils: TransportDecodingUtils
     lateinit var transportEncodingUtils: TransportEncodingUtils
@@ -88,7 +88,7 @@ class ResendTests {
                 content = chunk,
                 direction = MESSAGE_DIRECTION_OUTGOING,
                 phoneNumber = "555-1212",
-                reassemblyBufferId = TEST_REASSEMBLY_ID
+                sequenceId = TEST_REASSEMBLY_ID
             )
         }
 
@@ -130,7 +130,7 @@ class ResendTests {
 
     @Test
     fun bobDecidesWhetherBufferIsFreshEnough() {
-        val relevantBuffer = bufferDb.getReassemblyBufferFromMessageIdentifierId(
+        val relevantBuffer = bufferDb.getSequenceByMessageId(
             getBufferIdAKAParentId(),
             phoneNumber = TEST_PHONE
         )

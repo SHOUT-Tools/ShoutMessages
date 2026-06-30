@@ -12,9 +12,9 @@ import java.text.MessageFormat
     (tableName = "message_segments",
         foreignKeys = [
             ForeignKey(
-                entity = ShoutMessageReassemblyBuffer::class,
+                entity = ShoutSequence::class,
                 parentColumns = arrayOf("id"),
-                childColumns = arrayOf("reassembly_buffer_id"),
+                childColumns = arrayOf("sequence_id"),
                 onUpdate = ForeignKey.CASCADE,
                 onDelete = ForeignKey.CASCADE
             )
@@ -29,10 +29,10 @@ class ShoutMessageSegment(
     @ColumnInfo(name = "message_identity_id")
     val messageIdentityId: Int,
 
-    @ColumnInfo("reassembly_buffer_id")
-    var reassemblyBufferId: Long?,
+    @ColumnInfo("sequence_id")
+    var sequenceId: Long?,
 
-    @ColumnInfo(name = "part_index")
+    @ColumnInfo(name = "segment_index")
     val index: Int,
 
     @ColumnInfo(name = "concludes_message")
@@ -74,8 +74,8 @@ class ShoutMessageSegment(
             return index > 0
         }
 
-    fun toReassemblyBuffer(): ShoutMessageReassemblyBuffer {
-        return ShoutMessageReassemblyBuffer(
+    fun toReassemblyBuffer(): ShoutSequence {
+        return ShoutSequence(
             id = 0,
             messageIdentifierId = this.messageIdentityId,
             createdAtMs = timestampArrivedMs,

@@ -11,7 +11,7 @@ class MissingSegmentsUtils(val context: Context) {
     private val bufferDb = context.shoutMessageBufferDB
 
     suspend fun requestMissingSegments(messageIdentityId: Long, missingIndices: List<Int>) {
-        val buffer = bufferDb.getBufferById(messageIdentityId)?: throw Error("Could not find buffer for id $messageIdentityId")
+        val buffer = bufferDb.getSequenceById(messageIdentityId)?: throw Error("Could not find buffer for id $messageIdentityId")
         updateMessageBufferWithTimeOfLatestRequest(messageIdentityId)
 
         val requestSmsText = buildResendRequest(buffer.messageIdentifierId, missingIndices)
@@ -27,7 +27,7 @@ class MissingSegmentsUtils(val context: Context) {
     }
 
     private suspend fun updateMessageBufferWithTimeOfLatestRequest(bufferId: Long) {
-        val oldBuffer = bufferDb.getBufferById(bufferId)
+        val oldBuffer = bufferDb.getSequenceById(bufferId)
         oldBuffer?.also {
 
             if (it.timeFirstRequestedResend == null) {

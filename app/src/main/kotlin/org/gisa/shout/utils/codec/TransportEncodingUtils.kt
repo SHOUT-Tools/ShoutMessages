@@ -131,7 +131,7 @@ class TransportEncodingUtils(val context: Context) {
                 timestampArrivedMs = Timestamp.inMs(),
                 concludesMessage = isConcludingSegment,
                 phoneNumber = phoneNumber,
-                reassemblyBufferId = null
+                sequenceId = null
             )
 
             messagePartsDb.insertOrUpdate(newMessagePart)
