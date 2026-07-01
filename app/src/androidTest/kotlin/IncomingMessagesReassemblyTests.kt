@@ -4,6 +4,7 @@ import android.graphics.BitmapFactory
 import android.util.Base64
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
+import kotlinx.coroutines.test.runTest
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
 import org.gisa.shout.MESSAGE_DIRECTION_INCOMING
@@ -30,14 +31,14 @@ class IncomingMessagesReassemblyTests {
     val TEST_RES_NAME = "shout_concept"
 
     @Before
-    fun setup() {
+    fun setup() = runTest {
         reassemblyUtils = ReassemblyUtils(context)
         messageSegmentsDb = context.shoutMessageSegmentsDb
         messageSegmentsDb!!.deleteIncomingMessageSegments(TEST_MESSAGE_IDENTIFIER, TEST_PHONE)
     }
 
     @Test
-    fun reassemblesMessagesFromPartsInDB() {
+    fun reassemblesMessagesFromPartsInDB() = runTest {
         val noPartsYet = messageSegmentsDb!!.getIncomingMessageSegments(
             TEST_MESSAGE_IDENTIFIER,
             phoneNumber = TEST_PHONE
@@ -100,7 +101,7 @@ class IncomingMessagesReassemblyTests {
     }
 
     @After
-    fun tearDown() {
+    fun tearDown() = runTest {
         messageSegmentsDb!!.deleteIncomingMessageSegments(TEST_MESSAGE_IDENTIFIER, TEST_PHONE)
     }
 

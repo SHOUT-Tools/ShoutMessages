@@ -205,10 +205,10 @@ class TransportDecodingUtils(private val context: Context) {
             return true
         }
 
-        val existingSegmentWithThisContent = messageSegmentsDb.getMessageSegmentWithContent(newSegment.content)
-        existingSegmentWithThisContent?.also {
-            return true
-        }
+//        val existingSegmentWithThisContent = messageSegmentsDb.getMessageSegmentWithContent(newSegment.content)
+//        existingSegmentWithThisContent?.also {
+//            return true
+//        }
 
         return false
     }

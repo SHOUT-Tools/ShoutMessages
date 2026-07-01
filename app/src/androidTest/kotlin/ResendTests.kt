@@ -2,6 +2,7 @@ import android.content.Context
 import android.util.Base64
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
+import kotlinx.coroutines.test.runTest
 import org.fossify.messages.extensions.missingSegmentsUtils
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import org.fossify.messages.extensions.transportDecodingUtils
@@ -58,13 +59,13 @@ class ResendTests {
         setupBobBuffer()
     }
 
-    private fun setupOutgoingAliceSegments() {
+    private fun setupOutgoingAliceSegments() = runTest {
         getSMSTextsDeliveringImage().map {
             segmentsDb.insertOrUpdate(it)
         }
     }
 
-    private fun setupBobBuffer() {
+    private fun setupBobBuffer() = runTest {
         val newBuffer = getSMSTextsDeliveringImage().first().toReassemblyBuffer()
         bufferDb.insertOrUpdate(newBuffer)
     }
@@ -106,7 +107,7 @@ class ResendTests {
     }
 
     @Test
-    fun aliceParsesResendRequest() {
+    fun aliceParsesResendRequest() = runTest {
         val requestSms = missingSegmentsUtils.buildResendRequest(
             ALICE_MESSAGE_IDENTIFIER_ID,
             MISSING_SEGMENTS_INDICES
@@ -129,7 +130,7 @@ class ResendTests {
     }
 
     @Test
-    fun bobDecidesWhetherBufferIsFreshEnough() {
+    fun bobDecidesWhetherBufferIsFreshEnough() = runTest {
         val relevantBuffer = bufferDb.getSequenceByMessageId(
             getBufferIdAKAParentId(),
             phoneNumber = TEST_PHONE
@@ -141,7 +142,7 @@ class ResendTests {
 
 
     @After
-    fun teardown() {
+    fun teardown() = runTest {
         segmentsDb.clear()
     }
 

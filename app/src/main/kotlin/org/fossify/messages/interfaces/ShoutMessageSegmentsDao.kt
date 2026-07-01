@@ -38,7 +38,7 @@ interface ShoutMessageSegmentsDao {
     suspend fun getAllMessageSegments(): List<ShoutMessageSegment>
     
     @Query("SELECT * from message_segments WHERE content=:content")
-    suspend fun getMessageSegmentWithContent(content: String)
+    suspend fun getMessageSegmentWithContent(content: String): ShoutMessageSegment?
 
     @Query("DELETE FROM message_segments")
     suspend fun clear()
