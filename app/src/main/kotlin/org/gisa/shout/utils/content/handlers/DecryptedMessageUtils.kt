@@ -32,16 +32,8 @@ enum class ShoutSMSCategory(val byteValue: Byte) {
     DATA(0x44)                          // "D"
 }
 
-fun ShoutSMSCategory.getCategory(byte: Byte): ShoutSMSCategory? {
-    return ShoutSMSCategory.entries.firstOrNull {
-        it.byteValue == byte
-    }
-}
-
 
 class DecryptedMessageUtils(val context: Context) {
-    val incomingHandshakeMessageUtils = context.incomingHandshakeMessagesUtils
-    val shoutSessionsDb = context.sessionsDb
     val errorMessageUtils = context.errorMessageUtils
     val dataMessageUtils = context.dataMessageUtils
     val contentMessageUtils = context.chatMessageUtils

@@ -6,6 +6,8 @@ import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.shoutMessageBufferDB
 import org.fossify.messages.messaging.sendMessageCompat
 import org.gisa.shout.utils.misc.Timestamp
+import kotlin.collections.flatten
+import kotlin.collections.mapIndexed
 
 class MissingSegmentsUtils(val context: Context) {
     private val bufferDb = context.shoutMessageBufferDB
@@ -14,16 +16,45 @@ class MissingSegmentsUtils(val context: Context) {
         val buffer = bufferDb.getSequenceById(messageIdentityId)?: throw Error("Could not find buffer for id $messageIdentityId")
         updateMessageBufferWithTimeOfLatestRequest(messageIdentityId)
 
-        val requestSmsText = buildResendRequest(buffer.messageIdentifierId, missingIndices)
+        val requestSmsText = buildResendRequest(buffer.messageId, missingIndices)
         sendResendRequest(requestSmsText, buffer.phoneNumber)
     }
 
-    fun buildResendRequest(messageIdentityId: Int, missingParts: List<Int>): String {
-        val baseResendRequest = "R|$messageIdentityId|"
-        val segmentRequests = missingParts.joinToString { it.toString() }
-        val completeResendString = "$baseResendRequest${segmentRequests}"
-        val bytes = completeResendString.toByteArray(Charsets.UTF_8)
-        return Base64.encodeToString(bytes, Base64.DEFAULT)
+    fun buildResendRequest(messageId: Int, missingParts: List<Int>): String {
+        val requestBytes = mutableListOf<Byte>()
+
+        val resendByte = "R".toByte()
+        requestBytes.add(resendByte)
+
+        val messageIdBytes = byteArrayOf(
+            messageId.shr(8).toByte(),
+            messageId.toByte()
+        ).map {
+            requestBytes.add(it)
+        }
+
+        val separatorByte = "|".toByte()
+
+        val indexRequestBytes = missingParts.map { index ->
+            if (index < 256) {
+                listOf (
+                    index.toByte(),
+                    separatorByte
+                )
+            } else {
+                listOf(
+                    index.shr(8).toByte(),
+                    index.toByte(),
+                    separatorByte
+                )
+            }
+        }
+        val indexRequestBytesClean = indexRequestBytes.dropLast(1)
+        indexRequestBytesClean.flatten().map {
+            requestBytes.add(it)
+        }
+
+        return Base64.encodeToString(requestBytes.toByteArray(), Base64.DEFAULT)
     }
 
     private suspend fun updateMessageBufferWithTimeOfLatestRequest(bufferId: Long) {

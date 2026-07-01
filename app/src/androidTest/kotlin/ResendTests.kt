@@ -24,7 +24,7 @@ import org.fossify.messages.R
 import org.fossify.messages.extensions.resendUtils
 import org.fossify.messages.extensions.shoutMessageBufferDB
 import org.fossify.messages.interfaces.ShoutSequenceDao
-import org.gisa.shout.utils.codec.MessageIdentityId
+import org.gisa.shout.utils.codec.MessageId
 import org.gisa.shout.utils.retry.ResendRequest
 import org.junit.After
 
@@ -120,12 +120,12 @@ class ResendTests {
 
         Assert.assertNotNull(resendRequest)
 
-        val segments = segmentsDb.getRequestedMessageSegments(resendRequest!!.messageIdentityId, resendRequest!!.indices)
+        val segments = segmentsDb.getRequestedMessageSegments(resendRequest!!.messageId, resendRequest!!.indices)
 
         Assert.assertTrue(segments.count() == 2)
     }
 
-    private fun getBufferIdAKAParentId(): MessageIdentityId {
+    private fun getBufferIdAKAParentId(): MessageId {
         return getSMSTextsDeliveringImage().first().messageId
     }
 

@@ -26,7 +26,7 @@ import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.utils.misc.Timestamp
 
 typealias SequenceId = Long
-typealias MessageIdentityId = Int
+typealias MessageId = Int
 typealias Ciphertext = String
 typealias SendableShoutString = String
 
@@ -129,13 +129,13 @@ class TransportDecodingUtils(private val context: Context) {
 
     private suspend fun decodeMessageUsingShoutTransportMeta(meta: ShoutTransportMeta, phoneNumber: String, sessionId: ShoutSessionId?, sequenceId: SequenceId?) {
         try {
-            val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.messageIdentityId, phoneNumber) ?: throw Error("Could not reassemble string")
+            val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.messageId, phoneNumber) ?: throw Error("Could not reassemble string")
 
             require(sessionId != null) { "We received an encrypted message but had no session ID available to decrypt with" }
 
             val decryptedBytes = decryptReassembledString(completePayloadString, phoneNumber)
             decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedBytes, phoneNumber)
-            deleteAllMessageDataBecauseAssemblyIsComplete(meta.messageIdentityId, phoneNumber, sequenceId)
+            deleteAllMessageDataBecauseAssemblyIsComplete(meta.messageId, phoneNumber, sequenceId)
 
         }
         catch(e: Exception) {
@@ -170,7 +170,7 @@ class TransportDecodingUtils(private val context: Context) {
         reassemblyProjectDb.updateBuffer(oldBuffer)
     }
 
-    private suspend fun deleteAllMessageDataBecauseAssemblyIsComplete(parentId: MessageIdentityId, phoneNumber: String, sequenceId: SequenceId?) {
+    private suspend fun deleteAllMessageDataBecauseAssemblyIsComplete(parentId: MessageId, phoneNumber: String, sequenceId: SequenceId?) {
         sequenceId?.also {
             reassemblyProjectDb.deleteShoutMessageBuffer(sequenceId) // And cascade-delete the segments
         }
@@ -178,12 +178,12 @@ class TransportDecodingUtils(private val context: Context) {
     }
 
     fun createMessageSegment(transportMeta: ShoutTransportMeta, payloadText: String, phoneNumber: String): ShoutMessageSegment {
-        val messageIdentityId = transportMeta.messageIdentityId
+        val messageId = transportMeta.messageId
         val index = transportMeta.segmentIndex
         val concludesMessage = transportMeta.ongoingStatus == ShoutOngoingStatus.MESSAGE_CONCLUDES
 
         val newSegment = ShoutMessageSegment(
-            messageId = messageIdentityId,
+            messageId = messageId,
             index = index,
             concludesMessage = concludesMessage,
             timestampArrivedMs = Timestamp.inMs(),

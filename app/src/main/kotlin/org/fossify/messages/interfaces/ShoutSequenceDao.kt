@@ -6,7 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import org.gisa.shout.models.ShoutSequence
-import org.gisa.shout.utils.codec.MessageIdentityId
+import org.gisa.shout.utils.codec.MessageId
 
 @Dao
 interface ShoutSequenceDao {
@@ -19,8 +19,8 @@ interface ShoutSequenceDao {
     @Query("SELECT * FROM shout_sequences WHERE id=:id")
     suspend fun getSequenceById(id: Long): ShoutSequence
 
-    @Query("SELECT * FROM shout_sequences WHERE message_identity_id=:messageIdentityId AND phone_number = :phoneNumber")
-    suspend fun getSequenceByMessageId(messageIdentityId: MessageIdentityId, phoneNumber: String): ShoutSequence?
+    @Query("SELECT * FROM shout_sequences WHERE message_identity_id=:messageId AND phone_number = :phoneNumber")
+    suspend fun getSequenceByMessageId(messageId: MessageId, phoneNumber: String): ShoutSequence?
 
     @Query("SELECT * FROM shout_sequences")
     suspend fun getAll(): List<ShoutSequence>?

@@ -75,7 +75,7 @@ class TransportEncodingUtils(val context: Context) {
             val ongoingStatus = getOngoingStatusBasedOnLastOneOrNot(segmentIndex, encryptedChunks.lastIndex)
 
             val newTransportMetadata = ShoutTransportMeta(
-                messageIdentityId = parentMessageId,
+                messageId = parentMessageId,
                 segmentIndex = segmentIndex,
                 ongoingStatus = ongoingStatus
             )
@@ -94,7 +94,7 @@ class TransportEncodingUtils(val context: Context) {
         }
     }
 
-    fun getNextParentId(): MessageIdentityId {
+    fun getNextParentId(): MessageId {
         val currentParentId = getParentId()
         incrementParentId(currentParentId)
         return currentParentId
@@ -118,7 +118,7 @@ class TransportEncodingUtils(val context: Context) {
         return chunked.size
     }
 
-    private suspend fun savePartsToDBForPotentialResending(smsTexts: List<String>, phoneNumber: String, parentId: MessageIdentityId) {
+    private suspend fun savePartsToDBForPotentialResending(smsTexts: List<String>, phoneNumber: String, parentId: MessageId) {
         for (indexedText in smsTexts.withIndex()) {
             val i = indexedText.index
             val isConcludingSegment: Boolean = (i == smsTexts.count())

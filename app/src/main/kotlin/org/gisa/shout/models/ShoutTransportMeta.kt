@@ -1,6 +1,6 @@
 package org.gisa.shout.models
 
-import org.gisa.shout.utils.codec.MessageIdentityId
+import org.gisa.shout.utils.codec.MessageId
 import org.gisa.shout.utils.codec.MAX_PARENT_ID
 import org.gisa.shout.utils.codec.SHOUT_PREFIX_BYTES_LENGTH
 import java.nio.ByteBuffer
@@ -29,13 +29,13 @@ enum class ShoutOngoingStatus {
 
 data class ShoutTransportMeta(
     val ongoingStatus: ShoutOngoingStatus,
-    val messageIdentityId: MessageIdentityId,
+    val messageId: MessageId,
     val segmentIndex: Int = 0,
     val isResend: Boolean = false
 ) {
 
     init {
-        require (messageIdentityId in 0..MAX_PARENT_ID)
+        require (messageId in 0..MAX_PARENT_ID)
         require (segmentIndex in 0..4095)
     }
 
@@ -63,7 +63,7 @@ data class ShoutTransportMeta(
     }
 
     private fun getParentMessageIdBytes(): ByteArray {
-        return ByteBuffer.allocate(Short.SIZE_BYTES).putShort(messageIdentityId.toShort()).array()
+        return ByteBuffer.allocate(Short.SIZE_BYTES).putShort(messageId.toShort()).array()
     }
 
     private fun getSegmentIndexBytes(): ByteArray {
@@ -104,10 +104,10 @@ data class ShoutTransportMeta(
                     transportBytes[4]
                 )
 
-                val messageIdentityId = messageIdentifierBytes.byteShiftedToInt()
+                val messageId = messageIdentifierBytes.byteShiftedToInt()
                 val segmentIndex = segmentIndexBytes.byteShiftedToInt()
 
-                return ShoutTransportMeta(ongoingStatus, messageIdentityId, segmentIndex, isResend)
+                return ShoutTransportMeta(ongoingStatus, messageId, segmentIndex, isResend)
             }
             catch(e: Exception) {
                 throw e
@@ -131,8 +131,8 @@ data class ShoutTransportMeta(
     }
 
     override fun hashCode(): Int {
-        var result = messageIdentityId
-        result = 31 * result + messageIdentityId
+        var result = messageId
+        result = 31 * result + messageId
         result = 31 * result + segmentIndex
         return result
     }

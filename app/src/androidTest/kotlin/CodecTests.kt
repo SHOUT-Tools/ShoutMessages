@@ -50,7 +50,7 @@ class CodecTests
         val transportMeta1 = ShoutTransportMeta.fromBytes(transportBytes1)
 
         Assert.assertNotNull(transportMeta1)
-        Assert.assertTrue(transportMeta1!!.messageIdentityId == messageIdentityId)
+        Assert.assertTrue(transportMeta1!!.messageId == messageIdentityId)
 
         // Testing the concluding segment
 
@@ -63,7 +63,7 @@ class CodecTests
         val transportMeta3 = ShoutTransportMeta.fromBytes(transportBytes3)
 
         Assert.assertNotNull(transportMeta3)
-        Assert.assertTrue(transportMeta3!!.messageIdentityId == messageIdentityId)
+        Assert.assertTrue(transportMeta3!!.messageId == messageIdentityId)
 
         Assert.assertTrue(transportMeta3.ongoingStatus == ShoutOngoingStatus.MESSAGE_CONCLUDES)
     }

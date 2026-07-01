@@ -4,7 +4,7 @@ import android.content.Context
 import android.util.Base64
 import org.fossify.messages.extensions.outgoingSmsQueueUtils
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
-import org.gisa.shout.utils.codec.MessageIdentityId
+import org.gisa.shout.utils.codec.MessageId
 import org.gisa.shout.utils.sending.OutgoingTimeReleaseSmsSendUtils
 
 
@@ -37,13 +37,13 @@ class ResendUtils(context: Context) {
 
        suspend fun selectDroppedPartsFromDbAndResend(resendRequest: ResendRequest, phoneNumber: String) {
         val smsTextsForResending = resendRequest.indices.mapNotNull {
-            partsDb.getIncomingMessageSegment(resendRequest.messageIdentityId, it, phoneNumber)?.content
+            partsDb.getIncomingMessageSegment(resendRequest.messageId, it, phoneNumber)?.content
         }
         outgoingSmsQueueUtils.queueTextsForSending(smsTextsForResending, phoneNumber)
     }
 }
 
-data class ResendRequest(val messageIdentityId: MessageIdentityId, val indices: List<Int>) {
+data class ResendRequest(val messageId: MessageId, val indices: List<Int>) {
 
     companion object {
 
@@ -64,7 +64,7 @@ data class ResendRequest(val messageIdentityId: MessageIdentityId, val indices: 
                 }
 
                 return ResendRequest(parentMessageId, indices)
-            } catch(e: Exception) {
+            } catch (e: Exception) {
                 return null
             }
         }

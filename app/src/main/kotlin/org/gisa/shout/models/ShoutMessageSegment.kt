@@ -77,7 +77,7 @@ class ShoutMessageSegment(
     fun toReassemblyBuffer(): ShoutSequence {
         return ShoutSequence(
             id = 0,
-            messageIdentifierId = this.messageId,
+            messageId = this.messageId,
             createdAtMs = timestampArrivedMs,
             latestPartReceivedMs = timestampArrivedMs,
             phoneNumber = phoneNumber

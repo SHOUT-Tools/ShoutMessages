@@ -60,7 +60,7 @@ class ReassemblyUtils(val context: Context) {
         return missingIndices.ifEmpty { null }
     }
 
-    suspend fun queryRecentSegmentsOfIncomingMessage(messageIdentifierId: MessageIdentityId, phoneNumber: String): List<ShoutMessageSegment> {
+    suspend fun queryRecentSegmentsOfIncomingMessage(messageIdentifierId: MessageId, phoneNumber: String): List<ShoutMessageSegment> {
         val segments = messageSegmentsDb.getIncomingMessageSegments(messageIdentifierId, phoneNumber)
 
         val cutoffTime = getCutoffTimeMilliseconds()
@@ -75,8 +75,8 @@ class ReassemblyUtils(val context: Context) {
         return nowMs - elapsedMsSinceCutoff
     }
 
-    suspend fun reassemblePayloadStringFromParts(messageIdentityId: MessageIdentityId, phoneNumber: String): String? {
-        val chunks = queryRecentSegmentsOfIncomingMessage(messageIdentityId, phoneNumber).map {
+    suspend fun reassemblePayloadStringFromParts(messageId: MessageId, phoneNumber: String): String? {
+        val chunks = queryRecentSegmentsOfIncomingMessage(messageId, phoneNumber).map {
             it.content
         }
         if (chunks.isEmpty()) {
