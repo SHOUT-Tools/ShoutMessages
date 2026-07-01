@@ -81,7 +81,7 @@ class ResendTests {
         val segments = chunks.mapIndexed { index, chunk ->
             ShoutMessageSegment(
                 id = 0,
-                messageIdentityId = ALICE_MESSAGE_IDENTIFIER_ID,
+                messageId = ALICE_MESSAGE_IDENTIFIER_ID,
                 index = index,
                 concludesMessage = (index == chunks.lastIndex),
                 timestampArrivedMs = Timestamp.inMs(),
@@ -125,7 +125,7 @@ class ResendTests {
     }
 
     private fun getBufferIdAKAParentId(): MessageIdentityId {
-        return getSMSTextsDeliveringImage().first().messageIdentityId
+        return getSMSTextsDeliveringImage().first().messageId
     }
 
     @Test

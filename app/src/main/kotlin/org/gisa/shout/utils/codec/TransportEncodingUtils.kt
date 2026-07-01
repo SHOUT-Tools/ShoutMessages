@@ -125,7 +125,7 @@ class TransportEncodingUtils(val context: Context) {
 
             val newMessagePart = ShoutMessageSegment(
                 content = indexedText.value,
-                messageIdentityId = parentId,
+                messageId = parentId,
                 index = i,
                 direction = MESSAGE_DIRECTION_OUTGOING,
                 timestampArrivedMs = Timestamp.inMs(),

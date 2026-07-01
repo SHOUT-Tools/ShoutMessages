@@ -26,8 +26,8 @@ class ShoutMessageSegment(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
 
-    @ColumnInfo(name = "message_identity_id")
-    val messageIdentityId: Int,
+    @ColumnInfo(name = "message_id")
+    val messageId: Int,
 
     @ColumnInfo("sequence_id")
     var sequenceId: Long?,
@@ -56,7 +56,7 @@ class ShoutMessageSegment(
     override fun toString(): String {
         return MessageFormat.format(
             "Part index={0}, message_id={1}, direction={2} continues={3}, arrived={4}",
-            this.index, this.messageIdentityId, this.printDirection(), if (this.concludesMessage) "CONCLUSION" else "ONGOING", Timestamp.getHumanReadable(this.timestampArrivedMs)
+            this.index, this.messageId, this.printDirection(), if (this.concludesMessage) "CONCLUSION" else "ONGOING", Timestamp.getHumanReadable(this.timestampArrivedMs)
         )
     }
 
@@ -77,7 +77,7 @@ class ShoutMessageSegment(
     fun toReassemblyBuffer(): ShoutSequence {
         return ShoutSequence(
             id = 0,
-            messageIdentifierId = this.messageIdentityId,
+            messageIdentifierId = this.messageId,
             createdAtMs = timestampArrivedMs,
             latestPartReceivedMs = timestampArrivedMs,
             phoneNumber = phoneNumber

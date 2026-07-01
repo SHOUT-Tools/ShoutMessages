@@ -39,13 +39,13 @@ class DataProtectionUtils(private val context: Context) {
 
 
     @TypeConverter
-    fun encryptProtectedText(protectedString: ProtectedString): ByteArray? {
+    fun encryptProtectedText(protectedString: ProtectedString?): ByteArray? {
         if (protectedString == null) return null
         return KeystoreHelpers.encryptWithKeyStore(context, protectedString.getBytes(), KEY_ALIAS_USER_DATA)
     }
 
     @TypeConverter
-    fun decryptProtectedText(bytes: ByteArray): ProtectedString? {
+    fun decryptProtectedText(bytes: ByteArray?): ProtectedString? {
         if (bytes == null) return null
         val decryptedBytes = KeystoreHelpers.decryptWithKeyStore(bytes, KEY_ALIAS_USER_DATA)
         val decryptedText = decryptedBytes!!.toString(Charsets.UTF_8)
@@ -53,13 +53,13 @@ class DataProtectionUtils(private val context: Context) {
     }
 
     @TypeConverter
-    fun encryptKey(plainbytesKey: EncryptableCurve25519PrivateKey): ByteArray? {
+    fun encryptKey(plainbytesKey: EncryptableCurve25519PrivateKey?): ByteArray? {
         if (plainbytesKey == null) return null
         return KeystoreHelpers.encryptWithKeyStore(context, plainbytesKey.getKeyBytes(), KEY_ALIAS_USER_DATA)
     }
 
     @TypeConverter
-    fun decryptKey(encryptedKey: ByteArray): EncryptableCurve25519PrivateKey? {
+    fun decryptKey(encryptedKey: ByteArray?): EncryptableCurve25519PrivateKey? {
         if (encryptedKey == null) return null
         val decryptedBytes = KeystoreHelpers.decryptWithKeyStore(encryptedKey, KEY_ALIAS_USER_DATA)
         return EncryptableCurve25519PrivateKey(decryptedBytes!!)

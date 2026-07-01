@@ -56,8 +56,6 @@ data class ShoutSequence(
         return false
     }
 
-    fun isComplete(): Boolean {
 
-    }
 
 }

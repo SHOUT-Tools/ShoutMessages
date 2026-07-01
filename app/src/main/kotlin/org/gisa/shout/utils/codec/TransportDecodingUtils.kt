@@ -103,10 +103,10 @@ class TransportDecodingUtils(private val context: Context) {
     }
 
     private suspend fun assignSequence(newSegment: ShoutMessageSegment): SequenceId? {
-        if (newSegment.index == 0 && newSegment.concludesMessage) {
+        if (newSegment.isOneAndDone) {
             return null // No reassembly needed.
         }
-        reassemblyProjectDb.getSequenceByMessageId(newSegment.messageIdentityId, newSegment.phoneNumber)?.also {
+        reassemblyProjectDb.getSequenceByMessageId(newSegment.messageId, newSegment.phoneNumber)?.also {
             return it.id
         }
         insertMessageBuffer(newSegment)?.also {
@@ -116,17 +116,6 @@ class TransportDecodingUtils(private val context: Context) {
     }
 
 
-
-    private fun shouldCheckForCompletion(segment: ShoutMessageSegment, sequence: ShoutSequence?): Boolean {
-        if (segment.concludesMessage) { return true }
-        if (sequence == null) { return false }
-
-        if (sequence.hasConcluded) {
-            return true
-        }
-        return false
-    }
-
     private suspend fun handleIncompleteMessage(segment: ShoutMessageSegment, missingIndices: List<Int>) {
         segment.sequenceId?.also {
             missingSegmentsUtils.requestMissingSegments(it, missingIndices)
@@ -134,7 +123,6 @@ class TransportDecodingUtils(private val context: Context) {
     }
 
     private suspend fun checkDBForCompleteSetOfSegments(newSegment: ShoutMessageSegment): ShoutMessageCompletionStatus {
-        Log.d("SHOUT", "Checking for a complete set of segments.")
         val completionState = reassemblyUtils.checkForCompletion(newSegment)
         return completionState
     }
@@ -176,7 +164,7 @@ class TransportDecodingUtils(private val context: Context) {
         oldBuffer.numPartsReceived += 1
 
         if (newSegment.concludesMessage) {
-            oldBuffer.hasConcluded = true
+            oldBuffer.conclusionId = newSegment.index
         }
 
         reassemblyProjectDb.updateBuffer(oldBuffer)
@@ -195,7 +183,7 @@ class TransportDecodingUtils(private val context: Context) {
         val concludesMessage = transportMeta.ongoingStatus == ShoutOngoingStatus.MESSAGE_CONCLUDES
 
         val newSegment = ShoutMessageSegment(
-            messageIdentityId = messageIdentityId,
+            messageId = messageIdentityId,
             index = index,
             concludesMessage = concludesMessage,
             timestampArrivedMs = Timestamp.inMs(),
@@ -212,10 +200,16 @@ class TransportDecodingUtils(private val context: Context) {
     }
 
     suspend fun isDuplicate(newSegment: ShoutMessageSegment): Boolean {
-        val partWeAlreadyHave = messageSegmentsDb.getIncomingMessageSegment(newSegment.messageIdentityId, newSegment.index, newSegment.phoneNumber)
-        partWeAlreadyHave?.also {
+        val existingSegmentAtThisIndex = messageSegmentsDb.getIncomingMessageSegment(newSegment.messageId, newSegment.index, newSegment.phoneNumber)
+        existingSegmentAtThisIndex?.also {
             return true
         }
+
+        val existingSegmentWithThisContent = messageSegmentsDb.getMessageSegmentWithContent(newSegment.content)
+        existingSegmentWithThisContent?.also {
+            return true
+        }
+
         return false
     }
 

@@ -1,7 +1,6 @@
 package org.gisa.shout.utils.codec
 
 import android.content.Context
-import android.util.Log
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkRequest
@@ -20,7 +19,6 @@ import org.gisa.shout.models.ShoutMessageCompletionStatus
 import org.gisa.shout.models.ShoutMessageSegment
 import org.gisa.shout.utils.misc.Timestamp
 import java.util.concurrent.TimeUnit
-import kotlin.math.exp
 
 /**
  * Utilities for splitting and reassembling messages, and checking completion state.
@@ -33,7 +31,7 @@ class ReassemblyUtils(val context: Context) {
 
     // Reassembly
     suspend fun checkForCompletion(latestSegment: ShoutMessageSegment): ShoutMessageCompletionStatus {
-        val recentParts = queryRecentSegmentsOfIncomingMessage(latestSegment.messageIdentityId, latestSegment.phoneNumber)
+        val recentParts = queryRecentSegmentsOfIncomingMessage(latestSegment.messageId, latestSegment.phoneNumber)
 
         val mostRecentPartTimestamp = recentParts.last().timestampArrivedMs
         val hasTerminal = recentParts.last().concludesMessage
@@ -42,7 +40,7 @@ class ReassemblyUtils(val context: Context) {
             return ShoutMessageCompletionStatus.IncompleteStillAwaitingFinishMarkerStatus(recentParts.size, mostRecentPartTimestamp)
         }
 
-        val missingPartIndices = getMissingPartsIndices(recentParts) ?: return ShoutMessageCompletionStatus.CompleteStatus
+        val missingPartIndices = getMissingSegmentIndices(recentParts) ?: return ShoutMessageCompletionStatus.CompleteStatus
 
         return ShoutMessageCompletionStatus.IncompleteFinishedWithMissingParts(
             numParts = recentParts.size,
@@ -51,7 +49,7 @@ class ReassemblyUtils(val context: Context) {
         )
     }
 
-    private fun getMissingPartsIndices(recentSegments: List<ShoutMessageSegment>): List<Int>? {
+    private fun getMissingSegmentIndices(recentSegments: List<ShoutMessageSegment>): List<Int>? {
         if (recentSegments.isEmpty()) return null
 
         val presentIndices = recentSegments.map { it.index }.toSet()
@@ -69,8 +67,6 @@ class ReassemblyUtils(val context: Context) {
         return segments.filter {
             it.timestampArrivedMs > cutoffTime
         }
-
-        return segments
     }
 
     private fun getCutoffTimeMilliseconds(): Long {
