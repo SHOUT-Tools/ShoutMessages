@@ -2,10 +2,12 @@ package org.gisa.shout.utils.retry
 
 import android.content.Context
 import android.util.Base64
+import org.fossify.commons.extensions.toInt
 import org.fossify.messages.extensions.outgoingSmsQueueUtils
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import org.gisa.shout.utils.codec.MessageId
 import org.gisa.shout.utils.sending.OutgoingTimeReleaseSmsSendUtils
+import java.nio.ByteBuffer
 
 
 class ResendUtils(context: Context) {
@@ -14,7 +16,7 @@ class ResendUtils(context: Context) {
     var outgoingSmsQueueUtils: OutgoingTimeReleaseSmsSendUtils = context.outgoingSmsQueueUtils
 
     suspend fun handleRequestForResend(smsText: String, phoneNumber: String) {
-        val requestForDroppedParts = ResendRequest.fromSMSString(smsText)
+        val requestForDroppedParts = ResendRequest.fromSMSString(smsText, phoneNumber)
         if (requestForDroppedParts != null) {
             selectDroppedPartsFromDbAndResend(requestForDroppedParts, phoneNumber)
         }
@@ -25,13 +27,13 @@ class ResendUtils(context: Context) {
         return String(decodedBytes, Charsets.UTF_8)
     }
 
-    fun isResendRequest(base64: String): Boolean {
+    fun isResendRequest(base64: String, phoneNumber: String): Boolean {
         val text = decodeBase64Request(base64)
         if (!text.contains("R|")) {
             return false
         }
 
-        ResendRequest.fromSMSString(base64) ?: return false
+        ResendRequest.fromSMSString(base64, phoneNumber) ?: return false
         return true
     }
 
@@ -125,7 +127,7 @@ class ResendRequest(val messageId: MessageId, val missingIndices: List<Int>, val
 
                 val splits = decodedBytes.split(separatorByte)
 
-                val messageId = getMessageId(splits[0])
+                val messageId = getMessageId(splits[0]) ?: return null
 
                 val indices = mutableListOf<Int>()
 
@@ -135,6 +137,10 @@ class ResendRequest(val messageId: MessageId, val missingIndices: List<Int>, val
                     }
                 }
 
+                if (indices.isEmpty()) {
+                    return null
+                }
+
                 return ResendRequest(messageId, indices, phoneNumber)
             } catch (e: Exception) {
                 return null
@@ -142,11 +148,19 @@ class ResendRequest(val messageId: MessageId, val missingIndices: List<Int>, val
         }
 
         private fun getMessageId(byteArray: ByteArray): Int? {
-
+            return try {
+                ByteBuffer.wrap(byteArray).int
+            } catch(e: Exception) {
+                null
+            }
         }
 
         private fun getIndexId(byteArray: ByteArray): Int? {
-
+            return try {
+                ByteBuffer.wrap(byteArray).int
+            } catch(e: Exception) {
+                null
+            }
         }
     }
 
