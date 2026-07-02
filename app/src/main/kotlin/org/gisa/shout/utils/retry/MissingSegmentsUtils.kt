@@ -7,7 +7,6 @@ import org.fossify.messages.extensions.shoutMessageBufferDB
 import org.fossify.messages.messaging.sendMessageCompat
 import org.gisa.shout.utils.misc.Timestamp
 import kotlin.collections.flatten
-import kotlin.collections.mapIndexed
 
 class MissingSegmentsUtils(val context: Context) {
     private val bufferDb = context.shoutMessageBufferDB
@@ -26,14 +25,11 @@ class MissingSegmentsUtils(val context: Context) {
         val resendByte = "R".toByte()
         requestBytes.add(resendByte)
 
-        val messageIdBytes = byteArrayOf(
-            messageId.shr(8).toByte(),
-            messageId.toByte()
-        ).map {
-            requestBytes.add(it)
-        }
+        val messageIdBytes = getMessageIdBytes(messageId)
 
         val separatorByte = "|".toByte()
+
+        requestBytes.add(separatorByte)
 
         val indexRequestBytes = missingParts.map { index ->
             if (index < 256) {
@@ -57,15 +53,27 @@ class MissingSegmentsUtils(val context: Context) {
         return Base64.encodeToString(requestBytes.toByteArray(), Base64.DEFAULT)
     }
 
-    private suspend fun updateMessageBufferWithTimeOfLatestRequest(bufferId: Long) {
-        val oldBuffer = bufferDb.getSequenceById(bufferId)
-        oldBuffer?.also {
+    private fun getMessageIdBytes(n: Int): ByteArray {
+        return if (n < 256) {
+            byteArrayOf(n.toByte())
+        }
+        else {
+            byteArrayOf(
+                n.shr(8).toByte(),
+                n.toByte()
+            )
+        }
+    }
+
+     private suspend fun updateMessageBufferWithTimeOfLatestRequest(sequenceId: Long) {
+        val oldBuffer = bufferDb.getSequenceById(sequenceId)
+        oldBuffer.also {
 
             if (it.timeFirstRequestedResend == null) {
                 it.timeFirstRequestedResend = Timestamp.inMs()
             }
             bufferDb.updateBuffer(it)
-        } ?: throw Error("Couldn't find existing message buffer $bufferId")
+        }
     }
 
     private fun sendResendRequest(text: String, address: String) {
