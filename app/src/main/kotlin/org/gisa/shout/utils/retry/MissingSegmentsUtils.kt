@@ -15,54 +15,8 @@ class MissingSegmentsUtils(val context: Context) {
         val buffer = bufferDb.getSequenceById(messageIdentityId)?: throw Error("Could not find buffer for id $messageIdentityId")
         updateMessageBufferWithTimeOfLatestRequest(messageIdentityId)
 
-        val requestSmsText = buildResendRequest(buffer.messageId, missingIndices)
+        val requestSmsText = ResendRequest(buffer.messageId, missingIndices).getSMSText()
         sendResendRequest(requestSmsText, buffer.phoneNumber)
-    }
-
-    fun buildResendRequest(messageId: Int, missingParts: List<Int>): String {
-        val requestBytes = mutableListOf<Byte>()
-
-        val resendByte = "R".toByte()
-        requestBytes.add(resendByte)
-
-        val messageIdBytes = getMessageIdBytes(messageId)
-
-        val separatorByte = "|".toByte()
-
-        requestBytes.add(separatorByte)
-
-        val indexRequestBytes = missingParts.map { index ->
-            if (index < 256) {
-                listOf (
-                    index.toByte(),
-                    separatorByte
-                )
-            } else {
-                listOf(
-                    index.shr(8).toByte(),
-                    index.toByte(),
-                    separatorByte
-                )
-            }
-        }
-        val indexRequestBytesClean = indexRequestBytes.dropLast(1)
-        indexRequestBytesClean.flatten().map {
-            requestBytes.add(it)
-        }
-
-        return Base64.encodeToString(requestBytes.toByteArray(), Base64.DEFAULT)
-    }
-
-    private fun getMessageIdBytes(n: Int): ByteArray {
-        return if (n < 256) {
-            byteArrayOf(n.toByte())
-        }
-        else {
-            byteArrayOf(
-                n.shr(8).toByte(),
-                n.toByte()
-            )
-        }
     }
 
      private suspend fun updateMessageBufferWithTimeOfLatestRequest(sequenceId: Long) {

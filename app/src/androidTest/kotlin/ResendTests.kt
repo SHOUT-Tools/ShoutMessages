@@ -120,7 +120,7 @@ class ResendTests {
 
         Assert.assertNotNull(resendRequest)
 
-        val segments = segmentsDb.getRequestedMessageSegments(resendRequest!!.messageId, resendRequest!!.indices)
+        val segments = segmentsDb.getRequestedMessageSegments(resendRequest!!.messageId, resendRequest!!.missingIndices)
 
         Assert.assertTrue(segments.count() == 2)
     }

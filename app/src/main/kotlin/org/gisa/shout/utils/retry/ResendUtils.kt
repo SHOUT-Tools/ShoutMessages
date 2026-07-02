@@ -36,37 +36,103 @@ class ResendUtils(context: Context) {
     }
 
        suspend fun selectDroppedPartsFromDbAndResend(resendRequest: ResendRequest, phoneNumber: String) {
-        val smsTextsForResending = resendRequest.indices.mapNotNull {
+        val smsTextsForResending = resendRequest.missingIndices.mapNotNull {
             partsDb.getIncomingMessageSegment(resendRequest.messageId, it, phoneNumber)?.content
         }
         outgoingSmsQueueUtils.queueTextsForSending(smsTextsForResending, phoneNumber)
     }
 }
 
-data class ResendRequest(val messageId: MessageId, val indices: List<Int>) {
+val resendByte = "R".toByte()
+val separatorByte = "|".toByte()
+
+class ResendRequest(val messageId: MessageId, val missingIndices: List<Int>, val phoneNumber: String) {
+
+    private var bytes: ByteArray
+
+
+    init {
+        bytes = buildBytes()
+    }
+
+    private fun buildBytes(): ByteArray {
+        val requestBytes = mutableListOf<Byte>()
+
+        requestBytes.add(resendByte)
+
+        getMessageIdBytes(messageId).map {
+            requestBytes.add(it)
+        }
+
+        requestBytes.add(separatorByte)
+
+        val indexRequestBytes = missingIndices.map { index ->
+            if (index < 256) {
+                listOf (
+                    index.toByte(),
+                    separatorByte
+                )
+            } else {
+                listOf(
+                    index.shr(8).toByte(),
+                    index.toByte(),
+                    separatorByte
+                )
+            }
+        }
+        val indexRequestBytesClean = indexRequestBytes.dropLast(1)
+        indexRequestBytesClean.flatten().map {
+            requestBytes.add(it)
+        }
+
+        return requestBytes.toByteArray()
+    }
+
+    private fun getMessageIdBytes(n: Int): ByteArray {
+        return if (n < 256) {
+            byteArrayOf(n.toByte())
+        }
+        else {
+            byteArrayOf(
+                n.shr(8).toByte(),
+                n.toByte()
+            )
+        }
+    }
 
     companion object {
 
-        fun fromSMSString(base64: String): ResendRequest? {
+        fun ByteArray.split(delimiter: Byte): List<ByteArray> {
+            val result = mutableListOf<ByteArray>()
+            var prevStart = 0
+            for (i in this.indices) {
+                if (this[i] == delimiter) {
+                    result.add(this.sliceArray(prevStart until i))
+                    prevStart = i + 1
+                }
+            }
+            result.add(this.sliceArray(prevStart..this.lastIndex))
+            return result;
+        }
+
+        fun fromSMSString(base64: String, phoneNumber: String): ResendRequest? {
             try {
                 val decodedBytes = Base64.decode(base64, Base64.NO_WRAP)
-                val text = String(decodedBytes, Charsets.UTF_8)
-
-                val withoutPrefix = text.drop(2)
-                val split = withoutPrefix.split("|")
-                val parentMessageId = split[0].toInt()
-                val indicesString = split[1]
-
-                val indicesSnippets = indicesString.split(",")
-                val indices = indicesSnippets.map {
-                    val trimmed = it.trim()
-                    trimmed.toInt()
+                if (decodedBytes.first() != resendByte) {
+                    return null
                 }
+                decodedBytes.drop(1)
 
-                return ResendRequest(parentMessageId, indices)
+                val split = decodedBytes.split(separatorByte)
+
+                
+
+                return ResendRequest(parentMessageId, indices, phoneNumber)
             } catch (e: Exception) {
                 return null
             }
         }
     }
+
+
 }
