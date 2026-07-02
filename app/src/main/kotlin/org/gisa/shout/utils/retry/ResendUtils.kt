@@ -123,14 +123,30 @@ class ResendRequest(val messageId: MessageId, val missingIndices: List<Int>, val
                 }
                 decodedBytes.drop(1)
 
-                val split = decodedBytes.split(separatorByte)
+                val splits = decodedBytes.split(separatorByte)
 
-                
+                val messageId = getMessageId(splits[0])
 
-                return ResendRequest(parentMessageId, indices, phoneNumber)
+                val indices = mutableListOf<Int>()
+
+                for (split in splits) {
+                    getIndexId(split)?.also {
+                        indices.add(it)
+                    }
+                }
+
+                return ResendRequest(messageId, indices, phoneNumber)
             } catch (e: Exception) {
                 return null
             }
+        }
+
+        private fun getMessageId(byteArray: ByteArray): Int? {
+
+        }
+
+        private fun getIndexId(byteArray: ByteArray): Int? {
+
         }
     }
 
