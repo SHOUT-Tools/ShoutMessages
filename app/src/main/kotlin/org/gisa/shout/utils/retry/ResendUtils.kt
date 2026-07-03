@@ -2,16 +2,14 @@ package org.gisa.shout.utils.retry
 
 import android.content.Context
 import android.util.Base64
-import org.fossify.commons.extensions.toInt
 import org.fossify.messages.extensions.outgoingSmsQueueUtils
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import org.gisa.shout.utils.codec.MessageId
 import org.gisa.shout.utils.sending.OutgoingTimeReleaseSmsSendUtils
-import java.nio.ByteBuffer
 
 class ResendUtils(context: Context) {
 
-    var partsDb = context.shoutMessageSegmentsDb
+    var segmentsDb = context.shoutMessageSegmentsDb
     var outgoingSmsQueueUtils: OutgoingTimeReleaseSmsSendUtils = context.outgoingSmsQueueUtils
 
     suspend fun handleRequestForResend(smsText: String, phoneNumber: String) {
@@ -21,11 +19,6 @@ class ResendUtils(context: Context) {
         }
     }
 
-    fun decodeBase64Request(base64: String): String {
-        val decodedBytes = Base64.decode(base64, Base64.NO_WRAP)
-        return String(decodedBytes, Charsets.UTF_8)
-    }
-
     fun isResendRequest(base64: String): Boolean {
         ResendRequest.fromSMSString(base64) ?: return false
         return true
@@ -33,7 +26,7 @@ class ResendUtils(context: Context) {
 
        suspend fun selectDroppedPartsFromDbAndResend(resendRequest: ResendRequest, phoneNumber: String) {
         val smsTextsForResending = resendRequest.missingIndices.mapNotNull {
-            partsDb.getIncomingMessageSegment(resendRequest.messageId, it, phoneNumber)?.content
+            segmentsDb.getIncomingMessageSegment(resendRequest.messageId, it, phoneNumber)?.content
         }
         outgoingSmsQueueUtils.queueTextsForSending(smsTextsForResending, phoneNumber)
     }

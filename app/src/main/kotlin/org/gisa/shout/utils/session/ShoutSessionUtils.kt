@@ -242,7 +242,6 @@ class ShoutSessionUtils(val context: Context) {
             if (session.weOwePublicKey) {
                 val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
                 coroutineScope.launch {
-                    appContext.loggingUtils.log("Session daemon: This session seems stuck and we are going to send our public key.")
                     appContext.outgoingHandshakeUtils.sendPublicKey(session)
                 }
             }

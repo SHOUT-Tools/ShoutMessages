@@ -2,19 +2,20 @@ package org.gisa.shout.utils.retry
 
 import android.content.Context
 import org.fossify.messages.extensions.getHandshakeSubId
-import org.fossify.messages.extensions.shoutMessageBufferDB
+import org.fossify.messages.extensions.shoutSequenceDb
 import org.fossify.messages.messaging.sendMessageCompat
 import org.gisa.shout.utils.misc.Timestamp
 
 class MissingSegmentsUtils(val context: Context) {
-    private val sequenceDb = context.shoutMessageBufferDB
+    private val sequenceDb = context.shoutSequenceDb
 
     suspend fun requestMissingSegments(messageIdentityId: Long, missingIndices: List<Int>) {
         val sequence = sequenceDb.getSequenceById(messageIdentityId)?: throw Error("Could not find buffer for id $messageIdentityId")
         updateMessageBufferWithTimeOfLatestRequest(messageIdentityId)
 
-        val requestSmsText = ResendRequest(sequence.messageId, missingIndices).getSMSText()
-        sendResendRequest(requestSmsText, sequence.phoneNumber)
+        ResendRequest(sequence.messageId, missingIndices).getSMSText().also {
+            sendResendRequest(it, sequence.phoneNumber)
+        }
     }
 
      private suspend fun updateMessageBufferWithTimeOfLatestRequest(sequenceId: Long) {

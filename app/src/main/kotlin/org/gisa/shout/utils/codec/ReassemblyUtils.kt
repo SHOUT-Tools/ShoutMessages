@@ -10,7 +10,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import org.fossify.messages.extensions.shoutMessageBufferDB
+import org.fossify.messages.extensions.shoutSequenceDb
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
 import org.gisa.shout.Constants
@@ -29,7 +29,6 @@ import java.util.concurrent.TimeUnit
 class ReassemblyUtils(val context: Context) {
     private val messageSegmentsDb: ShoutMessageSegmentsDao = context.shoutMessageSegmentsDb
 
-    // Reassembly
     suspend fun checkForCompletion(latestSegment: ShoutMessageSegment): ShoutMessageCompletionStatus {
         val recentParts = queryRecentSegmentsOfIncomingMessage(latestSegment.messageId, latestSegment.phoneNumber)
 
@@ -110,20 +109,20 @@ class ReassemblyUtils(val context: Context) {
             val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
             coroutineScope.launch {
-                cleanupExpiredSegmentsAndBuffers()
+                cleanupExpiredSegmentsAndSequences()
             }
             return Result.success()
         }
 
-        private suspend fun cleanupExpiredSegmentsAndBuffers() {
-            appContext.shoutMessageBufferDB.getAll()?.forEach {
-                deleteBufferAndPartsIfExpired(it)
+        private suspend fun cleanupExpiredSegmentsAndSequences() {
+            appContext.shoutSequenceDb.getAll()?.forEach {
+                deleteExpiredPartialMessageData(it)
             }
         }
 
-        private suspend fun deleteBufferAndPartsIfExpired(buffer: ShoutSequence) {
+        private suspend fun deleteExpiredPartialMessageData(buffer: ShoutSequence) {
             if (buffer.startedTooLongAgo && buffer.hasntUpdatedInTooLong) {
-                appContext.shoutMessageBufferDB.deleteShoutMessageBuffer(buffer.id)
+                appContext.shoutSequenceDb.deleteShoutMessageBuffer(buffer.id)
             }
         }
 

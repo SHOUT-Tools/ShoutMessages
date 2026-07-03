@@ -22,7 +22,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.fossify.messages.R
 import org.fossify.messages.extensions.resendUtils
-import org.fossify.messages.extensions.shoutMessageBufferDB
+import org.fossify.messages.extensions.shoutSequenceDb
 import org.fossify.messages.interfaces.ShoutSequenceDao
 import org.gisa.shout.utils.codec.MessageId
 import org.gisa.shout.utils.codec.SequenceId
@@ -50,7 +50,7 @@ class ResendTests {
     fun setup() {
         context = getInstrumentation().targetContext
         segmentsDb = context.shoutMessageSegmentsDb
-        sequencesDb = context.shoutMessageBufferDB
+        sequencesDb = context.shoutSequenceDb
         missingSegmentsUtils = context.missingSegmentsUtils
         transportDecodingUtils = context.transportDecodingUtils
         transportEncodingUtils = context.transportEncodingUtils
@@ -115,7 +115,7 @@ class ResendTests {
         val decodedResendRequest = ResendRequest.fromSMSString(bobsRequestAsBase64EncodedSMSText)
 
         Assert.assertNotNull(decodedResendRequest)
-        Assert.assertTrue(decodedResendRequest!!.missingIndices.equals(bobsRequest.missingIndices))
+        Assert.assertTrue(decodedResendRequest!!.missingIndices == bobsRequest.missingIndices)
 
         val segments = segmentsDb.getRequestedMessageSegments(decodedResendRequest!!.messageId, decodedResendRequest!!.missingIndices)
 
@@ -128,12 +128,14 @@ class ResendTests {
 
     @Test
     fun bobDecidesWhetherSequenceIsFreshEnough() = runTest {
-        val relevantBuffer = sequencesDb.getSequenceByMessageId(
+        val sequence = sequencesDb.getSequenceByMessageId(
             getMessageId(),
             phoneNumber = ALICE_PHONE
         )
-
-        Assert.assertNotNull(relevantBuffer)
+        Assert.assertNotNull(sequence)
+        Assert.assertTrue(!sequence!!.startedTooLongAgo)
+        Assert.assertTrue(!sequence!!.hasntUpdatedInTooLong)
+        Assert.assertTrue(!sequence.hasConcluded)
     }
 
 

@@ -149,7 +149,7 @@ val Context.shoutsDB: ShoutsDao
 val Context.shoutMessageSegmentsDb: ShoutMessageSegmentsDao
     get() = getMessagesDB().ShoutMessageSegmentsDao()
 
-val Context.shoutMessageBufferDB: ShoutSequenceDao
+val Context.shoutSequenceDb: ShoutSequenceDao
     get() = getMessagesDB().ShoutSequenceDao()
 
 val Context.shoutAttachmentsDb: ShoutAttachmentsDao

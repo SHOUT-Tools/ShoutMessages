@@ -86,7 +86,6 @@ class TransportDecodingUtils(private val context: Context) {
         }
 
         val completionState = checkDBForCompleteSetOfSegments(newSegment)
-
         deleteDecodedSMSMessage(message)
 
         val session = sessionsDb.getShoutSessionWithPhoneNumber(newSegment.phoneNumber)
@@ -104,7 +103,7 @@ class TransportDecodingUtils(private val context: Context) {
 
     private suspend fun assignSequence(newSegment: ShoutMessageSegment): SequenceId? {
         if (newSegment.isOneAndDone) {
-            return null // No reassembly needed.
+            return null
         }
         reassemblyProjectDb.getSequenceByMessageId(newSegment.messageId, newSegment.phoneNumber)?.also {
             return it.id
@@ -205,15 +204,8 @@ class TransportDecodingUtils(private val context: Context) {
             return true
         }
 
-//        val existingSegmentWithThisContent = messageSegmentsDb.getMessageSegmentWithContent(newSegment.content)
-//        existingSegmentWithThisContent?.also {
-//            return true
-//        }
-
         return false
     }
-
-
 }
 
 
