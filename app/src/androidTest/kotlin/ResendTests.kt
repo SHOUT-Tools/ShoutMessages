@@ -25,6 +25,7 @@ import org.fossify.messages.extensions.resendUtils
 import org.fossify.messages.extensions.shoutMessageBufferDB
 import org.fossify.messages.interfaces.ShoutSequenceDao
 import org.gisa.shout.utils.codec.MessageId
+import org.gisa.shout.utils.codec.SequenceId
 import org.gisa.shout.utils.retry.ResendRequest
 import org.junit.After
 
@@ -34,29 +35,29 @@ class ResendTests {
     lateinit var context: Context
     lateinit var resendUtils: ResendUtils
     lateinit var segmentsDb: ShoutMessageSegmentsDao
-    lateinit var bufferDb: ShoutSequenceDao
+    lateinit var sequencesDb: ShoutSequenceDao
     lateinit var missingSegmentsUtils: MissingSegmentsUtils
     lateinit var transportDecodingUtils: TransportDecodingUtils
     lateinit var transportEncodingUtils: TransportEncodingUtils
 
     val ALICE_MESSAGE_IDENTIFIER_ID = 1
-    val TEST_REASSEMBLY_ID = 10L
+    var sequenceId: SequenceId? = null
     val MISSING_SEGMENTS_INDICES = listOf(2, 4)
-    val TEST_PHONE = "+18056440275"
+    val ALICE_PHONE = "+18056440275"
 
 
     @Before
     fun setup() {
         context = getInstrumentation().targetContext
         segmentsDb = context.shoutMessageSegmentsDb
-        bufferDb = context.shoutMessageBufferDB
+        sequencesDb = context.shoutMessageBufferDB
         missingSegmentsUtils = context.missingSegmentsUtils
         transportDecodingUtils = context.transportDecodingUtils
         transportEncodingUtils = context.transportEncodingUtils
         resendUtils = context.resendUtils
 
+        setupBobSequence()
         setupOutgoingAliceSegments()
-        setupBobBuffer()
     }
 
     private fun setupOutgoingAliceSegments() = runTest {
@@ -65,9 +66,10 @@ class ResendTests {
         }
     }
 
-    private fun setupBobBuffer() = runTest {
-        val newBuffer = getSMSTextsDeliveringImage().first().toReassemblyBuffer()
-        bufferDb.insertOrUpdate(newBuffer)
+    private fun setupBobSequence() = runTest {
+        val newSequence = getSMSTextsDeliveringImage().first().toSequence()
+        sequencesDb.insertOrUpdate(newSequence)
+        sequenceId = newSequence.id
     }
 
     private fun getSMSTextsDeliveringImage(): List<ShoutMessageSegment> {
@@ -88,8 +90,8 @@ class ResendTests {
                 timestampArrivedMs = Timestamp.inMs(),
                 content = chunk,
                 direction = MESSAGE_DIRECTION_OUTGOING,
-                phoneNumber = "555-1212",
-                sequenceId = TEST_REASSEMBLY_ID
+                phoneNumber = ALICE_PHONE,
+                sequenceId = sequenceId
             )
         }
 
@@ -101,17 +103,16 @@ class ResendTests {
         // "I'm going to need parts 2 and 4 of 5 parts"
         val bobsRequest = ResendRequest(
             ALICE_MESSAGE_IDENTIFIER_ID,
-            MISSING_SEGMENTS_INDICES,
-            "+18056440275"
+            MISSING_SEGMENTS_INDICES
         )
         Assert.assertNotNull(bobsRequest)
 
         val bobsRequestAsBase64EncodedSMSText = bobsRequest.getSMSText()
 
-        val seemsLikeResendRequest = resendUtils.isResendRequest(bobsRequestAsBase64EncodedSMSText, TEST_PHONE)
+        val seemsLikeResendRequest = resendUtils.isResendRequest(bobsRequestAsBase64EncodedSMSText)
         Assert.assertTrue(seemsLikeResendRequest)
 
-        val decodedResendRequest = ResendRequest.fromSMSString(bobsRequestAsBase64EncodedSMSText, TEST_PHONE)
+        val decodedResendRequest = ResendRequest.fromSMSString(bobsRequestAsBase64EncodedSMSText)
 
         Assert.assertNotNull(decodedResendRequest)
 
@@ -126,9 +127,9 @@ class ResendTests {
 
     @Test
     fun bobDecidesWhetherBufferIsFreshEnough() = runTest {
-        val relevantBuffer = bufferDb.getSequenceByMessageId(
+        val relevantBuffer = sequencesDb.getSequenceByMessageId(
             getBufferIdAKAParentId(),
-            phoneNumber = TEST_PHONE
+            phoneNumber = ALICE_PHONE
         )
 
         Assert.assertNotNull(relevantBuffer)
@@ -138,6 +139,7 @@ class ResendTests {
 
     @After
     fun teardown() = runTest {
+        sequencesDb.clear()
         segmentsDb.clear()
     }
 

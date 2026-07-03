@@ -74,7 +74,7 @@ class ShoutMessageSegment(
             return index > 0
         }
 
-    fun toReassemblyBuffer(): ShoutSequence {
+    fun toSequence(): ShoutSequence {
         return ShoutSequence(
             id = 0,
             messageId = this.messageId,

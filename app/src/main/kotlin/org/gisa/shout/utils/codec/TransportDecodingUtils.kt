@@ -152,7 +152,7 @@ class TransportDecodingUtils(private val context: Context) {
     // Creates buffer used for keeping track of reassembly process
     
     private suspend fun insertMessageBuffer(messageSegment: ShoutMessageSegment): Long? {
-        val newBuffer = messageSegment.toReassemblyBuffer()
+        val newBuffer = messageSegment.toSequence()
         return reassemblyProjectDb.insertOrUpdate(newBuffer)
     }
 

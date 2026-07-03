@@ -28,4 +28,7 @@ interface ShoutSequenceDao {
     @Query("DELETE FROM shout_sequences WHERE id = :id")
     suspend fun deleteShoutMessageBuffer(id: Long)
 
+    @Query("DELETE FROM shout_sequences")
+    suspend fun clear()
+
 }

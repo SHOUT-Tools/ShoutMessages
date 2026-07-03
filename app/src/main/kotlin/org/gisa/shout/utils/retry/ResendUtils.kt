@@ -15,7 +15,7 @@ class ResendUtils(context: Context) {
     var outgoingSmsQueueUtils: OutgoingTimeReleaseSmsSendUtils = context.outgoingSmsQueueUtils
 
     suspend fun handleRequestForResend(smsText: String, phoneNumber: String) {
-        val requestForDroppedParts = ResendRequest.fromSMSString(smsText, phoneNumber)
+        val requestForDroppedParts = ResendRequest.fromSMSString(smsText)
         if (requestForDroppedParts != null) {
             selectDroppedPartsFromDbAndResend(requestForDroppedParts, phoneNumber)
         }
@@ -26,8 +26,8 @@ class ResendUtils(context: Context) {
         return String(decodedBytes, Charsets.UTF_8)
     }
 
-    fun isResendRequest(base64: String, phoneNumber: String): Boolean {
-        ResendRequest.fromSMSString(base64, phoneNumber) ?: return false
+    fun isResendRequest(base64: String): Boolean {
+        ResendRequest.fromSMSString(base64) ?: return false
         return true
     }
 
@@ -42,7 +42,7 @@ class ResendUtils(context: Context) {
 val resendByte = "R".toByte()
 val separatorByte = "|".toByte()
 
-class ResendRequest(val messageId: MessageId, val missingIndices: List<Int>, val phoneNumber: String) {
+class ResendRequest(val messageId: MessageId, val missingIndices: List<Int>) {
 
     val bytes: ByteArray
 
@@ -114,7 +114,7 @@ class ResendRequest(val messageId: MessageId, val missingIndices: List<Int>, val
             return result;
         }
 
-        fun fromSMSString(base64: String, phoneNumber: String): ResendRequest? {
+        fun fromSMSString(base64: String): ResendRequest? {
             try {
                 val decodedBytes = Base64.decode(base64, Base64.NO_WRAP)
                 if (decodedBytes.first() != resendByte) {
@@ -138,7 +138,7 @@ class ResendRequest(val messageId: MessageId, val missingIndices: List<Int>, val
                     return null
                 }
 
-                return ResendRequest(messageId, indices, phoneNumber)
+                return ResendRequest(messageId, indices)
             } catch (e: Exception) {
                 return null
             }
