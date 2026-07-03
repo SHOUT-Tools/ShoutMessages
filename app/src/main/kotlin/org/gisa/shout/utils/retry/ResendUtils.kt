@@ -39,8 +39,8 @@ class ResendUtils(context: Context) {
     }
 }
 
-val resendByte = "R".toByte()
-val separatorByte = "|".toByte()
+val resendByte = "R".toByteArray(Charsets.US_ASCII).first()
+val separatorByte = "|".toByteArray(Charsets.US_ASCII).first()
 
 class ResendRequest(val messageId: MessageId, val missingIndices: List<Int>) {
 
@@ -61,22 +61,23 @@ class ResendRequest(val messageId: MessageId, val missingIndices: List<Int>) {
 
         requestBytes.add(separatorByte)
 
-        val indexRequestBytes = missingIndices.map { index ->
-            if (index < 256) {
+        val indexRequestBytes = missingIndices.mapIndexed { i, missingIndex ->
+
+            var list = if (missingIndex < 256) {
                 listOf (
-                    index.toByte(),
-                    separatorByte
+                    missingIndex.toByte()
                 )
             } else {
                 listOf(
-                    index.shr(8).toByte(),
-                    index.toByte(),
-                    separatorByte
+                    missingIndex.shr(8).toByte(),
+                    missingIndex.toByte(),
                 )
             }
+            if (i < missingIndices.lastIndex) { list = list + separatorByte }
+            list
         }
-        val indexRequestBytesClean = indexRequestBytes.dropLast(1)
-        indexRequestBytesClean.flatten().map {
+
+        indexRequestBytes.flatten().map {
             requestBytes.add(it)
         }
 
@@ -120,18 +121,16 @@ class ResendRequest(val messageId: MessageId, val missingIndices: List<Int>) {
                 if (decodedBytes.first() != resendByte) {
                     return null
                 }
-                decodedBytes.drop(1)
+                val payloadBytes = decodedBytes.copyOfRange(1, decodedBytes.lastIndex + 1)
 
-                val splits = decodedBytes.split(separatorByte)
+                val splits = payloadBytes.split(separatorByte)
 
-                val messageId = getMessageId(splits[0]) ?: return null
+                val messageId = getIntForByteArray(splits[0]) ?: return null
 
                 val indices = mutableListOf<Int>()
 
                 for (split in splits) {
-                    getIndexId(split)?.also {
-                        indices.add(it)
-                    }
+                    indices.add(getIntForByteArray(split))
                 }
 
                 if (indices.isEmpty()) {
@@ -144,21 +143,17 @@ class ResendRequest(val messageId: MessageId, val missingIndices: List<Int>) {
             }
         }
 
-        private fun getMessageId(byteArray: ByteArray): Int? {
-            return try {
-                ByteBuffer.wrap(byteArray).int
-            } catch(e: Exception) {
-                null
+        private fun getIntForByteArray(bytes: ByteArray): Int {
+            var result = 0
+            var shift = 0
+            for (byte in bytes) {
+                result = result or (byte.toInt() shl shift)
+                shift += 8
             }
+            return result
         }
 
-        private fun getIndexId(byteArray: ByteArray): Int? {
-            return try {
-                ByteBuffer.wrap(byteArray).int
-            } catch(e: Exception) {
-                null
-            }
-        }
     }
+
 
 }

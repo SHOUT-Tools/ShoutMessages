@@ -16,11 +16,11 @@ const val UPDATED_TOO_MANY_SECONDS_AGO = 120
 @Entity(tableName = "shout_sequences")
 data class ShoutSequence(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    @ColumnInfo("message_identity_id") var messageId: MessageId,
+    @ColumnInfo("message_id") var messageId: MessageId,
     @ColumnInfo(name="phone_number") var phoneNumber: String,
-    @ColumnInfo(name="num_total_parts") var numTotalParts: Int? = null,     // For UI
-    @ColumnInfo(name="num_parts_received") var numPartsReceived: Int = 1,   // For UI
-    @ColumnInfo("conclusion_id") var conclusionId: Int? = null,
+    @ColumnInfo(name="num_total_parts") var numTotalParts: Int? = null,     // For UI placeholder
+    @ColumnInfo(name="num_parts_received") var numPartsReceived: Int = 1,   // For UI placeholder
+    @ColumnInfo("conclusion_index") var conclusionIndex: Int? = null,
     @ColumnInfo(name = "time_created_ms") val createdAtMs: Long = Timestamp.inMs(),
     @ColumnInfo(name = "time_we_last_received_part_ms") var latestPartReceivedMs: Long = Timestamp.inMs(),
     @ColumnInfo(name = "time_we_first_requested_resend_ms") var timeFirstRequestedResend: Long? = null,
@@ -29,7 +29,7 @@ data class ShoutSequence(
 
     val hasConcluded: Boolean
         get() {
-            return conclusionId != null
+            return conclusionIndex != null
         }
 
     val startedTooLongAgo: Boolean

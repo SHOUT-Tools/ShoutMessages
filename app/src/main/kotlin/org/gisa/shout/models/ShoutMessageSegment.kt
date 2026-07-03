@@ -30,7 +30,7 @@ class ShoutMessageSegment(
     val messageId: Int,
 
     @ColumnInfo("sequence_id")
-    var sequenceId: Long?,
+    var sequenceId: Long?,                      // Used only on the recipient's end, for managing reassembly
 
     @ColumnInfo(name = "segment_index")
     val index: Int,

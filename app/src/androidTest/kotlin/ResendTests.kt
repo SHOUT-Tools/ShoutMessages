@@ -56,8 +56,8 @@ class ResendTests {
         transportEncodingUtils = context.transportEncodingUtils
         resendUtils = context.resendUtils
 
-        setupBobSequence()
         setupOutgoingAliceSegments()
+        setupSequenceOnBobsPhone()
     }
 
     private fun setupOutgoingAliceSegments() = runTest {
@@ -66,7 +66,7 @@ class ResendTests {
         }
     }
 
-    private fun setupBobSequence() = runTest {
+    private fun setupSequenceOnBobsPhone() = runTest {
         val newSequence = getSMSTextsDeliveringImage().first().toSequence()
         sequencesDb.insertOrUpdate(newSequence)
         sequenceId = newSequence.id
@@ -91,7 +91,7 @@ class ResendTests {
                 content = chunk,
                 direction = MESSAGE_DIRECTION_OUTGOING,
                 phoneNumber = ALICE_PHONE,
-                sequenceId = sequenceId
+                sequenceId = null
             )
         }
 
@@ -121,14 +121,14 @@ class ResendTests {
         Assert.assertTrue(segments.count() == 2)
     }
 
-    private fun getBufferIdAKAParentId(): MessageId {
+    private fun getMessageId(): MessageId {
         return getSMSTextsDeliveringImage().first().messageId
     }
 
     @Test
-    fun bobDecidesWhetherBufferIsFreshEnough() = runTest {
+    fun bobDecidesWhetherSequenceIsFreshEnough() = runTest {
         val relevantBuffer = sequencesDb.getSequenceByMessageId(
-            getBufferIdAKAParentId(),
+            getMessageId(),
             phoneNumber = ALICE_PHONE
         )
 

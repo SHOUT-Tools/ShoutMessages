@@ -19,7 +19,7 @@ interface ShoutSequenceDao {
     @Query("SELECT * FROM shout_sequences WHERE id=:id")
     suspend fun getSequenceById(id: Long): ShoutSequence
 
-    @Query("SELECT * FROM shout_sequences WHERE message_identity_id=:messageId AND phone_number = :phoneNumber")
+    @Query("SELECT * FROM shout_sequences WHERE message_id=:messageId AND phone_number = :phoneNumber")
     suspend fun getSequenceByMessageId(messageId: MessageId, phoneNumber: String): ShoutSequence?
 
     @Query("SELECT * FROM shout_sequences")

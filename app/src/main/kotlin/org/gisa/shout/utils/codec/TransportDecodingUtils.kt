@@ -164,7 +164,7 @@ class TransportDecodingUtils(private val context: Context) {
         oldBuffer.numPartsReceived += 1
 
         if (newSegment.concludesMessage) {
-            oldBuffer.conclusionId = newSegment.index
+            oldBuffer.conclusionIndex = newSegment.index
         }
 
         reassemblyProjectDb.updateBuffer(oldBuffer)
