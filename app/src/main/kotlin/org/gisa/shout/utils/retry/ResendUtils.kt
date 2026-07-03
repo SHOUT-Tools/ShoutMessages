@@ -9,7 +9,6 @@ import org.gisa.shout.utils.codec.MessageId
 import org.gisa.shout.utils.sending.OutgoingTimeReleaseSmsSendUtils
 import java.nio.ByteBuffer
 
-
 class ResendUtils(context: Context) {
 
     var partsDb = context.shoutMessageSegmentsDb
@@ -28,11 +27,6 @@ class ResendUtils(context: Context) {
     }
 
     fun isResendRequest(base64: String, phoneNumber: String): Boolean {
-        val text = decodeBase64Request(base64)
-        if (!text.contains("R|")) {
-            return false
-        }
-
         ResendRequest.fromSMSString(base64, phoneNumber) ?: return false
         return true
     }
@@ -50,8 +44,7 @@ val separatorByte = "|".toByte()
 
 class ResendRequest(val messageId: MessageId, val missingIndices: List<Int>, val phoneNumber: String) {
 
-    private var bytes: ByteArray
-
+    val bytes: ByteArray
 
     init {
         bytes = buildBytes()
@@ -100,6 +93,10 @@ class ResendRequest(val messageId: MessageId, val missingIndices: List<Int>, val
                 n.toByte()
             )
         }
+    }
+
+    fun getSMSText(): String {
+        return Base64.encodeToString(bytes, Base64.NO_WRAP)
     }
 
     companion object {
@@ -163,6 +160,5 @@ class ResendRequest(val messageId: MessageId, val missingIndices: List<Int>, val
             }
         }
     }
-
 
 }

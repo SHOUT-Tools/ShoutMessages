@@ -97,30 +97,25 @@ class ResendTests {
     }
 
     @Test
-    fun bobBuildsResendRequest() {
+    fun bobBuildsResendRequest() = runTest {
         // "I'm going to need parts 2 and 4 of 5 parts"
-        val requestSms = missingSegmentsUtils.buildResendRequest(
+        val bobsRequest = ResendRequest(
             ALICE_MESSAGE_IDENTIFIER_ID,
-            MISSING_SEGMENTS_INDICES
+            MISSING_SEGMENTS_INDICES,
+            "+18056440275"
         )
-        Assert.assertNotNull(requestSms)
-    }
+        Assert.assertNotNull(bobsRequest)
 
-    @Test
-    fun aliceParsesResendRequest() = runTest {
-        val requestSms = missingSegmentsUtils.buildResendRequest(
-            ALICE_MESSAGE_IDENTIFIER_ID,
-            MISSING_SEGMENTS_INDICES
-        )
+        val bobsRequestAsBase64EncodedSMSText = bobsRequest.getSMSText()
 
-        val seemsLikeResendRequest = resendUtils.isResendRequest(requestSms)
+        val seemsLikeResendRequest = resendUtils.isResendRequest(bobsRequestAsBase64EncodedSMSText, TEST_PHONE)
         Assert.assertTrue(seemsLikeResendRequest)
 
-        val resendRequest = ResendRequest.fromSMSString(requestSms)
+        val decodedResendRequest = ResendRequest.fromSMSString(bobsRequestAsBase64EncodedSMSText, TEST_PHONE)
 
-        Assert.assertNotNull(resendRequest)
+        Assert.assertNotNull(decodedResendRequest)
 
-        val segments = segmentsDb.getRequestedMessageSegments(resendRequest!!.messageId, resendRequest!!.missingIndices)
+        val segments = segmentsDb.getRequestedMessageSegments(decodedResendRequest!!.messageId, decodedResendRequest!!.missingIndices)
 
         Assert.assertTrue(segments.count() == 2)
     }
