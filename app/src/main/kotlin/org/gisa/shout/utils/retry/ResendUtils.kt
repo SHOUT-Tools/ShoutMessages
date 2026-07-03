@@ -127,9 +127,11 @@ class ResendRequest(val messageId: MessageId, val missingIndices: List<Int>) {
 
                 val messageId = getIntForByteArray(splits[0]) ?: return null
 
+                val indexSplits = splits.slice(1..splits.lastIndex)
+
                 val indices = mutableListOf<Int>()
 
-                for (split in splits) {
+                for (split in indexSplits) {
                     indices.add(getIntForByteArray(split))
                 }
 
@@ -145,14 +147,15 @@ class ResendRequest(val messageId: MessageId, val missingIndices: List<Int>) {
 
         private fun getIntForByteArray(bytes: ByteArray): Int {
             var result = 0
-            var shift = 0
+            var shift = (bytes.size - 1) * 8
+
             for (byte in bytes) {
-                result = result or (byte.toInt() shl shift)
-                shift += 8
+                val byteVal = byte.toInt() and 0xFF
+                result = result or (byteVal shl shift)
+                shift -= 8
             }
             return result
         }
-
     }
 
 

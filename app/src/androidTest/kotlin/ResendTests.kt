@@ -115,6 +115,7 @@ class ResendTests {
         val decodedResendRequest = ResendRequest.fromSMSString(bobsRequestAsBase64EncodedSMSText)
 
         Assert.assertNotNull(decodedResendRequest)
+        Assert.assertTrue(decodedResendRequest!!.missingIndices.equals(bobsRequest.missingIndices))
 
         val segments = segmentsDb.getRequestedMessageSegments(decodedResendRequest!!.messageId, decodedResendRequest!!.missingIndices)
 
