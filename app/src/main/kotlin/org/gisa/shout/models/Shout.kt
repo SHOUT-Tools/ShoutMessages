@@ -21,6 +21,7 @@ import org.gisa.shout.utils.misc.Timestamp
 data class Shout(
     @PrimaryKey(autoGenerate = true)  val id: Long,
     @ColumnInfo(name = "body")  val body: ProtectedString,
+//    @ColumnInfo(name = "body")  val body: String,
     @ColumnInfo(name = "type")  val type: Int,
     @ColumnInfo(name = "status")  val status: Int,
     @ColumnInfo(name = "participants")  val participants: ArrayList<SimpleContact>,
@@ -88,6 +89,7 @@ data class Shout(
 
             val newShout = Shout(
                 id = 0, // In other words, autogenerate
+//                body = plaintext,
                 body = ProtectedString(plaintext),
                 type = type,
                 status = STATUS_COMPLETE,

@@ -5,6 +5,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
 import org.gisa.shout.MESSAGE_DIRECTION_INCOMING
+import org.gisa.shout.utils.codec.MessageId
 import org.gisa.shout.utils.misc.Timestamp
 import java.text.MessageFormat
 
@@ -27,7 +28,7 @@ class ShoutMessageSegment(
     val id: Long = 0,
 
     @ColumnInfo(name = "message_id")
-    val messageId: Int,
+    val messageId: MessageId,
 
     @ColumnInfo("sequence_id")
     var sequenceId: Long?,                      // Used only on the recipient's end, for managing reassembly

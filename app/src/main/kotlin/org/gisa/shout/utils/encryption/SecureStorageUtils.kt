@@ -19,7 +19,6 @@ class SecureStorageUtils(val context: Context) {
                 privateKey = EncryptableCurve25519PrivateKey(keyPair.privateKey.bytes),
             ).also {
                 it.save(context)
-                it.privateKey!!.zeroize()
             }
         } catch (e: Exception) {
             e.printStackTrace()

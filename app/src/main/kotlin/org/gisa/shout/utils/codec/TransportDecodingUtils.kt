@@ -67,14 +67,7 @@ class TransportDecodingUtils(private val context: Context) {
         if (isDuplicate(newSegment)) { return }
 
         newSegment.sequenceId = assignSequence(newSegment)
-        val insert = messageSegmentsDb.insertOrUpdate(newSegment)
-
-        if (insert != null && insert < 0) {
-            throw Exception("Trouble inserting Shout message segment")
-        }
-        else {
-            Log.d("SHOUT", "Inserted $newSegment")
-        }
+        messageSegmentsDb.insertOrUpdate(newSegment)
 
         var sequence: ShoutSequence? = null
         newSegment.sequenceId?.also {

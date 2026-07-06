@@ -21,10 +21,13 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.fossify.messages.R
+import org.fossify.messages.extensions.reassemblyUtils
 import org.fossify.messages.extensions.resendUtils
 import org.fossify.messages.extensions.shoutSequenceDb
 import org.fossify.messages.interfaces.ShoutSequenceDao
+import org.gisa.shout.models.ShoutMessageCompletionStatus
 import org.gisa.shout.utils.codec.MessageId
+import org.gisa.shout.utils.codec.ReassemblyUtils
 import org.gisa.shout.utils.codec.SequenceId
 import org.gisa.shout.utils.retry.ResendRequest
 import org.junit.After
@@ -34,6 +37,7 @@ class IncompleteMessageTests {
 
     lateinit var context: Context
     lateinit var resendUtils: ResendUtils
+    lateinit var reassemblyUtils: ReassemblyUtils
     lateinit var segmentsDb: ShoutMessageSegmentsDao
     lateinit var sequencesDb: ShoutSequenceDao
     lateinit var missingSegmentsUtils: MissingSegmentsUtils
@@ -56,6 +60,7 @@ class IncompleteMessageTests {
         transportDecodingUtils = context.transportDecodingUtils
         transportEncodingUtils = context.transportEncodingUtils
         resendUtils = context.resendUtils
+        reassemblyUtils = context.reassemblyUtils
 
         setupOutgoingAliceSegments()
         setupSequenceOnBobsPhone()
@@ -102,15 +107,18 @@ class IncompleteMessageTests {
     @Test
     fun bobBuildsResendRequest() = runTest {
         val allSegments = getSMSTextsDeliveringImage().toMutableList()
-        val incompleteSegments = allSegments.filterIndexed { index, segment ->
+        val incompleteSetOfSegments = allSegments.filterIndexed { index, segment ->
             !MISSING_PART_IDS.contains(index)
         }
+        val completionState = reassemblyUtils.checkForCompletion(incompleteSetOfSegments)
 
+        Assert.assertTrue(completionState is ShoutMessageCompletionStatus.IncompleteFinishedWithMissingParts)
 
-        // "I'm going to need parts 2 and 4 of 5 parts"
+        val incompleteState = completionState as ShoutMessageCompletionStatus.IncompleteFinishedWithMissingParts
+
         val bobsRequest = ResendRequest(
             ALICE_MESSAGE_IDENTIFIER_ID,
-            MISSING_SEGMENTS_INDICES
+            incompleteState.missingPartsIndices
         )
         Assert.assertNotNull(bobsRequest)
 
@@ -144,8 +152,6 @@ class IncompleteMessageTests {
         Assert.assertTrue(!sequence!!.hasntUpdatedInTooLong)
         Assert.assertTrue(!sequence.hasConcluded)
     }
-
-
 
     @After
     fun teardown() = runTest {

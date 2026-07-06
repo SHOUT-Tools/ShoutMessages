@@ -40,7 +40,7 @@
         android:allowBackup="false"
         android:appCategory="productivity"
         android:icon="@mipmap/ic_launcher"
-        android:label="ShoutSMS"
+        android:label="Shout Messages "
         android:roundIcon="@mipmap/ic_launcher"
         android:theme="@style/AppTheme">
         <activity

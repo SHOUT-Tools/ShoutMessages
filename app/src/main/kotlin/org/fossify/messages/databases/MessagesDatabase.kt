@@ -57,6 +57,8 @@ import org.gisa.shout.utils.encryption.DataProtectionUtils
 //    autoMigrations = [AutoMigration(1, 2)]
 )
 @TypeConverters(Converters::class, DataProtectionUtils::class)
+//@TypeConverters(Converters::class)
+
 abstract class MessagesDatabase : RoomDatabase() {
 
     init {
