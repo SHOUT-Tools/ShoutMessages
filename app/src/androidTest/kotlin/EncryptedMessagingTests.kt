@@ -37,7 +37,7 @@ class EncryptedMessagingTests {
             sessionId = aliceSessionId,
             address = bobAddress,
             publicKey = aliceKeyPair.publicKey.bytes,
-            privateKey = EncryptableCurve25519PrivateKey(aliceKeyPair.privateKey.bytes),
+            privateKey = aliceKeyPair.privateKey.bytes,
             remotePublicKey = bobKeyPair.publicKey.bytes
         ).save(context)
 
@@ -45,7 +45,7 @@ class EncryptedMessagingTests {
             sessionId = bobSessionId,
             address = aliceAddress,
             publicKey = bobKeyPair.publicKey.bytes,
-            privateKey = EncryptableCurve25519PrivateKey(bobKeyPair.privateKey.bytes),
+            privateKey = bobKeyPair.privateKey.bytes,
             remotePublicKey = aliceKeyPair.publicKey.bytes
         ).save(context)
     }

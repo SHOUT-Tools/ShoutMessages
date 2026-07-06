@@ -160,7 +160,7 @@ class NewHandshakeActivityTest {
             sessionId = sessionId,
             address = phoneNumber,
             publicKey = aliceKeyPair.publicKey.bytes,
-            privateKey = EncryptableCurve25519PrivateKey(aliceKeyPair.privateKey.bytes),
+            privateKey = aliceKeyPair.privateKey.bytes,
             remotePublicKey = bobKeyPair.publicKey.bytes
         )
         keystore.save(context)

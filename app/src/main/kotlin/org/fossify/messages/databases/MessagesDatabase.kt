@@ -34,7 +34,6 @@ import org.gisa.shout.models.ShoutSequence
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.ratchets.RatchetsStates
 import org.gisa.shout.ratchets.RatchetsStatesDao
-import org.gisa.shout.utils.encryption.DataProtectionUtils
 
 @Database(
     entities = [
@@ -56,8 +55,8 @@ import org.gisa.shout.utils.encryption.DataProtectionUtils
     version = 5
 //    autoMigrations = [AutoMigration(1, 2)]
 )
-@TypeConverters(Converters::class, DataProtectionUtils::class)
-//@TypeConverters(Converters::class)
+//@TypeConverters(Converters::class, DataProtectionUtils::class)
+@TypeConverters(Converters::class)
 
 abstract class MessagesDatabase : RoomDatabase() {
 
@@ -109,7 +108,6 @@ abstract class MessagesDatabase : RoomDatabase() {
                             databaseFile.absolutePath,
                         )
                             .openHelperFactory(SupportOpenHelperFactory(rawBytes))
-                            .addTypeConverter(DataProtectionUtils(context))
                             .fallbackToDestructiveMigration(false)
                             .build()
                     }

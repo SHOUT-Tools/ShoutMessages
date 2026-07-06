@@ -108,7 +108,6 @@ import org.gisa.shout.utils.encryption.KeyHelpers
 import org.gisa.shout.utils.content.handlers.DataMessageUtils
 import org.gisa.shout.utils.content.handlers.ErrorMessageUtils
 import org.gisa.shout.utils.content.handlers.OutgoingHandshakeUtils
-import org.gisa.shout.utils.encryption.DataProtectionUtils
 import org.gisa.shout.utils.events.EventUtils
 import org.gisa.shout.utils.images.ImageUtils
 import org.gisa.shout.utils.notifications.NotificationUtils
@@ -167,8 +166,8 @@ val Context.messagingUtils
 val Context.notificationUtils
     get() = NotificationUtils(this)
 
-val Context.typeConverterUtils
-    get() = DataProtectionUtils(this)
+//val Context.typeConverterUtils
+//    get() = DataProtectionUtils(this)
 
 val Context.transportDecodingUtils
     get() = TransportDecodingUtils(this)
@@ -181,9 +180,9 @@ val Context.chatMessageUtils
 
 val Context.dataMessageUtils
     get() = DataMessageUtils(this)
-
-val Context.dataProtectionUtils
-    get() = DataProtectionUtils(this)
+//
+//val Context.dataProtectionUtils
+//    get() = DataProtectionUtils(this)
 
 val Context.eventUtils
     get() = EventUtils(this)

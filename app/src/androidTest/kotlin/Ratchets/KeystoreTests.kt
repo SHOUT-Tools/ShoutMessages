@@ -30,13 +30,15 @@ class KeystoreTests {
             sessionId = sessionId,
             address = address,
             publicKey = aliceKeypair.publicKey.bytes,
-            privateKey = EncryptableCurve25519PrivateKey(aliceKeypair.privateKey.bytes),
+            privateKey = aliceKeypair.privateKey.bytes,
             remotePublicKey = bobKeypair.publicKey.bytes
         )
 
         expectedKeystore.save(context)
 
         val outputKeystore = ShoutKeystore.Companion.get(context, address)
-        TestCase.assertEquals(expectedKeystore.hashCode(), outputKeystore.hashCode())
+
+        TestCase.assertEquals(expectedKeystore, outputKeystore)
+
     }
 }

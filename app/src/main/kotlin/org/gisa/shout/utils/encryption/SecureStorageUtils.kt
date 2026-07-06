@@ -16,7 +16,7 @@ class SecureStorageUtils(val context: Context) {
                 sessionId = sessionId,
                 address = address,
                 publicKey = keyPair.publicKey.bytes,
-                privateKey = EncryptableCurve25519PrivateKey(keyPair.privateKey.bytes),
+                privateKey = keyPair.privateKey.bytes,
             ).also {
                 it.save(context)
             }

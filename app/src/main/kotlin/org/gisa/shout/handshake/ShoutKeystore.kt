@@ -5,21 +5,19 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import org.fossify.messages.databases.MessagesDatabase
 import org.gisa.shout.models.ShoutSessionId
-import org.gisa.shout.utils.encryption.DataProtectionUtils
-import org.gisa.shout.utils.encryption.EncryptableCurve25519PrivateKey
 import org.operatorfoundation.madh.Curve25519KeyPair
 import org.operatorfoundation.madh.Curve25519PrivateKey
 import org.operatorfoundation.madh.Curve25519PublicKey
 
 
 @Entity
-class ShoutKeystore(
+data class ShoutKeystore(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
     val sessionId: Long,
     val address: String,
     val publicKey: ByteArray? = null,
-    var privateKey: EncryptableCurve25519PrivateKey? = null,
+    var privateKey: ByteArray? = null,
     var remotePublicKey: ByteArray? = null
 ) {
 
@@ -64,7 +62,7 @@ class ShoutKeystore(
         }
         fun get(context: Context, address: String): ShoutKeystore? {
             return MessagesDatabase.getInstance(context).ShoutKeystoreDAO()
-                .fetchWithoutPrivateKey(address)
+                .fetchEverythingExceptPrivateKey(address)
         }
 
         class ClosableCurve25519KeyPair(private val data: Curve25519KeyPair) : AutoCloseable {
@@ -91,6 +89,31 @@ class ShoutKeystore(
             MessagesDatabase.getInstance(context).ShoutKeystoreDAO().clear()
         }
     }
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+
+        other as ShoutKeystore
+
+        if (sessionId != other.sessionId) return false
+        if (address != other.address) return false
+        if (!publicKey.contentEquals(other.publicKey)) return false
+        if (!remotePublicKey.contentEquals(other.remotePublicKey)) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = id.hashCode()
+        result = 31 * result + sessionId.hashCode()
+        result = 31 * result + address.hashCode()
+        result = 31 * result + (publicKey?.contentHashCode() ?: 0)
+        result = 31 * result + (privateKey?.contentHashCode() ?: 0)
+        result = 31 * result + (remotePublicKey?.contentHashCode() ?: 0)
+        return result
+    }
+
 
 }
 

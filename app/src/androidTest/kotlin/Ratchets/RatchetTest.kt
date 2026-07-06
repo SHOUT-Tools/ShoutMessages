@@ -37,7 +37,7 @@ class RatchetTest {
             sessionId = aliceSessionId,
             address = bobAddress,
             publicKey = aliceKeypair.publicKey.bytes,
-            privateKey = EncryptableCurve25519PrivateKey(aliceKeypair.privateKey.bytes),
+            privateKey = aliceKeypair.privateKey.bytes,
             remotePublicKey = bobKeypair.publicKey.bytes
         ).save(context)
 
@@ -45,7 +45,7 @@ class RatchetTest {
             sessionId = bobSessionId,
             address = aliceAddress,
             publicKey = bobKeypair.publicKey.bytes,
-            privateKey = EncryptableCurve25519PrivateKey(bobKeypair.privateKey.bytes),
+            privateKey =bobKeypair.privateKey.bytes,
             remotePublicKey = aliceKeypair.publicKey.bytes
         ).save(context)
     }

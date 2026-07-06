@@ -24,7 +24,7 @@ interface ShoutKeystoreDAO {
     fun fetchWithoutPrivateKey(sessionId: Long): ShoutKeystore?
 
     @Query("Select id, publicKey, remotePublicKey, sessionId, address from ShoutKeystore where address = :address")
-    fun fetchWithoutPrivateKey(address: String): ShoutKeystore?
+    fun fetchEverythingExceptPrivateKey(address: String): ShoutKeystore?
 
     @Query("Select * from ShoutKeystore where sessionId = :sessionId")
     fun fetchWithPrivateKey(sessionId: Long): ShoutKeystore?
