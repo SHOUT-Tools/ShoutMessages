@@ -17,7 +17,6 @@ import org.gisa.shout.Constants.EXTRA_SESSION_ID
 import org.hamcrest.Matchers.not
 import org.gisa.shout.handshake.ShoutKeystore
 import org.gisa.shout.models.ShoutSession
-import org.gisa.shout.utils.encryption.EncryptableCurve25519PrivateKey
 import org.junit.After
 import org.junit.Before
 import org.junit.Test

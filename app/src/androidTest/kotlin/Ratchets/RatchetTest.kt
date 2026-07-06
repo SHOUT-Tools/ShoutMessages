@@ -6,7 +6,6 @@ import org.gisa.shout.handshake.ShoutKeystore
 import org.gisa.shout.ratchets.Ratchets
 import org.gisa.shout.ratchets.serialize
 import org.gisa.shout.ratchets.toOperatorCiphertext
-import org.gisa.shout.utils.encryption.EncryptableCurve25519PrivateKey
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals

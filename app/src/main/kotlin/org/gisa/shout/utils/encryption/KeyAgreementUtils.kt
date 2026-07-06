@@ -2,7 +2,6 @@ package org.gisa.shout.utils.encryption
 
 import android.content.Context
 //import org.bouncycastle.jce.provider.BouncyCastleProvider
-import org.fossify.messages.extensions.keyUtils
 import org.fossify.messages.extensions.securePrefs
 import org.gisa.shout.handshake.ShoutKeystore
 import org.gisa.shout.models.ShoutSessionId

@@ -8,7 +8,6 @@ import org.gisa.shout.utils.codec.SHOUT_PREFIX_BYTES_LENGTH
 import org.gisa.shout.utils.codec.TransportDecodingUtils
 import org.gisa.shout.utils.codec.TransportEncodingUtils
 import org.gisa.shout.utils.content.handlers.ShoutSMSCategory
-import org.gisa.shout.utils.encryption.EncryptableCurve25519PrivateKey
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
