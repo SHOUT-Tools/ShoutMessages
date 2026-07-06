@@ -9,9 +9,7 @@ import java.security.SecureRandom
 
 class HandshakeTests() {
     val context = getInstrumentation().targetContext
-
-
-
+    
     @Test
     fun setupAliceAndBobKeysOK() {
         val random = SecureRandom()

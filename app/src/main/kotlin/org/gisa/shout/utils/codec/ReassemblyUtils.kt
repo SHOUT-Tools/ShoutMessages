@@ -29,23 +29,31 @@ import java.util.concurrent.TimeUnit
 class ReassemblyUtils(val context: Context) {
     private val messageSegmentsDb: ShoutMessageSegmentsDao = context.shoutMessageSegmentsDb
 
-    suspend fun checkForCompletion(latestSegment: ShoutMessageSegment): ShoutMessageCompletionStatus {
-        val recentParts = queryRecentSegmentsOfIncomingMessage(latestSegment.messageId, latestSegment.phoneNumber)
+    fun checkForCompletion(segments: List<ShoutMessageSegment>): ShoutMessageCompletionStatus {
+        val sortedChronologically = segments.sortedBy { it.timestampArrivedMs }
+        val tsMostRecentSegment = sortedChronologically.last().timestampArrivedMs
 
-        val mostRecentPartTimestamp = recentParts.last().timestampArrivedMs
-        val hasTerminal = recentParts.last().concludesMessage
-
-        if (!hasTerminal) {
-            return ShoutMessageCompletionStatus.IncompleteStillAwaitingFinishMarkerStatus(recentParts.size, mostRecentPartTimestamp)
+        val hasConclusion = hasConclusion(segments)
+        if (!hasConclusion) {
+            return ShoutMessageCompletionStatus.IncompleteStillAwaitingFinishMarkerStatus(segments.size, tsMostRecentSegment)
         }
 
-        val missingPartIndices = getMissingSegmentIndices(recentParts) ?: return ShoutMessageCompletionStatus.CompleteStatus
+        val missingPartIndices = getMissingSegmentIndices(segments) ?: return ShoutMessageCompletionStatus.CompleteStatus
 
         return ShoutMessageCompletionStatus.IncompleteFinishedWithMissingParts(
-            numParts = recentParts.size,
-            lastPartReceived = mostRecentPartTimestamp,
+            numParts = segments.size,
+            lastPartReceived = tsMostRecentSegment,
             missingPartsIndices = missingPartIndices
         )
+    }
+
+    private fun hasConclusion(segments: List<ShoutMessageSegment>): Boolean {
+        segments.forEach {
+            if (it.concludesMessage) {
+                return true
+            }
+        }
+        return false
     }
 
     private fun getMissingSegmentIndices(recentSegments: List<ShoutMessageSegment>): List<Int>? {
@@ -59,14 +67,7 @@ class ReassemblyUtils(val context: Context) {
         return missingIndices.ifEmpty { null }
     }
 
-    suspend fun queryRecentSegmentsOfIncomingMessage(messageIdentifierId: MessageId, phoneNumber: String): List<ShoutMessageSegment> {
-        val segments = messageSegmentsDb.getIncomingMessageSegments(messageIdentifierId, phoneNumber)
 
-        val cutoffTime = getCutoffTimeMilliseconds()
-        return segments.filter {
-            it.timestampArrivedMs > cutoffTime
-        }
-    }
 
     private fun getCutoffTimeMilliseconds(): Long {
         val nowMs = Timestamp.inMs()
@@ -127,5 +128,15 @@ class ReassemblyUtils(val context: Context) {
         }
 
     }
+
+    suspend fun queryRecentSegmentsOfIncomingMessage(messageIdentifierId: MessageId, phoneNumber: String): List<ShoutMessageSegment> {
+        val segments = messageSegmentsDb.getIncomingMessageSegments(messageIdentifierId, phoneNumber)
+
+        val cutoffTime = getCutoffTimeMilliseconds()
+        return segments.filter {
+            it.timestampArrivedMs > cutoffTime
+        }
+    }
+
 
 }

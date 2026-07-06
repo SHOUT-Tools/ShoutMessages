@@ -30,7 +30,7 @@ import org.gisa.shout.utils.retry.ResendRequest
 import org.junit.After
 
 @RunWith(AndroidJUnit4::class)
-class ResendTests {
+class IncompleteMessageTests {
 
     lateinit var context: Context
     lateinit var resendUtils: ResendUtils
@@ -45,6 +45,7 @@ class ResendTests {
     val MISSING_SEGMENTS_INDICES = listOf(2, 4)
     val ALICE_PHONE = "+18056440275"
 
+    val MISSING_PART_IDS = listOf(2, 4)
 
     @Before
     fun setup() {
@@ -100,6 +101,12 @@ class ResendTests {
 
     @Test
     fun bobBuildsResendRequest() = runTest {
+        val allSegments = getSMSTextsDeliveringImage().toMutableList()
+        val incompleteSegments = allSegments.filterIndexed { index, segment ->
+            !MISSING_PART_IDS.contains(index)
+        }
+
+
         // "I'm going to need parts 2 and 4 of 5 parts"
         val bobsRequest = ResendRequest(
             ALICE_MESSAGE_IDENTIFIER_ID,

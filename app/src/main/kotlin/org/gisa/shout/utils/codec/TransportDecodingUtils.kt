@@ -85,7 +85,7 @@ class TransportDecodingUtils(private val context: Context) {
             updateMessageBufferBecauseSuccessivePartCameIn(newSegment)
         }
 
-        val completionState = checkDBForCompleteSetOfSegments(newSegment)
+        val completionState = checkDBForCompleteSetOfSegments(newSegment.messageId, newSegment.phoneNumber)
         deleteDecodedSMSMessage(message)
 
         val session = sessionsDb.getShoutSessionWithPhoneNumber(newSegment.phoneNumber)
@@ -121,10 +121,11 @@ class TransportDecodingUtils(private val context: Context) {
         }
     }
 
-    private suspend fun checkDBForCompleteSetOfSegments(newSegment: ShoutMessageSegment): ShoutMessageCompletionStatus {
-        val completionState = reassemblyUtils.checkForCompletion(newSegment)
-        return completionState
+    private suspend fun checkDBForCompleteSetOfSegments(messageId: MessageId, phoneNumber: String): ShoutMessageCompletionStatus {
+        val recentParts = reassemblyUtils.queryRecentSegmentsOfIncomingMessage(messageId, phoneNumber)
+        return reassemblyUtils.checkForCompletion(recentParts)
     }
+
 
     private suspend fun decodeMessageUsingShoutTransportMeta(meta: ShoutTransportMeta, phoneNumber: String, sessionId: ShoutSessionId?, sequenceId: SequenceId?) {
         try {
