@@ -167,6 +167,9 @@ val Context.messagingUtils
 val Context.notificationUtils
     get() = NotificationUtils(this)
 
+val Context.typeConverterUtils
+    get() = DataProtectionUtils(this)
+
 val Context.transportDecodingUtils
     get() = TransportDecodingUtils(this)
 

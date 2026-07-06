@@ -14,7 +14,6 @@ import java.time.format.DateTimeFormatter
 const val KEY_HANDSHAKE_STATE = "handshake_state"
 const val TAG_SHOUT = "SHOUT"
 
-// TODO: Disable in release by replacing with a no-op in source set.
 
 class LoggingUtils(val context: Context) {
 
@@ -23,49 +22,19 @@ class LoggingUtils(val context: Context) {
     private val timestampFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS")
 
     fun log(text: String) {
-        context.openFileOutput(internalLogFilename, Context.MODE_APPEND).use { output ->
-            val currentTimestamp = LocalDateTime.now().format(timestampFormatter)
-            val logEntry = "$currentTimestamp [$TAG_SHOUT] $text$newLine"
-            output.write(logEntry.toByteArray())
-//            Firebase.crashlytics.log(text)
-        }
-    }
-
-    fun setStringKey(keyName: String, value: String) {
-//        Firebase.crashlytics.setCustomKey(keyName, value)
+        // No-op in release build
     }
 
     suspend fun getShoutLog(): String = withContext(Dispatchers.IO) {
-        val log = StringBuilder()
+        // No-op in release build
 
-        try {
-            context.openFileInput(internalLogFilename).use { input ->
-                BufferedReader(InputStreamReader(input)).use { reader ->
-                    var line: String?
-                    log.append(shoutVersionInformation)
-                    log.append(phoneInformation)
-                    while (reader.readLine().also { line = it } != null) {
-                        log.append(line).append(newLine)
-                    }
-                }
-            }
-        } catch (e: java.io.FileNotFoundException) {
-            log.append("No local logs found.").append(newLine)
-        } catch (e: Exception) {
-            log.append("Error reading logs: ${e.message}").append(newLine)
-        }
+        return@withContext ""
 
-        return@withContext log.toString()
     }
 
     val phoneInformation: String
         get() {
-            val osVersion = System.getProperty("os.version")
-            val apiLevel = android.os.Build.VERSION.SDK_INT
-            val device = android.os.Build.DEVICE
-            val model = android.os.Build.MODEL
-
-            return "device $device, model $model, OS version: $osVersion, apiLevel $apiLevel"
+            return ""
         }
 
     val shoutVersionInformation: String

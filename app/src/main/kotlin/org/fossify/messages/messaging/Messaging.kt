@@ -19,7 +19,6 @@ import org.fossify.messages.messaging.SmsException.Companion.ERROR_SENDING_MESSA
 import org.fossify.messages.models.Attachment
 
 
-@Deprecated("TODO: Move/rewrite messaging config code into the app.")
 fun Context.getSendMessageSettings(): Settings {
     val settings = Settings()
     settings.useSystemSending = true

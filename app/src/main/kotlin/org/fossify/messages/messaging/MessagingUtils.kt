@@ -167,7 +167,6 @@ class MessagingUtils(val context: Context) {
         return SmsMessage.createFromPdu(pdu, format)
     }
 
-    @Deprecated("TODO: Move/rewrite MMS code into the app.")
     fun sendMmsMessage(
         text: String,
         addresses: List<String>,
