@@ -95,7 +95,7 @@ class IncomingMessagesReassemblyTests {
         val resId = context.resources.getIdentifier(TEST_RES_NAME, "drawable", context.packageName)
         val bitmap: Bitmap = BitmapFactory.decodeResource(context.resources, resId)
         val stream = ByteArrayOutputStream()
-        bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
+        bitmap.compress(Bitmap.CompressFormat.WEBP, 100, stream)
         val bytes = stream.toByteArray()
         return Base64.encodeToString(bytes, Base64.DEFAULT)
     }

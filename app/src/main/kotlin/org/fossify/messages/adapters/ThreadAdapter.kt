@@ -146,6 +146,8 @@ class ThreadAdapter(
                 is ThreadError -> setupThreadError(itemView)
                 is ThreadSent -> setupThreadSuccess(itemView, item.delivered)
                 is ThreadSending -> setupThreadSending(itemView)
+                is ThreadIncomingPlaceholder -> setupThreadIncomingPlaceholder(itemView)
+                is ThreadOutgoingPlaceholder -> setupThreadOutgoingPlaceholder(itemView)
                 is Message -> setupView(holder, itemView, item)
             }
         }
@@ -581,6 +583,14 @@ class ThreadAdapter(
             setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize)
             setTextColor(textColor)
         }
+    }
+
+    private fun setupThreadIncomingPlaceholder(view: View) {
+        TODO("Not yet implemented")
+    }
+
+    private fun setupThreadOutgoingPlaceholder(view: View) {
+        TODO("Not yet implemented")
     }
 
     private fun setupThreadLoading(view: View) {
