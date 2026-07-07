@@ -5,7 +5,9 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
 import org.gisa.shout.models.ShoutSequence
+import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.utils.codec.MessageId
 
@@ -15,7 +17,7 @@ interface ShoutSequenceDao {
     suspend fun insertOrUpdate(newBuffer: ShoutSequence): Long?
 
     @Update
-    suspend fun updateBuffer(buffer: ShoutSequence)
+    suspend fun updateSequence(buffer: ShoutSequence)
 
     @Query("SELECT * FROM shout_sequences WHERE id=:id")
     suspend fun getSequenceById(id: Long): ShoutSequence
@@ -34,5 +36,9 @@ interface ShoutSequenceDao {
 
     @Query("DELETE FROM shout_sequences")
     suspend fun clear()
+
+    @Query("SELECT * FROM shout_sequences WHERE phone_number = :phoneNumber")
+    fun watchSequences(phoneNumber: String): Flow<ShoutSequence?>
+
 
 }

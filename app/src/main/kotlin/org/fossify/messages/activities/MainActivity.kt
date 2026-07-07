@@ -3,6 +3,7 @@ package org.fossify.messages.activities
 import android.annotation.SuppressLint
 import android.app.role.RoleManager
 import android.content.Intent
+import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
@@ -577,6 +578,7 @@ class MainActivity : SimpleActivity() {
         Intent(this, ThreadActivity::class.java).apply {
             putExtra(THREAD_ID, conversation.threadId)
             putExtra(THREAD_TITLE, conversation.title)
+            putExtra(EXTRA_PHONE_NUMBER, conversation.phoneNumber)
             if (viewModel.shouldShowShouts) {
                 putExtra(EXTRA_IS_SHOUT, true)
             }

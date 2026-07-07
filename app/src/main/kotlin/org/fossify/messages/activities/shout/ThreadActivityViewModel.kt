@@ -6,7 +6,9 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.sessionsDb
+import org.fossify.messages.extensions.shoutSequenceDb
 import org.fossify.messages.extensions.shoutsDB
+import org.fossify.messages.extensions.transportEncodingUtils
 import org.fossify.messages.interfaces.ShoutSequenceDao
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutsDao
@@ -14,22 +16,27 @@ import org.gisa.shout.models.Shout
 import org.gisa.shout.models.ShoutSequence
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.models.ThreadId
+import org.gisa.shout.utils.codec.TransportEncodingUtils
 
 class ThreadActivityViewModel: ViewModel() {
-    lateinit var shoutSessionsDb: ShoutSessionsDao
-    lateinit var shoutsDb: ShoutsDao
-    lateinit var shoutSequencesDb: ShoutSequenceDao
+    var shoutSessionsDb: ShoutSessionsDao? = null
+    var shoutsDb: ShoutsDao? = null
+    var shoutSequencesDb: ShoutSequenceDao? = null
 
     var sessionId: ShoutSessionId? = null
+    var transportEncodingUtils: TransportEncodingUtils? = null
+
     var shouts = ArrayList<Shout>()
     var incomingSequences = listOf<ShoutSequence>()
 
     fun setup(phoneNumber: String, context: Context) {
         shoutSessionsDb = context.sessionsDb
         shoutsDb = context.shoutsDB
+        shoutSequencesDb = context.shoutSequenceDb
+        transportEncodingUtils = context.transportEncodingUtils
 
         viewModelScope.launch(Dispatchers.IO) {
-            val session = shoutSessionsDb.getShoutSessionWithPhoneNumber(phoneNumber) ?: throw Error("Couldn't retrieve Shout session for $phoneNumber")
+            val session = shoutSessionsDb!!.getShoutSessionWithPhoneNumber(phoneNumber) ?: throw Error("Couldn't retrieve Shout session for $phoneNumber")
             sessionId = session.id
         }
     }
@@ -42,14 +49,17 @@ class ThreadActivityViewModel: ViewModel() {
         if (threadId == 0L) {       // Thread not assigned yet.
             return
         }
-        val newShouts = shoutsDb.getAllShoutsForThread(threadId).toMutableList() as ArrayList<Shout>
+        val newShouts = shoutsDb!!.getAllShoutsForThread(threadId).toMutableList() as ArrayList<Shout>
         newShouts.sortBy { it.date }
         shouts = newShouts
 
         getShoutSessionId()?.also {
-            val newSequences = shoutSequencesDb.getSequencesBySessionId(it)
+            val newSequences = shoutSequencesDb!!.getSequencesBySessionId(it)
             incomingSequences = newSequences
         }
     }
 
+    fun estimateNumTexts(byteArray: ByteArray): Int {
+        return transportEncodingUtils!!.estimateNumTexts(byteArray)
+    }
 }

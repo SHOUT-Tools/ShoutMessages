@@ -55,6 +55,7 @@ import org.fossify.messages.models.Attachment
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.ThreadItem
 import org.fossify.messages.models.ThreadItem.*
+import org.gisa.shout.models.ShoutSequence
 
 class ThreadAdapter(
     activity: SimpleActivity,
@@ -148,7 +149,7 @@ class ThreadAdapter(
                 is ThreadError -> setupThreadError(itemView)
                 is ThreadSent -> setupThreadSuccess(itemView, item.delivered)
                 is ThreadSending -> setupThreadSending(itemView)
-                is ThreadIncomingPlaceholder -> setupThreadIncomingPlaceholder(itemView)
+                is ThreadIncomingPlaceholder -> setupThreadIncomingPlaceholder(itemView, item.numPartsReceived)
                 is ThreadOutgoingPlaceholder -> setupThreadOutgoingPlaceholder(itemView)
                 is Message -> setupView(holder, itemView, item)
             }
@@ -589,8 +590,12 @@ class ThreadAdapter(
         }
     }
 
-    private fun setupThreadIncomingPlaceholder(view: View) {
-        val binding = ItemThreadIncomingBinding.bind(view)
+    private fun setupThreadIncomingPlaceholder(view: View, numPartsReceived: Int?) {
+        ItemThreadIncomingBinding.bind(view).apply {
+            numPartsReceived?.also {
+                threadIncomingSequence.text = "$numPartsReceived parts received."
+            }
+        }
     }
 
     private fun setupThreadOutgoingPlaceholder(view: View) {

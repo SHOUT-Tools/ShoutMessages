@@ -25,7 +25,7 @@ class MissingSegmentsUtils(val context: Context) {
             if (it.timeFirstRequestedResend == null) {
                 it.timeFirstRequestedResend = Timestamp.inMs()
             }
-            sequenceDb.updateBuffer(it)
+            sequenceDb.updateSequence(it)
         }
     }
 

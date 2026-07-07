@@ -158,12 +158,6 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-    fun clearRatchet(phoneNumber: String, context: Context) {
-        viewModelScope.launch(Dispatchers.IO) {
-            Ratchets(context, phoneNumber).clear()
-        }
-    }
-
     private fun getNewUIState(session: ShoutSession): HandshakeUiState {
         val state = session.getSessionState()
 

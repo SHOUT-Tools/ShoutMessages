@@ -154,7 +154,6 @@ import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.showWithAnimation
 import org.fossify.messages.extensions.subscriptionManagerCompat
 import org.fossify.messages.extensions.toArrayList
-import org.fossify.messages.extensions.transportDecodingUtils
 import org.fossify.messages.extensions.updateConversationArchivedStatus
 import org.fossify.messages.extensions.updateLastConversationMessage
 import org.fossify.messages.extensions.updateScheduledMessagesThreadId
@@ -249,7 +248,6 @@ class ThreadActivity : SimpleActivity() {
 
     private var isShowingShoutMessages: Boolean = true           // from the user
 
-
     private var isAttachmentPickerVisible = false
 
     private var estimateNumMessagesForShoutText: Int = 0
@@ -263,7 +261,6 @@ class ThreadActivity : SimpleActivity() {
         get() = estimateTotalNumMessagesForShout > Constants.WARN_IF_THIS_MANY_MESSAGES
 
     private lateinit var transportEncodingUtils: TransportEncodingUtils
-    private lateinit var transportDecodingUtils: TransportDecodingUtils
     private lateinit var imageUtils: ImageUtils
 
     private lateinit var shoutSessionDb: ShoutSessionsDao
@@ -273,6 +270,7 @@ class ThreadActivity : SimpleActivity() {
     private val viewModel: ThreadActivityViewModel by viewModels()
 
     private val binding by viewBinding(ActivityThreadBinding::inflate)
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         finish()
@@ -282,7 +280,6 @@ class ThreadActivity : SimpleActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         isMaterialActivity = true
         super.onCreate(savedInstanceState)
-
 
         setContentView(binding.root)
         setupOptionsMenu()
@@ -303,6 +300,8 @@ class ThreadActivity : SimpleActivity() {
             finish()
             return
         }
+
+        viewModel.setup(getPhoneNumberFromIntent(), applicationContext)
 
         threadId = intent.getLongExtra(THREAD_ID, 0L)
 
@@ -449,7 +448,6 @@ class ThreadActivity : SimpleActivity() {
     }
 
     fun setupShoutFeatures() {
-        transportDecodingUtils = this.applicationContext.transportDecodingUtils
         transportEncodingUtils = this.applicationContext.transportEncodingUtils
         imageUtils = this.applicationContext.imageUtils
 
@@ -942,7 +940,7 @@ class ThreadActivity : SimpleActivity() {
                 @SuppressLint("SetTextI18n")
 
                 if (isSendShoutMode()) {
-                    val numMessages = transportEncodingUtils.estimateNumTexts(messageString.toByteArray())
+                    val numMessages = viewModel.estimateNumTexts(messageString.toByteArray())
 
                     val textNumberRequired = resources.getQuantityString(R.plurals.messages_required, numMessages, numMessages)
                     threadCharacterCounter.text = "${numMessages}${textNumberRequired}"
@@ -1891,6 +1889,10 @@ class ThreadActivity : SimpleActivity() {
         updateMessageType()
     }
 
+    private fun getPhoneNumberFromIntent(): String {
+        return intent.getStringExtra(EXTRA_PHONE_NUMBER)!!
+    }
+
     private fun getPhoneNumbersFromIntent(): ArrayList<String> {
         val numberFromIntent = intent.getStringExtra(THREAD_NUMBER)
         val numbers = ArrayList<String>()
@@ -2380,7 +2382,4 @@ class ThreadActivity : SimpleActivity() {
         finish()
     }
 
-
-
-    
 }

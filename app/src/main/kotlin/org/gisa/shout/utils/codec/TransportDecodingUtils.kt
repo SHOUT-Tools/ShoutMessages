@@ -1,9 +1,9 @@
 package org.gisa.shout.utils.codec
 
 import android.content.Context
+import android.content.Intent
 import android.util.Base64
 import android.util.Base64.NO_WRAP
-import android.util.Log
 import org.fossify.messages.extensions.decryptedMessageUtils
 import org.fossify.messages.extensions.deleteMessage
 import org.fossify.messages.extensions.encryptionUtils
@@ -75,7 +75,7 @@ class TransportDecodingUtils(private val context: Context) {
         }
 
         if (newSegment.continuesOngoingSequence) {
-            updateMessageBufferBecauseSuccessivePartCameIn(newSegment)
+            updateSequenceForNewSegment(newSegment)
         }
 
         val completionState = checkDBForCompleteSetOfSegments(newSegment.messageId, newSegment.phoneNumber)
@@ -101,7 +101,7 @@ class TransportDecodingUtils(private val context: Context) {
         reassemblyProjectDb.getSequenceByMessageId(newSegment.messageId, newSegment.phoneNumber)?.also {
             return it.id
         }
-        insertMessageBuffer(newSegment)?.also {
+        insertMessageSequence(newSegment)?.also {
             return it
         }
         return null
@@ -144,23 +144,22 @@ class TransportDecodingUtils(private val context: Context) {
 
     // Creates buffer used for keeping track of reassembly process
     
-    private suspend fun insertMessageBuffer(messageSegment: ShoutMessageSegment): Long? {
-        val newBuffer = messageSegment.toSequence()
-        return reassemblyProjectDb.insertOrUpdate(newBuffer)
+    private suspend fun insertMessageSequence(messageSegment: ShoutMessageSegment): Long? {
+        val newSequence = messageSegment.toSequence()
+        return reassemblyProjectDb.insertOrUpdate(newSequence)
     }
 
-    private suspend fun updateMessageBufferBecauseSuccessivePartCameIn(newSegment: ShoutMessageSegment) {
-        require(newSegment.sequenceId != null) { "Needed buffer ID to update reassembly progress, couldn't find it" }
+    private suspend fun updateSequenceForNewSegment(newSegment: ShoutMessageSegment) {
+        require(newSegment.sequenceId != null) { "Needed sequence ID to update reassembly progress, couldn't find it" }
 
-        val oldBuffer = reassemblyProjectDb.getSequenceById(newSegment.sequenceId!!)
-        oldBuffer.latestPartReceivedMs = Timestamp.inMs()
-        oldBuffer.numPartsReceived += 1
+        val existingSequence = reassemblyProjectDb.getSequenceById(newSegment.sequenceId!!)
+        existingSequence.latestPartReceivedMs = Timestamp.inMs()
+        existingSequence.numPartsReceived += 1
 
         if (newSegment.concludesMessage) {
-            oldBuffer.conclusionIndex = newSegment.index
+            existingSequence.conclusionIndex = newSegment.index
         }
-
-        reassemblyProjectDb.updateBuffer(oldBuffer)
+        reassemblyProjectDb.updateSequence(existingSequence)
     }
 
     private suspend fun deleteAllMessageDataBecauseAssemblyIsComplete(parentId: MessageId, phoneNumber: String, sequenceId: SequenceId?) {
