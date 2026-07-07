@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutSequenceDb
@@ -27,7 +28,9 @@ class ThreadActivityViewModel: ViewModel() {
     var transportEncodingUtils: TransportEncodingUtils? = null
 
     var shouts = ArrayList<Shout>()
-    var incomingSequences = listOf<ShoutSequence>()
+    var incomingSequences = MutableStateFlow<List<ShoutSequence>>(emptyList())
+
+    var address: String? = null
 
     fun setup(phoneNumber: String, context: Context) {
         shoutSessionsDb = context.sessionsDb
@@ -36,8 +39,19 @@ class ThreadActivityViewModel: ViewModel() {
         transportEncodingUtils = context.transportEncodingUtils
 
         viewModelScope.launch(Dispatchers.IO) {
+            address = phoneNumber
             val session = shoutSessionsDb!!.getShoutSessionWithPhoneNumber(phoneNumber) ?: throw Error("Couldn't retrieve Shout session for $phoneNumber")
             sessionId = session.id
+
+            observeIncomingSequences()
+        }
+    }
+
+    private suspend fun observeIncomingSequences() {
+        require(address != null) { "Need phone number to observe incoming sequences" }
+
+        shoutSequencesDb?.watchSequences(address!!)?.collect { updatedSequences ->
+            incomingSequences.value = updatedSequences
         }
     }
 

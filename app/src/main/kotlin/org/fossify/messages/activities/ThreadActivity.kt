@@ -45,7 +45,9 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.gson.Gson
@@ -302,6 +304,7 @@ class ThreadActivity : SimpleActivity() {
         }
 
         viewModel.setup(getPhoneNumberFromIntent(), applicationContext)
+        observeIncomingSequences()
 
         threadId = intent.getLongExtra(THREAD_ID, 0L)
 
@@ -457,6 +460,18 @@ class ThreadActivity : SimpleActivity() {
             setupShoutSwitches()
         } else {
             hideShoutFeatures()
+        }
+    }
+
+    private fun observeIncomingSequences() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.incomingSequences.collect {
+                    runOnUiThread {
+                       refreshMessages()
+                    }
+                }
+            }
         }
     }
 
@@ -1998,7 +2013,6 @@ class ThreadActivity : SimpleActivity() {
                 }
             }
         }
-
 
         messages.filter { !it.isScheduled && !it.isReceivedMessage() && it.id > lastMaxId }
             .forEach { latestMessage ->

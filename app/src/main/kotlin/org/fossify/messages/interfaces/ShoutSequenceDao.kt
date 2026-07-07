@@ -38,7 +38,7 @@ interface ShoutSequenceDao {
     suspend fun clear()
 
     @Query("SELECT * FROM shout_sequences WHERE phone_number = :phoneNumber")
-    fun watchSequences(phoneNumber: String): Flow<ShoutSequence?>
+    fun watchSequences(phoneNumber: String): Flow<List<ShoutSequence>>
 
 
 }
