@@ -458,8 +458,6 @@ class ThreadActivity : SimpleActivity() {
 
         if (isShoutEnabled()) {
             setupShoutSwitches()
-        } else {
-            hideShoutFeatures()
         }
     }
 
@@ -488,17 +486,6 @@ class ThreadActivity : SimpleActivity() {
             isShowingShoutMessages = isChecked
             setupAdapter() //
         }
-
-
-//        binding.messageHolder.checkboxSendAsShout.setOnCheckedChangeListener { _, isChecked ->
-//            showOrHideAdvancedMessageOptions(isChecked)
-//        }
-    }
-
-    fun hideShoutFeatures() {
-        binding.switchContainer.visibility = View.GONE
-//        binding.messageHolder.checkboxSendAsShout.visibility = View.GONE
-        isShowingShoutMessages = false
     }
 
     fun showOrHideAdvancedMessageOptions(isChecked: Boolean) {
@@ -507,7 +494,6 @@ class ThreadActivity : SimpleActivity() {
 //        binding.messageHolder.scheduledMessageHolder.beVisibleIf(!isChecked)
         binding.messageHolder.attachmentPicker.scheduleMessage.beVisibleIf(!isChecked)
     }
-
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, resultData: Intent?) {
         super.onActivityResult(requestCode, resultCode, resultData)
@@ -1476,8 +1462,8 @@ class ThreadActivity : SimpleActivity() {
 //            items.add(0, threadLoading)
         }
 
-        if (viewModel.incomingSequences.isNotEmpty()) {
-            viewModel.incomingSequences.map {
+        if (viewModel.incomingSequences.value.isNotEmpty()) {
+            viewModel.incomingSequences.value.map {
                 items.add(ThreadItem.ThreadIncomingPlaceholder(it.id, it.numTotalParts, it.numTotalParts))
             }
         }
