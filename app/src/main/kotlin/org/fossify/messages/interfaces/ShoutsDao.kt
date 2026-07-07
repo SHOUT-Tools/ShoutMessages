@@ -5,6 +5,8 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
+import kotlinx.coroutines.flow.Flow
+import org.fossify.commons.models.PhoneNumber
 import org.fossify.messages.models.RecycleBinMessage
 import org.gisa.shout.models.Shout
 
@@ -30,6 +32,9 @@ interface ShoutsDao {
 
     @Query("SELECT * FROM shouts WHERE thread_id = :threadId")
     fun getAllShoutsForThread(threadId: Long): List<Shout>
+
+    @Query("SELECT * FROM shouts WHERE sender_phone_number = :phoneNumber")
+    fun watchAllShoutsForPhoneNumber(phoneNumber: String): Flow<List<Shout>>
 
     @Query("SELECT shouts.* FROM shouts LEFT OUTER JOIN recycle_bin_messages ON shouts.id = recycle_bin_messages.id WHERE recycle_bin_messages.id IS NULL AND thread_id = :threadId")
     fun getNonRecycledThreadMessages(threadId: Long): List<Shout>

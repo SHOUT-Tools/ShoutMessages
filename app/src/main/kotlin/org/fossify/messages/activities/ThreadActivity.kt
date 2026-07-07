@@ -208,7 +208,6 @@ import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.gisa.shout.Constants
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.handshake.HandshakeEvent
-import org.gisa.shout.utils.codec.TransportDecodingUtils
 import org.gisa.shout.utils.codec.TransportEncodingUtils
 import org.gisa.shout.utils.images.ImageUtils
 
@@ -304,7 +303,7 @@ class ThreadActivity : SimpleActivity() {
         }
 
         viewModel.setup(getPhoneNumberFromIntent(), applicationContext)
-        observeIncomingSequences()
+        observeShoutData()
 
         threadId = intent.getLongExtra(THREAD_ID, 0L)
 
@@ -461,12 +460,17 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-    private fun observeIncomingSequences() {
-        lifecycleScope.launch {
+   private fun observeShoutData() {
+        lifecycleScope.launch(Dispatchers.IO) {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.shouts.collect {
+                    withContext(Dispatchers.Main) {
+                        refreshMessages()
+                    }
+                }
                 viewModel.incomingSequences.collect {
-                    runOnUiThread {
-                       refreshMessages()
+                    withContext(Dispatchers.Main) {
+                        refreshMessages()
                     }
                 }
             }
@@ -521,7 +525,6 @@ class ThreadActivity : SimpleActivity() {
     private fun setupCachedMessages(callback: () -> Unit) {
         ensureBackgroundThread {
             lifecycleScope
-            refreshShoutData()
 
             messages = try {
                 if (isRecycleBin) {
@@ -1390,7 +1393,6 @@ class ThreadActivity : SimpleActivity() {
             return items
         }
         messages.sortBy { it.date }
-        viewModel.shouts.sortBy { it.date }
 
         val subscriptionIdToSimId = HashMap<Int, String>()
         subscriptionIdToSimId[-1] = "?"
@@ -1402,7 +1404,7 @@ class ThreadActivity : SimpleActivity() {
         var prevSIMId = -2
         var hadUnreadItems = false
 
-        val messagesReadyForRecyclerView = if (isShowingShoutMessages) viewModel.shouts.map { it.toMessage() } else messages
+        val messagesReadyForRecyclerView = if (isShowingShoutMessages) viewModel.shouts.value.sortedBy{ it.date }.map { it.toMessage() } else messages
 
         val cnt = messagesReadyForRecyclerView.size
 
@@ -1998,14 +2000,13 @@ class ThreadActivity : SimpleActivity() {
                     removeAll(recycledMessages)
                 }
             }
+
+            messages.filter { !it.isScheduled && !it.isReceivedMessage() && it.id > lastMaxId }
+                .forEach { latestMessage ->
+                    messagesDB.insertOrIgnore(latestMessage)
+                }
+
         }
-
-        messages.filter { !it.isScheduled && !it.isReceivedMessage() && it.id > lastMaxId }
-            .forEach { latestMessage ->
-                messagesDB.insertOrIgnore(latestMessage)
-            }
-
-        refreshShoutData()
 
         setupAdapter()
         runOnUiThread {
@@ -2339,21 +2340,12 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun isChatMessageAShout(message: Message): Boolean {
-        for (shout in viewModel.shouts) {
+        for (shout in viewModel.shouts.value) {
             if (shout.id == message.id) {
                 return true
             }
         }
         return false
-    }
-
-    private fun refreshShoutData() {
-        viewModel.updateShoutDataForConversation(threadId)
-        if (viewModel.shouts.isNotEmpty()) {
-            runOnUiThread {
-                scrollToBottom()
-            }
-        }
     }
 
     private fun prepareShoutAttachment(processedBitmap: Bitmap) {

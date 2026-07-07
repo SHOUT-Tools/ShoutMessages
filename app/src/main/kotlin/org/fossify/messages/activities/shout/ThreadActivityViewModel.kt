@@ -16,7 +16,6 @@ import org.fossify.messages.interfaces.ShoutsDao
 import org.gisa.shout.models.Shout
 import org.gisa.shout.models.ShoutSequence
 import org.gisa.shout.models.ShoutSessionId
-import org.gisa.shout.models.ThreadId
 import org.gisa.shout.utils.codec.TransportEncodingUtils
 
 class ThreadActivityViewModel: ViewModel() {
@@ -27,7 +26,7 @@ class ThreadActivityViewModel: ViewModel() {
     var sessionId: ShoutSessionId? = null
     var transportEncodingUtils: TransportEncodingUtils? = null
 
-    var shouts = ArrayList<Shout>()
+    var shouts = MutableStateFlow<List<Shout>>(emptyList())
     var incomingSequences = MutableStateFlow<List<ShoutSequence>>(emptyList())
 
     var address: String? = null
@@ -43,6 +42,7 @@ class ThreadActivityViewModel: ViewModel() {
             val session = shoutSessionsDb!!.getShoutSessionWithPhoneNumber(phoneNumber) ?: throw Error("Couldn't retrieve Shout session for $phoneNumber")
             sessionId = session.id
 
+            observeShouts(phoneNumber)
             observeIncomingSequences()
         }
     }
@@ -55,22 +55,14 @@ class ThreadActivityViewModel: ViewModel() {
         }
     }
 
-    fun getShoutSessionId(): ShoutSessionId? {
-        return sessionId
+    private suspend fun observeShouts(phoneNumber: String) {
+        shoutsDb!!.watchAllShoutsForPhoneNumber(phoneNumber).collect { updatedShouts ->
+            shouts.value = updatedShouts
+        }
     }
 
-    fun updateShoutDataForConversation(threadId: ThreadId) {
-        if (threadId == 0L) {       // Thread not assigned yet.
-            return
-        }
-        val newShouts = shoutsDb!!.getAllShoutsForThread(threadId).toMutableList() as ArrayList<Shout>
-        newShouts.sortBy { it.date }
-        shouts = newShouts
-
-        getShoutSessionId()?.also {
-            val newSequences = shoutSequencesDb!!.getSequencesBySessionId(it)
-            incomingSequences = newSequences
-        }
+    fun getShoutSessionId(): ShoutSessionId? {
+        return sessionId
     }
 
     fun estimateNumTexts(byteArray: ByteArray): Int {
