@@ -14,14 +14,14 @@ value class EncryptableCurve25519PrivateKey(private val keyBytes: ByteArray) {
         return keyBytes
     }
 
-    fun zeroize() {
-        keyBytes.fill(0)
+    fun fill(element: Byte) {
+        keyBytes.fill(element)
     }
 
 }
 
 @JvmInline
-value class ProtectedString(private val plaintext: String) {
+value class EncryptableString(private val plaintext: String) {
 
     fun getBytes(): ByteArray {
         return plaintext.toByteArray(Charsets.UTF_8)
@@ -32,40 +32,39 @@ value class ProtectedString(private val plaintext: String) {
     }
 
 }
-//
-//
-//@ProvidedTypeConverter
-//class DataProtectionUtils(private val context: Context) {
-//
-//
-//    @TypeConverter
-//    fun encryptProtectedText(protectedString: ProtectedString?): ByteArray? {
-//        if (protectedString == null) return null
-//        return KeystoreHelpers.encryptWithKeyStore(context, protectedString.getBytes(), KEY_ALIAS_USER_DATA)
-//    }
-//
-//    @TypeConverter
-//    fun decryptProtectedText(bytes: ByteArray?): ProtectedString? {
-//        if (bytes == null) return null
-//        val decryptedBytes = KeystoreHelpers.decryptWithKeyStore(bytes, KEY_ALIAS_USER_DATA)
-//        val decryptedText = decryptedBytes!!.toString(Charsets.UTF_8)
-//        return ProtectedString(decryptedText)
-//    }
-//
-//    @TypeConverter
-//    fun encryptKey(plainbytesKey: EncryptableCurve25519PrivateKey?): ByteArray? {
-//        if (plainbytesKey == null) return null
-//        return KeystoreHelpers.encryptWithKeyStore(context, plainbytesKey.getKeyBytes(), KEY_ALIAS_USER_DATA)
-//    }
-//
-//    @TypeConverter
-//    fun decryptKey(encryptedKey: ByteArray?): EncryptableCurve25519PrivateKey? {
-//        if (encryptedKey == null) return null
-//        val decryptedBytes = KeystoreHelpers.decryptWithKeyStore(encryptedKey, KEY_ALIAS_USER_DATA)
-//        return EncryptableCurve25519PrivateKey(decryptedBytes!!)
-//    }
-//
-//
-//}
-//
+
+
+@ProvidedTypeConverter
+class DataProtectionUtils(private val context: Context) {
+
+
+    @TypeConverter
+    fun encryptProtectedText(encryptableString: EncryptableString?): ByteArray? {
+        if (encryptableString == null) return null
+        return KeystoreHelpers.encryptWithKeyStore(context, encryptableString.getBytes(), KEY_ALIAS_USER_DATA)
+    }
+
+    @TypeConverter
+    fun decryptProtectedText(bytes: ByteArray?): EncryptableString? {
+        if (bytes == null) return null
+        val decryptedBytes = KeystoreHelpers.decryptWithKeyStore(bytes, KEY_ALIAS_USER_DATA)
+        val decryptedText = decryptedBytes!!.toString(Charsets.UTF_8)
+        return EncryptableString(decryptedText)
+    }
+
+    @TypeConverter
+    fun encryptKey(plainbytesKey: EncryptableCurve25519PrivateKey?): ByteArray? {
+        if (plainbytesKey == null) return null
+        return KeystoreHelpers.encryptWithKeyStore(context, plainbytesKey.getKeyBytes(), KEY_ALIAS_USER_DATA)
+    }
+
+    @TypeConverter
+    fun decryptKey(encryptedKey: ByteArray?): EncryptableCurve25519PrivateKey? {
+        if (encryptedKey == null) return null
+        val decryptedBytes = KeystoreHelpers.decryptWithKeyStore(encryptedKey, KEY_ALIAS_USER_DATA)
+        return EncryptableCurve25519PrivateKey(decryptedBytes!!)
+    }
+
+
+}
 

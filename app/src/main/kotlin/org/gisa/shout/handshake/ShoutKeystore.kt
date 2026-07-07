@@ -5,6 +5,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import org.fossify.messages.databases.MessagesDatabase
 import org.gisa.shout.models.ShoutSessionId
+import org.gisa.shout.utils.encryption.EncryptableCurve25519PrivateKey
 import org.operatorfoundation.madh.Curve25519KeyPair
 import org.operatorfoundation.madh.Curve25519PrivateKey
 import org.operatorfoundation.madh.Curve25519PublicKey
@@ -17,7 +18,7 @@ data class ShoutKeystore(
     val sessionId: Long,
     val address: String,
     val publicKey: ByteArray? = null,
-    var privateKey: ByteArray? = null,
+    var privateKey: EncryptableCurve25519PrivateKey? = null,
     var remotePublicKey: ByteArray? = null
 ) {
 
@@ -109,7 +110,7 @@ data class ShoutKeystore(
         result = 31 * result + sessionId.hashCode()
         result = 31 * result + address.hashCode()
         result = 31 * result + (publicKey?.contentHashCode() ?: 0)
-        result = 31 * result + (privateKey?.contentHashCode() ?: 0)
+        result = 31 * result + (privateKey?.getKeyBytes().contentHashCode() ?: 0)
         result = 31 * result + (remotePublicKey?.contentHashCode() ?: 0)
         return result
     }

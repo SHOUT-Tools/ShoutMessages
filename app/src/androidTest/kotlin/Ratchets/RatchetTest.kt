@@ -6,6 +6,7 @@ import org.gisa.shout.handshake.ShoutKeystore
 import org.gisa.shout.ratchets.Ratchets
 import org.gisa.shout.ratchets.serialize
 import org.gisa.shout.ratchets.toOperatorCiphertext
+import org.gisa.shout.utils.encryption.EncryptableCurve25519PrivateKey
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -36,7 +37,7 @@ class RatchetTest {
             sessionId = aliceSessionId,
             address = bobAddress,
             publicKey = aliceKeypair.publicKey.bytes,
-            privateKey = aliceKeypair.privateKey.bytes,
+            privateKey = EncryptableCurve25519PrivateKey(aliceKeypair.privateKey.bytes),
             remotePublicKey = bobKeypair.publicKey.bytes
         ).save(context)
 
@@ -44,7 +45,7 @@ class RatchetTest {
             sessionId = bobSessionId,
             address = aliceAddress,
             publicKey = bobKeypair.publicKey.bytes,
-            privateKey =bobKeypair.privateKey.bytes,
+            privateKey = EncryptableCurve25519PrivateKey(bobKeypair.privateKey.bytes),
             remotePublicKey = aliceKeypair.publicKey.bytes
         ).save(context)
     }

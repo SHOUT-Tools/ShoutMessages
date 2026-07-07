@@ -40,11 +40,8 @@ class DecryptedMessageUtils(val context: Context) {
 
     suspend fun handleFreshlyDecryptedMessage(decryptedBytes: ByteArray, phoneNumber: String) {
         val contentMeta = ContentMeta.decodeAtStartOfBody(decryptedBytes)
-
         val category = contentMeta.category
-
         val payloadBytes = decryptedBytes.drop(2) .toByteArray()
-
 
         assignMessageToAppropriateHandler(payloadBytes, category, phoneNumber)
     }

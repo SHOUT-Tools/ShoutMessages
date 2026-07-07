@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.test.platform.app.InstrumentationRegistry
 import junit.framework.TestCase
 import org.gisa.shout.handshake.ShoutKeystore
+import org.gisa.shout.utils.encryption.EncryptableCurve25519PrivateKey
 import org.junit.Before
 import org.junit.Test
 import org.operatorfoundation.madh.MADH
@@ -29,7 +30,7 @@ class KeystoreTests {
             sessionId = sessionId,
             address = address,
             publicKey = aliceKeypair.publicKey.bytes,
-            privateKey = aliceKeypair.privateKey.bytes,
+            privateKey = EncryptableCurve25519PrivateKey(aliceKeypair.privateKey.bytes),
             remotePublicKey = bobKeypair.publicKey.bytes
         )
 

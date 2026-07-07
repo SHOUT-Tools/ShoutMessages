@@ -34,23 +34,18 @@ class DataMessageUtils(val context: Context): IDecryptedContentHandler {
 
     override suspend fun handleDecryptedMessage(bytes: ByteArray, phoneNumber: String) {
         try {
-            // TODO: Handle other mimetypes besides jpg.
+            val mimeType = "image/webp"
+            val newFilename = getNewFilename(mimeType)
 
-            val DUMMY_MIME_TYPE = "image/jpeg"
-
-            val newFilename = getNewFilename(DUMMY_MIME_TYPE)
-
-            val encryptedAttachmentId = saveDecryptedAttachment(bytes, DUMMY_MIME_TYPE, newFilename)
-
-            val caption = "Image"     // TODO: This will come from a text message in the Shout bundle
-
+            val encryptedAttachmentId = saveDecryptedAttachment(bytes, mimeType, newFilename)
+            val caption = "Image"
             val messageId = 0L
 
             val imageAttachment = Attachment(
                 id = encryptedAttachmentId,
                 messageId = messageId,
                 uriString = "#",
-                mimetype = DUMMY_MIME_TYPE,
+                mimetype = mimeType,
                 width = 0,          // This was originally calculated from a bitmap but we can do it later
                 height = 0,
                 filename = newFilename
@@ -62,9 +57,7 @@ class DataMessageUtils(val context: Context): IDecryptedContentHandler {
                 attachments = arrayListOf(imageAttachment)
             )
 
-            val threadId = context.getThreadId(phoneNumber)
-            val conversation = context.conversationsDB.getConversationWithThreadId(threadId)
-                ?: throw Error("Couldn't find conversation for handling decrypted data message in threadId ${threadId}")
+
             val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)?.id ?: throw Error("No session found for Shout")
             val subId = context.getHandshakeSubId(phoneNumber)
 
