@@ -1465,7 +1465,7 @@ class ThreadActivity : SimpleActivity() {
 
         if (viewModel.incomingSequences.isNotEmpty()) {
             viewModel.incomingSequences.map {
-                items.add(ThreadItem.ThreadIncomingPlaceholder(it.numTotalParts, it.numTotalParts))
+                items.add(ThreadItem.ThreadIncomingPlaceholder(it.id, it.numTotalParts, it.numTotalParts))
             }
         }
 

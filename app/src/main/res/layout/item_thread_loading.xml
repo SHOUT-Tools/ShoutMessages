@@ -15,4 +15,5 @@
         android:indeterminate="true"
         app:indicatorSize="@dimen/big_margin"
         app:trackCornerRadius="@dimen/normal_margin" />
+
 </LinearLayout>

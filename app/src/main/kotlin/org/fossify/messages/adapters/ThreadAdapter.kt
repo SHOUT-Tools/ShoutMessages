@@ -129,6 +129,8 @@ class ThreadAdapter(
             THREAD_SENT_MESSAGE_ERROR -> ItemThreadErrorBinding.inflate(layoutInflater, parent, false)
             THREAD_SENT_MESSAGE_SENT -> ItemThreadSuccessBinding.inflate(layoutInflater, parent, false)
             THREAD_SENT_MESSAGE_SENDING -> ItemThreadSendingBinding.inflate(layoutInflater, parent, false)
+            THREAD_INCOMING_SEQUENCE -> ItemThreadIncomingBinding.inflate(layoutInflater, parent, false)
+            THREAD_OUTGOING_SEQUENCE -> ItemThreadOutgoingBinding.inflate(layoutInflater, parent, false)
             else -> ItemMessageBinding.inflate(layoutInflater, parent, false)
         }
 
@@ -168,6 +170,8 @@ class ThreadAdapter(
             is ThreadError -> THREAD_SENT_MESSAGE_ERROR
             is ThreadSent -> THREAD_SENT_MESSAGE_SENT
             is ThreadSending -> THREAD_SENT_MESSAGE_SENDING
+            is ThreadIncomingPlaceholder -> THREAD_INCOMING_SEQUENCE
+            is ThreadOutgoingPlaceholder -> THREAD_OUTGOING_SEQUENCE
             is Message -> if (item.isReceivedMessage()) THREAD_RECEIVED_MESSAGE else THREAD_SENT_MESSAGE
         }
     }
@@ -586,11 +590,11 @@ class ThreadAdapter(
     }
 
     private fun setupThreadIncomingPlaceholder(view: View) {
-        TODO("Not yet implemented")
+        val binding = ItemThreadIncomingBinding.bind(view)
     }
 
     private fun setupThreadOutgoingPlaceholder(view: View) {
-        TODO("Not yet implemented")
+        val binding = ItemThreadOutgoingBinding.bind(view)
     }
 
     private fun setupThreadLoading(view: View) {
@@ -622,6 +626,8 @@ private class ThreadItemDiffCallback : DiffUtil.ItemCallback<ThreadItem>() {
             is ThreadSent -> oldItem.messageId == (newItem as ThreadSent).messageId
             is ThreadSending -> oldItem.messageId == (newItem as ThreadSending).messageId
             is Message -> Message.areItemsTheSame(oldItem, newItem as Message)
+            is ThreadIncomingPlaceholder -> oldItem.id == (newItem as ThreadIncomingPlaceholder).id
+            is ThreadOutgoingPlaceholder -> oldItem.messageId == (newItem as ThreadOutgoingPlaceholder).messageId
         }
     }
 
@@ -633,6 +639,8 @@ private class ThreadItemDiffCallback : DiffUtil.ItemCallback<ThreadItem>() {
             is ThreadError -> oldItem.messageText == (newItem as ThreadError).messageText
             is ThreadSent -> oldItem.delivered == (newItem as ThreadSent).delivered
             is Message -> Message.areContentsTheSame(oldItem, newItem as Message)
+            is ThreadIncomingPlaceholder -> (oldItem.id == (newItem as ThreadIncomingPlaceholder).id) && (oldItem.numPartsReceived == (newItem as ThreadIncomingPlaceholder).numPartsReceived)
+            is ThreadOutgoingPlaceholder -> oldItem.messageId == (newItem as ThreadOutgoingPlaceholder).messageId
         }
     }
 }
