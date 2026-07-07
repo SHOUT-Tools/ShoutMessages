@@ -119,7 +119,9 @@
         android:minHeight="@dimen/attachment_button_height"
         android:orientation="vertical"
         android:paddingHorizontal="@dimen/medium_margin"
-        android:paddingVertical="@dimen/medium_margin">
+        android:paddingVertical="@dimen/medium_margin"
+        android:visibility="gone"
+    >
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/record_video_icon"

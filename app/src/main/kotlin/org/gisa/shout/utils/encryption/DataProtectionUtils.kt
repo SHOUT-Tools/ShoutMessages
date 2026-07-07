@@ -23,7 +23,7 @@ value class EncryptableCurve25519PrivateKey(private val keyBytes: ByteArray) {
 @JvmInline
 value class EncryptableString(private val plaintext: String) {
 
-    fun getBytes(): ByteArray {
+    fun toByteArray(): ByteArray {
         return plaintext.toByteArray(Charsets.UTF_8)
     }
 
@@ -37,11 +37,10 @@ value class EncryptableString(private val plaintext: String) {
 @ProvidedTypeConverter
 class DataProtectionUtils(private val context: Context) {
 
-
     @TypeConverter
     fun encryptProtectedText(encryptableString: EncryptableString?): ByteArray? {
         if (encryptableString == null) return null
-        return KeystoreHelpers.encryptWithKeyStore(context, encryptableString.getBytes(), KEY_ALIAS_USER_DATA)
+        return KeystoreHelpers.encryptWithKeyStore(context, encryptableString.toByteArray(), KEY_ALIAS_USER_DATA)
     }
 
     @TypeConverter

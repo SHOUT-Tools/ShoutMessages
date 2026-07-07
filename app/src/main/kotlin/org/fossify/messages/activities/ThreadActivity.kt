@@ -203,7 +203,6 @@ import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
 import kotlin.getValue
-import org.gisa.shout.models.Shout
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.gisa.shout.Constants
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
@@ -233,8 +232,6 @@ class ThreadActivity : SimpleActivity() {
     private var participants = ArrayList<SimpleContact>()
     private var privateContacts = ArrayList<SimpleContact>()
     private var messages = ArrayList<Message>()
-
-    private var shouts = ArrayList<Shout>()
 
     private val availableSIMCards = ArrayList<SIMCard>()
     private var lastAttachmentUri: String? = null
@@ -493,7 +490,7 @@ class ThreadActivity : SimpleActivity() {
 
     fun showOrHideAdvancedMessageOptions(isChecked: Boolean) {
         binding.messageHolder.attachmentPicker.chooseVideo.beVisibleIf(!isChecked)
-        binding.messageHolder.attachmentPicker.recordVideo.beVisibleIf(!isChecked)
+//        binding.messageHolder.attachmentPicker.recordVideo.beVisibleIf(!isChecked)
 //        binding.messageHolder.scheduledMessageHolder.beVisibleIf(!isChecked)
         binding.messageHolder.attachmentPicker.scheduleMessage.beVisibleIf(!isChecked)
     }
@@ -525,7 +522,7 @@ class ThreadActivity : SimpleActivity() {
     private fun setupCachedMessages(callback: () -> Unit) {
         ensureBackgroundThread {
             lifecycleScope
-            refreshShouts()
+            refreshShoutData()
 
             messages = try {
                 if (isRecycleBin) {
@@ -1394,7 +1391,7 @@ class ThreadActivity : SimpleActivity() {
             return items
         }
         messages.sortBy { it.date }
-        shouts.sortBy { it.date }
+        viewModel.shouts.sortBy { it.date }
 
         val subscriptionIdToSimId = HashMap<Int, String>()
         subscriptionIdToSimId[-1] = "?"
@@ -1406,7 +1403,7 @@ class ThreadActivity : SimpleActivity() {
         var prevSIMId = -2
         var hadUnreadItems = false
 
-        val messagesReadyForRecyclerView = if (isShowingShoutMessages) shouts.map { it.toMessage() } else messages
+        val messagesReadyForRecyclerView = if (isShowingShoutMessages) viewModel.shouts.map { it.toMessage() } else messages
 
         val cnt = messagesReadyForRecyclerView.size
 
@@ -1464,6 +1461,12 @@ class ThreadActivity : SimpleActivity() {
         if (!allMessagesFetched && messages.size >= MESSAGES_LIMIT) {
             val threadLoading = ThreadLoading(generateRandomId())
 //            items.add(0, threadLoading)
+        }
+
+        if (viewModel.incomingSequences.isNotEmpty()) {
+            viewModel.incomingSequences.map {
+                items.add(ThreadItem.ThreadIncomingPlaceholder(it.numTotalParts, it.numTotalParts))
+            }
         }
 
         return items
@@ -2000,7 +2003,7 @@ class ThreadActivity : SimpleActivity() {
                 messagesDB.insertOrIgnore(latestMessage)
             }
 
-        refreshShouts()
+        refreshShoutData()
 
         setupAdapter()
         runOnUiThread {
@@ -2334,7 +2337,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun isChatMessageAShout(message: Message): Boolean {
-        for (shout in shouts) {
+        for (shout in viewModel.shouts) {
             if (shout.id == message.id) {
                 return true
             }
@@ -2342,28 +2345,12 @@ class ThreadActivity : SimpleActivity() {
         return false
     }
 
-    private fun refreshShouts() {
-        val newShouts = getShoutsForConversation()
-        newShouts?.let {
-            shouts = it
+    private fun refreshShoutData() {
+        viewModel.updateShoutDataForConversation(threadId)
+        if (viewModel.shouts.isNotEmpty()) {
             runOnUiThread {
                 scrollToBottom()
             }
-        }
-        updateEstimatedNumShoutsUI()
-    }
-
-    private fun getShoutsForConversation(): ArrayList<Shout>? {
-        try {
-            if (threadId == 0L) {       // Thread not assigned yet.
-                return null
-            }
-            val newShouts = shoutsDB.getAllShoutsForThread(threadId).toMutableList() as ArrayList<Shout>
-            newShouts.sortBy { it.date }
-            return newShouts
-        } catch (e: Exception) {
-            print(e.stackTrace)
-            return null
         }
     }
 
@@ -2382,9 +2369,6 @@ class ThreadActivity : SimpleActivity() {
         return "temp.webp"
     }
 
-    private fun updateEstimatedNumShoutsUI() {
-//        binding.messageHolder
-    }
 
     private fun isSendShoutMode(): Boolean {
         if (!isShoutEnabled()) { return false }
