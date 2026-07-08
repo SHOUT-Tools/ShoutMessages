@@ -3,7 +3,7 @@ package org.gisa.shout.models
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import org.fossify.messages.activities.shout.RETRY_BUTTONS_ENABLED
+import org.gisa.shout.utils.misc.Timestamp
 
 /**
  * ShoutSession
@@ -42,7 +42,9 @@ data class ShoutSession (
 
     @ColumnInfo("is_verified") var isVerified: Boolean = false,
 
-    @ColumnInfo("failed_verification") var failedVerification: Boolean = false
+    @ColumnInfo("failed_verification") var failedVerification: Boolean = false,
+
+    @ColumnInfo("is_stale") var isStale: Boolean = false
 
     ) {
 
@@ -83,7 +85,7 @@ data class ShoutSession (
             return SessionState.INVITER_NEEDS_TO_SEND_INVITE
         }
         if (!remoteUserHasSentPublicKey) {
-            return if (isStale()) {
+            return if (shouldBeConsideredStale()) {
                 SessionState.INVITER_WAITING_FOR_ACCEPTANCE_STALE
             } else {
                 SessionState.INVITER_WAITING_FOR_ACCEPTANCE
@@ -100,7 +102,7 @@ data class ShoutSession (
             return SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE
         }
         if (!remoteUserHasSentPublicKey) {
-            return if (isStale()) {
+            return if (shouldBeConsideredStale()) {
                 SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY_STALE
             } else {
                 SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY
@@ -182,9 +184,7 @@ data class ShoutSession (
     val isDueForCheck: Boolean
     get() = currentTime - stateLastUpdated > (SESSION_SECONDS_FOR_THROTTLING * 1000)
 
-    fun isStale(): Boolean {
-        if (!RETRY_BUTTONS_ENABLED) { return false }
-
+    fun shouldBeConsideredStale(): Boolean {
         val secondsElapsedSinceStateChanged = currentTime - stateLastUpdated
         return secondsElapsedSinceStateChanged > SESSION_SECONDS_BEFORE_CONSIDERED_STALE
     }
@@ -193,5 +193,5 @@ data class ShoutSession (
     get() = getSessionState() == SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY
 
     private val currentTime: Int
-    get() = (System.currentTimeMillis() / 1000).toInt()
+    get() = Timestamp.inSeconds()
 }

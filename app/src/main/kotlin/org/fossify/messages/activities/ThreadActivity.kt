@@ -461,15 +461,16 @@ class ThreadActivity : SimpleActivity() {
     }
 
    private fun observeShoutData() {
-        lifecycleScope.launch(Dispatchers.IO) {
+        lifecycleScope.launch(Dispatchers.Main) {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.shouts.collect {
-                    withContext(Dispatchers.Main) {
+                launch {
+                    viewModel.shouts.collect {
                         refreshMessages()
                     }
                 }
-                viewModel.incomingSequences.collect {
-                    withContext(Dispatchers.Main) {
+
+                launch {
+                    viewModel.incomingSequences.collect {
                         refreshMessages()
                     }
                 }

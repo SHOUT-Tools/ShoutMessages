@@ -71,15 +71,12 @@ class NewHandshakeActivity : SimpleActivity() {
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.uiState.collect {
-                    runOnUiThread {
-                        if ((it.isVerifying) && (!it.hasFailedVerification)) {
-                            setupVerificationUI()
-                        } else {
-                            setupHandshakeUI(it)
-                        }
+                viewModel.uiState.collect { state ->
+                    if (state.isVerifying && !state.hasFailedVerification) {
+                        setupVerificationUI()
+                    } else {
+                        setupHandshakeUI(state)
                     }
-
                 }
             }
         }
@@ -90,7 +87,6 @@ class NewHandshakeActivity : SimpleActivity() {
                 launchChatActivity(viewModel.phoneNumber!!, "")
             }
         })
-
 
         val verificationCodeObserver = Observer<String?> { newVerificationCode ->
             newVerificationCode?.also {
@@ -104,7 +100,7 @@ class NewHandshakeActivity : SimpleActivity() {
         }
 
         binding.theyDontMatchButton.setOnClickListener {
-            onClickTheyDontMatch()
+            onClickMismatch()
         }
 
         setupBackButton()
@@ -230,7 +226,7 @@ class NewHandshakeActivity : SimpleActivity() {
     }
 
 
-    private fun onClickTheyDontMatch() {
+    private fun onClickMismatch() {
         viewModel.updateSessionAsHavingFailedVerification()
     }
 

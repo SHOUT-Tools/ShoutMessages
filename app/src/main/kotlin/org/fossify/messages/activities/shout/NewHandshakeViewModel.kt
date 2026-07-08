@@ -20,7 +20,6 @@ import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.setHandshakeSubId
 import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.interfaces.ShoutSessionsDao
-import org.gisa.shout.debugging.KEY_HANDSHAKE_STATE
 import org.gisa.shout.debugging.LoggingUtils
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.models.ShoutSessionId
@@ -119,19 +118,12 @@ class NewHandshakeViewModel: ViewModel() {
 
     private fun launchSessionGoneStaleChecker() {
 
-        if (RETRY_BUTTONS_ENABLED) {
-            viewModelScope.launch(Dispatchers.IO) {
-                while (true) {
-                    delay(appropriateTimeDelay)
-                    cachedSession?.also {
-                        withContext(Dispatchers.Main) {
-                            if (it.isStale()) {
-                                val staleUIState = getNewUIState(it)
-                                if (staleUIState != _uiState.value) {
-                                    _uiState.value = staleUIState
-                                }
-                            }
-                        }
+        viewModelScope.launch(Dispatchers.IO) {
+            while (true) {
+                delay(appropriateTimeDelay)
+                cachedSession?.also {
+                    withContext(Dispatchers.Main) {
+                        it.isStale = it.shouldBeConsideredStale()
                     }
                 }
             }
@@ -159,25 +151,25 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
     private fun getNewUIState(session: ShoutSession): HandshakeUiState {
-        val state = session.getSessionState()
+        session.getSessionState().also {
+            if (session.isVerifying) {
+                calculateVerificationCode(session)
+            }
 
-        if (session.isVerifying) {
-            calculateVerificationCode(session)
+            return HandshakeUiState(
+                headline = getHeadlineForState(it),
+                blurb = getBlurbForState(it),
+                progress = getProgressForState(it),
+                buttonAction = getButtonActionForState(it),
+                primaryButtonIsVisible = getPrimaryButtonVisibilityForState(it),
+                declineButtonIsVisible = getDeclineButtonVisibilityForState(it),
+                isSending = false,
+                hasFinished = session.isVerified,
+                spinnyWheel = getSpinnyWheelState(it),
+                isVerifying = (session.isVerifying),
+                hasFailedVerification = (session.failedVerification)
+            )
         }
-
-        return HandshakeUiState(
-            headline = getHeadlineForState(state),
-            blurb = getBlurbForState(state),
-            progress = getProgressForState(state),
-            buttonAction = getButtonActionForState(state),
-            primaryButtonIsVisible = getPrimaryButtonVisibilityForState(state),
-            declineButtonIsVisible = getDeclineButtonVisibilityForState(state),
-            isSending = false,
-            hasFinished = session.isVerified,
-            spinnyWheel = getSpinnyWheelState(state),
-            isVerifying = (session.isVerifying),
-            hasFailedVerification = (session.failedVerification)
-        )
     }
 
     // From extras
@@ -431,6 +423,8 @@ class NewHandshakeViewModel: ViewModel() {
                 }
             }
         }
+
+
     }
 
     private fun handleFailureOfMessageToSend(session: ShoutSession) {
