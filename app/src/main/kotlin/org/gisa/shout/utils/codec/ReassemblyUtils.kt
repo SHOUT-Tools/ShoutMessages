@@ -10,11 +10,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import org.fossify.messages.extensions.shoutSequenceDb
+import org.fossify.messages.extensions.shoutBuffersDb
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
 import org.gisa.shout.Constants
-import org.gisa.shout.models.ShoutSequence
+import org.gisa.shout.models.ShoutMessageBuffer
 import org.gisa.shout.models.ShoutMessageCompletionStatus
 import org.gisa.shout.models.ShoutMessageSegment
 import org.gisa.shout.utils.misc.Timestamp
@@ -116,14 +116,14 @@ class ReassemblyUtils(val context: Context) {
         }
 
         private suspend fun cleanupExpiredSegmentsAndSequences() {
-            appContext.shoutSequenceDb.getAll()?.forEach {
+            appContext.shoutBuffersDb.getAll()?.forEach {
                 deleteExpiredPartialMessageData(it)
             }
         }
 
-        private suspend fun deleteExpiredPartialMessageData(buffer: ShoutSequence) {
+        private suspend fun deleteExpiredPartialMessageData(buffer: ShoutMessageBuffer) {
             if (buffer.startedTooLongAgo && buffer.hasntUpdatedInTooLong) {
-                appContext.shoutSequenceDb.deleteShoutMessageBuffer(buffer.id)
+                appContext.shoutBuffersDb.deleteShoutMessageBuffer(buffer.id)
             }
         }
 

@@ -5,7 +5,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import org.gisa.shout.models.ShoutMessageSegment
-import org.gisa.shout.utils.codec.SequenceId
+import org.gisa.shout.utils.codec.BufferId
 import org.gisa.shout.utils.codec.MessageId
 
 @Dao
@@ -31,8 +31,8 @@ interface ShoutMessageSegmentsDao {
     @Query("SELECT * from message_segments WHERE message_Id =:messageId AND segment_index IN(:indices) AND direction = 1")
     suspend fun getRequestedMessageSegments(messageId: MessageId, indices: List<Int>): List<ShoutMessageSegment>
 
-    @Query("SELECT * from message_segments WHERE sequence_id=:sequenceId")
-    suspend fun getAllSegmentsForSequence(sequenceId: SequenceId): List<ShoutMessageSegment>
+    @Query("SELECT * from message_segments WHERE buffer_id=:bufferId")
+    suspend fun getAllSegmentsForSequence(bufferId: BufferId): List<ShoutMessageSegment>
 
     @Query("SELECT * from message_segments")
     suspend fun getAllMessageSegments(): List<ShoutMessageSegment>

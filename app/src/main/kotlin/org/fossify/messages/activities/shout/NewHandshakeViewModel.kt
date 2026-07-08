@@ -156,7 +156,6 @@ class NewHandshakeViewModel: ViewModel() {
 
     private fun getNewUIState(session: ShoutSession): HandshakeUiState {
         session.getSessionState().also {
-            Log.d("SHOUT", "New session state: $it")
 
             if (session.isVerifying) {
                 calculateVerificationCode(session)

@@ -208,6 +208,7 @@ import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.gisa.shout.Constants
 import org.gisa.shout.Constants.EXTRA_IS_SHOUT
 import org.gisa.shout.handshake.HandshakeEvent
+import org.gisa.shout.models.ShoutMessageBuffer
 import org.gisa.shout.utils.codec.TransportEncodingUtils
 import org.gisa.shout.utils.images.ImageUtils
 
@@ -254,6 +255,8 @@ class ThreadActivity : SimpleActivity() {
     private var estimateNumMessagesForShoutText: Int = 0
 
     private var estimatedNumMessagesForShoutAttachment: Int = 0
+
+    private var cachedShoutBuffers: List<ShoutMessageBuffer> = emptyList()
 
     private val estimateTotalNumMessagesForShout: Int
         get() = (estimatedNumMessagesForShoutAttachment + estimateNumMessagesForShoutText)
@@ -470,8 +473,10 @@ class ThreadActivity : SimpleActivity() {
                 }
 
                 launch {
-                    viewModel.incomingSequences.collect {
-                        refreshMessages()
+                    viewModel.incomingBuffers.collect { buffers ->
+                        if (buffers.isNotEmpty()) {
+                            refreshMessages()
+                        }
                     }
                 }
             }
@@ -1465,8 +1470,8 @@ class ThreadActivity : SimpleActivity() {
 //            items.add(0, threadLoading)
         }
 
-        if (viewModel.incomingSequences.value.isNotEmpty()) {
-            viewModel.incomingSequences.value.map {
+        if (viewModel.incomingBuffers.value.isNotEmpty()) {
+            viewModel.incomingBuffers.value.map {
                 items.add(ThreadItem.ThreadIncomingPlaceholder(it.id, it.numTotalParts, it.numTotalParts))
             }
         }

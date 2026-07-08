@@ -2,7 +2,6 @@ package org.fossify.messages.adapters
 
 import android.annotation.SuppressLint
 import android.content.Intent
-import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.BitmapDrawable
@@ -55,7 +54,6 @@ import org.fossify.messages.models.Attachment
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.ThreadItem
 import org.fossify.messages.models.ThreadItem.*
-import org.gisa.shout.models.ShoutSequence
 
 class ThreadAdapter(
     activity: SimpleActivity,

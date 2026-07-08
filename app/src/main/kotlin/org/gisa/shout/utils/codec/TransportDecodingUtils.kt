@@ -1,7 +1,6 @@
 package org.gisa.shout.utils.codec
 
 import android.content.Context
-import android.content.Intent
 import android.util.Base64
 import android.util.Base64.NO_WRAP
 import org.fossify.messages.extensions.decryptedMessageUtils
@@ -10,7 +9,7 @@ import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.missingSegmentsUtils
-import org.fossify.messages.extensions.reassemblyProjectDb
+import org.fossify.messages.extensions.buffersDb
 import org.fossify.messages.extensions.reassemblyUtils
 import org.fossify.messages.extensions.resendUtils
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
@@ -19,31 +18,28 @@ import org.fossify.messages.models.Message
 import org.gisa.shout.models.ShoutOngoingStatus
 import org.gisa.shout.models.ShoutTransportMeta
 import org.gisa.shout.MESSAGE_DIRECTION_INCOMING
-import org.gisa.shout.models.ShoutSequence
+import org.gisa.shout.models.ShoutMessageBuffer
 import org.gisa.shout.models.ShoutMessageCompletionStatus
 import org.gisa.shout.models.ShoutMessageSegment
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.utils.misc.Timestamp
 
-typealias SequenceId = Long
+typealias BufferId = Long
 typealias MessageId = Int
 typealias Ciphertext = String
 typealias SendableShoutString = String
 
-
 const val SHOUT_PREFIX_BYTES_LENGTH = 5
-
 
 class TransportDecodingUtils(private val context: Context) {
     private val messageSegmentsDb = context.shoutMessageSegmentsDb
     private val sessionsDb = context.sessionsDb
-    private val reassemblyProjectDb = context.reassemblyProjectDb
+    private val buffersDb = context.buffersDb
     private val reassemblyUtils = context.reassemblyUtils
     private val encryptionUtils = context.encryptionUtils
     private val decryptedMessageUtils = context.decryptedMessageUtils
     private val loggingUtils = context.loggingUtils
     private val missingSegmentsUtils = context.missingSegmentsUtils
-
 
     suspend fun handleShoutSMS(message: Message, phoneNumber: String) {
         try {
@@ -66,16 +62,16 @@ class TransportDecodingUtils(private val context: Context) {
     private suspend fun handleNewSegment(newSegment: ShoutMessageSegment, transportMeta: ShoutTransportMeta, message: Message) {
         if (isDuplicate(newSegment)) { return }
 
-        newSegment.sequenceId = assignSequence(newSegment)
+        newSegment.bufferId = assignBuffer(newSegment)
         messageSegmentsDb.insertOrUpdate(newSegment)
 
-        var sequence: ShoutSequence? = null
-        newSegment.sequenceId?.also {
-            sequence = reassemblyProjectDb.getSequenceById(it)
+        var buffer: ShoutMessageBuffer? = null
+        newSegment.bufferId?.also {
+            buffer = buffersDb.getBufferById(it)
         }
 
         if (newSegment.continuesOngoingSequence) {
-            updateSequenceForNewSegment(newSegment)
+            updateBufferForNewSegment(newSegment)
         }
 
         val completionState = checkDBForCompleteSetOfSegments(newSegment.messageId, newSegment.phoneNumber)
@@ -85,7 +81,7 @@ class TransportDecodingUtils(private val context: Context) {
 
         when (completionState) {
             ShoutMessageCompletionStatus.CompleteStatus -> {
-                decodeMessageUsingShoutTransportMeta(transportMeta, newSegment.phoneNumber, session?.id, sequence?.id)
+                decodeMessageUsingShoutTransportMeta(transportMeta, newSegment.phoneNumber, session?.id, buffer?.id)
             }
             is ShoutMessageCompletionStatus.IncompleteFinishedWithMissingParts -> {
                 handleIncompleteMessage(newSegment, completionState.missingPartsIndices)
@@ -94,14 +90,13 @@ class TransportDecodingUtils(private val context: Context) {
          }
     }
 
-    private suspend fun assignSequence(newSegment: ShoutMessageSegment): SequenceId? {
-        if (newSegment.isOneAndDone) {
-            return null
-        }
-        reassemblyProjectDb.getSequenceByMessageId(newSegment.messageId, newSegment.phoneNumber)?.also {
+    private suspend fun assignBuffer(newSegment: ShoutMessageSegment): BufferId? {
+        if (newSegment.isOneAndDone) { return null }
+
+        buffersDb.getSequenceByMessageId(newSegment.messageId, newSegment.phoneNumber)?.also {
             return it.id
         }
-        insertMessageSequence(newSegment)?.also {
+        insertBuffer(newSegment)?.also {
             return it
         }
         return null
@@ -109,7 +104,7 @@ class TransportDecodingUtils(private val context: Context) {
 
 
     private suspend fun handleIncompleteMessage(segment: ShoutMessageSegment, missingIndices: List<Int>) {
-        segment.sequenceId?.also {
+        segment.bufferId?.also {
             missingSegmentsUtils.requestMissingSegments(it, missingIndices)
         }
     }
@@ -120,7 +115,7 @@ class TransportDecodingUtils(private val context: Context) {
     }
 
 
-    private suspend fun decodeMessageUsingShoutTransportMeta(meta: ShoutTransportMeta, phoneNumber: String, sessionId: ShoutSessionId?, sequenceId: SequenceId?) {
+    private suspend fun decodeMessageUsingShoutTransportMeta(meta: ShoutTransportMeta, phoneNumber: String, sessionId: ShoutSessionId?, bufferId: BufferId?) {
         try {
             val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.messageId, phoneNumber) ?: throw Error("Could not reassemble string")
 
@@ -128,7 +123,7 @@ class TransportDecodingUtils(private val context: Context) {
 
             val decryptedBytes = decryptReassembledString(completePayloadString, phoneNumber)
             decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedBytes, phoneNumber)
-            deleteAllMessageDataBecauseAssemblyIsComplete(meta.messageId, phoneNumber, sequenceId)
+            deleteAllMessageDataBecauseAssemblyIsComplete(meta.messageId, phoneNumber, bufferId)
 
         }
         catch(e: Exception) {
@@ -144,27 +139,28 @@ class TransportDecodingUtils(private val context: Context) {
 
     // Creates buffer used for keeping track of reassembly process
     
-    private suspend fun insertMessageSequence(messageSegment: ShoutMessageSegment): Long? {
-        val newSequence = messageSegment.toSequence()
-        return reassemblyProjectDb.insertOrUpdate(newSequence)
+    private suspend fun insertBuffer(messageSegment: ShoutMessageSegment): Long? {
+        val newBuffer = messageSegment.toBuffer()
+        return buffersDb.insertOrUpdate(newBuffer)
     }
 
-    private suspend fun updateSequenceForNewSegment(newSegment: ShoutMessageSegment) {
-        require(newSegment.sequenceId != null) { "Needed sequence ID to update reassembly progress, couldn't find it" }
+    private suspend fun updateBufferForNewSegment(newSegment: ShoutMessageSegment) {
+        require(newSegment.bufferId != null) { "Needed buffer ID to update reassembly progress, couldn't find it" }
 
-        val existingSequence = reassemblyProjectDb.getSequenceById(newSegment.sequenceId!!)
-        existingSequence.latestPartReceivedMs = Timestamp.inMs()
-        existingSequence.numPartsReceived += 1
+        buffersDb.getBufferById(newSegment.bufferId!!).also {
+            it.latestPartReceivedMs = Timestamp.inMs()
+            it.numPartsReceived += 1
 
-        if (newSegment.concludesMessage) {
-            existingSequence.conclusionIndex = newSegment.index
+            if (newSegment.concludesMessage) {
+                it.conclusionIndex = newSegment.index
+            }
+            buffersDb.updateBuffer(it)
         }
-        reassemblyProjectDb.updateSequence(existingSequence)
     }
 
-    private suspend fun deleteAllMessageDataBecauseAssemblyIsComplete(parentId: MessageId, phoneNumber: String, sequenceId: SequenceId?) {
-        sequenceId?.also {
-            reassemblyProjectDb.deleteShoutMessageBuffer(sequenceId) // And cascade-delete the segments
+    private suspend fun deleteAllMessageDataBecauseAssemblyIsComplete(parentId: MessageId, phoneNumber: String, bufferId: BufferId?) {
+        bufferId?.also {
+            buffersDb.deleteShoutMessageBuffer(bufferId) // And cascade-delete the segments
         }
         messageSegmentsDb.deleteIncomingMessageSegments(parentId, phoneNumber)
     }
@@ -182,7 +178,7 @@ class TransportDecodingUtils(private val context: Context) {
             content = payloadText,
             direction = MESSAGE_DIRECTION_INCOMING,
             phoneNumber = phoneNumber,
-            sequenceId = null
+            bufferId = null
         )
         return newSegment
     }

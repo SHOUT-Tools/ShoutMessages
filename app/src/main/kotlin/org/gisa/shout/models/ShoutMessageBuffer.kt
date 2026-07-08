@@ -13,8 +13,8 @@ const val CREATED_TOO_MANY_SECONDS_AGO = 1000
 const val UPDATED_TOO_MANY_SECONDS_AGO = 120
 
 
-@Entity(tableName = "shout_sequences")
-data class ShoutSequence(
+@Entity(tableName = "shout_buffers")
+data class ShoutMessageBuffer(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     @ColumnInfo("message_id") var messageId: MessageId,
     @ColumnInfo(name="phone_number") var phoneNumber: String,

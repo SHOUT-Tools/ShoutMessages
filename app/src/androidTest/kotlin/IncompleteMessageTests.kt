@@ -23,12 +23,12 @@ import org.junit.runner.RunWith
 import org.fossify.messages.R
 import org.fossify.messages.extensions.reassemblyUtils
 import org.fossify.messages.extensions.resendUtils
-import org.fossify.messages.extensions.shoutSequenceDb
-import org.fossify.messages.interfaces.ShoutSequenceDao
+import org.fossify.messages.extensions.shoutBuffersDb
+import org.fossify.messages.interfaces.ShoutBuffersDao
 import org.gisa.shout.models.ShoutMessageCompletionStatus
 import org.gisa.shout.utils.codec.MessageId
 import org.gisa.shout.utils.codec.ReassemblyUtils
-import org.gisa.shout.utils.codec.SequenceId
+import org.gisa.shout.utils.codec.BufferId
 import org.gisa.shout.utils.retry.ResendRequest
 import org.junit.After
 
@@ -39,13 +39,13 @@ class IncompleteMessageTests {
     lateinit var resendUtils: ResendUtils
     lateinit var reassemblyUtils: ReassemblyUtils
     lateinit var segmentsDb: ShoutMessageSegmentsDao
-    lateinit var sequencesDb: ShoutSequenceDao
+    lateinit var sequencesDb: ShoutBuffersDao
     lateinit var missingSegmentsUtils: MissingSegmentsUtils
     lateinit var transportDecodingUtils: TransportDecodingUtils
     lateinit var transportEncodingUtils: TransportEncodingUtils
 
     val ALICE_MESSAGE_IDENTIFIER_ID = 1
-    var sequenceId: SequenceId? = null
+    var bufferId: BufferId? = null
     val MISSING_SEGMENTS_INDICES = listOf(2, 4)
     val ALICE_PHONE = "+18056440275"
 
@@ -55,7 +55,7 @@ class IncompleteMessageTests {
     fun setup() {
         context = getInstrumentation().targetContext
         segmentsDb = context.shoutMessageSegmentsDb
-        sequencesDb = context.shoutSequenceDb
+        sequencesDb = context.shoutBuffersDb
         missingSegmentsUtils = context.missingSegmentsUtils
         transportDecodingUtils = context.transportDecodingUtils
         transportEncodingUtils = context.transportEncodingUtils
@@ -73,9 +73,9 @@ class IncompleteMessageTests {
     }
 
     private fun setupSequenceOnBobsPhone() = runTest {
-        val newSequence = getSMSTextsDeliveringImage().first().toSequence()
+        val newSequence = getSMSTextsDeliveringImage().first().toBuffer()
         sequencesDb.insertOrUpdate(newSequence)
-        sequenceId = newSequence.id
+        bufferId = newSequence.id
     }
 
     private fun getSMSTextsDeliveringImage(): List<ShoutMessageSegment> {
@@ -97,7 +97,7 @@ class IncompleteMessageTests {
                 content = chunk,
                 direction = MESSAGE_DIRECTION_OUTGOING,
                 phoneNumber = ALICE_PHONE,
-                sequenceId = null
+                bufferId = null
             )
         }
 

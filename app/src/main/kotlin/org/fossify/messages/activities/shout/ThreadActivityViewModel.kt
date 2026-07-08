@@ -7,34 +7,33 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.sessionsDb
-import org.fossify.messages.extensions.shoutSequenceDb
+import org.fossify.messages.extensions.shoutBuffersDb
 import org.fossify.messages.extensions.shoutsDB
 import org.fossify.messages.extensions.transportEncodingUtils
-import org.fossify.messages.interfaces.ShoutSequenceDao
+import org.fossify.messages.interfaces.ShoutBuffersDao
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutsDao
 import org.gisa.shout.models.Shout
-import org.gisa.shout.models.ShoutSequence
+import org.gisa.shout.models.ShoutMessageBuffer
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.utils.codec.TransportEncodingUtils
 
 class ThreadActivityViewModel: ViewModel() {
     var shoutSessionsDb: ShoutSessionsDao? = null
     var shoutsDb: ShoutsDao? = null
-    var shoutSequencesDb: ShoutSequenceDao? = null
+    var buffersDb: ShoutBuffersDao? = null
 
     var sessionId: ShoutSessionId? = null
     var transportEncodingUtils: TransportEncodingUtils? = null
 
     var shouts = MutableStateFlow<List<Shout>>(emptyList())
-    var incomingSequences = MutableStateFlow<List<ShoutSequence>>(emptyList())
-
+    var incomingBuffers = MutableStateFlow<List<ShoutMessageBuffer>>(emptyList())
     var address: String? = null
 
     fun setup(phoneNumber: String, context: Context) {
         shoutSessionsDb = context.sessionsDb
         shoutsDb = context.shoutsDB
-        shoutSequencesDb = context.shoutSequenceDb
+        buffersDb = context.shoutBuffersDb
         transportEncodingUtils = context.transportEncodingUtils
 
         viewModelScope.launch(Dispatchers.IO) {
@@ -42,16 +41,21 @@ class ThreadActivityViewModel: ViewModel() {
             val session = shoutSessionsDb!!.getShoutSessionWithPhoneNumber(phoneNumber) ?: throw Error("Couldn't retrieve Shout session for $phoneNumber")
             sessionId = session.id
 
-            observeShouts(phoneNumber)
-            observeIncomingSequences()
+            launch {
+                observeShouts(phoneNumber)
+            }
+
+            launch {
+                observeBuffers()
+            }
         }
     }
 
-    private suspend fun observeIncomingSequences() {
+    private suspend fun observeBuffers() {
         require(address != null) { "Need phone number to observe incoming sequences" }
 
-        shoutSequencesDb?.watchSequences(address!!)?.collect { updatedSequences ->
-            incomingSequences.value = updatedSequences
+        buffersDb!!.watchBuffers(address!!).collect { updatedBuffers ->
+            incomingBuffers.value = updatedBuffers
         }
     }
 

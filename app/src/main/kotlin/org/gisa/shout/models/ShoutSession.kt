@@ -29,21 +29,13 @@ data class ShoutSession (
     @ColumnInfo(name="remote_session_nonce") var remoteSessionNonce: ByteArray?,
 
     @ColumnInfo(name="phone_number") var phoneNumber: String,
-
     @ColumnInfo(name="local_user_sent_invitation") var localUserHasSentInvitation: Boolean = false,
-
     @ColumnInfo(name="local_user_sent_public_key") var localUserHasSentPublicKey: Boolean = false,
-
     @ColumnInfo(name="remote_user_sent_public_key") var remoteUserHasSentPublicKey: Boolean = false,
-
     @ColumnInfo(name="error_state") var messageFailedToSend: Boolean = false,
-
     @ColumnInfo("snippet") var snippet: String? = "Secure chat",
-
     @ColumnInfo("is_verified") var isVerified: Boolean = false,
-
     @ColumnInfo("failed_verification") var failedVerification: Boolean = false,
-
     @ColumnInfo("is_stale") var isStale: Boolean = false
 
     ) {

@@ -1,6 +1,6 @@
 package org.fossify.messages.models
 
-import org.gisa.shout.utils.codec.SequenceId
+import org.gisa.shout.utils.codec.BufferId
 
 /**
  * Thread item representations for the main thread recyclerview. [Message] is also a [ThreadItem]
@@ -15,6 +15,6 @@ sealed class ThreadItem {
     data class ThreadSending(val messageId: Long) : ThreadItem()
 
     data class ThreadOutgoingPlaceholder(val messageId: Long): ThreadItem()
-    data class ThreadIncomingPlaceholder(val id: SequenceId, val numPartsReceived: Int?, val numPartsTotal: Int?): ThreadItem()
+    data class ThreadIncomingPlaceholder(val id: BufferId, val numPartsReceived: Int?, val numPartsTotal: Int?): ThreadItem()
 
 }
