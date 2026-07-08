@@ -1,6 +1,7 @@
 package org.fossify.messages.activities.shout
 
 import android.content.Context
+import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -30,6 +31,7 @@ import org.gisa.shout.services.session.ShoutSessionUtils
 import org.gisa.shout.utils.content.handlers.OutgoingHandshakeUtils
 import org.gisa.shout.utils.content.handlers.ShoutHandshakeAction
 import kotlin.math.ceil
+import kotlin.time.Duration.Companion.milliseconds
 
 
 typealias HandshakeButtonAction = (Context) -> Unit
@@ -38,21 +40,17 @@ typealias HandshakeButtonAction = (Context) -> Unit
 data class HandshakeUiState (
     var headline: String? = null,
     var blurb: String? = null,
-
     var progress: Int = 0,
-
     var primaryButtonIsVisible: Boolean = true,
     var declineButtonIsVisible: Boolean = false,
     var buttonAction:HandshakeButtonAction? = null,
     var isSending: Boolean = false,
     var hasFinished: Boolean = false,
     var isVerifying: Boolean = false,
-    var spinnyWheel: Boolean = false,
+    var shouldShowProgress: Boolean = false,
     var hasFailedVerification: Boolean = false
 )
 
-
-const val RETRY_BUTTONS_ENABLED = true
 const val STALE_INVITE_SECONDS = 120
 const val STALE_ACCEPTANCE_SECONDS = 15
 
@@ -65,7 +63,6 @@ class NewHandshakeViewModel: ViewModel() {
     var verificationCode: MutableLiveData<String?> = MutableLiveData(null)
 
     var sessionId: ShoutSessionId? = null
-    var cachedSession: ShoutSession? = null
 
     var shoutSessionDb: ShoutSessionsDao? = null
     var sessionUtils: ShoutSessionUtils? = null
@@ -120,10 +117,17 @@ class NewHandshakeViewModel: ViewModel() {
 
         viewModelScope.launch(Dispatchers.IO) {
             while (true) {
-                delay(appropriateTimeDelay)
-                cachedSession?.also {
-                    withContext(Dispatchers.Main) {
+                delay(2000)
+
+                val currentSession = sessionId?.let { shoutSessionDb?.getShoutSession(it) }
+                currentSession?.also {
+                    if (it.isStale != it.shouldBeConsideredStale()) {
                         it.isStale = it.shouldBeConsideredStale()
+                        shoutSessionDb?.insertOrUpdate(it)
+
+                        withContext(Dispatchers.Main) {
+                            _uiState.value = getNewUIState(it)
+                        }
                     }
                 }
             }
@@ -152,6 +156,8 @@ class NewHandshakeViewModel: ViewModel() {
 
     private fun getNewUIState(session: ShoutSession): HandshakeUiState {
         session.getSessionState().also {
+            Log.d("SHOUT", "New session state: $it")
+
             if (session.isVerifying) {
                 calculateVerificationCode(session)
             }
@@ -165,7 +171,7 @@ class NewHandshakeViewModel: ViewModel() {
                 declineButtonIsVisible = getDeclineButtonVisibilityForState(it),
                 isSending = false,
                 hasFinished = session.isVerified,
-                spinnyWheel = getSpinnyWheelState(it),
+                shouldShowProgress = getSpinnyWheelState(it),
                 isVerifying = (session.isVerifying),
                 hasFailedVerification = (session.failedVerification)
             )
@@ -206,8 +212,7 @@ class NewHandshakeViewModel: ViewModel() {
         phoneNumber: String,
         sessionId: ShoutSessionId,
         isInvitingParty: Boolean,
-        context: Context,
-        subId: Int = -1,
+        context: Context
     ) {
         name?.also {
             this.name = it
@@ -399,7 +404,7 @@ class NewHandshakeViewModel: ViewModel() {
             primaryButtonIsVisible = true,
             isSending = false,
             hasFinished = false,
-            spinnyWheel = false
+            shouldShowProgress = false
         )
     }
 
@@ -417,14 +422,11 @@ class NewHandshakeViewModel: ViewModel() {
                         return@also
                     }
                     else {
-                        cachedSession = it
                         _uiState.value = getNewUIState(it)
                     }
                 }
             }
         }
-
-
     }
 
     private fun handleFailureOfMessageToSend(session: ShoutSession) {
@@ -448,6 +450,5 @@ class NewHandshakeViewModel: ViewModel() {
             callback.invoke()
         }
     }
-
 
 }

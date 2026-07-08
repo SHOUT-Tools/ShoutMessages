@@ -4,6 +4,7 @@ import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.view.Menu
 import android.view.View
 import android.widget.Toast
@@ -186,7 +187,7 @@ class NewHandshakeActivity : SimpleActivity() {
                 }
 
                 declineButton.setOnClickListener {
-                    viewModel.deleteSession() {
+                    viewModel.deleteSession {
                         back()
                     }
                 }
@@ -201,7 +202,7 @@ class NewHandshakeActivity : SimpleActivity() {
             textViewMoneyWarning.visibility = View.INVISIBLE
             primaryButton.text = "Okay"
             primaryButton.setOnClickListener {
-                viewModel.deleteSession() {
+                viewModel.deleteSession {
                     back()
                 }
             }
@@ -278,8 +279,6 @@ class NewHandshakeActivity : SimpleActivity() {
             binding.simChooserLayout.visibility = View.GONE
         }
     }
-
-    // New intent
 
     fun launchChatActivity(phoneNumber: String, name: String, body: String = "") {
         hideKeyboard()

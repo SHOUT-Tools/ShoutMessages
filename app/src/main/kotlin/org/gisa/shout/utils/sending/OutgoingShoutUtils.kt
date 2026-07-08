@@ -143,8 +143,7 @@ class OutgoingShoutUtils(val context: Context) {
         chatMessageUtils.updateDbWithNewShout(newShout) // So that the snippet updates too
     }
 
-    // TODO: Intents that come back afterwards to manage sending progress.
-    // TODO: Support more than one attachment.
+
 
     suspend fun sendAttachmentsAsSMSParts(
         text: String,

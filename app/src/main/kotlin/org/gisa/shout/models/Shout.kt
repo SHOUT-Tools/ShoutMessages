@@ -4,6 +4,7 @@ import android.content.Context
 import android.provider.Telephony
 import androidx.room.ColumnInfo
 import androidx.room.Entity
+import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
 import org.fossify.commons.models.PhoneNumber
 import org.fossify.commons.models.SimpleContact
@@ -89,6 +90,7 @@ data class Shout(
             val newShout = Shout(
                 id = 0,
                 body = EncryptableString(plaintext),
+                sessionId = sessionId,
                 type = type,
                 status = STATUS_COMPLETE,
                 participants = participants,
@@ -101,8 +103,7 @@ data class Shout(
                 senderName = senderNumber,
                 senderPhotoUri = photoUri ?: "#",
                 isScheduled = false,
-                subscriptionId = subId ?: context.getHandshakeSubId(phoneNumber),
-                sessionId = sessionId
+                subscriptionId = subId ?: context.getHandshakeSubId(phoneNumber)
             )
             return newShout
         }
