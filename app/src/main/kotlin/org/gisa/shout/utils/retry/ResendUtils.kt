@@ -14,6 +14,7 @@ class ResendUtils(context: Context) {
 
     suspend fun handleRequestForResend(smsText: String, phoneNumber: String) {
         val requestForDroppedParts = ResendRequest.fromSMSString(smsText)
+        
         if (requestForDroppedParts != null) {
             selectDroppedPartsFromDbAndResend(requestForDroppedParts, phoneNumber)
         }
@@ -24,7 +25,8 @@ class ResendUtils(context: Context) {
         return true
     }
 
-       suspend fun selectDroppedPartsFromDbAndResend(resendRequest: ResendRequest, phoneNumber: String) {
+
+    suspend fun selectDroppedPartsFromDbAndResend(resendRequest: ResendRequest, phoneNumber: String) {
         val smsTextsForResending = resendRequest.missingIndices.mapNotNull {
             segmentsDb.getIncomingMessageSegment(resendRequest.messageId, it, phoneNumber)?.content
         }

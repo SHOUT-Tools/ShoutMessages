@@ -993,6 +993,7 @@ fun Context.deleteConversation(threadId: Long) {
 
     phoneNumber?.also {
         sessionsDb.deleteShoutSessionWithPhoneNumber(it)
+        shoutsDB.deleteShoutsFromPhoneNumber(it)
         ShoutKeystore.clear(this, it)
 
     } ?: throw Error("Couldn't find phone number for deleting Shout Session")

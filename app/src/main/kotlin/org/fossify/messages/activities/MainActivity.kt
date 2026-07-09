@@ -68,7 +68,6 @@ import org.fossify.messages.adapters.ConversationsAdapter
 import org.fossify.messages.adapters.SearchResultsAdapter
 import org.fossify.messages.databinding.ActivityMainBinding
 import org.fossify.messages.extensions.checkAndDeleteOldRecycleBinMessages
-import org.fossify.messages.extensions.clearAllMessagesIfNeeded
 import org.fossify.messages.extensions.clearExpiredScheduledMessages
 import org.fossify.messages.extensions.clearSystemDrafts
 import org.fossify.messages.extensions.config
@@ -160,9 +159,10 @@ class MainActivity : SimpleActivity() {
 
         checkAndDeleteOldRecycleBinMessages()
 
-        clearAllMessagesIfNeeded {
-            checkForDefaultSMSRole()
-        }
+        checkForDefaultSMSRole()
+
+//        clearAllMessagesIfNeeded {
+//        }
 
         if (checkAppSideloading()) {
             return
@@ -314,11 +314,7 @@ class MainActivity : SimpleActivity() {
 
                             initMessenger()
                             bus = EventBus.getDefault()
-                            try {
-                                bus?.register(this)
-                            } catch (e: Exception) {
-                                loggingUtils.log("Trouble setting up event bus.")
-                            }
+                            bus?.register(this)
                         }
                     } else {
                         finish()
@@ -814,11 +810,8 @@ class MainActivity : SimpleActivity() {
 
     private fun checkForDefaultSMSRole() {
         if (isQPlus()) {
-            val roleManager = getSystemService(RoleManager::class.java)
-            if (roleManager == null) {
-                loggingUtils.log("No RoleManager available")
-            }
-            if (roleManager!!.isRoleAvailable(RoleManager.ROLE_SMS)) {
+            val roleManager = getSystemService(RoleManager::class.java) ?: throw Error("No RoleManager available")
+            if (roleManager.isRoleAvailable(RoleManager.ROLE_SMS)) {
                 if (roleManager.isRoleHeld(RoleManager.ROLE_SMS)) {
                     askPermissions()
                 } else {
@@ -826,7 +819,7 @@ class MainActivity : SimpleActivity() {
                 }
             } else {
                 toast(org.fossify.commons.R.string.unknown_error_occurred)
-                loggingUtils.log("Unknown RoleManager error occurred")
+                throw Error("RoleManager error")
                 finish()
             }
         } else {
@@ -843,15 +836,18 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun summonDefaultSMSSheet() {
-        try {
-            bottomSheetSettingSmsDefault = BottomSheetSmsDefault().apply {
-                completionHandler = {
-                    onFinishedSettingDefaultSMS()
+        runOnUiThread {
+            try {
+                bottomSheetSettingSmsDefault = BottomSheetSmsDefault().apply {
+                    completionHandler = {
+                        onFinishedSettingDefaultSMS()
+                    }
+                    show(supportFragmentManager, "DefaultSMSbottomSheet")
                 }
-                show(supportFragmentManager, "DefaultSMSbottomSheet")
+            } catch (e: Exception) {
+                throw e
+                // Temporary fix to eliminate thread error popup
             }
-        } catch (e: Exception) {
-            // Temporary fix to eliminate thread error popup
         }
     }
 

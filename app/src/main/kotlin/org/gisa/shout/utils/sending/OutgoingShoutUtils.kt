@@ -119,10 +119,10 @@ class OutgoingShoutUtils(val context: Context) {
                 numMessagesUIState.value?.also {
                     it.numPartsSent += 1
                     if (it.numPartsSent == it.numTotalParts) {
+                        delay(2000.milliseconds)
                         numMessagesUIState.value = null
                     }
                 }
-
             }
 
         }
