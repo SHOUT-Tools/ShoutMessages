@@ -471,12 +471,9 @@ class ThreadActivity : SimpleActivity() {
                         refreshMessages()
                     }
                 }
-
                 launch {
-                    viewModel.incomingBuffers.collect { buffers ->
-                        if (buffers.isNotEmpty()) {
-                            refreshMessages()
-                        }
+                    viewModel.incomingSegments.collect {
+                        refreshMessages()
                     }
                 }
             }
@@ -1470,12 +1467,11 @@ class ThreadActivity : SimpleActivity() {
 //            items.add(0, threadLoading)
         }
 
-        if (viewModel.incomingBuffers.value.isNotEmpty()) {
-            viewModel.incomingBuffers.value.map {
+        if (viewModel.buffersForUI.value.isNotEmpty()) {
+            viewModel.buffersForUI.value.forEach {
                 items.add(ThreadItem.ThreadIncomingPlaceholder(it.id, it.numTotalParts, it.numTotalParts))
             }
         }
-
         return items
     }
 

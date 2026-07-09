@@ -8,6 +8,7 @@ import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 import org.gisa.shout.models.ShoutMessageBuffer
 import org.gisa.shout.models.ShoutSessionId
+import org.gisa.shout.utils.codec.BufferId
 import org.gisa.shout.utils.codec.MessageId
 
 @Dao
@@ -39,5 +40,7 @@ interface ShoutBuffersDao {
     @Query("SELECT * FROM shout_buffers WHERE phone_number = :phoneNumber")
     fun watchBuffers(phoneNumber: String): Flow<List<ShoutMessageBuffer>>
 
+    @Query("SELECT * FROM shout_buffers WHERE phone_number = :phoneNumber")
+    fun getBuffers(phoneNumber: String): List<ShoutMessageBuffer>
 
 }

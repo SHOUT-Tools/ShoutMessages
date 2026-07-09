@@ -8,13 +8,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutBuffersDb
+import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import org.fossify.messages.extensions.shoutsDB
 import org.fossify.messages.extensions.transportEncodingUtils
 import org.fossify.messages.interfaces.ShoutBuffersDao
+import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutsDao
 import org.gisa.shout.models.Shout
 import org.gisa.shout.models.ShoutMessageBuffer
+import org.gisa.shout.models.ShoutMessageSegment
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.utils.codec.TransportEncodingUtils
 
@@ -22,12 +25,16 @@ class ThreadActivityViewModel: ViewModel() {
     var shoutSessionsDb: ShoutSessionsDao? = null
     var shoutsDb: ShoutsDao? = null
     var buffersDb: ShoutBuffersDao? = null
+    var partsDb: ShoutMessageSegmentsDao? = null
 
     var sessionId: ShoutSessionId? = null
     var transportEncodingUtils: TransportEncodingUtils? = null
 
-    var shouts = MutableStateFlow<List<Shout>>(emptyList())
-    var incomingBuffers = MutableStateFlow<List<ShoutMessageBuffer>>(emptyList())
+    val shouts = MutableStateFlow<List<Shout>>(emptyList())
+
+    val incomingSegments = MutableStateFlow<List<ShoutMessageSegment>>(emptyList())
+    val buffersForUI = MutableStateFlow<List<ShoutMessageBuffer>>(emptyList())
+
     var address: String? = null
 
     fun setup(phoneNumber: String, context: Context) {
@@ -35,6 +42,7 @@ class ThreadActivityViewModel: ViewModel() {
         shoutsDb = context.shoutsDB
         buffersDb = context.shoutBuffersDb
         transportEncodingUtils = context.transportEncodingUtils
+        partsDb = context.shoutMessageSegmentsDb
 
         viewModelScope.launch(Dispatchers.IO) {
             address = phoneNumber
@@ -54,8 +62,12 @@ class ThreadActivityViewModel: ViewModel() {
     private suspend fun observeBuffers() {
         require(address != null) { "Need phone number to observe incoming sequences" }
 
-        buffersDb!!.watchBuffers(address!!).collect { updatedBuffers ->
-            incomingBuffers.value = updatedBuffers
+        address?.also {
+            partsDb!!.watchAllSegmentsForPhoneNumber(address!!).collect { updatedSegments ->
+                val latestBuffers = buffersDb!!.getBuffers(address!!)
+                buffersForUI.value = latestBuffers
+                incomingSegments.value = updatedSegments
+            }
         }
     }
 

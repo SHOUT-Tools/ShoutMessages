@@ -48,7 +48,7 @@ class ShoutMessageSegment(
     @ColumnInfo(name = "direction")
     val direction: Int = 0, // 0 is incoming, 1 is outgoing
 
-    @ColumnInfo(name = "phoneNumber")
+    @ColumnInfo(name = "phone_number")
     val phoneNumber: String,
 
     ) {

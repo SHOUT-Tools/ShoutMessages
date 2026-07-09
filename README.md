@@ -15,15 +15,18 @@ After an initial invitation, the parties exchange public keys over SMS. At the e
 Along the way there is an internal check to make sure that the public key promises what the inviter has promised. And each public key arrives with a session nonce.
 
 
-## The Transport Layer 
+## How Shout Works
 
-Shout delivers encrypted payloads of text and images (and will eventually be able to send any file attachment). Although a text message may only require just one encrypted SMS message, images and other attachments are chunked into multiple SMS messages. At the other end these message parts are reassembled into a single sequence before decryption happens.
+Shout turns SMS into a channel for encrypted payloads of text and images (and any other file types we might support in the future.) For a short chat message, this only requires one or two SMS messages. For small image files, it might take a sequence of between 12 and 40 messages.
 
-Each chunk of encrypted data is prepended by Shout transport protocol information. These bytes are roughly in this format:
+At the other end, after receiving the last chunk of the series, the phone reassembles the segments back into a single blob of data. This blob payload is a package offering the recipient both encrypted data and one of the keys needed by the system that encrypted it, to keep the Signal-style double ratchet advancing to the next step. (That key is why even a short chat message takes up a few more characters.)
 
-Continuing or terminating: One character indicating whether this is the last chunk in the sequence, completing the original message, or whether the receiver should expect more chunks to arrive soon.
-Buffer ID: A hex number identifying what the original message is that this chunk belongs to
-Index ID: A hex number indicating what index this chunk is in the sequence.
+Before the app can decrypt, it needs to inspect each arriving segment, which comes with metadata letting us know what order to reassemble things and what chunk belongs with which message. This information is provided by a prefix offering a few different bytes:
+
+* A Shout message signature
+* A byte with bits that tell us whether we have reached the end of the chunks or should wait for more
+* Buffer ID (what message does this part belong to?)
+* Index ID (what number is this part in the sequence?)
 
 That is then followed by the payload. The payload is decrypted and inserted into a DB. 
 

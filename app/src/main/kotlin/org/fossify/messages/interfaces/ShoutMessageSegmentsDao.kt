@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
 import org.gisa.shout.models.ShoutMessageSegment
 import org.gisa.shout.utils.codec.BufferId
 import org.gisa.shout.utils.codec.MessageId
@@ -13,19 +14,19 @@ interface ShoutMessageSegmentsDao {
     @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
     suspend fun insertOrUpdate(messagePart: ShoutMessageSegment): Long?
 
-    @Query("SELECT * FROM message_segments WHERE message_id =:messageId AND direction = 0 AND phoneNumber = :phoneNumber ORDER BY segment_index ASC")
+    @Query("SELECT * FROM message_segments WHERE message_id =:messageId AND direction = 0 AND phone_number = :phoneNumber ORDER BY segment_index ASC")
     suspend fun getIncomingMessageSegments(messageId: MessageId, phoneNumber: String): List<ShoutMessageSegment>
 
     @Query("SELECT * FROM message_segments WHERE message_Id =:messageId AND direction = 1 ORDER BY segment_index ASC")
     suspend fun getOutgoingMessageSegments(messageId: MessageId): List<ShoutMessageSegment>
 
-    @Query("SELECT * FROM message_segments WHERE message_Id =:messageId AND direction = 0 AND segment_index =:index AND phoneNumber = :phoneNumber")
+    @Query("SELECT * FROM message_segments WHERE message_Id =:messageId AND direction = 0 AND segment_index =:index AND phone_number = :phoneNumber")
     suspend fun getIncomingMessageSegment(messageId: MessageId, index: Int, phoneNumber: String): ShoutMessageSegment?
 
     @Query("SELECT * FROM message_segments WHERE message_Id =:messageId AND direction = 1 AND segment_index =:index")
     suspend fun getOutgoingMessageSegment(messageId: MessageId, index: Int): ShoutMessageSegment?
 
-    @Query("DELETE FROM message_segments WHERE message_Id =:messageId AND direction = 0 AND phoneNumber =:phoneNumber")
+    @Query("DELETE FROM message_segments WHERE message_Id =:messageId AND direction = 0 AND phone_number =:phoneNumber")
     suspend fun deleteIncomingMessageSegments(messageId: MessageId, phoneNumber: String)
 
     @Query("SELECT * from message_segments WHERE message_Id =:messageId AND segment_index IN(:indices) AND direction = 1")
@@ -33,6 +34,9 @@ interface ShoutMessageSegmentsDao {
 
     @Query("SELECT * from message_segments WHERE buffer_id=:bufferId")
     suspend fun getAllSegmentsForSequence(bufferId: BufferId): List<ShoutMessageSegment>
+
+    @Query("SELECT * from message_segments WHERE phone_number=:phoneNumber")
+    suspend fun watchAllSegmentsForPhoneNumber(phoneNumber: String): Flow<List<ShoutMessageSegment>>
 
     @Query("SELECT * from message_segments")
     suspend fun getAllMessageSegments(): List<ShoutMessageSegment>
