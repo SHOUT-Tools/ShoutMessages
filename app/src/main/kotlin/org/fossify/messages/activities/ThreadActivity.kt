@@ -1472,6 +1472,12 @@ class ThreadActivity : SimpleActivity() {
                 items.add(ThreadItem.ThreadIncomingPlaceholder(it.id, it.numTotalParts, it.numTotalParts))
             }
         }
+
+        viewModel.outgoingSMSState.value?.also {
+            items.add(ThreadItem.ThreadOutgoingPlaceholder(it.messageId, it.numPartsSent, it.numTotalParts))
+        }
+
+
         return items
     }
 
@@ -1752,7 +1758,6 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-
     private fun sendImmediateMessage(text: String, subscriptionId: Int) {
         if (isPotentiallyALargeSMSBurst) {
             showSMSBurstWarning(text, subscriptionId)
@@ -1775,7 +1780,7 @@ class ThreadActivity : SimpleActivity() {
 
                 withContext(Dispatchers.IO) {
                     outgoingShoutUtils.sendMessageNormallyOrViaShout(
-                        text, addresses.toSet(), subscriptionId, attachments, messageToResend, shouldUserSendAsShout()
+                        text, addresses.toSet(), subscriptionId, attachments, messageToResend, shouldUserSendAsShout(), viewModel.outgoingSMSState
                     )
                 }
 

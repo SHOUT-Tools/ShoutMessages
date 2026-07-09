@@ -19,6 +19,7 @@ import org.gisa.shout.models.Shout
 import org.gisa.shout.models.ShoutMessageBuffer
 import org.gisa.shout.models.ShoutMessageSegment
 import org.gisa.shout.models.ShoutSessionId
+import org.gisa.shout.utils.codec.MessageId
 import org.gisa.shout.utils.codec.TransportEncodingUtils
 
 class ThreadActivityViewModel: ViewModel() {
@@ -34,6 +35,8 @@ class ThreadActivityViewModel: ViewModel() {
 
     val incomingSegments = MutableStateFlow<List<ShoutMessageSegment>>(emptyList())
     val buffersForUI = MutableStateFlow<List<ShoutMessageBuffer>>(emptyList())
+
+    val outgoingSMSState = MutableStateFlow<OutgoingSMSState?>(null)
 
     var address: String? = null
 
@@ -83,5 +86,8 @@ class ThreadActivityViewModel: ViewModel() {
 
     fun estimateNumTexts(byteArray: ByteArray): Int {
         return transportEncodingUtils!!.estimateNumTexts(byteArray)
+    }
+
+    class OutgoingSMSState(val messageId: Long, var numPartsSent: Int, val numTotalParts: Int) {
     }
 }

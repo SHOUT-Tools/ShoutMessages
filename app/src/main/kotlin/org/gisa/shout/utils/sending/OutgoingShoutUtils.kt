@@ -5,6 +5,8 @@ import android.provider.Telephony.Threads
 import android.util.Log
 import com.klinker.android.send_message.Settings
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import org.fossify.messages.activities.shout.ThreadActivityViewModel
 import org.fossify.messages.extensions.chatMessageUtils
 import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.loggingUtils
@@ -22,6 +24,7 @@ import org.fossify.messages.models.MessageAttachment
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.utils.codec.Ciphertext
 import org.gisa.shout.utils.content.handlers.ShoutSMSCategory
+import kotlin.time.Duration.Companion.milliseconds
 
 
 /**
@@ -46,7 +49,8 @@ class OutgoingShoutUtils(val context: Context) {
         subscriptionId: Int,
         attachments: List<Attachment>,
         messageId: Long? = null,
-        isShout: Boolean
+        isShout: Boolean,
+        uiOutgoingSMSState: MutableStateFlow<ThreadActivityViewModel.OutgoingSMSState>,
     ) {
 
         if (isShout) {
@@ -56,7 +60,8 @@ class OutgoingShoutUtils(val context: Context) {
                 subscriptionId,
                 attachments,
                 messageId,
-                ShoutSMSCategory.CONTENT_UNCOMPRESSED
+                ShoutSMSCategory.CONTENT_UNCOMPRESSED,
+                uiOutgoingSMSState
             )
         } else {
             context.sendMessageCompat(
@@ -75,7 +80,8 @@ class OutgoingShoutUtils(val context: Context) {
         subId: Int,
         attachments: List<Attachment>,
         messageId: Long? = null,
-        shoutSmsCategory: ShoutSMSCategory
+        shoutSmsCategory: ShoutSMSCategory,
+        numMessagesUIState: MutableStateFlow<ThreadActivityViewModel.OutgoingSMSState>
     ): ThreadId {
         val phoneNumber = addresses.first()
         val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
@@ -83,11 +89,18 @@ class OutgoingShoutUtils(val context: Context) {
 
         require(session.id != null) { "Session was missing the ID we needed for sending an encrypted message" }
 
+
         if (text.isNotEmpty()) {
             val textAsSMSParts = transportEncodingUtils.encodeAndEncryptText(
                 text,
                 shoutSmsCategory,
                 phoneNumber
+            )
+
+            numMessagesUIState.value = ThreadActivityViewModel.OutgoingSMSState(
+                messageId ?: 0,
+                0,
+                textAsSMSParts.count()
             )
 
             for (smsText in textAsSMSParts) {
@@ -98,6 +111,12 @@ class OutgoingShoutUtils(val context: Context) {
                     requireDeliveryReport = settings.deliveryReports,
                     messageId = messageId
                 )
+
+                if (textAsSMSParts.count() > 1) {
+                    delay(5000.milliseconds)
+                }
+
+                numMessagesUIState.value.numPartsSent += 1
             }
         }
 
