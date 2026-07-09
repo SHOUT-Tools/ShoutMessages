@@ -476,6 +476,11 @@ class ThreadActivity : SimpleActivity() {
                         refreshMessages()
                     }
                 }
+                launch {
+                    viewModel.outgoingSMSState.collect {
+                        refreshMessages()
+                    }
+                }
             }
         }
     }

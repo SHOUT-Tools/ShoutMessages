@@ -50,7 +50,7 @@ class OutgoingShoutUtils(val context: Context) {
         attachments: List<Attachment>,
         messageId: Long? = null,
         isShout: Boolean,
-        uiOutgoingSMSState: MutableStateFlow<ThreadActivityViewModel.OutgoingSMSState>,
+        uiOutgoingSMSState: MutableStateFlow<ThreadActivityViewModel.OutgoingSMSState?>,
     ) {
 
         if (isShout) {
@@ -81,7 +81,7 @@ class OutgoingShoutUtils(val context: Context) {
         attachments: List<Attachment>,
         messageId: Long? = null,
         shoutSmsCategory: ShoutSMSCategory,
-        numMessagesUIState: MutableStateFlow<ThreadActivityViewModel.OutgoingSMSState>
+        numMessagesUIState: MutableStateFlow<ThreadActivityViewModel.OutgoingSMSState?>
     ): ThreadId {
         val phoneNumber = addresses.first()
         val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
@@ -116,8 +116,15 @@ class OutgoingShoutUtils(val context: Context) {
                     delay(5000.milliseconds)
                 }
 
-                numMessagesUIState.value.numPartsSent += 1
+                numMessagesUIState.value?.also {
+                    it.numPartsSent += 1
+                    if (it.numPartsSent == it.numTotalParts) {
+                        numMessagesUIState.value = null
+                    }
+                }
+
             }
+
         }
 
         val threadId = Threads.getOrCreateThreadId(context, phoneNumber)

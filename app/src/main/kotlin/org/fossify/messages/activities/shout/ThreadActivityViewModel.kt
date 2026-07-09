@@ -88,6 +88,6 @@ class ThreadActivityViewModel: ViewModel() {
         return transportEncodingUtils!!.estimateNumTexts(byteArray)
     }
 
-    class OutgoingSMSState(val messageId: Long, var numPartsSent: Int, val numTotalParts: Int) {
-    }
+    class OutgoingSMSState(val messageId: Long, var numPartsSent: Int, val numTotalParts: Int)
+
 }
