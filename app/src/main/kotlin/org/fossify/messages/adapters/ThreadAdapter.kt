@@ -598,7 +598,8 @@ class ThreadAdapter(
 
     private fun setupThreadOutgoingPlaceholder(view: View, numPartsSent: Int, numPartsTotal: Int) {
         ItemThreadOutgoingBinding.bind(view).apply {
-            progress.progress = numPartsSent / numPartsTotal
+            progress.progress = (numPartsSent / numPartsTotal) * 100
+            label.text = "$numPartsSent / $numPartsTotal"
         }
     }
 

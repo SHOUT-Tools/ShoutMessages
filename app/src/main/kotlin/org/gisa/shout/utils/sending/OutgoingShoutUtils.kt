@@ -32,6 +32,8 @@ import kotlin.time.Duration.Companion.milliseconds
  *
  */
 
+typealias UIStateForOutgoingSMS = MutableStateFlow<ThreadActivityViewModel.OutgoingSmsUiState?>
+
 class OutgoingShoutUtils(val context: Context) {
     val transportEncodingUtils by lazy { context.transportEncodingUtils }
     val messagingUtils by lazy { context.messagingUtils }
@@ -50,7 +52,7 @@ class OutgoingShoutUtils(val context: Context) {
         attachments: List<Attachment>,
         messageId: Long? = null,
         isShout: Boolean,
-        uiOutgoingSMSState: MutableStateFlow<ThreadActivityViewModel.OutgoingSMSState?>,
+        uiOutgoingSMSState: UIStateForOutgoingSMS,
     ) {
 
         if (isShout) {
@@ -81,7 +83,7 @@ class OutgoingShoutUtils(val context: Context) {
         attachments: List<Attachment>,
         messageId: Long? = null,
         shoutSmsCategory: ShoutSMSCategory,
-        numMessagesUIState: MutableStateFlow<ThreadActivityViewModel.OutgoingSMSState?>
+        uiState: UIStateForOutgoingSMS
     ): ThreadId {
         val phoneNumber = addresses.first()
         val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
@@ -97,12 +99,6 @@ class OutgoingShoutUtils(val context: Context) {
                 phoneNumber
             )
 
-            numMessagesUIState.value = ThreadActivityViewModel.OutgoingSMSState(
-                messageId ?: 0,
-                0,
-                textAsSMSParts.count()
-            )
-
             for (smsText in textAsSMSParts) {
                 messagingUtils.sendSmsMessage(
                     text = smsText,
@@ -116,11 +112,11 @@ class OutgoingShoutUtils(val context: Context) {
                     delay(5000.milliseconds)
                 }
 
-                numMessagesUIState.value?.also {
+                uiState.value?.also {
                     it.numPartsSent += 1
                     if (it.numPartsSent == it.numTotalParts) {
                         delay(2000.milliseconds)
-                        numMessagesUIState.value = null
+                        uiState.value = null
                     }
                 }
             }
@@ -130,7 +126,7 @@ class OutgoingShoutUtils(val context: Context) {
         val threadId = Threads.getOrCreateThreadId(context, phoneNumber)
 
         if (attachments.isNotEmpty()) {
-            sendAttachmentsAsSMSParts(text, threadId, addresses, subId, attachments)
+            sendAttachmentsAsSMSParts(text, threadId, addresses, subId, attachments, messageId, uiState)
         }
 
         if (text.isNotEmpty()) {
@@ -170,6 +166,20 @@ class OutgoingShoutUtils(val context: Context) {
     }
 
 
+    private fun updateProgressUI(messageId: Int?, numPartsSent: Int, numTotalParts: Int,
+                                 uiState: UIStateForOutgoingSMS
+    ) {
+        uiState.value = ThreadActivityViewModel.OutgoingSmsUiState(
+            messageId?.toLong() ?: 0,
+            numPartsSent,
+            numTotalParts
+        )
+    }
+
+    private fun clearProgressUI(uiState: UIStateForOutgoingSMS) {
+        uiState.value = null
+    }
+
 
     suspend fun sendAttachmentsAsSMSParts(
         text: String,
@@ -177,7 +187,8 @@ class OutgoingShoutUtils(val context: Context) {
         addresses: Set<String>,
         subId: Int,
         attachments: List<Attachment>,
-        messageId: Long? = null
+        messageId: Long? = null,
+        uiState: UIStateForOutgoingSMS
     ) {
 
         try {
@@ -187,21 +198,31 @@ class OutgoingShoutUtils(val context: Context) {
             context.contentResolver.openInputStream(uri)?.use {
                 val bytes = it.readBytes()
 
-                val shoutTextsEncodingAttachment = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, addresses.first())
+                val smsChunks = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, addresses.first())
 
-                val phoneNumber = addresses.toList().first()
-                showLargeShoutProgressMessage(shoutTextsEncodingAttachment.count(), threadId, phoneNumber)
+                var numPartsSent = 0
+                val numTotalParts = smsChunks.count()
 
-                for (text in shoutTextsEncodingAttachment) {
+                for (text in smsChunks) {
+                    updateProgressUI(
+                        messageId?.toInt(),
+                        numPartsSent,
+                        numTotalParts,
+                        uiState
+                    )
                     messagingUtils.sendSmsMessage(
                         text = text,
                         addresses = addresses.toSet(),
-                        subId = subId, // TODO: Or settings.subscriptionId?
+                        subId = subId,
                         requireDeliveryReport = settings.deliveryReports,
                         messageId = messageId
                     )
                     if (shouldSendChunksWithDelay) {
-                        delay(5000) // TODO: Replace with better queueing
+                        delay(5000.milliseconds)
+                    }
+                    numPartsSent += 1
+                    if (numPartsSent == numTotalParts) {
+                       clearProgressUI(uiState)
                     }
                 }
             }

@@ -477,7 +477,7 @@ class ThreadActivity : SimpleActivity() {
                     }
                 }
                 launch {
-                    viewModel.outgoingSMSState.collect {
+                    viewModel.outgoingSMSUIState.collect {
                         refreshMessages()
                     }
                 }
@@ -1472,13 +1472,13 @@ class ThreadActivity : SimpleActivity() {
 //            items.add(0, threadLoading)
         }
 
-        if (viewModel.buffersForUI.value.isNotEmpty()) {
-            viewModel.buffersForUI.value.forEach {
+        if (viewModel.incomingSMSUIState.value.isNotEmpty()) {
+            viewModel.incomingSMSUIState.value.forEach {
                 items.add(ThreadItem.ThreadIncomingPlaceholder(it.messageId, it.numPartsReceived, it.numTotalParts))
             }
         }
 
-        viewModel.outgoingSMSState.value?.also {
+        viewModel.outgoingSMSUIState.value?.also {
             items.add(ThreadItem.ThreadOutgoingPlaceholder(it.messageId, it.numPartsSent, it.numTotalParts))
         }
 
@@ -1785,7 +1785,7 @@ class ThreadActivity : SimpleActivity() {
 
                 withContext(Dispatchers.IO) {
                     outgoingShoutUtils.sendMessageNormallyOrViaShout(
-                        text, addresses.toSet(), subscriptionId, attachments, messageToResend, shouldUserSendAsShout(), viewModel.outgoingSMSState
+                        text, addresses.toSet(), subscriptionId, attachments, messageToResend, shouldUserSendAsShout(), viewModel.outgoingSMSUIState
                     )
                 }
 

@@ -16,10 +16,8 @@ import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutsDao
 import org.gisa.shout.models.Shout
-import org.gisa.shout.models.ShoutMessageBuffer
 import org.gisa.shout.models.ShoutMessageSegment
 import org.gisa.shout.models.ShoutSessionId
-import org.gisa.shout.utils.codec.MessageId
 import org.gisa.shout.utils.codec.TransportEncodingUtils
 
 class ThreadActivityViewModel: ViewModel() {
@@ -34,9 +32,9 @@ class ThreadActivityViewModel: ViewModel() {
     val shouts = MutableStateFlow<List<Shout>>(emptyList())
 
     val incomingSegments = MutableStateFlow<List<ShoutMessageSegment>>(emptyList())
-    val buffersForUI = MutableStateFlow<List<IncomingSMSState>>(emptyList())
+    val incomingSMSUIState = MutableStateFlow<List<IncomingSmsUiState>>(emptyList())
 
-    val outgoingSMSState = MutableStateFlow<OutgoingSMSState?>(null)
+    val outgoingSMSUIState = MutableStateFlow<OutgoingSmsUiState?>(null)
 
     var address: String? = null
 
@@ -69,7 +67,7 @@ class ThreadActivityViewModel: ViewModel() {
             partsDb!!.watchAllSegmentsForPhoneNumber(address!!).collect { updatedSegments ->
                 val latestBuffers = buffersDb!!.getBuffers(address!!)
 
-                val incomingSMSStates = latestBuffers.map { buffer ->
+                val incomingSmsUiStates = latestBuffers.map { buffer ->
                     val messageId = buffer.messageId
                     val numPartsReceived = updatedSegments
                         .filter { segment ->
@@ -77,14 +75,14 @@ class ThreadActivityViewModel: ViewModel() {
                         .distinct()
                         .count()
 
-                    IncomingSMSState(
+                    IncomingSmsUiState(
                         buffer.messageId.toLong(),
                         numPartsReceived,
                         null
                     )
                 }
 
-                buffersForUI.value = incomingSMSStates
+                incomingSMSUIState.value = incomingSmsUiStates
                 incomingSegments.value = updatedSegments
             }
         }
@@ -104,7 +102,7 @@ class ThreadActivityViewModel: ViewModel() {
         return transportEncodingUtils!!.estimateNumTexts(byteArray)
     }
 
-    class OutgoingSMSState(val messageId: Long, var numPartsSent: Int, val numTotalParts: Int)
-    class IncomingSMSState(val messageId: Long, var numPartsReceived: Int, val numTotalParts: Int?)
+    class OutgoingSmsUiState(val messageId: Long, var numPartsSent: Int, val numTotalParts: Int)
+    class IncomingSmsUiState(val messageId: Long, var numPartsReceived: Int, val numTotalParts: Int?)
 
 }
