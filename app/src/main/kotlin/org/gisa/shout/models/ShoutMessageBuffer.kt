@@ -19,17 +19,11 @@ data class ShoutMessageBuffer(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     @ColumnInfo("message_id") var messageId: MessageId,
     @ColumnInfo(name="phone_number") var phoneNumber: String,
-    @ColumnInfo("conclusion_index") var conclusionIndex: Int? = null,
     @ColumnInfo(name = "time_created_ms") val createdAtMs: Long = Timestamp.inMs(),
     @ColumnInfo(name = "time_we_last_received_part_ms") var latestPartReceivedMs: Long = Timestamp.inMs(),
     @ColumnInfo(name = "time_we_first_requested_resend_ms") var timeFirstRequestedResend: Long? = null,
     @ColumnInfo(name = "time_we_last_requested_resend_ms") var timeMostRecentResendRequest: Long? = null
 ) {
-
-    val hasConcluded: Boolean
-        get() {
-            return conclusionIndex != null
-        }
 
     val startedTooLongAgo: Boolean
         get() {
@@ -43,7 +37,6 @@ data class ShoutMessageBuffer(
             return secondsSinceUpdate > UPDATED_TOO_MANY_SECONDS_AGO
         }
 
-    // For throttling
     val handledResendRequestTooRecently: Boolean
         get() {
             timeMostRecentResendRequest?.also {
