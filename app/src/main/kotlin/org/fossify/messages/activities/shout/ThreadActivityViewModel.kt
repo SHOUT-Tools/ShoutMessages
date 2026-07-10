@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.sessionsDb
@@ -19,6 +20,8 @@ import org.gisa.shout.models.Shout
 import org.gisa.shout.models.ShoutMessageSegment
 import org.gisa.shout.models.ShoutSessionId
 import org.gisa.shout.utils.codec.TransportEncodingUtils
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 class ThreadActivityViewModel: ViewModel() {
     var shoutSessionsDb: ShoutSessionsDao? = null
@@ -37,6 +40,8 @@ class ThreadActivityViewModel: ViewModel() {
     val outgoingSMSUIState = MutableStateFlow<OutgoingSmsUiState?>(null)
 
     var address: String? = null
+
+    val smsDelay = 5.seconds
 
     fun setup(phoneNumber: String, context: Context) {
         shoutSessionsDb = context.sessionsDb
@@ -102,7 +107,27 @@ class ThreadActivityViewModel: ViewModel() {
         return transportEncodingUtils!!.estimateNumTexts(byteArray)
     }
 
-    class OutgoingSmsUiState(val messageId: Long, var numPartsSent: Int, val numTotalParts: Int)
+    suspend fun queueLargeSMSSequenceForDelivery(texts: List<String>, phoneNumber: String) {
+        var numSent = 0
+        val total = texts.count()
+
+        texts.forEach {
+            // send
+            outgoingSMSUIState.value = OutgoingSmsUiState(numSent, total)
+            delay(smsDelay)
+            numSent += 1
+            if (numSent == total) {
+                outgoingSMSUIState.value = null
+                insertNewShoutForSentAttachment()
+            }
+        }
+    }
+
+    private fun insertNewShoutForSentAttachment() {
+        
+    }
+
+    class OutgoingSmsUiState(var numPartsSent: Int, val numTotalParts: Int)
     class IncomingSmsUiState(val messageId: Long, var numPartsReceived: Int, val numTotalParts: Int?)
 
 }

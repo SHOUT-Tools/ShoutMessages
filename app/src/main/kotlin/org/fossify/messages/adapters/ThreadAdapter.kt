@@ -54,6 +54,7 @@ import org.fossify.messages.models.Attachment
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.ThreadItem
 import org.fossify.messages.models.ThreadItem.*
+import androidx.core.graphics.drawable.toDrawable
 
 class ThreadAdapter(
     activity: SimpleActivity,
@@ -354,7 +355,7 @@ class ThreadAdapter(
 
             if (!activity.isFinishing && !activity.isDestroyed) {
                 val contactLetterIcon = SimpleContactsHelper(activity).getContactLetterIcon(message.senderName)
-                val placeholder = BitmapDrawable(activity.resources, contactLetterIcon)
+                val placeholder = contactLetterIcon.toDrawable(activity.resources)
 
                 val options = RequestOptions()
                     .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
@@ -599,7 +600,7 @@ class ThreadAdapter(
     private fun setupThreadOutgoingPlaceholder(view: View, numPartsSent: Int, numPartsTotal: Int) {
         ItemThreadOutgoingBinding.bind(view).apply {
             progress.progress = (numPartsSent / numPartsTotal) * 100
-            label.text = "$numPartsSent / $numPartsTotal"
+            label.text = "$numPartsSent / $numPartsTotal SMS texts sent"
         }
     }
 

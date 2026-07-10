@@ -1774,7 +1774,6 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun proceedWithSendingImmediateMessage(text: String, subscriptionId: Int) {
-
         lifecycleScope.launch {
 
             val addresses = participants.getAddresses()

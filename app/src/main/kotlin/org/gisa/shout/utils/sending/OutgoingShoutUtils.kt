@@ -2,7 +2,6 @@ package org.gisa.shout.services.sending
 
 import android.content.Context
 import android.provider.Telephony.Threads
-import android.util.Log
 import com.klinker.android.send_message.Settings
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,6 +31,7 @@ import kotlin.time.Duration.Companion.milliseconds
  *
  */
 
+typealias QueueHandle = (List<String>, String) -> Unit
 typealias UIStateForOutgoingSMS = MutableStateFlow<ThreadActivityViewModel.OutgoingSmsUiState?>
 
 class OutgoingShoutUtils(val context: Context) {
@@ -43,8 +43,6 @@ class OutgoingShoutUtils(val context: Context) {
     val settings by lazy { context.getSendMessageSettings() }
     val loggingUtils = context.loggingUtils
 
-    val shouldSendChunksWithDelay = false
-
     suspend fun sendMessageNormallyOrViaShout(
         text: String,
         addresses: Set<String>,
@@ -52,7 +50,7 @@ class OutgoingShoutUtils(val context: Context) {
         attachments: List<Attachment>,
         messageId: Long? = null,
         isShout: Boolean,
-        uiOutgoingSMSState: UIStateForOutgoingSMS,
+        queueHandle: QueueHandle,
     ) {
 
         if (isShout) {
@@ -63,7 +61,7 @@ class OutgoingShoutUtils(val context: Context) {
                 attachments,
                 messageId,
                 ShoutSMSCategory.CONTENT_UNCOMPRESSED,
-                uiOutgoingSMSState
+                queueHandle
             )
         } else {
             context.sendMessageCompat(
@@ -83,14 +81,13 @@ class OutgoingShoutUtils(val context: Context) {
         attachments: List<Attachment>,
         messageId: Long? = null,
         shoutSmsCategory: ShoutSMSCategory,
-        uiState: UIStateForOutgoingSMS
+        queueHandle: QueueHandle
     ): ThreadId {
         val phoneNumber = addresses.first()
         val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
             ?: throw Error("Could not get session for outgoing shout message with phone number ${phoneNumber}.")
 
         require(session.id != null) { "Session was missing the ID we needed for sending an encrypted message" }
-
 
         if (text.isNotEmpty()) {
             val textAsSMSParts = transportEncodingUtils.encodeAndEncryptText(
@@ -111,22 +108,14 @@ class OutgoingShoutUtils(val context: Context) {
                 if (textAsSMSParts.count() > 1) {
                     delay(5000.milliseconds)
                 }
-
-                uiState.value?.also {
-                    it.numPartsSent += 1
-                    if (it.numPartsSent == it.numTotalParts) {
-                        delay(2000.milliseconds)
-                        uiState.value = null
-                    }
-                }
             }
-
         }
 
         val threadId = Threads.getOrCreateThreadId(context, phoneNumber)
 
         if (attachments.isNotEmpty()) {
-            sendAttachmentsAsSMSParts(text, threadId, addresses, subId, attachments, messageId, uiState)
+            queueAttachmentsForSMSChunking(text,
+                phoneNumber, subId, attachments,  messageId, queueHandle)
         }
 
         if (text.isNotEmpty()) {
@@ -181,53 +170,24 @@ class OutgoingShoutUtils(val context: Context) {
     }
 
 
-    suspend fun sendAttachmentsAsSMSParts(
+    suspend fun queueAttachmentsForSMSChunking(
         text: String,
-        threadId: ThreadId,
-        addresses: Set<String>,
+        phoneNumber: String,
         subId: Int,
         attachments: List<Attachment>,
         messageId: Long? = null,
-        uiState: UIStateForOutgoingSMS
+        queueSMSforSending: QueueHandle
     ) {
 
         try {
             val attachment = attachments[0]
-
             val uri = attachment.getUri()
             context.contentResolver.openInputStream(uri)?.use {
                 val bytes = it.readBytes()
-
-                val smsChunks = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, addresses.first())
-
-                var numPartsSent = 0
-                val numTotalParts = smsChunks.count()
-
-                for (text in smsChunks) {
-                    updateProgressUI(
-                        messageId?.toInt(),
-                        numPartsSent,
-                        numTotalParts,
-                        uiState
-                    )
-                    messagingUtils.sendSmsMessage(
-                        text = text,
-                        addresses = addresses.toSet(),
-                        subId = subId,
-                        requireDeliveryReport = settings.deliveryReports,
-                        messageId = messageId
-                    )
-                    if (shouldSendChunksWithDelay) {
-                        delay(5000.milliseconds)
-                    }
-                    numPartsSent += 1
-                    if (numPartsSent == numTotalParts) {
-                       clearProgressUI(uiState)
-                    }
-                }
+                val smsChunks = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, phoneNumber)
+                queueSMSforSending(smsChunks, phoneNumber)
             }
         } catch (e: Exception) {
-            Log.d("SHOUT", e.message!!)
             throw e
         }
     }

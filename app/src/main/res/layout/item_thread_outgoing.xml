@@ -3,22 +3,25 @@
 <LinearLayout
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    xmlns:tools="http://schemas.android.com/tools"
     android:orientation="horizontal"
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
->
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <com.google.android.material.progressindicator.LinearProgressIndicator
         android:id="@+id/progress"
         android:indeterminate="false"
         app:indicatorColor="?attr/colorPrimary"
         android:layout_height="wrap_content"
-        android:layout_width="match_parent"
+        android:layout_width="100dp"
         android:paddingVertical="5dp"
+        app:trackColor="?attr/colorSurfaceVariant"
+        tools:progress = "60"
     />
 
     <TextView
         android:id="@+id/label"
+        android:text="Sending file..."
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:padding="5dp"
