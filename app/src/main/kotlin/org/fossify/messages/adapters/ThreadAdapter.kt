@@ -147,8 +147,8 @@ class ThreadAdapter(
                 is ThreadError -> setupThreadError(itemView)
                 is ThreadSent -> setupThreadSuccess(itemView, item.delivered)
                 is ThreadSending -> setupThreadSending(itemView)
-                is ThreadIncomingPlaceholder -> setupThreadIncomingPlaceholder(itemView, item.numPartsReceived)
-                is ThreadOutgoingPlaceholder -> setupThreadOutgoingPlaceholder(itemView)
+                is ThreadIncomingPlaceholder -> setupThreadIncomingPlaceholder(itemView, item.numPartsReceived, null)
+                is ThreadOutgoingPlaceholder -> setupThreadOutgoingPlaceholder(itemView, item.numPartsSent, item.numPartsTotal)
                 is Message -> setupView(holder, itemView, item)
             }
         }
@@ -588,16 +588,18 @@ class ThreadAdapter(
         }
     }
 
-    private fun setupThreadIncomingPlaceholder(view: View, numPartsReceived: Int?) {
+    private fun setupThreadIncomingPlaceholder(view: View, numPartsReceived: Int?, numPartsTotal: Int?) {
         ItemThreadIncomingBinding.bind(view).apply {
             numPartsReceived?.also {
-                threadIncomingSequence.text = "$numPartsReceived parts received."
+                tvIncoming.text = "Large message arriving, $numPartsReceived parts received."
             }
         }
     }
 
-    private fun setupThreadOutgoingPlaceholder(view: View) {
-        val binding = ItemThreadOutgoingBinding.bind(view)
+    private fun setupThreadOutgoingPlaceholder(view: View, numPartsSent: Int, numPartsTotal: Int) {
+        ItemThreadOutgoingBinding.bind(view).apply {
+            progress.progress = numPartsSent / numPartsTotal
+        }
     }
 
     private fun setupThreadLoading(view: View) {
