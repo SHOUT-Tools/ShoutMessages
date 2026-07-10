@@ -104,10 +104,6 @@ class OutgoingShoutUtils(val context: Context) {
                     requireDeliveryReport = settings.deliveryReports,
                     messageId = messageId
                 )
-
-                if (textAsSMSParts.count() > 1) {
-                    delay(5000.milliseconds)
-                }
             }
         }
 
@@ -127,11 +123,9 @@ class OutgoingShoutUtils(val context: Context) {
             )
         }
 
-        return threadId ?: 0        // TODO: Deprecate need for threadId
+        return threadId ?: 0
     }
 
-
-    // If a Shout conversation has just started we may need to retrieve this
 
     suspend fun insertNewShoutForSentChatMessage(text: String, standardizedPhoneNumber: String, session: ShoutSession, attachments: List<Attachment>? = null) {
 
@@ -153,22 +147,6 @@ class OutgoingShoutUtils(val context: Context) {
             context = context)
         chatMessageUtils.updateDbWithNewShout(newShout) // So that the snippet updates too
     }
-
-
-    private fun updateProgressUI(messageId: Int?, numPartsSent: Int, numTotalParts: Int,
-                                 uiState: UIStateForOutgoingSMS
-    ) {
-        uiState.value = ThreadActivityViewModel.OutgoingSmsUiState(
-            messageId?.toLong() ?: 0,
-            numPartsSent,
-            numTotalParts
-        )
-    }
-
-    private fun clearProgressUI(uiState: UIStateForOutgoingSMS) {
-        uiState.value = null
-    }
-
 
     suspend fun queueAttachmentsForSMSChunking(
         text: String,

@@ -7,6 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import org.fossify.messages.extensions.messagingUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutBuffersDb
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
@@ -16,6 +17,8 @@ import org.fossify.messages.interfaces.ShoutBuffersDao
 import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutsDao
+import org.fossify.messages.messaging.MessagingUtils
+import org.fossify.messages.messaging.getSendMessageSettings
 import org.gisa.shout.models.Shout
 import org.gisa.shout.models.ShoutMessageSegment
 import org.gisa.shout.models.ShoutSessionId
@@ -31,6 +34,7 @@ class ThreadActivityViewModel: ViewModel() {
 
     var sessionId: ShoutSessionId? = null
     var transportEncodingUtils: TransportEncodingUtils? = null
+    var messagingUtils: MessagingUtils? = null
 
     val shouts = MutableStateFlow<List<Shout>>(emptyList())
 
@@ -48,6 +52,7 @@ class ThreadActivityViewModel: ViewModel() {
         shoutsDb = context.shoutsDB
         buffersDb = context.shoutBuffersDb
         transportEncodingUtils = context.transportEncodingUtils
+        messagingUtils = context.messagingUtils
         partsDb = context.shoutMessageSegmentsDb
 
         viewModelScope.launch(Dispatchers.IO) {
@@ -107,13 +112,21 @@ class ThreadActivityViewModel: ViewModel() {
         return transportEncodingUtils!!.estimateNumTexts(byteArray)
     }
 
-    suspend fun queueLargeSMSSequenceForDelivery(texts: List<String>, phoneNumber: String) {
+    suspend fun queueLargeSMSSequenceForDelivery(texts: List<String>, phoneNumber: String, context: Context) {
         var numSent = 0
         val total = texts.count()
 
         texts.forEach {
-            // send
             outgoingSMSUIState.value = OutgoingSmsUiState(numSent, total)
+
+            messagingUtils!!.sendSmsMessage(
+                text = it,
+                addresses = setOf(phoneNumber),
+                subId = context.getSendMessageSettings().subscriptionId,
+                requireDeliveryReport = context.getSendMessageSettings().deliveryReports,
+                messageId = null
+            )
+
             delay(smsDelay)
             numSent += 1
             if (numSent == total) {
@@ -124,7 +137,7 @@ class ThreadActivityViewModel: ViewModel() {
     }
 
     private fun insertNewShoutForSentAttachment() {
-        
+
     }
 
     class OutgoingSmsUiState(var numPartsSent: Int, val numTotalParts: Int)
