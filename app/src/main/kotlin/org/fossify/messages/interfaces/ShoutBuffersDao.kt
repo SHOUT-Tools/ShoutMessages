@@ -8,7 +8,6 @@ import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 import org.gisa.shout.models.ShoutMessageBuffer
 import org.gisa.shout.models.ShoutSessionId
-import org.gisa.shout.utils.codec.BufferId
 import org.gisa.shout.utils.codec.MessageId
 
 @Dao
@@ -23,7 +22,7 @@ interface ShoutBuffersDao {
     suspend fun getBufferById(id: Long): ShoutMessageBuffer
 
     @Query("SELECT * FROM shout_buffers WHERE message_id=:messageId AND phone_number = :phoneNumber")
-    suspend fun getSequenceByMessageId(messageId: MessageId, phoneNumber: String): ShoutMessageBuffer?
+    suspend fun getBufferByMessageId(messageId: MessageId, phoneNumber: String): ShoutMessageBuffer?
 
     @Query("SELECT * FROM shout_buffers WHERE phone_number = :sessionId")
     fun getSequencesBySessionId(sessionId: ShoutSessionId): List<ShoutMessageBuffer>

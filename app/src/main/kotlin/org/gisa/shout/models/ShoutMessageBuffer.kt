@@ -11,6 +11,7 @@ import org.gisa.shout.utils.misc.Timestamp
 
 const val CREATED_TOO_MANY_SECONDS_AGO = 1000
 const val UPDATED_TOO_MANY_SECONDS_AGO = 120
+const val HANDLED_RESEND_TOO_RECENTLY = 60
 
 
 @Entity(tableName = "shout_buffers")
@@ -18,8 +19,6 @@ data class ShoutMessageBuffer(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     @ColumnInfo("message_id") var messageId: MessageId,
     @ColumnInfo(name="phone_number") var phoneNumber: String,
-    @ColumnInfo(name="num_total_parts") var numTotalParts: Int? = null,     // For UI placeholder
-    @ColumnInfo(name="num_parts_received") var numPartsReceived: Int = 1,   // For UI placeholder
     @ColumnInfo("conclusion_index") var conclusionIndex: Int? = null,
     @ColumnInfo(name = "time_created_ms") val createdAtMs: Long = Timestamp.inMs(),
     @ColumnInfo(name = "time_we_last_received_part_ms") var latestPartReceivedMs: Long = Timestamp.inMs(),
@@ -42,6 +41,16 @@ data class ShoutMessageBuffer(
         get() {
             val secondsSinceUpdate = Timestamp.inSeconds() - (latestPartReceivedMs / 1000L)
             return secondsSinceUpdate > UPDATED_TOO_MANY_SECONDS_AGO
+        }
+
+    // For throttling
+    val handledResendRequestTooRecently: Boolean
+        get() {
+            timeMostRecentResendRequest?.also {
+                val secondsSinceResend = Timestamp.inSeconds() - (it / 1000L)
+                return secondsSinceResend < HANDLED_RESEND_TOO_RECENTLY
+            }
+            return false
         }
 
     fun isDueForResendRequest(): Boolean {

@@ -2,6 +2,7 @@ package org.gisa.shout.utils.retry
 
 import android.content.Context
 import android.util.Base64
+import org.fossify.messages.extensions.buffersDb
 import org.fossify.messages.extensions.outgoingSmsQueueUtils
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import org.gisa.shout.utils.codec.MessageId
@@ -10,13 +11,14 @@ import org.gisa.shout.utils.sending.OutgoingTimeReleaseSmsSendUtils
 class ResendUtils(context: Context) {
 
     var segmentsDb = context.shoutMessageSegmentsDb
+    var buffersDb = context.buffersDb
     var outgoingSmsQueueUtils: OutgoingTimeReleaseSmsSendUtils = context.outgoingSmsQueueUtils
 
     suspend fun handleRequestForResend(smsText: String, phoneNumber: String) {
         val requestForDroppedParts = ResendRequest.fromSMSString(smsText)
-        
+        Ï
         if (requestForDroppedParts != null) {
-            selectDroppedPartsFromDbAndResend(requestForDroppedParts, phoneNumber)
+            resendDroppedPartsIfAppropriate(requestForDroppedParts, phoneNumber)
         }
     }
 
@@ -26,11 +28,27 @@ class ResendUtils(context: Context) {
     }
 
 
-    suspend fun selectDroppedPartsFromDbAndResend(resendRequest: ResendRequest, phoneNumber: String) {
+    suspend fun resendDroppedPartsIfAppropriate(resendRequest: ResendRequest, phoneNumber: String) {
+        if (!resendRequestIsValid(resendRequest)) { return }
+
         val smsTextsForResending = resendRequest.missingIndices.mapNotNull {
             segmentsDb.getIncomingMessageSegment(resendRequest.messageId, it, phoneNumber)?.content
         }
         outgoingSmsQueueUtils.queueTextsForSending(smsTextsForResending, phoneNumber)
+    }
+
+    private suspend fun resendRequestIsValid(resendRequest: ResendRequest): Boolean {
+        val buffer = buffersDb.getBufferById(resendRequest.messageId.toLong())
+        if (!buffer.hasConcluded) {
+            return false
+        }
+        if (buffer.handledResendRequestTooRecently) {
+            return false
+        }
+        return true
+
+        buffer.timeMostRecentResendRequest
+
     }
 }
 

@@ -93,7 +93,7 @@ class TransportDecodingUtils(private val context: Context) {
     private suspend fun assignBuffer(newSegment: ShoutMessageSegment): BufferId? {
         if (newSegment.isOneAndDone) { return null }
 
-        buffersDb.getSequenceByMessageId(newSegment.messageId, newSegment.phoneNumber)?.also {
+        buffersDb.getBufferByMessageId(newSegment.messageId, newSegment.phoneNumber)?.also {
             return it.id
         }
         insertBuffer(newSegment)?.also {
@@ -149,7 +149,6 @@ class TransportDecodingUtils(private val context: Context) {
 
         buffersDb.getBufferById(newSegment.bufferId!!).also {
             it.latestPartReceivedMs = Timestamp.inMs()
-            it.numPartsReceived += 1
 
             if (newSegment.concludesMessage) {
                 it.conclusionIndex = newSegment.index

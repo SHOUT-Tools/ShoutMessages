@@ -39,14 +39,13 @@ class IncompleteMessageTests {
     lateinit var resendUtils: ResendUtils
     lateinit var reassemblyUtils: ReassemblyUtils
     lateinit var segmentsDb: ShoutMessageSegmentsDao
-    lateinit var sequencesDb: ShoutBuffersDao
+    lateinit var buffersDb: ShoutBuffersDao
     lateinit var missingSegmentsUtils: MissingSegmentsUtils
     lateinit var transportDecodingUtils: TransportDecodingUtils
     lateinit var transportEncodingUtils: TransportEncodingUtils
 
     val ALICE_MESSAGE_IDENTIFIER_ID = 1
     var bufferId: BufferId? = null
-    val MISSING_SEGMENTS_INDICES = listOf(2, 4)
     val ALICE_PHONE = "+18056440275"
 
     val MISSING_PART_IDS = listOf(2, 4)
@@ -55,7 +54,7 @@ class IncompleteMessageTests {
     fun setup() {
         context = getInstrumentation().targetContext
         segmentsDb = context.shoutMessageSegmentsDb
-        sequencesDb = context.shoutBuffersDb
+        buffersDb = context.shoutBuffersDb
         missingSegmentsUtils = context.missingSegmentsUtils
         transportDecodingUtils = context.transportDecodingUtils
         transportEncodingUtils = context.transportEncodingUtils
@@ -74,7 +73,7 @@ class IncompleteMessageTests {
 
     private fun setupSequenceOnBobsPhone() = runTest {
         val newSequence = getSMSTextsDeliveringImage().first().toBuffer()
-        sequencesDb.insertOrUpdate(newSequence)
+        buffersDb.insertOrUpdate(newSequence)
         bufferId = newSequence.id
     }
 
@@ -143,19 +142,19 @@ class IncompleteMessageTests {
 
     @Test
     fun bobDecidesWhetherSequenceIsFreshEnough() = runTest {
-        val sequence = sequencesDb.getSequenceByMessageId(
+        val buffer = buffersDb.getBufferByMessageId(
             getMessageId(),
             phoneNumber = ALICE_PHONE
         )
-        Assert.assertNotNull(sequence)
-        Assert.assertTrue(!sequence!!.startedTooLongAgo)
-        Assert.assertTrue(!sequence!!.hasntUpdatedInTooLong)
-        Assert.assertTrue(!sequence.hasConcluded)
+        Assert.assertNotNull(buffer)
+        Assert.assertTrue(!buffer!!.startedTooLongAgo)
+        Assert.assertTrue(!buffer.hasntUpdatedInTooLong)
+        Assert.assertTrue(!buffer.hasConcluded)
     }
 
     @After
     fun teardown() = runTest {
-        sequencesDb.clear()
+        buffersDb.clear()
         segmentsDb.clear()
     }
 
