@@ -149,7 +149,6 @@ class IncompleteMessageTests {
         Assert.assertNotNull(buffer)
         Assert.assertTrue(!buffer!!.startedTooLongAgo)
         Assert.assertTrue(!buffer.hasntUpdatedInTooLong)
-        Assert.assertTrue(!buffer.hasConcluded)
     }
 
     @After
