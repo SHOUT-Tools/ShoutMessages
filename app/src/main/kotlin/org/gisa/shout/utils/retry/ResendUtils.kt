@@ -5,10 +5,11 @@ import android.util.Base64
 import org.fossify.messages.extensions.buffersDb
 import org.fossify.messages.extensions.outgoingSmsQueueUtils
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
+import org.gisa.shout.models.ShoutMessageBuffer
 import org.gisa.shout.utils.codec.MessageId
 import org.gisa.shout.utils.sending.OutgoingTimeReleaseSmsSendUtils
 
-class ResendUtils(context: Context) {
+class ResendUtils(val context: Context) {
 
     var segmentsDb = context.shoutMessageSegmentsDb
     var buffersDb = context.buffersDb
@@ -16,7 +17,7 @@ class ResendUtils(context: Context) {
 
     suspend fun handleRequestForResend(smsText: String, phoneNumber: String) {
         val requestForDroppedParts = ResendRequest.fromSMSString(smsText)
-        Ï
+
         if (requestForDroppedParts != null) {
             resendDroppedPartsIfAppropriate(requestForDroppedParts, phoneNumber)
         }
@@ -38,17 +39,11 @@ class ResendUtils(context: Context) {
     }
 
     private suspend fun resendRequestIsValid(resendRequest: ResendRequest): Boolean {
+        if (ShoutMessageBuffer.hasConcluded(resendRequest.messageId, context)) {
+            return false
+        }
         val buffer = buffersDb.getBufferById(resendRequest.messageId.toLong())
-        if (!buffer.hasConcluded) {
-            return false
-        }
-        if (buffer.handledResendRequestTooRecently) {
-            return false
-        }
-        return true
-
-        buffer.timeMostRecentResendRequest
-
+        return !buffer.handledResendRequestTooRecently
     }
 }
 

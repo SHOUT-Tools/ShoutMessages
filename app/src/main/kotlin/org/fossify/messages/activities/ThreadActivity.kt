@@ -1474,7 +1474,7 @@ class ThreadActivity : SimpleActivity() {
 
         if (viewModel.buffersForUI.value.isNotEmpty()) {
             viewModel.buffersForUI.value.forEach {
-                items.add(ThreadItem.ThreadIncomingPlaceholder(it.id, it.numTotalParts, it.numTotalParts))
+                items.add(ThreadItem.ThreadIncomingPlaceholder(it.messageId, it.numPartsReceived, it.numTotalParts))
             }
         }
 

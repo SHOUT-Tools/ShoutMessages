@@ -1,17 +1,13 @@
+package UI
+
 import android.content.Context
 import android.os.Build
 import android.telephony.SubscriptionManager
 import android.util.Log
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.action.ViewActions.click
-import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
-import androidx.test.espresso.action.ViewActions.replaceText
-import androidx.test.espresso.action.ViewActions.typeText
-import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.matcher.ViewMatchers.isClickable
-import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
-import androidx.test.espresso.matcher.ViewMatchers.withId
-import androidx.test.espresso.matcher.ViewMatchers.withText
+import androidx.test.espresso.Espresso
+import androidx.test.espresso.action.ViewActions
+import androidx.test.espresso.assertion.ViewAssertions
+import androidx.test.espresso.matcher.ViewMatchers
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
@@ -19,7 +15,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
-import junit.framework.TestCase.*
+import junit.framework.TestCase
 import org.fossify.messages.R
 import org.fossify.messages.activities.MainActivity
 import org.junit.Before
@@ -28,9 +24,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import kotlin.random.Random
 
-
 /**
- * Strongly advice starting the avds with deterministic numbers:
+ * Strongly advise starting the AVDs with deterministic numbers:
  * For example, an avd running SDK on Pixel_3a, and Pixel 4 would be started as -
  * emulator -avd Pixel_3a -phone-number 15555215554
  * emulator -avd Pixel_4 -phone-number 15555215556
@@ -95,7 +90,7 @@ class HandshakeUITests() {
             3000
         )
         if(securityDialog) {
-            onView(withText("OK, I understand")).perform(click())
+            Espresso.onView(ViewMatchers.withText("OK, I understand")).perform(ViewActions.click())
         }
     }
 
@@ -119,27 +114,28 @@ class HandshakeUITests() {
         val address = getEmulatorPhoneNumber(context)
 //        val address = addresses.filterNot{  myNumber == it }.first()
 
-        onView(withId(R.id.no_conversations_placeholder_2))
-            .perform(click())
-        onView(withId(R.id.new_conversation_address))
-            .perform(typeText(address), closeSoftKeyboard())
+        Espresso.onView(ViewMatchers.withId(R.id.no_conversations_placeholder_2))
+            .perform(ViewActions.click())
+        Espresso.onView(ViewMatchers.withId(R.id.new_conversation_address))
+            .perform(ViewActions.typeText(address), ViewActions.closeSoftKeyboard())
 
-        onView(withId(R.id.new_conversation_confirm))
-            .check(matches(isClickable()))
-            .perform(click())
+        Espresso.onView(ViewMatchers.withId(R.id.new_conversation_confirm))
+            .check(ViewAssertions.matches(ViewMatchers.isClickable()))
+            .perform(ViewActions.click())
 
-        onView(withText("Invite $address to a private chat."))
-            .check(matches(isDisplayed()))
+        Espresso.onView(ViewMatchers.withText("Invite $address to a private chat."))
+            .check(ViewAssertions.matches(ViewMatchers.isDisplayed()))
 
-        onView(withId(R.id.primary_button))
-            .check(matches(isDisplayed()))
-            .perform(click())
+        Espresso.onView(ViewMatchers.withId(R.id.primary_button))
+            .check(ViewAssertions.matches(ViewMatchers.isDisplayed()))
+            .perform(ViewActions.click())
 
-        onView(withText("Processing...")).check(matches(isDisplayed()))
-        onView(withText("You've started a secure chat with $address. Waiting for them to accept the invite."))
-            .check(matches(isDisplayed()))
+        Espresso.onView(ViewMatchers.withText("Processing..."))
+            .check(ViewAssertions.matches(ViewMatchers.isDisplayed()))
+        Espresso.onView(ViewMatchers.withText("You've started a secure chat with $address. Waiting for them to accept the invite."))
+            .check(ViewAssertions.matches(ViewMatchers.isDisplayed()))
 
-        assertTrue(hasInvitationNotification())
+        TestCase.assertTrue(hasInvitationNotification())
     }
 
 
@@ -156,9 +152,6 @@ class HandshakeUITests() {
      *
      * Allows running on any SDK version but for full simulations SDK <= 29 should be used.
      *
-     * Findings: ] is an extended ascii character and not part of the default ascii charsets used by SMS.
-     * The assumption here is for SDK <= 29 the messages get converted to unicode once an extended ascii character is present.
-     * Work around was to patch the handshake to use ascii '>' rather than ']' when in testing mode.
      *
      */
     @Test
@@ -168,25 +161,26 @@ class HandshakeUITests() {
 //        val address = addresses.filterNot{  myNumber == it }
 
         if(addresses.first() == myNumber) {
-            onView(withId(R.id.no_conversations_placeholder_2))
-                .perform(click())
-            onView(withId(R.id.new_conversation_address))
-                .perform(typeText(address), closeSoftKeyboard())
+            Espresso.onView(ViewMatchers.withId(R.id.no_conversations_placeholder_2))
+                .perform(ViewActions.click())
+            Espresso.onView(ViewMatchers.withId(R.id.new_conversation_address))
+                .perform(ViewActions.typeText(address), ViewActions.closeSoftKeyboard())
 
-            onView(withId(R.id.new_conversation_confirm))
-                .check(matches(isClickable()))
-                .perform(click())
+            Espresso.onView(ViewMatchers.withId(R.id.new_conversation_confirm))
+                .check(ViewAssertions.matches(ViewMatchers.isClickable()))
+                .perform(ViewActions.click())
 
-            onView(withText("Invite $address to a private chat."))
-                .check(matches(isDisplayed()))
+            Espresso.onView(ViewMatchers.withText("Invite $address to a private chat."))
+                .check(ViewAssertions.matches(ViewMatchers.isDisplayed()))
 
-            onView(withId(R.id.primary_button))
-                .check(matches(isDisplayed()))
-                .perform(click())
+            Espresso.onView(ViewMatchers.withId(R.id.primary_button))
+                .check(ViewAssertions.matches(ViewMatchers.isDisplayed()))
+                .perform(ViewActions.click())
 
-            onView(withText("Processing...")).check(matches(isDisplayed()))
-            onView(withText("You've started a secure chat with $address. Waiting for them to accept the invite."))
-                .check(matches(isDisplayed()))
+            Espresso.onView(ViewMatchers.withText("Processing..."))
+                .check(ViewAssertions.matches(ViewMatchers.isDisplayed()))
+            Espresso.onView(ViewMatchers.withText("You've started a secure chat with $address. Waiting for them to accept the invite."))
+                .check(ViewAssertions.matches(ViewMatchers.isDisplayed()))
 
             hasAcceptance()
         }
@@ -199,7 +193,7 @@ class HandshakeUITests() {
 
                 val acceptanceScreen = device.wait(
                     Until.findObject(By.textContains("Accept invitation")), notificationExpectedTimeout)
-                assertNotNull(acceptanceScreen)
+                TestCase.assertNotNull(acceptanceScreen)
                 acceptanceScreen.click()
 //                onView(withText("Accept Invite"))
 //                    .check(matches(isDisplayed()))
@@ -210,7 +204,7 @@ class HandshakeUITests() {
 
                 hasAcceptance()
             } else {
-                fail("Notification failed to come")
+                TestCase.fail("Notification failed to come")
             }
         }
     }
@@ -219,21 +213,21 @@ class HandshakeUITests() {
         val acceptanceScreenMatchingText = "They Match"
         val acceptanceScreen = device.wait(
             Until.findObject(By.textContains(acceptanceScreenMatchingText)), notificationExpectedTimeout)
-        assertNotNull(acceptanceScreen)
+        TestCase.assertNotNull(acceptanceScreen)
 
-        onView(withText(acceptanceScreenMatchingText))
-            .check(matches(isDisplayed()))
+        Espresso.onView(ViewMatchers.withText(acceptanceScreenMatchingText))
+            .check(ViewAssertions.matches(ViewMatchers.isDisplayed()))
     }
 
     @Test
     fun canSendDefaultsChatsTest() {
         val myNumber = getEmulatorPhoneNumber(context)
-        assertFalse(myNumber.isNullOrEmpty())
+        TestCase.assertFalse(myNumber.isNullOrEmpty())
 
         val stringAddress = addresses.filterNot { it == myNumber }
             .joinToString(";")
 
-        assertFalse(stringAddress.contains(myNumber!!))
+        TestCase.assertFalse(stringAddress.contains(myNumber!!))
 
         val min = 1.0
         val max = 10.0
@@ -248,24 +242,24 @@ class HandshakeUITests() {
         device.openNotification()
         val notification = device.wait(Until.findObject(By.pkg(packageName)), notificationExpectedTimeout)
         if(notification == null) {
-            fail("Failed to get notification")
+            TestCase.fail("Failed to get notification")
         }
 
         val notificationExpectedTitle = "+1555521555"
         val titleObject = device.wait(
             Until.findObject( By.textContains(notificationExpectedTitle)), notificationExpectedTimeout)
-        assertNotNull(titleObject)
+        TestCase.assertNotNull(titleObject)
 
         val bodyObject = device.wait(
             Until.findObject( By.textContains(notificationExpectedBody)), notificationExpectedTimeout)
-        assertNotNull(bodyObject)
+        TestCase.assertNotNull(bodyObject)
 
         val notificationAddress = titleObject?.text
-        assertNotNull(notificationAddress)
-        assertTrue(notificationAddress!!.contains(notificationExpectedTitle))
+        TestCase.assertNotNull(notificationAddress)
+        TestCase.assertTrue(notificationAddress!!.contains(notificationExpectedTitle))
 
         val notificationBody = bodyObject?.text
-        assertNotNull(notificationBody)
+        TestCase.assertNotNull(notificationBody)
 
         val whoAmIisAlice = randomNumber < notificationBody!!.split(" ")[1].toDouble()
         Log.d("HandshakeUITests", "Random number: $randomNumber, received $notificationBody, isAlice $whoAmIisAlice")
@@ -274,29 +268,29 @@ class HandshakeUITests() {
     }
 
     fun sendSimpleMessage(address: String, message: String) {
-        onView(withText("Default Chats"))
-            .check(matches(isDisplayed()))
-            .perform(click())
+        Espresso.onView(ViewMatchers.withText("Default Chats"))
+            .check(ViewAssertions.matches(ViewMatchers.isDisplayed()))
+            .perform(ViewActions.click())
 
-        onView(withId(R.id.conversations_fab))
-            .check(matches(isDisplayed()))
-            .perform(click())
+        Espresso.onView(ViewMatchers.withId(R.id.conversations_fab))
+            .check(ViewAssertions.matches(ViewMatchers.isDisplayed()))
+            .perform(ViewActions.click())
 
 
-        onView(withId(R.id.new_conversation_address))
-            .perform(replaceText(address), closeSoftKeyboard())
+        Espresso.onView(ViewMatchers.withId(R.id.new_conversation_address))
+            .perform(ViewActions.replaceText(address), ViewActions.closeSoftKeyboard())
 
-        onView(withId(R.id.new_conversation_confirm))
-            .check(matches(isClickable()))
-            .perform(click())
+        Espresso.onView(ViewMatchers.withId(R.id.new_conversation_confirm))
+            .check(ViewAssertions.matches(ViewMatchers.isClickable()))
+            .perform(ViewActions.click())
 
-        onView(withId(R.id.thread_type_message))
-            .check(matches(isClickable()))
-            .perform(replaceText(message), closeSoftKeyboard())
+        Espresso.onView(ViewMatchers.withId(R.id.thread_type_message))
+            .check(ViewAssertions.matches(ViewMatchers.isClickable()))
+            .perform(ViewActions.replaceText(message), ViewActions.closeSoftKeyboard())
 
-        onView(withId(R.id.thread_send_message))
-            .check(matches(isClickable()))
-            .perform(click())
+        Espresso.onView(ViewMatchers.withId(R.id.thread_send_message))
+            .check(ViewAssertions.matches(ViewMatchers.isClickable()))
+            .perform(ViewActions.click())
 
     }
 

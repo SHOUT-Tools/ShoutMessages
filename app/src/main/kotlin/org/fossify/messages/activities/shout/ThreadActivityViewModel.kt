@@ -34,7 +34,7 @@ class ThreadActivityViewModel: ViewModel() {
     val shouts = MutableStateFlow<List<Shout>>(emptyList())
 
     val incomingSegments = MutableStateFlow<List<ShoutMessageSegment>>(emptyList())
-    val buffersForUI = MutableStateFlow<List<ShoutMessageBuffer>>(emptyList())
+    val buffersForUI = MutableStateFlow<List<IncomingSMSState>>(emptyList())
 
     val outgoingSMSState = MutableStateFlow<OutgoingSMSState?>(null)
 
@@ -68,7 +68,23 @@ class ThreadActivityViewModel: ViewModel() {
         address?.also {
             partsDb!!.watchAllSegmentsForPhoneNumber(address!!).collect { updatedSegments ->
                 val latestBuffers = buffersDb!!.getBuffers(address!!)
-                buffersForUI.value = latestBuffers
+
+                val incomingSMSStates = latestBuffers.map { buffer ->
+                    val messageId = buffer.messageId
+                    val numPartsReceived = updatedSegments
+                        .filter { segment ->
+                            segment.messageId == messageId }
+                        .distinct()
+                        .count()
+
+                    IncomingSMSState(
+                        buffer.messageId.toLong(),
+                        numPartsReceived,
+                        null
+                    )
+                }
+
+                buffersForUI.value = incomingSMSStates
                 incomingSegments.value = updatedSegments
             }
         }
@@ -89,5 +105,6 @@ class ThreadActivityViewModel: ViewModel() {
     }
 
     class OutgoingSMSState(val messageId: Long, var numPartsSent: Int, val numTotalParts: Int)
+    class IncomingSMSState(val messageId: Long, var numPartsReceived: Int, val numTotalParts: Int?)
 
 }

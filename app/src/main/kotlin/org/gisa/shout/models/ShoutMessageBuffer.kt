@@ -1,8 +1,10 @@
 package org.gisa.shout.models
 
+import android.content.Context
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import org.gisa.shout.Constants.RESEND_AFTER_SECS
 import org.gisa.shout.utils.codec.MessageId
 import org.gisa.shout.utils.misc.Timestamp
@@ -54,8 +56,20 @@ data class ShoutMessageBuffer(
             val secsSinceReceipt = Timestamp.timeElapsedSince(it)
             val enoughTimeHasPassedToRequestResend = (secsSinceReceipt > RESEND_AFTER_SECS)
             return enoughTimeHasPassedToRequestResend
+
         }
-        return false
+    }
+
+    companion object {
+
+        suspend fun hasConcluded(messageId: MessageId, context: Context): Boolean {
+            context.shoutMessageSegmentsDb
+                .getAllSegmentsForBuffer(messageId.toLong())
+                .forEach {
+                    if (it.concludesMessage) { return true }
+                }
+            return false
+        }
     }
 
 

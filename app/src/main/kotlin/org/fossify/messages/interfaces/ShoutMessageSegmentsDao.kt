@@ -33,10 +33,10 @@ interface ShoutMessageSegmentsDao {
     suspend fun getRequestedMessageSegments(messageId: MessageId, indices: List<Int>): List<ShoutMessageSegment>
 
     @Query("SELECT * from message_segments WHERE buffer_id=:bufferId")
-    suspend fun getAllSegmentsForSequence(bufferId: BufferId): List<ShoutMessageSegment>
+    suspend fun getAllSegmentsForBuffer(bufferId: BufferId): List<ShoutMessageSegment>
 
     @Query("SELECT * from message_segments WHERE phone_number=:phoneNumber")
-    suspend fun watchAllSegmentsForPhoneNumber(phoneNumber: String): Flow<List<ShoutMessageSegment>>
+    fun watchAllSegmentsForPhoneNumber(phoneNumber: String): Flow<List<ShoutMessageSegment>>
 
     @Query("SELECT * from message_segments")
     suspend fun getAllMessageSegments(): List<ShoutMessageSegment>
