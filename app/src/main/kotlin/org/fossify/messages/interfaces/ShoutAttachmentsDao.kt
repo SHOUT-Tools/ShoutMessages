@@ -4,9 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import androidx.room.Transaction
-import org.fossify.messages.models.RecycleBinMessage
-import org.gisa.shout.models.ShoutAttachment
+import org.shout.mobile.models.ShoutAttachment
 
 @Dao
 interface ShoutAttachmentsDao {

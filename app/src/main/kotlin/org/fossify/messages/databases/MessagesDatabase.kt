@@ -23,18 +23,18 @@ import org.fossify.messages.models.Draft
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.MessageAttachment
 import org.fossify.messages.models.RecycleBinMessage
-import org.gisa.shout.models.Shout
-import org.gisa.shout.encryption.KeystoreHelpers.getDatabasePassword
-import org.gisa.shout.handshake.ShoutKeystore
-import org.gisa.shout.handshake.ShoutKeystoreDAO
-import org.gisa.shout.models.Secret
-import org.gisa.shout.models.ShoutAttachment
-import org.gisa.shout.models.ShoutMessageSegment
-import org.gisa.shout.models.ShoutMessageBuffer
-import org.gisa.shout.models.ShoutSession
-import org.gisa.shout.ratchets.RatchetsStates
-import org.gisa.shout.ratchets.RatchetsStatesDao
-import org.gisa.shout.utils.encryption.DataProtectionUtils
+import org.shout.mobile.models.Shout
+import org.shout.mobile.encryption.KeystoreHelpers.getDatabasePassword
+import org.shout.mobile.handshake.ShoutKeystore
+import org.shout.mobile.handshake.ShoutKeystoreDAO
+import org.shout.mobile.models.Secret
+import org.shout.mobile.models.ShoutAttachment
+import org.shout.mobile.models.ShoutMessageSegment
+import org.shout.mobile.models.ShoutMessageBuffer
+import org.shout.mobile.models.ShoutSession
+import org.shout.mobile.ratchets.RatchetsStates
+import org.shout.mobile.ratchets.RatchetsStatesDao
+import org.shout.mobile.utils.encryption.DataProtectionUtils
 
 @Database(
     entities = [

@@ -4,7 +4,6 @@ import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.net.Uri
 import android.os.Bundle
-import android.util.Log
 import android.view.Menu
 import android.view.View
 import android.widget.Toast
@@ -37,10 +36,10 @@ import org.fossify.messages.helpers.THREAD_ID
 import org.fossify.messages.helpers.THREAD_NUMBER
 import org.fossify.messages.helpers.THREAD_TEXT
 import org.fossify.messages.helpers.THREAD_TITLE
-import org.gisa.shout.Constants.EXTRA_IS_INVITING_PARTY
-import org.gisa.shout.Constants.EXTRA_IS_SHOUT
-import org.gisa.shout.Constants.EXTRA_SESSION_ID
-import org.gisa.shout.handshake.HandshakeEvent
+import org.shout.mobile.Constants.EXTRA_IS_INVITING_PARTY
+import org.shout.mobile.Constants.EXTRA_IS_SHOUT
+import org.shout.mobile.Constants.EXTRA_SESSION_ID
+import org.shout.mobile.handshake.HandshakeEvent
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode

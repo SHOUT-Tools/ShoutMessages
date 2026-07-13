@@ -7,8 +7,8 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
-import org.gisa.shout.models.ShoutSession
-import org.gisa.shout.models.ShoutSessionId
+import org.shout.mobile.models.ShoutSession
+import org.shout.mobile.models.ShoutSessionId
 
 @Dao
 interface ShoutSessionsDao {

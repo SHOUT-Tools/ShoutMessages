@@ -16,12 +16,12 @@ import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.models.Conversation
-import org.gisa.shout.debugging.LoggingUtils
-import org.gisa.shout.models.ShoutSession
-import org.gisa.shout.services.session.ShoutSessionUtils
-import org.gisa.shout.utils.codec.ReassemblyUtils
-import org.gisa.shout.utils.content.handlers.OutgoingHandshakeUtils
-import org.gisa.shout.utils.phone.StandardizedPhoneNumberUtils
+import org.shout.mobile.debugging.LoggingUtils
+import org.shout.mobile.models.ShoutSession
+import org.shout.mobile.services.session.ShoutSessionUtils
+import org.shout.mobile.utils.codec.ReassemblyUtils
+import org.shout.mobile.utils.content.handlers.OutgoingHandshakeUtils
+import org.shout.mobile.utils.phone.StandardizedPhoneNumberUtils
 
 class MainActivityViewModel: ViewModel() {
     lateinit var sessionsDb: ShoutSessionsDao

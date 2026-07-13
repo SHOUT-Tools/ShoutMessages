@@ -1,6 +1,6 @@
 package org.fossify.messages.models
 
-import org.gisa.shout.utils.codec.BufferId
+import org.shout.mobile.utils.codec.BufferId
 
 /**
  * Thread item representations for the main thread recyclerview. [Message] is also a [ThreadItem]

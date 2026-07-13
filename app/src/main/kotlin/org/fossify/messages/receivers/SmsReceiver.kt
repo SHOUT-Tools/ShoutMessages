@@ -21,14 +21,14 @@ import org.fossify.messages.extensions.*
 import org.fossify.messages.helpers.ReceiverUtils.isMessageFilteredOut
 import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.Message
-import org.gisa.shout.models.ThreadId
-import org.gisa.shout.debugging.LoggingUtils
-import org.gisa.shout.services.content.handlers.IncomingHandshakeMessagesUtils
-import org.gisa.shout.utils.codec.TransportDecodingUtils
-import org.gisa.shout.utils.codec.seemsLikeResendRequest
-import org.gisa.shout.utils.codec.seemsLikeShoutHandshake
-import org.gisa.shout.utils.codec.seemsLikeShoutMessage
-import org.gisa.shout.utils.retry.ResendUtils
+import org.shout.mobile.models.ThreadId
+import org.shout.mobile.debugging.LoggingUtils
+import org.shout.mobile.services.content.handlers.IncomingHandshakeMessagesUtils
+import org.shout.mobile.utils.codec.TransportDecodingUtils
+import org.shout.mobile.utils.codec.seemsLikeResendRequest
+import org.shout.mobile.utils.codec.seemsLikeShoutHandshake
+import org.shout.mobile.utils.codec.seemsLikeShoutMessage
+import org.shout.mobile.utils.retry.ResendUtils
 
 class SmsReceiver : BroadcastReceiver() {
 

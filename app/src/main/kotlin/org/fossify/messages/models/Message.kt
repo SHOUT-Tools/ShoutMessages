@@ -6,7 +6,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import org.fossify.commons.models.PhoneNumber
 import org.fossify.commons.models.SimpleContact
-import org.gisa.shout.utils.misc.Timestamp
+import org.shout.mobile.utils.misc.Timestamp
 
 @Entity(tableName = "messages")
 data class Message(

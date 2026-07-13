@@ -5,9 +5,9 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
-import org.gisa.shout.models.ShoutMessageSegment
-import org.gisa.shout.utils.codec.BufferId
-import org.gisa.shout.utils.codec.MessageId
+import org.shout.mobile.models.ShoutMessageSegment
+import org.shout.mobile.utils.codec.BufferId
+import org.shout.mobile.utils.codec.MessageId
 
 @Dao
 interface ShoutMessageSegmentsDao {

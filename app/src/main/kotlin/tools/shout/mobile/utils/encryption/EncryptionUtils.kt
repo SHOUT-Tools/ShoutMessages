@@ -1,0 +1,39 @@
+package tools.shout.mobile.utils.encryption
+
+import android.content.Context
+import org.shout.mobile.ratchets.Ratchets
+import org.operatorfoundation.ratchet.PlaintextMessage
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.spec.IvParameterSpec
+
+
+
+class EncryptionUtils(val context: Context) {
+
+    fun encryptMessage(message: PlaintextMessage, address: String): ByteArray {
+        val ratchet = Ratchets(context, address)
+        return ratchet.forSending(message) ?: throw Exception("Payload came back null")
+    }
+
+    fun decryptMessage(ciphertext: ByteArray, address: String): PlaintextMessage {
+        val ratchet = Ratchets(context, address)
+        return ratchet.forReceiving(ciphertext) ?: throw Exception("Payload came back null")
+    }
+
+    // Mostly just for estimating lengths of encrypted data
+    fun encryptWithDisposableCipher(data: ByteArray): ByteArray {
+        val keyGenerator = KeyGenerator.getInstance("AES")
+        keyGenerator.init(128)
+        val key = keyGenerator.generateKey()
+
+        val cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
+        val ivParameterSpec = IvParameterSpec(ByteArray(16))
+        cipher.init(Cipher.ENCRYPT_MODE, key, ivParameterSpec)
+        return cipher.doFinal(data)
+    }
+
+
+
+}
+

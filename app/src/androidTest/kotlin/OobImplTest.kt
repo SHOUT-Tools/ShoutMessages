@@ -1,9 +1,9 @@
 import android.content.Context
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
-import org.gisa.shout.extensions.bytesToDecimal
-import org.gisa.shout.extensions.hash256
-import org.gisa.shout.extensions.secureCopy
-import org.gisa.shout.handshake.OOBImpl
+import org.shout.mobile.extensions.bytesToDecimal
+import org.shout.mobile.extensions.hash256
+import org.shout.mobile.extensions.secureCopy
+import org.shout.mobile.handshake.OOBImpl
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Before

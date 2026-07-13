@@ -2,7 +2,6 @@ package org.fossify.messages.activities
 
 import android.content.Intent
 import org.fossify.commons.activities.BaseSplashActivity
-import org.gisa.shout.dialogs.SecurityWarningAlphaFragment
 
 class SplashActivity : BaseSplashActivity() {
     override fun initActivity() {

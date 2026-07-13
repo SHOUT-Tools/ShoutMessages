@@ -1,7 +1,6 @@
 package org.fossify.messages.activities.shout
 
 import android.content.Context
-import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -21,17 +20,16 @@ import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.setHandshakeSubId
 import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.interfaces.ShoutSessionsDao
-import org.gisa.shout.debugging.LoggingUtils
-import org.gisa.shout.models.ShoutSession
-import org.gisa.shout.models.ShoutSessionId
-import org.gisa.shout.ratchets.Ratchets
-import org.gisa.shout.services.content.handlers.IncomingHandshakeMessagesUtils
-import org.gisa.shout.services.content.handlers.ShoutHandshakeCode
-import org.gisa.shout.services.session.ShoutSessionUtils
-import org.gisa.shout.utils.content.handlers.OutgoingHandshakeUtils
-import org.gisa.shout.utils.content.handlers.ShoutHandshakeAction
+import org.shout.mobile.debugging.LoggingUtils
+import org.shout.mobile.models.ShoutSession
+import org.shout.mobile.models.ShoutSessionId
+import org.shout.mobile.ratchets.Ratchets
+import org.shout.mobile.services.content.handlers.IncomingHandshakeMessagesUtils
+import org.shout.mobile.services.content.handlers.ShoutHandshakeCode
+import org.shout.mobile.services.session.ShoutSessionUtils
+import org.shout.mobile.utils.content.handlers.OutgoingHandshakeUtils
+import org.shout.mobile.utils.content.handlers.ShoutHandshakeAction
 import kotlin.math.ceil
-import kotlin.time.Duration.Companion.milliseconds
 
 
 typealias HandshakeButtonAction = (Context) -> Unit

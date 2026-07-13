@@ -17,9 +17,9 @@ import org.fossify.messages.extensions.imageUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.transportEncodingUtils
 import org.fossify.messages.interfaces.ShoutSessionsDao
-import org.gisa.shout.Constants
-import org.gisa.shout.utils.codec.TransportEncodingUtils
-import org.gisa.shout.utils.images.ImageUtils
+import org.shout.mobile.Constants
+import org.shout.mobile.utils.codec.TransportEncodingUtils
+import org.shout.mobile.utils.images.ImageUtils
 
 data class PrepareImageUiState(
     var originalImageUri: Uri? = null,

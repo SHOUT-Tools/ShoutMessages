@@ -24,7 +24,6 @@ import org.fossify.messages.databinding.ItemConversationBinding
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.getAllDrafts
 import org.fossify.messages.models.Conversation
-import org.gisa.shout.models.ShoutSession
 
 @Suppress("LeakingThis")
 abstract class BaseConversationsAdapter(

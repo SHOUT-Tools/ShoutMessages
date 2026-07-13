@@ -6,9 +6,8 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
-import org.fossify.commons.models.PhoneNumber
 import org.fossify.messages.models.RecycleBinMessage
-import org.gisa.shout.models.Shout
+import org.shout.mobile.models.Shout
 
 @Dao
 interface ShoutsDao {
