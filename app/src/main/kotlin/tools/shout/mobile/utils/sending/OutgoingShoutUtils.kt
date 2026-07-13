@@ -2,6 +2,7 @@ package tools.shout.mobile.services.sending
 
 import android.content.Context
 import com.klinker.android.send_message.Settings
+import org.fossify.messages.activities.shout.ThreadActivityViewModel
 import org.fossify.messages.extensions.chatMessageUtils
 import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.loggingUtils
@@ -18,6 +19,7 @@ import org.fossify.messages.extensions.toArrayList
 import org.fossify.messages.models.MessageAttachment
 import tools.shout.mobile.models.ShoutSession
 import tools.shout.mobile.utils.codec.Ciphertext
+import tools.shout.mobile.utils.codec.OutgoingMessageSequence
 import tools.shout.mobile.utils.codec.TransportEncodingUtils
 import tools.shout.mobile.utils.content.handlers.ShoutSMSCategory
 
@@ -27,7 +29,6 @@ import tools.shout.mobile.utils.content.handlers.ShoutSMSCategory
  *
  */
 
-typealias QueueHandle = (TransportEncodingUtils.OutgoingMessageSequence, Context) -> Unit
 
 class OutgoingShoutUtils(val context: Context) {
     val transportEncodingUtils by lazy { context.transportEncodingUtils }
@@ -45,7 +46,7 @@ class OutgoingShoutUtils(val context: Context) {
         attachments: List<Attachment>,
         messageId: Long? = null,
         isShout: Boolean,
-        queueHandle: QueueHandle
+        viewModel: ThreadActivityViewModel
     ) {
 
         if (isShout) {
@@ -56,7 +57,7 @@ class OutgoingShoutUtils(val context: Context) {
                 attachments,
                 messageId,
                 ShoutSMSCategory.CONTENT_UNCOMPRESSED,
-                queueHandle
+                viewModel
             )
         } else {
             context.sendMessageCompat(
@@ -76,7 +77,7 @@ class OutgoingShoutUtils(val context: Context) {
         attachments: List<Attachment>,
         messageId: Long? = null,
         shoutSmsCategory: ShoutSMSCategory,
-        queueHandle: QueueHandle
+        viewModel: ThreadActivityViewModel
     ) {
         val phoneNumber = addresses.first()
         val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
@@ -104,7 +105,7 @@ class OutgoingShoutUtils(val context: Context) {
 
         if (attachments.isNotEmpty()) {
             queueAttachmentsForSMSChunking(text,
-                phoneNumber, subId, attachments,  messageId, queueHandle)
+                phoneNumber, subId, attachments,  messageId, viewModel)
         }
 
         if (text.isNotEmpty()) {
@@ -148,7 +149,7 @@ class OutgoingShoutUtils(val context: Context) {
         subId: Int,
         attachments: List<Attachment>,
         messageId: Long? = null,
-        queueSMSforSending: QueueHandle
+        viewModel: ThreadActivityViewModel
     ) {
 
         try {
@@ -157,7 +158,7 @@ class OutgoingShoutUtils(val context: Context) {
             context.contentResolver.openInputStream(uri)?.use {
                 val bytes = it.readBytes()
                 val outgoingSequence = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, phoneNumber)
-                queueSMSforSending(outgoingSequence, context)
+                viewModel.queueSMSSequence(outgoingSequence, context)
             }
         } catch (e: Exception) {
             throw e

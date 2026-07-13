@@ -22,6 +22,7 @@ import org.fossify.messages.messaging.getSendMessageSettings
 import tools.shout.mobile.models.Shout
 import tools.shout.mobile.models.ShoutMessageSegment
 import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.utils.codec.OutgoingMessageSequence
 import tools.shout.mobile.utils.codec.TransportEncodingUtils
 import kotlin.time.Duration.Companion.seconds
 
@@ -85,7 +86,7 @@ class ThreadActivityViewModel: ViewModel() {
                         .count()
 
                     IncomingSmsUiState(
-                        buffer.messageId.toLong(),
+                        buffer.messageId,
                         numPartsReceived,
                         null
                     )
@@ -111,13 +112,13 @@ class ThreadActivityViewModel: ViewModel() {
         return transportEncodingUtils!!.estimateNumTexts(byteArray)
     }
 
-    suspend fun queueSMSSequence(outgoingMessageSequence: TransportEncodingUtils.OutgoingMessageSequence, context: Context) {
+    suspend fun queueSMSSequence(outgoingMessageSequence: OutgoingMessageSequence, context: Context) {
         var numSent = 0
         val texts = outgoingMessageSequence.sendableTexts
         val total = texts.count()
 
         texts.forEach {
-            outgoingSMSUIState.value = OutgoingSmsUiState(numSent, total)
+            outgoingSMSUIState.value = OutgoingSmsUiState(outgoingMessageSequence.id, numSent, total)
 
             messagingUtils!!.sendSmsMessage(
                 text = it,
@@ -140,7 +141,7 @@ class ThreadActivityViewModel: ViewModel() {
 
     }
 
-    class OutgoingSmsUiState(var numPartsSent: Int, val numTotalParts: Int)
-    class IncomingSmsUiState(val messageId: Long, var numPartsReceived: Int, val numTotalParts: Int?)
+    class OutgoingSmsUiState(val id: Int, var numPartsSent: Int, val numTotalParts: Int)
+    class IncomingSmsUiState(val id: Int, var numPartsReceived: Int, val numTotalParts: Int?)
 
 }

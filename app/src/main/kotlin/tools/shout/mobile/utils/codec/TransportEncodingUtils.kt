@@ -24,6 +24,8 @@ import org.operatorfoundation.ratchet.PlaintextMessageType
 const val MAX_PARENT_ID = 65535
 const val MIN_PARENT_ID = 0
 
+class OutgoingMessageSequence(val id: MessageId, val sendableTexts: List<String>, val phoneNumber: String)
+
 class TransportEncodingUtils(val context: Context) {
     private var encryptionUtils = context.encryptionUtils
     private var messagePartsDb = context.shoutMessageSegmentsDb
@@ -38,7 +40,6 @@ class TransportEncodingUtils(val context: Context) {
         return encodeAndEncryptData(plainBytes, category, address)
     }
 
-    class OutgoingMessageSequence(val id: MessageId, val sendableTexts: List<String>, val phoneNumber: String)
 
     suspend fun encodeAndEncryptData(
         plainBytes: ByteArray,

@@ -1474,12 +1474,12 @@ class ThreadActivity : SimpleActivity() {
 
         if (viewModel.incomingSMSUIState.value.isNotEmpty()) {
             viewModel.incomingSMSUIState.value.forEach {
-                items.add(ThreadItem.ThreadIncomingPlaceholder(it.messageId, it.numPartsReceived, it.numTotalParts))
+                items.add(ThreadItem.ThreadIncomingPlaceholder(it.id, it.numPartsReceived, it.numTotalParts))
             }
         }
 
         viewModel.outgoingSMSUIState.value?.also {
-            items.add(ThreadItem.ThreadOutgoingPlaceholder(it.numPartsSent, it.numTotalParts))
+            items.add(ThreadItem.ThreadOutgoingPlaceholder(it.id, it.numPartsSent, it.numTotalParts))
         }
 
 
@@ -1784,7 +1784,7 @@ class ThreadActivity : SimpleActivity() {
 
                 withContext(Dispatchers.IO) {
                     outgoingShoutUtils.sendMessageNormallyOrViaShout(
-                        text, addresses.toSet(), subscriptionId, attachments, messageToResend, shouldUserSendAsShout(), viewModel::queueSMSSequence
+                        text, addresses.toSet(), subscriptionId, attachments, messageToResend, shouldUserSendAsShout(), viewModel
                     )
                 }
 
