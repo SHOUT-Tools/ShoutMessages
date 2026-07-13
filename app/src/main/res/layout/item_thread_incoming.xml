@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-
-<RelativeLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/message_car"
     android:layout_width="295dp"
     android:layout_height="64dp"
     android:clipToOutline="true"
     android:background="@drawable/bubble_incoming"
-    >
+    tools:theme="@style/Theme.Material3.DayNight"> <!-- Root theme placement -->
 
     <RelativeLayout
         android:id="@+id/icon"
@@ -17,16 +17,18 @@
         android:layout_marginStart="9.09dp"
         android:layout_alignParentTop="true"
         android:layout_marginTop="9.09dp"
-        android:clipToOutline="true"
-        >
+        android:clipToOutline="true">
 
         <com.google.android.material.progressindicator.CircularProgressIndicator
             android:id="@+id/progress"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:indeterminate="false"
             android:layout_centerInParent="true"
-            />
+            app:indicatorColor="#000000"
+            app:indicatorSize="18dp"
+            app:trackThickness="2dp"
+            tools:progress="60" />
 
     </RelativeLayout>
 
@@ -35,12 +37,12 @@
         android:layout_width="200dp"
         android:layout_height="20dp"
         android:text="Receiving image..."
+        android:layout_marginTop="9.09dp"
         android:textAppearance="@style/receiving_i"
         android:lineSpacingExtra="4sp"
         android:translationY="-1.8sp"
-        android:gravity="top"
-        android:layout_toEndOf="@id/icon"
-    />
+        android:gravity="center_vertical"
+        android:layout_toEndOf="@id/icon" />
 
     <TextView
         android:id="@+id/tv_receiving_status"
@@ -50,9 +52,8 @@
         android:textAppearance="@style/messages_of"
         android:lineSpacingExtra="4sp"
         android:translationY="-1.8sp"
-        android:gravity="top"
+        android:gravity="center_vertical"
         android:layout_below="@id/tv_receiving_label"
-        android:layout_toEndOf="@id/icon"
-        />
+        android:layout_toEndOf="@id/icon" />
 
 </RelativeLayout>
