@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
-import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.util.Log
@@ -592,15 +591,16 @@ class ThreadAdapter(
     private fun setupThreadIncomingPlaceholder(view: View, numPartsReceived: Int?, numPartsTotal: Int?) {
         ItemThreadIncomingBinding.bind(view).apply {
             numPartsReceived?.also {
-                tvIncoming.text = "Large message arriving, $numPartsReceived parts received."
+                tvReceivingLabel.text = "Receiving image..."
             }
         }
     }
 
-    private fun setupThreadOutgoingPlaceholder(view: View, numPartsSent: Int, numPartsTotal: Int) {
+    private fun setupThreadOutgoingPlaceholder(view: View, messagesSent: Int, total: Int) {
         ItemThreadOutgoingBinding.bind(view).apply {
-            progress.progress = (numPartsSent / numPartsTotal) * 100
-            label.text = "$numPartsSent / $numPartsTotal SMS texts sent"
+            progress.progress = (messagesSent / total) * 100
+            tvImageSendingLabel.text = "Sending image..."
+                tvImageSendingStatus.text = "$messagesSent messages of $total"
         }
     }
 
@@ -634,7 +634,7 @@ private class ThreadItemDiffCallback : DiffUtil.ItemCallback<ThreadItem>() {
             is ThreadSending -> oldItem.messageId == (newItem as ThreadSending).messageId
             is Message -> Message.areItemsTheSame(oldItem, newItem as Message)
             is ThreadIncomingPlaceholder -> oldItem.id == (newItem as ThreadIncomingPlaceholder).id
-            is ThreadOutgoingPlaceholder -> oldItem.messageId == (newItem as ThreadOutgoingPlaceholder).messageId
+            is ThreadOutgoingPlaceholder -> oldItem.id == (newItem as ThreadOutgoingPlaceholder).id
         }
     }
 
@@ -647,7 +647,7 @@ private class ThreadItemDiffCallback : DiffUtil.ItemCallback<ThreadItem>() {
             is ThreadSent -> oldItem.delivered == (newItem as ThreadSent).delivered
             is Message -> Message.areContentsTheSame(oldItem, newItem as Message)
             is ThreadIncomingPlaceholder -> (oldItem.id == (newItem as ThreadIncomingPlaceholder).id) && (oldItem.numPartsReceived == (newItem as ThreadIncomingPlaceholder).numPartsReceived)
-            is ThreadOutgoingPlaceholder -> oldItem.messageId == (newItem as ThreadOutgoingPlaceholder).messageId
+            is ThreadOutgoingPlaceholder -> oldItem.id == (newItem as ThreadOutgoingPlaceholder).id
         }
     }
 }

@@ -13,7 +13,7 @@ sealed class ThreadItem {
     data class ThreadSent(val messageId: Long, val delivered: Boolean) : ThreadItem()
     data class ThreadSending(val messageId: Long) : ThreadItem()
 
-    data class ThreadOutgoingPlaceholder(val messageId: Long, val numPartsSent: Int, val numPartsTotal: Int): ThreadItem()
+    data class ThreadOutgoingPlaceholder(val id: BufferId, val numPartsSent: Int, val numPartsTotal: Int): ThreadItem()
     data class ThreadIncomingPlaceholder(val id: BufferId, val numPartsReceived: Int, val numPartsTotal: Int?): ThreadItem()
 
 }

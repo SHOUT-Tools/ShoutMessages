@@ -1,31 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/thread_incoming"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="horizontal">
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/message_car"
+    android:layout_width="295dp"
+    android:layout_height="64dp"
+    android:clipToOutline="true"
+    android:background="@drawable/bubble_incoming"
+    >
 
-    <com.google.android.material.progressindicator.LinearProgressIndicator
-        android:indeterminate="true"
-        app:indicatorColor="?attr/colorPrimary"
-        android:layout_height="match_parent"
-        android:layout_width="wrap_content"
+    <TextView
+        android:id="@+id/tv_receiving_label"
+        android:layout_width="200dp"
+        android:layout_height="20dp"
+        android:text="Receiving image..."
+        android:textAppearance="@style/receiving_i"
+        android:lineSpacingExtra="4sp"
+        android:translationY="-1.8sp"
+        android:gravity="top"
     />
 
-    <TextView xmlns:android="http://schemas.android.com/apk/res/android"
-        android:id="@+id/tv_incoming"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="end"
-        android:paddingStart="@dimen/activity_margin"
-        android:paddingBottom="@dimen/tiny_margin"
-        android:paddingEnd="@dimen/activity_margin"
-        android:text="Large message arriving..."
-        android:textSize="@dimen/normal_text_size" />
+    <TextView
+        android:id="@+id/tv_receiving_status"
+        android:layout_width="200dp"
+        android:layout_height="20dp"
+        android:text="0 messages of several"
+        android:textAppearance="@style/messages_of"
+        android:lineSpacingExtra="4sp"
+        android:translationY="-1.8sp"
+        android:gravity="top"
+        android:layout_below="@id/tv_receiving_label"
+    />
 
-
-</LinearLayout>
-
-
+</RelativeLayout>

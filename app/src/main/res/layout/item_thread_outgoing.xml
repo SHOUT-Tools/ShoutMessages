@@ -1,31 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<LinearLayout
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:orientation="horizontal"
+<RelativeLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+    android:id="@+id/send_chat_b"
+    android:layout_width="196dp"
+    android:layout_height="58dp"
+    android:background="@drawable/bubble_sending"
+>
 
-    <com.google.android.material.progressindicator.LinearProgressIndicator
-        android:id="@+id/progress"
-        android:indeterminate="false"
-        app:indicatorColor="?attr/colorPrimary"
-        android:layout_height="wrap_content"
-        android:layout_width="100dp"
-        android:paddingVertical="5dp"
-        app:trackColor="?attr/colorSurfaceVariant"
-        tools:progress = "60"
+    <RelativeLayout
+        android:id="@+id/icon"
+        android:layout_width="21.82dp"
+        android:layout_height="21.82dp"
+        android:layout_alignParentStart="true"
+        android:layout_marginStart="9.09dp"
+        android:layout_alignParentTop="true"
+        android:layout_marginTop="9.09dp"
+        android:clipToOutline="true"
+    >
+
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/progress"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:indeterminate="false"
+            android:layout_centerInParent="true"
+        />
+
+    </RelativeLayout>
+
+    <TextView
+        android:id="@+id/tv_image_sending_label"
+        android:layout_width="108dp"
+        android:layout_height="20dp"
+        android:text="Sending image..."
+        android:textAppearance="@style/image_sending_label"
+        android:lineSpacingExtra="4sp"
+        android:layout_toEndOf="@id/icon"
+        android:gravity="center_vertical"
     />
 
     <TextView
-        android:id="@+id/label"
-        android:text="Sending file..."
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:padding="5dp"
+        android:id="@+id/tv_image_sending_status"
+        android:layout_width="102dp"
+        android:layout_height="16dp"
+        android:text="Sending 0 of 0"
+        android:textAppearance="@style/image_sending_status"
+        android:lineSpacingExtra="2sp"
+        android:gravity="center_vertical"
+        android:layout_toEndOf="@id/icon"
+        android:layout_below="@id/image_sending_label"
     />
 
-    </LinearLayout>
 
+</RelativeLayout>

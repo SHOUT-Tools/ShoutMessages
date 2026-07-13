@@ -1,9 +1,7 @@
 package org.gisa.shout.services.sending
 
 import android.content.Context
-import android.provider.Telephony.Threads
 import com.klinker.android.send_message.Settings
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.fossify.messages.activities.shout.ThreadActivityViewModel
 import org.fossify.messages.extensions.chatMessageUtils
@@ -22,8 +20,8 @@ import org.fossify.messages.extensions.toArrayList
 import org.fossify.messages.models.MessageAttachment
 import org.gisa.shout.models.ShoutSession
 import org.gisa.shout.utils.codec.Ciphertext
+import org.gisa.shout.utils.codec.TransportEncodingUtils
 import org.gisa.shout.utils.content.handlers.ShoutSMSCategory
-import kotlin.time.Duration.Companion.milliseconds
 
 
 /**
@@ -31,8 +29,7 @@ import kotlin.time.Duration.Companion.milliseconds
  *
  */
 
-typealias QueueHandle = (List<String>, String) -> Unit
-typealias UIStateForOutgoingSMS = MutableStateFlow<ThreadActivityViewModel.OutgoingSmsUiState?>
+typealias QueueHandle = (TransportEncodingUtils.OutgoingMessageSequence, String, Context) -> Unit
 
 class OutgoingShoutUtils(val context: Context) {
     val transportEncodingUtils by lazy { context.transportEncodingUtils }
@@ -50,7 +47,7 @@ class OutgoingShoutUtils(val context: Context) {
         attachments: List<Attachment>,
         messageId: Long? = null,
         isShout: Boolean,
-        queueHandle: QueueHandle,
+        queueHandle: QueueHandle
     ) {
 
         if (isShout) {
@@ -82,7 +79,7 @@ class OutgoingShoutUtils(val context: Context) {
         messageId: Long? = null,
         shoutSmsCategory: ShoutSMSCategory,
         queueHandle: QueueHandle
-    ): ThreadId {
+    ) {
         val phoneNumber = addresses.first()
         val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
             ?: throw Error("Could not get session for outgoing shout message with phone number ${phoneNumber}.")
@@ -90,13 +87,13 @@ class OutgoingShoutUtils(val context: Context) {
         require(session.id != null) { "Session was missing the ID we needed for sending an encrypted message" }
 
         if (text.isNotEmpty()) {
-            val textAsSMSParts = transportEncodingUtils.encodeAndEncryptText(
+            val outgoingMessageSequence = transportEncodingUtils.encodeAndEncryptText(
                 text,
                 shoutSmsCategory,
                 phoneNumber
             )
 
-            for (smsText in textAsSMSParts) {
+            for (smsText in outgoingMessageSequence.sendableTexts) {
                 messagingUtils.sendSmsMessage(
                     text = smsText,
                     addresses = setOf(phoneNumber),
@@ -106,8 +103,6 @@ class OutgoingShoutUtils(val context: Context) {
                 )
             }
         }
-
-        val threadId = Threads.getOrCreateThreadId(context, phoneNumber)
 
         if (attachments.isNotEmpty()) {
             queueAttachmentsForSMSChunking(text,
@@ -123,7 +118,8 @@ class OutgoingShoutUtils(val context: Context) {
             )
         }
 
-        return threadId ?: 0
+        return
+
     }
 
 
@@ -162,8 +158,8 @@ class OutgoingShoutUtils(val context: Context) {
             val uri = attachment.getUri()
             context.contentResolver.openInputStream(uri)?.use {
                 val bytes = it.readBytes()
-                val smsChunks = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, phoneNumber)
-                queueSMSforSending(smsChunks, phoneNumber)
+                val outgoingSequence = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, phoneNumber)
+                queueSMSforSending(outgoingSequence, context)
             }
         } catch (e: Exception) {
             throw e

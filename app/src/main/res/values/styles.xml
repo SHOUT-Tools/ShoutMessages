@@ -7,5 +7,28 @@
         <item name="cornerSize">@dimen/normal_margin</item>
     </style>
 
+    <style name="receiving_i">
+        <item name="android:textSize">14sp</item>
+        <item name="android:letterSpacing">0.02</item>
+        <item name="android:textColor">#1C1B1B</item>
+    </style>
+
+    <style name="messages_of">
+        <item name="android:textSize">14sp</item>
+        <item name="android:letterSpacing">0.02</item>
+        <item name="android:textColor">#76777E</item>
+    </style>
+
+    <style name="image_sending_label">
+        <item name="android:textSize">14sp</item>
+        <item name="android:letterSpacing">0.02</item>
+        <item name="android:textColor">#FFFFFF</item>
+    </style>
+
+    <style name="image_sending_status">
+        <item name="android:textSize">14sp</item>
+        <item name="android:letterSpacing">0.02</item>
+        <item name="android:textColor">#FFFFFF</item>
+    </style>
 
 </resources>

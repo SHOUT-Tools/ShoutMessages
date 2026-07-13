@@ -39,8 +39,8 @@ class ThreadActivityViewModel: ViewModel() {
     val shouts = MutableStateFlow<List<Shout>>(emptyList())
 
     val incomingSegments = MutableStateFlow<List<ShoutMessageSegment>>(emptyList())
-    val incomingSMSUIState = MutableStateFlow<List<IncomingSmsUiState>>(emptyList())
 
+    val incomingSMSUIState = MutableStateFlow<List<IncomingSmsUiState>>(emptyList())
     val outgoingSMSUIState = MutableStateFlow<OutgoingSmsUiState?>(null)
 
     var address: String? = null
@@ -112,8 +112,9 @@ class ThreadActivityViewModel: ViewModel() {
         return transportEncodingUtils!!.estimateNumTexts(byteArray)
     }
 
-    suspend fun queueLargeSMSSequenceForDelivery(texts: List<String>, phoneNumber: String, context: Context) {
+    suspend fun queueSMSSequence(outgoingMessageSequence: TransportEncodingUtils.OutgoingMessageSequence, context: Context) {
         var numSent = 0
+        val texts = outgoingMessageSequence.sendableTexts
         val total = texts.count()
 
         texts.forEach {
@@ -121,7 +122,7 @@ class ThreadActivityViewModel: ViewModel() {
 
             messagingUtils!!.sendSmsMessage(
                 text = it,
-                addresses = setOf(phoneNumber),
+                addresses = setOf(outgoingMessageSequence.phoneNumber),
                 subId = context.getSendMessageSettings().subscriptionId,
                 requireDeliveryReport = context.getSendMessageSettings().deliveryReports,
                 messageId = null

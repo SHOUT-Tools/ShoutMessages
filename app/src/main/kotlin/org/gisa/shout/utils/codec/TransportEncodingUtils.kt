@@ -33,16 +33,18 @@ class TransportEncodingUtils(val context: Context) {
         untouchedPlaintext: String,
         category: ShoutSMSCategory,
         address: String
-    ): List<SendableShoutString> {
+    ): OutgoingMessageSequence {
         val plainBytes = untouchedPlaintext.toByteArray(Charsets.UTF_8)
         return encodeAndEncryptData(plainBytes, category, address)
     }
+
+    class OutgoingMessageSequence(val id: MessageId, val sendableTexts: List<String>, val phoneNumber: String)
 
     suspend fun encodeAndEncryptData(
         plainBytes: ByteArray,
         category: ShoutSMSCategory,
         phoneNumber: String
-    ): List<SendableShoutString> {
+    ): OutgoingMessageSequence {
         val plainBytesWithContentMetadata = ContentMeta.prependPlainBytesWithMetaBytes(plainBytes, category)
         val plainTextMessage = PlaintextMessage(
             type = PlaintextMessageType.UNCOMPRESSED_TEXT,
@@ -50,14 +52,14 @@ class TransportEncodingUtils(val context: Context) {
         )
         val ciphertext = encryptionUtils.encryptMessage(plainTextMessage, phoneNumber)
         val chunks = breakEncryptedBytesIntoChunks(ciphertext)
-        val parentId = getNextParentId()
-        val withTransportMeta = annotateChunkedContentWithTransportMeta(chunks, parentId)
+        val messageId = getNextMessageId()
+        val withTransportMeta = annotateChunkedContentWithTransportMeta(chunks, messageId)
         val sendableTexts = withTransportMeta.map {
             Base64.encodeToString(it, Base64.NO_WRAP)
         }
 
-        savePartsToDBForPotentialResending(sendableTexts, phoneNumber, parentId)
-        return sendableTexts
+        savePartsToDBForPotentialResending(sendableTexts, phoneNumber, messageId)
+        return OutgoingMessageSequence(messageId, sendableTexts, phoneNumber)
     }
 
 
@@ -94,7 +96,7 @@ class TransportEncodingUtils(val context: Context) {
         }
     }
 
-    fun getNextParentId(): MessageId {
+    fun getNextMessageId(): MessageId {
         val currentParentId = getParentId()
         incrementParentId(currentParentId)
         return currentParentId
