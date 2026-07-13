@@ -36,10 +36,10 @@ import org.fossify.messages.helpers.THREAD_ID
 import org.fossify.messages.helpers.THREAD_NUMBER
 import org.fossify.messages.helpers.THREAD_TEXT
 import org.fossify.messages.helpers.THREAD_TITLE
-import org.shout.mobile.Constants.EXTRA_IS_INVITING_PARTY
-import org.shout.mobile.Constants.EXTRA_IS_SHOUT
-import org.shout.mobile.Constants.EXTRA_SESSION_ID
-import org.shout.mobile.handshake.HandshakeEvent
+import tools.shout.mobile.Constants.EXTRA_IS_INVITING_PARTY
+import tools.shout.mobile.Constants.EXTRA_IS_SHOUT
+import tools.shout.mobile.Constants.EXTRA_SESSION_ID
+import tools.shout.mobile.handshake.HandshakeEvent
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode

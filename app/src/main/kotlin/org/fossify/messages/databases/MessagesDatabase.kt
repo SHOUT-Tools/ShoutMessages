@@ -23,18 +23,18 @@ import org.fossify.messages.models.Draft
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.MessageAttachment
 import org.fossify.messages.models.RecycleBinMessage
-import org.shout.mobile.models.Shout
-import org.shout.mobile.encryption.KeystoreHelpers.getDatabasePassword
-import org.shout.mobile.handshake.ShoutKeystore
-import org.shout.mobile.handshake.ShoutKeystoreDAO
-import org.shout.mobile.models.Secret
-import org.shout.mobile.models.ShoutAttachment
-import org.shout.mobile.models.ShoutMessageSegment
-import org.shout.mobile.models.ShoutMessageBuffer
-import org.shout.mobile.models.ShoutSession
-import org.shout.mobile.ratchets.RatchetsStates
-import org.shout.mobile.ratchets.RatchetsStatesDao
-import org.shout.mobile.utils.encryption.DataProtectionUtils
+import tools.shout.mobile.models.Shout
+import tools.shout.mobile.encryption.KeystoreHelpers.getDatabasePassword
+import tools.shout.mobile.handshake.ShoutKeystore
+import tools.shout.mobile.handshake.ShoutKeystoreDAO
+import tools.shout.mobile.models.Secret
+import tools.shout.mobile.models.ShoutAttachment
+import tools.shout.mobile.models.ShoutMessageSegment
+import tools.shout.mobile.models.ShoutMessageBuffer
+import tools.shout.mobile.models.ShoutSession
+import tools.shout.mobile.ratchets.RatchetsStates
+import tools.shout.mobile.ratchets.RatchetsStatesDao
+import tools.shout.mobile.utils.encryption.DataProtectionUtils
 
 @Database(
     entities = [

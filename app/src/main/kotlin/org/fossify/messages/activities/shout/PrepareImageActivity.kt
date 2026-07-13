@@ -18,9 +18,9 @@ import org.fossify.commons.extensions.viewBinding
 import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.databinding.ActivityPrepareImageBinding
-import org.shout.mobile.Constants
-import org.shout.mobile.utils.codec.TransportEncodingUtils
-import org.shout.mobile.utils.images.ImageUtils
+import tools.shout.mobile.Constants
+import tools.shout.mobile.utils.codec.TransportEncodingUtils
+import tools.shout.mobile.utils.images.ImageUtils
 
 class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListener {
 

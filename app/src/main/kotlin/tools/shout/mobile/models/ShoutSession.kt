@@ -3,7 +3,7 @@ package tools.shout.mobile.models
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import org.shout.mobile.utils.misc.Timestamp
+import tools.shout.mobile.utils.misc.Timestamp
 
 /**
  * ShoutSession

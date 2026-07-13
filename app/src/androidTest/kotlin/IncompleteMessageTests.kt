@@ -8,14 +8,14 @@ import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import org.fossify.messages.extensions.transportDecodingUtils
 import org.fossify.messages.extensions.transportEncodingUtils
 import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
-import org.shout.mobile.Constants.MAX_CONTENT_BYTES_PER_PART
-import org.shout.mobile.MESSAGE_DIRECTION_OUTGOING
-import org.shout.mobile.models.ShoutMessageSegment
-import org.shout.mobile.utils.codec.TransportDecodingUtils
-import org.shout.mobile.utils.codec.TransportEncodingUtils
-import org.shout.mobile.utils.misc.Timestamp
-import org.shout.mobile.utils.retry.MissingSegmentsUtils
-import org.shout.mobile.utils.retry.ResendUtils
+import tools.shout.mobile.Constants.MAX_CONTENT_BYTES_PER_PART
+import tools.shout.mobile.MESSAGE_DIRECTION_OUTGOING
+import tools.shout.mobile.models.ShoutMessageSegment
+import tools.shout.mobile.utils.codec.TransportDecodingUtils
+import tools.shout.mobile.utils.codec.TransportEncodingUtils
+import tools.shout.mobile.utils.misc.Timestamp
+import tools.shout.mobile.utils.retry.MissingSegmentsUtils
+import tools.shout.mobile.utils.retry.ResendUtils
 import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
@@ -25,11 +25,11 @@ import org.fossify.messages.extensions.reassemblyUtils
 import org.fossify.messages.extensions.resendUtils
 import org.fossify.messages.extensions.shoutBuffersDb
 import org.fossify.messages.interfaces.ShoutBuffersDao
-import org.shout.mobile.models.ShoutMessageCompletionStatus
-import org.shout.mobile.utils.codec.MessageId
-import org.shout.mobile.utils.codec.ReassemblyUtils
-import org.shout.mobile.utils.codec.BufferId
-import org.shout.mobile.utils.retry.ResendRequest
+import tools.shout.mobile.models.ShoutMessageCompletionStatus
+import tools.shout.mobile.utils.codec.MessageId
+import tools.shout.mobile.utils.codec.ReassemblyUtils
+import tools.shout.mobile.utils.codec.BufferId
+import tools.shout.mobile.utils.retry.ResendRequest
 import org.junit.After
 
 @RunWith(AndroidJUnit4::class)

@@ -7,7 +7,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 import org.fossify.messages.models.RecycleBinMessage
-import org.shout.mobile.models.Shout
+import tools.shout.mobile.models.Shout
 
 @Dao
 interface ShoutsDao {

@@ -7,10 +7,10 @@ import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import kotlinx.coroutines.test.runTest
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
-import org.shout.mobile.MESSAGE_DIRECTION_INCOMING
-import org.shout.mobile.models.ShoutMessageSegment
-import org.shout.mobile.utils.codec.ReassemblyUtils
-import org.shout.mobile.utils.misc.Timestamp
+import tools.shout.mobile.MESSAGE_DIRECTION_INCOMING
+import tools.shout.mobile.models.ShoutMessageSegment
+import tools.shout.mobile.utils.codec.ReassemblyUtils
+import tools.shout.mobile.utils.misc.Timestamp
 import org.junit.After
 import org.junit.Assert
 import org.junit.Before

@@ -1,7 +1,7 @@
 package tools.shout.mobile.utils.encryption
 
 import android.content.Context
-import org.shout.mobile.ratchets.Ratchets
+import tools.shout.mobile.ratchets.Ratchets
 import org.operatorfoundation.ratchet.PlaintextMessage
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator

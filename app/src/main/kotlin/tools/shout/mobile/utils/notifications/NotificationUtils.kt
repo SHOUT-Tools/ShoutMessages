@@ -24,12 +24,12 @@ import org.fossify.messages.activities.shout.NewHandshakeActivity
 import org.fossify.messages.extensions.getNameFromAddress
 import org.fossify.messages.extensions.notificationHelper
 import org.fossify.messages.helpers.THREAD_TITLE
-import org.shout.mobile.Constants
-import org.shout.mobile.Constants.EXTRA_INVITATION_HASH
-import org.shout.mobile.Constants.EXTRA_IS_INVITING_PARTY
-import org.shout.mobile.Constants.EXTRA_SESSION_ID
-import org.shout.mobile.models.ShoutSessionId
-import org.shout.mobile.utils.codec.models.ShoutEncodableHandshakeMessage
+import tools.shout.mobile.Constants
+import tools.shout.mobile.Constants.EXTRA_INVITATION_HASH
+import tools.shout.mobile.Constants.EXTRA_IS_INVITING_PARTY
+import tools.shout.mobile.Constants.EXTRA_SESSION_ID
+import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.utils.codec.models.ShoutEncodableHandshakeMessage
 
 
 class NotificationUtils(val context: Context) {

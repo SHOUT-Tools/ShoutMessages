@@ -7,7 +7,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromStream
 import kotlinx.serialization.json.encodeToStream
 import org.fossify.messages.databases.MessagesDatabase
-import org.shout.mobile.handshake.ShoutKeystore
+import tools.shout.mobile.handshake.ShoutKeystore
 import org.operatorfoundation.aes.Ciphertext
 import org.operatorfoundation.aes.Nonce
 import org.operatorfoundation.madh.Curve25519KeyPair

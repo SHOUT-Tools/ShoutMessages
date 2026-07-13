@@ -1,9 +1,9 @@
 package tools.shout.mobile.handshake
 
 import android.content.Context
-import org.shout.mobile.extensions.bytesToDecimal
-import org.shout.mobile.extensions.hash256
-import org.shout.mobile.extensions.secureCopy
+import tools.shout.mobile.extensions.bytesToDecimal
+import tools.shout.mobile.extensions.hash256
+import tools.shout.mobile.extensions.secureCopy
 import org.operatorfoundation.madh.Curve25519PublicKey
 
 object OOBImpl {

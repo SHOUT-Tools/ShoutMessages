@@ -1,10 +1,10 @@
 package tools.shout.mobile.utils.codec.models
 
-import org.shout.mobile.Constants.IDENTIFIER_BYTE_LENGTH
-import org.shout.mobile.Constants.PUBLIC_KEY_BYTE_LENGTH
-import org.shout.mobile.services.content.handlers.HANDSHAKE_DECLARATION_BYTE
-import org.shout.mobile.services.content.handlers.ShoutHandshakeCode
-import org.shout.mobile.utils.content.handlers.EncodableShoutMessage
+import tools.shout.mobile.Constants.IDENTIFIER_BYTE_LENGTH
+import tools.shout.mobile.Constants.PUBLIC_KEY_BYTE_LENGTH
+import tools.shout.mobile.services.content.handlers.HANDSHAKE_DECLARATION_BYTE
+import tools.shout.mobile.services.content.handlers.ShoutHandshakeCode
+import tools.shout.mobile.utils.content.handlers.EncodableShoutMessage
 import org.operatorfoundation.madh.Curve25519PublicKey
 import org.operatorfoundation.madh.SessionIdentifier
 

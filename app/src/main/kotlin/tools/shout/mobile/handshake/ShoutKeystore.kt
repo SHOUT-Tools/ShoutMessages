@@ -4,8 +4,8 @@ import android.content.Context
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import org.fossify.messages.databases.MessagesDatabase
-import org.shout.mobile.models.ShoutSessionId
-import org.shout.mobile.utils.encryption.EncryptableCurve25519PrivateKey
+import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.utils.encryption.EncryptableCurve25519PrivateKey
 import org.operatorfoundation.madh.Curve25519KeyPair
 import org.operatorfoundation.madh.Curve25519PrivateKey
 import org.operatorfoundation.madh.Curve25519PublicKey

@@ -6,9 +6,9 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
-import org.shout.mobile.models.ShoutMessageBuffer
-import org.shout.mobile.models.ShoutSessionId
-import org.shout.mobile.utils.codec.MessageId
+import tools.shout.mobile.models.ShoutMessageBuffer
+import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.utils.codec.MessageId
 
 @Dao
 interface ShoutBuffersDao {

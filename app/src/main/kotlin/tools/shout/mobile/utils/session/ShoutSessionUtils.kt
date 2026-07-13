@@ -1,4 +1,4 @@
-package org.shout.mobile.services.session
+package tools.shout.mobile.services.session
 
 import android.content.Context
 import android.content.Intent
@@ -17,11 +17,11 @@ import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.Conversation
-import org.shout.mobile.Constants.EXTRA_IS_INVITING_PARTY
-import org.shout.mobile.Constants.EXTRA_SESSION_ID
-import org.shout.mobile.handshake.HandshakeEvent
-import org.shout.mobile.models.ShoutSession
-import org.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.Constants.EXTRA_IS_INVITING_PARTY
+import tools.shout.mobile.Constants.EXTRA_SESSION_ID
+import tools.shout.mobile.handshake.HandshakeEvent
+import tools.shout.mobile.models.ShoutSession
+import tools.shout.mobile.models.ShoutSessionId
 import org.greenrobot.eventbus.EventBus
 import org.operatorfoundation.madh.SessionIdentifier
 import java.security.SecureRandom
@@ -31,8 +31,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.outgoingHandshakeUtils
-import org.shout.mobile.handshake.ShoutKeystore
-import org.shout.mobile.utils.misc.Timestamp
+import tools.shout.mobile.handshake.ShoutKeystore
+import tools.shout.mobile.utils.misc.Timestamp
 
 class ShoutSessionUtils(val context: Context) {
     val sessionsDb = context.sessionsDb

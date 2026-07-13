@@ -2,11 +2,11 @@ package Ratchets
 
 import android.content.Context
 import androidx.test.platform.app.InstrumentationRegistry
-import org.shout.mobile.handshake.ShoutKeystore
-import org.shout.mobile.ratchets.Ratchets
-import org.shout.mobile.ratchets.serialize
-import org.shout.mobile.ratchets.toOperatorCiphertext
-import org.shout.mobile.utils.encryption.EncryptableCurve25519PrivateKey
+import tools.shout.mobile.handshake.ShoutKeystore
+import tools.shout.mobile.ratchets.Ratchets
+import tools.shout.mobile.ratchets.serialize
+import tools.shout.mobile.ratchets.toOperatorCiphertext
+import tools.shout.mobile.utils.encryption.EncryptableCurve25519PrivateKey
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals

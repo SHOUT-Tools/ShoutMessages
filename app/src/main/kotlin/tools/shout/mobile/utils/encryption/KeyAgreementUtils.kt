@@ -3,8 +3,8 @@ package tools.shout.mobile.utils.encryption
 import android.content.Context
 //import org.bouncycastle.jce.provider.BouncyCastleProvider
 import org.fossify.messages.extensions.securePrefs
-import org.shout.mobile.handshake.ShoutKeystore
-import org.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.handshake.ShoutKeystore
+import tools.shout.mobile.models.ShoutSessionId
 import org.operatorfoundation.madh.Curve25519PublicKey
 import org.operatorfoundation.madh.MADH
 import java.security.MessageDigest

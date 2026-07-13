@@ -11,8 +11,8 @@ import android.util.Base64
 import android.widget.Button
 import androidx.annotation.ColorInt
 import androidx.core.content.ContextCompat
-import org.shout.mobile.Constants
-import org.shout.mobile.utils.misc.Timestamp.inSeconds
+import tools.shout.mobile.Constants
+import tools.shout.mobile.utils.misc.Timestamp.inSeconds
 import java.nio.charset.StandardCharsets
 import java.text.MessageFormat
 import java.text.SimpleDateFormat

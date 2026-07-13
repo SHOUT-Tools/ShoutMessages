@@ -4,7 +4,7 @@ import android.content.Context
 import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.shoutBuffersDb
 import org.fossify.messages.messaging.sendMessageCompat
-import org.shout.mobile.utils.misc.Timestamp
+import tools.shout.mobile.utils.misc.Timestamp
 
 class MissingSegmentsUtils(val context: Context) {
     private val sequenceDb = context.shoutBuffersDb

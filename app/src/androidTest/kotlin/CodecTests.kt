@@ -2,11 +2,11 @@ import android.content.Context
 import android.util.Base64
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import org.fossify.messages.extensions.encryptionUtils
-import org.shout.mobile.models.ShoutOngoingStatus
-import org.shout.mobile.models.ShoutTransportMeta
-import org.shout.mobile.utils.codec.SHOUT_PREFIX_BYTES_LENGTH
-import org.shout.mobile.utils.codec.TransportEncodingUtils
-import org.shout.mobile.utils.encryption.EncryptionUtils
+import tools.shout.mobile.models.ShoutOngoingStatus
+import tools.shout.mobile.models.ShoutTransportMeta
+import tools.shout.mobile.utils.codec.SHOUT_PREFIX_BYTES_LENGTH
+import tools.shout.mobile.utils.codec.TransportEncodingUtils
+import tools.shout.mobile.utils.encryption.EncryptionUtils
 import org.junit.Assert
 import org.junit.Before
 import org.junit.Test

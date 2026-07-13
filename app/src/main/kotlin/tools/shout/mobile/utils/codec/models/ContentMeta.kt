@@ -1,6 +1,6 @@
 package tools.shout.mobile.utils.codec.models
 
-import org.shout.mobile.utils.content.handlers.ShoutSMSCategory
+import tools.shout.mobile.utils.content.handlers.ShoutSMSCategory
 
 /**
  * Content metadata format

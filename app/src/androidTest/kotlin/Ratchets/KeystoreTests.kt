@@ -3,8 +3,8 @@ package Ratchets
 import android.content.Context
 import androidx.test.platform.app.InstrumentationRegistry
 import junit.framework.TestCase
-import org.shout.mobile.handshake.ShoutKeystore
-import org.shout.mobile.utils.encryption.EncryptableCurve25519PrivateKey
+import tools.shout.mobile.handshake.ShoutKeystore
+import tools.shout.mobile.utils.encryption.EncryptableCurve25519PrivateKey
 import org.junit.Before
 import org.junit.Test
 import org.operatorfoundation.madh.MADH

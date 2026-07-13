@@ -1,7 +1,7 @@
 package tools.shout.mobile.handshake
 
-import org.shout.mobile.models.ShoutSession
-import org.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.models.ShoutSession
+import tools.shout.mobile.models.ShoutSessionId
 
 sealed class HandshakeEvent() {
     class InvitationCameIn(val session: ShoutSession): HandshakeEvent()

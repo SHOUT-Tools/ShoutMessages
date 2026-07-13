@@ -13,8 +13,8 @@ import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.messaging.MessagingUtils
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.MessageAttachment
-import org.shout.mobile.utils.encryption.EncryptableString
-import org.shout.mobile.utils.misc.Timestamp
+import tools.shout.mobile.utils.encryption.EncryptableString
+import tools.shout.mobile.utils.misc.Timestamp
 
 @Entity(tableName = "shouts")
 

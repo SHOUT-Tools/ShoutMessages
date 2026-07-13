@@ -1,8 +1,8 @@
 package tools.shout.mobile.models
 
-import org.shout.mobile.utils.codec.MessageId
-import org.shout.mobile.utils.codec.MAX_PARENT_ID
-import org.shout.mobile.utils.codec.SHOUT_PREFIX_BYTES_LENGTH
+import tools.shout.mobile.utils.codec.MessageId
+import tools.shout.mobile.utils.codec.MAX_PARENT_ID
+import tools.shout.mobile.utils.codec.SHOUT_PREFIX_BYTES_LENGTH
 import java.nio.ByteBuffer
 import java.util.BitSet
 import kotlin.collections.forEach

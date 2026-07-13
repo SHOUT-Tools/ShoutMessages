@@ -1,9 +1,9 @@
-package org.shout.mobile.services.encryption
+package tools.shout.mobile.services.encryption
 
 import android.content.Context
-import org.shout.mobile.handshake.ShoutKeystore
-import org.shout.mobile.models.ShoutSessionId
-import org.shout.mobile.utils.encryption.EncryptableCurve25519PrivateKey
+import tools.shout.mobile.handshake.ShoutKeystore
+import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.utils.encryption.EncryptableCurve25519PrivateKey
 import org.operatorfoundation.madh.Curve25519KeyPair
 import org.operatorfoundation.madh.Curve25519PublicKey
 

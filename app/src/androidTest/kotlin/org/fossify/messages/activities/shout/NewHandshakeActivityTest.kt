@@ -12,12 +12,12 @@ import org.fossify.messages.R
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.helpers.THREAD_TITLE
 import android.content.Intent.EXTRA_PHONE_NUMBER
-import org.shout.mobile.Constants.EXTRA_IS_INVITING_PARTY
-import org.shout.mobile.Constants.EXTRA_SESSION_ID
+import tools.shout.mobile.Constants.EXTRA_IS_INVITING_PARTY
+import tools.shout.mobile.Constants.EXTRA_SESSION_ID
 import org.hamcrest.Matchers.not
-import org.shout.mobile.handshake.ShoutKeystore
-import org.shout.mobile.models.ShoutSession
-import org.shout.mobile.utils.encryption.EncryptableCurve25519PrivateKey
+import tools.shout.mobile.handshake.ShoutKeystore
+import tools.shout.mobile.models.ShoutSession
+import tools.shout.mobile.utils.encryption.EncryptableCurve25519PrivateKey
 import org.junit.After
 import org.junit.Before
 import org.junit.Test

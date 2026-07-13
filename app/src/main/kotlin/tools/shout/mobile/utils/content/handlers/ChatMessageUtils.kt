@@ -1,4 +1,4 @@
-package org.shout.mobile.services.content.handlers
+package tools.shout.mobile.services.content.handlers
 
 import android.content.Context
 import org.fossify.messages.extensions.conversationsDB
@@ -8,8 +8,8 @@ import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutsDB
 import org.fossify.messages.helpers.refreshMessages
-import org.shout.mobile.models.Shout
-import org.shout.mobile.utils.content.handlers.IDecryptedContentHandler
+import tools.shout.mobile.models.Shout
+import tools.shout.mobile.utils.content.handlers.IDecryptedContentHandler
 
 /**
  * ContentMessageUtils

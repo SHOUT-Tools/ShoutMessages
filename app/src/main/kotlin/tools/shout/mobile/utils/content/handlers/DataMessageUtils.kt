@@ -4,7 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 //import org.apache.tika.config.TikaConfig
-import org.shout.mobile.models.Shout
+import tools.shout.mobile.models.Shout
 import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutAttachmentsDb
@@ -12,7 +12,7 @@ import org.fossify.messages.extensions.shoutsDB
 import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.Attachment
 import org.fossify.messages.models.MessageAttachment
-import org.shout.mobile.models.ShoutAttachment
+import tools.shout.mobile.models.ShoutAttachment
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream

@@ -7,10 +7,10 @@ import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.outgoingShoutUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.sessionsDb
-import org.shout.mobile.models.ShoutSession
-import org.shout.mobile.models.ShoutSessionId
-import org.shout.mobile.services.content.handlers.ShoutHandshakeCode
-import org.shout.mobile.utils.codec.models.ShoutEncodableHandshakeMessage
+import tools.shout.mobile.models.ShoutSession
+import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.services.content.handlers.ShoutHandshakeCode
+import tools.shout.mobile.utils.codec.models.ShoutEncodableHandshakeMessage
 import org.operatorfoundation.madh.SessionIdentifier
 
 

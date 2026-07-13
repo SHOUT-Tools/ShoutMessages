@@ -4,7 +4,7 @@ import android.content.Context
 import org.fossify.messages.extensions.chatMessageUtils
 import org.fossify.messages.extensions.dataMessageUtils
 import org.fossify.messages.extensions.errorMessageUtils
-import org.shout.mobile.utils.codec.models.ContentMeta
+import tools.shout.mobile.utils.codec.models.ContentMeta
 import kotlin.ByteArray
 
 

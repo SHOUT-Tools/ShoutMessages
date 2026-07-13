@@ -2,7 +2,7 @@ package tools.shout.mobile.utils.notifications
 
 import android.content.Context
 import org.fossify.messages.models.Message
-import org.shout.mobile.models.ShoutMessageCompletionStatus
+import tools.shout.mobile.models.ShoutMessageCompletionStatus
 
 class OldShoutNotificationUtils(val context: Context) {
 

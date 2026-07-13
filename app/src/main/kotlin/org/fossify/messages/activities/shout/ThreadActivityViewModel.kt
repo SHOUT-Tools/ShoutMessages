@@ -19,10 +19,10 @@ import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutsDao
 import org.fossify.messages.messaging.MessagingUtils
 import org.fossify.messages.messaging.getSendMessageSettings
-import org.shout.mobile.models.Shout
-import org.shout.mobile.models.ShoutMessageSegment
-import org.shout.mobile.models.ShoutSessionId
-import org.shout.mobile.utils.codec.TransportEncodingUtils
+import tools.shout.mobile.models.Shout
+import tools.shout.mobile.models.ShoutMessageSegment
+import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.utils.codec.TransportEncodingUtils
 import kotlin.time.Duration.Companion.seconds
 
 class ThreadActivityViewModel: ViewModel() {

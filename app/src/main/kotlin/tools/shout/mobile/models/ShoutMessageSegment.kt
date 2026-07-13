@@ -4,9 +4,9 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
-import org.shout.mobile.MESSAGE_DIRECTION_INCOMING
-import org.shout.mobile.utils.codec.MessageId
-import org.shout.mobile.utils.misc.Timestamp
+import tools.shout.mobile.MESSAGE_DIRECTION_INCOMING
+import tools.shout.mobile.utils.codec.MessageId
+import tools.shout.mobile.utils.misc.Timestamp
 import java.text.MessageFormat
 
 @Entity

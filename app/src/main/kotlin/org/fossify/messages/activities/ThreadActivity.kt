@@ -205,12 +205,12 @@ import java.io.InputStream
 import java.io.OutputStream
 import kotlin.getValue
 import org.fossify.messages.interfaces.ShoutSessionsDao
-import org.shout.mobile.Constants
-import org.shout.mobile.Constants.EXTRA_IS_SHOUT
-import org.shout.mobile.handshake.HandshakeEvent
-import org.shout.mobile.models.ShoutMessageBuffer
-import org.shout.mobile.utils.codec.TransportEncodingUtils
-import org.shout.mobile.utils.images.ImageUtils
+import tools.shout.mobile.Constants
+import tools.shout.mobile.Constants.EXTRA_IS_SHOUT
+import tools.shout.mobile.handshake.HandshakeEvent
+import tools.shout.mobile.models.ShoutMessageBuffer
+import tools.shout.mobile.utils.codec.TransportEncodingUtils
+import tools.shout.mobile.utils.images.ImageUtils
 
 
 class ThreadActivity : SimpleActivity() {

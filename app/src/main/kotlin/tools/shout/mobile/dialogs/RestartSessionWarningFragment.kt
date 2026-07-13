@@ -4,7 +4,7 @@ import android.app.AlertDialog
 import android.app.Dialog
 import android.os.Bundle
 import androidx.fragment.app.DialogFragment
-import org.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.models.ShoutSessionId
 
 class RestartSessionWarningFragment: DialogFragment() {
 

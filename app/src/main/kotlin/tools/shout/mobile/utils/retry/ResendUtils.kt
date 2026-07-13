@@ -5,9 +5,9 @@ import android.util.Base64
 import org.fossify.messages.extensions.buffersDb
 import org.fossify.messages.extensions.outgoingSmsQueueUtils
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
-import org.shout.mobile.models.ShoutMessageBuffer
-import org.shout.mobile.utils.codec.MessageId
-import org.shout.mobile.utils.sending.OutgoingTimeReleaseSmsSendUtils
+import tools.shout.mobile.models.ShoutMessageBuffer
+import tools.shout.mobile.utils.codec.MessageId
+import tools.shout.mobile.utils.sending.OutgoingTimeReleaseSmsSendUtils
 
 class ResendUtils(val context: Context) {
 

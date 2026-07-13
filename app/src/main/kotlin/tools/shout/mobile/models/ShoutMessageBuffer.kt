@@ -5,9 +5,9 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
-import org.shout.mobile.Constants.RESEND_AFTER_SECS
-import org.shout.mobile.utils.codec.MessageId
-import org.shout.mobile.utils.misc.Timestamp
+import tools.shout.mobile.Constants.RESEND_AFTER_SECS
+import tools.shout.mobile.utils.codec.MessageId
+import tools.shout.mobile.utils.misc.Timestamp
 
 
 

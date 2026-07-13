@@ -20,15 +20,15 @@ import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.setHandshakeSubId
 import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.interfaces.ShoutSessionsDao
-import org.shout.mobile.debugging.LoggingUtils
-import org.shout.mobile.models.ShoutSession
-import org.shout.mobile.models.ShoutSessionId
-import org.shout.mobile.ratchets.Ratchets
-import org.shout.mobile.services.content.handlers.IncomingHandshakeMessagesUtils
-import org.shout.mobile.services.content.handlers.ShoutHandshakeCode
-import org.shout.mobile.services.session.ShoutSessionUtils
-import org.shout.mobile.utils.content.handlers.OutgoingHandshakeUtils
-import org.shout.mobile.utils.content.handlers.ShoutHandshakeAction
+import tools.shout.mobile.debugging.LoggingUtils
+import tools.shout.mobile.models.ShoutSession
+import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.ratchets.Ratchets
+import tools.shout.mobile.services.content.handlers.IncomingHandshakeMessagesUtils
+import tools.shout.mobile.services.content.handlers.ShoutHandshakeCode
+import tools.shout.mobile.services.session.ShoutSessionUtils
+import tools.shout.mobile.utils.content.handlers.OutgoingHandshakeUtils
+import tools.shout.mobile.utils.content.handlers.ShoutHandshakeAction
 import kotlin.math.ceil
 
 

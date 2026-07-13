@@ -1,4 +1,4 @@
-package org.shout.mobile.services.sending
+package tools.shout.mobile.services.sending
 
 import android.content.Context
 import com.klinker.android.send_message.Settings
@@ -10,16 +10,16 @@ import org.fossify.messages.extensions.messagingUtils
 import org.fossify.messages.messaging.getSendMessageSettings
 import org.fossify.messages.messaging.sendMessageCompat
 import org.fossify.messages.models.Attachment
-import org.shout.mobile.models.Shout
-import org.shout.mobile.models.ThreadId
+import tools.shout.mobile.models.Shout
+import tools.shout.mobile.models.ThreadId
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.toArrayList
 import org.fossify.messages.models.MessageAttachment
-import org.shout.mobile.models.ShoutSession
-import org.shout.mobile.utils.codec.Ciphertext
-import org.shout.mobile.utils.codec.TransportEncodingUtils
-import org.shout.mobile.utils.content.handlers.ShoutSMSCategory
+import tools.shout.mobile.models.ShoutSession
+import tools.shout.mobile.utils.codec.Ciphertext
+import tools.shout.mobile.utils.codec.TransportEncodingUtils
+import tools.shout.mobile.utils.content.handlers.ShoutSMSCategory
 
 
 /**

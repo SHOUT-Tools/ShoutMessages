@@ -13,11 +13,11 @@ import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.shoutBuffersDb
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
-import org.shout.mobile.Constants
-import org.shout.mobile.models.ShoutMessageBuffer
-import org.shout.mobile.models.ShoutMessageCompletionStatus
-import org.shout.mobile.models.ShoutMessageSegment
-import org.shout.mobile.utils.misc.Timestamp
+import tools.shout.mobile.Constants
+import tools.shout.mobile.models.ShoutMessageBuffer
+import tools.shout.mobile.models.ShoutMessageCompletionStatus
+import tools.shout.mobile.models.ShoutMessageSegment
+import tools.shout.mobile.utils.misc.Timestamp
 import java.util.concurrent.TimeUnit
 
 /**

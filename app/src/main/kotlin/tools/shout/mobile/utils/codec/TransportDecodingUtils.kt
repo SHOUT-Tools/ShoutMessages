@@ -15,14 +15,14 @@ import org.fossify.messages.extensions.resendUtils
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.models.Message
-import org.shout.mobile.models.ShoutOngoingStatus
-import org.shout.mobile.models.ShoutTransportMeta
-import org.shout.mobile.MESSAGE_DIRECTION_INCOMING
-import org.shout.mobile.models.ShoutMessageBuffer
-import org.shout.mobile.models.ShoutMessageCompletionStatus
-import org.shout.mobile.models.ShoutMessageSegment
-import org.shout.mobile.models.ShoutSessionId
-import org.shout.mobile.utils.misc.Timestamp
+import tools.shout.mobile.models.ShoutOngoingStatus
+import tools.shout.mobile.models.ShoutTransportMeta
+import tools.shout.mobile.MESSAGE_DIRECTION_INCOMING
+import tools.shout.mobile.models.ShoutMessageBuffer
+import tools.shout.mobile.models.ShoutMessageCompletionStatus
+import tools.shout.mobile.models.ShoutMessageSegment
+import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.utils.misc.Timestamp
 
 typealias BufferId = Long
 typealias MessageId = Int

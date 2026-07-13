@@ -4,10 +4,10 @@ import android.content.Context
 import android.security.KeyStoreException
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
-import org.shout.mobile.extensions.generateSecureRandom
-import org.shout.mobile.extensions.isAvailableInKeystore
-import org.shout.mobile.extensions.settingsGetDbPassword
-import org.shout.mobile.extensions.settingsSetDbPassword
+import tools.shout.mobile.extensions.generateSecureRandom
+import tools.shout.mobile.extensions.isAvailableInKeystore
+import tools.shout.mobile.extensions.settingsGetDbPassword
+import tools.shout.mobile.extensions.settingsSetDbPassword
 import java.io.IOException
 import java.security.InvalidAlgorithmParameterException
 import java.security.InvalidKeyException

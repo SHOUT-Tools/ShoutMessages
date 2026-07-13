@@ -3,16 +3,16 @@ package tools.shout.mobile.utils.codec
 import android.content.Context
 import android.util.Base64
 import androidx.core.content.edit
-import org.shout.mobile.utils.misc.Timestamp
+import tools.shout.mobile.utils.misc.Timestamp
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
-import org.shout.mobile.models.ShoutOngoingStatus
-import org.shout.mobile.models.ShoutTransportMeta
-import org.shout.mobile.Constants.MAX_CONTENT_BYTES_PER_PART
-import org.shout.mobile.MESSAGE_DIRECTION_OUTGOING
-import org.shout.mobile.models.ShoutMessageSegment
-import org.shout.mobile.utils.codec.models.ContentMeta
-import org.shout.mobile.utils.content.handlers.ShoutSMSCategory
+import tools.shout.mobile.models.ShoutOngoingStatus
+import tools.shout.mobile.models.ShoutTransportMeta
+import tools.shout.mobile.Constants.MAX_CONTENT_BYTES_PER_PART
+import tools.shout.mobile.MESSAGE_DIRECTION_OUTGOING
+import tools.shout.mobile.models.ShoutMessageSegment
+import tools.shout.mobile.utils.codec.models.ContentMeta
+import tools.shout.mobile.utils.content.handlers.ShoutSMSCategory
 import org.operatorfoundation.ratchet.PlaintextMessage
 import org.operatorfoundation.ratchet.PlaintextMessageType
 

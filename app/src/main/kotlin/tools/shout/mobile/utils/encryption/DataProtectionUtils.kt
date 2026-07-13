@@ -3,7 +3,7 @@ package tools.shout.mobile.utils.encryption
 import android.content.Context
 import androidx.room.ProvidedTypeConverter
 import androidx.room.TypeConverter
-import org.shout.mobile.encryption.KeystoreHelpers
+import tools.shout.mobile.encryption.KeystoreHelpers
 
 private const val KEY_ALIAS_USER_DATA = "UserDataKey"
 

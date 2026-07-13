@@ -4,7 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import org.shout.mobile.models.ShoutAttachment
+import tools.shout.mobile.models.ShoutAttachment
 
 @Dao
 interface ShoutAttachmentsDao {

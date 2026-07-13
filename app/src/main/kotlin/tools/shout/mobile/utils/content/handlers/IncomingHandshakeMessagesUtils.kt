@@ -1,4 +1,4 @@
-package org.shout.mobile.services.content.handlers
+package tools.shout.mobile.services.content.handlers
 
 import android.content.Context
 import android.util.Base64
@@ -17,11 +17,11 @@ import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.models.Message
-import org.shout.mobile.handshake.HandshakeEvent
-import org.shout.mobile.handshake.OOBImpl
-import org.shout.mobile.models.ShoutSession
-import org.shout.mobile.models.ShoutSessionId
-import org.shout.mobile.utils.codec.models.ShoutEncodableHandshakeMessage
+import tools.shout.mobile.handshake.HandshakeEvent
+import tools.shout.mobile.handshake.OOBImpl
+import tools.shout.mobile.models.ShoutSession
+import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.utils.codec.models.ShoutEncodableHandshakeMessage
 import org.operatorfoundation.madh.Curve25519PublicKey
 import org.operatorfoundation.madh.SessionIdentifier
 
