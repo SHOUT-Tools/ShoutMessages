@@ -29,7 +29,7 @@ import org.gisa.shout.utils.content.handlers.ShoutSMSCategory
  *
  */
 
-typealias QueueHandle = (TransportEncodingUtils.OutgoingMessageSequence, String, Context) -> Unit
+typealias QueueHandle = (TransportEncodingUtils.OutgoingMessageSequence, Context) -> Unit
 
 class OutgoingShoutUtils(val context: Context) {
     val transportEncodingUtils by lazy { context.transportEncodingUtils }

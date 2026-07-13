@@ -32,7 +32,7 @@
     <TextView
         android:id="@+id/tv_image_sending_label"
         android:layout_width="108dp"
-        android:layout_height="20dp"
+        android:layout_height="22dp"
         android:text="Sending image..."
         android:textAppearance="@style/image_sending_label"
         android:lineSpacingExtra="4sp"
@@ -43,14 +43,13 @@
     <TextView
         android:id="@+id/tv_image_sending_status"
         android:layout_width="102dp"
-        android:layout_height="16dp"
-        android:text="Sending 0 of 0"
-        android:textAppearance="@style/image_sending_status"
-        android:lineSpacingExtra="2sp"
-        android:gravity="center_vertical"
+        android:layout_height="19dp"
+        android:layout_below="@id/tv_image_sending_label"
         android:layout_toEndOf="@id/icon"
-        android:layout_below="@id/image_sending_label"
-    />
+        android:gravity="center_vertical"
+        android:lineSpacingExtra="2sp"
+        android:text="Sending 0 of 0"
+        android:textAppearance="@style/image_sending_status" />
 
 
 </RelativeLayout>
