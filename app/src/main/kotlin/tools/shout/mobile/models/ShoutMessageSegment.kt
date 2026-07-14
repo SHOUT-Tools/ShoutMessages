@@ -5,6 +5,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
 import tools.shout.mobile.MESSAGE_DIRECTION_INCOMING
+import tools.shout.mobile.utils.codec.BufferId
 import tools.shout.mobile.utils.codec.MessageId
 import tools.shout.mobile.utils.misc.Timestamp
 import java.text.MessageFormat
@@ -31,7 +32,7 @@ class ShoutMessageSegment(
     val messageId: MessageId,
 
     @ColumnInfo("buffer_id")
-    var bufferId: Long?,                      // Used only on the recipient's end, for managing reassembly
+    var bufferId: BufferId?,                      // Used only on the recipient's end, for managing reassembly
 
     @ColumnInfo(name = "segment_index")
     val index: Int,

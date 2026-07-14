@@ -24,7 +24,7 @@ import tools.shout.mobile.models.ShoutMessageSegment
 import tools.shout.mobile.models.ShoutSessionId
 import tools.shout.mobile.utils.misc.Timestamp
 
-typealias BufferId = Long
+typealias BufferId = Int
 typealias MessageId = Int
 typealias Ciphertext = String
 typealias SendableShoutString = String
@@ -139,7 +139,7 @@ class TransportDecodingUtils(private val context: Context) {
 
     // Creates buffer used for keeping track of reassembly process
     
-    private suspend fun insertBuffer(messageSegment: ShoutMessageSegment): Long? {
+    private suspend fun insertBuffer(messageSegment: ShoutMessageSegment): BufferId? {
         val newBuffer = messageSegment.toBuffer()
         return buffersDb.insertOrUpdate(newBuffer)
     }

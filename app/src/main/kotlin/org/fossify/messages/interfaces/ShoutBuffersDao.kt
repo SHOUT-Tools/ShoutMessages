@@ -8,18 +8,19 @@ import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 import tools.shout.mobile.models.ShoutMessageBuffer
 import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.utils.codec.BufferId
 import tools.shout.mobile.utils.codec.MessageId
 
 @Dao
 interface ShoutBuffersDao {
     @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
-    suspend fun insertOrUpdate(newBuffer: ShoutMessageBuffer): Long?
+    suspend fun insertOrUpdate(newBuffer: ShoutMessageBuffer): BufferId?
 
     @Update
     suspend fun updateBuffer(buffer: ShoutMessageBuffer)
 
     @Query("SELECT * FROM shout_buffers WHERE id=:id")
-    suspend fun getBufferById(id: Long): ShoutMessageBuffer
+    suspend fun getBufferById(id: BufferId): ShoutMessageBuffer
 
     @Query("SELECT * FROM shout_buffers WHERE message_id=:messageId AND phone_number = :phoneNumber")
     suspend fun getBufferByMessageId(messageId: MessageId, phoneNumber: String): ShoutMessageBuffer?

@@ -6,6 +6,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import tools.shout.mobile.Constants.RESEND_AFTER_SECS
+import tools.shout.mobile.utils.codec.BufferId
 import tools.shout.mobile.utils.codec.MessageId
 import tools.shout.mobile.utils.misc.Timestamp
 
@@ -18,7 +19,7 @@ const val HANDLED_RESEND_TOO_RECENTLY = 60
 
 @Entity(tableName = "shout_buffers")
 data class ShoutMessageBuffer(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @PrimaryKey(autoGenerate = true) val id: BufferId = 0,
     @ColumnInfo("message_id") var messageId: MessageId,
     @ColumnInfo(name="phone_number") var phoneNumber: String,
     @ColumnInfo(name = "time_created_ms") val createdAtMs: Long = Timestamp.inMs(),
@@ -64,7 +65,7 @@ data class ShoutMessageBuffer(
 
         suspend fun hasConcluded(messageId: MessageId, context: Context): Boolean {
             context.shoutMessageSegmentsDb
-                .getAllSegmentsForBuffer(messageId.toLong())
+                .getAllSegmentsForBuffer(messageId)
                 .forEach {
                     if (it.concludesMessage) { return true }
                 }

@@ -473,12 +473,12 @@ class ThreadActivity : SimpleActivity() {
                 }
                 launch {
                     viewModel.incomingSegments.collect {
-                        refreshMessages()
+                        updateIncomingProgressBar(viewModel.incomingSMSUIState)
                     }
                 }
                 launch {
                     viewModel.outgoingSMSUIState.collect {
-                        refreshMessages()
+                        updateOutgoingProgressBar(viewModel.outgoingSMSUIState)
                     }
                 }
             }
@@ -2383,6 +2383,18 @@ class ThreadActivity : SimpleActivity() {
 
     private fun handleInvalidationOfSession() {
         finish()
+    }
+
+    private fun updateIncomingProgressBar(state: ThreadActivityViewModel.IncomingSmsUiState) {
+        val position = ...      // match item id
+        val viewHolder = recyclerViewDownload.findViewHolderForAdapterPosition(position)
+        (viewHolder as ViewHolderDownload).progressBarDownload.progress=progress
+    }
+
+    private fun updateOutgoingProgressBar(state: ThreadActivityViewModel.OutgoingSmsUiState {
+        val position = ...     // match item id
+        val viewHolder = recyclerViewDownload.findViewHolderForAdapterPosition(position)
+        (viewHolder as ViewHolderDownload).progressBarDownload.progress=progress
     }
 
 }
