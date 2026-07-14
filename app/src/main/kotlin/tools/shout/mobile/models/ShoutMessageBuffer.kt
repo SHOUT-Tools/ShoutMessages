@@ -63,9 +63,9 @@ data class ShoutMessageBuffer(
 
     companion object {
 
-        suspend fun hasConcluded(messageId: MessageId, context: Context): Boolean {
+        suspend fun hasConcluded(messageId: MessageId, phoneNumber: String, context: Context): Boolean {
             context.shoutMessageSegmentsDb
-                .getAllSegmentsForBuffer(messageId)
+                .getIncomingMessageSegments(messageId, phoneNumber)
                 .forEach {
                     if (it.concludesMessage) { return true }
                 }

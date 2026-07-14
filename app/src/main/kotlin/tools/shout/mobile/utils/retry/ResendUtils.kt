@@ -30,7 +30,7 @@ class ResendUtils(val context: Context) {
 
 
     suspend fun resendDroppedPartsIfAppropriate(resendRequest: ResendRequest, phoneNumber: String) {
-        if (!resendRequestIsValid(resendRequest)) { return }
+        if (!resendRequestIsValid(resendRequest, phoneNumber)) { return }
 
         val smsTextsForResending = resendRequest.missingIndices.mapNotNull {
             segmentsDb.getIncomingMessageSegment(resendRequest.messageId, it, phoneNumber)?.content
@@ -38,12 +38,9 @@ class ResendUtils(val context: Context) {
         outgoingSmsQueueUtils.queueTextsForSending(smsTextsForResending, phoneNumber)
     }
 
-    private suspend fun resendRequestIsValid(resendRequest: ResendRequest): Boolean {
-        if (ShoutMessageBuffer.hasConcluded(resendRequest.messageId, context)) {
-            return false
-        }
-        val buffer = buffersDb.getBufferById(resendRequest.messageId.toLong())
-        return !buffer.handledResendRequestTooRecently
+    private suspend fun resendRequestIsValid(resendRequest: ResendRequest, phoneNumber: String): Boolean {
+        // TODO: Check our resend resends.
+        return true
     }
 }
 

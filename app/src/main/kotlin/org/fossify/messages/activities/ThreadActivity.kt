@@ -1476,12 +1476,12 @@ class ThreadActivity : SimpleActivity() {
 
         if (viewModel.incomingProgressBarStates.value.isNotEmpty()) {
             viewModel.incomingProgressBarStates.value.forEach {
-                items.add(ThreadItem.ThreadIncomingProgress(it.id, it.numPartsReceived, it.numTotalParts))
+                items.add(ThreadItem.ThreadIncomingProgress(it.id.toInt(), it.numPartsReceived, it.numTotalParts))
             }
         }
 
         viewModel.outgoingProgressBarState.value?.also {
-            items.add(ThreadItem.ThreadOutgoingProgress(it.id, it.numPartsSent, it.numTotalParts))
+            items.add(ThreadItem.ThreadOutgoingProgress(it.id.toInt(), it.numPartsSent, it.numTotalParts))
         }
 
 

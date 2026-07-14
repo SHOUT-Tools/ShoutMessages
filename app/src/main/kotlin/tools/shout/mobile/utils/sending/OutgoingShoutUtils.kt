@@ -1,8 +1,14 @@
 package tools.shout.mobile.services.sending
 
 import android.content.Context
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequest
+import androidx.work.WorkManager
+import androidx.work.Worker
+import androidx.work.WorkerParameters
 import com.klinker.android.send_message.Settings
 import org.fossify.messages.activities.shout.ThreadActivityViewModel
+import org.fossify.messages.activities.shout.ThreadActivityViewModel.OutgoingSmsUiState
 import org.fossify.messages.extensions.chatMessageUtils
 import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.loggingUtils
@@ -104,8 +110,10 @@ class OutgoingShoutUtils(val context: Context) {
         }
 
         if (attachments.isNotEmpty()) {
-            queueAttachmentsForSMSChunking(text,
-                phoneNumber, subId, attachments,  messageId, viewModel)
+            queueAttachmentsForSMSChunking(
+                text,
+                phoneNumber, subId, attachments, messageId, viewModel
+            )
         }
 
         if (text.isNotEmpty()) {
@@ -124,22 +132,24 @@ class OutgoingShoutUtils(val context: Context) {
 
     suspend fun insertNewShoutForSentChatMessage(text: String, standardizedPhoneNumber: String, session: ShoutSession, attachments: List<Attachment>? = null) {
 
-         val messageAttachment = if (attachments.isNullOrEmpty()) {
+        val messageAttachment = if (attachments.isNullOrEmpty()) {
             null
         } else {
             MessageAttachment(0, "image", attachments.toArrayList())
         }
 
-        require(session.id != null) { "Needed session ID "}
+        require(session.id != null) { "Needed session ID " }
 
-        val newShout = Shout.createNewShout(plaintext = text,
+        val newShout = Shout.createNewShout(
+            plaintext = text,
             phoneNumber = standardizedPhoneNumber,
             sessionId = session.id,
             isIncoming = false,
             photoUri = null,
             attachment = messageAttachment,
             subId = context.getHandshakeSubId(standardizedPhoneNumber),
-            context = context)
+            context = context
+        )
         chatMessageUtils.updateDbWithNewShout(newShout) // So that the snippet updates too
     }
 
@@ -165,12 +175,13 @@ class OutgoingShoutUtils(val context: Context) {
         }
     }
 
+
     // Handshakes are sent differently because they are not part of the same Shout transport protocol
     suspend fun sendHandshakeMessage(encodedHandshakeMessage: Ciphertext, address: String) {
         val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeIntoE164(address)
 
         var subId = context.getHandshakeSubId(standardizedPhoneNumber)
-        if(subId == -1) {
+        if (subId == -1) {
             subId = Settings.DEFAULT_SUBSCRIPTION_ID
         }
 
@@ -196,5 +207,10 @@ class OutgoingShoutUtils(val context: Context) {
 
     }
 
+    suspend fun queueSMSSequence(sequence: OutgoingMessageSequence, context: Context) {
+        val JOB_GROUP_NAME = "sms_queue";
+
+
+    }
 
 }

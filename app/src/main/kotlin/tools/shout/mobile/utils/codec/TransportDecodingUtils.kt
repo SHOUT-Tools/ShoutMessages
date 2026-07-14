@@ -24,7 +24,7 @@ import tools.shout.mobile.models.ShoutMessageSegment
 import tools.shout.mobile.models.ShoutSessionId
 import tools.shout.mobile.utils.misc.Timestamp
 
-typealias BufferId = Int
+typealias BufferId = Long
 typealias MessageId = Int
 typealias Ciphertext = String
 typealias SendableShoutString = String

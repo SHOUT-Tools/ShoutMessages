@@ -29,7 +29,7 @@ interface ShoutBuffersDao {
     fun getSequencesBySessionId(sessionId: ShoutSessionId): List<ShoutMessageBuffer>
 
     @Query("SELECT * FROM shout_buffers")
-    suspend fun getAll(): List<ShoutMessageBuffer>?
+    suspend fun getAll(): List<ShoutMessageBuffer>
 
     @Query("DELETE FROM shout_buffers WHERE id = :id")
     suspend fun deleteShoutMessageBuffer(id: BufferId)

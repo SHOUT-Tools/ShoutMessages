@@ -3,7 +3,11 @@ package org.fossify.messages.activities.shout
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.work.Worker
+import androidx.work.WorkerParameters
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -40,8 +44,8 @@ class ThreadActivityViewModel: ViewModel() {
 
     val incomingSegments = MutableStateFlow<List<ShoutMessageSegment>>(emptyList())
 
-    val incomingProgressBarStates = MutableStateFlow<List<IncomingSmsUiState>>(emptyList())
-    val outgoingProgressBarState = MutableStateFlow<OutgoingSmsUiState?>(null)
+    val incomingProgressBarStates = MutableStateFlow<List<IncomingBarState>>(emptyList())
+    val outgoingProgressBarState = MutableStateFlow<OutgoingBarState?>(null)
 
     var address: String? = null
 
@@ -85,7 +89,7 @@ class ThreadActivityViewModel: ViewModel() {
                         .distinct()
                         .count()
 
-                    IncomingSmsUiState(
+                    IncomingBarState(
                         buffer.messageId,
                         numPartsReceived,
                         null
@@ -112,36 +116,13 @@ class ThreadActivityViewModel: ViewModel() {
         return transportEncodingUtils!!.estimateNumTexts(byteArray)
     }
 
-    suspend fun queueSMSSequence(outgoingMessageSequence: OutgoingMessageSequence, context: Context) {
-        var numSent = 0
-        val texts = outgoingMessageSequence.sendableTexts
-        val total = texts.count()
 
-        texts.forEach {
-            outgoingProgressBarState.value = OutgoingSmsUiState(outgoingMessageSequence.id, numSent, total)
-
-            messagingUtils!!.sendSmsMessage(
-                text = it,
-                addresses = setOf(outgoingMessageSequence.phoneNumber),
-                subId = context.getSendMessageSettings().subscriptionId,
-                requireDeliveryReport = context.getSendMessageSettings().deliveryReports,
-                messageId = null
-            )
-
-            delay(smsDelay)
-            numSent += 1
-            if (numSent == total) {
-                outgoingProgressBarState.value = null
-                insertNewShoutForSentAttachment()
-            }
-        }
-    }
 
     private fun insertNewShoutForSentAttachment() {
 
     }
 
-    class OutgoingSmsUiState(val id: Int, var numPartsSent: Int, val numTotalParts: Int)
-    class IncomingSmsUiState(val id: Int, var numPartsReceived: Int, val numTotalParts: Int?)
+    class OutgoingBarState(val id: Int, var numPartsSent: Int, val numTotalParts: Int)
+    class IncomingBarState(val id: Int, var numPartsReceived: Int, val numTotalParts: Int?)
 
 }

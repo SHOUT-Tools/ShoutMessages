@@ -3,6 +3,10 @@ package tools.shout.mobile.utils.codec
 import android.content.Context
 import android.util.Base64
 import androidx.core.content.edit
+import androidx.work.Data
+import androidx.work.workDataOf
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import tools.shout.mobile.utils.misc.Timestamp
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
@@ -24,7 +28,22 @@ import org.operatorfoundation.ratchet.PlaintextMessageType
 const val MAX_PARENT_ID = 65535
 const val MIN_PARENT_ID = 0
 
-class OutgoingMessageSequence(val id: MessageId, val sendableTexts: List<String>, val phoneNumber: String)
+class OutgoingMessageSequence(val id: MessageId, val sendableTexts: List<String>, val phoneNumber: String) {
+
+    fun toWorkData(index: Int): Data {
+        return workDataOf(
+            WORK_DATA_KEY_MESSAGE_ID to id,
+            WORK_DATA_KEY_TEXT to sendableTexts[index],
+            WORK_DATA_KEY_PHONE_NUMBER to phoneNumber
+        )
+    }
+
+    companion object {
+        val WORK_DATA_KEY_MESSAGE_ID = "MESSAGE_ID"
+        val WORK_DATA_KEY_TEXT = "MESSAGE_TEXT"
+        val WORK_DATA_KEY_PHONE_NUMBER = "MESSAGE_PHONE_NUMBER"
+    }
+}
 
 class TransportEncodingUtils(val context: Context) {
     private var encryptionUtils = context.encryptionUtils
