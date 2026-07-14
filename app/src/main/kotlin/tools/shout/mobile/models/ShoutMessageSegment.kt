@@ -82,7 +82,9 @@ class ShoutMessageSegment(
             messageId = this.messageId,
             createdAtMs = timestampArrivedMs,
             latestPartReceivedMs = timestampArrivedMs,
-            phoneNumber = phoneNumber
+            phoneNumber = phoneNumber,
+            numPartsReceived = 1,
+            numPartsTotal = null
         )
     }
 

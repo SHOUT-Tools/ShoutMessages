@@ -245,5 +245,4 @@ class OutgoingShoutUtils(val context: Context) {
         return context.getHandshakeSubId(phone)
     }
 
-
 }

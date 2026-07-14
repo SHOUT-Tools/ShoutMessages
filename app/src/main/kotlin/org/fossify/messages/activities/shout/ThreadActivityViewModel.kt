@@ -51,7 +51,6 @@ class ThreadActivityViewModel: ViewModel() {
         shoutsDb = context.shoutsDB
         buffersDb = context.shoutBuffersDb
         transportEncodingUtils = context.transportEncodingUtils
-        messagingUtils = context.messagingUtils
         partsDb = context.shoutMessageSegmentsDb
 
         viewModelScope.launch(Dispatchers.IO) {
@@ -77,16 +76,10 @@ class ThreadActivityViewModel: ViewModel() {
                 val latestBuffers = buffersDb!!.getBuffers(address!!)
 
                 val incomingSmsUiStates = latestBuffers.map { buffer ->
-                    val messageId = buffer.messageId
-                    val numPartsReceived = updatedSegments
-                        .filter { segment ->
-                            segment.messageId == messageId }
-                        .distinct()
-                        .count()
 
                     IncomingBarState(
                         buffer.messageId,
-                        numPartsReceived,
+                        buffer.numPartsReceived ?: 0,
                         null
                     )
                 }
