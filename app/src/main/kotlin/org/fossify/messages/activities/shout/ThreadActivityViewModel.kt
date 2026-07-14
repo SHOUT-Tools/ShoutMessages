@@ -3,12 +3,7 @@ package org.fossify.messages.activities.shout
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.work.Worker
-import androidx.work.WorkerParameters
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.messagingUtils
@@ -26,6 +21,8 @@ import org.fossify.messages.messaging.getSendMessageSettings
 import tools.shout.mobile.models.Shout
 import tools.shout.mobile.models.ShoutMessageSegment
 import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.services.sending.OutgoingShoutUtils
+import tools.shout.mobile.services.session.ShoutSessionUtils
 import tools.shout.mobile.utils.codec.OutgoingMessageSequence
 import tools.shout.mobile.utils.codec.TransportEncodingUtils
 import kotlin.time.Duration.Companion.seconds
@@ -38,7 +35,7 @@ class ThreadActivityViewModel: ViewModel() {
 
     var sessionId: ShoutSessionId? = null
     var transportEncodingUtils: TransportEncodingUtils? = null
-    var messagingUtils: MessagingUtils? = null
+    var outgoingShoutUtils: OutgoingShoutUtils? = null
 
     val shouts = MutableStateFlow<List<Shout>>(emptyList())
 
@@ -48,8 +45,6 @@ class ThreadActivityViewModel: ViewModel() {
     val outgoingProgressBarState = MutableStateFlow<OutgoingBarState?>(null)
 
     var address: String? = null
-
-    val smsDelay = 5.seconds
 
     fun setup(phoneNumber: String, context: Context) {
         shoutSessionsDb = context.sessionsDb
@@ -115,7 +110,6 @@ class ThreadActivityViewModel: ViewModel() {
     fun estimateNumTexts(byteArray: ByteArray): Int {
         return transportEncodingUtils!!.estimateNumTexts(byteArray)
     }
-
 
 
     private fun insertNewShoutForSentAttachment() {

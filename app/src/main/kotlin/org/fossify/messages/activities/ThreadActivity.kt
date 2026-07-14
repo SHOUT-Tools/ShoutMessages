@@ -2387,7 +2387,7 @@ class ThreadActivity : SimpleActivity() {
         finish()
     }
 
-    private fun updateIncomingProgressBars(bars: List<ThreadActivityViewModel.IncomingSmsUiState>) {
+    private fun updateIncomingProgressBars(bars: List<ThreadActivityViewModel.IncomingBarState>) {
         bars.forEach { bar ->
             val position = getOrCreateThreadAdapter().currentList.indexOfFirst { item ->
                 item is ThreadItem.ThreadIncomingProgress && item.id == bar.id
@@ -2407,7 +2407,7 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-    private fun updateOutgoingProgressBar(bar: ThreadActivityViewModel.OutgoingSmsUiState?) {
+    private fun updateOutgoingProgressBar(bar: ThreadActivityViewModel.OutgoingBarState?) {
         if (bar == null) { return }
 
         val position = getOrCreateThreadAdapter().currentList.indexOfFirst { item ->

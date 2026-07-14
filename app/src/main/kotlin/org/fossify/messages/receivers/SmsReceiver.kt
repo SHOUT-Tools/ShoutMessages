@@ -168,7 +168,6 @@ class SmsReceiver : BroadcastReceiver() {
     }
 
     val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-
     private fun handleRequestForResend(message: Message, phoneNumber: String) {
         coroutineScope.launch {
             resendUtils.handleRequestForResend(message.body, phoneNumber)

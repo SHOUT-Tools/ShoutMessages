@@ -27,7 +27,6 @@ import tools.shout.mobile.utils.misc.Timestamp
 typealias BufferId = Long
 typealias MessageId = Int
 typealias Ciphertext = String
-typealias SendableShoutString = String
 
 const val SHOUT_PREFIX_BYTES_LENGTH = 5
 

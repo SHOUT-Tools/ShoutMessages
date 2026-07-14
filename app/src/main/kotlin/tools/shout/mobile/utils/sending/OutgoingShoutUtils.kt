@@ -1,14 +1,13 @@
 package tools.shout.mobile.services.sending
 
 import android.content.Context
-import androidx.work.ExistingWorkPolicy
-import androidx.work.OneTimeWorkRequest
-import androidx.work.WorkManager
-import androidx.work.Worker
-import androidx.work.WorkerParameters
 import com.klinker.android.send_message.Settings
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.fossify.messages.activities.shout.ThreadActivityViewModel
-import org.fossify.messages.activities.shout.ThreadActivityViewModel.OutgoingSmsUiState
 import org.fossify.messages.extensions.chatMessageUtils
 import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.loggingUtils
@@ -25,9 +24,8 @@ import org.fossify.messages.extensions.toArrayList
 import org.fossify.messages.models.MessageAttachment
 import tools.shout.mobile.models.ShoutSession
 import tools.shout.mobile.utils.codec.Ciphertext
-import tools.shout.mobile.utils.codec.OutgoingMessageSequence
-import tools.shout.mobile.utils.codec.TransportEncodingUtils
 import tools.shout.mobile.utils.content.handlers.ShoutSMSCategory
+import kotlin.time.Duration.Companion.seconds
 
 
 /**
@@ -147,7 +145,7 @@ class OutgoingShoutUtils(val context: Context) {
             isIncoming = false,
             photoUri = null,
             attachment = messageAttachment,
-            subId = context.getHandshakeSubId(standardizedPhoneNumber),
+            subId = getSubId(standardizedPhoneNumber),
             context = context
         )
         chatMessageUtils.updateDbWithNewShout(newShout) // So that the snippet updates too
@@ -167,8 +165,44 @@ class OutgoingShoutUtils(val context: Context) {
             val uri = attachment.getUri()
             context.contentResolver.openInputStream(uri)?.use {
                 val bytes = it.readBytes()
-                val outgoingSequence = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, phoneNumber)
-                viewModel.queueSMSSequence(outgoingSequence, context)
+                val sequence = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, phoneNumber)
+
+                val fireAndForgetScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+
+                var numSent = 0
+
+                fireAndForgetScope.launch(Dispatchers.IO) {
+                    viewModel.outgoingProgressBarState.value = ThreadActivityViewModel.OutgoingBarState(
+                        sequence.id,
+                        0, sequence.total
+                    )
+
+                    sequence.sendableTexts.forEach { text ->
+                        messagingUtils.sendSmsMessage(
+                            text = text,
+                            addresses = setOf(phoneNumber),
+                            subId = settings.subscriptionId,
+                            requireDeliveryReport = settings.deliveryReports,
+                            messageId = messageId
+                        )
+                        numSent += 1
+
+                        if (numSent >=  sequence.total) {
+                            viewModel.outgoingProgressBarState.value = null
+                        }
+                        else {
+                            viewModel.outgoingProgressBarState.value = ThreadActivityViewModel.OutgoingBarState(
+                                sequence.id, numSent, sequence.total
+                            )
+                        }
+
+                        delay(5.seconds)
+                    }
+
+
+                }
+
+
             }
         } catch (e: Exception) {
             throw e
@@ -207,10 +241,9 @@ class OutgoingShoutUtils(val context: Context) {
 
     }
 
-    suspend fun queueSMSSequence(sequence: OutgoingMessageSequence, context: Context) {
-        val JOB_GROUP_NAME = "sms_queue";
-
-
+    private fun getSubId(phone: String): Int {
+        return context.getHandshakeSubId(phone)
     }
+
 
 }

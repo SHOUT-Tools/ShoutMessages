@@ -3,6 +3,7 @@ package tools.shout.mobile.models
 import tools.shout.mobile.utils.codec.MessageId
 import tools.shout.mobile.utils.codec.MAX_PARENT_ID
 import tools.shout.mobile.utils.codec.SHOUT_PREFIX_BYTES_LENGTH
+import tools.shout.mobile.utils.content.handlers.ShoutSMSCategory
 import java.nio.ByteBuffer
 import java.util.BitSet
 import kotlin.collections.forEach
@@ -19,6 +20,7 @@ typealias ThreadId = Long
 
 const val BIT_POSITION_IS_CONCLUSION = 5
 const val BIT_POSITION_IS_RESEND = 1
+const val BIT_POSITION_IS_ATTACHMENT = 2
 const val BIT_POSITION_SHOUT_SIGNATURE = 6
 
 
@@ -31,7 +33,8 @@ data class ShoutTransportMeta(
     val ongoingStatus: ShoutOngoingStatus,
     val messageId: MessageId,
     val segmentIndex: Int = 0,
-    val isResend: Boolean = false
+    val isResend: Boolean = false,
+    val category: ShoutSMSCategory
 ) {
 
     init {
@@ -46,18 +49,24 @@ data class ShoutTransportMeta(
 
     fun getTransportBytes(): ByteArray {
         val bitsetByte = getBitsetByte(
-            ongoingStatus, isResend
+            ongoingStatus, isResend, category
         )
         return bitsetByte + getParentMessageIdBytes() + getSegmentIndexBytes()
     }
 
-    private fun getBitsetByte(ongoingStatus: ShoutOngoingStatus, isResend: Boolean): ByteArray {
+    private fun getBitsetByte(ongoingStatus: ShoutOngoingStatus, isResend: Boolean, category: ShoutSMSCategory): ByteArray {
         val newBitset = BitSet()
+        val isAttachment = when(category) {
+            ShoutSMSCategory.DATA -> true
+            else -> false
+        }
+
         newBitset.set(BIT_POSITION_SHOUT_SIGNATURE, true)
         newBitset.set(BIT_POSITION_IS_CONCLUSION, when(ongoingStatus) {
             ShoutOngoingStatus.MESSAGE_CONCLUDES -> true
             ShoutOngoingStatus.MESSAGE_CONTINUES -> false
         })
+        newBitset.set(BIT_POSITION_IS_ATTACHMENT, isAttachment)
         newBitset.set(BIT_POSITION_IS_RESEND, isResend)
         return newBitset.toByteArray()
     }
@@ -93,6 +102,7 @@ data class ShoutTransportMeta(
 
                 val ongoingStatus = getOngoingStatusFromBitset(bitset)
                 val isResend = getResendStatusFromBitset(bitset)
+                val isAttachment = getAttachmentStatusFromBitset(bitset)
 
                 val messageIdentifierBytes = byteArrayOf(
                     transportBytes[1],
@@ -107,7 +117,14 @@ data class ShoutTransportMeta(
                 val messageId = messageIdentifierBytes.byteShiftedToInt()
                 val segmentIndex = segmentIndexBytes.byteShiftedToInt()
 
-                return ShoutTransportMeta(ongoingStatus, messageId, segmentIndex, isResend)
+                val category = if (isAttachment) {
+                    ShoutSMSCategory.DATA
+                }
+                else {
+                    ShoutSMSCategory.CONTENT_UNCOMPRESSED
+                }
+
+                return ShoutTransportMeta(ongoingStatus, messageId, segmentIndex, isResend, category)
             }
             catch(e: Exception) {
                 throw e
@@ -126,6 +143,10 @@ data class ShoutTransportMeta(
 
         fun getResendStatusFromBitset(bitset: BitSet): Boolean {
             return bitset[BIT_POSITION_IS_RESEND]
+        }
+
+        fun getAttachmentStatusFromBitset(bitset: BitSet): Boolean {
+            return bitset[BIT_POSITION_IS_ATTACHMENT]
         }
 
     }

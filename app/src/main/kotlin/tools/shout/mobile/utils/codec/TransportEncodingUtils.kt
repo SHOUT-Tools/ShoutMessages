@@ -5,8 +5,6 @@ import android.util.Base64
 import androidx.core.content.edit
 import androidx.work.Data
 import androidx.work.workDataOf
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import tools.shout.mobile.utils.misc.Timestamp
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
@@ -30,19 +28,11 @@ const val MIN_PARENT_ID = 0
 
 class OutgoingMessageSequence(val id: MessageId, val sendableTexts: List<String>, val phoneNumber: String) {
 
-    fun toWorkData(index: Int): Data {
-        return workDataOf(
-            WORK_DATA_KEY_MESSAGE_ID to id,
-            WORK_DATA_KEY_TEXT to sendableTexts[index],
-            WORK_DATA_KEY_PHONE_NUMBER to phoneNumber
-        )
-    }
+    val total: Int
+        get() {
+            return sendableTexts.count()
+        }
 
-    companion object {
-        val WORK_DATA_KEY_MESSAGE_ID = "MESSAGE_ID"
-        val WORK_DATA_KEY_TEXT = "MESSAGE_TEXT"
-        val WORK_DATA_KEY_PHONE_NUMBER = "MESSAGE_PHONE_NUMBER"
-    }
 }
 
 class TransportEncodingUtils(val context: Context) {
@@ -73,7 +63,7 @@ class TransportEncodingUtils(val context: Context) {
         val ciphertext = encryptionUtils.encryptMessage(plainTextMessage, phoneNumber)
         val chunks = breakEncryptedBytesIntoChunks(ciphertext)
         val messageId = getNextMessageId()
-        val withTransportMeta = annotateChunkedContentWithTransportMeta(chunks, messageId)
+        val withTransportMeta = annotateChunkedContentWithTransportMeta(chunks, messageId, category)
         val sendableTexts = withTransportMeta.map {
             Base64.encodeToString(it, Base64.NO_WRAP)
         }
@@ -92,14 +82,15 @@ class TransportEncodingUtils(val context: Context) {
             }
     }
 
-    fun annotateChunkedContentWithTransportMeta(encryptedChunks: List<ByteArray>, parentMessageId: Int): List<ByteArray> {
+    fun annotateChunkedContentWithTransportMeta(encryptedChunks: List<ByteArray>, parentMessageId: Int, category: ShoutSMSCategory): List<ByteArray> {
         return encryptedChunks.mapIndexed { segmentIndex, encryptedChunk ->
-            val ongoingStatus = getOngoingStatusBasedOnLastOneOrNot(segmentIndex, encryptedChunks.lastIndex)
+            val ongoingStatus = getWhetherMessageIsOngoingOrConcludes(segmentIndex, encryptedChunks.lastIndex)
 
             val newTransportMetadata = ShoutTransportMeta(
                 messageId = parentMessageId,
                 segmentIndex = segmentIndex,
-                ongoingStatus = ongoingStatus
+                ongoingStatus = ongoingStatus,
+                category = category
             )
 
             val annotated = newTransportMetadata.prependToEncryptedString(encryptedChunk)
@@ -107,7 +98,7 @@ class TransportEncodingUtils(val context: Context) {
         }
     }
 
-    fun getOngoingStatusBasedOnLastOneOrNot(i: Int, lastIndex: Int): ShoutOngoingStatus {
+    fun getWhetherMessageIsOngoingOrConcludes(i: Int, lastIndex: Int): ShoutOngoingStatus {
         val isLastOne = (i == lastIndex)
         return if (isLastOne) {
             ShoutOngoingStatus.MESSAGE_CONCLUDES

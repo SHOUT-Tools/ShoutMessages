@@ -22,8 +22,6 @@ import kotlin.ByteArray
 
 
 enum class ShoutSMSCategory(val byteValue: Byte) {
-    HANDSHAKE(0x48),                    // "H"
-    RATCHET(0x52),                      // "R"
     ERROR(0x45),                        // "E"
     CONTENT_COMPRESSED(0x43),           // "C"
     CONTENT_UNCOMPRESSED(0x55),         // "U"
@@ -49,8 +47,6 @@ class DecryptedMessageUtils(val context: Context) {
 
         when(category) {
             ShoutSMSCategory.CONTENT_COMPRESSED, ShoutSMSCategory.CONTENT_UNCOMPRESSED-> contentMessageUtils.handleDecryptedMessage(decryptedBytes, phoneNumber)
-            ShoutSMSCategory.HANDSHAKE -> { throw Error("Handshake should not be handled as content category") }
-            ShoutSMSCategory.RATCHET -> { throw Error("Ratchet should not be handled as content category ") }     // TODO: Check if we can retire this enum case
             ShoutSMSCategory.ERROR -> errorMessageUtils.handleDecryptedMessage(decryptedBytes, phoneNumber)
             ShoutSMSCategory.DATA -> dataMessageUtils.handleDecryptedMessage(decryptedBytes, phoneNumber)
         }
