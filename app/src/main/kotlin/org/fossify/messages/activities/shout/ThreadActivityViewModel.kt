@@ -40,8 +40,8 @@ class ThreadActivityViewModel: ViewModel() {
 
     val incomingSegments = MutableStateFlow<List<ShoutMessageSegment>>(emptyList())
 
-    val incomingSMSUIState = MutableStateFlow<List<IncomingSmsUiState>>(emptyList())
-    val outgoingSMSUIState = MutableStateFlow<OutgoingSmsUiState?>(null)
+    val incomingProgressBarStates = MutableStateFlow<List<IncomingSmsUiState>>(emptyList())
+    val outgoingProgressBarState = MutableStateFlow<OutgoingSmsUiState?>(null)
 
     var address: String? = null
 
@@ -92,7 +92,7 @@ class ThreadActivityViewModel: ViewModel() {
                     )
                 }
 
-                incomingSMSUIState.value = incomingSmsUiStates
+                incomingProgressBarStates.value = incomingSmsUiStates
                 incomingSegments.value = updatedSegments
             }
         }
@@ -118,7 +118,7 @@ class ThreadActivityViewModel: ViewModel() {
         val total = texts.count()
 
         texts.forEach {
-            outgoingSMSUIState.value = OutgoingSmsUiState(outgoingMessageSequence.id, numSent, total)
+            outgoingProgressBarState.value = OutgoingSmsUiState(outgoingMessageSequence.id, numSent, total)
 
             messagingUtils!!.sendSmsMessage(
                 text = it,
@@ -131,7 +131,7 @@ class ThreadActivityViewModel: ViewModel() {
             delay(smsDelay)
             numSent += 1
             if (numSent == total) {
-                outgoingSMSUIState.value = null
+                outgoingProgressBarState.value = null
                 insertNewShoutForSentAttachment()
             }
         }

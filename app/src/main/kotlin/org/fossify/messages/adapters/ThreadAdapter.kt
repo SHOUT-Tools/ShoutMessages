@@ -147,8 +147,8 @@ class ThreadAdapter(
                 is ThreadError -> setupThreadError(itemView)
                 is ThreadSent -> setupThreadSuccess(itemView, item.delivered)
                 is ThreadSending -> setupThreadSending(itemView)
-                is ThreadIncomingPlaceholder -> setupThreadIncomingPlaceholder(itemView, item.numPartsReceived, null)
-                is ThreadOutgoingPlaceholder -> setupThreadOutgoingPlaceholder(itemView, item.numPartsSent, item.numPartsTotal)
+                is ThreadIncomingProgress -> setupThreadIncomingProgress(itemView, item.numPartsReceived, null)
+                is ThreadOutgoingProgress -> setupThreadOutgoingProgress(itemView, item.numPartsSent, item.numPartsTotal)
                 is Message -> setupView(holder, itemView, item)
             }
         }
@@ -169,8 +169,8 @@ class ThreadAdapter(
             is ThreadError -> THREAD_SENT_MESSAGE_ERROR
             is ThreadSent -> THREAD_SENT_MESSAGE_SENT
             is ThreadSending -> THREAD_SENT_MESSAGE_SENDING
-            is ThreadIncomingPlaceholder -> THREAD_INCOMING_SEQUENCE
-            is ThreadOutgoingPlaceholder -> THREAD_OUTGOING_SEQUENCE
+            is ThreadIncomingProgress -> THREAD_INCOMING_SEQUENCE
+            is ThreadOutgoingProgress -> THREAD_OUTGOING_SEQUENCE
             is Message -> if (item.isReceivedMessage()) THREAD_RECEIVED_MESSAGE else THREAD_SENT_MESSAGE
         }
     }
@@ -588,15 +588,16 @@ class ThreadAdapter(
         }
     }
 
-    private fun setupThreadIncomingPlaceholder(view: View, numPartsReceived: Int?, numPartsTotal: Int?) {
+    private fun setupThreadIncomingProgress(view: View, numPartsReceived: Int?, numPartsTotal: Int?) {
         ItemThreadIncomingBinding.bind(view).apply {
             numPartsReceived?.also {
                 tvReceivingLabel.text = "Receiving image..."
             }
         }
+
     }
 
-    private fun setupThreadOutgoingPlaceholder(view: View, messagesSent: Int, total: Int) {
+    private fun setupThreadOutgoingProgress(view: View, messagesSent: Int, total: Int) {
         ItemThreadOutgoingBinding.bind(view).apply {
             progress.progress = (messagesSent / total) * 100
             progress.show()
@@ -634,8 +635,8 @@ private class ThreadItemDiffCallback : DiffUtil.ItemCallback<ThreadItem>() {
             is ThreadSent -> oldItem.messageId == (newItem as ThreadSent).messageId
             is ThreadSending -> oldItem.messageId == (newItem as ThreadSending).messageId
             is Message -> Message.areItemsTheSame(oldItem, newItem as Message)
-            is ThreadIncomingPlaceholder -> oldItem.id == (newItem as ThreadIncomingPlaceholder).id
-            is ThreadOutgoingPlaceholder -> oldItem.id == (newItem as ThreadOutgoingPlaceholder).id
+            is ThreadIncomingProgress -> oldItem.id == (newItem as ThreadIncomingProgress).id
+            is ThreadOutgoingProgress -> oldItem.id == (newItem as ThreadOutgoingProgress).id
         }
     }
 
@@ -647,8 +648,8 @@ private class ThreadItemDiffCallback : DiffUtil.ItemCallback<ThreadItem>() {
             is ThreadError -> oldItem.messageText == (newItem as ThreadError).messageText
             is ThreadSent -> oldItem.delivered == (newItem as ThreadSent).delivered
             is Message -> Message.areContentsTheSame(oldItem, newItem as Message)
-            is ThreadIncomingPlaceholder -> (oldItem.id == (newItem as ThreadIncomingPlaceholder).id) && (oldItem.numPartsReceived == (newItem as ThreadIncomingPlaceholder).numPartsReceived)
-            is ThreadOutgoingPlaceholder -> oldItem.id == (newItem as ThreadOutgoingPlaceholder).id
+            is ThreadIncomingProgress -> (oldItem.id == (newItem as ThreadIncomingProgress).id) && (oldItem.numPartsReceived == (newItem as ThreadIncomingProgress).numPartsReceived)
+            is ThreadOutgoingProgress -> oldItem.id == (newItem as ThreadOutgoingProgress).id
         }
     }
 }

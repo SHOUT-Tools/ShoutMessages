@@ -114,6 +114,8 @@ import org.fossify.messages.adapters.AutoCompleteTextViewAdapter
 import org.fossify.messages.adapters.ThreadAdapter
 import org.fossify.messages.databinding.ActivityThreadBinding
 import org.fossify.messages.databinding.ItemSelectedContactBinding
+import org.fossify.messages.databinding.ItemThreadIncomingBinding
+import org.fossify.messages.databinding.ItemThreadOutgoingBinding
 import org.fossify.messages.dialogs.InvalidNumberDialog
 import org.fossify.messages.dialogs.RenameConversationDialog
 import org.fossify.messages.dialogs.ScheduleMessageDialog
@@ -473,12 +475,12 @@ class ThreadActivity : SimpleActivity() {
                 }
                 launch {
                     viewModel.incomingSegments.collect {
-                        updateIncomingProgressBar(viewModel.incomingSMSUIState)
+                        updateIncomingProgressBars(viewModel.incomingProgressBarStates.value)
                     }
                 }
                 launch {
-                    viewModel.outgoingSMSUIState.collect {
-                        updateOutgoingProgressBar(viewModel.outgoingSMSUIState)
+                    viewModel.outgoingProgressBarState.collect {
+                        updateOutgoingProgressBar(viewModel.outgoingProgressBarState.value)
                     }
                 }
             }
@@ -1472,14 +1474,14 @@ class ThreadActivity : SimpleActivity() {
 //            items.add(0, threadLoading)
         }
 
-        if (viewModel.incomingSMSUIState.value.isNotEmpty()) {
-            viewModel.incomingSMSUIState.value.forEach {
-                items.add(ThreadItem.ThreadIncomingPlaceholder(it.id, it.numPartsReceived, it.numTotalParts))
+        if (viewModel.incomingProgressBarStates.value.isNotEmpty()) {
+            viewModel.incomingProgressBarStates.value.forEach {
+                items.add(ThreadItem.ThreadIncomingProgress(it.id, it.numPartsReceived, it.numTotalParts))
             }
         }
 
-        viewModel.outgoingSMSUIState.value?.also {
-            items.add(ThreadItem.ThreadOutgoingPlaceholder(it.id, it.numPartsSent, it.numTotalParts))
+        viewModel.outgoingProgressBarState.value?.also {
+            items.add(ThreadItem.ThreadOutgoingProgress(it.id, it.numPartsSent, it.numTotalParts))
         }
 
 
@@ -2385,16 +2387,41 @@ class ThreadActivity : SimpleActivity() {
         finish()
     }
 
-    private fun updateIncomingProgressBar(state: ThreadActivityViewModel.IncomingSmsUiState) {
-        val position = ...      // match item id
-        val viewHolder = recyclerViewDownload.findViewHolderForAdapterPosition(position)
-        (viewHolder as ViewHolderDownload).progressBarDownload.progress=progress
+    private fun updateIncomingProgressBars(bars: List<ThreadActivityViewModel.IncomingSmsUiState>) {
+        bars.forEach { bar ->
+            val position = getOrCreateThreadAdapter().currentList.indexOfFirst { item ->
+                item is ThreadItem.ThreadIncomingProgress && item.id == bar.id
+            }
+            if (position != -1) {
+                val viewHolder = binding.threadMessagesList.findViewHolderForAdapterPosition(position)
+                val threadViewHolder = viewHolder as? ThreadAdapter.ThreadViewHolder
+                val binding = threadViewHolder?.binding as? ItemThreadIncomingBinding
+                binding?.let {
+                    val totalText = if (bar.numTotalParts != null) "${bar.numTotalParts}" else "several"
+                    it.tvReceivingStatus.text = "${bar.numPartsReceived} messages of $totalText"
+                    if (bar.numTotalParts != null) {
+                        it.progressWheel.progress = (bar.numPartsReceived / bar.numTotalParts) * 100
+                    }
+                }
+            }
+        }
     }
 
-    private fun updateOutgoingProgressBar(state: ThreadActivityViewModel.OutgoingSmsUiState {
-        val position = ...     // match item id
-        val viewHolder = recyclerViewDownload.findViewHolderForAdapterPosition(position)
-        (viewHolder as ViewHolderDownload).progressBarDownload.progress=progress
+    private fun updateOutgoingProgressBar(bar: ThreadActivityViewModel.OutgoingSmsUiState?) {
+        if (bar == null) { return }
+
+        val position = getOrCreateThreadAdapter().currentList.indexOfFirst { item ->
+            item is ThreadItem.ThreadOutgoingProgress && item.id == bar.id
+        }
+        if (position != -1) {
+            val viewHolder = binding.threadMessagesList.findViewHolderForAdapterPosition(position)
+            val threadViewHolder = viewHolder as? ThreadAdapter.ThreadViewHolder
+            val binding = threadViewHolder?.binding as? ItemThreadOutgoingBinding
+            binding?.let {
+                it.tvImageSendingStatus.text = "${bar.numPartsSent} messages of ${bar.numTotalParts}"
+                it.progressWheel.progress = (bar.numTotalParts / bar.numTotalParts) * 100
+            }
+        }
     }
 
 }

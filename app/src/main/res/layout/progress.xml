@@ -8,7 +8,7 @@
     tools:theme="@style/Theme.Material3.DayNight"> <!-- Forces Material theme in preview -->
 
     <com.google.android.material.progressindicator.CircularProgressIndicator
-        android:id="@+id/progress"
+        android:id="@+id/progress_wheel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:indeterminate="false"

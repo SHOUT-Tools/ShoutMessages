@@ -13,7 +13,7 @@ import tools.shout.mobile.utils.codec.MessageId
 
 @Dao
 interface ShoutBuffersDao {
-    @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOrUpdate(newBuffer: ShoutMessageBuffer): BufferId?
 
     @Update
@@ -32,7 +32,7 @@ interface ShoutBuffersDao {
     suspend fun getAll(): List<ShoutMessageBuffer>?
 
     @Query("DELETE FROM shout_buffers WHERE id = :id")
-    suspend fun deleteShoutMessageBuffer(id: Long)
+    suspend fun deleteShoutMessageBuffer(id: BufferId)
 
     @Query("DELETE FROM shout_buffers")
     suspend fun clear()
