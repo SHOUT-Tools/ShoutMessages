@@ -53,7 +53,7 @@ class TransportEncodingUtils(val context: Context) {
         }
 
         val plainBytes = if (shouldCompress) {
-            Unishox2.compress(untouchedPlaintext)
+            compress(untouchedPlaintext)
         } else {
             untouchedPlaintext.toByteArray(Charsets.UTF_8)
         }
@@ -180,6 +180,11 @@ class TransportEncodingUtils(val context: Context) {
         else {
             return nextParentId
         }
+    }
+
+    private fun compress(text: String): ByteArray {
+        // Unishox2.compress(bytes)(
+        return text.toByteArray(Charsets.UTF_8)
     }
 
 

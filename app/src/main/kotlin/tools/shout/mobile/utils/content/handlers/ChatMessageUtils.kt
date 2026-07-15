@@ -8,9 +8,7 @@ import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutsDB
 import org.fossify.messages.helpers.refreshMessages
-import org.operatorfoundation.unishox2.Unishox2
 import tools.shout.mobile.models.Shout
-import tools.shout.mobile.utils.content.handlers.IDecryptedContentHandler
 
 /**
  * ContentMessageUtils
@@ -36,7 +34,7 @@ class ChatMessageUtils(val context: Context) {
         val photoUri = conversation.photoUri
 
         val plaintext = if (isCompressed) {
-            Unishox2.decompress(bytes)
+            decompress(bytes)
         } else {
             String(bytes, Charsets.UTF_8)
         }
@@ -66,5 +64,10 @@ class ChatMessageUtils(val context: Context) {
         val session = sessionsDb.getShoutSession(newShout.sessionId) ?: throw Error("No session found for Shout")
         session.snippet = newShout.body.toString()
         sessionsDb.insertOrUpdate(session)
+    }
+
+    private fun decompress(bytes: ByteArray): String {
+        // Unishox2.decompress(bytes)
+        return String(bytes, Charsets.UTF_8)
     }
 }

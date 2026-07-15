@@ -210,8 +210,7 @@ class OutgoingShoutUtils(val context: Context) {
     }
 
 
-    // Handshakes are sent differently because they are not part of the same Shout transport protocol
-    suspend fun sendHandshakeMessage(encodedHandshakeMessage: Ciphertext, address: String) {
+    fun sendHandshakeMessage(encodedHandshakeMessage: Ciphertext, address: String) {
         val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeIntoE164(address)
 
         var subId = context.getHandshakeSubId(standardizedPhoneNumber)
