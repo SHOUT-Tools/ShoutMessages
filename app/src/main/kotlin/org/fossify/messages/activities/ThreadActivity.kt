@@ -471,16 +471,19 @@ class ThreadActivity : SimpleActivity() {
                 launch {
                     viewModel.shouts.collect {
                         refreshMessages()
+                        scrollToBottom()
                     }
                 }
                 launch {
                     viewModel.incomingSegments.collect {
                         updateIncomingProgressBars(viewModel.incomingProgressBarStates.value)
+                        scrollToBottom()
                     }
                 }
                 launch {
                     viewModel.outgoingProgressBarState.collect {
                         updateOutgoingProgressBar(viewModel.outgoingProgressBarState.value)
+                        scrollToBottom()
                     }
                 }
             }
@@ -1788,6 +1791,9 @@ class ThreadActivity : SimpleActivity() {
                     outgoingShoutUtils.sendMessageNormallyOrViaShout(
                         text, addresses.toSet(), subscriptionId, attachments, messageToResend, shouldUserSendAsShout(), viewModel
                     )
+                    withContext(Dispatchers.Main) {
+                        scrollToBottom()
+                    }
                 }
 
                 ensureBackgroundThread {
@@ -2400,7 +2406,7 @@ class ThreadActivity : SimpleActivity() {
                     val totalText = if (bar.numTotalParts != null) "${bar.numTotalParts}" else "several"
                     it.tvReceivingStatus.text = "${bar.numPartsReceived} messages of $totalText"
                     if (bar.numTotalParts != null) {
-                        it.progressWheel.progress = (bar.numPartsReceived / bar.numTotalParts) * 100
+                        it.progressWheel.progress = (bar.numPartsReceived.toFloat() / bar.numTotalParts).toInt() * 100
                     }
                 }
             }
@@ -2419,7 +2425,7 @@ class ThreadActivity : SimpleActivity() {
             val binding = threadViewHolder?.binding as? ItemThreadOutgoingBinding
             binding?.let {
                 it.tvImageSendingStatus.text = "${bar.numPartsSent} messages of ${bar.numTotalParts}"
-                it.progressWheel.progress = (bar.numTotalParts / bar.numTotalParts) * 100
+                it.progressWheel.progress = (bar.numTotalParts.toFloat() / bar.numTotalParts).toInt() * 100
             }
         }
     }
