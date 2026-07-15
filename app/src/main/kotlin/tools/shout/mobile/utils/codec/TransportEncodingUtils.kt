@@ -17,6 +17,7 @@ import tools.shout.mobile.utils.codec.models.ContentMeta
 import tools.shout.mobile.utils.content.handlers.ShoutSMSCategory
 import org.operatorfoundation.ratchet.PlaintextMessage
 import org.operatorfoundation.ratchet.PlaintextMessageType
+import org.operatorfoundation.unishox2.Unishox2
 
 /**
  * Shout utilities class for encoding tasks, like splitting outgoing messages
@@ -45,7 +46,17 @@ class TransportEncodingUtils(val context: Context) {
         category: ShoutSMSCategory,
         address: String
     ): OutgoingMessageSequence {
-        val plainBytes = untouchedPlaintext.toByteArray(Charsets.UTF_8)
+        val shouldCompress = when(category) {
+            ShoutSMSCategory.CONTENT_COMPRESSED -> true
+            ShoutSMSCategory.CONTENT_UNCOMPRESSED -> false
+            else -> throw Exception("Invalid category")
+        }
+
+        val plainBytes = if (shouldCompress) {
+            Unishox2.compress(untouchedPlaintext)
+        } else {
+            untouchedPlaintext.toByteArray(Charsets.UTF_8)
+        }
         return encodeAndEncryptData(plainBytes, category, address, false)
     }
 

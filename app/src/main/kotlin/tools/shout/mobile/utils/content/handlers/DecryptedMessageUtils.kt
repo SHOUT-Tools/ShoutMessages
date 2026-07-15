@@ -46,7 +46,8 @@ class DecryptedMessageUtils(val context: Context) {
     private suspend fun assignMessageToAppropriateHandler(decryptedBytes: ByteArray, category: ShoutSMSCategory, phoneNumber: String) {
 
         when(category) {
-            ShoutSMSCategory.CONTENT_COMPRESSED, ShoutSMSCategory.CONTENT_UNCOMPRESSED-> contentMessageUtils.handleDecryptedMessage(decryptedBytes, phoneNumber)
+            ShoutSMSCategory.CONTENT_COMPRESSED -> contentMessageUtils.handleDecryptedMessage(decryptedBytes, phoneNumber, true)
+            ShoutSMSCategory.CONTENT_UNCOMPRESSED-> contentMessageUtils.handleDecryptedMessage(decryptedBytes, phoneNumber, false)
             ShoutSMSCategory.ERROR -> errorMessageUtils.handleDecryptedMessage(decryptedBytes, phoneNumber)
             ShoutSMSCategory.DATA -> dataMessageUtils.handleDecryptedMessage(decryptedBytes, phoneNumber)
         }

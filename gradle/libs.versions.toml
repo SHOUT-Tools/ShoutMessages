@@ -1,6 +1,7 @@
 [versions]
 #jetbrains
 aesandroid = "v1.0.0"
+unishox = "v1.0.0"
 core = "1.7.0"
 firebaseBom = "34.9.0"
 fragmentKtx = "1.8.9"
@@ -67,7 +68,7 @@ activity = "1.13.0"
 
 [libraries]
 #AndroidX
-aesandroid = { module = "com.github.OperatorFoundation:AESAndroid", version.ref = "aesandroid" }
+aesandroid = { module = "com.github.OperatorFoundation:AESAndroid", version.ref = "unishox" }
 androidx-constraintlayout = { module = "androidx.constraintlayout:constraintlayout", version.ref = "androidx-constraintlayout" }
 androidx-core = { module = "androidx.test:core", version.ref = "core" }
 androidx-fragment-ktx = { module = "androidx.fragment:fragment-ktx", version.ref = "fragmentKtx" }
@@ -112,6 +113,7 @@ androidx-monitor = { group = "androidx.test", name = "monitor", version.ref = "m
 googlecode-libphonenumber = { module = "com.googlecode.libphonenumber:libphonenumber", version.ref = "lib-phonenumber" }
 tika-core = { module = "org.apache.tika:tika-core", version.ref = "tikaCore" }
 tika-parsers-standard-package1 = { module = "org.apache.tika:tika-parsers-standard-package", version.ref = "tikaParsersStandardPackage" }
+#noinspection Aligned16KB
 unishox2android = { module = "com.github.OperatorFoundation:Unishox2Android", version.ref = "aesandroid" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }

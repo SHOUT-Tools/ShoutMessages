@@ -8,6 +8,7 @@ import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutsDB
 import org.fossify.messages.helpers.refreshMessages
+import org.operatorfoundation.unishox2.Unishox2
 import tools.shout.mobile.models.Shout
 import tools.shout.mobile.utils.content.handlers.IDecryptedContentHandler
 
@@ -19,13 +20,13 @@ import tools.shout.mobile.utils.content.handlers.IDecryptedContentHandler
  * uncompressed messages.
  */
 
-class ChatMessageUtils(val context: Context): IDecryptedContentHandler {
+class ChatMessageUtils(val context: Context) {
     val conversationsDb = context.conversationsDB
     val shoutsDb = context.shoutsDB
     val sessionsDb = context.sessionsDb
     val loggingUtils = context.loggingUtils
 
-    override suspend fun handleDecryptedMessage(bytes: ByteArray, phoneNumber: String) {
+    suspend fun handleDecryptedMessage(bytes: ByteArray, phoneNumber: String, isCompressed: Boolean) {
         val threadId = context.getThreadId(phoneNumber)
 
         val conversation = conversationsDb.getConversationWithThreadId(threadId)
@@ -34,7 +35,12 @@ class ChatMessageUtils(val context: Context): IDecryptedContentHandler {
         val sessionId = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)?.id ?: throw Error("Couldn't find shout session for phone number")
         val photoUri = conversation.photoUri
 
-        val plaintext = String(bytes, Charsets.UTF_8)
+        val plaintext = if (isCompressed) {
+            Unishox2.decompress(bytes)
+        } else {
+            String(bytes, Charsets.UTF_8)
+        }
+
         loggingUtils.log("Decrypted chat message: $plaintext")
 
         val newShout = Shout.createNewShout(

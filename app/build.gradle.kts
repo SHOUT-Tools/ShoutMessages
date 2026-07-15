@@ -183,6 +183,7 @@ dependencies {
     implementation(libs.ratchetandroid)
     implementation(libs.operator.ecdh)
     implementation(libs.aesandroid)
+
     implementation(libs.unishox2android)
 
     // Testing

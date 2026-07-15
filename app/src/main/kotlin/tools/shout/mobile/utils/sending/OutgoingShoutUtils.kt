@@ -50,7 +50,7 @@ class OutgoingShoutUtils(val context: Context) {
         attachments: List<Attachment>,
         messageId: Long? = null,
         isShout: Boolean,
-        viewModel: ThreadActivityViewModel
+        viewModelForProgressBars: ThreadActivityViewModel
     ) {
 
         if (isShout) {
@@ -60,8 +60,8 @@ class OutgoingShoutUtils(val context: Context) {
                 subscriptionId,
                 attachments,
                 messageId,
-                ShoutSMSCategory.CONTENT_UNCOMPRESSED,
-                viewModel
+                ShoutSMSCategory.CONTENT_COMPRESSED,
+                viewModelForProgressBars
             )
         } else {
             context.sendMessageCompat(
@@ -93,7 +93,7 @@ class OutgoingShoutUtils(val context: Context) {
             val outgoingMessageSequence = transportEncodingUtils.encodeAndEncryptText(
                 text,
                 shoutSmsCategory,
-                phoneNumber
+                phoneNumber,
             )
 
             for (smsText in outgoingMessageSequence.sendableTexts) {
