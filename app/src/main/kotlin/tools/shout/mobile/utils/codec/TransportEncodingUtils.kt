@@ -46,14 +46,15 @@ class TransportEncodingUtils(val context: Context) {
         address: String
     ): OutgoingMessageSequence {
         val plainBytes = untouchedPlaintext.toByteArray(Charsets.UTF_8)
-        return encodeAndEncryptData(plainBytes, category, address)
+        return encodeAndEncryptData(plainBytes, category, address, false)
     }
 
 
     suspend fun encodeAndEncryptData(
         plainBytes: ByteArray,
         category: ShoutSMSCategory,
-        phoneNumber: String
+        phoneNumber: String,
+        isLargeDataSequence: Boolean
     ): OutgoingMessageSequence {
         val plainBytesWithContentMetadata = ContentMeta.prependPlainBytesWithMetaBytes(plainBytes, category)
         val plainTextMessage = PlaintextMessage(
@@ -63,13 +64,12 @@ class TransportEncodingUtils(val context: Context) {
         val ciphertext = encryptionUtils.encryptMessage(plainTextMessage, phoneNumber)
         val chunks = breakEncryptedBytesIntoChunks(ciphertext)
         val messageId = getNextMessageId()
-        val total = chunks.count()
-        val withTransportMeta = annotateChunkedContentWithTransportMeta(chunks, messageId, category)
+        val withTransportMeta = annotateChunkedContentWithTransportMeta(chunks, messageId, isLargeDataSequence)
         val sendableTexts = withTransportMeta.map {
             Base64.encodeToString(it, Base64.NO_WRAP)
         }
 
-        savePartsToDBForPotentialResending(sendableTexts, phoneNumber, messageId)
+        savePartsToDBForPotentialResending(sendableTexts, phoneNumber, messageId, isLargeDataSequence)
         return OutgoingMessageSequence(messageId, sendableTexts, phoneNumber)
     }
 
@@ -83,7 +83,7 @@ class TransportEncodingUtils(val context: Context) {
             }
     }
 
-    fun annotateChunkedContentWithTransportMeta(encryptedChunks: List<ByteArray>, parentMessageId: Int, category: ShoutSMSCategory): List<ByteArray> {
+    fun annotateChunkedContentWithTransportMeta(encryptedChunks: List<ByteArray>, parentMessageId: Int, isData: Boolean): List<ByteArray> {
         return encryptedChunks.mapIndexed { segmentIndex, encryptedChunk ->
             val ongoingStatus = getWhetherMessageIsOngoingOrConcludes(segmentIndex, encryptedChunks.lastIndex)
 
@@ -91,7 +91,7 @@ class TransportEncodingUtils(val context: Context) {
                 messageId = parentMessageId,
                 segmentIndex = segmentIndex,
                 ongoingStatus = ongoingStatus,
-                category = category
+                isData = isData
             )
 
             val annotated = newTransportMetadata.prependToEncryptedString(encryptedChunk)
@@ -132,7 +132,7 @@ class TransportEncodingUtils(val context: Context) {
         return chunked.size
     }
 
-    private suspend fun savePartsToDBForPotentialResending(smsTexts: List<String>, phoneNumber: String, parentId: MessageId) {
+    private suspend fun savePartsToDBForPotentialResending(smsTexts: List<String>, phoneNumber: String, parentId: MessageId, isData: Boolean) {
         for (indexedText in smsTexts.withIndex()) {
             val i = indexedText.index
             val isConcludingSegment: Boolean = (i == smsTexts.count())
@@ -145,7 +145,8 @@ class TransportEncodingUtils(val context: Context) {
                 timestampArrivedMs = Timestamp.inMs(),
                 concludesMessage = isConcludingSegment,
                 phoneNumber = phoneNumber,
-                bufferId = null
+                bufferId = null,
+                isData = isData
             )
 
             messagePartsDb.insertOrUpdate(newMessagePart)

@@ -165,7 +165,7 @@ class OutgoingShoutUtils(val context: Context) {
             val uri = attachment.getUri()
             context.contentResolver.openInputStream(uri)?.use {
                 val bytes = it.readBytes()
-                val sequence = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, phoneNumber)
+                val sequence = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, phoneNumber, true)
 
                 val fireAndForgetScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
