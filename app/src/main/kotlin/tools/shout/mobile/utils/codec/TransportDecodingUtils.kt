@@ -18,11 +18,13 @@ import org.fossify.messages.models.Message
 import tools.shout.mobile.models.ShoutOngoingStatus
 import tools.shout.mobile.models.ShoutTransportMeta
 import tools.shout.mobile.MESSAGE_DIRECTION_INCOMING
+import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.models.ShoutMessageBuffer
 import tools.shout.mobile.models.ShoutMessageCompletionStatus
 import tools.shout.mobile.models.ShoutMessageSegment
 import tools.shout.mobile.models.ShoutSessionId
 import tools.shout.mobile.utils.misc.Timestamp
+import kotlin.math.log
 
 typealias BufferId = Long
 typealias MessageId = Int
@@ -103,6 +105,7 @@ class TransportDecodingUtils(private val context: Context) {
 
 
     private suspend fun handleIncompleteMessage(segment: ShoutMessageSegment, missingIndices: List<Int>) {
+        loggingUtils.log("Finished with missing parts: $missingIndices")
         segment.bufferId?.also {
             missingSegmentsUtils.requestMissingSegments(it, missingIndices)
         }
@@ -143,6 +146,8 @@ class TransportDecodingUtils(private val context: Context) {
 
     private suspend fun updateBufferForNewSegment(newSegment: ShoutMessageSegment) {
         require(newSegment.bufferId != null) { "Needed buffer ID to update reassembly progress, couldn't find it" }
+
+        loggingUtils.log("Updating buffer for new segment ${newSegment.index}")
 
         buffersDb.getBufferById(newSegment.bufferId!!).also { buffer ->
             buffer.latestPartReceivedMs = Timestamp.inMs()

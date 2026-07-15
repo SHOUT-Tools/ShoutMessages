@@ -234,7 +234,6 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
         try {
             val potentialIdentifierBytes = Base64.decode(rawSmsText, Base64.NO_WRAP)
             if (potentialIdentifierBytes.first() != HANDSHAKE_DECLARATION_BYTE) {
-                loggingUtils.log("This can't be a handshake because it has no handshake declaration byte")
                 return false
             }
             val potentialHandshakeCategoryByte = potentialIdentifierBytes.get(1)

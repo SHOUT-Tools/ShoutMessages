@@ -75,7 +75,7 @@ class ThreadActivityViewModel: ViewModel() {
 
                     IncomingBarState(
                         buffer.messageId,
-                        buffer.numPartsReceived ?: 0,
+                        buffer.numPartsReceived,
                         null
                     )
                 }

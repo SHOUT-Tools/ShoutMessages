@@ -1,11 +1,12 @@
 package org.fossify.messages.utils
 
 import android.content.Context
-import android.content.pm.PackageInfo
+import android.os.Build
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.fossify.messages.BuildConfig
 import java.io.BufferedReader
+import java.io.FileNotFoundException
 import java.io.InputStreamReader
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -43,7 +44,7 @@ class LoggingUtils(val context: Context) {
                     }
                 }
             }
-        } catch (e: java.io.FileNotFoundException) {
+        } catch (e: FileNotFoundException) {
             log.append("No local logs found.").append(newLine)
         } catch (e: Exception) {
             log.append("Error reading logs: ${e.message}").append(newLine)
@@ -55,9 +56,9 @@ class LoggingUtils(val context: Context) {
     val phoneInformation: String
         get() {
             val osVersion = System.getProperty("os.version")
-            val apiLevel = android.os.Build.VERSION.SDK_INT
-            val device = android.os.Build.DEVICE
-            val model = android.os.Build.MODEL
+            val apiLevel = Build.VERSION.SDK_INT
+            val device = Build.DEVICE
+            val model = Build.MODEL
 
             return "device $device, model $model, OS version: $osVersion, apiLevel $apiLevel"
         }

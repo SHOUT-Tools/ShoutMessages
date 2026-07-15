@@ -3,20 +3,25 @@ package tools.shout.mobile.utils.retry
 import android.content.Context
 import android.util.Base64
 import org.fossify.messages.extensions.buffersDb
+import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.outgoingSmsQueueUtils
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import tools.shout.mobile.models.ShoutMessageBuffer
 import tools.shout.mobile.utils.codec.MessageId
 import tools.shout.mobile.utils.sending.OutgoingTimeReleaseSmsSendUtils
+import kotlin.math.log
 
 class ResendUtils(val context: Context) {
 
     var segmentsDb = context.shoutMessageSegmentsDb
-    var buffersDb = context.buffersDb
+    var loggingUtils = context.loggingUtils
     var outgoingSmsQueueUtils: OutgoingTimeReleaseSmsSendUtils = context.outgoingSmsQueueUtils
 
     suspend fun handleRequestForResend(smsText: String, phoneNumber: String) {
         val requestForDroppedParts = ResendRequest.fromSMSString(smsText)
+
+        loggingUtils.log("Handling request for resend: parts ${requestForDroppedParts!!.missingIndices} for message ${requestForDroppedParts.messageId}")
+
 
         if (requestForDroppedParts != null) {
             resendDroppedPartsIfAppropriate(requestForDroppedParts, phoneNumber)

@@ -22,7 +22,7 @@ data class ShoutMessageBuffer(
     @PrimaryKey(autoGenerate = true) val id: BufferId = 0,
     @ColumnInfo("message_id") var messageId: MessageId,
     @ColumnInfo(name="phone_number") var phoneNumber: String,
-    @ColumnInfo("num_parts_received") var numPartsReceived: Int?,
+    @ColumnInfo("num_parts_received") var numPartsReceived: Int,
     @ColumnInfo("is_data") var isData: Boolean,
     @ColumnInfo("num_parts_total") var numPartsTotal: Int?,
     @ColumnInfo(name = "time_created_ms") val createdAtMs: Long = Timestamp.inMs(),

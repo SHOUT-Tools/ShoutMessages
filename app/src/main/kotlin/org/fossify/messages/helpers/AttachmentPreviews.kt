@@ -64,8 +64,8 @@ fun ItemAttachmentDocumentBinding.setupDocumentPreview(
     filename.setTextColor(textColor)
     fileSize.setTextColor(textColor)
 
-    icon.setImageResource(getIconResourceForMimeType(mimeType))
-    icon.background.setTint(primaryColor)
+    iconLayout.setImageResource(getIconResourceForMimeType(mimeType))
+    iconLayout.background.setTint(primaryColor)
     root.background.applyColorFilter(primaryColor.darkenColor())
 
     root.setOnClickListener {
