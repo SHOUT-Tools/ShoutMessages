@@ -35,7 +35,7 @@ class CodecTests
 
         val category = ShoutSMSCategory.DATA
 
-        val encrypted = encryptionUtils.encryptWithDisposableCipher(payload)
+        val encrypted = encryptionUtils.encryptWithMockCipher(payload)
         val chunks = transportEncodingUtils.breakEncryptedBytesIntoChunks(encrypted)
         val annotated = transportEncodingUtils.annotateChunkedContentWithTransportMeta(chunks, messageIdentityId, category)
 

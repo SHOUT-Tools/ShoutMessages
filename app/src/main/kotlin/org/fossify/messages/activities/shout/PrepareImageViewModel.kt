@@ -98,7 +98,7 @@ class PrepareImageViewModel: ViewModel() {
 
     fun updatePreview() {
         _uiState.value.originalImageUri?.also {
-            val updatedPreviewImage = imageUtils.getCompressedScaledBitmap(it, _uiState.value.scaleFactor, _uiState.value.quality)
+            val updatedPreviewImage = imageUtils.getCompressedScaledBitmap(imageUri=it, scaleFactor=_uiState.value.scaleFactor, quality=_uiState.value.quality)
             val updatedResolutionText = getImageResolutionText()
             val isImageAcceptable = getIsImageSelectable()
 

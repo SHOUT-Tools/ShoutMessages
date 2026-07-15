@@ -3,8 +3,6 @@ package tools.shout.mobile.utils.codec
 import android.content.Context
 import android.util.Base64
 import androidx.core.content.edit
-import androidx.work.Data
-import androidx.work.workDataOf
 import tools.shout.mobile.utils.misc.Timestamp
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
@@ -17,7 +15,6 @@ import tools.shout.mobile.utils.codec.models.ContentMeta
 import tools.shout.mobile.utils.content.handlers.ShoutSMSCategory
 import org.operatorfoundation.ratchet.PlaintextMessage
 import org.operatorfoundation.ratchet.PlaintextMessageType
-import org.operatorfoundation.unishox2.Unishox2
 
 /**
  * Shout utilities class for encoding tasks, like splitting outgoing messages
@@ -137,11 +134,14 @@ class TransportEncodingUtils(val context: Context) {
         putParentId(nextNum)
     }
 
-    fun estimateNumTexts(bytes: ByteArray): Int {
-        val encrypted = encryptionUtils.encryptWithDisposableCipher(bytes)
+    fun estimateNumTexts(bytes: ByteArray, phoneNumber: String? = null): Int {
+        val encrypted = encryptionUtils.encryptWithMockCipher(bytes)
         val chunked = breakEncryptedBytesIntoChunks(encrypted)
-        return chunked.size
+        val withTransportMeta = annotateChunkedContentWithTransportMeta(chunked, 0, true)
+        return withTransportMeta.size
     }
+
+
 
     private suspend fun savePartsToDBForPotentialResending(smsTexts: List<String>, phoneNumber: String, parentId: MessageId, isData: Boolean) {
         for (indexedText in smsTexts.withIndex()) {

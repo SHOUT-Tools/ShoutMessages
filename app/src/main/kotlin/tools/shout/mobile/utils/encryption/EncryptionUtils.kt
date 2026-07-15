@@ -21,8 +21,11 @@ class EncryptionUtils(val context: Context) {
         return ratchet.forReceiving(ciphertext) ?: throw Exception("Payload came back null")
     }
 
-    // Mostly just for estimating lengths of encrypted data
-    fun encryptWithDisposableCipher(data: ByteArray): ByteArray {
+    // Mostly just for estimating lengths of encrypted data without touching the ratchet
+    fun encryptWithMockCipher(data: ByteArray): ByteArray {
+        val dummyKeyMaterial = ByteArray(16)
+        val dummyData = data.plus(dummyKeyMaterial)
+
         val keyGenerator = KeyGenerator.getInstance("AES")
         keyGenerator.init(128)
         val key = keyGenerator.generateKey()
@@ -30,7 +33,8 @@ class EncryptionUtils(val context: Context) {
         val cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
         val ivParameterSpec = IvParameterSpec(ByteArray(16))
         cipher.init(Cipher.ENCRYPT_MODE, key, ivParameterSpec)
-        return cipher.doFinal(data)
+        val encrypted = cipher.doFinal(data)
+        return encrypted
     }
 
 

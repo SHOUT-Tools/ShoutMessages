@@ -2264,12 +2264,12 @@ class ThreadActivity : SimpleActivity() {
             if (result.resultCode == RESULT_OK) {
                 val data = result.data ?: return@registerForActivityResult
                 val imageUri = data.getStringExtra(Constants.EXTRA_IMAGE_URI)?.toUri()
-                val quality = data.getIntExtra(Constants.EXTRA_IMAGE_QUALITY, 100)
                 val scaleFactor = data.getFloatExtra(Constants.EXTRA_IMAGE_SCALE_FACTOR, 1f)
+                val quality = data.getIntExtra(Constants.EXTRA_IMAGE_QUALITY, 100)
                 val estimatedNumShouts = data.getIntExtra(Constants.EXTRA_ESTIMATED_NUM_SHOUTS, 0)
 
                 imageUri?.let {
-                    val processedImage = imageUtils.getCompressedScaledBitmap(it, scaleFactor, quality) ?: throw Error("Trouble preparing bitmap for Shout attachment")
+                    val processedImage = imageUtils.getCompressedScaledBitmap(it, scaleFactor=scaleFactor, quality=quality) ?: throw Error("Trouble preparing bitmap for Shout attachment")
                     prepareShoutAttachment(processedImage)
                     estimatedNumMessagesForShoutAttachment = estimatedNumShouts
                 }

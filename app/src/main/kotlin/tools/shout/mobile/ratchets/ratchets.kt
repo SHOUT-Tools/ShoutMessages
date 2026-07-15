@@ -229,7 +229,7 @@ class Ratchets(
     }
 
     fun forSending(msg: PlaintextMessage) : ByteArray? {
-        val closeableState = state ?: throw Exception("States for found for ratcheting")
+        val closeableState = state ?: throw Exception("States not found for ratcheting")
         var ciphertext: ByteArray? = null
         closeableState.use { state ->
             val result = Ratchet.ratchetForSend(state)

@@ -151,7 +151,7 @@ class TransportDecodingUtils(private val context: Context) {
 
         buffersDb.getBufferById(newSegment.bufferId!!).also { buffer ->
             buffer.latestPartReceivedMs = Timestamp.inMs()
-            buffer.numPartsReceived = newSegment.index
+            buffer.numPartsReceived += 1
             buffersDb.updateBuffer(buffer)
         }
     }
