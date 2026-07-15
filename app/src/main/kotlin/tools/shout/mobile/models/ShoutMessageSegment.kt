@@ -32,13 +32,16 @@ class ShoutMessageSegment(
     val messageId: MessageId,
 
     @ColumnInfo("buffer_id")
-    var bufferId: BufferId?,                      // Used only on the recipient's end, for managing reassembly
+    var bufferId: BufferId? = null,                      // Used only on the recipient's end, for managing reassembly
 
     @ColumnInfo(name = "segment_index")
     val index: Int,
 
     @ColumnInfo(name = "concludes_message")
     val concludesMessage: Boolean,
+
+    @ColumnInfo("is_data")
+    val isData: Boolean,
 
     @ColumnInfo(name = "ts_arrived")
     val timestampArrivedMs: Long,
@@ -84,7 +87,8 @@ class ShoutMessageSegment(
             latestPartReceivedMs = timestampArrivedMs,
             phoneNumber = phoneNumber,
             numPartsReceived = 1,
-            numPartsTotal = null
+            numPartsTotal = null,
+            isData = isData
         )
     }
 

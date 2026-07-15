@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
-import org.fossify.messages.extensions.messagingUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutBuffersDb
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
@@ -16,16 +15,10 @@ import org.fossify.messages.interfaces.ShoutBuffersDao
 import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutsDao
-import org.fossify.messages.messaging.MessagingUtils
-import org.fossify.messages.messaging.getSendMessageSettings
 import tools.shout.mobile.models.Shout
 import tools.shout.mobile.models.ShoutMessageSegment
 import tools.shout.mobile.models.ShoutSessionId
-import tools.shout.mobile.services.sending.OutgoingShoutUtils
-import tools.shout.mobile.services.session.ShoutSessionUtils
-import tools.shout.mobile.utils.codec.OutgoingMessageSequence
 import tools.shout.mobile.utils.codec.TransportEncodingUtils
-import kotlin.time.Duration.Companion.seconds
 
 class ThreadActivityViewModel: ViewModel() {
     var shoutSessionsDb: ShoutSessionsDao? = null
@@ -35,7 +28,6 @@ class ThreadActivityViewModel: ViewModel() {
 
     var sessionId: ShoutSessionId? = null
     var transportEncodingUtils: TransportEncodingUtils? = null
-    var outgoingShoutUtils: OutgoingShoutUtils? = null
 
     val shouts = MutableStateFlow<List<Shout>>(emptyList())
 
@@ -73,9 +65,13 @@ class ThreadActivityViewModel: ViewModel() {
 
         address?.also {
             partsDb!!.watchAllSegmentsForPhoneNumber(address!!).collect { updatedSegments ->
-                val latestBuffers = buffersDb!!.getBuffers(address!!)
+                val latestDataBuffers = buffersDb!!
+                    .getBuffers(address!!)
+                    .filter {
+                        it.isData
+                    }
 
-                val incomingSmsUiStates = latestBuffers.map { buffer ->
+                val incomingSmsUiStates = latestDataBuffers.map { buffer ->
 
                     IncomingBarState(
                         buffer.messageId,

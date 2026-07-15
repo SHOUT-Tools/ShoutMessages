@@ -10,6 +10,7 @@ import tools.shout.mobile.utils.encryption.EncryptionUtils
 import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
+import tools.shout.mobile.utils.content.handlers.ShoutSMSCategory
 
 class CodecTests
 {
@@ -32,9 +33,11 @@ class CodecTests
 
         val payload = simpleMessage1.toByteArray()
 
+        val category = ShoutSMSCategory.DATA
+
         val encrypted = encryptionUtils.encryptWithDisposableCipher(payload)
         val chunks = transportEncodingUtils.breakEncryptedBytesIntoChunks(encrypted)
-        val annotated = transportEncodingUtils.annotateChunkedContentWithTransportMeta(chunks, messageIdentityId)
+        val annotated = transportEncodingUtils.annotateChunkedContentWithTransportMeta(chunks, messageIdentityId, category)
 
         // Testing the initial segment
 

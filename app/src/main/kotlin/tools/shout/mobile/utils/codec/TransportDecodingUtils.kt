@@ -95,7 +95,7 @@ class TransportDecodingUtils(private val context: Context) {
         buffersDb.getBufferByMessageId(newSegment.messageId, newSegment.phoneNumber)?.also {
             return it.id
         }
-        insertBuffer(newSegment)?.also {
+        createAndInsertNewBuffer(newSegment)?.also {
             return it
         }
         return null
@@ -136,9 +136,7 @@ class TransportDecodingUtils(private val context: Context) {
         return decryptedBytes.bytes
     }
 
-    // Creates buffer used for keeping track of reassembly process
-    
-    private suspend fun insertBuffer(messageSegment: ShoutMessageSegment): BufferId? {
+    private suspend fun createAndInsertNewBuffer(messageSegment: ShoutMessageSegment): BufferId? {
         val newBuffer = messageSegment.toBuffer()
         return buffersDb.insertOrUpdate(newBuffer)
     }
@@ -164,6 +162,7 @@ class TransportDecodingUtils(private val context: Context) {
         val messageId = transportMeta.messageId
         val index = transportMeta.segmentIndex
         val concludesMessage = transportMeta.ongoingStatus == ShoutOngoingStatus.MESSAGE_CONCLUDES
+        val isData = transportMeta.isData
 
         val newSegment = ShoutMessageSegment(
             messageId = messageId,
@@ -173,7 +172,7 @@ class TransportDecodingUtils(private val context: Context) {
             content = payloadText,
             direction = MESSAGE_DIRECTION_INCOMING,
             phoneNumber = phoneNumber,
-            bufferId = null
+            isData = isData
         )
         return newSegment
     }

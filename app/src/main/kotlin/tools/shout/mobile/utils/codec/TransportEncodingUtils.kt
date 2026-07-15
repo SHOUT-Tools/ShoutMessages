@@ -63,6 +63,7 @@ class TransportEncodingUtils(val context: Context) {
         val ciphertext = encryptionUtils.encryptMessage(plainTextMessage, phoneNumber)
         val chunks = breakEncryptedBytesIntoChunks(ciphertext)
         val messageId = getNextMessageId()
+        val total = chunks.count()
         val withTransportMeta = annotateChunkedContentWithTransportMeta(chunks, messageId, category)
         val sendableTexts = withTransportMeta.map {
             Base64.encodeToString(it, Base64.NO_WRAP)
