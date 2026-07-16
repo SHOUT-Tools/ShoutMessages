@@ -18,11 +18,15 @@ import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.transportEncodingUtils
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import tools.shout.mobile.Constants
+import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.utils.codec.TransportEncodingUtils
 import tools.shout.mobile.utils.images.ImageUtils
+import java.io.ByteArrayOutputStream
+import java.io.OutputStream
 
 data class PrepareImageUiState(
     var originalImageUri: Uri? = null,
+    var modifiedImageUri: Uri? = null,
     var quality: Int = 50,
     var scaleFactor: Float = 1.0f,
     var previewBitmap: Bitmap? = null,
@@ -38,6 +42,7 @@ class PrepareImageViewModel: ViewModel() {
     val uiState: StateFlow<PrepareImageUiState> = _uiState.asStateFlow()
     lateinit var imageUtils: ImageUtils
     lateinit var transportEncodingUtils: TransportEncodingUtils
+    lateinit var loggingUtils: LoggingUtils
     lateinit var sessionDb: ShoutSessionsDao
 
     var addressForEncoding: String? = null
@@ -97,21 +102,27 @@ class PrepareImageViewModel: ViewModel() {
     }
 
     fun updatePreview() {
-        _uiState.value.originalImageUri?.also {
-            val updatedPreviewImage = imageUtils.getCompressedScaledBitmap(imageUri=it, scaleFactor=_uiState.value.scaleFactor, quality=_uiState.value.quality)
+        _uiState.value.also {
+            if (it.originalImageUri == null) { return }
+
+            val updatedPreviewBytesAndBitmap = imageUtils.getCompressedScaledBitmap(imageUri=it.originalImageUri, scaleFactor=_uiState.value.scaleFactor, quality=_uiState.value.quality)
+
+            val newUri = imageUtils.saveShoutPreparedImageLocally("temp.webp", updatedPreviewBytesAndBitmap.first)
+            _uiState.value.modifiedImageUri = newUri
+
             val updatedResolutionText = getImageResolutionText()
             val isImageAcceptable = getIsImageSelectable()
 
             _uiState.update { currentState ->
                 currentState.copy(
-                    previewBitmap = updatedPreviewImage,
+                    previewBitmap = updatedPreviewBytesAndBitmap.second,
                     textResolution = updatedResolutionText,
                     isImageAcceptable = isImageAcceptable
                 )
             }
 
             viewModelScope.launch {
-                updateNumSmsMessages()
+                updateNumSmsMessages(updatedPreviewBytesAndBitmap.first)
             }
         }
     }
@@ -124,10 +135,8 @@ class PrepareImageViewModel: ViewModel() {
         else return Color.BLACK
     }
 
-    fun updateNumSmsMessages() {
-        val bytes = getBytesForEstimate() ?: throw Error("Could not get bytes for estimate")
-
-        val estimate = transportEncodingUtils.estimateNumTexts(bytes)
+    fun updateNumSmsMessages(stream: ByteArrayOutputStream) {
+        val estimate = transportEncodingUtils.estimateNumTexts(stream.toByteArray())
 
         val textColor = getMessageCountTextColor(estimate)
 
@@ -140,11 +149,5 @@ class PrepareImageViewModel: ViewModel() {
         }
     }
 
-    fun getBytesForEstimate(): ByteArray? {
-        _uiState.value.also {
-            return imageUtils.getCompressedScaledBitmap(it.originalImageUri, it.scaleFactor, it.quality)?.getByteArray()
-        }
-
-    }
 
 }

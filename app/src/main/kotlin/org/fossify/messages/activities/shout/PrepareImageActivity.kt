@@ -48,8 +48,8 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
                 viewModel.setup(applicationContext, getPhoneNumber()!!)
                 viewModel.uiState.collect { newUiState ->
 
-                    newUiState.previewBitmap?.also {
-                        updatePreviewImage(it)
+                    newUiState.previewBitmap?.also { bitmap ->
+                        updatePreviewImage(bitmap)
                     }
 
                     newUiState.textResolution?.also {
@@ -199,9 +199,9 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
     }
 
     private fun finishActivityWithConfirmedImage() {
-        viewModel.uiState.value.originalImageUri?.also {
+        viewModel.uiState.value.modifiedImageUri?.also {
             val resultIntent = Intent().apply {
-                putExtra(Constants.EXTRA_IMAGE_URI, it.toString())
+                putExtra(Constants.EXTRA_MODIFIED_IMAGE_URI, it.toString())
                 putExtra(Constants.EXTRA_IMAGE_SCALE_FACTOR, viewModel.uiState.value.scaleFactor)
                 putExtra(Constants.EXTRA_IMAGE_QUALITY, viewModel.uiState.value.quality)
                 putExtra(Constants.EXTRA_ESTIMATED_NUM_SHOUTS, viewModel.uiState.value.numMessages)

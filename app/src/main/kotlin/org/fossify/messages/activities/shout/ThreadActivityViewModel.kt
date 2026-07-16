@@ -105,7 +105,21 @@ class ThreadActivityViewModel: ViewModel() {
 
     }
 
-    class OutgoingBarState(val id: Int, var numPartsSent: Int, val numTotalParts: Int)
-    class IncomingBarState(val id: Int, var numPartsReceived: Int, val numTotalParts: Int?)
+    class OutgoingBarState(val id: Int, var numPartsSent: Int, val numTotalParts: Int) {
+        fun getProgress(): Int {
+            return (numPartsSent.toDouble() / numTotalParts.toDouble() * 100).toInt()
+        }
+    }
+    class IncomingBarState(val id: Int, var numPartsReceived: Int, val numTotalParts: Int?) {
+
+        fun getProgress(): Int {
+            return if (numTotalParts != null) {
+                (numPartsReceived.toDouble() / numTotalParts.toDouble() * 100).toInt()
+            } else {
+                0
+            }
+        }
+    }
+
 
 }

@@ -94,7 +94,8 @@ object Constants {
         SMS_APP_INTENT
     }
 
-    const val EXTRA_IMAGE_URI = "extra_image_uri"
+    const val EXTRA_ORIGINAL_IMAGE_URI = "extra_image_original_uri"
+    const val EXTRA_MODIFIED_IMAGE_URI = "extra_image_modified_url"
     const val EXTRA_IMAGE_SCALE_FACTOR = "extra_scale"
     const val EXTRA_IMAGE_QUALITY = "extra_quality"
 

@@ -184,8 +184,6 @@ dependencies {
     implementation(libs.operator.ecdh)
     implementation(libs.aesandroid)
 
-    implementation(libs.unishox2android)
-
     // Testing
 
     testImplementation(libs.junit)

@@ -10,36 +10,34 @@ import android.os.Environment
 import android.provider.MediaStore
 import java.io.*
 import androidx.core.graphics.scale
+import org.fossify.messages.extensions.loggingUtils
 
 
 class ImageUtils(val context: Context) {
 
     private val contentResolver = context.contentResolver
+    private val loggingUtils = context.loggingUtils
 
-    fun saveShoutPreparedImageLocally(filename: String?, bitmap: Bitmap): Uri {
-        try {
-            val imageUri: Uri?
-            val type = ".webp"
-            val filenameWithType = filename + type
+    fun saveShoutPreparedImageLocally(filename: String?, outputStream: OutputStream): Uri {
 
-            val contentValues = ContentValues()
-            contentValues.put(MediaStore.MediaColumns.DISPLAY_NAME, filenameWithType)
-            contentValues.put(MediaStore.MediaColumns.MIME_TYPE, "image/webp")
-            contentValues.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES)
-
-            imageUri = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues) ?: throw Exception("Could not get imageUri")
-
-            val stream = contentResolver.openOutputStream(imageUri)
-
-            bitmap.compress(Bitmap.CompressFormat.WEBP, 100, stream!!)
-
-            stream.close()
-
-            return imageUri
+        val contentValues = ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, filename)
+            put(MediaStore.MediaColumns.MIME_TYPE, "image/webp")
+            put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES)
         }
-        catch(e: Exception) {
-            throw e
-        }
+
+        val imageUri = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues)
+            ?: throw IOError(IOException("Failed to create new MediaStore record."))
+
+        contentResolver.openOutputStream(imageUri)?.use { destinationStream ->
+            if (outputStream is ByteArrayOutputStream) {
+                outputStream.writeTo(destinationStream)
+            } else {
+                throw IllegalArgumentException("Unsupported OutputStream type. Expected ByteArrayOutputStream to extract bytes.")
+            }
+        } ?: throw IOException("Failed to open output stream for URI: $imageUri")
+
+        return imageUri
     }
 
     fun getScaledBitmap(imageUri: Uri?, scaleFactor: Float): Bitmap {
@@ -49,16 +47,19 @@ class ImageUtils(val context: Context) {
         var bitmap = ImageDecoder.decodeBitmap(source)
 
         if (scaleFactor < 1.0f) {
-            // Downsize bitmap
             bitmap = bitmap.scale((bitmap.getWidth() * scaleFactor).toInt(), (bitmap.getHeight() * scaleFactor).toInt())
         }
         return bitmap
     }
 
-    fun getCompressedScaledBitmap(imageUri: Uri?, scaleFactor: Float, quality: Int): Bitmap? {
+    fun getCompressedScaledBitmap(imageUri: Uri?, scaleFactor: Float, quality: Int): Pair<ByteArrayOutputStream, Bitmap?> {
         val bmp = getScaledBitmap(imageUri, scaleFactor)
         val out = ByteArrayOutputStream()
+
         bmp.compress(Bitmap.CompressFormat.WEBP, quality, out)
-        return BitmapFactory.decodeStream(ByteArrayInputStream(out.toByteArray()))
+        val byteArray = out.toByteArray()
+        val previewBitmap = BitmapFactory.decodeByteArray(byteArray, 0, byteArray.size)
+
+        return Pair(out, previewBitmap)
     }
 }

@@ -6,7 +6,6 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.content.res.ColorStateList
-import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.drawable.LayerDrawable
 import android.media.MediaMetadataRetriever
@@ -2263,14 +2262,11 @@ class ThreadActivity : SimpleActivity() {
         shoutChoosePhotoLaunch = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == RESULT_OK) {
                 val data = result.data ?: return@registerForActivityResult
-                val imageUri = data.getStringExtra(Constants.EXTRA_IMAGE_URI)?.toUri()
-                val scaleFactor = data.getFloatExtra(Constants.EXTRA_IMAGE_SCALE_FACTOR, 1f)
-                val quality = data.getIntExtra(Constants.EXTRA_IMAGE_QUALITY, 100)
+                val imageUri = data.getStringExtra(Constants.EXTRA_MODIFIED_IMAGE_URI)?.toUri()
                 val estimatedNumShouts = data.getIntExtra(Constants.EXTRA_ESTIMATED_NUM_SHOUTS, 0)
 
                 imageUri?.let {
-                    val processedImage = imageUtils.getCompressedScaledBitmap(it, scaleFactor=scaleFactor, quality=quality) ?: throw Error("Trouble preparing bitmap for Shout attachment")
-                    prepareShoutAttachment(processedImage)
+                    prepareShoutAttachment(imageUri)
                     estimatedNumMessagesForShoutAttachment = estimatedNumShouts
                 }
 
@@ -2367,10 +2363,8 @@ class ThreadActivity : SimpleActivity() {
         return false
     }
 
-    private fun prepareShoutAttachment(processedBitmap: Bitmap) {
+    private fun prepareShoutAttachment(newUri: Uri) {
         try {
-            val filename = getShoutImageFilename()
-            val newUri = imageUtils.saveShoutPreparedImageLocally(filename, processedBitmap)
             addAttachment(newUri)
         }
         catch(e: Exception) {
@@ -2406,7 +2400,7 @@ class ThreadActivity : SimpleActivity() {
                     val totalText = if (bar.numTotalParts != null) "${bar.numTotalParts}" else "several"
                     it.tvReceivingStatus.text = "${bar.numPartsReceived} messages of $totalText"
                     if (bar.numTotalParts != null) {
-                        it.progressWheel.progress = (bar.numPartsReceived.toFloat() / bar.numTotalParts).toInt() * 100
+                        it.progressWheel.progress = bar.getProgress()
                     }
                 }
             }
@@ -2425,7 +2419,7 @@ class ThreadActivity : SimpleActivity() {
             val binding = threadViewHolder?.binding as? ItemThreadOutgoingBinding
             binding?.let {
                 it.tvImageSendingStatus.text = "${bar.numPartsSent} messages of ${bar.numTotalParts}"
-                it.progressWheel.progress = (bar.numTotalParts.toFloat() / bar.numTotalParts).toInt() * 100
+                it.progressWheel.progress = bar.getProgress()
             }
         }
     }
