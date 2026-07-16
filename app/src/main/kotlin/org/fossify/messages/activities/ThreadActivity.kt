@@ -257,8 +257,6 @@ class ThreadActivity : SimpleActivity() {
 
     private var estimatedNumMessagesForShoutAttachment: Int = 0
 
-    private var cachedShoutBuffers: List<ShoutMessageBuffer> = emptyList()
-
     private val estimateTotalNumMessagesForShout: Int
         get() = (estimatedNumMessagesForShoutAttachment + estimateNumMessagesForShoutText)
 

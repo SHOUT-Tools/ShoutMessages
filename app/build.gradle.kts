@@ -204,10 +204,10 @@ dependencies {
     implementation(libs.work.runtime.ktx)
 
 
-    implementation("net.zetetic:sqlcipher-android:4.12.0@aar")
-    implementation("androidx.sqlite:sqlite:2.6.2")
-    implementation("androidx.security:security-crypto:1.1.0")
-    implementation("org.bouncycastle:bcprov-jdk18on:1.78")
+    implementation(libs.sqlcipher.android)
+    implementation(libs.androidx.sqlite)
+    implementation(libs.androidx.security.crypto)
+    implementation(libs.bcprov.jdk18on)
 
     androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")
     androidTestImplementation("androidx.test:runner:1.7.0")
