@@ -470,19 +470,16 @@ class ThreadActivity : SimpleActivity() {
                 launch {
                     viewModel.shouts.collect {
                         refreshMessages()
-                        scrollToBottom()
                     }
                 }
                 launch {
                     viewModel.incomingSegments.collect {
                         updateIncomingProgressBars(viewModel.incomingProgressBarStates.value)
-                        scrollToBottom()
                     }
                 }
                 launch {
                     viewModel.outgoingProgressBarState.collect {
                         updateOutgoingProgressBar(viewModel.outgoingProgressBarState.value)
-                        scrollToBottom()
                     }
                 }
             }
@@ -711,6 +708,7 @@ class ThreadActivity : SimpleActivity() {
 
         runOnUiThread {
             refreshMenuItems()
+            scrollToBottom()
             getOrCreateThreadAdapter().apply {
                 val layoutManager = binding.threadMessagesList.layoutManager as LinearLayoutManager
                 val lastPosition = itemCount - 1
@@ -1537,7 +1535,6 @@ class ThreadActivity : SimpleActivity() {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "*/*"
             putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes)
-//            putExtra(Constants.EXTRA_SESSION_ID, viewModel.getShoutSessionId()) //
             launchActivityForResult(this, requestCode)
         }
     }
@@ -2372,11 +2369,6 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-    private fun getShoutImageFilename(): String {
-        return "temp.webp"
-    }
-
-
     private fun isSendShoutMode(): Boolean {
         if (!isShoutEnabled()) { return false }
         return true
@@ -2405,6 +2397,7 @@ class ThreadActivity : SimpleActivity() {
                 }
             }
         }
+        scrollToBottom()
     }
 
     private fun updateOutgoingProgressBar(bar: ThreadActivityViewModel.OutgoingBarState?) {
@@ -2422,6 +2415,9 @@ class ThreadActivity : SimpleActivity() {
                 it.progressWheel.progress = bar.getProgress()
             }
         }
+
+        scrollToBottom()
+
     }
 
 }

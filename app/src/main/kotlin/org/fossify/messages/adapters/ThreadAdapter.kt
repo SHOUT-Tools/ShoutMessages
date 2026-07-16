@@ -599,10 +599,9 @@ class ThreadAdapter(
 
     private fun setupThreadOutgoingProgress(view: View, messagesSent: Int, total: Int) {
         ItemThreadOutgoingBinding.bind(view).apply {
-            progressWheel.progress = (messagesSent / total) * 100
             progressWheel.show()
             tvImageSendingLabel.text = "Sending image..."
-                tvImageSendingStatus.text = "$messagesSent messages of $total"
+            tvImageSendingStatus.text = "$messagesSent messages of $total"
         }
     }
 

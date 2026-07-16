@@ -111,7 +111,7 @@ class OutgoingShoutUtils(val context: Context) {
         if (attachments.isNotEmpty()) {
             queueAttachmentsForSMSChunking(
                 text,
-                phoneNumber, subId, attachments, messageId, viewModel
+                phoneNumber, attachments, messageId, viewModel
             )
         }
 
@@ -155,7 +155,6 @@ class OutgoingShoutUtils(val context: Context) {
     suspend fun queueAttachmentsForSMSChunking(
         text: String,
         phoneNumber: String,
-        subId: Int,
         attachments: List<Attachment>,
         messageId: Long? = null,
         viewModel: ThreadActivityViewModel
@@ -193,6 +192,9 @@ class OutgoingShoutUtils(val context: Context) {
 
                         if (numSent >=  sequence.total) {
                             viewModel.outgoingProgressBarState.value = null
+                            val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber) ?: throw Exception("Could not retrieve session")
+                            val text = "Sent image in $numSent messages."
+                            insertNewShoutForSentChatMessage(text, phoneNumber, session, null)
                         }
                         else {
                             viewModel.outgoingProgressBarState.value = ThreadActivityViewModel.OutgoingBarState(
@@ -201,7 +203,10 @@ class OutgoingShoutUtils(val context: Context) {
                         }
 
                         delay(5.seconds)
+
+
                     }
+
 
 
                 }
@@ -232,17 +237,6 @@ class OutgoingShoutUtils(val context: Context) {
         )
     }
 
-    private suspend fun showLargeShoutProgressMessage(numSegments: Int, threadId: ThreadId, phoneNumber: String) {
-        //
-        // Refresh
-        val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber) ?: throw Error("Could not get session needed for inserting message")
-
-        insertNewShoutForSentChatMessage(
-            "Sending image in $numSegments SMS text messages.",
-            phoneNumber, session, null
-        )
-
-    }
 
     private fun getSubId(phone: String): Int {
         return context.getHandshakeSubId(phone)

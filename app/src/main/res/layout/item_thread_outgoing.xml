@@ -13,6 +13,8 @@
     android:layout_width="196dp"
     android:layout_height="58dp"
     android:layout_alignParentEnd="true"
+    android:layout_marginEnd="9.09dp"
+
     android:background="@drawable/bubble_sending"
     tools:theme="@style/Theme.Material3.DayNight"> <!-- Root theme placement -->
 
@@ -56,13 +58,13 @@
 
     <TextView
         android:id="@+id/tv_image_sending_status"
-        android:layout_width="102dp"
+        android:layout_width="wrap_content"
         android:layout_height="19dp"
         android:layout_below="@id/tv_image_sending_label"
         android:layout_toEndOf="@id/icon_layout"
         android:gravity="center_vertical"
         android:lineSpacingExtra="2sp"
-        android:text="Sending 0 of 0"
+        android:text="Sending 0 of 0 messages"
         android:textAppearance="@style/image_sending_status" />
 
 </RelativeLayout>

@@ -6,6 +6,7 @@
     android:layout_width="295dp"
     android:layout_height="64dp"
     android:clipToOutline="true"
+    android:layout_marginStart="9.09dp"
     android:background="@drawable/bubble_incoming"
     tools:theme="@style/Theme.Material3.DayNight"> <!-- Root theme placement -->
 
@@ -26,7 +27,7 @@
 
     <TextView
         android:id="@+id/tv_receiving_status"
-        android:layout_width="200dp"
+        android:layout_width="wrap_content"
         android:layout_height="20dp"
         android:layout_marginStart="9.09dp"
         android:text="0 messages of several"
