@@ -6,7 +6,6 @@ import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.fossify.messages.BuildConfig
-import org.fossify.messages.utils.TAG_SHOUT
 import java.io.BufferedReader
 import java.io.FileNotFoundException
 import java.io.InputStreamReader
