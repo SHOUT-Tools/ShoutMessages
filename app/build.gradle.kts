@@ -218,7 +218,6 @@ dependencies {
     androidTestImplementation("androidx.test.espresso:espresso-intents:3.5.1")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.10.0")
 
-
 }
 
 

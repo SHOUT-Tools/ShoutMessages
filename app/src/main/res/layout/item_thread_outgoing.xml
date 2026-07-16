@@ -26,7 +26,7 @@
         android:layout_centerInParent="true"
         android:layout_marginTop="9.09dp"
         android:layout_centerVertical="true"
-        android:clipToOutline="true">
+       >
 
         <com.google.android.material.progressindicator.CircularProgressIndicator
             android:id="@+id/progress_wheel"
@@ -34,6 +34,8 @@
             android:layout_height="wrap_content"
             android:indeterminate="false"
             android:layout_centerInParent="true"
+            app:trackColor="#b9cbff"
+            app:indicatorColor="#ffffff"
             app:indicatorSize="18dp"
             app:trackThickness="2dp"
             tools:progress="60"
