@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.fossify.commons.extensions.getByteArray
 import org.fossify.messages.extensions.imageUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.transportEncodingUtils
@@ -22,7 +21,9 @@ import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.utils.codec.TransportEncodingUtils
 import tools.shout.mobile.utils.images.ImageUtils
 import java.io.ByteArrayOutputStream
-import java.io.OutputStream
+import java.util.UUID
+import kotlin.also
+import kotlin.uuid.Uuid
 
 data class PrepareImageUiState(
     var originalImageUri: Uri? = null,
@@ -107,7 +108,7 @@ class PrepareImageViewModel: ViewModel() {
 
             val updatedPreviewBytesAndBitmap = imageUtils.getCompressedScaledBitmap(imageUri=it.originalImageUri, scaleFactor=_uiState.value.scaleFactor, quality=_uiState.value.quality)
 
-            val newUri = imageUtils.saveShoutPreparedImageLocally("temp.webp", updatedPreviewBytesAndBitmap.first)
+            val newUri = imageUtils.saveShoutPreparedImageLocally(getNewWebPFilename(), updatedPreviewBytesAndBitmap.first)
             _uiState.value.modifiedImageUri = newUri
 
             val updatedResolutionText = getImageResolutionText()
@@ -149,5 +150,10 @@ class PrepareImageViewModel: ViewModel() {
         }
     }
 
+    private fun getNewWebPFilename(): String {
+        UUID.randomUUID().also {
+            return "$it.webp"
+        }
+    }
 
 }

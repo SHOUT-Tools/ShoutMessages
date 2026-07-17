@@ -135,13 +135,11 @@ class TransportEncodingUtils(val context: Context) {
     }
 
     fun estimateNumTexts(bytes: ByteArray, phoneNumber: String? = null): Int {
-        val encrypted = encryptionUtils.encryptWithMockCipher(bytes)
+        val encrypted = encryptionUtils.mockEncryptToEstimateLength(bytes)
         val chunked = breakEncryptedBytesIntoChunks(encrypted)
         val withTransportMeta = annotateChunkedContentWithTransportMeta(chunked, 0, true)
         return withTransportMeta.size
     }
-
-
 
     private suspend fun savePartsToDBForPotentialResending(smsTexts: List<String>, phoneNumber: String, parentId: MessageId, isData: Boolean) {
         for (indexedText in smsTexts.withIndex()) {
@@ -157,7 +155,7 @@ class TransportEncodingUtils(val context: Context) {
                 concludesMessage = isConcludingSegment,
                 phoneNumber = phoneNumber,
                 bufferId = null,
-                isData = isData
+                isLargeData = isData
             )
 
             messagePartsDb.insertOrUpdate(newMessagePart)

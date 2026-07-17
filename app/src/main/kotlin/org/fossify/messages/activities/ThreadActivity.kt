@@ -471,7 +471,7 @@ class ThreadActivity : SimpleActivity() {
                     }
                 }
                 launch {
-                    viewModel.incomingSegments.collect {
+                    viewModel.incomingProgressBarStates.collect {
                         updateIncomingProgressBars(viewModel.incomingProgressBarStates.value)
                     }
                 }

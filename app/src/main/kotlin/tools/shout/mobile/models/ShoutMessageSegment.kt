@@ -41,7 +41,7 @@ class ShoutMessageSegment(
     val concludesMessage: Boolean,
 
     @ColumnInfo("is_data")
-    val isData: Boolean,
+    val isLargeData: Boolean = false,
 
     @ColumnInfo(name = "ts_arrived")
     val timestampArrivedMs: Long,
@@ -88,7 +88,7 @@ class ShoutMessageSegment(
             phoneNumber = phoneNumber,
             numPartsReceived = 1,
             numPartsTotal = null,
-            isData = isData
+            isLargeData = isLargeData
         )
     }
 

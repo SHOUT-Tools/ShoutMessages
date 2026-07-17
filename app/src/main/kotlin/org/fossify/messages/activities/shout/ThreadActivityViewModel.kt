@@ -16,7 +16,6 @@ import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutsDao
 import tools.shout.mobile.models.Shout
-import tools.shout.mobile.models.ShoutMessageSegment
 import tools.shout.mobile.models.ShoutSessionId
 import tools.shout.mobile.utils.codec.TransportEncodingUtils
 
@@ -30,8 +29,6 @@ class ThreadActivityViewModel: ViewModel() {
     var transportEncodingUtils: TransportEncodingUtils? = null
 
     val shouts = MutableStateFlow<List<Shout>>(emptyList())
-
-    val incomingSegments = MutableStateFlow<List<ShoutMessageSegment>>(emptyList())
 
     val incomingProgressBarStates = MutableStateFlow<List<IncomingBarState>>(emptyList())
     val outgoingProgressBarState = MutableStateFlow<OutgoingBarState?>(null)
@@ -64,13 +61,9 @@ class ThreadActivityViewModel: ViewModel() {
         require(address != null) { "Need phone number to observe incoming sequences" }
 
         address?.also {
-            partsDb!!.watchAllSegmentsForPhoneNumber(address!!).collect { updatedSegments ->
-                val latestDataBuffers = buffersDb!!
-                    .getBuffers(address!!)
-                    .filter {
-                        it.isData
-                    }
+            buffersDb!!.watchBuffers(address!!).collect { latestBuffers ->
 
+                val latestDataBuffers = latestBuffers.filter { it.isLargeData }
                 val incomingSmsUiStates = latestDataBuffers.map { buffer ->
 
                     IncomingBarState(
@@ -81,7 +74,6 @@ class ThreadActivityViewModel: ViewModel() {
                 }
 
                 incomingProgressBarStates.value = incomingSmsUiStates
-                incomingSegments.value = updatedSegments
             }
         }
     }

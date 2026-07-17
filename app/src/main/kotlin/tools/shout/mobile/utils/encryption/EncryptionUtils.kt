@@ -20,21 +20,20 @@ class EncryptionUtils(val context: Context) {
         return ratchet.forReceiving(ciphertext) ?: throw Exception("Payload came back null")
     }
 
-    // Mostly just for estimating lengths of encrypted data without touching the ratchet
-    // TODO: Auth tags per message
-
-    fun encryptWithMockCipher(data: ByteArray): ByteArray {
+    // For estimating lengths of encrypted data without touching the ratchet, and for tests
+    fun mockEncryptToEstimateLength(data: ByteArray): ByteArray {
         val dummyKeyMaterial = ByteArray(32)
         val dummyData = data.plus(dummyKeyMaterial)
 
         val keyGenerator = KeyGenerator.getInstance("AES")
         keyGenerator.init(128)
         val key = keyGenerator.generateKey()
-        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        val disposableCipher = Cipher.getInstance("AES/GCM/NoPadding")
         val ivParameterSpec = IvParameterSpec(ByteArray(16))
-        cipher.init(Cipher.ENCRYPT_MODE, key, ivParameterSpec)
-        val encrypted = cipher.doFinal(dummyData)
-        return encrypted
+        disposableCipher.init(Cipher.ENCRYPT_MODE, key, ivParameterSpec)
+        val encryptedPreview = disposableCipher.doFinal(dummyData)
+        val dummyAuthTag = ByteArray(16)
+        return encryptedPreview.plus(dummyAuthTag)
     }
 
 }

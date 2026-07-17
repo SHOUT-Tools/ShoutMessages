@@ -81,12 +81,13 @@ class IncomingMessagesReassemblyTests {
             ShoutMessageSegment(
                 messageId = TEST_MESSAGE_IDENTIFIER,
                 index = i,
-                concludesMessage = ( i == chunks.lastIndex),
+                concludesMessage = (i == chunks.lastIndex),
                 timestampArrivedMs = Timestamp.inMs(),
                 content = chunk,
                 direction = MESSAGE_DIRECTION_INCOMING,
                 phoneNumber = TEST_PHONE,
-                bufferId = TEST_REASSEMBLY_BUFFER_ID
+                bufferId = TEST_REASSEMBLY_BUFFER_ID,
+                isLargeData = false
             )
         }
     }

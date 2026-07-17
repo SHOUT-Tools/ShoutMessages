@@ -18,13 +18,11 @@ import org.fossify.messages.models.Message
 import tools.shout.mobile.models.ShoutOngoingStatus
 import tools.shout.mobile.models.ShoutTransportMeta
 import tools.shout.mobile.MESSAGE_DIRECTION_INCOMING
-import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.models.ShoutMessageBuffer
 import tools.shout.mobile.models.ShoutMessageCompletionStatus
 import tools.shout.mobile.models.ShoutMessageSegment
 import tools.shout.mobile.models.ShoutSessionId
 import tools.shout.mobile.utils.misc.Timestamp
-import kotlin.math.log
 
 typealias BufferId = Long
 typealias MessageId = Int
@@ -76,7 +74,6 @@ class TransportDecodingUtils(private val context: Context) {
         }
 
         val completionState = checkDBForCompleteSetOfSegments(newSegment.messageId, newSegment.phoneNumber)
-        deleteDecodedSMSMessage(message)
 
         val session = sessionsDb.getShoutSessionWithPhoneNumber(newSegment.phoneNumber)
 
@@ -150,15 +147,17 @@ class TransportDecodingUtils(private val context: Context) {
         loggingUtils.log("Updating buffer for new segment ${newSegment.index}")
 
         buffersDb.getBufferById(newSegment.bufferId!!).also { buffer ->
+
+            val oldNumPartsReceived = buffer.numPartsReceived
             buffer.latestPartReceivedMs = Timestamp.inMs()
-            buffer.numPartsReceived += 1
+            buffer.numPartsReceived = oldNumPartsReceived + 1
             buffersDb.updateBuffer(buffer)
         }
     }
 
     private suspend fun deleteAllMessageDataBecauseAssemblyIsComplete(parentId: MessageId, phoneNumber: String, bufferId: BufferId?) {
         bufferId?.also {
-            buffersDb.deleteShoutMessageBuffer(bufferId) // And cascade-delete the segments
+            buffersDb.deleteShoutMessageBuffer(bufferId)
         }
         messageSegmentsDb.deleteIncomingMessageSegments(parentId, phoneNumber)
     }
@@ -177,7 +176,7 @@ class TransportDecodingUtils(private val context: Context) {
             content = payloadText,
             direction = MESSAGE_DIRECTION_INCOMING,
             phoneNumber = phoneNumber,
-            isData = isData
+            isLargeData = isData
         )
         return newSegment
     }
