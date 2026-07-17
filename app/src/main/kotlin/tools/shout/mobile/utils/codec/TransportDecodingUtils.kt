@@ -144,14 +144,8 @@ class TransportDecodingUtils(private val context: Context) {
     private suspend fun updateBufferForNewSegment(newSegment: ShoutMessageSegment) {
         require(newSegment.bufferId != null) { "Needed buffer ID to update reassembly progress, couldn't find it" }
 
-        loggingUtils.log("Updating buffer for new segment ${newSegment.index}")
-
         buffersDb.getBufferById(newSegment.bufferId!!).also { buffer ->
-
-            val oldNumPartsReceived = buffer.numPartsReceived
-            buffer.latestPartReceivedMs = Timestamp.inMs()
-            buffer.numPartsReceived = oldNumPartsReceived + 1
-            buffersDb.updateBuffer(buffer)
+            buffersDb.incrementPartsReceived(buffer.id, Timestamp.inMs())
         }
     }
 

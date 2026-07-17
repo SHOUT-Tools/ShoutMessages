@@ -10,6 +10,7 @@ import tools.shout.mobile.models.ShoutMessageBuffer
 import tools.shout.mobile.models.ShoutSessionId
 import tools.shout.mobile.utils.codec.BufferId
 import tools.shout.mobile.utils.codec.MessageId
+import java.sql.Timestamp
 
 @Dao
 interface ShoutBuffersDao {
@@ -37,10 +38,14 @@ interface ShoutBuffersDao {
     @Query("DELETE FROM shout_buffers")
     suspend fun clear()
 
-    @Query("SELECT * FROM shout_buffers WHERE phone_number = :phoneNumber")
-    fun watchBuffers(phoneNumber: String): Flow<List<ShoutMessageBuffer>>
+    @Query("SELECT * FROM shout_buffers WHERE phone_number = :phoneNumber AND is_data = 1")
+    fun watchDataBuffers(phoneNumber: String): Flow<List<ShoutMessageBuffer>>
 
     @Query("SELECT * FROM shout_buffers WHERE phone_number = :phoneNumber")
     fun getBuffers(phoneNumber: String): List<ShoutMessageBuffer>
+
+    @Query("UPDATE shout_buffers SET num_parts_received = num_parts_received + 1, time_we_last_received_part_ms = :timestamp WHERE id = :id")
+    suspend fun incrementPartsReceived(id: BufferId, timestamp: Long)
+
 
 }

@@ -61,9 +61,8 @@ class ThreadActivityViewModel: ViewModel() {
         require(address != null) { "Need phone number to observe incoming sequences" }
 
         address?.also {
-            buffersDb!!.watchBuffers(address!!).collect { latestBuffers ->
+            buffersDb!!.watchDataBuffers(address!!).collect { latestDataBuffers ->
 
-                val latestDataBuffers = latestBuffers.filter { it.isLargeData }
                 val incomingSmsUiStates = latestDataBuffers.map { buffer ->
 
                     IncomingBarState(
