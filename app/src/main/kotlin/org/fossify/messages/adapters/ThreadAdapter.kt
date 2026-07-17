@@ -651,4 +651,14 @@ private class ThreadItemDiffCallback : DiffUtil.ItemCallback<ThreadItem>() {
             is ThreadOutgoingProgress -> oldItem.id == (newItem as ThreadOutgoingProgress).id
         }
     }
+
+    override fun getChangePayload(oldItem: ThreadItem, newItem: ThreadItem): Any? {
+        if (oldItem is ThreadItem.ThreadIncomingProgress && newItem is ThreadItem.ThreadIncomingProgress) {
+            if (oldItem.numPartsReceived != newItem.numPartsReceived) {
+                // Return a lightweight flag or a Bundle containing the new numbers
+                return "PROGRESS_UPDATE"
+            }
+        }
+        return super.getChangePayload(oldItem, newItem)
+    }
 }

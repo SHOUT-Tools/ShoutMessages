@@ -14,7 +14,7 @@ import java.sql.Timestamp
 
 @Dao
 interface ShoutBuffersDao {
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertOrUpdate(newBuffer: ShoutMessageBuffer): BufferId?
 
     @Update
@@ -38,7 +38,7 @@ interface ShoutBuffersDao {
     @Query("DELETE FROM shout_buffers")
     suspend fun clear()
 
-    @Query("SELECT * FROM shout_buffers WHERE phone_number = :phoneNumber AND is_data = 1")
+    @Query("SELECT * FROM shout_buffers WHERE phone_number = :phoneNumber AND is_data = 1 ORDER BY time_created_ms ASC")
     fun watchDataBuffers(phoneNumber: String): Flow<List<ShoutMessageBuffer>>
 
     @Query("SELECT * FROM shout_buffers WHERE phone_number = :phoneNumber")

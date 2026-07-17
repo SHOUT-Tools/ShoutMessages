@@ -1,6 +1,7 @@
 package org.fossify.messages.activities.shout
 
 import android.content.Context
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -30,7 +31,7 @@ class ThreadActivityViewModel: ViewModel() {
 
     val shouts = MutableStateFlow<List<Shout>>(emptyList())
 
-    val incomingProgressBarStates = MutableStateFlow<List<IncomingBarState>>(emptyList())
+    val incomingProgressBarStates = MutableStateFlow<List<IncomingBarState>?>(emptyList())
     val outgoingProgressBarState = MutableStateFlow<OutgoingBarState?>(null)
 
     var address: String? = null

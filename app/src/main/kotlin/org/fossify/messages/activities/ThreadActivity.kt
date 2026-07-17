@@ -20,6 +20,7 @@ import android.telephony.SmsManager
 import android.telephony.SmsMessage
 import android.telephony.SubscriptionInfo
 import android.text.TextUtils
+import android.util.Log
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.KeyEvent
@@ -1472,14 +1473,14 @@ class ThreadActivity : SimpleActivity() {
 //            items.add(0, threadLoading)
         }
 
-        if (viewModel.incomingProgressBarStates.value.isNotEmpty()) {
-            viewModel.incomingProgressBarStates.value.forEach {
-                items.add(ThreadItem.ThreadIncomingProgress(it.id.toInt(), it.numPartsReceived, it.numTotalParts))
+        viewModel.incomingProgressBarStates.value?.also { states ->
+            states.forEach {
+                items.add(ThreadItem.ThreadIncomingProgress(it.id, it.numPartsReceived, it.numTotalParts))
             }
         }
 
         viewModel.outgoingProgressBarState.value?.also {
-            items.add(ThreadItem.ThreadOutgoingProgress(it.id.toInt(), it.numPartsSent, it.numTotalParts))
+            items.add(ThreadItem.ThreadOutgoingProgress(it.id, it.numPartsSent, it.numTotalParts))
         }
 
 
@@ -2377,8 +2378,8 @@ class ThreadActivity : SimpleActivity() {
         finish()
     }
 
-    private fun updateIncomingProgressBars(bars: List<ThreadActivityViewModel.IncomingBarState>) {
-        bars.forEach { bar ->
+    private fun updateIncomingProgressBars(bars: List<ThreadActivityViewModel.IncomingBarState>?) {
+        bars?.forEach { bar ->
             val position = getOrCreateThreadAdapter().currentList.indexOfFirst { item ->
                 item is ThreadItem.ThreadIncomingProgress && item.id == bar.id
             }
@@ -2389,13 +2390,13 @@ class ThreadActivity : SimpleActivity() {
                 binding?.let {
                     val totalText = if (bar.numTotalParts != null) "${bar.numTotalParts}" else "several"
                     it.tvReceivingStatus.text = "${bar.numPartsReceived} messages of $totalText"
+                    Log.d("SHOUT", "Updating progress bar to ${bar.numPartsReceived}")
                     if (bar.numTotalParts != null) {
                         it.progressWheel.progress = bar.getProgress()
                     }
                 }
             }
         }
-        scrollToBottom()
     }
 
     private fun updateOutgoingProgressBar(bar: ThreadActivityViewModel.OutgoingBarState?) {
@@ -2413,9 +2414,6 @@ class ThreadActivity : SimpleActivity() {
                 it.progressWheel.progress = bar.getProgress()
             }
         }
-
-        scrollToBottom()
-
     }
 
 }
