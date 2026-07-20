@@ -43,6 +43,7 @@
         android:label="Shout Messages "
         android:roundIcon="@mipmap/ic_launcher"
         android:pageSizeCompat="enabled"
+        android:enableOnBackInvokedCallback="false"
         android:theme="@style/AppTheme">
         <activity
             android:name=".activities.SplashActivity"
