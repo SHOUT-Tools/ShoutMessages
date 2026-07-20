@@ -28,7 +28,7 @@ android {
 
     defaultConfig {
         namespace = "org.fossify.messages"
-        applicationId = "mobile.tools.shout"
+        applicationId = "tools.shout.mobile"
         minSdk = project.libs.versions.app.build.minimumSDK.get().toInt()
         targetSdk = project.libs.versions.app.build.targetSDK.get().toInt()
         versionName = project.property("VERSION_NAME").toString()
