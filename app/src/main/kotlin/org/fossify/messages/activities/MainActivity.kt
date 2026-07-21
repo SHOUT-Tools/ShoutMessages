@@ -15,7 +15,10 @@ import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.coordinatorlayout.widget.CoordinatorLayout
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
+import androidx.viewbinding.ViewBinding
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -138,6 +141,8 @@ class MainActivity : SimpleActivity() {
         }
 
         setContentView(binding.root)
+        temporaryFixForEdges(binding)
+
         appLaunched(BuildConfig.APPLICATION_ID)
 
         shoutSessionUtils = applicationContext.shoutSessionUtils
@@ -912,6 +917,19 @@ class MainActivity : SimpleActivity() {
             } catch (e: IOException) {
                 Toast.makeText(applicationContext, "Error saving Shout log", Toast.LENGTH_SHORT).show()
             }
+        }
+    }
+
+    private fun temporaryFixForEdges(binding: ViewBinding) {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(
+                systemBars.left,
+                systemBars.top,
+                systemBars.right,
+                systemBars.bottom
+            )
+            insets
         }
     }
 

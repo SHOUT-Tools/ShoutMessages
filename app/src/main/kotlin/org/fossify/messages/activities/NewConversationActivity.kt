@@ -7,7 +7,10 @@ import android.os.Bundle
 import android.provider.Telephony.Threads
 import android.view.WindowManager
 import android.widget.Toast
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
+import androidx.viewbinding.ViewBinding
 import com.google.gson.Gson
 import com.reddit.indicatorfastscroll.FastScrollItemIndicator
 import kotlinx.coroutines.Dispatchers
@@ -86,6 +89,7 @@ class NewConversationActivity : SimpleActivity() {
         isMaterialActivity = true
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
+        temporaryFixForEdges(binding)
         setupDynamicTitle()
 
         updateTextColors(binding.newConversationHolder)
@@ -450,6 +454,22 @@ class NewConversationActivity : SimpleActivity() {
     private fun postResetEvent(sessionId: ShoutSessionId) {
         val newEvent = HandshakeEvent.InvalidateSession(sessionId)
         EventBus.getDefault().post(newEvent)
+    }
+
+    private fun temporaryFixForEdges(binding: ViewBinding) {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val barsAndKeyboard = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime()
+            )
+
+            view.setPadding(
+                barsAndKeyboard.left,
+                barsAndKeyboard.top,
+                barsAndKeyboard.right,
+                barsAndKeyboard.bottom
+            )
+            insets
+        }
     }
 
 }

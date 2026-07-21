@@ -1,8 +1,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
 
     <style name="AppTheme" parent="AppTheme.Base">
-    <item name="android:windowOptOutEdgeToEdgeEnforcement" tools:ignore="NewApi">true</item>
-
+        <item name="android:windowOptOutEdgeToEdgeEnforcement" tools:ignore="NewApi">true</item>
     </style>
 
     <style name="roundedImageView" parent="">

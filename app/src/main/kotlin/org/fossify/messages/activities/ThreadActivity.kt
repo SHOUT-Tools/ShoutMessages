@@ -50,6 +50,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.viewbinding.ViewBinding
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.Dispatchers
@@ -130,7 +131,6 @@ import org.fossify.messages.extensions.deleteScheduledMessage
 import org.fossify.messages.extensions.deleteSmsDraft
 import org.fossify.messages.extensions.dialNumber
 import org.fossify.messages.extensions.emptyMessagesRecycleBinForConversation
-import org.fossify.messages.extensions.transportEncodingUtils
 import org.fossify.messages.extensions.getAddresses
 import org.fossify.messages.extensions.getDefaultKeyboardHeight
 import org.fossify.messages.extensions.getFileSizeFromUri
@@ -139,7 +139,6 @@ import org.fossify.messages.extensions.getSmsDraft
 import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.getThreadParticipants
 import org.fossify.messages.extensions.getThreadTitle
-import org.fossify.messages.extensions.imageUtils
 import org.fossify.messages.extensions.indexOfFirstOrNull
 import org.fossify.messages.extensions.isGifMimeType
 import org.fossify.messages.extensions.isImageMimeType
@@ -154,7 +153,6 @@ import org.fossify.messages.extensions.restoreAllMessagesFromRecycleBinForConver
 import org.fossify.messages.extensions.restoreMessageFromRecycleBin
 import org.fossify.messages.extensions.saveSmsDraft
 import org.fossify.messages.extensions.outgoingShoutUtils
-import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.showWithAnimation
 import org.fossify.messages.extensions.subscriptionManagerCompat
 import org.fossify.messages.extensions.toArrayList
@@ -206,13 +204,9 @@ import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
 import kotlin.getValue
-import org.fossify.messages.interfaces.ShoutSessionsDao
 import tools.shout.mobile.Constants
 import tools.shout.mobile.Constants.EXTRA_IS_SHOUT
 import tools.shout.mobile.handshake.HandshakeEvent
-import tools.shout.mobile.models.ShoutMessageBuffer
-import tools.shout.mobile.utils.codec.TransportEncodingUtils
-import tools.shout.mobile.utils.images.ImageUtils
 
 
 class ThreadActivity : SimpleActivity() {
@@ -264,11 +258,6 @@ class ThreadActivity : SimpleActivity() {
     private val isPotentiallyALargeSMSBurst: Boolean
         get() = estimateTotalNumMessagesForShout > Constants.WARN_IF_THIS_MANY_MESSAGES
 
-    private lateinit var transportEncodingUtils: TransportEncodingUtils
-    private lateinit var imageUtils: ImageUtils
-
-    private lateinit var shoutSessionDb: ShoutSessionsDao
-
     private var shoutChoosePhotoLaunch: ActivityResultLauncher<Intent>? = null
 
     private val viewModel: ThreadActivityViewModel by viewModels()
@@ -286,8 +275,9 @@ class ThreadActivity : SimpleActivity() {
         super.onCreate(savedInstanceState)
 
         setContentView(binding.root)
+        temporaryFixForEdges(binding)
         setupOptionsMenu()
-        setupShoutFeatures()
+        setupShoutFeaturesIfNeeded()
         refreshMenuItems()
 
         updateMaterialActivityViews(
@@ -305,8 +295,10 @@ class ThreadActivity : SimpleActivity() {
             return
         }
 
-        viewModel.setup(getPhoneNumberFromIntent(), applicationContext)
-        observeShoutData()
+        if (isShoutEnabled()) {
+            viewModel.setupForShout(getPhoneNumberFromIntent(), applicationContext)
+            observeShoutData()
+        }
 
         threadId = intent.getLongExtra(THREAD_ID, 0L)
 
@@ -452,12 +444,7 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-    fun setupShoutFeatures() {
-        transportEncodingUtils = this.applicationContext.transportEncodingUtils
-        imageUtils = this.applicationContext.imageUtils
-
-        shoutSessionDb = this.applicationContext.sessionsDb
-
+    fun setupShoutFeaturesIfNeeded() {
         if (isShoutEnabled()) {
             setupShoutSwitches()
         }
@@ -2413,6 +2400,22 @@ class ThreadActivity : SimpleActivity() {
                 it.tvImageSendingStatus.text = "${bar.numPartsSent} messages of ${bar.numTotalParts}"
                 it.progressWheel.progress = bar.getProgress()
             }
+        }
+    }
+
+    private fun temporaryFixForEdges(binding: ViewBinding) {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val barsAndKeyboard = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime()
+            )
+
+            view.setPadding(
+                barsAndKeyboard.left,
+                barsAndKeyboard.top,
+                barsAndKeyboard.right,
+                barsAndKeyboard.bottom
+            )
+            insets
         }
     }
 

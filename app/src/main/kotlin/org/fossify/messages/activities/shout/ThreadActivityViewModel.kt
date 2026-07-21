@@ -1,7 +1,6 @@
 package org.fossify.messages.activities.shout
 
 import android.content.Context
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -36,7 +35,7 @@ class ThreadActivityViewModel: ViewModel() {
 
     var address: String? = null
 
-    fun setup(phoneNumber: String, context: Context) {
+    fun setupForShout(phoneNumber: String, context: Context) {
         shoutSessionsDb = context.sessionsDb
         shoutsDb = context.shoutsDB
         buffersDb = context.shoutBuffersDb
