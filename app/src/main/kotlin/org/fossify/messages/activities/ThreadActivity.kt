@@ -277,7 +277,7 @@ class ThreadActivity : SimpleActivity() {
         setContentView(binding.root)
         temporaryFixForEdges(binding)
         setupOptionsMenu()
-        setupShoutFeaturesIfNeeded()
+        enableOrDisableShoutUIFeatures()
         refreshMenuItems()
 
         updateMaterialActivityViews(
@@ -444,9 +444,12 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-    fun setupShoutFeaturesIfNeeded() {
+    fun enableOrDisableShoutUIFeatures() {
         if (isShoutEnabled()) {
-            setupShoutSwitches()
+            enableShout()
+        }
+        else {
+            disableShout()
         }
     }
 
@@ -480,11 +483,17 @@ class ThreadActivity : SimpleActivity() {
         return isShoutEnabled()
 //            && binding.messageHolder.checkboxSendAsShout.isChecked
     }
-    fun setupShoutSwitches() {
+    fun enableShout() {
         binding.allMessagesToggle.setOnCheckedChangeListener { _, isChecked ->
             isShowingShoutMessages = isChecked
             setupAdapter() //
         }
+    }
+
+    fun disableShout() {
+        isShowingShoutMessages = false
+        binding.switchContainer.visibility = View.GONE
+        setupAdapter()
     }
 
     fun showOrHideAdvancedMessageOptions(isChecked: Boolean) {
@@ -537,7 +546,6 @@ class ThreadActivity : SimpleActivity() {
             }
             clearExpiredScheduledMessages(threadId, messages)
             messages.removeAll { it.isScheduled && it.millis() < System.currentTimeMillis() }
-
 
             messages.sortBy { it.date }
             if (messages.size > MESSAGES_LIMIT) {
@@ -939,15 +947,7 @@ class ThreadActivity : SimpleActivity() {
                 val messageLength = SmsMessage.calculateLength(messageString, false)
                 @SuppressLint("SetTextI18n")
 
-                if (isSendShoutMode()) {
-                    val numMessages = viewModel.estimateNumTexts(messageString.toByteArray())
-
-                    val textNumberRequired = resources.getQuantityString(R.plurals.messages_required, numMessages, numMessages)
-                    threadCharacterCounter.text = "${numMessages}${textNumberRequired}"
-                }
-                else {
-                    threadCharacterCounter.text = "${messageLength[2]}/${messageLength[0]}"
-                }
+                threadCharacterCounter.text = "${messageLength[2]}/${messageLength[0]}"
             }
 
             if (config.sendOnEnter) {
@@ -1400,7 +1400,9 @@ class ThreadActivity : SimpleActivity() {
         var prevSIMId = -2
         var hadUnreadItems = false
 
-        val messagesReadyForRecyclerView = if (isShowingShoutMessages) viewModel.shouts.value.sortedBy{ it.date }.map { it.toMessage() } else messages
+        val messagesReadyForRecyclerView = if (isShowingShoutMessages) {
+            viewModel.shouts.value.sortedBy{ it.date }.map { it.toMessage() }
+        } else messages
 
         val cnt = messagesReadyForRecyclerView.size
 
@@ -1469,7 +1471,6 @@ class ThreadActivity : SimpleActivity() {
         viewModel.outgoingProgressBarState.value?.also {
             items.add(ThreadItem.ThreadOutgoingProgress(it.id, it.numPartsSent, it.numTotalParts))
         }
-
 
         return items
     }

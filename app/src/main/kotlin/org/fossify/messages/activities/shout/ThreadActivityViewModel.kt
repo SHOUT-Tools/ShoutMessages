@@ -92,11 +92,7 @@ class ThreadActivityViewModel: ViewModel() {
     }
 
 
-    private fun insertNewShoutForSentAttachment() {
-
-    }
-
-    class OutgoingBarState(val id: Int, var numPartsSent: Int, val numTotalParts: Int) {
+   class OutgoingBarState(val id: Int, var numPartsSent: Int, val numTotalParts: Int) {
         fun getProgress(): Int {
             return (numPartsSent.toDouble() / numTotalParts.toDouble() * 100).toInt()
         }
