@@ -212,6 +212,6 @@ fun Message.seemsLikeShoutMessage(): Boolean {
         return false
     }
     catch (e: Exception) {
-        throw e
+        return false
     }
 }
