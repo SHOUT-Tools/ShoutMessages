@@ -94,7 +94,6 @@ import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
 import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.handshake.ShoutKeystore
-import tools.shout.mobile.models.ShoutSessionId
 import tools.shout.mobile.services.content.handlers.ChatMessageUtils
 import tools.shout.mobile.services.content.handlers.IncomingHandshakeMessagesUtils
 import tools.shout.mobile.services.encryption.SecureStorageUtils
@@ -970,7 +969,7 @@ fun Context.removeAllArchivedConversations(callback: (() -> Unit)? = null) {
 }
 
 
-fun Context.deleteConversation(threadId: Long) {
+fun Context.deleteConversation(threadId: Long, isShout: Boolean = false) {
     var uri = Sms.CONTENT_URI
     val selection = "${Sms.THREAD_ID} = ?"
     val selectionArgs = arrayOf(threadId.toString())
@@ -991,12 +990,17 @@ fun Context.deleteConversation(threadId: Long) {
     conversationsDB.deleteThreadId(threadId)
     messagesDB.deleteThreadMessages(threadId)
 
-    phoneNumber?.also {
-        sessionsDb.deleteShoutSessionWithPhoneNumber(it)
-        shoutsDB.deleteShoutsFromPhoneNumber(it)
-        ShoutKeystore.clear(this, it)
+    if (isShout) {
+        try {
+            phoneNumber?.also {
+                sessionsDb.deleteShoutSessionWithPhoneNumber(it)
+                shoutsDB.deleteShoutsFromPhoneNumber(it)
+                ShoutKeystore.clear(this, it)
+            }
+        } catch (ignore: Exception) {
 
-    } ?: throw Error("Couldn't find phone number for deleting Shout Session")
+        }
+    }
 
     if (config.customNotifications.contains(threadId.toString())) {
         config.removeCustomNotificationsByThreadId(threadId)
@@ -1172,12 +1176,6 @@ fun Context.getThreadId(addresses: Set<String>): Long {
     }
 }
 
-// Begin: Shout stuff
-suspend fun Context.getSessionId(address: String): ShoutSessionId? {
-    return sessionsDb.getShoutSessionWithPhoneNumber(address)?.id
-}
-
-// End: Shout stuff
 
 fun Context.showReceivedMessageNotification(
     messageId: Long,

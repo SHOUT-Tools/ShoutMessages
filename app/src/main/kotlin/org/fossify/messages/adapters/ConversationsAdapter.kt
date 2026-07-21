@@ -34,7 +34,7 @@ class ConversationsAdapter(
     recyclerView: MyRecyclerView,
     onRefresh: () -> Unit,
     itemClick: (Conversation) -> Unit,
-    isInShoutMode: () -> Boolean,
+    val isInShoutMode: () -> Boolean,
     getShoutSnippetForConversation: (Conversation) -> String?
 ) : BaseConversationsAdapter(activity, recyclerView, onRefresh, itemClick, isInShoutMode, getShoutSnippetForConversation) {
     override fun getActionMenuId() = R.menu.cab_conversations
@@ -210,7 +210,7 @@ class ConversationsAdapter(
         val conversationsToRemove =
             currentList.filter { selectedKeys.contains(it.hashCode()) } as ArrayList<Conversation>
         conversationsToRemove.forEach {
-            activity.deleteConversation(it.threadId)
+            activity.deleteConversation(it.threadId, isInShoutMode())
             activity.notificationManager.cancel(it.threadId.hashCode())
         }
 
