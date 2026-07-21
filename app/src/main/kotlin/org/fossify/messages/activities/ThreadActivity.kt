@@ -1685,7 +1685,6 @@ class ThreadActivity : SimpleActivity() {
             sendScheduledMessage(text, subscriptionId)
         } else {
             sendImmediateMessage(text, subscriptionId)
-
         }
 
         scrollToBottom()

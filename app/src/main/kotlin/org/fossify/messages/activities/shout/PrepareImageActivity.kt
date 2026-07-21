@@ -10,9 +10,12 @@ import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import androidx.activity.viewModels
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.viewbinding.ViewBinding
 import kotlinx.coroutines.launch
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.messages.R
@@ -74,6 +77,7 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
 
         val view = binding.root
         setContentView(view)
+        temporaryFixForEdges(binding)
     }
 
     private fun setupInitialUIState() {
@@ -217,6 +221,21 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
 
     // Begin: From Intent
 
+    private fun temporaryFixForEdges(binding: ViewBinding) {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val barsAndKeyboard = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime()
+            )
+
+            view.setPadding(
+                barsAndKeyboard.left,
+                barsAndKeyboard.top,
+                barsAndKeyboard.right,
+                barsAndKeyboard.bottom
+            )
+            insets
+        }
+    }
 
     companion object {
         private const val REQUEST_CODE_SELECT_IMAGE = 100
