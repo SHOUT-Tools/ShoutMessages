@@ -227,9 +227,9 @@ class ConversationsAdapter(
             } else {
                 submitList(newList)
                 refreshMessages()
-//                if (newList.isEmpty()) {
-//                    refreshMessages()
-//                }
+                if (newList.isEmpty()) {
+                    refreshMessages()
+                }
             }
         }
     }
