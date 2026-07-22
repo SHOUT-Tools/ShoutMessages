@@ -6,10 +6,8 @@ import org.fossify.messages.extensions.buffersDb
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.outgoingSmsQueueUtils
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
-import tools.shout.mobile.models.ShoutMessageBuffer
 import tools.shout.mobile.utils.codec.MessageId
 import tools.shout.mobile.utils.sending.OutgoingTimeReleaseSmsSendUtils
-import kotlin.math.log
 
 class ResendUtils(val context: Context) {
 
@@ -22,7 +20,6 @@ class ResendUtils(val context: Context) {
         val requestForDroppedParts = ResendRequest.fromSMSString(smsText)
 
         loggingUtils.log("Handling request for resend: parts ${requestForDroppedParts!!.missingIndices} for message ${requestForDroppedParts.messageId}")
-
 
         if (requestForDroppedParts != null) {
             resendDroppedPartsIfAppropriate(requestForDroppedParts, phoneNumber)
@@ -93,7 +90,7 @@ class ResendRequest(val messageId: MessageId, val missingIndices: List<Int>) {
             list
         }
 
-        indexRequestBytes.flatten().map {
+        indexRequestBytes.flatten().forEach {
             requestBytes.add(it)
         }
 
@@ -128,7 +125,7 @@ class ResendRequest(val messageId: MessageId, val missingIndices: List<Int>) {
                 }
             }
             result.add(this.sliceArray(prevStart..this.lastIndex))
-            return result;
+            return result
         }
 
         fun fromSMSString(base64: String): ResendRequest? {
@@ -141,7 +138,7 @@ class ResendRequest(val messageId: MessageId, val missingIndices: List<Int>) {
 
                 val splits = payloadBytes.split(separatorByte)
 
-                val messageId = getIntForByteArray(splits[0]) ?: return null
+                val messageId = getIntForByteArray(splits[0])
 
                 val indexSplits = splits.slice(1..splits.lastIndex)
 
@@ -156,7 +153,7 @@ class ResendRequest(val messageId: MessageId, val missingIndices: List<Int>) {
                 }
 
                 return ResendRequest(messageId, indices)
-            } catch (e: Exception) {
+            } catch (ignore: Exception) {
                 return null
             }
         }
@@ -173,6 +170,5 @@ class ResendRequest(val messageId: MessageId, val missingIndices: List<Int>) {
             return result
         }
     }
-
 
 }

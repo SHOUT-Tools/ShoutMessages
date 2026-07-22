@@ -75,36 +75,3 @@ class LoggingUtils(val context: Context) {
         }
 
 }
-
-//class LoggingUtils(val context: Context) {
-//
-//    private val internalLogFilename = "log.txt"
-//    val newLine = System.getProperty("line.separator") ?: "\n"
-//    private val timestampFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS")
-//
-//    fun log(text: String) {
-//        // No-op in release build
-//    }
-//
-//    suspend fun getShoutLog(): String = withContext(Dispatchers.IO) {
-//        // No-op in release build
-//
-//        return@withContext ""
-//
-//    }
-//
-//    val phoneInformation: String
-//        get() {
-//            return ""
-//        }
-//
-//    val shoutVersionInformation: String
-//        get() {
-//            val versionCode: Int = BuildConfig.VERSION_CODE
-//            val versionName: String = BuildConfig.VERSION_NAME
-//
-//            return "ShoutSMS v. $versionCode ($versionName)"
-//        }
-//
-//
-//}
