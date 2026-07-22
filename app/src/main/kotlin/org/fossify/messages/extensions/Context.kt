@@ -970,20 +970,13 @@ fun Context.removeAllArchivedConversations(callback: (() -> Unit)? = null) {
 
 
 fun Context.deleteConversation(threadId: Long, isShout: Boolean = false) {
-    var uri = Sms.CONTENT_URI
+    val uri = Sms.CONTENT_URI
     val selection = "${Sms.THREAD_ID} = ?"
     val selectionArgs = arrayOf(threadId.toString())
     try {
         contentResolver.delete(uri, selection, selectionArgs)
     } catch (e: Exception) {
         showErrorToast(e)
-    }
-
-    uri = Mms.CONTENT_URI
-    try {
-        contentResolver.delete(uri, selection, selectionArgs)
-    } catch (e: Exception) {
-        e.printStackTrace()
     }
 
     val phoneNumber = conversationsDB.getConversationWithThreadId(threadId)?.phoneNumber

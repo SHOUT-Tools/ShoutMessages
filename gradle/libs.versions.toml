@@ -32,7 +32,7 @@ testRules = "1.7.0"
 eventbus = "3.3.1"
 
 #Room
-room = "2.8.3"
+room = "2.8.4"
 #Fossify
 commons = "4.1.0b"
 android-smsmms = "c3e678befd"
@@ -55,7 +55,7 @@ gradlePlugins-agp = "9.3.0"
 #build
 
 app-build-compileSDKVersion = "36"
-app-build-targetSDK = "35"
+app-build-targetSDK = "36"
 app-build-minimumSDK = "28"
 app-build-javaVersion = "VERSION_17"
 app-build-kotlinJVMTarget = "17"
@@ -114,10 +114,6 @@ androidx-monitor = { group = "androidx.test", name = "monitor", version.ref = "m
 
 googlecode-libphonenumber = { module = "com.googlecode.libphonenumber:libphonenumber", version.ref = "lib-phonenumber" }
 sqlcipher-android = { module = "net.zetetic:sqlcipher-android", version.ref = "sqlcipherAndroid" }
-tika-core = { module = "org.apache.tika:tika-core", version.ref = "tikaCore" }
-tika-parsers-standard-package1 = { module = "org.apache.tika:tika-parsers-standard-package", version.ref = "tikaParsersStandardPackage" }
-#noinspection Aligned16KB
-unishox2android = { module = "com.github.OperatorFoundation:Unishox2Android", version.ref = "aesandroid" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 androidx-activity = { group = "androidx.activity", name = "activity", version.ref = "activity" }
