@@ -86,7 +86,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
     private suspend fun handleIncomingInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String) {
         loggingUtils.log("Handling incoming invitation.")
         val invitationHash = message.invitationHash
-        val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber) // TODO: Check if necessary
+        val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
         val existingSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
         if (existingSession != null) {
             loggingUtils.log("There was an old invitation already.")

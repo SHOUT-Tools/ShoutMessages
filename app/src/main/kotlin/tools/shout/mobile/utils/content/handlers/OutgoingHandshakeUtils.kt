@@ -132,8 +132,6 @@ class OutgoingHandshakeUtils(val context: Context) {
     }
 
 
-
-    // TODO: Deprecate unnecessary event binding left over from earlier architecture
     suspend fun sendPublicKey(session: ShoutSession) {
         require(session.id != null) { "Session ID was null "}
 

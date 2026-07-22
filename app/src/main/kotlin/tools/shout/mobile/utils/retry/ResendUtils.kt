@@ -15,6 +15,7 @@ class ResendUtils(val context: Context) {
 
     var segmentsDb = context.shoutMessageSegmentsDb
     var loggingUtils = context.loggingUtils
+    var buffersDb = context.buffersDb
     var outgoingSmsQueueUtils: OutgoingTimeReleaseSmsSendUtils = context.outgoingSmsQueueUtils
 
     suspend fun handleRequestForResend(smsText: String, phoneNumber: String) {
@@ -44,7 +45,12 @@ class ResendUtils(val context: Context) {
     }
 
     private suspend fun resendRequestIsValid(resendRequest: ResendRequest, phoneNumber: String): Boolean {
-        // TODO: Check our resend resends.
+        val buffer = buffersDb.getBufferByMessageId(resendRequest.messageId, phoneNumber)
+        buffer?.also {
+            if (it.handledResendRequestTooRecently) {
+                return false
+            }
+        }
         return true
     }
 }
