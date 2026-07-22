@@ -276,7 +276,6 @@ class MainActivity : SimpleActivity() {
                 R.id.show_archived -> launchArchivedConversations()
                 R.id.settings -> launchSettings()
                 R.id.about -> launchAbout()
-                R.id.dump_log -> launchLogDump()
                 else -> return@setOnMenuItemClickListener false
             }
             return@setOnMenuItemClickListener true
