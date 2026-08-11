@@ -211,10 +211,10 @@ import kotlin.getValue
 import tools.shout.mobile.Constants
 import tools.shout.mobile.Constants.EXTRA_IS_SHOUT
 import tools.shout.mobile.Constants.EXTRA_SESSION_ID
-import tools.shout.mobile.dialogs.RestartSessionWarningFragment
 import tools.shout.mobile.handshake.HandshakeEvent
 import tools.shout.mobile.models.ShoutSession
 import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.utils.phone.E164PhoneNumber
 
 
 class ThreadActivity : SimpleActivity() {
@@ -304,7 +304,7 @@ class ThreadActivity : SimpleActivity() {
         }
 
         if (isShoutEnabled()) {
-            viewModel.setupForShout(getPhoneNumberFromIntent(), applicationContext)
+            viewModel.setupForShout(getSafePhoneNumberFromIntent(), applicationContext)
             observeShoutData()
         }
 
@@ -1902,8 +1902,9 @@ class ThreadActivity : SimpleActivity() {
         updateMessageType()
     }
 
-    private fun getPhoneNumberFromIntent(): String {
-        return intent.getStringExtra(EXTRA_PHONE_NUMBER)!!
+    private fun getSafePhoneNumberFromIntent(): E164PhoneNumber {
+        val rawPhone = intent.getStringExtra(EXTRA_PHONE_NUMBER)!!
+        return phoneNumberUtils.standardizeIntoE164(rawPhone)
     }
 
     private fun getPhoneNumbersFromIntent(): ArrayList<String> {
@@ -2369,7 +2370,6 @@ class ThreadActivity : SimpleActivity() {
         return true
     }
 
-
     private fun handleInvalidationOfSession() {
         finish()
     }
@@ -2428,18 +2428,20 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
+    // region SEGUE TO SECURE CHAT
+
     private fun launchSecureChat() {
 
         lifecycleScope.launch(Dispatchers.IO) {
-            val phoneNumber = getPhoneNumberFromIntent()
-            val preexistingSession = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
+            val safePhoneNumber = getSafePhoneNumberFromIntent()
+            val preexistingSession = sessionsDb.getShoutSessionWithPhoneNumber(safePhoneNumber)
 
             if (preexistingSession != null) {
                 returnToPreexistingSession(preexistingSession)
             }
             else {
-                val newSessionId = shoutSessionUtils.establishWithContact(true, phoneNumber) ?: throw Error("Could not create new session ID for invitation")
-                launchNewShoutSessionActivity(newSessionId, phoneNumber)
+                val newSessionId = shoutSessionUtils.establishWithContact(true, safePhoneNumber) ?: throw Error("Could not create new session ID for invitation")
+                launchNewShoutSessionActivity(newSessionId, safePhoneNumber)
             }
         }
     }
@@ -2470,5 +2472,6 @@ class ThreadActivity : SimpleActivity() {
 //        dialog.show(supportFragmentManager, "INVALIDATE")
 //    }
 
+    // endregion
 
 }

@@ -460,7 +460,7 @@ class MainActivity : SimpleActivity() {
     ) {
         val conversationsIncludingSecureChats = viewModel.getFullConversationsListIncludingSecureChats(conversations)
 
-        val sortedConversations = conversations
+        val sortedConversations = conversationsIncludingSecureChats
             .sortedWith(
                 compareByDescending<Conversation> {
                     config.pinnedConversations.contains(it.threadId.toString())
