@@ -53,8 +53,8 @@ class TransportDecodingUtils(private val context: Context) {
         } catch (e: Exception) {
             val errText = e.message ?: "Something went wrong in decoding this message."
 
-            loggingUtils.log(errText)
-            loggingUtils.log("Message from $phoneNumber was: $message")
+            loggingUtils.secureLog(errText)
+            loggingUtils.secureLog("Message from $phoneNumber was: $message")
         }
     }
 
@@ -102,7 +102,7 @@ class TransportDecodingUtils(private val context: Context) {
 
 
     private suspend fun handleIncompleteMessage(segment: ShoutMessageSegment, missingIndices: List<Int>) {
-        loggingUtils.log("Finished with missing parts: $missingIndices")
+        loggingUtils.secureLog("Finished with missing parts: $missingIndices")
         segment.bufferId?.also {
             missingSegmentsUtils.requestMissingSegments(it, missingIndices)
         }

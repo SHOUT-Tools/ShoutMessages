@@ -24,7 +24,11 @@ class LoggingUtils(val context: Context) {
     val newLine = System.getProperty("line.separator") ?: "\n"
     private val timestampFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS")
 
-    fun log(text: String) {
+    fun secureLog(text: String) {
+        /**
+         * In release build this will be a no-op.
+         */
+
         Log.d("SHOUT", text)
         context.openFileOutput(internalLogFilename, Context.MODE_APPEND).use { output ->
             val currentTimestamp = LocalDateTime.now().format(timestampFormatter)

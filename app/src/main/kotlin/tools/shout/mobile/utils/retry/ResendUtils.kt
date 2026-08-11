@@ -19,7 +19,7 @@ class ResendUtils(val context: Context) {
     suspend fun handleRequestForResend(smsText: String, phoneNumber: String) {
         val requestForDroppedParts = ResendRequest.fromSMSString(smsText)
 
-        loggingUtils.log("Handling request for resend: parts ${requestForDroppedParts!!.missingIndices} for message ${requestForDroppedParts.messageId}")
+        loggingUtils.secureLog("Handling request for resend: parts ${requestForDroppedParts!!.missingIndices} for message ${requestForDroppedParts.messageId}")
 
         if (requestForDroppedParts != null) {
             resendDroppedPartsIfAppropriate(requestForDroppedParts, phoneNumber)
