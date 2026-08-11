@@ -28,16 +28,14 @@ import org.fossify.messages.extensions.updateConversationArchivedStatus
 import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.messaging.isShortCodeWithLetters
 import org.fossify.messages.models.Conversation
-import tools.shout.mobile.utils.phone.E164PhoneNumber
 
 class ConversationsAdapter(
     activity: SimpleActivity,
     recyclerView: MyRecyclerView,
     onRefresh: () -> Unit,
     itemClick: (Conversation) -> Unit,
-    override val secureChatPhoneNumbers: List<E164PhoneNumber>,
     getShoutSnippetForConversation: (Conversation) -> String?
-) : BaseConversationsAdapter(activity, recyclerView, onRefresh, itemClick, secureChatPhoneNumbers) {
+) : BaseConversationsAdapter(activity, recyclerView, onRefresh, itemClick, getShoutSnippetForConversation) {
     override fun getActionMenuId() = R.menu.cab_conversations
 
     override fun prepareActionMode(menu: Menu) {

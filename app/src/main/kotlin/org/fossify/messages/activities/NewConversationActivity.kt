@@ -75,7 +75,6 @@ import java.util.Locale
 class NewConversationActivity : SimpleActivity() {
     private var allContacts = ArrayList<SimpleContact>()
     private var privateContacts = ArrayList<SimpleContact>()
-    private var isInShoutMode: Boolean = true
 
     private lateinit var phoneNumberUtils: StandardizedPhoneNumberUtils
     private lateinit var loggingUtils: LoggingUtils
@@ -112,13 +111,6 @@ class NewConversationActivity : SimpleActivity() {
         handlePermission(PERMISSION_READ_CONTACTS) {
             initContacts()
         }
-
-        if (isShoutEnabled()) {
-            setupShoutFeatures()
-        }
-        else {
-            hideShoutFeatures()
-        }
     }
 
     override fun onResume() {
@@ -132,14 +124,6 @@ class NewConversationActivity : SimpleActivity() {
 
     private fun isShoutEnabled(): Boolean {
         return intent.getBooleanExtra(EXTRA_IS_SHOUT, false)
-    }
-
-    private fun setupShoutFeatures() {
-        isInShoutMode = true
-    }
-
-    private fun hideShoutFeatures() {
-        isInShoutMode = false
     }
 
     private fun initContacts() {
@@ -346,41 +330,13 @@ class NewConversationActivity : SimpleActivity() {
     private fun launchNextActivity(phoneNumber: String, name: String, body: String = "") {
         hideKeyboard()
 
-        if (isInShoutMode) {
-            lifecycleScope.launch(Dispatchers.IO) {
-                val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
-                val preexistingSession = sessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
+        val numbers = phoneNumber.split(";").toSet()
+        val number = if (numbers.size == 1) phoneNumber else Gson().toJson(numbers)
 
-                if (preexistingSession != null) {
-                    returnToPreexistingSession(preexistingSession, name)
-                }
-                else {
-                    val newSessionId = shoutSessionUtils.establishWithContact(true,  standardizedPhoneNumber) ?: throw Error("Could not create new session ID for invitation")
-                    launchNewShoutSessionActivity(newSessionId, phoneNumber, name)
-                }
-            }
-        }
-        else {
-            val numbers = phoneNumber.split(";").toSet()
-            val number = if (numbers.size == 1) phoneNumber else Gson().toJson(numbers)
+        val threadId = getThreadId(numbers)
 
-            val threadId = getThreadId(numbers)
+        launchChatActivity(number, name, null)
 
-            launchChatActivity(number, name, null)
-
-        }
-    }
-
-    // Sets up a wizard for Shout public key exchange.
-    private fun launchNewShoutSessionActivity(sessionId: ShoutSessionId, phoneNumber: String, name: String?) {
-        val newIntent = Intent(this, NewHandshakeActivity::class.java).apply {
-            putExtra(THREAD_TITLE, name)
-            putExtra(EXTRA_IS_SHOUT, true)
-            putExtra(EXTRA_PHONE_NUMBER, phoneNumber)
-            putExtra(EXTRA_SESSION_ID, sessionId)
-        }
-        finish()
-        startActivity(newIntent)
     }
 
     private fun launchChatActivity(phoneNumber: String, name: String, session: ShoutSession?) {
@@ -423,22 +379,6 @@ class NewConversationActivity : SimpleActivity() {
             binding.newConversationToolbar.title = newTitle
     }
 
-    private fun returnToPreexistingSession(oldSession: ShoutSession, name: String) {
-            if (!oldSession.isVerified) {
-                launchNewShoutSessionActivity(oldSession.id!!, oldSession.phoneNumber, name)
-            }
-            else {
-                launchChatActivity(oldSession.phoneNumber, name, oldSession)
-            }
-    }
-
-    private fun askToReplaceSession(session: ShoutSession, name: String) {
-        val dialog = RestartSessionWarningFragment()
-        dialog.name = name
-        dialog.sessionId = session.id ?: throw Error("Could not get session ID")
-        dialog.buttonAction = ::proceedWithRestart
-        dialog.show(supportFragmentManager, "INVALIDATE")
-    }
 
     private fun proceedWithRestart(sessionId: ShoutSessionId) {
         lifecycleScope.launch(Dispatchers.IO) {

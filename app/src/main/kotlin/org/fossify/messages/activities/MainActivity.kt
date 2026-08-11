@@ -408,8 +408,6 @@ class MainActivity : SimpleActivity() {
                     )
                 }
                 if (conv != null) {
-                    // FIXME: Scheduled message date is being reset here. Conversations with
-                    //  scheduled messages will have their original date.
                     insertOrUpdateConversation(conv)
                 }
             }
@@ -444,7 +442,6 @@ class MainActivity : SimpleActivity() {
                 recyclerView = binding.conversationsList,
                 onRefresh = { notifyDatasetChanged() },
                 itemClick = { handleConversationClick(it) },
-                secureChatPhoneNumbers = viewModel.getShoutPhoneNumbers(),
                 getShoutSnippetForConversation = { conversation -> viewModel.getShoutSnippetForConversation(conversation) }
             )
 
@@ -461,6 +458,7 @@ class MainActivity : SimpleActivity() {
         conversations: ArrayList<Conversation>,
         cached: Boolean = false,
     ) {
+        val conversationsIncludingSecureChats = viewModel.getFullConversationsListIncludingSecureChats(conversations)
 
         val sortedConversations = conversations
             .sortedWith(
@@ -534,9 +532,8 @@ class MainActivity : SimpleActivity() {
     private fun handleConversationClick(any: Any) {
         val conversation = any as Conversation
 
-        val shouldTreatAsShout: Boolean = TODO("Find out if this is Shout.")
         lifecycleScope.launch(Dispatchers.IO) {
-            if (shouldTreatAsShout) {
+            if (conversation.isSecureInstance) {
                 handleShoutConversationClick(conversation)
             } else {
                 handleVanillaConversationClick(conversation)
@@ -544,7 +541,7 @@ class MainActivity : SimpleActivity() {
         }
     }
 
-    private suspend fun handleShoutConversationClick(conversation: Conversation) {
+    private fun handleShoutConversationClick(conversation: Conversation) {
         val session =
             viewModel.getShoutSessionForPhoneNumber(conversation.phoneNumber) ?: throw Error("Could not find shout session for conversation on main screen")
         if (session.isStillInHandshake) {
@@ -554,11 +551,11 @@ class MainActivity : SimpleActivity() {
         }
     }
 
-    private suspend fun handleVanillaConversationClick(conversation: Conversation) {
+    private fun handleVanillaConversationClick(conversation: Conversation) {
         startChat(conversation)
     }
 
-    private suspend fun startChat(conversation: Conversation) {
+    private fun startChat(conversation: Conversation) {
         Intent(this, ThreadActivity::class.java).apply {
             putExtra(THREAD_ID, conversation.threadId)
             putExtra(THREAD_TITLE, conversation.title)
@@ -780,7 +777,6 @@ class MainActivity : SimpleActivity() {
     }
 
     // MARK: Shout features
-
 
     private fun checkForDefaultSMSRole() {
         if (isQPlus()) {

@@ -108,6 +108,7 @@ import org.fossify.commons.models.SimpleContact
 import org.fossify.commons.views.MyRecyclerView
 import org.fossify.messages.BuildConfig
 import org.fossify.messages.R
+import org.fossify.messages.activities.shout.NewHandshakeActivity
 import org.fossify.messages.activities.shout.PrepareImageActivity
 import org.fossify.messages.activities.shout.ThreadActivityViewModel
 import org.fossify.messages.adapters.AttachmentsAdapter
@@ -153,6 +154,9 @@ import org.fossify.messages.extensions.restoreAllMessagesFromRecycleBinForConver
 import org.fossify.messages.extensions.restoreMessageFromRecycleBin
 import org.fossify.messages.extensions.saveSmsDraft
 import org.fossify.messages.extensions.outgoingShoutUtils
+import org.fossify.messages.extensions.phoneNumberUtils
+import org.fossify.messages.extensions.sessionsDb
+import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.extensions.showWithAnimation
 import org.fossify.messages.extensions.subscriptionManagerCompat
 import org.fossify.messages.extensions.toArrayList
@@ -206,7 +210,11 @@ import java.io.OutputStream
 import kotlin.getValue
 import tools.shout.mobile.Constants
 import tools.shout.mobile.Constants.EXTRA_IS_SHOUT
+import tools.shout.mobile.Constants.EXTRA_SESSION_ID
+import tools.shout.mobile.dialogs.RestartSessionWarningFragment
 import tools.shout.mobile.handshake.HandshakeEvent
+import tools.shout.mobile.models.ShoutSession
+import tools.shout.mobile.models.ShoutSessionId
 
 
 class ThreadActivity : SimpleActivity() {
@@ -2421,12 +2429,46 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun launchSecureChat() {
-        hideKeyboard()
 
-        Intent(this, NewConversationActivity::class.java).apply {
-            putExtra(EXTRA_IS_SHOUT, true)
-            startActivity(this)
+        lifecycleScope.launch(Dispatchers.IO) {
+            val phoneNumber = getPhoneNumberFromIntent()
+            val preexistingSession = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
+
+            if (preexistingSession != null) {
+                returnToPreexistingSession(preexistingSession)
+            }
+            else {
+                val newSessionId = shoutSessionUtils.establishWithContact(true, phoneNumber) ?: throw Error("Could not create new session ID for invitation")
+                launchNewShoutSessionActivity(newSessionId, phoneNumber)
+            }
         }
     }
+
+   private fun launchNewShoutSessionActivity(sessionId: ShoutSessionId, phoneNumber: String) {
+        val newIntent = Intent(this, NewHandshakeActivity::class.java).apply {
+            putExtra(EXTRA_PHONE_NUMBER, phoneNumber)
+            putExtra(EXTRA_SESSION_ID, sessionId)
+        }
+        finish()
+        startActivity(newIntent)
+    }
+
+    private fun returnToPreexistingSession(oldSession: ShoutSession) {
+        if (!oldSession.isVerified) {
+            launchNewShoutSessionActivity(oldSession.id!!, oldSession.phoneNumber)
+        }
+        else {
+//            launchChatActivity(oldSession.phoneNumber, name, oldSession)
+        }
+    }
+
+//    private fun askToReplaceSession(session: ShoutSession, name: String) {
+//        val dialog = RestartSessionWarningFragment()
+//        dialog.name = name
+//        dialog.sessionId = session.id ?: throw Error("Could not get session ID")
+//        dialog.buttonAction = ::proceedWithRestart
+//        dialog.show(supportFragmentManager, "INVALIDATE")
+//    }
+
 
 }

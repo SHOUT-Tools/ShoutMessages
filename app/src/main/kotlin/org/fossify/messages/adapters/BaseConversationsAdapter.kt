@@ -32,7 +32,6 @@ abstract class BaseConversationsAdapter(
     recyclerView: MyRecyclerView,
     onRefresh: () -> Unit,
     itemClick: (Conversation) -> Unit,
-    open val secureChatPhoneNumbers: List<E164PhoneNumber>,
     val getShoutSnippetForConversation: ((Conversation) -> String?)? = null
 ) : MyRecyclerViewListAdapter<Conversation>(
     activity = activity,
@@ -156,7 +155,12 @@ abstract class BaseConversationsAdapter(
             conversationFrame.isSelected = selectedKeys.contains(conversation.hashCode())
 
             conversationAddress.apply {
-                text = conversation.title
+                text = if (conversation.isSecureInstance) {
+                    "❤${conversation.title}"
+                } else {
+                    conversation.title
+                }
+
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * 1.2f)
             }
 
