@@ -45,24 +45,6 @@
                     android:orientation="vertical"
                     >
 
-                    <com.google.android.material.tabs.TabLayout
-                        android:id="@+id/tabLayout"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentTop="true"
-                        >
-                        <com.google.android.material.tabs.TabItem
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Private Chats" />
-
-                        <com.google.android.material.tabs.TabItem
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Default Chats" />
-
-                    </com.google.android.material.tabs.TabLayout>
-
                     <com.google.android.material.progressindicator.LinearProgressIndicator
                         android:id="@+id/conversations_progress_bar"
                         android:layout_width="match_parent"

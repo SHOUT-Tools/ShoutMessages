@@ -427,6 +427,7 @@ class ThreadActivity : SimpleActivity() {
             }
 
             when (menuItem.itemId) {
+                R.id.begin_secure_chat -> launchSecureChat()
                 R.id.block_number -> tryBlocking()
                 R.id.delete -> askConfirmDelete()
                 R.id.restore -> askConfirmRestoreAll()
@@ -2416,6 +2417,15 @@ class ThreadActivity : SimpleActivity() {
                 barsAndKeyboard.bottom
             )
             insets
+        }
+    }
+
+    private fun launchSecureChat() {
+        hideKeyboard()
+
+        Intent(this, NewConversationActivity::class.java).apply {
+            putExtra(EXTRA_IS_SHOUT, true)
+            startActivity(this)
         }
     }
 

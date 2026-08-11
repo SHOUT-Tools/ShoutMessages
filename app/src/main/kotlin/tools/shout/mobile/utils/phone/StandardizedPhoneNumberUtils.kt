@@ -5,8 +5,9 @@ import android.telephony.TelephonyManager
 import com.google.i18n.phonenumbers.NumberParseException
 import com.google.i18n.phonenumbers.PhoneNumberUtil
 
-class StandardizedPhoneNumberUtils(val context: Context) {
+typealias E164PhoneNumber = String
 
+class StandardizedPhoneNumberUtils(val context: Context) {
     fun getDefaultRegion(): String? {
         var countryCode: String? = null
 
@@ -25,7 +26,7 @@ class StandardizedPhoneNumberUtils(val context: Context) {
     }
 
 
-    fun standardizeIntoE164(address: String): String {
+    fun standardizeIntoE164(address: String): E164PhoneNumber {
         var address = address
         val isoRegion = getDefaultRegion()
         if(address.startsWith("0"))

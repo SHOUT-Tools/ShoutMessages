@@ -28,15 +28,16 @@ import org.fossify.messages.extensions.updateConversationArchivedStatus
 import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.messaging.isShortCodeWithLetters
 import org.fossify.messages.models.Conversation
+import tools.shout.mobile.utils.phone.E164PhoneNumber
 
 class ConversationsAdapter(
     activity: SimpleActivity,
     recyclerView: MyRecyclerView,
     onRefresh: () -> Unit,
     itemClick: (Conversation) -> Unit,
-    val isInShoutMode: () -> Boolean,
+    override val secureChatPhoneNumbers: List<E164PhoneNumber>,
     getShoutSnippetForConversation: (Conversation) -> String?
-) : BaseConversationsAdapter(activity, recyclerView, onRefresh, itemClick, isInShoutMode, getShoutSnippetForConversation) {
+) : BaseConversationsAdapter(activity, recyclerView, onRefresh, itemClick, secureChatPhoneNumbers) {
     override fun getActionMenuId() = R.menu.cab_conversations
 
     override fun prepareActionMode(menu: Menu) {
@@ -210,7 +211,7 @@ class ConversationsAdapter(
         val conversationsToRemove =
             currentList.filter { selectedKeys.contains(it.hashCode()) } as ArrayList<Conversation>
         conversationsToRemove.forEach {
-            activity.deleteConversation(it.threadId, isInShoutMode())
+            activity.deleteConversation(it.threadId, it.isSecureInstance)
             activity.notificationManager.cancel(it.threadId.hashCode())
         }
 

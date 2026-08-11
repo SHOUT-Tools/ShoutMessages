@@ -32,7 +32,6 @@ class MainActivityViewModel: ViewModel() {
     lateinit var standardizedPhoneNumberUtils: StandardizedPhoneNumberUtils
 
 
-
     private val isReady = MutableLiveData<Boolean>(false)
 
     val sessions: LiveData<List<ShoutSession>> = isReady.switchMap { ready ->
@@ -130,5 +129,12 @@ class MainActivityViewModel: ViewModel() {
             return if (matches.isNotEmpty()) { matches[0] } else null
         }
     }
+
+    fun getShoutPhoneNumbers(): List<String> {
+        return sessions.value?.map { session ->
+            session.phoneNumber
+        } ?: emptyList()
+    }
+
 
 }
