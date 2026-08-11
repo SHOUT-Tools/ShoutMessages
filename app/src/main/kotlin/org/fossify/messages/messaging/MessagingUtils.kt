@@ -125,7 +125,6 @@ class MessagingUtils(val context: Context) {
                     requireDeliveryReport = requireDeliveryReport, messageUri = messageUri
                 )
             } catch (e: Exception) {
-                loggingUtils.secureLog("Message utils detected failed send.")
                 updateSmsMessageSendingStatus(messageUri, Sms.Outbox.MESSAGE_TYPE_FAILED)
 //                letShoutKnowAboutFailedSend(text, address)
                 throw e // propagate error to caller

@@ -150,8 +150,6 @@ class MainActivity : SimpleActivity() {
         loggingUtils = applicationContext.loggingUtils
         standardizedPhoneNumberUtils = applicationContext.phoneNumberUtils
 
-        loggingUtils.secureLog("The Shout app boots up.")
-
         setupOptionsMenu()
         refreshMenuItems()
 

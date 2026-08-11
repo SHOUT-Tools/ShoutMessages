@@ -138,12 +138,9 @@ class NewHandshakeViewModel: ViewModel() {
         if (haveClickedBeginRatchet) { return }
         haveClickedBeginRatchet = true
 
-        loggingUtils.secureLog("Starting ratchet for $phoneNumber")
-
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
                 Ratchets(context, phoneNumber!!).start()
-                loggingUtils.secureLog("Ratchet has initialized for $phoneNumber")
 
                 withContext(Dispatchers.Main) {
                     ratchetHasInitialized.value = true
@@ -415,7 +412,6 @@ class NewHandshakeViewModel: ViewModel() {
                 updated?.also {
                     if (it.messageFailedToSend) {
 //                        handleFailureOfMessageToSend(it)
-                        loggingUtils.secureLog("Message failed to send. This will be handled in an upcoming build")
                         return@also
                     }
                     else {

@@ -164,8 +164,6 @@ class OutgoingShoutUtils(val context: Context) {
             context.contentResolver.openInputStream(uri)?.use {
                 val bytes = it.readBytes()
                 val sequence = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, phoneNumber, true)
-
-                loggingUtils.secureLog("Queuing up ${sequence.sendableTexts.count()} total texts to send for this image")
                 val fireAndForgetScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
                 var numSent = 0
@@ -185,8 +183,6 @@ class OutgoingShoutUtils(val context: Context) {
                             messageId = messageId
                         )
                         numSent += 1
-
-                        loggingUtils.secureLog("Sent $numSent of ${sequence.total} texts")
 
                         if (numSent >=  sequence.total) {
                             viewModel.outgoingProgressBarState.value = null
@@ -224,8 +220,6 @@ class OutgoingShoutUtils(val context: Context) {
         if (subId == -1) {
             subId = Settings.DEFAULT_SUBSCRIPTION_ID
         }
-
-        loggingUtils.secureLog("Our outgoing handshake SMS: $encodedHandshakeMessage")
 
         messagingUtils.sendSmsMessage(
             text = encodedHandshakeMessage,

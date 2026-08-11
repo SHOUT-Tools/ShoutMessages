@@ -39,8 +39,6 @@ class ChatMessageUtils(val context: Context) {
             String(bytes, Charsets.UTF_8)
         }
 
-        loggingUtils.secureLog("Decrypted chat message: $plaintext")
-
         val newShout = Shout.createNewShout(
             plaintext = plaintext,
             phoneNumber = phoneNumber,

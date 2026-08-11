@@ -84,12 +84,10 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
     // They have sent us a hash of their public key that we will use later to authenticate the whole public key.
     private suspend fun handleIncomingInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String) {
-        loggingUtils.secureLog("Handling incoming invitation.")
         val invitationHash = message.invitationHash
         val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
         val existingSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
         if (existingSession != null) {
-            loggingUtils.secureLog("There was an old invitation already.")
             shoutSessionUtils.clearOldSessionAndBeginNewOne(false, existingSession, invitationHash)
         }
         val newSessionId = shoutSessionUtils.establishWithContact(false, standardizedPhoneNumber, invitationHash)
@@ -104,7 +102,6 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
      */
     private suspend fun handleIncomingPublicKey(message: ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionIdentifier, shoutSession: ShoutSession) {
         val bytes = message.key.bytes.contentToString()
-        loggingUtils.secureLog("Incoming public key: $bytes")
 
         stashRemoteKey(message.key, shoutSession)
         val updatedSession = updateSessionWithPublicKeyCameIn(shoutSession, message.sessionIdentifier)
@@ -114,7 +111,6 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
                     onPublicKeyCameIn(updatedSession)
                 }
                 else {
-                    loggingUtils.secureLog("The public key failed to match the initial invitation hash.")
                     onVerificationFailure(updatedSession)
                 }
             }
@@ -238,16 +234,9 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
             }
             val potentialHandshakeCategoryByte = potentialIdentifierBytes.get(1)
             val correctlyHasHandshakeCategoryByte = potentialHandshakeCategoryByte == ShoutHandshakeCode.INVITE_TO_SHOUT.byteValue || potentialHandshakeCategoryByte == ShoutHandshakeCode.OFFER_PUBLIC_KEY.byteValue
-            if (correctlyHasHandshakeCategoryByte) {
-                loggingUtils.secureLog("Valid Shout handshake with identifier and category")
-            }
-            else {
-                loggingUtils.secureLog("Not identified as a handshake, because no category byte.")
-            }
             return correctlyHasHandshakeCategoryByte
         }
         catch(e: Exception) {
-            loggingUtils.secureLog("Not recognized as Shout handshake")
             return false
         }
     }
