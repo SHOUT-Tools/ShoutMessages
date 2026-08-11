@@ -560,9 +560,7 @@ class MainActivity : SimpleActivity() {
             putExtra(THREAD_ID, conversation.threadId)
             putExtra(THREAD_TITLE, conversation.title)
             putExtra(EXTRA_PHONE_NUMBER, conversation.phoneNumber)
-            if (viewModel.shouldShowShouts) {
-                putExtra(EXTRA_IS_SHOUT, true)
-            }
+            putExtra(EXTRA_IS_SHOUT, conversation.isSecureInstance)
             startActivity(this)
         }
     }
@@ -775,8 +773,6 @@ class MainActivity : SimpleActivity() {
             checkWhatsNew(this, BuildConfig.VERSION_CODE)
         }
     }
-
-    // MARK: Shout features
 
     private fun checkForDefaultSMSRole() {
         if (isQPlus()) {

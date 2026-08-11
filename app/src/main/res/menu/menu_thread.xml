@@ -6,7 +6,7 @@
     <item
         android:id="@+id/begin_secure_chat"
         android:title="Begin secure chat"
-        app:showAsAction="always"
+        app:showAsAction="never"
     />
     <item
         android:id="@+id/delete"
