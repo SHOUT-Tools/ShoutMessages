@@ -71,7 +71,7 @@ class NewHandshakeActivity : SimpleActivity() {
 
         updateMaterialActivityViews(
             mainCoordinatorLayout = binding.newShoutRelationshipCoordinator,
-            nestedView = binding.newSessionHolder,
+            nestedView = binding.mainLayoutHolder,
             useTransparentNavigation = true,
             useTopSearchMenu = false
         )
@@ -117,9 +117,9 @@ class NewHandshakeActivity : SimpleActivity() {
 
     private fun hideUI() {
         binding.apply {
-            newSessionHolder.visibility = View.GONE
+            mainLayoutHolder.visibility = View.GONE
             verificationHolder.visibility = View.GONE
-            updateHolder.visibility = View.GONE
+            updatesHolder.visibility = View.GONE
         }
     }
 
@@ -193,7 +193,7 @@ class NewHandshakeActivity : SimpleActivity() {
                 "Accept invitation"
             }
             binding.apply {
-                newSessionHolder.visibility = View.VISIBLE
+                mainLayoutHolder.visibility = View.VISIBLE
 
                 primaryButton.text = proceedButtonText
                 textViewHeadline.text = headline
@@ -213,16 +213,16 @@ class NewHandshakeActivity : SimpleActivity() {
                 }
 
                 if (declineButtonIsVisible) {
-                    declineButton.visibility = View.VISIBLE
+                    secondaryButton.visibility = View.VISIBLE
                 } else {
-                    declineButton.visibility = View.INVISIBLE
+                    secondaryButton.visibility = View.INVISIBLE
                 }
 
                 if (hasFailedVerification) {
                     setupFailedVerificationUI()
                 }
 
-                declineButton.setOnClickListener {
+                secondaryButton.setOnClickListener {
                     viewModel.deleteSession {
                         back()
                     }
@@ -247,11 +247,11 @@ class NewHandshakeActivity : SimpleActivity() {
 
     private fun setupVerificationUI() {
         binding.apply {
-            newSessionHolder.visibility = View.GONE
+            mainLayoutHolder.visibility = View.GONE
 
             verificationHolder.visibility = View.VISIBLE
             textViewVerificationCode.visibility = View.VISIBLE
-            updateHolder.visibility = View.VISIBLE
+            updatesHolder.visibility = View.VISIBLE
 
             textViewVerificationCode.isVisible = true
         }

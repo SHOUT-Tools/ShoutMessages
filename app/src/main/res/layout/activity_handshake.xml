@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/new_shout_relationship_coordinator"
-    android:background="@color/white"
+    android:background="@color/md_grey_200"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
@@ -21,13 +21,13 @@
     />
 
     <LinearLayout
-        android:id="@+id/new_session_holder"
+        android:id="@+id/main_layout_holder"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:gravity="center"
-        android:padding="20dp"
+        android:paddingTop="40dp"
+        android:paddingHorizontal="20dp"
         android:orientation="vertical"
-        >
+    >
 
         <ProgressBar
             android:id="@+id/progress_bar"
@@ -38,14 +38,15 @@
         />
 
         <LinearLayout
-            android:id="@+id/update_holder"
+            android:id="@+id/updates_holder"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/md_grey_200"
+            android:minHeight="360dp"
+            android:background="@color/white"
             android:orientation="vertical"
             android:gravity="center"
             android:padding="24dp"
-            >
+        >
 
             <TextView
                 android:id="@+id/text_view_headline"
@@ -54,7 +55,15 @@
                 android:text="Headline"
                 android:textColor="@android:color/black"
                 android:paddingBottom="24dp"
-                android:textSize="24sp"
+                android:textSize="28sp"
+            />
+
+            <ImageView
+                android:id="@+id/image_view_step_icon"
+                android:src="@drawable/shout_invite"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:padding="24dp"
             />
 
             <TextView
@@ -64,7 +73,7 @@
                 android:text="Action"
                 android:textColor="@android:color/black"
                 android:textSize="18sp"
-                />
+            />
 
         </LinearLayout>
 
@@ -83,7 +92,7 @@
                 android:scaleType="fitCenter"
                 android:backgroundTint="@color/background_color"
                 android:src="@drawable/outline_sim_card_24"
-                />
+            />
 
             <TextView
                 android:id="@+id/sim_chooser_name"
@@ -95,36 +104,35 @@
 
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/text_view_money_warning"
-            android:text="@string/you_will_be_charged_for_this_sms"
-            android:textSize="11sp"
-            android:textColor="#000000"
-            android:layout_marginTop="16dp"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"/>
-
-        <Button
-            android:id="@+id/primary_button"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Send Invitation"
-            android:textColor="@color/white"
-            android:layout_marginTop="16dp"
-            android:textSize="18dp"
+            android:layout_gravity="bottom"
+            android:orientation="vertical"
+        >
+
+            <Button
+                android:id="@+id/primary_button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Send Invitation"
+                android:textColor="@color/white"
+                android:layout_marginTop="16dp"
+                android:textSize="18dp"
+                />
+
+            <Button
+                android:id="@+id/secondary_button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Reject Invitation"
+                android:textColor="@color/white"
+                android:layout_marginTop="16dp"
+                android:textSize="18dp"
+                android:visibility="invisible"
             />
 
-        <Button
-            android:id="@+id/decline_button"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Reject Invitation"
-            android:textColor="@color/white"
-            android:layout_marginTop="16dp"
-            android:textSize="18dp"
-            android:visibility="invisible"
-        />
-
+        </LinearLayout>
 
     </LinearLayout>
 
