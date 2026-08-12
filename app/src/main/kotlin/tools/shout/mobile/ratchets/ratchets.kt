@@ -22,10 +22,13 @@ import org.operatorfoundation.ratchet.RootKey
 import org.operatorfoundation.ratchet.SharedKey
 import java.io.ByteArrayOutputStream
 
+// Prepare outgoing data for AES-GCM output.
 fun Ciphertext.serialize() : ByteArray {
     // ciphertext = nonce (12 bytes), encrypted(variable), tag(16 bytes)
     return this.nonce.bytes + encrypted + tag
 }
+
+// Parse incoming bytes including ephemeral key
 
 fun ByteArray.toOperatorCiphertext() : Pair<Curve25519PublicKey, Ciphertext> {
     val publicKey = Curve25519PublicKey(this.take(32).toByteArray())
@@ -252,7 +255,7 @@ class Ratchets(
      * from perhaps Base64.
      */
     fun forReceiving(msg: ByteArray) : PlaintextMessage? {
-        val closeableState = state ?: throw Exception("States for found for ratcheting")
+        val closeableState = state ?: throw Exception("States not found for ratcheting")
         val (publicKey, ciphertext) = msg.toOperatorCiphertext()
 
         var plaintextMessage: PlaintextMessage? = null

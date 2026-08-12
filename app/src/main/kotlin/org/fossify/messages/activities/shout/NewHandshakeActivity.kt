@@ -2,6 +2,7 @@ package org.fossify.messages.activities.shout
 
 import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.view.Menu
@@ -10,7 +11,10 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.appcompat.widget.PopupMenu
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
@@ -59,6 +63,7 @@ class NewHandshakeActivity : SimpleActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         isMaterialActivity = true
+        showTransparentTop = true
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
         temporaryFixForEdges(binding)
@@ -132,10 +137,38 @@ class NewHandshakeActivity : SimpleActivity() {
 
     override fun onResume() {
         super.onResume()
-        setupToolbar(binding.newShoutRelationshipToolbar, NavigationIcon.Arrow)
+        setupToolbar(binding.newShoutSessionToolbar, NavigationIcon.Arrow)
+        setupToolbarColors()
 
-        binding.newShoutRelationshipToolbar.setNavigationOnClickListener {
+        binding.newShoutSessionToolbar.setNavigationOnClickListener {
             onBackPressedDispatcher.onBackPressed()
+        }
+    }
+
+    // Overrides theme settings in Fossify superclass
+    private fun setupToolbarColors() {
+        binding.newShoutSessionToolbar.apply {
+            setBackgroundColor(android.graphics.Color.TRANSPARENT)
+            setTitleTextColor(android.graphics.Color.BLACK)
+            setSubtitleTextColor(android.graphics.Color.BLACK)
+
+            val backIcon =
+                ContextCompat.getDrawable(context, org.fossify.commons.R.drawable.ic_arrow_left_vector) // or R.drawable.ic_arrow_back / abc_ic_ab_back_material
+            backIcon?.let { icon ->
+                val wrappedIcon = DrawableCompat.wrap(icon).mutate()
+                DrawableCompat.setTint(wrappedIcon, Color.BLACK)
+                navigationIcon = wrappedIcon
+            }
+
+            overflowIcon?.let { icon ->
+                val wrappedIcon = DrawableCompat.wrap(icon).mutate()
+                DrawableCompat.setTint(wrappedIcon, android.graphics.Color.BLACK)
+                overflowIcon = wrappedIcon
+            }
+
+            setNavigationOnClickListener {
+                onBackPressedDispatcher.onBackPressed()
+            }
         }
     }
 
@@ -200,7 +233,7 @@ class NewHandshakeActivity : SimpleActivity() {
 
     private fun setupFailedVerificationUI() {
         binding.apply {
-            newShoutRelationshipToolbar.visibility = View.INVISIBLE
+            newShoutSessionToolbar.visibility = View.INVISIBLE
             verificationHolder.visibility = View.GONE
             textViewMoneyWarning.visibility = View.INVISIBLE
             primaryButton.text = "Okay"

@@ -16,7 +16,7 @@ kotlinxSerializationJson = "1.9.0"
 work="2.11.2"
 
 #KSP
-ksp = "2.3.2"
+ksp = "2.3.6"
 #Detekt
 detekt = "1.23.8"
 #AndroidX
@@ -51,7 +51,7 @@ lib-phonenumber = "9.0.1"
 #hilt-version = "2.44"
 
 #Gradle
-gradlePlugins-agp = "9.3.0"
+gradlePlugins-agp = "9.3.1"
 #build
 
 app-build-compileSDKVersion = "36"

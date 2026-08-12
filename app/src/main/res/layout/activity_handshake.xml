@@ -8,13 +8,17 @@
     android:layout_height="match_parent">
 
     <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/new_shout_relationship_toolbar"
+        android:id="@+id/new_shout_session_toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="@color/white"
+        android:background="@android:color/transparent"
+        app:backgroundTint="@android:color/transparent"
+        app:elevation="0dp"
+        app:materialThemeOverlay="@style/ThemeOverlay.Material3.Toolbar.Surface"
         android:foregroundTint="@color/hint_black"
         app:title="@string/new_shout_relationship"
-        app:titleTextAppearance="@style/AppTheme.ActionBar.TitleTextStyle" />
+        app:titleTextAppearance="@style/AppTheme.ActionBar.TitleTextStyle"
+    />
 
     <LinearLayout
         android:id="@+id/new_session_holder"
@@ -31,13 +35,6 @@
             android:layout_height="wrap_content"
             style="?android:attr/progressBarStyleHorizontal"
             android:paddingBottom="12dp"
-            />
-
-        <ImageView
-            android:id="@+id/shout_logo"
-            android:layout_width="100dp"
-            android:layout_height="100dp"
-            android:src="@drawable/shout_logo"
         />
 
         <LinearLayout

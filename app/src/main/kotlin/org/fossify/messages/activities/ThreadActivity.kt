@@ -2441,17 +2441,18 @@ class ThreadActivity : SimpleActivity() {
             }
             else {
                 val newSessionId = shoutSessionUtils.establishWithContact(true, safePhoneNumber) ?: throw Error("Could not create new session ID for invitation")
-                launchNewShoutSessionActivity(newSessionId, safePhoneNumber)
+                val title = conversation?.title
+                launchNewShoutSessionActivity(newSessionId, safePhoneNumber, title)
             }
         }
     }
 
-   private fun launchNewShoutSessionActivity(sessionId: ShoutSessionId, phoneNumber: String) {
+   private fun launchNewShoutSessionActivity(sessionId: ShoutSessionId, phoneNumber: String, name: String? = null) {
         val newIntent = Intent(this, NewHandshakeActivity::class.java).apply {
             putExtra(EXTRA_PHONE_NUMBER, phoneNumber)
             putExtra(EXTRA_SESSION_ID, sessionId)
+            putExtra(THREAD_TITLE, name)
         }
-        finish()
         startActivity(newIntent)
     }
 
