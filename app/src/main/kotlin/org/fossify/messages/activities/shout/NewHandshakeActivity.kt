@@ -235,7 +235,7 @@ class NewHandshakeActivity : SimpleActivity() {
         binding.apply {
             newShoutSessionToolbar.visibility = View.INVISIBLE
             verificationHolder.visibility = View.GONE
-            textViewMoneyWarning.visibility = View.INVISIBLE
+//            textViewMoneyWarning.visibility = View.INVISIBLE
             primaryButton.text = "Okay"
             primaryButton.setOnClickListener {
                 viewModel.deleteSession {
