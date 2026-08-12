@@ -39,72 +39,73 @@
 
         <LinearLayout
             android:id="@+id/updates_holder"
+            android:background="@drawable/bg_rounded_update_holder"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="360dp"
-            android:background="@color/white"
-            android:orientation="vertical"
             android:gravity="center"
-            android:padding="24dp"
-        >
-
-            <TextView
-                android:id="@+id/text_view_headline"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Headline"
-                android:textColor="@android:color/black"
-                android:paddingBottom="24dp"
-                android:textSize="28sp"
-            />
-
-            <ImageView
-                android:id="@+id/image_view_step_icon"
-                android:src="@drawable/shout_invite"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:padding="24dp"
-            />
-
-            <TextView
-                android:id="@+id/text_view_blurb"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Blurb"
-                android:textColor="@android:color/black"
-                android:textSize="18sp"
-            />
-
-            <LinearLayout
-                android:id="@+id/sim_chooser_layout"
-                android:orientation="vertical"
-                android:gravity="center_horizontal"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content">
-
-                <ImageButton
-                    android:id="@+id/sim_chooser_icon"
-                    android:layout_width="60dp"
-                    android:layout_height="70dp"
-                    android:layout_marginTop="16dp"
-                    android:scaleType="fitCenter"
-                    android:backgroundTint="@color/background_color"
-                    android:src="@drawable/outline_sim_card_24"
-                    />
+            android:orientation="vertical"
+            android:clipToOutline="true"
+            >
 
                 <TextView
-                    android:id="@+id/sim_chooser_name"
-                    tools:text="MTN Uganda"
-                    android:textSize="11sp"
-                    android:textColor="#000000"
+                    android:id="@+id/text_view_headline"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"/>
+                    android:layout_height="wrap_content"
+                    android:text="Headline"
+                    android:textColor="@android:color/black"
+                    android:paddingBottom="24dp"
+                    android:textSize="28sp"
+                />
+
+                <ImageView
+                    android:id="@+id/image_view_step_icon"
+                    android:src="@drawable/shout_invite"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:padding="24dp"
+                />
+
+                <TextView
+                    android:id="@+id/text_view_blurb"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Blurb"
+                    android:textColor="@android:color/black"
+                    android:textSize="18sp"
+                />
+
+                <LinearLayout
+                    android:id="@+id/sim_chooser_layout"
+                    android:orientation="vertical"
+                    android:gravity="center_horizontal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content">
+
+                    <ImageButton
+                        android:id="@+id/sim_chooser_icon"
+                        android:layout_width="60dp"
+                        android:layout_height="70dp"
+                        android:layout_marginTop="16dp"
+                        android:scaleType="fitCenter"
+                        android:backgroundTint="@color/background_color"
+                        android:src="@drawable/outline_sim_card_24"
+                        />
+
+                    <TextView
+                        android:id="@+id/sim_chooser_name"
+                        tools:text="MTN Uganda"
+                        android:textSize="11sp"
+                        android:textColor="#000000"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"/>
+
+                </LinearLayout>
 
             </LinearLayout>
 
-        </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/button_holder"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom"
@@ -118,18 +119,19 @@
                 android:text="Send Invitation"
                 android:textColor="@color/white"
                 app:backgroundTint="@android:color/holo_blue_dark"
-
+                app:cornerRadius="12dp"
                 android:layout_marginTop="16dp"
                 android:textSize="18sp"
-                />
+            />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/secondary_button"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Reject Invitation"
-                android:textColor="@color/white"
+                android:textColor="@color/ok_thanks_primary"
                 android:layout_marginTop="16dp"
+                app:cornerRadius="12dp"
                 android:textSize="18sp"
                 android:visibility="invisible"
             />
