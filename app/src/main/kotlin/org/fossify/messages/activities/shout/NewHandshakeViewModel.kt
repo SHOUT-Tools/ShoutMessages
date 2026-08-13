@@ -41,7 +41,9 @@ data class HandshakeUiState (
     var progress: Int = 0,
     var primaryButtonIsVisible: Boolean = true,
     var declineButtonIsVisible: Boolean = false,
-    var buttonAction:HandshakeButtonAction? = null,
+    var verificationCodeIsVisible: Boolean = false,
+    var primaryButtonAction:HandshakeButtonAction? = null,
+    var secondaryButtonAction: HandshakeButtonAction? = null,
     var isSending: Boolean = false,
     var hasFinished: Boolean = false,
     var isVerifying: Boolean = false,
@@ -100,6 +102,28 @@ class NewHandshakeViewModel: ViewModel() {
             sendPublicKey()
         }
     }
+
+    val buttonVerifyingAction: HandshakeButtonAction = { context: Context ->
+        onClickTheyMatch(context)
+    }
+
+    val buttonMismatchAction: HandshakeButtonAction = { context: Context ->
+        onClickMismatch()
+    }
+
+    val buttonBackAction: HandshakeButtonAction = { context: Context ->
+
+    }
+
+    private fun onClickTheyMatch(context: Context) {
+        updateSessionWithVerification()
+        startRatchet(context)
+    }
+
+    private fun onClickMismatch() {
+        updateSessionAsHavingFailedVerification()
+    }
+
 
     val appropriateTimeDelay: Long
         get() {
@@ -163,9 +187,11 @@ class NewHandshakeViewModel: ViewModel() {
                 headline = getHeadlineForState(it),
                 blurb = getBlurbForState(it),
                 progress = getProgressForState(it),
-                buttonAction = getButtonActionForState(it),
+                primaryButtonAction = getPrimaryButtonActionForState(it),
+                secondaryButtonAction = getSecondaryButtonActionForState(it),
                 primaryButtonIsVisible = getPrimaryButtonVisibilityForState(it),
                 declineButtonIsVisible = getDeclineButtonVisibilityForState(it),
+                verificationCodeIsVisible = getVerificationCodeVisibilityForState(it),
                 isSending = false,
                 hasFinished = session.isVerified,
                 shouldShowProgress = getSpinnyWheelState(it),
@@ -200,9 +226,9 @@ class NewHandshakeViewModel: ViewModel() {
     val BLURB_PROCESSING_INVITEE get() = "You've accepted $name's invite. This won't take long..."
     val BLURB_VERIFY get() = "Check to see if the code matches the code shown to $name."
 
-    val BLURB_RETRY get() = "Having some trouble sending."
     val BLURB_LOADING = ""
     val BLURB_FAILED_VERIFICATION = "The verification code didn't match for both of you, so we couldn't set up a private chat."
+
 
     fun setupFromExtras(
         name: String?,
@@ -297,6 +323,7 @@ class NewHandshakeViewModel: ViewModel() {
 
     private fun getHeadlineForState(state: ShoutSession.SessionState): String {
         return when(state) {
+//            ShoutSession.SessionState.INVITER_NEEDS_TO_VERIFY_INVITEE_HAS_SHOUT -> TODO()
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> HEADLINE_INVITE
             ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> HEADLINE_ACCEPT_INVITE
             ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> HEADLINE_PROCESSING
@@ -358,7 +385,7 @@ class NewHandshakeViewModel: ViewModel() {
             ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY -> false
             ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY_STALE -> true
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY -> false
-            ShoutSession.SessionState.NEEDS_VERIFICATION -> false
+            ShoutSession.SessionState.NEEDS_VERIFICATION -> true
             ShoutSession.SessionState.VERIFIED -> false
             ShoutSession.SessionState.FAILED_VERIFICATION -> true
         }
@@ -371,7 +398,14 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-    private fun getButtonActionForState(state: ShoutSession.SessionState): HandshakeButtonAction? {
+    private fun getVerificationCodeVisibilityForState(state: ShoutSession.SessionState): Boolean {
+        return when(state) {
+            ShoutSession.SessionState.NEEDS_VERIFICATION -> true
+            else -> false
+        }
+    }
+
+    private fun getPrimaryButtonActionForState(state: ShoutSession.SessionState): HandshakeButtonAction? {
         return when(state) {
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> buttonInvitationAction
             ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> buttonAcceptingAction
@@ -380,9 +414,16 @@ class NewHandshakeViewModel: ViewModel() {
             ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY -> null
             ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY_STALE -> buttonAcceptingAction
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY -> null
-            ShoutSession.SessionState.NEEDS_VERIFICATION -> null
+            ShoutSession.SessionState.NEEDS_VERIFICATION -> buttonVerifyingAction
             ShoutSession.SessionState.VERIFIED -> null
             ShoutSession.SessionState.FAILED_VERIFICATION -> null // Set for now in Activity because of the need to go back()
+        }
+    }
+
+    private fun getSecondaryButtonActionForState(state: ShoutSession.SessionState): HandshakeButtonAction? {
+        return when(state) {
+            ShoutSession.SessionState.NEEDS_VERIFICATION -> buttonMismatchAction
+            else -> buttonBackAction
         }
     }
 
@@ -397,7 +438,7 @@ class NewHandshakeViewModel: ViewModel() {
             headline= (if (isInviter) { HEADLINE_INVITE } else { HEADLINE_ACCEPT_INVITE }),
             blurb = BLURB_LOADING,
             progress = 0,
-            buttonAction = (if (isInviter) { buttonInvitationAction} else { buttonAcceptingAction }),
+            primaryButtonAction = (if (isInviter) { buttonInvitationAction} else { buttonAcceptingAction }),
             primaryButtonIsVisible = true,
             isSending = false,
             hasFinished = false,

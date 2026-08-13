@@ -67,10 +67,6 @@ data class ShoutSession (
         }
     }
 
-    private fun handleMessageSendingFailure() {
-
-    }
-
     private fun getInviterSessionState(): SessionState {
 
         if (!localUserHasSentInvitation) {

@@ -14,9 +14,7 @@ import androidx.appcompat.widget.PopupMenu
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.view.ViewCompat
-import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
@@ -81,11 +79,7 @@ class NewHandshakeActivity : SimpleActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect { state ->
-                    if (state.isVerifying && !state.hasFailedVerification) {
-                        setupVerificationUI()
-                    } else {
-                        setupHandshakeUI(state)
-                    }
+                    setupHandshakeUI(state)
                 }
             }
         }
@@ -103,14 +97,6 @@ class NewHandshakeActivity : SimpleActivity() {
             }
         }
         viewModel.verificationCode.observe(this, verificationCodeObserver)
-
-        binding.primaryButton.setOnClickListener {
-            onClickTheyMatch()
-        }
-
-        binding.secondaryButton.setOnClickListener {
-            onClickMismatch()
-        }
 
         setupBackButton()
     }
@@ -199,8 +185,14 @@ class NewHandshakeActivity : SimpleActivity() {
                 textViewBlurb.text = blurb
                 progressBar.progress = progress
 
-                buttonAction?.also { buttonAction ->
+                primaryButtonAction?.also { buttonAction ->
                     primaryButton.setOnClickListener {
+                        buttonAction(applicationContext)
+                    }
+                }
+
+                secondaryButtonAction?.also { buttonAction ->
+                    secondaryButton.setOnClickListener {
                         buttonAction(applicationContext)
                     }
                 }
@@ -215,6 +207,11 @@ class NewHandshakeActivity : SimpleActivity() {
                     secondaryButton.visibility = View.VISIBLE
                 } else {
                     secondaryButton.visibility = View.INVISIBLE
+                }
+
+                if (verificationCodeIsVisible) {
+                    textViewVerificationCode.visibility = View.VISIBLE
+                    imageViewStepIcon.visibility = View.INVISIBLE
                 }
 
                 if (hasFailedVerification) {
@@ -241,26 +238,6 @@ class NewHandshakeActivity : SimpleActivity() {
                 }
             }
         }
-    }
-
-    private fun setupVerificationUI() {
-        binding.apply {
-            mainLayoutHolder.visibility = View.GONE
-            textViewVerificationCode.visibility = View.VISIBLE
-            updatesHolder.visibility = View.VISIBLE
-
-            textViewVerificationCode.isVisible = true
-        }
-    }
-
-    private fun onClickTheyMatch() {
-        viewModel.updateSessionWithVerification()
-        viewModel.startRatchet(applicationContext)
-    }
-
-
-    private fun onClickMismatch() {
-        viewModel.updateSessionAsHavingFailedVerification()
     }
 
     fun setupExtras() {
@@ -363,8 +340,6 @@ class NewHandshakeActivity : SimpleActivity() {
     }
 
     private fun showVerificationCode(code: String) {
-        binding.imageViewStepIcon.visibility = View.INVISIBLE
-        binding.textViewVerificationCode.visibility = View.VISIBLE
         binding.textViewVerificationCode.text = code
     }
 
