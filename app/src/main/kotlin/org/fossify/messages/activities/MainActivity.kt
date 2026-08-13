@@ -44,7 +44,6 @@ import org.fossify.commons.extensions.getProperPrimaryColor
 import org.fossify.commons.extensions.getProperTextColor
 import org.fossify.commons.extensions.hideKeyboard
 import org.fossify.commons.extensions.navigationBarHeight
-import org.fossify.commons.extensions.onTabSelectionChanged
 import org.fossify.commons.extensions.openNotificationSettings
 import org.fossify.commons.extensions.toast
 import org.fossify.commons.extensions.underlineText
@@ -93,13 +92,13 @@ import org.fossify.messages.models.SearchResult
 import tools.shout.mobile.Constants.EXTRA_IS_SHOUT
 import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.dialogs.BottomSheetSmsDefault
-import tools.shout.mobile.models.ShoutSession
 import tools.shout.mobile.services.session.ShoutSessionUtils
 import tools.shout.mobile.utils.events.EventUtils
 import tools.shout.mobile.utils.phone.StandardizedPhoneNumberUtils
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
+import tools.shout.mobile.Constants.EXTRA_IS_SECURE
 import java.io.IOException
 import java.io.OutputStream
 
@@ -534,14 +533,14 @@ class MainActivity : SimpleActivity() {
 
         lifecycleScope.launch(Dispatchers.IO) {
             if (conversation.isSecureInstance) {
-                handleShoutConversationClick(conversation)
+                handleSecureConversationClick(conversation)
             } else {
-                handleVanillaConversationClick(conversation)
+                handleBasicConversationClick(conversation)
             }
         }
     }
 
-    private fun handleShoutConversationClick(conversation: Conversation) {
+    private fun handleSecureConversationClick(conversation: Conversation) {
         val session =
             viewModel.getShoutSessionForPhoneNumber(conversation.phoneNumber) ?: throw Error("Could not find shout session for conversation on main screen")
         if (session.isStillInHandshake) {
@@ -551,7 +550,7 @@ class MainActivity : SimpleActivity() {
         }
     }
 
-    private fun handleVanillaConversationClick(conversation: Conversation) {
+    private fun handleBasicConversationClick(conversation: Conversation) {
         startChat(conversation)
     }
 
@@ -560,7 +559,7 @@ class MainActivity : SimpleActivity() {
             putExtra(THREAD_ID, conversation.threadId)
             putExtra(THREAD_TITLE, conversation.title)
             putExtra(EXTRA_PHONE_NUMBER, conversation.phoneNumber)
-            putExtra(EXTRA_IS_SHOUT, conversation.isSecureInstance)
+            putExtra(EXTRA_IS_SECURE, conversation.isSecureInstance)
             startActivity(this)
         }
     }

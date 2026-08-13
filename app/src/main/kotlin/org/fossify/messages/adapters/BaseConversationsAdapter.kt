@@ -123,7 +123,15 @@ abstract class BaseConversationsAdapter(
         bindViewHolder(holder)
     }
 
-    override fun getItemId(position: Int) = getItem(position).threadId
+    override fun getItemId(position: Int): Long {
+        getItem(position).also {
+            return if (it.isSecureInstance) {
+                -(it.threadId)
+            } else {
+                it.threadId
+            }
+        }
+    }
 
     override fun onViewRecycled(holder: ViewHolder) {
         super.onViewRecycled(holder)

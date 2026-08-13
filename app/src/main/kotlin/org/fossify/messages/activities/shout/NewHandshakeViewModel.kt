@@ -41,10 +41,12 @@ data class HandshakeUiState (
     var blurb: String? = null,
     var progress: Int = 0,
     var primaryButtonIsVisible: Boolean = true,
-    var declineButtonIsVisible: Boolean = false,
+    var secondaryButtonIsVisible: Boolean = false,
     var verificationCodeIsVisible: Boolean = false,
     var primaryButtonAction:HandshakeButtonAction? = null,
     var secondaryButtonAction: HandshakeButtonAction? = null,
+    var primaryButtonLabel: String? = null,
+    var secondaryButtonLabel: String? = null,
     var isSending: Boolean = false,
     var hasFinished: Boolean = false,
     var isVerifying: Boolean = false,
@@ -190,8 +192,10 @@ class NewHandshakeViewModel: ViewModel() {
                 progress = getProgressForState(it),
                 primaryButtonAction = getPrimaryButtonActionForState(it),
                 secondaryButtonAction = getSecondaryButtonActionForState(it),
+                primaryButtonLabel = getPrimaryButtonLabelForState(it),
+                secondaryButtonLabel = getSecondaryButtonLabelForState(it),
                 primaryButtonIsVisible = getPrimaryButtonVisibilityForState(it),
-                declineButtonIsVisible = getDeclineButtonVisibilityForState(it),
+                secondaryButtonIsVisible = getSecondaryButtonVisibilityForState(it),
                 verificationCodeIsVisible = getVerificationCodeVisibilityForState(it),
                 isSending = false,
                 hasFinished = session.isVerified,
@@ -392,9 +396,10 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-    private fun getDeclineButtonVisibilityForState(state: ShoutSession.SessionState): Boolean {
+    private fun getSecondaryButtonVisibilityForState(state: ShoutSession.SessionState): Boolean {
         return when(state) {
             ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> true
+            ShoutSession.SessionState.NEEDS_VERIFICATION -> true
             else -> false
         }
     }
@@ -425,6 +430,22 @@ class NewHandshakeViewModel: ViewModel() {
         return when(state) {
             ShoutSession.SessionState.NEEDS_VERIFICATION -> buttonMismatchAction
             else -> buttonBackAction
+        }
+    }
+
+    private fun getPrimaryButtonLabelForState(state: ShoutSession.SessionState): String? {
+        return when(state) {
+            ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> "Send invitation"
+            ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> "Accept invitation"
+            ShoutSession.SessionState.NEEDS_VERIFICATION -> "They match"
+            else -> null
+        }
+    }
+
+    private fun getSecondaryButtonLabelForState(state: ShoutSession.SessionState): String? {
+        return when(state) {
+            ShoutSession.SessionState.NEEDS_VERIFICATION -> "They don't match"
+            else -> "Back"
         }
     }
 

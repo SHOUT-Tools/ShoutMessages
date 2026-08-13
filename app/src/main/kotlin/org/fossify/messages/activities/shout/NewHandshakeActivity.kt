@@ -169,21 +169,19 @@ class NewHandshakeActivity : SimpleActivity() {
 
     private fun setupUI(state: HandshakeUiState) {
         state.apply {
-            val proceedButtonText = if (state.hasFailedVerification) {
-                "Okay"
-            }
-            else if (isInvitingParty) {
-                "Send invitation"
-            } else {
-                "Accept invitation"
-            }
             binding.apply {
                 mainLayoutHolder.visibility = View.VISIBLE
-
-                primaryButton.text = proceedButtonText
                 textViewHeadline.text = headline
                 textViewBlurb.text = blurb
                 progressBar.progress = progress
+
+                primaryButtonLabel?.also {
+                    primaryButton.text = it
+                }
+
+                secondaryButtonLabel?.also {
+                    secondaryButton.text = it
+                }
 
                 primaryButtonAction?.also { buttonAction ->
                     primaryButton.setOnClickListener {
@@ -203,7 +201,7 @@ class NewHandshakeActivity : SimpleActivity() {
                     primaryButton.visibility = View.INVISIBLE
                 }
 
-                if (declineButtonIsVisible) {
+                if (secondaryButtonIsVisible) {
                     secondaryButton.visibility = View.VISIBLE
                 } else {
                     secondaryButton.visibility = View.INVISIBLE

@@ -507,19 +507,23 @@ class ThreadActivity : SimpleActivity() {
         return getIsShoutEnabledFromExtra()
 //            && binding.messageHolder.checkboxSendAsShout.isChecked
     }
+    
     fun enableShout() {
+        setupAppearanceForSecureMode(true)
+
         binding.allMessagesToggle.setOnCheckedChangeListener { _, isChecked ->
             isShowingShoutMessages = isChecked
             setupAdapter() //
-            setupAppearanceForSecureMode(true)
         }
     }
 
     fun disableShout() {
+        setupAppearanceForSecureMode(false)
+
         isShowingShoutMessages = false
         binding.switchContainer.visibility = View.GONE
+
         setupAdapter()
-        setupAppearanceForSecureMode(false)
     }
 
     fun showOrHideAdvancedMessageOptions(isChecked: Boolean) {
@@ -2494,10 +2498,10 @@ class ThreadActivity : SimpleActivity() {
 
     private fun setupAppearanceForSecureMode(isSecure: Boolean) {
         if (isSecure) {
-            binding.threadHolder.setBackgroundColor(R.color.ok_thanks_secondary)
+            binding.threadCoordinator.setBackgroundColor(R.color.ok_thanks_secondary)
         }
         else {
-            binding.threadHolder.setBackgroundColor(R.color.ok_thanks_background)
+            binding.threadCoordinator.setBackgroundColor(R.color.ok_thanks_background)
         }
     }
 
