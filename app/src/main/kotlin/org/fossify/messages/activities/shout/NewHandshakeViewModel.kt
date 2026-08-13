@@ -1,5 +1,6 @@
 package org.fossify.messages.activities.shout
 
+import android.app.Activity
 import android.content.Context
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -112,7 +113,7 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
     val buttonBackAction: HandshakeButtonAction = { context: Context ->
-
+        (context as Activity).finish()
     }
 
     private fun onClickTheyMatch(context: Context) {

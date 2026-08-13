@@ -79,7 +79,7 @@ class NewHandshakeActivity : SimpleActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect { state ->
-                    setupHandshakeUI(state)
+                    setupUI(state)
                 }
             }
         }
@@ -167,7 +167,7 @@ class NewHandshakeActivity : SimpleActivity() {
         return super.onOptionsItemSelected(item)
     }
 
-    private fun setupHandshakeUI(state: HandshakeUiState) {
+    private fun setupUI(state: HandshakeUiState) {
         state.apply {
             val proceedButtonText = if (state.hasFailedVerification) {
                 "Okay"

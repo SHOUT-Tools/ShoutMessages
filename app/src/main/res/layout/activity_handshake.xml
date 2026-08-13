@@ -36,8 +36,7 @@
             android:max="100"
             android:progress="60"
             app:indicatorColor="@android:color/holo_blue_dark"
-            app:trackColor="#CCCCCC"
-            app:trackCornerRadius="4dp"
+            app:trackColor="@color/ok_thanks_secondary"
             app:trackThickness="8dp"
             tools:progress="60" />
 
@@ -45,6 +44,7 @@
             android:id="@+id/updates_holder"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_above="@id/button_holder"
             android:layout_below="@id/progress_bar"
             android:background="@drawable/bg_rounded_update_holder"
             android:clipToOutline="true"
@@ -123,7 +123,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_alignParentBottom="true"
-            android:layout_gravity="bottom"
             android:orientation="vertical">
 
             <com.google.android.material.button.MaterialButton

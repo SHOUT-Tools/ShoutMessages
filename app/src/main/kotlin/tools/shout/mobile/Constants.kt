@@ -108,6 +108,7 @@ object Constants {
 
     const val EXTRA_IS_INVITING_PARTY = "extra_is_inviting_party"
     const val EXTRA_IS_SHOUT = "extra_is_shout"
+    const val EXTRA_IS_SECURE = "extra_is_secure"
 
     const val HANDSHAKE_EVENT_INCOMING_INVITATION = "handshake_event_incoming_invitation" // Send in notification.
 

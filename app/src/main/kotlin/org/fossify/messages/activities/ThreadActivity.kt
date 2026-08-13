@@ -209,6 +209,7 @@ import java.io.InputStream
 import java.io.OutputStream
 import kotlin.getValue
 import tools.shout.mobile.Constants
+import tools.shout.mobile.Constants.EXTRA_IS_SECURE
 import tools.shout.mobile.Constants.EXTRA_IS_SHOUT
 import tools.shout.mobile.Constants.EXTRA_SESSION_ID
 import tools.shout.mobile.handshake.HandshakeEvent
@@ -499,7 +500,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun getIsShoutEnabledFromExtra(): Boolean {
-        return intent.getBooleanExtra(EXTRA_IS_SHOUT, false)
+        return intent.getBooleanExtra(EXTRA_IS_SECURE, false)
     }
 
     private fun shouldUserSendAsShout(): Boolean {
