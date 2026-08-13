@@ -61,6 +61,8 @@ import org.fossify.commons.models.PhoneNumber
 import org.fossify.commons.models.SimpleContact
 import org.fossify.messages.R
 import org.fossify.messages.databases.MessagesDatabase
+import org.fossify.messages.extensions.sessionsDb
+import org.fossify.messages.extensions.shoutsDB
 import org.fossify.messages.helpers.AttachmentUtils.parseAttachmentNames
 import org.fossify.messages.helpers.Config
 import org.fossify.messages.helpers.FILE_SIZE_NONE
@@ -110,6 +112,7 @@ import tools.shout.mobile.utils.content.handlers.OutgoingHandshakeUtils
 import tools.shout.mobile.utils.events.EventUtils
 import tools.shout.mobile.utils.images.ImageUtils
 import tools.shout.mobile.utils.notifications.NotificationUtils
+import tools.shout.mobile.utils.phone.E164PhoneNumber
 import tools.shout.mobile.utils.phone.StandardizedPhoneNumberUtils
 import tools.shout.mobile.utils.retry.MissingSegmentsUtils
 import tools.shout.mobile.utils.retry.ResendUtils
@@ -969,7 +972,7 @@ fun Context.removeAllArchivedConversations(callback: (() -> Unit)? = null) {
 }
 
 
-fun Context.deleteConversation(threadId: Long, isShout: Boolean = false) {
+fun Context.deleteConversation(threadId: Long) {
     val uri = Sms.CONTENT_URI
     val selection = "${Sms.THREAD_ID} = ?"
     val selectionArgs = arrayOf(threadId.toString())
@@ -979,21 +982,15 @@ fun Context.deleteConversation(threadId: Long, isShout: Boolean = false) {
         showErrorToast(e)
     }
 
-    val phoneNumber = conversationsDB.getConversationWithThreadId(threadId)?.phoneNumber
-    conversationsDB.deleteThreadId(threadId)
-    messagesDB.deleteThreadMessages(threadId)
-
-    if (isShout) {
-        try {
-            phoneNumber?.also {
-                sessionsDb.deleteShoutSessionWithPhoneNumber(it)
-                shoutsDB.deleteShoutsFromPhoneNumber(it)
-                ShoutKeystore.clear(this, it)
-            }
-        } catch (ignore: Exception) {
-
+    conversationsDB.getConversationWithThreadId(threadId)?.also {
+        if (it.isSecureInstance) {
+            deleteSecureConversationOnly(it)
+            return
         }
     }
+
+    conversationsDB.deleteThreadId(threadId)
+    messagesDB.deleteThreadMessages(threadId)
 
     if (config.customNotifications.contains(threadId.toString())) {
         config.removeCustomNotificationsByThreadId(threadId)
@@ -1001,6 +998,18 @@ fun Context.deleteConversation(threadId: Long, isShout: Boolean = false) {
     }
     if(shortcutHelper.getShortcut(threadId) != null) {
         shortcutHelper.removeShortcutForThread(threadId)
+    }
+}
+
+fun Context.deleteSecureConversationOnly(conversation: Conversation) {
+    try {
+        conversation.phoneNumber.also {
+            sessionsDb.deleteShoutSessionWithPhoneNumber(it)
+            shoutsDB.deleteShoutsFromPhoneNumber(it)
+            ShoutKeystore.clear(this, it)
+        }
+    } catch (ignore: Exception) {
+
     }
 }
 

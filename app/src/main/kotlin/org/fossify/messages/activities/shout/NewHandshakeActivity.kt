@@ -99,16 +99,16 @@ class NewHandshakeActivity : SimpleActivity() {
 
         val verificationCodeObserver = Observer<String?> { newVerificationCode ->
             newVerificationCode?.also {
-                binding.textViewVerificationCode.text = newVerificationCode
+                showVerificationCode(newVerificationCode)
             }
         }
         viewModel.verificationCode.observe(this, verificationCodeObserver)
 
-        binding.theyMatchButton.setOnClickListener {
+        binding.primaryButton.setOnClickListener {
             onClickTheyMatch()
         }
 
-        binding.theyDontMatchButton.setOnClickListener {
+        binding.secondaryButton.setOnClickListener {
             onClickMismatch()
         }
 
@@ -118,7 +118,6 @@ class NewHandshakeActivity : SimpleActivity() {
     private fun hideUI() {
         binding.apply {
             mainLayoutHolder.visibility = View.GONE
-            verificationHolder.visibility = View.GONE
             updatesHolder.visibility = View.GONE
         }
     }
@@ -234,7 +233,6 @@ class NewHandshakeActivity : SimpleActivity() {
     private fun setupFailedVerificationUI() {
         binding.apply {
             newShoutSessionToolbar.visibility = View.INVISIBLE
-            verificationHolder.visibility = View.GONE
 //            textViewMoneyWarning.visibility = View.INVISIBLE
             primaryButton.text = "Okay"
             primaryButton.setOnClickListener {
@@ -248,8 +246,6 @@ class NewHandshakeActivity : SimpleActivity() {
     private fun setupVerificationUI() {
         binding.apply {
             mainLayoutHolder.visibility = View.GONE
-
-            verificationHolder.visibility = View.VISIBLE
             textViewVerificationCode.visibility = View.VISIBLE
             updatesHolder.visibility = View.VISIBLE
 
@@ -364,6 +360,12 @@ class NewHandshakeActivity : SimpleActivity() {
                 return
             }
         }
+    }
+
+    private fun showVerificationCode(code: String) {
+        binding.imageViewStepIcon.visibility = View.INVISIBLE
+        binding.textViewVerificationCode.visibility = View.VISIBLE
+        binding.textViewVerificationCode.text = code
     }
 
     fun back() {

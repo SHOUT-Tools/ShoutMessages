@@ -303,16 +303,17 @@ class ThreadActivity : SimpleActivity() {
             return
         }
 
-        if (isShoutEnabled()) {
+        if (getIsShoutEnabledFromExtra()) {
             viewModel.setupForShout(getSafePhoneNumberFromIntent(), applicationContext)
             observeShoutData()
         }
 
         threadId = intent.getLongExtra(THREAD_ID, 0L)
 
-        intent.getStringExtra(THREAD_TITLE)?.let {
-            binding.threadToolbar.title = it
+        getThreadTitleFromExtra()?.let {
+            binding.threadToolbar.title = getSecureAwareTitleFromBaseTitle(it, getIsShoutEnabledFromExtra())
         }
+
         isRecycleBin = intent.getBooleanExtra(IS_RECYCLE_BIN, false)
         isLaunchedFromShortcut = intent.getBooleanExtra(IS_LAUNCHED_FROM_SHORTCUT, false)
 
@@ -454,7 +455,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     fun enableOrDisableShoutUIFeatures() {
-        if (isShoutEnabled()) {
+        if (getIsShoutEnabledFromExtra()) {
             enableShout()
         }
         else {
@@ -484,12 +485,25 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-    private fun isShoutEnabled(): Boolean {
+    private fun getThreadTitleFromExtra(): String? {
+        return intent.getStringExtra(THREAD_TITLE)
+    }
+
+    private fun getSecureAwareTitleFromBaseTitle(baseTitle: String, isSecure: Boolean): String? {
+        return if (isSecure) {
+            "❤$baseTitle"
+        } else {
+            "$baseTitle"
+        }
+
+    }
+
+    private fun getIsShoutEnabledFromExtra(): Boolean {
         return intent.getBooleanExtra(EXTRA_IS_SHOUT, false)
     }
 
     private fun shouldUserSendAsShout(): Boolean {
-        return isShoutEnabled()
+        return getIsShoutEnabledFromExtra()
 //            && binding.messageHolder.checkboxSendAsShout.isChecked
     }
     fun enableShout() {
@@ -2368,7 +2382,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun isSendShoutMode(): Boolean {
-        if (!isShoutEnabled()) { return false }
+        if (!getIsShoutEnabledFromExtra()) { return false }
         return true
     }
 

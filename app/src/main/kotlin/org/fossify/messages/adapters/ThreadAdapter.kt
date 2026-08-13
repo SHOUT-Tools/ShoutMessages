@@ -453,8 +453,6 @@ class ThreadAdapter(
                 .listener(object : RequestListener<Drawable> {
                     override fun onLoadFailed(e: GlideException?, model: Any?, target: Target<Drawable>, isFirstResource: Boolean): Boolean {
                         e?.also {
-                            Log.e("SHOUT", e.message!!)
-
                             for (t in e.getRootCauses()) {
                                 Log.e("SHOUT", "Caused by", t)
                             }
