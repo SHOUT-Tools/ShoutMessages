@@ -496,6 +496,7 @@ class ThreadActivity : SimpleActivity() {
         binding.allMessagesToggle.setOnCheckedChangeListener { _, isChecked ->
             isShowingShoutMessages = isChecked
             setupAdapter() //
+            setupAppearanceForSecureMode(true)
         }
     }
 
@@ -503,6 +504,7 @@ class ThreadActivity : SimpleActivity() {
         isShowingShoutMessages = false
         binding.switchContainer.visibility = View.GONE
         setupAdapter()
+        setupAppearanceForSecureMode(false)
     }
 
     fun showOrHideAdvancedMessageOptions(isChecked: Boolean) {
@@ -2474,5 +2476,14 @@ class ThreadActivity : SimpleActivity() {
 //    }
 
     // endregion
+
+    private fun setupAppearanceForSecureMode(isSecure: Boolean) {
+        if (isSecure) {
+            binding.threadHolder.setBackgroundColor(R.color.ok_thanks_secondary)
+        }
+        else {
+            binding.threadHolder.setBackgroundColor(R.color.ok_thanks_background)
+        }
+    }
 
 }

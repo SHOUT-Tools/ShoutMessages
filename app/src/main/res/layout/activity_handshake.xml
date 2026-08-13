@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/new_shout_relationship_coordinator"
-    android:background="@color/md_grey_200"
+    android:background="@color/ok_thanks_background"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
@@ -20,12 +20,12 @@
         app:titleTextAppearance="@style/AppTheme.ActionBar.TitleTextStyle"
     />
 
-    <LinearLayout
+    <RelativeLayout
         android:id="@+id/main_layout_holder"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:paddingTop="40dp"
-        android:paddingHorizontal="20dp"
+        android:layout_marginTop="60dp"
+        android:layout_marginHorizontal="20dp"
         android:orientation="vertical"
     >
 
@@ -34,7 +34,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             style="?android:attr/progressBarStyleHorizontal"
-            android:paddingBottom="12dp"
+            android:paddingVertical="12dp"
+            android:layout_alignParentTop="true"
         />
 
         <LinearLayout
@@ -44,7 +45,9 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:orientation="vertical"
+            android:padding="20dp"
             android:clipToOutline="true"
+            android:layout_alignTop="@id/progress_bar"
             >
 
                 <TextView
@@ -74,10 +77,13 @@
                     android:textSize="18sp"
                 />
 
+                <!-- Begin SIM chooser !-->
+
                 <LinearLayout
                     android:id="@+id/sim_chooser_layout"
                     android:orientation="vertical"
                     android:gravity="center_horizontal"
+                    android:paddingVertical="12dp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content">
 
@@ -101,8 +107,11 @@
 
                 </LinearLayout>
 
-            </LinearLayout>
+                <!-- End SIM chooser !-->
 
+        </LinearLayout>
+
+        <!-- End white updates box !-->
 
         <LinearLayout
             android:id="@+id/button_holder"
@@ -110,6 +119,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="bottom"
             android:orientation="vertical"
+            android:layout_alignParentBottom="true"
         >
 
             <com.google.android.material.button.MaterialButton
@@ -138,7 +148,7 @@
 
         </LinearLayout>
 
-    </LinearLayout>
+    </RelativeLayout>
 
     <LinearLayout
         android:id="@+id/verification_holder"
