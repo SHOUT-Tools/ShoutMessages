@@ -220,7 +220,6 @@ import tools.shout.mobile.utils.phone.E164PhoneNumber
 
 class ThreadActivity : SimpleActivity() {
     private val MIN_DATE_TIME_DIFF_SECS = 300
-
     private val TYPE_EDIT = 14
     private val TYPE_SEND = 15
     private val TYPE_DELETE = 16
@@ -2497,12 +2496,12 @@ class ThreadActivity : SimpleActivity() {
     // endregion
 
     private fun setupAppearanceForSecureMode(isSecure: Boolean) {
-        if (isSecure) {
-            binding.threadCoordinator.setBackgroundColor(R.color.ok_thanks_secondary)
-        }
-        else {
-            binding.threadCoordinator.setBackgroundColor(R.color.ok_thanks_background)
-        }
+//        if (isSecure) {
+//            binding.threadCoordinator.setBackgroundColor(R.color.ok_thanks_secondary)
+//        }
+//        else {
+//            binding.threadCoordinator.setBackgroundColor(R.color.ok_thanks_background)
+//        }
     }
 
 }
