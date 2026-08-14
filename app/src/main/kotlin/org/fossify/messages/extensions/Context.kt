@@ -38,6 +38,9 @@ import com.google.android.mms.pdu_alt.PduHeaders
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import me.leolin.shortcutbadger.ShortcutBadger
 import org.fossify.commons.extensions.areDigitsOnly
 import org.fossify.commons.extensions.getBlockedNumbers
@@ -97,6 +100,7 @@ import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
 import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.handshake.ShoutKeystore
+import tools.shout.mobile.models.ThreadId
 import tools.shout.mobile.services.content.handlers.ChatMessageUtils
 import tools.shout.mobile.services.content.handlers.IncomingHandshakeMessagesUtils
 import tools.shout.mobile.services.encryption.SecureStorageUtils
@@ -117,6 +121,8 @@ import tools.shout.mobile.utils.phone.StandardizedPhoneNumberUtils
 import tools.shout.mobile.utils.retry.MissingSegmentsUtils
 import tools.shout.mobile.utils.retry.ResendUtils
 import tools.shout.mobile.utils.sending.OutgoingTimeReleaseSmsSendUtils
+
+val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
 val Context.config: Config
     get() = Config.newInstance(applicationContext)
@@ -961,7 +967,9 @@ fun Context.removeAllArchivedConversations(callback: (() -> Unit)? = null) {
     ensureBackgroundThread {
         try {
             for (conversation in conversationsDB.getAllArchived()) {
-                deleteConversation(conversation)
+                coroutineScope.launch(Dispatchers.IO) {
+                    deleteConversation(conversation)
+                }
             }
             toast(R.string.archive_emptied_successfully)
             callback?.invoke()
@@ -972,47 +980,60 @@ fun Context.removeAllArchivedConversations(callback: (() -> Unit)? = null) {
 }
 
 
-fun Context.deleteConversation(conversation: Conversation) {
+suspend fun Context.deleteConversation(conversation: Conversation) {
     if (conversation.isSecureInstance) {
         deleteAnySecureChatData(conversation)
         return
     }
     else {
-        val threadId = conversation.threadId
-        val uri = Sms.CONTENT_URI
-        val selection = "${Sms.THREAD_ID} = ?"
-        val selectionArgs = arrayOf(threadId.toString())
-        try {
-            contentResolver.delete(uri, selection, selectionArgs)
-        } catch (e: Exception) {
-            showErrorToast(e)
-        }
+        deleteConversationByThreadId(conversation.threadId, conversation)
+    }
+}
 
-        conversationsDB.deleteThreadId(threadId)
-        messagesDB.deleteThreadMessages(threadId)
+fun Context.deleteConversationByThreadId(threadId: ThreadId, conversation: Conversation? = null) {
+    val uri = Sms.CONTENT_URI
+    val selection = "${Sms.THREAD_ID} = ?"
+    val selectionArgs = arrayOf(threadId.toString())
+    try {
+        contentResolver.delete(uri, selection, selectionArgs)
+    } catch (e: Exception) {
+        showErrorToast(e)
+        return
+    }
 
-        deleteAnySecureChatData(conversation)
+    conversationsDB.deleteThreadId(threadId)
+    messagesDB.deleteThreadMessages(threadId)
 
-        if (config.customNotifications.contains(threadId.toString())) {
-            config.removeCustomNotificationsByThreadId(threadId)
-            notificationManager.deleteNotificationChannel(threadId.toString())
-        }
-        if(shortcutHelper.getShortcut(threadId) != null) {
-            shortcutHelper.removeShortcutForThread(threadId)
-        }
+    conversation?.also {
+        deleteAnySecureChatData(it)
+    }
+
+    if (config.customNotifications.contains(threadId.toString())) {
+        config.removeCustomNotificationsByThreadId(threadId)
+        notificationManager.deleteNotificationChannel(threadId.toString())
+    }
+    if(shortcutHelper.getShortcut(threadId) != null) {
+        shortcutHelper.removeShortcutForThread(threadId)
     }
 }
 
 fun Context.deleteAnySecureChatData(conversation: Conversation) {
-    try {
-        conversation.phoneNumber.also {
-            sessionsDb.getShoutSessionWithPhoneNumber(it)?.also { session ->
-                shoutsDB.deleteShoutsFromPhoneNumber(session.phoneNumber)
-                ShoutKeystore.clear(this, session.phoneNumber)
+    val dbContext = this
+
+    runBlocking {
+        try {
+            withContext(Dispatchers.IO) {
+                conversation.phoneNumber.also {
+                    sessionsDb.getShoutSessionWithPhoneNumber(it)?.also { session ->
+                        sessionsDb.deleteShoutSessionWithPhoneNumber(it)
+                        shoutsDB.deleteShoutsFromPhoneNumber(session.phoneNumber)
+                        ShoutKeystore.clear(dbContext, session.phoneNumber)
+                    }
+                }
             }
+        } catch (e: Exception) {
+            throw e
         }
-    } catch (e: Exception) {
-        throw e
     }
 }
 

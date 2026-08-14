@@ -127,6 +127,7 @@ import org.fossify.messages.extensions.conversationsDB
 import org.fossify.messages.extensions.shoutsDB
 import org.fossify.messages.extensions.createTemporaryThread
 import org.fossify.messages.extensions.deleteConversation
+import org.fossify.messages.extensions.deleteConversationByThreadId
 import org.fossify.messages.extensions.deleteMessage
 import org.fossify.messages.extensions.deleteScheduledMessage
 import org.fossify.messages.extensions.deleteSmsDraft
@@ -1278,7 +1279,9 @@ class ThreadActivity : SimpleActivity() {
                 if (isRecycleBin) {
                     emptyMessagesRecycleBinForConversation(threadId)
                 } else {
-                    deleteConversation(threadId)
+                    lifecycleScope.launch(Dispatchers.IO) {
+                        deleteConversationByThreadId(threadId)
+                    }
                 }
                 runOnUiThread {
                     refreshMessages()

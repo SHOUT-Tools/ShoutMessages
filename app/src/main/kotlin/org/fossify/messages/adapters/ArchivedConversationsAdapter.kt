@@ -1,13 +1,17 @@
 package org.fossify.messages.adapters
 
 import android.view.Menu
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.commons.extensions.notificationManager
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.views.MyRecyclerView
 import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
+import org.fossify.messages.extensions.coroutineScope
 import org.fossify.messages.extensions.deleteConversation
+import org.fossify.messages.extensions.deleteConversationByThreadId
 import org.fossify.messages.extensions.updateConversationArchivedStatus
 import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.Conversation
@@ -52,7 +56,7 @@ class ArchivedConversationsAdapter(
 
         val conversationsToRemove = currentList.filter { selectedKeys.contains(it.hashCode()) } as ArrayList<Conversation>
         conversationsToRemove.forEach {
-            activity.deleteConversation(it.threadId)
+            activity.deleteConversationByThreadId(it.threadId)
             activity.notificationManager.cancel(it.threadId.hashCode())
         }
 
