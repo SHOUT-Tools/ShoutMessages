@@ -347,6 +347,7 @@ class NewConversationActivity : SimpleActivity() {
             putExtra(THREAD_TITLE, name)
 //            putExtra(THREAD_TEXT, body.ifEmpty { intent.getStringExtra(Intent.EXTRA_TEXT) })
             putExtra(THREAD_NUMBER, phoneNumber)
+            putExtra(EXTRA_PHONE_NUMBER, phoneNumber)
             session?.let { putExtra(EXTRA_SESSION_ID, it.id) }
             putExtra(EXTRA_IS_SHOUT, false)
 

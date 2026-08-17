@@ -117,7 +117,7 @@ class ShoutSessionUtils(val context: Context) {
                 clearOldSession(preexistingSession)
                 establishWithContact(isInviter, phoneNumber, invitationHash)
                 invalidateEarlierSession(it)
-            } ?: throw Error("Tried to clear old session but couldn't find an ID for it to work with.")
+            } ?: throw Exception("Tried to clear old session but couldn't find an ID for it to work with.")
         }
 
         var newSessionId: ShoutSessionId? = null
@@ -144,8 +144,6 @@ class ShoutSessionUtils(val context: Context) {
             context.keyAgreementUtils.issueAndStashKeys(newSessionId, phoneNumber)
             return@withContext (newSessionId)
         }
-
-        refreshMessages()
 
         return newSessionId
     }

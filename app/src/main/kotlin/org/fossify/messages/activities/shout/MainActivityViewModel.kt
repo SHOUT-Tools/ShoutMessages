@@ -131,18 +131,18 @@ class MainActivityViewModel: ViewModel() {
         }
     }
 
-    fun getShoutPhoneNumbers(): List<E164PhoneNumber> {
+    fun getSecurePhoneNumbers(): List<E164PhoneNumber> {
         return sessions.value?.map { session ->
             session.phoneNumber
         } ?: emptyList()
     }
 
     fun getFullConversationsListIncludingSecureChats(basicConversations: List<Conversation>): List<Conversation> {
-        val securePhoneNumbers = getShoutPhoneNumbers()
+        val securePhoneNumbers = getSecurePhoneNumbers()
         val allConversations = mutableListOf<Conversation>()
         basicConversations.forEach {
             allConversations.add(it)
-            if (securePhoneNumbers.contains(it.phoneNumber)) {
+            if (securePhoneNumbers.contains(standardizedPhoneNumberUtils.standardizeIntoE164(it.phoneNumber))) {
                 val secureConversation = it.copy(isSecureInstance = true)
                 allConversations.add(secureConversation)
             }
