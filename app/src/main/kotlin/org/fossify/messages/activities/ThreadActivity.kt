@@ -126,7 +126,6 @@ import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.conversationsDB
 import org.fossify.messages.extensions.shoutsDB
 import org.fossify.messages.extensions.createTemporaryThread
-import org.fossify.messages.extensions.deleteConversation
 import org.fossify.messages.extensions.deleteConversationByThreadId
 import org.fossify.messages.extensions.deleteMessage
 import org.fossify.messages.extensions.deleteScheduledMessage
@@ -211,7 +210,6 @@ import java.io.OutputStream
 import kotlin.getValue
 import tools.shout.mobile.Constants
 import tools.shout.mobile.Constants.EXTRA_IS_SECURE
-import tools.shout.mobile.Constants.EXTRA_IS_SHOUT
 import tools.shout.mobile.Constants.EXTRA_SESSION_ID
 import tools.shout.mobile.handshake.HandshakeEvent
 import tools.shout.mobile.models.ShoutSession
@@ -304,8 +302,9 @@ class ThreadActivity : SimpleActivity() {
             return
         }
 
+        viewModel.setup(getSafePhoneNumberFromIntent(), getIsShoutEnabledFromExtra(), applicationContext)
+
         if (getIsShoutEnabledFromExtra()) {
-            viewModel.setupForShout(getSafePhoneNumberFromIntent(), applicationContext)
             observeShoutData()
         }
 
@@ -1926,7 +1925,10 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun getSafePhoneNumberFromIntent(): E164PhoneNumber {
-        val rawPhone = intent.getStringExtra(EXTRA_PHONE_NUMBER)!!
+        val rawPhone = intent.getStringExtra(EXTRA_PHONE_NUMBER)
+
+        require(rawPhone != null) { "Could not find phone number for thread." }
+
         return phoneNumberUtils.standardizeIntoE164(rawPhone)
     }
 
@@ -2471,6 +2473,8 @@ class ThreadActivity : SimpleActivity() {
     }
 
    private fun launchNewShoutSessionActivity(sessionId: ShoutSessionId, phoneNumber: String, name: String? = null) {
+        require(phoneNumber != null) { "Could not find phone number when launching Shout activity "}
+
         val newIntent = Intent(this, NewHandshakeActivity::class.java).apply {
             putExtra(EXTRA_PHONE_NUMBER, phoneNumber)
             putExtra(EXTRA_SESSION_ID, sessionId)

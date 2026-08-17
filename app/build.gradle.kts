@@ -24,6 +24,7 @@ if (keystorePropertiesFile.exists()) {
 //archivesName.set("messages-${project.property("VERSION_CODE")}")
 
 android {
+
     compileSdk = project.libs.versions.app.build.compileSDKVersion.get().toInt()
 
     defaultConfig {
@@ -189,7 +190,6 @@ dependencies {
 
     implementation(libs.work.runtime)
     implementation(libs.work.runtime.ktx)
-
 
     implementation(libs.sqlcipher.android)
     implementation(libs.androidx.sqlite)

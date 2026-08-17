@@ -555,6 +555,8 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun startChat(conversation: Conversation) {
+        require(conversation.phoneNumber != null) { throw Exception("No phone number available for chat.") }
+
         Intent(this, ThreadActivity::class.java).apply {
             putExtra(THREAD_ID, conversation.threadId)
             putExtra(THREAD_TITLE, conversation.title)
