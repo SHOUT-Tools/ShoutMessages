@@ -1024,10 +1024,12 @@ fun Context.deleteAnySecureChatData(conversation: Conversation) {
         try {
             withContext(Dispatchers.IO) {
                 conversation.phoneNumber.also {
-                    sessionsDb.getShoutSessionWithPhoneNumber(it)?.also { session ->
-                        sessionsDb.deleteShoutSessionWithPhoneNumber(it)
-                        shoutsDB.deleteShoutsFromPhoneNumber(session.phoneNumber)
-                        ShoutKeystore.clear(dbContext, session.phoneNumber)
+                    val safePhoneNumber = this@deleteAnySecureChatData.phoneNumberUtils.standardizeIntoE164(it)
+
+                    sessionsDb.getShoutSessionWithPhoneNumber(safePhoneNumber)?.also { session ->
+                        sessionsDb.deleteShoutSessionWithPhoneNumber(safePhoneNumber)
+                        shoutsDB.deleteShoutsFromPhoneNumber(safePhoneNumber)
+                        ShoutKeystore.clear(dbContext, safePhoneNumber)
                     }
                 }
             }
