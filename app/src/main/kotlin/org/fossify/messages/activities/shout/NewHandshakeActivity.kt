@@ -48,6 +48,7 @@ import tools.shout.mobile.handshake.HandshakeEvent
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
+import tools.shout.mobile.Constants.EXTRA_IS_SECURE
 import kotlin.getValue
 
 
@@ -209,7 +210,7 @@ class NewHandshakeActivity : SimpleActivity() {
 
                 if (verificationCodeIsVisible) {
                     textViewVerificationCode.visibility = View.VISIBLE
-                    imageViewStepIcon.visibility = View.INVISIBLE
+                    imageViewStepIcon.visibility = View.GONE
                 }
 
                 if (hasFailedVerification) {
@@ -299,7 +300,8 @@ class NewHandshakeActivity : SimpleActivity() {
             putExtra(THREAD_NUMBER, number)
             putExtra(EXTRA_PHONE_NUMBER, viewModel.phoneNumber)
             putExtra(EXTRA_SESSION_ID, viewModel.sessionId)
-            putExtra(EXTRA_IS_SHOUT, true)
+            putExtra(EXTRA_IS_SECURE, true)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT)
 
             if (intent.action == Intent.ACTION_SEND && intent.extras?.containsKey(Intent.EXTRA_STREAM) == true) {
                 val uri = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
@@ -311,8 +313,8 @@ class NewHandshakeActivity : SimpleActivity() {
                 val uris = intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)
                 putExtra(THREAD_ATTACHMENT_URIS, uris)
             }
-            finish()
             startActivity(this)
+            finish()
         }
     }
 

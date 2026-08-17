@@ -44,13 +44,11 @@ import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.models.RadioItem
 import org.fossify.commons.models.SimpleContact
 import org.fossify.messages.R
-import org.fossify.messages.activities.shout.NewHandshakeActivity
 import org.fossify.messages.adapters.ContactsAdapter
 import org.fossify.messages.databinding.ActivityNewConversationBinding
 import org.fossify.messages.databinding.ItemSuggestedContactBinding
 import org.fossify.messages.extensions.getSuggestedContacts
 import org.fossify.messages.extensions.getThreadId
-import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.helpers.SmsIntentParser
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URI
@@ -59,15 +57,14 @@ import org.fossify.messages.helpers.THREAD_ID
 import org.fossify.messages.helpers.THREAD_NUMBER
 import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.messaging.isShortCodeWithLetters
-import tools.shout.mobile.Constants.EXTRA_IS_SHOUT
 import tools.shout.mobile.Constants.EXTRA_SESSION_ID
 import tools.shout.mobile.debugging.LoggingUtils
-import tools.shout.mobile.dialogs.RestartSessionWarningFragment
 import tools.shout.mobile.handshake.HandshakeEvent
 import tools.shout.mobile.models.ShoutSession
 import tools.shout.mobile.models.ShoutSessionId
 import tools.shout.mobile.utils.phone.StandardizedPhoneNumberUtils
 import org.greenrobot.eventbus.EventBus
+import tools.shout.mobile.Constants.EXTRA_IS_SECURE
 import java.net.URLDecoder
 import java.util.Locale
 
@@ -122,10 +119,6 @@ class NewConversationActivity : SimpleActivity() {
         setupDynamicTitle()
     }
 
-    private fun isShoutEnabled(): Boolean {
-        return intent.getBooleanExtra(EXTRA_IS_SHOUT, false)
-    }
-
     private fun initContacts() {
         if (isThirdPartyIntent()) {
             return
@@ -157,7 +150,7 @@ class NewConversationActivity : SimpleActivity() {
                 toast(R.string.invalid_short_code, length = Toast.LENGTH_LONG)
                 return@setOnClickListener
             }
-            launchNextActivity(number, number)
+            launchThreadActivity(number, number)
         }
 
         binding.noContactsPlaceholder2.setOnClickListener {
@@ -180,7 +173,7 @@ class NewConversationActivity : SimpleActivity() {
         val result = SmsIntentParser.parse(intent)
         if (result != null) {
             val (body, recipients) = result
-            launchNextActivity(
+            launchThreadActivity(
                 phoneNumber = URLDecoder.decode(recipients.replace("+", "%2b").trim()),
                 name = "",
                 body = body
@@ -237,7 +230,7 @@ class NewConversationActivity : SimpleActivity() {
                 if (phoneNumbers.size > 1) {
                     val primaryNumber = contact.phoneNumbers.find { it.isPrimary }
                     if (primaryNumber != null) {
-                        launchNextActivity(primaryNumber.value, contact.name)
+                        launchThreadActivity(primaryNumber.value, contact.name)
                     } else {
                         val items = ArrayList<RadioItem>()
                         phoneNumbers.forEachIndexed { index, phoneNumber ->
@@ -252,11 +245,11 @@ class NewConversationActivity : SimpleActivity() {
                         }
 
                         RadioGroupDialog(this, items) {
-                            launchNextActivity(it as String, contact.name)
+                            launchThreadActivity(it as String, contact.name)
                         }
                     }
                 } else {
-                    launchNextActivity(phoneNumbers.first().normalizedNumber, contact.name)
+                    launchThreadActivity(phoneNumbers.first().normalizedNumber, contact.name)
                 }
             }.apply {
                 binding.contactsList.adapter = this
@@ -299,7 +292,7 @@ class NewConversationActivity : SimpleActivity() {
                                 )
                                 binding.suggestionsHolder.addView(root)
                                 root.setOnClickListener {
-                                    launchNextActivity(
+                                    launchThreadActivity(
                                         contact.phoneNumbers.first().normalizedNumber,
                                         contact.name
                                     )
@@ -327,13 +320,11 @@ class NewConversationActivity : SimpleActivity() {
         })
     }
 
-    private fun launchNextActivity(phoneNumber: String, name: String, body: String = "") {
+    private fun launchThreadActivity(phoneNumber: String, name: String, body: String = "") {
         hideKeyboard()
 
         val numbers = phoneNumber.split(";").toSet()
         val number = if (numbers.size == 1) phoneNumber else Gson().toJson(numbers)
-
-        val threadId = getThreadId(numbers)
 
         launchChatActivity(number, name, null)
 
@@ -345,11 +336,10 @@ class NewConversationActivity : SimpleActivity() {
         val chatIntent = Intent(this, ThreadActivity::class.java).apply {
             putExtra(THREAD_ID, threadId)
             putExtra(THREAD_TITLE, name)
-//            putExtra(THREAD_TEXT, body.ifEmpty { intent.getStringExtra(Intent.EXTRA_TEXT) })
             putExtra(THREAD_NUMBER, phoneNumber)
             putExtra(EXTRA_PHONE_NUMBER, phoneNumber)
             session?.let { putExtra(EXTRA_SESSION_ID, it.id) }
-            putExtra(EXTRA_IS_SHOUT, false)
+            putExtra(EXTRA_IS_SECURE, false)
 
             if (intent.action == Intent.ACTION_SEND && intent.extras?.containsKey(Intent.EXTRA_STREAM) == true) {
                 val uri = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
@@ -369,15 +359,9 @@ class NewConversationActivity : SimpleActivity() {
     }
 
     private fun setupDynamicTitle() {
-            val newTitle = if (isShoutEnabled()) {
-                "New Private Conversation"
-            }
-            else {
-                getString(R.string.new_conversation)
-            }
-
-            title = newTitle
-            binding.newConversationToolbar.title = newTitle
+        val newTitle = getString(R.string.new_conversation)
+        title = newTitle
+        binding.newConversationToolbar.title = newTitle
     }
 
 

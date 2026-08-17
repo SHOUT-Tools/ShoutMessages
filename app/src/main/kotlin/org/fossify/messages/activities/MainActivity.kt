@@ -570,7 +570,6 @@ class MainActivity : SimpleActivity() {
         hideKeyboard()
 
         Intent(this, NewConversationActivity::class.java).apply {
-            putExtra(EXTRA_IS_SHOUT, false)
             startActivity(this)
         }
 
