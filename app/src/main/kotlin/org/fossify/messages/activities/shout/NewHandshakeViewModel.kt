@@ -118,6 +118,10 @@ class NewHandshakeViewModel: ViewModel() {
         onClickMismatch()
     }
 
+    val buttonShareLinkAction: HandshakeButtonAction = { context: Context ->
+        onClickShareLink()
+    }
+
     val buttonBackAction: HandshakeButtonAction = { context: Context ->
         (context as Activity).finish()
     }
@@ -129,6 +133,10 @@ class NewHandshakeViewModel: ViewModel() {
 
     private fun onClickMismatch() {
         updateSessionAsHavingFailedVerification()
+    }
+
+    private fun onClickShareLink() {
+        TODO("Share link")
     }
 
 
@@ -227,7 +235,7 @@ class NewHandshakeViewModel: ViewModel() {
     val BLURB_STALE_WAITING_FOR_ACCEPTANCE = "You invited them, but no response yet. You can retry or keep waiting."
     val BLURB_STALE_WAITING_FOR_PUBLIC_KEY = "You accepted, but nothing seemed to happen. You can retry or keep waiting."
 
-    val BLURB_CONFIRM_HAS_SHOUT get() = "You need to confirm that $name has Shout Messages."
+    val BLURB_CONFIRM_HAS_SHOUT get() = "Have you confirmed that $name has the Shout Messages app?"
     val BLURB_INVITE get() = "Invite $name to a private chat."
     val BLURB_ACCEPT_INVITE = "Press the button to accept this invitation to a secure Shout chat."
     val BLURB_INVITER_WAITING get() = "You've started a secure chat with $name. Waiting for them to accept the invite."
@@ -448,13 +456,14 @@ class NewHandshakeViewModel: ViewModel() {
     private fun getSecondaryButtonActionForState(state: ShoutSession.SessionState): HandshakeButtonAction? {
         return when(state) {
             ShoutSession.SessionState.NEEDS_VERIFICATION -> buttonMismatchAction
-            ShoutSession.SessionState.INVITER_NEEDS_TO_CONFIRM_INVITEE_HAS_SECURE_MESSAGING -> buttonMismatchAction
+            ShoutSession.SessionState.INVITER_NEEDS_TO_CONFIRM_INVITEE_HAS_SECURE_MESSAGING -> buttonShareLinkAction
             else -> buttonBackAction
         }
     }
 
     private fun getPrimaryButtonLabelForState(state: ShoutSession.SessionState): String? {
         return when(state) {
+            ShoutSession.SessionState.INVITER_NEEDS_TO_CONFIRM_INVITEE_HAS_SECURE_MESSAGING -> "Yes, they have Shout"
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> "Send invitation"
             ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> "Accept invitation"
             ShoutSession.SessionState.NEEDS_VERIFICATION -> "They match"
@@ -464,6 +473,7 @@ class NewHandshakeViewModel: ViewModel() {
 
     private fun getSecondaryButtonLabelForState(state: ShoutSession.SessionState): String? {
         return when(state) {
+            ShoutSession.SessionState.INVITER_NEEDS_TO_CONFIRM_INVITEE_HAS_SECURE_MESSAGING -> "No, share link"
             ShoutSession.SessionState.NEEDS_VERIFICATION -> "They don't match"
             else -> "Back"
         }

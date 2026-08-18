@@ -262,6 +262,12 @@ class ThreadActivity : SimpleActivity() {
     private val isSecureChat: Boolean
         get() = getIsSecureFromExtras()
 
+    private val e164PhoneNumber: String
+        get() = getSafePhoneNumberFromIntent()
+
+    private val nameOfChatPartner: String
+        get() = getThreadTitleFromExtra()
+
     private val estimateTotalNumMessagesForShout: Int
         get() = (estimatedNumMessagesForShoutAttachment + estimateNumMessagesForShoutText)
 
@@ -305,7 +311,7 @@ class ThreadActivity : SimpleActivity() {
             return
         }
 
-        viewModel.setup(getSafePhoneNumberFromIntent(), isSecureChat, applicationContext)
+        viewModel.setup(e164PhoneNumber, nameOfChatPartner, isSecureChat, applicationContext)
 
         if (isSecureChat) {
             observeShoutData()
@@ -488,8 +494,8 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-    private fun getThreadTitleFromExtra(): String? {
-        return intent.getStringExtra(THREAD_TITLE)
+    private fun getThreadTitleFromExtra(): String {
+        return intent.getStringExtra(THREAD_TITLE)!!
     }
 
     private fun getSecureAwareTitleFromBaseTitle(baseTitle: String, isSecure: Boolean): String? {
@@ -2474,7 +2480,7 @@ class ThreadActivity : SimpleActivity() {
             }
             else {
                 val newSessionId = shoutSessionUtils.establishWithContact(true, safePhoneNumber) ?: throw Error("Could not create new session ID for invitation")
-                val title = conversation?.title
+                val title = viewModel.name
                 launchNewShoutSessionActivity(newSessionId, safePhoneNumber, title)
             }
         }
