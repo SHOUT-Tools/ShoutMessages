@@ -5,4 +5,5 @@
     <color name="ok_thanks_primary">#254EBC</color>
     <color name="ok_thanks_secondary">#B9CBFF</color>
     <color name="ok_thanks_background">#EEEEEE</color>
+    <color name="ok_thanks_vulnerable">#F4DCC1</color>
 </resources>

@@ -1,6 +1,7 @@
 package org.fossify.messages.adapters
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
@@ -151,7 +152,7 @@ class ThreadAdapter(
                 is ThreadSending -> setupThreadSending(itemView)
                 is ThreadIncomingProgress -> setupThreadIncomingProgress(itemView, item.numPartsReceived, null)
                 is ThreadOutgoingProgress -> setupThreadOutgoingProgress(itemView, item.numPartsSent, item.numPartsTotal)
-                is Message -> setupView(holder, itemView, item)
+                is Message -> setupView(holder, itemView, item, isSecure)
                 is ThreadSecureHeader -> return@bindView
             }
         }
@@ -288,7 +289,7 @@ class ThreadAdapter(
         }
     }
 
-    private fun setupView(holder: ViewHolder, view: View, message: Message) {
+    private fun setupView(holder: ViewHolder, view: View, message: Message, isSecure: Boolean) {
         ItemMessageBinding.bind(view).apply {
             threadMessageHolder.isSelected = selectedKeys.contains(message.hashCode())
             threadMessageBody.apply {
@@ -308,7 +309,7 @@ class ThreadAdapter(
             if (message.isReceivedMessage()) {
                 setupReceivedMessageView(messageBinding = this, message = message)
             } else {
-                setupSentMessageView(messageBinding = this, message = message)
+                setupSentMessageView(messageBinding = this, message = message, isSecure)
             }
 
             if (message.attachment?.attachments?.isNotEmpty() == true) {
@@ -375,7 +376,7 @@ class ThreadAdapter(
         }
     }
 
-    private fun setupSentMessageView(messageBinding: ItemMessageBinding, message: Message) {
+    private fun setupSentMessageView(messageBinding: ItemMessageBinding, message: Message, isSecure: Boolean) {
         messageBinding.apply {
             with(ConstraintSet()) {
                 clone(threadMessageHolder)
@@ -384,8 +385,13 @@ class ThreadAdapter(
                 applyTo(threadMessageHolder)
             }
 
-            val primaryColor = activity.getProperPrimaryColor()
-            val contrastColor = primaryColor.getContrastColor()
+
+            val primaryColor = if (isSecure) {
+                activity.resources.getColor(R.color.ok_thanks_primary, activity.theme)
+            }
+            else {
+                activity.resources.getColor(R.color.ok_thanks_vulnerable, activity.theme)
+            }
 
             threadMessageBody.apply {
                 updateLayoutParams<RelativeLayout.LayoutParams> {

@@ -424,6 +424,7 @@ class NewHandshakeViewModel: ViewModel() {
 
     private fun getSecondaryButtonVisibilityForState(state: ShoutSession.SessionState): Boolean {
         return when(state) {
+            ShoutSession.SessionState.INVITER_NEEDS_TO_CONFIRM_INVITEE_HAS_SECURE_MESSAGING -> true
             ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> true
             ShoutSession.SessionState.NEEDS_VERIFICATION -> true
             else -> false
