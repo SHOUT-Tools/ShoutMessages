@@ -110,6 +110,10 @@ class NewHandshakeViewModel: ViewModel() {
         onClickTheyMatch(context)
     }
 
+    val buttonConfirmHasShout: HandshakeButtonAction = { context: Context ->
+        updateSessionAsHasShout()
+    }
+
     val buttonMismatchAction: HandshakeButtonAction = { context: Context ->
         onClickMismatch()
     }
@@ -223,6 +227,7 @@ class NewHandshakeViewModel: ViewModel() {
     val BLURB_STALE_WAITING_FOR_ACCEPTANCE = "You invited them, but no response yet. You can retry or keep waiting."
     val BLURB_STALE_WAITING_FOR_PUBLIC_KEY = "You accepted, but nothing seemed to happen. You can retry or keep waiting."
 
+    val BLURB_CONFIRM_HAS_SHOUT get() = "You need to confirm that $name has Shout Messages."
     val BLURB_INVITE get() = "Invite $name to a private chat."
     val BLURB_ACCEPT_INVITE = "Press the button to accept this invitation to a secure Shout chat."
     val BLURB_INVITER_WAITING get() = "You've started a secure chat with $name. Waiting for them to accept the invite."
@@ -313,6 +318,16 @@ class NewHandshakeViewModel: ViewModel() {
 
     }
 
+    fun updateSessionAsHasShout() {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                sessionId?.also {
+                    sessionUtils!!.updateSessionAsHasShout(it)
+                }
+            }
+        }
+    }
+
     // Begin: Verification
 
     fun calculateVerificationCode(session: ShoutSession) {
@@ -328,7 +343,7 @@ class NewHandshakeViewModel: ViewModel() {
 
     private fun getHeadlineForState(state: ShoutSession.SessionState): String {
         return when(state) {
-//            ShoutSession.SessionState.INVITER_NEEDS_TO_VERIFY_INVITEE_HAS_SHOUT -> TODO()
+            ShoutSession.SessionState.INVITER_NEEDS_TO_CONFIRM_INVITEE_HAS_SECURE_MESSAGING -> HEADLINE_INVITE
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> HEADLINE_INVITE
             ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> HEADLINE_ACCEPT_INVITE
             ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> HEADLINE_PROCESSING
@@ -344,6 +359,7 @@ class NewHandshakeViewModel: ViewModel() {
 
     private fun getBlurbForState(state: ShoutSession.SessionState): String {
         return when(state) {
+            ShoutSession.SessionState.INVITER_NEEDS_TO_CONFIRM_INVITEE_HAS_SECURE_MESSAGING -> BLURB_CONFIRM_HAS_SHOUT
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> BLURB_INVITE
             ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> BLURB_ACCEPT_INVITE
             ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> BLURB_INVITER_WAITING
@@ -359,6 +375,7 @@ class NewHandshakeViewModel: ViewModel() {
 
     private fun getProgressForState(state: ShoutSession.SessionState): Int {
         val numSteps:Int = when(state) {
+            ShoutSession.SessionState.INVITER_NEEDS_TO_CONFIRM_INVITEE_HAS_SECURE_MESSAGING -> 0
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> 0
             ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> 0
             ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> 1
@@ -383,6 +400,7 @@ class NewHandshakeViewModel: ViewModel() {
 
     private fun getPrimaryButtonVisibilityForState(state: ShoutSession.SessionState): Boolean {
         return when(state) {
+            ShoutSession.SessionState.INVITER_NEEDS_TO_CONFIRM_INVITEE_HAS_SECURE_MESSAGING -> true
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> true
             ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> true
             ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> false
@@ -413,6 +431,7 @@ class NewHandshakeViewModel: ViewModel() {
 
     private fun getPrimaryButtonActionForState(state: ShoutSession.SessionState): HandshakeButtonAction? {
         return when(state) {
+            ShoutSession.SessionState.INVITER_NEEDS_TO_CONFIRM_INVITEE_HAS_SECURE_MESSAGING -> buttonConfirmHasShout
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> buttonInvitationAction
             ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> buttonAcceptingAction
             ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> null
@@ -429,6 +448,7 @@ class NewHandshakeViewModel: ViewModel() {
     private fun getSecondaryButtonActionForState(state: ShoutSession.SessionState): HandshakeButtonAction? {
         return when(state) {
             ShoutSession.SessionState.NEEDS_VERIFICATION -> buttonMismatchAction
+            ShoutSession.SessionState.INVITER_NEEDS_TO_CONFIRM_INVITEE_HAS_SECURE_MESSAGING -> buttonMismatchAction
             else -> buttonBackAction
         }
     }

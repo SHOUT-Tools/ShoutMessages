@@ -29,6 +29,7 @@ data class ShoutSession (
     @ColumnInfo(name="remote_session_nonce") var remoteSessionNonce: ByteArray?,
 
     @ColumnInfo(name="phone_number") var phoneNumber: String,
+    @ColumnInfo(name="local_user_has_confirmed_partner_has_shout") var localUserHasConfirmedPartnerNeedsShout: Boolean = false,
     @ColumnInfo(name="local_user_sent_invitation") var localUserHasSentInvitation: Boolean = false,
     @ColumnInfo(name="local_user_sent_public_key") var localUserHasSentPublicKey: Boolean = false,
     @ColumnInfo(name="remote_user_sent_public_key") var remoteUserHasSentPublicKey: Boolean = false,
@@ -41,6 +42,7 @@ data class ShoutSession (
     ) {
 
     enum class SessionState {
+        INVITER_NEEDS_TO_CONFIRM_INVITEE_HAS_SECURE_MESSAGING,
         INVITER_NEEDS_TO_SEND_INVITE,
         INVITEE_NEEDS_TO_ACCEPT_INVITE,
 
@@ -68,6 +70,9 @@ data class ShoutSession (
     }
 
     private fun getInviterSessionState(): SessionState {
+        if (!localUserHasConfirmedPartnerNeedsShout) {
+            return SessionState.INVITER_NEEDS_TO_CONFIRM_INVITEE_HAS_SECURE_MESSAGING
+        }
 
         if (!localUserHasSentInvitation) {
             return SessionState.INVITER_NEEDS_TO_SEND_INVITE
@@ -155,6 +160,10 @@ data class ShoutSession (
     private fun getHandshakeStatusMessageInviter(name: String): String {
         if (failedVerification) {
             return "The codes don't match."
+        }
+
+        if (!localUserHasConfirmedPartnerNeedsShout) {
+            return "Waiting for you to confirm your partner has Shout Messages."
         }
 
         if (!localUserHasSentInvitation) {

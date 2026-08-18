@@ -15,7 +15,6 @@ import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.helpers.THREAD_TITLE
-import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.Conversation
 import tools.shout.mobile.Constants.EXTRA_IS_INVITING_PARTY
 import tools.shout.mobile.Constants.EXTRA_SESSION_ID
@@ -69,6 +68,13 @@ class ShoutSessionUtils(val context: Context) {
         val latest = sessionsDb.getShoutSession(sessionId) ?: throw Error("Could not retrieve session to verify")
         latest.isVerified = true
         sessionsDb.update(latest)
+    }
+
+    suspend fun updateSessionAsHasShout(sessionId: ShoutSessionId) {
+        val latest = sessionsDb.getShoutSession(sessionId) ?: throw Error("Could not retrieve session to confirm")
+        sessionsDb.update(latest.copy(
+            localUserHasConfirmedPartnerNeedsShout = true
+        ))
     }
 
     suspend fun updateSessionAsFailedVerification(sessionId: ShoutSessionId) {
