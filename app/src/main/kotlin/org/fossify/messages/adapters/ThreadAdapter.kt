@@ -59,8 +59,9 @@ class ThreadAdapter(
     activity: SimpleActivity,
     recyclerView: MyRecyclerView,
     itemClick: (Any) -> Unit,
-    val isShout: Boolean,
+    val shouldShowSecureMessages: Boolean,
     val isRecycleBin: Boolean,
+    val isSecure: Boolean,
     val deleteMessages: (messages: List<Message>, toRecycleBin: Boolean, fromRecycleBin: Boolean) -> Unit,
 ) : MyRecyclerViewListAdapter<ThreadItem>(activity, recyclerView, ThreadItemDiffCallback(), itemClick) {
     private var fontSize = activity.getTextSize()
@@ -130,6 +131,7 @@ class ThreadAdapter(
             THREAD_SENT_MESSAGE_SENDING -> ItemThreadSendingBinding.inflate(layoutInflater, parent, false)
             THREAD_INCOMING_SEQUENCE -> ItemThreadIncomingBinding.inflate(layoutInflater, parent, false)
             THREAD_OUTGOING_SEQUENCE -> ItemThreadOutgoingBinding.inflate(layoutInflater, parent, false)
+            THREAD_SECURE_HEADER -> ItemSecureHeaderBinding.inflate(layoutInflater, parent, false)
             else -> ItemMessageBinding.inflate(layoutInflater, parent, false)
         }
 
@@ -150,6 +152,7 @@ class ThreadAdapter(
                 is ThreadIncomingProgress -> setupThreadIncomingProgress(itemView, item.numPartsReceived, null)
                 is ThreadOutgoingProgress -> setupThreadOutgoingProgress(itemView, item.numPartsSent, item.numPartsTotal)
                 is Message -> setupView(holder, itemView, item)
+                is ThreadSecureHeader -> return@bindView
             }
         }
         bindViewHolder(holder)
@@ -171,6 +174,7 @@ class ThreadAdapter(
             is ThreadSending -> THREAD_SENT_MESSAGE_SENDING
             is ThreadIncomingProgress -> THREAD_INCOMING_SEQUENCE
             is ThreadOutgoingProgress -> THREAD_OUTGOING_SEQUENCE
+            is ThreadSecureHeader -> THREAD_SECURE_HEADER
             is Message -> if (item.isReceivedMessage()) THREAD_RECEIVED_MESSAGE else THREAD_SENT_MESSAGE
         }
     }
@@ -426,7 +430,7 @@ class ThreadAdapter(
             .placeholder(placeholderDrawable)
             .transform(transformation)
 
-        if (isShout) {
+        if (shouldShowSecureMessages) {
             val encryptedAttachmentId = attachment.id
 
             CoroutineScope(Dispatchers.IO).launch {
@@ -592,7 +596,6 @@ class ThreadAdapter(
                 tvReceivingLabel.text = "Receiving image..."
             }
         }
-
     }
 
     private fun setupThreadOutgoingProgress(view: View, messagesSent: Int, total: Int) {
@@ -634,6 +637,7 @@ private class ThreadItemDiffCallback : DiffUtil.ItemCallback<ThreadItem>() {
             is Message -> Message.areItemsTheSame(oldItem, newItem as Message)
             is ThreadIncomingProgress -> oldItem.id == (newItem as ThreadIncomingProgress).id
             is ThreadOutgoingProgress -> oldItem.id == (newItem as ThreadOutgoingProgress).id
+            is ThreadSecureHeader -> oldItem.id == (newItem as ThreadSecureHeader).id
         }
     }
 
@@ -647,6 +651,7 @@ private class ThreadItemDiffCallback : DiffUtil.ItemCallback<ThreadItem>() {
             is Message -> Message.areContentsTheSame(oldItem, newItem as Message)
             is ThreadIncomingProgress -> (oldItem.id == (newItem as ThreadIncomingProgress).id) && (oldItem.numPartsReceived == (newItem as ThreadIncomingProgress).numPartsReceived)
             is ThreadOutgoingProgress -> oldItem.id == (newItem as ThreadOutgoingProgress).id
+            is ThreadSecureHeader -> oldItem.id == (newItem as ThreadSecureHeader).id
         }
     }
 

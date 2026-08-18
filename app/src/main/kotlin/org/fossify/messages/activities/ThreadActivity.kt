@@ -251,13 +251,16 @@ class ThreadActivity : SimpleActivity() {
     private var scheduledMessage: Message? = null
     private lateinit var scheduledDateTime: DateTime
 
-    private var isShowingShoutMessages: Boolean = true           // from the user
+    private var isShowingSecureMessages: Boolean = true           // from the user
 
     private var isAttachmentPickerVisible = false
 
     private var estimateNumMessagesForShoutText: Int = 0
 
     private var estimatedNumMessagesForShoutAttachment: Int = 0
+
+    private val isSecureChat: Boolean
+        get() = getIsSecureFromExtras()
 
     private val estimateTotalNumMessagesForShout: Int
         get() = (estimatedNumMessagesForShoutAttachment + estimateNumMessagesForShoutText)
@@ -302,16 +305,16 @@ class ThreadActivity : SimpleActivity() {
             return
         }
 
-        viewModel.setup(getSafePhoneNumberFromIntent(), getIsShoutEnabledFromExtra(), applicationContext)
+        viewModel.setup(getSafePhoneNumberFromIntent(), isSecureChat, applicationContext)
 
-        if (getIsShoutEnabledFromExtra()) {
+        if (isSecureChat) {
             observeShoutData()
         }
 
         threadId = intent.getLongExtra(THREAD_ID, 0L)
 
         getThreadTitleFromExtra()?.let {
-            binding.threadToolbar.title = getSecureAwareTitleFromBaseTitle(it, getIsShoutEnabledFromExtra())
+            binding.threadToolbar.title = getSecureAwareTitleFromBaseTitle(it, isSecureChat)
         }
 
         isRecycleBin = intent.getBooleanExtra(IS_RECYCLE_BIN, false)
@@ -455,7 +458,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     fun enableOrDisableShoutUIFeatures() {
-        if (getIsShoutEnabledFromExtra()) {
+        if (isSecureChat) {
             enableShout()
         }
         else {
@@ -498,12 +501,12 @@ class ThreadActivity : SimpleActivity() {
 
     }
 
-    private fun getIsShoutEnabledFromExtra(): Boolean {
+    private fun getIsSecureFromExtras(): Boolean {
         return intent.getBooleanExtra(EXTRA_IS_SECURE, false)
     }
 
     private fun shouldUserSendAsShout(): Boolean {
-        return getIsShoutEnabledFromExtra()
+        return isSecureChat
 //            && binding.messageHolder.checkboxSendAsShout.isChecked
     }
     
@@ -511,7 +514,7 @@ class ThreadActivity : SimpleActivity() {
         setupAppearanceForSecureMode(true)
 
         binding.allMessagesToggle.setOnCheckedChangeListener { _, isChecked ->
-            isShowingShoutMessages = isChecked
+            isShowingSecureMessages = isChecked
             setupAdapter() //
         }
     }
@@ -519,7 +522,7 @@ class ThreadActivity : SimpleActivity() {
     fun disableShout() {
         setupAppearanceForSecureMode(false)
 
-        isShowingShoutMessages = false
+        isShowingSecureMessages = false
         binding.switchContainer.visibility = View.GONE
 
         setupAdapter()
@@ -703,7 +706,8 @@ class ThreadActivity : SimpleActivity() {
                 recyclerView = binding.threadMessagesList,
                 itemClick = { handleItemClick(it) },
                 isRecycleBin = isRecycleBin,
-                isShout = isShowingShoutMessages,
+                isSecure = getIsSecureFromExtras(),
+                shouldShowSecureMessages = isShowingSecureMessages,
                 deleteMessages = { messages, toRecycleBin, fromRecycleBin ->
                     deleteMessages(
                         messages,
@@ -1416,6 +1420,10 @@ class ThreadActivity : SimpleActivity() {
     @SuppressLint("MissingPermission")
     private fun getThreadItems(): ArrayList<ThreadItem> {
         val items = ArrayList<ThreadItem>()
+        if (isSecureChat) {
+            items.add(ThreadItem.ThreadSecureHeader(0))
+        }
+
         if (isFinishing) {
             return items
         }
@@ -1431,9 +1439,10 @@ class ThreadActivity : SimpleActivity() {
         var prevSIMId = -2
         var hadUnreadItems = false
 
-        val messagesReadyForRecyclerView = if (isShowingShoutMessages) {
+        val messagesReadyForRecyclerView = if (isShowingSecureMessages) {
             viewModel.shouts.value.sortedBy{ it.date }.map { it.toMessage() }
         } else messages
+
 
         val cnt = messagesReadyForRecyclerView.size
 
@@ -1463,7 +1472,7 @@ class ThreadActivity : SimpleActivity() {
             if (!message.read) {
                 hadUnreadItems = true
                 ensureBackgroundThread {
-                    if (!isShowingShoutMessages) {
+                    if (!isShowingSecureMessages) {
                         markMessageRead(message.id, message.isMMS)
                     }
                     else {
@@ -2391,8 +2400,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun isSendShoutMode(): Boolean {
-        if (!getIsShoutEnabledFromExtra()) { return false }
-        return true
+        return isSecureChat
     }
 
     private fun handleInvalidationOfSession() {
@@ -2503,12 +2511,12 @@ class ThreadActivity : SimpleActivity() {
     // endregion
 
     private fun setupAppearanceForSecureMode(isSecure: Boolean) {
-//        if (isSecure) {
-//            binding.threadCoordinator.setBackgroundColor(R.color.ok_thanks_secondary)
-//        }
-//        else {
-//            binding.threadCoordinator.setBackgroundColor(R.color.ok_thanks_background)
-//        }
+        if (isSecure) {
+            binding.threadCoordinator.setBackgroundColor(getResources().getColor(R.color.ok_thanks_secondary, applicationContext.theme))
+        }
+        else {
+            binding.threadCoordinator.setBackgroundColor(getResources().getColor(R.color.ok_thanks_background, applicationContext.theme))
+        }
     }
 
 }
