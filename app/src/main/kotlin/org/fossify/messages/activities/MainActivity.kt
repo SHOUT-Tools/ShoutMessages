@@ -164,9 +164,6 @@ class MainActivity : SimpleActivity() {
 
         checkForDefaultSMSRole()
 
-//        clearAllMessagesIfNeeded {
-//        }
-
         if (checkAppSideloading()) {
             return
         }
@@ -818,6 +815,7 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun onFinishedSettingDefaultSMS() {
+        askPermissions()
         initMessenger()
     }
 

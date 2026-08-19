@@ -1,7 +1,6 @@
 package org.fossify.messages.adapters
 
 import android.annotation.SuppressLint
-import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
@@ -385,12 +384,11 @@ class ThreadAdapter(
                 applyTo(threadMessageHolder)
             }
 
-
             val primaryColor = if (isSecure) {
                 activity.resources.getColor(R.color.ok_thanks_primary, activity.theme)
             }
             else {
-                activity.resources.getColor(R.color.ok_thanks_vulnerable, activity.theme)
+                activity.resources.getColor(R.color.ok_thanks_accent, activity.theme)
             }
 
             threadMessageBody.apply {
