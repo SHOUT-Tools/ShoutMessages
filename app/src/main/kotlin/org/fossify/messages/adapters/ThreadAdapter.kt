@@ -391,6 +391,13 @@ class ThreadAdapter(
                 activity.resources.getColor(R.color.ok_thanks_accent, activity.theme)
             }
 
+            val textColor = if (isSecure) {
+                activity.resources.getColor(R.color.text_color_black, activity.theme)
+            }
+            else {
+                activity.resources.getColor(R.color.text_color_white, activity.theme)
+            }
+
             threadMessageBody.apply {
                 updateLayoutParams<RelativeLayout.LayoutParams> {
                     removeRule(RelativeLayout.END_OF)
@@ -399,7 +406,8 @@ class ThreadAdapter(
 
                 background = AppCompatResources.getDrawable(activity, R.drawable.item_sent_background)
                 background.applyColorFilter(primaryColor)
-                setTextColor(contrastColor)
+
+                setTextColor(textColor)
                 setLinkTextColor(contrastColor)
 
                 if (message.isScheduled) {
