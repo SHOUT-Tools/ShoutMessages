@@ -392,10 +392,10 @@ class ThreadAdapter(
             }
 
             val textColor = if (isSecure) {
-                activity.resources.getColor(R.color.text_color_black, activity.theme)
+                activity.resources.getColor(R.color.text_color_white, activity.theme)
             }
             else {
-                activity.resources.getColor(R.color.text_color_white, activity.theme)
+                activity.resources.getColor(R.color.text_color_black, activity.theme)
             }
 
             threadMessageBody.apply {
