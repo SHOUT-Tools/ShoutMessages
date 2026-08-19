@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.content.res.ColorStateList
 import android.graphics.BitmapFactory
+import android.graphics.Color
 import android.graphics.drawable.LayerDrawable
 import android.media.MediaMetadataRetriever
 import android.net.Uri
@@ -948,8 +949,7 @@ class ThreadActivity : SimpleActivity() {
         val textColor = getProperTextColor()
 
         binding.messageHolder.apply {
-            threadSendMessage.setTextColor(textColor)
-            threadSendMessage.compoundDrawables.forEach {
+            threadSendButton.compoundDrawables.forEach {
                 it?.applyColorFilter(textColor)
             }
 
@@ -963,18 +963,18 @@ class ThreadActivity : SimpleActivity() {
             threadCharacterCounter.setTextSize(TypedValue.COMPLEX_UNIT_PX, getTextSize())
 
             threadTypeMessage.setTextSize(TypedValue.COMPLEX_UNIT_PX, getTextSize())
-            threadSendMessage.setOnClickListener {
+            threadSendButton.setOnClickListener {
                 sendMessage()
             }
 
-            threadSendMessage.setOnLongClickListener {
+            threadSendButton.setOnLongClickListener {
                 if (!isScheduledMessage) {
                     launchScheduleSendDialog()
                 }
                 true
             }
 
-            threadSendMessage.isClickable = false
+            threadSendButton.isClickable = false
             threadTypeMessage.onTextChangeListener {
                 messageToResend = null
                 checkSendMessageAvailability()
@@ -1703,13 +1703,17 @@ class ThreadActivity : SimpleActivity() {
     private fun checkSendMessageAvailability() {
         binding.messageHolder.apply {
             if (threadTypeMessage.text!!.isNotEmpty() || (getAttachmentSelections().isNotEmpty() && !getAttachmentSelections().any { it.isPending })) {
-                threadSendMessage.isEnabled = true
-                threadSendMessage.isClickable = true
-                threadSendMessage.alpha = 0.9f
+                threadSendButton.apply {
+                    isEnabled = true
+                    isClickable = true
+                    alpha = 0.9f
+                }
             } else {
-                threadSendMessage.isEnabled = false
-                threadSendMessage.isClickable = false
-                threadSendMessage.alpha = 0.4f
+                threadSendButton.apply {
+                    isEnabled = false
+                    isClickable = false
+                    alpha = 0.4f
+                }
             }
         }
 
@@ -2079,7 +2083,7 @@ class ThreadActivity : SimpleActivity() {
 //        } else {
 //            R.string.sms
 //        }
-        binding.messageHolder.threadSendMessage.setText("")
+        binding.messageHolder.threadSendButton.setText("")
     }
 
     private fun showScheduledMessageInfo(message: Message) {
@@ -2149,7 +2153,7 @@ class ThreadActivity : SimpleActivity() {
 
     private fun showScheduleMessageDialog() {
         isScheduledMessage = true
-        updateSendButtonDrawable()
+//        updateSendButtonDrawable()
 //        binding.messageHolder.scheduledMessageHolder.beVisible()
 
         val dateTime = scheduledDateTime
@@ -2158,22 +2162,10 @@ class ThreadActivity : SimpleActivity() {
 
     private fun hideScheduleSendUi() {
         isScheduledMessage = false
-        updateSendButtonDrawable()
+//        updateSendButtonDrawable()
     }
 
-    private fun updateSendButtonDrawable() {
-        val drawableResId = if (isScheduledMessage) {
-            R.drawable.ic_schedule_send_vector
-        } else {
-            R.drawable.ic_send_vector
-        }
-        ResourcesCompat.getDrawable(resources, drawableResId, theme)?.apply {
-            applyColorFilter(getProperTextColor())
-            binding.messageHolder.threadSendMessage.setCompoundDrawablesWithIntrinsicBounds(
-                null, this, null, null
-            )
-        }
-    }
+
 
     private fun buildScheduledMessage(text: String, subscriptionId: Int, messageId: Long): Message {
         val threadId = if (messages.isEmpty()) messageId else threadId
@@ -2506,10 +2498,17 @@ class ThreadActivity : SimpleActivity() {
     private fun setupAppearanceForSecureMode(isSecure: Boolean) {
         if (isSecure) {
             binding.threadCoordinator.setBackgroundColor(resources.getColor(R.color.ok_thanks_secondary, applicationContext.theme))
-            binding.messageHolder.threadSendMessage.background = resources.getDrawable(R.drawable.shout_padlock_send, applicationContext.theme))
+            binding.messageHolder.threadSendButton.apply {
+                icon = resources.getDrawable(R.drawable.shout_padlock_send, applicationContext.theme)
+                background = null
+            }
         }
         else {
             binding.threadCoordinator.setBackgroundColor(resources.getColor(R.color.ok_thanks_background, applicationContext.theme))
+            binding.messageHolder.threadSendButton.apply {
+                icon = resources.getDrawable(R.drawable.ic_send_vector, applicationContext.theme)
+                iconTint = ColorStateList.valueOf(Color.rgb(255, 255, 255))
+            }
         }
     }
 
