@@ -9,7 +9,6 @@
     android:layout_marginBottom="24dp"
     android:padding="16dp"
 >
-
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/thread_attachments_recyclerview"
         android:layout_width="0dp"
@@ -120,11 +119,11 @@
         android:layout_height="@dimen/normal_icon_size"
         android:layout_marginEnd="@dimen/small_margin"
         android:alpha="0.4"
-        android:background="?selectableItemBackgroundBorderless"
         android:clickable="false"
         android:contentDescription="@string/ok"
-        android:drawableTop="@drawable/ic_send_vector"
+        android:background="@drawable/ic_send_vector"
         android:paddingVertical="@dimen/small_margin"
+        android:gravity="center_vertical"
         app:layout_constraintBottom_toBottomOf="@+id/thread_type_message"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="@+id/thread_type_message" />

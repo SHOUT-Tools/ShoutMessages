@@ -1036,6 +1036,7 @@ class ThreadActivity : SimpleActivity() {
             threadAddAttachment.setOnClickListener {
                 if (attachmentPickerHolder.isVisible()) {
                     isAttachmentPickerVisible = false
+                    showOrHideAttachmentPicker()
                     WindowCompat.getInsetsController(window, threadTypeMessage)
                         .show(WindowInsetsCompat.Type.ime())
                 } else {
@@ -2072,13 +2073,13 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun updateMessageType() {
-        val text = binding.messageHolder.threadTypeMessage.text.toString()
-        val stringId = if (isMmsMessage(text) && !isSendShoutMode()) {
-            R.string.mms
-        } else {
-            R.string.sms
-        }
-        binding.messageHolder.threadSendMessage.setText(stringId)
+//        val text = binding.messageHolder.threadTypeMessage.text.toString()
+//        val stringId = if (isMmsMessage(text) && !isSendShoutMode()) {
+//            R.string.mms
+//        } else {
+//            R.string.sms
+//        }
+        binding.messageHolder.threadSendMessage.setText("")
     }
 
     private fun showScheduledMessageInfo(message: Message) {
@@ -2143,26 +2144,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun setupScheduleSendUi() = binding.messageHolder.apply {
-        val textColor = getProperTextColor()
-//        scheduledMessageHolder.background.applyColorFilter(getProperPrimaryColor().darkenColor())
-//        scheduledMessageIcon.applyColorFilter(textColor)
-//        scheduledMessageButton.apply {
-//            setTextColor(textColor)
-//            setOnClickListener {
-////                launchScheduleSendDialog(scheduledDateTime)
-//            }
-//        }
-
-//        discardScheduledMessage.apply {
-//            applyColorFilter(textColor)
-//            setOnClickListener {
-//                hideScheduleSendUi()
-//                if (scheduledMessage != null) {
-//                    cancelScheduledMessageAndRefresh(scheduledMessage!!.id)
-//                    scheduledMessage = null
-//                }
-//            }
-//        }
+        //
     }
 
     private fun showScheduleMessageDialog() {
@@ -2376,8 +2358,13 @@ class ThreadActivity : SimpleActivity() {
                 getDefaultKeyboardHeight()
             }
             hideAttachmentPicker()
-        } else if (isAttachmentPickerVisible) {
+        }
+
+        if (isAttachmentPickerVisible) {
             showAttachmentPicker()
+        }
+        else {
+            hideAttachmentPicker()
         }
     }
 
@@ -2518,10 +2505,11 @@ class ThreadActivity : SimpleActivity() {
 
     private fun setupAppearanceForSecureMode(isSecure: Boolean) {
         if (isSecure) {
-            binding.threadCoordinator.setBackgroundColor(getResources().getColor(R.color.ok_thanks_secondary, applicationContext.theme))
+            binding.threadCoordinator.setBackgroundColor(resources.getColor(R.color.ok_thanks_secondary, applicationContext.theme))
+            binding.messageHolder.threadSendMessage.background = resources.getDrawable(R.drawable.shout_padlock_send, applicationContext.theme))
         }
         else {
-            binding.threadCoordinator.setBackgroundColor(getResources().getColor(R.color.ok_thanks_background, applicationContext.theme))
+            binding.threadCoordinator.setBackgroundColor(resources.getColor(R.color.ok_thanks_background, applicationContext.theme))
         }
     }
 
