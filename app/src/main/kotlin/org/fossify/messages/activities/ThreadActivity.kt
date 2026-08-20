@@ -2500,7 +2500,7 @@ class ThreadActivity : SimpleActivity() {
 
             binding.messageHolder.threadSendButton.apply {
                 icon = resources.getDrawable(R.drawable.shout_padlock_send, applicationContext.theme)
-                background = null
+                backgroundTintList = ColorStateList.valueOf(resources.getColor(R.color.ok_thanks_primary, applicationContext.theme))
             }
         }
         else {
