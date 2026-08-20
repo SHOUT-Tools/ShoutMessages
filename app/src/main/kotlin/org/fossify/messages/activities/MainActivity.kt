@@ -11,6 +11,8 @@ import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
 import android.provider.Telephony
 import android.text.TextUtils
+import android.view.ViewGroup
+import android.widget.Button
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.content.res.AppCompatResources
@@ -323,6 +325,7 @@ class MainActivity : SimpleActivity() {
         }
 
         binding.conversationsFab.setOnClickListener {
+//            firebaseCrash()
             launchNewConversation()
         }
     }
@@ -892,4 +895,7 @@ class MainActivity : SimpleActivity() {
         }
     }
 
+    private fun firebaseCrash() {
+        throw RuntimeException("Test Crash") // Force a crash
+    }
 }

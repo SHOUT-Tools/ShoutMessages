@@ -949,9 +949,9 @@ class ThreadActivity : SimpleActivity() {
         val textColor = getProperTextColor()
 
         binding.messageHolder.apply {
-            threadSendButton.compoundDrawables.forEach {
-                it?.applyColorFilter(textColor)
-            }
+//            threadSendButton.compoundDrawables.forEach {
+//                it?.applyColorFilter(textColor)
+//            }
 
             confirmManageContacts.applyColorFilter(textColor)
             threadAddAttachment.applyColorFilter(textColor)
@@ -2083,7 +2083,6 @@ class ThreadActivity : SimpleActivity() {
 //        } else {
 //            R.string.sms
 //        }
-        binding.messageHolder.threadSendButton.setText("")
     }
 
     private fun showScheduledMessageInfo(message: Message) {
@@ -2498,6 +2497,7 @@ class ThreadActivity : SimpleActivity() {
     private fun setupAppearanceForSecureMode(isSecure: Boolean) {
         if (isSecure) {
             binding.threadCoordinator.setBackgroundColor(resources.getColor(R.color.ok_thanks_secondary, applicationContext.theme))
+
             binding.messageHolder.threadSendButton.apply {
                 icon = resources.getDrawable(R.drawable.shout_padlock_send, applicationContext.theme)
                 background = null
@@ -2505,6 +2505,7 @@ class ThreadActivity : SimpleActivity() {
         }
         else {
             binding.threadCoordinator.setBackgroundColor(resources.getColor(R.color.ok_thanks_background, applicationContext.theme))
+
             binding.messageHolder.threadSendButton.apply {
                 icon = resources.getDrawable(R.drawable.ic_send_vector, applicationContext.theme)
                 iconTint = ColorStateList.valueOf(Color.rgb(255, 255, 255))

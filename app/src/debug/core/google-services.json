@@ -1,0 +1,29 @@
+{
+    "project_info": {
+        "project_number": "419278246456",
+        "project_id": "shout-messenger-debug",
+        "storage_bucket": "shout-messenger-debug.firebasestorage.app"
+    },
+    "client": [
+        {
+            "client_info": {
+                "mobilesdk_app_id": "1:419278246456:android:b4fddd2009d925cb088ccd",
+                "android_client_info": {
+                    "package_name": "tools.shout.mobile.debug"
+                }
+            },
+            "oauth_client": [],
+            "api_key": [
+                {
+                    "current_key": "AIzaSyDSO-MWYwBWOlP1V2hzXWpC_Xum5ZHSqlY"
+                }
+            ],
+            "services": {
+                "appinvite_service": {
+                    "other_platform_oauth_client": []
+                }
+            }
+        }
+    ],
+    "configuration_version": "1"
+}

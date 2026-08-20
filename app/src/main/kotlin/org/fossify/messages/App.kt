@@ -10,7 +10,5 @@ class App : FossifyApp() {
 
     override fun onCreate() {
         super.onCreate()
-        Security.removeProvider("BC")
-        Security.addProvider(BouncyCastleProvider())
     }
 }

@@ -5,6 +5,10 @@
 }
 -keep enum org.greenrobot.eventbus.ThreadMode { *; }
 
+-keep class org.bouncycastle.jcajce.provider.** { *; }
+-keep class org.bouncycastle.jce.provider.** { *; }
+-keep class com.android.org.conscrypt.** { *; }
+
 # If using Indexing
 -keep class org.greenrobot.eventbus.GeneratedIndex { *; }
 
