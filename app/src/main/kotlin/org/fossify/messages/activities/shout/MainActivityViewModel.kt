@@ -21,6 +21,7 @@ import tools.shout.mobile.models.ShoutSession
 import tools.shout.mobile.services.session.ShoutSessionUtils
 import tools.shout.mobile.utils.codec.ReassemblyUtils
 import tools.shout.mobile.utils.content.handlers.OutgoingHandshakeUtils
+import tools.shout.mobile.utils.phone.E164PhoneNumber
 import tools.shout.mobile.utils.phone.StandardizedPhoneNumberUtils
 
 class MainActivityViewModel: ViewModel() {
@@ -30,7 +31,6 @@ class MainActivityViewModel: ViewModel() {
     lateinit var sessionUtils: ShoutSessionUtils
     lateinit var reassemblyUtils: ReassemblyUtils
     lateinit var standardizedPhoneNumberUtils: StandardizedPhoneNumberUtils
-
 
 
     private val isReady = MutableLiveData<Boolean>(false)
@@ -129,5 +129,25 @@ class MainActivityViewModel: ViewModel() {
             return if (matches.isNotEmpty()) { matches[0] } else null
         }
     }
+
+    fun getSecurePhoneNumbers(): List<E164PhoneNumber> {
+        return sessions.value?.map { session ->
+            session.phoneNumber
+        } ?: emptyList()
+    }
+
+    fun getFullConversationsListIncludingSecureChats(basicConversations: List<Conversation>): List<Conversation> {
+        val securePhoneNumbers = getSecurePhoneNumbers()
+        val allConversations = mutableListOf<Conversation>()
+        basicConversations.forEach {
+            allConversations.add(it)
+            if (securePhoneNumbers.contains(standardizedPhoneNumberUtils.standardizeIntoE164(it.phoneNumber))) {
+                val secureConversation = it.copy(isSecureInstance = true)
+                allConversations.add(secureConversation)
+            }
+        }
+        return allConversations
+    }
+
 
 }

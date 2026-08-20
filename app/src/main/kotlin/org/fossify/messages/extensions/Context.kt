@@ -35,6 +35,12 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.request.RequestOptions
 import com.google.android.mms.pdu_alt.PduHeaders
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import me.leolin.shortcutbadger.ShortcutBadger
 import org.fossify.commons.extensions.areDigitsOnly
 import org.fossify.commons.extensions.getBlockedNumbers
@@ -94,6 +100,7 @@ import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
 import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.handshake.ShoutKeystore
+import tools.shout.mobile.models.ThreadId
 import tools.shout.mobile.services.content.handlers.ChatMessageUtils
 import tools.shout.mobile.services.content.handlers.IncomingHandshakeMessagesUtils
 import tools.shout.mobile.services.encryption.SecureStorageUtils
@@ -114,6 +121,8 @@ import tools.shout.mobile.utils.phone.StandardizedPhoneNumberUtils
 import tools.shout.mobile.utils.retry.MissingSegmentsUtils
 import tools.shout.mobile.utils.retry.ResendUtils
 import tools.shout.mobile.utils.sending.OutgoingTimeReleaseSmsSendUtils
+
+val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
 val Context.config: Config
     get() = Config.newInstance(applicationContext)
@@ -958,7 +967,9 @@ fun Context.removeAllArchivedConversations(callback: (() -> Unit)? = null) {
     ensureBackgroundThread {
         try {
             for (conversation in conversationsDB.getAllArchived()) {
-                deleteConversation(conversation.threadId)
+                coroutineScope.launch(Dispatchers.IO) {
+                    deleteConversation(conversation)
+                }
             }
             toast(R.string.archive_emptied_successfully)
             callback?.invoke()
@@ -969,7 +980,17 @@ fun Context.removeAllArchivedConversations(callback: (() -> Unit)? = null) {
 }
 
 
-fun Context.deleteConversation(threadId: Long, isShout: Boolean = false) {
+suspend fun Context.deleteConversation(conversation: Conversation) {
+    if (conversation.isSecureInstance) {
+        deleteAnySecureChatData(conversation)
+        return
+    }
+    else {
+        deleteConversationByThreadId(conversation.threadId, conversation)
+    }
+}
+
+fun Context.deleteConversationByThreadId(threadId: ThreadId, conversation: Conversation? = null) {
     val uri = Sms.CONTENT_URI
     val selection = "${Sms.THREAD_ID} = ?"
     val selectionArgs = arrayOf(threadId.toString())
@@ -977,22 +998,14 @@ fun Context.deleteConversation(threadId: Long, isShout: Boolean = false) {
         contentResolver.delete(uri, selection, selectionArgs)
     } catch (e: Exception) {
         showErrorToast(e)
+        return
     }
 
-    val phoneNumber = conversationsDB.getConversationWithThreadId(threadId)?.phoneNumber
     conversationsDB.deleteThreadId(threadId)
     messagesDB.deleteThreadMessages(threadId)
 
-    if (isShout) {
-        try {
-            phoneNumber?.also {
-                sessionsDb.deleteShoutSessionWithPhoneNumber(it)
-                shoutsDB.deleteShoutsFromPhoneNumber(it)
-                ShoutKeystore.clear(this, it)
-            }
-        } catch (ignore: Exception) {
-
-        }
+    conversation?.also {
+        deleteAnySecureChatData(it)
     }
 
     if (config.customNotifications.contains(threadId.toString())) {
@@ -1001,6 +1014,28 @@ fun Context.deleteConversation(threadId: Long, isShout: Boolean = false) {
     }
     if(shortcutHelper.getShortcut(threadId) != null) {
         shortcutHelper.removeShortcutForThread(threadId)
+    }
+}
+
+fun Context.deleteAnySecureChatData(conversation: Conversation) {
+    val dbContext = this
+
+    runBlocking {
+        try {
+            withContext(Dispatchers.IO) {
+                conversation.phoneNumber.also {
+                    val safePhoneNumber = this@deleteAnySecureChatData.phoneNumberUtils.standardizeIntoE164(it)
+
+                    sessionsDb.getShoutSessionWithPhoneNumber(safePhoneNumber)?.also { session ->
+                        sessionsDb.deleteShoutSessionWithPhoneNumber(safePhoneNumber)
+                        shoutsDB.deleteShoutsFromPhoneNumber(safePhoneNumber)
+                        ShoutKeystore.clear(dbContext, safePhoneNumber)
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            throw e
+        }
     }
 }
 

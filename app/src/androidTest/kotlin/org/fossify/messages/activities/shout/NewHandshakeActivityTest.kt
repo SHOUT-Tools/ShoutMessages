@@ -98,7 +98,7 @@ class NewHandshakeActivityTest {
             onView(withId(R.id.text_view_blurb)).check(matches(withText("Press the button to accept this invitation to a secure Shout chat.")))
             onView(withId(R.id.primary_button)).check(matches(withText("Accept invitation")))
             onView(withId(R.id.primary_button)).check(matches(isDisplayed()))
-            onView(withId(R.id.decline_button)).check(matches(isDisplayed()))
+            onView(withId(R.id.secondary_button)).check(matches(isDisplayed()))
         }
     }
 

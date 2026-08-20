@@ -11,6 +11,8 @@ plugins {
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.detekt)
+    alias(libs.plugins.googleServices)
+    id("com.google.firebase.crashlytics")
 }
 
 val keystorePropertiesFile: File = rootProject.file("keystore.properties")
@@ -24,6 +26,7 @@ if (keystorePropertiesFile.exists()) {
 //archivesName.set("messages-${project.property("VERSION_CODE")}")
 
 android {
+
     compileSdk = project.libs.versions.app.build.compileSDKVersion.get().toInt()
 
     defaultConfig {
@@ -184,12 +187,12 @@ dependencies {
     // Firebase
 
     // Import the Firebase BoM
+    implementation(platform("com.google.firebase:firebase-bom:34.17.0"))
+    implementation("com.google.firebase:firebase-crashlytics")
 
-    // Add the dependency for the Firebase SDK for Google Analytics
 
     implementation(libs.work.runtime)
     implementation(libs.work.runtime.ktx)
-
 
     implementation(libs.sqlcipher.android)
     implementation(libs.androidx.sqlite)

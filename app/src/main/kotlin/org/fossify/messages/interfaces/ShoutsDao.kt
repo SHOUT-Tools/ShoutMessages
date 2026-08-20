@@ -90,7 +90,7 @@ interface ShoutsDao {
     fun deleteThreadMessagesFromRecycleBin(threadId: Long)
 
     @Query("DELETE FROM shouts WHERE sender_phone_number = :phoneNumber")
-    fun deleteShoutsFromPhoneNumber(phoneNumber: String)
+    suspend fun deleteShoutsFromPhoneNumber(phoneNumber: String)
 
     @Query("DELETE FROM shouts")
     fun deleteAll()

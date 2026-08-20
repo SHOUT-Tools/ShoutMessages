@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.content.res.ColorStateList
 import android.graphics.BitmapFactory
+import android.graphics.Color
 import android.graphics.drawable.LayerDrawable
 import android.media.MediaMetadataRetriever
 import android.net.Uri
@@ -108,6 +109,7 @@ import org.fossify.commons.models.SimpleContact
 import org.fossify.commons.views.MyRecyclerView
 import org.fossify.messages.BuildConfig
 import org.fossify.messages.R
+import org.fossify.messages.activities.shout.NewHandshakeActivity
 import org.fossify.messages.activities.shout.PrepareImageActivity
 import org.fossify.messages.activities.shout.ThreadActivityViewModel
 import org.fossify.messages.adapters.AttachmentsAdapter
@@ -125,7 +127,7 @@ import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.conversationsDB
 import org.fossify.messages.extensions.shoutsDB
 import org.fossify.messages.extensions.createTemporaryThread
-import org.fossify.messages.extensions.deleteConversation
+import org.fossify.messages.extensions.deleteConversationByThreadId
 import org.fossify.messages.extensions.deleteMessage
 import org.fossify.messages.extensions.deleteScheduledMessage
 import org.fossify.messages.extensions.deleteSmsDraft
@@ -153,6 +155,9 @@ import org.fossify.messages.extensions.restoreAllMessagesFromRecycleBinForConver
 import org.fossify.messages.extensions.restoreMessageFromRecycleBin
 import org.fossify.messages.extensions.saveSmsDraft
 import org.fossify.messages.extensions.outgoingShoutUtils
+import org.fossify.messages.extensions.phoneNumberUtils
+import org.fossify.messages.extensions.sessionsDb
+import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.extensions.showWithAnimation
 import org.fossify.messages.extensions.subscriptionManagerCompat
 import org.fossify.messages.extensions.toArrayList
@@ -205,13 +210,16 @@ import java.io.InputStream
 import java.io.OutputStream
 import kotlin.getValue
 import tools.shout.mobile.Constants
-import tools.shout.mobile.Constants.EXTRA_IS_SHOUT
+import tools.shout.mobile.Constants.EXTRA_IS_SECURE
+import tools.shout.mobile.Constants.EXTRA_SESSION_ID
 import tools.shout.mobile.handshake.HandshakeEvent
+import tools.shout.mobile.models.ShoutSession
+import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.utils.phone.E164PhoneNumber
 
 
 class ThreadActivity : SimpleActivity() {
     private val MIN_DATE_TIME_DIFF_SECS = 300
-
     private val TYPE_EDIT = 14
     private val TYPE_SEND = 15
     private val TYPE_DELETE = 16
@@ -244,13 +252,22 @@ class ThreadActivity : SimpleActivity() {
     private var scheduledMessage: Message? = null
     private lateinit var scheduledDateTime: DateTime
 
-    private var isShowingShoutMessages: Boolean = true           // from the user
+    private var isShowingSecureMessages: Boolean = true           // from the user
 
     private var isAttachmentPickerVisible = false
 
     private var estimateNumMessagesForShoutText: Int = 0
 
     private var estimatedNumMessagesForShoutAttachment: Int = 0
+
+    private val isSecureChat: Boolean
+        get() = getIsSecureFromExtras()
+
+    private val e164PhoneNumber: String
+        get() = getSafePhoneNumberFromIntent()
+
+    private val nameOfChatPartner: String
+        get() = getThreadTitleFromExtra()
 
     private val estimateTotalNumMessagesForShout: Int
         get() = (estimatedNumMessagesForShoutAttachment + estimateNumMessagesForShoutText)
@@ -295,16 +312,18 @@ class ThreadActivity : SimpleActivity() {
             return
         }
 
-        if (isShoutEnabled()) {
-            viewModel.setupForShout(getPhoneNumberFromIntent(), applicationContext)
+        viewModel.setup(e164PhoneNumber, nameOfChatPartner, isSecureChat, applicationContext)
+
+        if (isSecureChat) {
             observeShoutData()
         }
 
         threadId = intent.getLongExtra(THREAD_ID, 0L)
 
-        intent.getStringExtra(THREAD_TITLE)?.let {
-            binding.threadToolbar.title = it
+        getThreadTitleFromExtra()?.let {
+            binding.threadToolbar.title = getSecureAwareTitleFromBaseTitle(it, isSecureChat)
         }
+
         isRecycleBin = intent.getBooleanExtra(IS_RECYCLE_BIN, false)
         isLaunchedFromShortcut = intent.getBooleanExtra(IS_LAUNCHED_FROM_SHORTCUT, false)
 
@@ -396,19 +415,19 @@ class ThreadActivity : SimpleActivity() {
         val archiveAvailable = config.isArchiveAvailable
         binding.threadToolbar.menu.apply {
             findItem(R.id.delete).isVisible = threadItems.isNotEmpty()
-            findItem(R.id.restore).isVisible = threadItems.isNotEmpty() && isRecycleBin
-            findItem(R.id.archive).isVisible =
-                threadItems.isNotEmpty() && conversation?.isArchived == false && !isRecycleBin && archiveAvailable
-            findItem(R.id.unarchive).isVisible =
-                threadItems.isNotEmpty() && conversation?.isArchived == true && !isRecycleBin && archiveAvailable
+//            findItem(R.id.restore).isVisible = threadItems.isNotEmpty() && isRecycleBin
+//            findItem(R.id.archive).isVisible =
+//                threadItems.isNotEmpty() && conversation?.isArchived == false && !isRecycleBin && archiveAvailable
+//            findItem(R.id.unarchive).isVisible =
+//                threadItems.isNotEmpty() && conversation?.isArchived == true && !isRecycleBin && archiveAvailable
             findItem(R.id.rename_conversation).isVisible =
                 participants.size > 1 && conversation != null && !isRecycleBin
             findItem(R.id.conversation_details).isVisible = conversation != null && !isRecycleBin
             findItem(R.id.block_number).title =
                 addLockedLabelIfNeeded(org.fossify.commons.R.string.block_number)
             findItem(R.id.block_number).isVisible = !isRecycleBin
-            findItem(R.id.dial_number).isVisible =
-                participants.size == 1 && !isSpecialNumber() && !isRecycleBin
+//            findItem(R.id.dial_number).isVisible =
+//                participants.size == 1 && !isSpecialNumber() && !isRecycleBin
             findItem(R.id.manage_people).isVisible = !isSpecialNumber() && !isRecycleBin
             findItem(R.id.mark_as_unread).isVisible = threadItems.isNotEmpty() && !isRecycleBin
 
@@ -427,15 +446,16 @@ class ThreadActivity : SimpleActivity() {
             }
 
             when (menuItem.itemId) {
+                R.id.begin_secure_chat -> launchSecureChat()
                 R.id.block_number -> tryBlocking()
                 R.id.delete -> askConfirmDelete()
-                R.id.restore -> askConfirmRestoreAll()
-                R.id.archive -> archiveConversation()
-                R.id.unarchive -> unarchiveConversation()
+//                R.id.restore -> askConfirmRestoreAll()
+//                R.id.archive -> archiveConversation()
+//                R.id.unarchive -> unarchiveConversation()
                 R.id.rename_conversation -> renameConversation()
                 R.id.conversation_details -> launchConversationDetails(threadId)
                 R.id.add_number_to_contact -> addNumberToContact()
-                R.id.dial_number -> dialNumber()
+//                R.id.dial_number -> dialNumber()
                 R.id.manage_people -> managePeople()
                 R.id.mark_as_unread -> markAsUnread()
                 else -> return@setOnMenuItemClickListener false
@@ -445,7 +465,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     fun enableOrDisableShoutUIFeatures() {
-        if (isShoutEnabled()) {
+        if (isSecureChat) {
             enableShout()
         }
         else {
@@ -475,24 +495,43 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-    private fun isShoutEnabled(): Boolean {
-        return intent.getBooleanExtra(EXTRA_IS_SHOUT, false)
+    private fun getThreadTitleFromExtra(): String {
+        return intent.getStringExtra(THREAD_TITLE)!!
+    }
+
+    private fun getSecureAwareTitleFromBaseTitle(baseTitle: String, isSecure: Boolean): String? {
+        return if (isSecure) {
+            "❤$baseTitle"
+        } else {
+            "$baseTitle"
+        }
+
+    }
+
+    private fun getIsSecureFromExtras(): Boolean {
+        return intent.getBooleanExtra(EXTRA_IS_SECURE, false)
     }
 
     private fun shouldUserSendAsShout(): Boolean {
-        return isShoutEnabled()
+        return isSecureChat
 //            && binding.messageHolder.checkboxSendAsShout.isChecked
     }
+    
     fun enableShout() {
+        setupAppearanceForSecureMode(true)
+
         binding.allMessagesToggle.setOnCheckedChangeListener { _, isChecked ->
-            isShowingShoutMessages = isChecked
+            isShowingSecureMessages = isChecked
             setupAdapter() //
         }
     }
 
     fun disableShout() {
-        isShowingShoutMessages = false
+        setupAppearanceForSecureMode(false)
+
+        isShowingSecureMessages = false
         binding.switchContainer.visibility = View.GONE
+
         setupAdapter()
     }
 
@@ -674,7 +713,8 @@ class ThreadActivity : SimpleActivity() {
                 recyclerView = binding.threadMessagesList,
                 itemClick = { handleItemClick(it) },
                 isRecycleBin = isRecycleBin,
-                isShout = isShowingShoutMessages,
+                isSecure = getIsSecureFromExtras(),
+                shouldShowSecureMessages = isShowingSecureMessages,
                 deleteMessages = { messages, toRecycleBin, fromRecycleBin ->
                     deleteMessages(
                         messages,
@@ -909,10 +949,9 @@ class ThreadActivity : SimpleActivity() {
         val textColor = getProperTextColor()
 
         binding.messageHolder.apply {
-            threadSendMessage.setTextColor(textColor)
-            threadSendMessage.compoundDrawables.forEach {
-                it?.applyColorFilter(textColor)
-            }
+//            threadSendButton.compoundDrawables.forEach {
+//                it?.applyColorFilter(textColor)
+//            }
 
             confirmManageContacts.applyColorFilter(textColor)
             threadAddAttachment.applyColorFilter(textColor)
@@ -924,18 +963,18 @@ class ThreadActivity : SimpleActivity() {
             threadCharacterCounter.setTextSize(TypedValue.COMPLEX_UNIT_PX, getTextSize())
 
             threadTypeMessage.setTextSize(TypedValue.COMPLEX_UNIT_PX, getTextSize())
-            threadSendMessage.setOnClickListener {
+            threadSendButton.setOnClickListener {
                 sendMessage()
             }
 
-            threadSendMessage.setOnLongClickListener {
+            threadSendButton.setOnLongClickListener {
                 if (!isScheduledMessage) {
                     launchScheduleSendDialog()
                 }
                 true
             }
 
-            threadSendMessage.isClickable = false
+            threadSendButton.isClickable = false
             threadTypeMessage.onTextChangeListener {
                 messageToResend = null
                 checkSendMessageAvailability()
@@ -997,6 +1036,7 @@ class ThreadActivity : SimpleActivity() {
             threadAddAttachment.setOnClickListener {
                 if (attachmentPickerHolder.isVisible()) {
                     isAttachmentPickerVisible = false
+                    showOrHideAttachmentPicker()
                     WindowCompat.getInsetsController(window, threadTypeMessage)
                         .show(WindowInsetsCompat.Type.ime())
                 } else {
@@ -1249,7 +1289,9 @@ class ThreadActivity : SimpleActivity() {
                 if (isRecycleBin) {
                     emptyMessagesRecycleBinForConversation(threadId)
                 } else {
-                    deleteConversation(threadId)
+                    lifecycleScope.launch(Dispatchers.IO) {
+                        deleteConversationByThreadId(threadId)
+                    }
                 }
                 runOnUiThread {
                     refreshMessages()
@@ -1385,6 +1427,10 @@ class ThreadActivity : SimpleActivity() {
     @SuppressLint("MissingPermission")
     private fun getThreadItems(): ArrayList<ThreadItem> {
         val items = ArrayList<ThreadItem>()
+        if (isSecureChat) {
+            items.add(ThreadItem.ThreadSecureHeader(generateRandomId()))
+        }
+
         if (isFinishing) {
             return items
         }
@@ -1400,9 +1446,10 @@ class ThreadActivity : SimpleActivity() {
         var prevSIMId = -2
         var hadUnreadItems = false
 
-        val messagesReadyForRecyclerView = if (isShowingShoutMessages) {
+        val messagesReadyForRecyclerView = if (isShowingSecureMessages) {
             viewModel.shouts.value.sortedBy{ it.date }.map { it.toMessage() }
         } else messages
+
 
         val cnt = messagesReadyForRecyclerView.size
 
@@ -1432,7 +1479,7 @@ class ThreadActivity : SimpleActivity() {
             if (!message.read) {
                 hadUnreadItems = true
                 ensureBackgroundThread {
-                    if (!isShowingShoutMessages) {
+                    if (!isShowingSecureMessages) {
                         markMessageRead(message.id, message.isMMS)
                     }
                     else {
@@ -1656,13 +1703,17 @@ class ThreadActivity : SimpleActivity() {
     private fun checkSendMessageAvailability() {
         binding.messageHolder.apply {
             if (threadTypeMessage.text!!.isNotEmpty() || (getAttachmentSelections().isNotEmpty() && !getAttachmentSelections().any { it.isPending })) {
-                threadSendMessage.isEnabled = true
-                threadSendMessage.isClickable = true
-                threadSendMessage.alpha = 0.9f
+                threadSendButton.apply {
+                    isEnabled = true
+                    isClickable = true
+                    alpha = 0.9f
+                }
             } else {
-                threadSendMessage.isEnabled = false
-                threadSendMessage.isClickable = false
-                threadSendMessage.alpha = 0.4f
+                threadSendButton.apply {
+                    isEnabled = false
+                    isClickable = false
+                    alpha = 0.4f
+                }
             }
         }
 
@@ -1893,8 +1944,12 @@ class ThreadActivity : SimpleActivity() {
         updateMessageType()
     }
 
-    private fun getPhoneNumberFromIntent(): String {
-        return intent.getStringExtra(EXTRA_PHONE_NUMBER)!!
+    private fun getSafePhoneNumberFromIntent(): E164PhoneNumber {
+        val rawPhone = intent.getStringExtra(EXTRA_PHONE_NUMBER)
+
+        require(rawPhone != null) { "Could not find phone number for thread." }
+
+        return phoneNumberUtils.standardizeIntoE164(rawPhone)
     }
 
     private fun getPhoneNumbersFromIntent(): ArrayList<String> {
@@ -2022,13 +2077,12 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun updateMessageType() {
-        val text = binding.messageHolder.threadTypeMessage.text.toString()
-        val stringId = if (isMmsMessage(text) && !isSendShoutMode()) {
-            R.string.mms
-        } else {
-            R.string.sms
-        }
-        binding.messageHolder.threadSendMessage.setText(stringId)
+//        val text = binding.messageHolder.threadTypeMessage.text.toString()
+//        val stringId = if (isMmsMessage(text) && !isSendShoutMode()) {
+//            R.string.mms
+//        } else {
+//            R.string.sms
+//        }
     }
 
     private fun showScheduledMessageInfo(message: Message) {
@@ -2093,31 +2147,12 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun setupScheduleSendUi() = binding.messageHolder.apply {
-        val textColor = getProperTextColor()
-//        scheduledMessageHolder.background.applyColorFilter(getProperPrimaryColor().darkenColor())
-//        scheduledMessageIcon.applyColorFilter(textColor)
-//        scheduledMessageButton.apply {
-//            setTextColor(textColor)
-//            setOnClickListener {
-////                launchScheduleSendDialog(scheduledDateTime)
-//            }
-//        }
-
-//        discardScheduledMessage.apply {
-//            applyColorFilter(textColor)
-//            setOnClickListener {
-//                hideScheduleSendUi()
-//                if (scheduledMessage != null) {
-//                    cancelScheduledMessageAndRefresh(scheduledMessage!!.id)
-//                    scheduledMessage = null
-//                }
-//            }
-//        }
+        //
     }
 
     private fun showScheduleMessageDialog() {
         isScheduledMessage = true
-        updateSendButtonDrawable()
+//        updateSendButtonDrawable()
 //        binding.messageHolder.scheduledMessageHolder.beVisible()
 
         val dateTime = scheduledDateTime
@@ -2126,22 +2161,10 @@ class ThreadActivity : SimpleActivity() {
 
     private fun hideScheduleSendUi() {
         isScheduledMessage = false
-        updateSendButtonDrawable()
+//        updateSendButtonDrawable()
     }
 
-    private fun updateSendButtonDrawable() {
-        val drawableResId = if (isScheduledMessage) {
-            R.drawable.ic_schedule_send_vector
-        } else {
-            R.drawable.ic_send_vector
-        }
-        ResourcesCompat.getDrawable(resources, drawableResId, theme)?.apply {
-            applyColorFilter(getProperTextColor())
-            binding.messageHolder.threadSendMessage.setCompoundDrawablesWithIntrinsicBounds(
-                null, this, null, null
-            )
-        }
-    }
+
 
     private fun buildScheduledMessage(text: String, subscriptionId: Int, messageId: Long): Message {
         val threadId = if (messages.isEmpty()) messageId else threadId
@@ -2326,8 +2349,13 @@ class ThreadActivity : SimpleActivity() {
                 getDefaultKeyboardHeight()
             }
             hideAttachmentPicker()
-        } else if (isAttachmentPickerVisible) {
+        }
+
+        if (isAttachmentPickerVisible) {
             showAttachmentPicker()
+        }
+        else {
+            hideAttachmentPicker()
         }
     }
 
@@ -2356,10 +2384,8 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun isSendShoutMode(): Boolean {
-        if (!isShoutEnabled()) { return false }
-        return true
+        return isSecureChat
     }
-
 
     private fun handleInvalidationOfSession() {
         finish()
@@ -2416,6 +2442,74 @@ class ThreadActivity : SimpleActivity() {
                 barsAndKeyboard.bottom
             )
             insets
+        }
+    }
+
+    // region SEGUE TO SECURE CHAT
+
+    private fun launchSecureChat() {
+
+        lifecycleScope.launch(Dispatchers.IO) {
+            val safePhoneNumber = getSafePhoneNumberFromIntent()
+            val preexistingSession = sessionsDb.getShoutSessionWithPhoneNumber(safePhoneNumber)
+
+            if (preexistingSession != null) {
+                returnToPreexistingSession(preexistingSession)
+            }
+            else {
+                val newSessionId = shoutSessionUtils.establishWithContact(true, safePhoneNumber) ?: throw Error("Could not create new session ID for invitation")
+                val title = viewModel.name
+                launchNewShoutSessionActivity(newSessionId, safePhoneNumber, title)
+            }
+        }
+    }
+
+   private fun launchNewShoutSessionActivity(sessionId: ShoutSessionId, phoneNumber: String, name: String? = null) {
+        require(phoneNumber != null) { "Could not find phone number when launching Shout activity "}
+
+        val newIntent = Intent(this, NewHandshakeActivity::class.java).apply {
+            putExtra(EXTRA_PHONE_NUMBER, phoneNumber)
+            putExtra(EXTRA_SESSION_ID, sessionId)
+            putExtra(THREAD_TITLE, name)
+        }
+        startActivity(newIntent)
+    }
+
+    private fun returnToPreexistingSession(oldSession: ShoutSession) {
+        if (!oldSession.isVerified) {
+            launchNewShoutSessionActivity(oldSession.id!!, oldSession.phoneNumber)
+        }
+        else {
+//            launchChatActivity(oldSession.phoneNumber, name, oldSession)
+        }
+    }
+
+//    private fun askToReplaceSession(session: ShoutSession, name: String) {
+//        val dialog = RestartSessionWarningFragment()
+//        dialog.name = name
+//        dialog.sessionId = session.id ?: throw Error("Could not get session ID")
+//        dialog.buttonAction = ::proceedWithRestart
+//        dialog.show(supportFragmentManager, "INVALIDATE")
+//    }
+
+    // endregion
+
+    private fun setupAppearanceForSecureMode(isSecure: Boolean) {
+        if (isSecure) {
+            binding.threadCoordinator.setBackgroundColor(resources.getColor(R.color.ok_thanks_secondary, applicationContext.theme))
+
+            binding.messageHolder.threadSendButton.apply {
+                icon = resources.getDrawable(R.drawable.shout_padlock_send, applicationContext.theme)
+                backgroundTintList = ColorStateList.valueOf(resources.getColor(R.color.ok_thanks_primary, applicationContext.theme))
+            }
+        }
+        else {
+            binding.threadCoordinator.setBackgroundColor(resources.getColor(R.color.ok_thanks_background, applicationContext.theme))
+
+            binding.messageHolder.threadSendButton.apply {
+                icon = resources.getDrawable(R.drawable.ic_send_vector, applicationContext.theme)
+                iconTint = ColorStateList.valueOf(Color.rgb(255, 255, 255))
+            }
         }
     }
 

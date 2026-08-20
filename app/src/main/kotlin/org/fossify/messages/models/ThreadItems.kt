@@ -15,5 +15,5 @@ sealed class ThreadItem {
 
     data class ThreadOutgoingProgress(val id: Int, val numPartsSent: Int, val numPartsTotal: Int): ThreadItem()
     data class ThreadIncomingProgress(val id: Int, val numPartsReceived: Int, val numPartsTotal: Int?): ThreadItem()
-
+    data class ThreadSecureHeader(val id: Long): ThreadItem()
 }

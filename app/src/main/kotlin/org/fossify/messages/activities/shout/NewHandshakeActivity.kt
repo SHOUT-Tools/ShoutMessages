@@ -2,6 +2,7 @@ package org.fossify.messages.activities.shout
 
 import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.view.Menu
@@ -10,9 +11,10 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.appcompat.widget.PopupMenu
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
@@ -46,6 +48,7 @@ import tools.shout.mobile.handshake.HandshakeEvent
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
+import tools.shout.mobile.Constants.EXTRA_IS_SECURE
 import kotlin.getValue
 
 
@@ -59,6 +62,7 @@ class NewHandshakeActivity : SimpleActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         isMaterialActivity = true
+        showTransparentTop = true
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
         temporaryFixForEdges(binding)
@@ -66,7 +70,7 @@ class NewHandshakeActivity : SimpleActivity() {
 
         updateMaterialActivityViews(
             mainCoordinatorLayout = binding.newShoutRelationshipCoordinator,
-            nestedView = binding.newSessionHolder,
+            nestedView = binding.mainLayoutHolder,
             useTransparentNavigation = true,
             useTopSearchMenu = false
         )
@@ -76,11 +80,7 @@ class NewHandshakeActivity : SimpleActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect { state ->
-                    if (state.isVerifying && !state.hasFailedVerification) {
-                        setupVerificationUI()
-                    } else {
-                        setupHandshakeUI(state)
-                    }
+                    setupUI(state)
                 }
             }
         }
@@ -94,27 +94,18 @@ class NewHandshakeActivity : SimpleActivity() {
 
         val verificationCodeObserver = Observer<String?> { newVerificationCode ->
             newVerificationCode?.also {
-                binding.textViewVerificationCode.text = newVerificationCode
+                showVerificationCode(newVerificationCode)
             }
         }
         viewModel.verificationCode.observe(this, verificationCodeObserver)
-
-        binding.theyMatchButton.setOnClickListener {
-            onClickTheyMatch()
-        }
-
-        binding.theyDontMatchButton.setOnClickListener {
-            onClickMismatch()
-        }
 
         setupBackButton()
     }
 
     private fun hideUI() {
         binding.apply {
-            newSessionHolder.visibility = View.GONE
-            verificationHolder.visibility = View.GONE
-            updateHolder.visibility = View.GONE
+            mainLayoutHolder.visibility = View.GONE
+            updatesHolder.visibility = View.GONE
         }
     }
 
@@ -132,10 +123,38 @@ class NewHandshakeActivity : SimpleActivity() {
 
     override fun onResume() {
         super.onResume()
-        setupToolbar(binding.newShoutRelationshipToolbar, NavigationIcon.Arrow)
+        setupToolbar(binding.newShoutSessionToolbar, NavigationIcon.Arrow)
+        setupToolbarColors()
 
-        binding.newShoutRelationshipToolbar.setNavigationOnClickListener {
+        binding.newShoutSessionToolbar.setNavigationOnClickListener {
             onBackPressedDispatcher.onBackPressed()
+        }
+    }
+
+    // Overrides theme settings in Fossify superclass
+    private fun setupToolbarColors() {
+        binding.newShoutSessionToolbar.apply {
+            setBackgroundColor(android.graphics.Color.TRANSPARENT)
+            setTitleTextColor(android.graphics.Color.BLACK)
+            setSubtitleTextColor(android.graphics.Color.BLACK)
+
+            val backIcon =
+                ContextCompat.getDrawable(context, org.fossify.commons.R.drawable.ic_arrow_left_vector) // or R.drawable.ic_arrow_back / abc_ic_ab_back_material
+            backIcon?.let { icon ->
+                val wrappedIcon = DrawableCompat.wrap(icon).mutate()
+                DrawableCompat.setTint(wrappedIcon, Color.BLACK)
+                navigationIcon = wrappedIcon
+            }
+
+            overflowIcon?.let { icon ->
+                val wrappedIcon = DrawableCompat.wrap(icon).mutate()
+                DrawableCompat.setTint(wrappedIcon, android.graphics.Color.BLACK)
+                overflowIcon = wrappedIcon
+            }
+
+            setNavigationOnClickListener {
+                onBackPressedDispatcher.onBackPressed()
+            }
         }
     }
 
@@ -149,26 +168,30 @@ class NewHandshakeActivity : SimpleActivity() {
         return super.onOptionsItemSelected(item)
     }
 
-    private fun setupHandshakeUI(state: HandshakeUiState) {
+    private fun setupUI(state: HandshakeUiState) {
         state.apply {
-            val proceedButtonText = if (state.hasFailedVerification) {
-                "Okay"
-            }
-            else if (isInvitingParty) {
-                "Send invitation"
-            } else {
-                "Accept invitation"
-            }
             binding.apply {
-                newSessionHolder.visibility = View.VISIBLE
-
-                primaryButton.text = proceedButtonText
+                mainLayoutHolder.visibility = View.VISIBLE
                 textViewHeadline.text = headline
                 textViewBlurb.text = blurb
                 progressBar.progress = progress
 
-                buttonAction?.also { buttonAction ->
+                primaryButtonLabel?.also {
+                    primaryButton.text = it
+                }
+
+                secondaryButtonLabel?.also {
+                    secondaryButton.text = it
+                }
+
+                primaryButtonAction?.also { buttonAction ->
                     primaryButton.setOnClickListener {
+                        buttonAction(applicationContext)
+                    }
+                }
+
+                secondaryButtonAction?.also { buttonAction ->
+                    secondaryButton.setOnClickListener {
                         buttonAction(applicationContext)
                     }
                 }
@@ -179,17 +202,22 @@ class NewHandshakeActivity : SimpleActivity() {
                     primaryButton.visibility = View.INVISIBLE
                 }
 
-                if (declineButtonIsVisible) {
-                    declineButton.visibility = View.VISIBLE
+                if (secondaryButtonIsVisible) {
+                    secondaryButton.visibility = View.VISIBLE
                 } else {
-                    declineButton.visibility = View.INVISIBLE
+                    secondaryButton.visibility = View.INVISIBLE
+                }
+
+                if (verificationCodeIsVisible) {
+                    textViewVerificationCode.visibility = View.VISIBLE
+                    imageViewStepIcon.visibility = View.GONE
                 }
 
                 if (hasFailedVerification) {
                     setupFailedVerificationUI()
                 }
 
-                declineButton.setOnClickListener {
+                secondaryButton.setOnClickListener {
                     viewModel.deleteSession {
                         back()
                     }
@@ -200,9 +228,8 @@ class NewHandshakeActivity : SimpleActivity() {
 
     private fun setupFailedVerificationUI() {
         binding.apply {
-            newShoutRelationshipToolbar.visibility = View.INVISIBLE
-            verificationHolder.visibility = View.GONE
-            textViewMoneyWarning.visibility = View.INVISIBLE
+            newShoutSessionToolbar.visibility = View.INVISIBLE
+//            textViewMoneyWarning.visibility = View.INVISIBLE
             primaryButton.text = "Okay"
             primaryButton.setOnClickListener {
                 viewModel.deleteSession {
@@ -210,28 +237,6 @@ class NewHandshakeActivity : SimpleActivity() {
                 }
             }
         }
-    }
-
-    private fun setupVerificationUI() {
-        binding.apply {
-            newSessionHolder.visibility = View.GONE
-
-            verificationHolder.visibility = View.VISIBLE
-            textViewVerificationCode.visibility = View.VISIBLE
-            updateHolder.visibility = View.VISIBLE
-
-            textViewVerificationCode.isVisible = true
-        }
-    }
-
-    private fun onClickTheyMatch() {
-        viewModel.updateSessionWithVerification()
-        viewModel.startRatchet(applicationContext)
-    }
-
-
-    private fun onClickMismatch() {
-        viewModel.updateSessionAsHavingFailedVerification()
     }
 
     fun setupExtras() {
@@ -295,7 +300,8 @@ class NewHandshakeActivity : SimpleActivity() {
             putExtra(THREAD_NUMBER, number)
             putExtra(EXTRA_PHONE_NUMBER, viewModel.phoneNumber)
             putExtra(EXTRA_SESSION_ID, viewModel.sessionId)
-            putExtra(EXTRA_IS_SHOUT, true)
+            putExtra(EXTRA_IS_SECURE, true)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT)
 
             if (intent.action == Intent.ACTION_SEND && intent.extras?.containsKey(Intent.EXTRA_STREAM) == true) {
                 val uri = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
@@ -307,8 +313,8 @@ class NewHandshakeActivity : SimpleActivity() {
                 val uris = intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)
                 putExtra(THREAD_ATTACHMENT_URIS, uris)
             }
-            finish()
             startActivity(this)
+            finish()
         }
     }
 
@@ -331,6 +337,10 @@ class NewHandshakeActivity : SimpleActivity() {
                 return
             }
         }
+    }
+
+    private fun showVerificationCode(code: String) {
+        binding.textViewVerificationCode.text = code
     }
 
     fun back() {

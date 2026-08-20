@@ -3,6 +3,8 @@ package org.fossify.messages.adapters
 import android.content.Intent
 import android.text.TextUtils
 import android.view.Menu
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.commons.dialogs.FeatureLockedDialog
 import org.fossify.commons.extensions.addBlockedNumber
@@ -18,6 +20,7 @@ import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.dialogs.RenameConversationDialog
 import org.fossify.messages.extensions.config
+import org.fossify.messages.extensions.coroutineScope
 import org.fossify.messages.extensions.deleteConversation
 import org.fossify.messages.extensions.dialNumber
 import org.fossify.messages.extensions.launchConversationDetails
@@ -34,9 +37,8 @@ class ConversationsAdapter(
     recyclerView: MyRecyclerView,
     onRefresh: () -> Unit,
     itemClick: (Conversation) -> Unit,
-    val isInShoutMode: () -> Boolean,
     getShoutSnippetForConversation: (Conversation) -> String?
-) : BaseConversationsAdapter(activity, recyclerView, onRefresh, itemClick, isInShoutMode, getShoutSnippetForConversation) {
+) : BaseConversationsAdapter(activity, recyclerView, onRefresh, itemClick, getShoutSnippetForConversation) {
     override fun getActionMenuId() = R.menu.cab_conversations
 
     override fun prepareActionMode(menu: Menu) {
@@ -210,7 +212,9 @@ class ConversationsAdapter(
         val conversationsToRemove =
             currentList.filter { selectedKeys.contains(it.hashCode()) } as ArrayList<Conversation>
         conversationsToRemove.forEach {
-            activity.deleteConversation(it.threadId, isInShoutMode())
+            coroutineScope.launch(Dispatchers.IO) {
+                activity.deleteConversation(it)
+            }
             activity.notificationManager.cancel(it.threadId.hashCode())
         }
 

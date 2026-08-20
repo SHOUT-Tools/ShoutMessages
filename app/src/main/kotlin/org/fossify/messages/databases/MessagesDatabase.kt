@@ -53,8 +53,8 @@ import tools.shout.mobile.utils.encryption.DataProtectionUtils
         ShoutKeystore::class,
         RatchetsStates::class,
     ],
-    version = 5
-//    autoMigrations = [AutoMigration(1, 2)]
+    version = 6
+
 )
 @TypeConverters(Converters::class, DataProtectionUtils::class)
 
@@ -109,7 +109,7 @@ abstract class MessagesDatabase : RoomDatabase() {
                         )
                             .openHelperFactory(SupportOpenHelperFactory(rawBytes))
                             .addTypeConverter(DataProtectionUtils(context))
-                            .fallbackToDestructiveMigration(false)
+                            .fallbackToDestructiveMigration(true)
                             .build()
                     }
                 }

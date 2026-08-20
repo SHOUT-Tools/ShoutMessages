@@ -15,7 +15,6 @@ import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.helpers.THREAD_TITLE
-import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.Conversation
 import tools.shout.mobile.Constants.EXTRA_IS_INVITING_PARTY
 import tools.shout.mobile.Constants.EXTRA_SESSION_ID
@@ -71,6 +70,13 @@ class ShoutSessionUtils(val context: Context) {
         sessionsDb.update(latest)
     }
 
+    suspend fun updateSessionAsHasShout(sessionId: ShoutSessionId) {
+        val latest = sessionsDb.getShoutSession(sessionId) ?: throw Error("Could not retrieve session to confirm")
+        sessionsDb.update(latest.copy(
+            localUserHasConfirmedPartnerNeedsShout = true
+        ))
+    }
+
     suspend fun updateSessionAsFailedVerification(sessionId: ShoutSessionId) {
         val latest = sessionsDb.getShoutSession(sessionId) ?: throw Error("Could not retrieve session to verify")
         latest.failedVerification = true
@@ -115,7 +121,7 @@ class ShoutSessionUtils(val context: Context) {
                 clearOldSession(preexistingSession)
                 establishWithContact(isInviter, phoneNumber, invitationHash)
                 invalidateEarlierSession(it)
-            } ?: throw Error("Tried to clear old session but couldn't find an ID for it to work with.")
+            } ?: throw Exception("Tried to clear old session but couldn't find an ID for it to work with.")
         }
 
         var newSessionId: ShoutSessionId? = null
@@ -142,8 +148,6 @@ class ShoutSessionUtils(val context: Context) {
             context.keyAgreementUtils.issueAndStashKeys(newSessionId, phoneNumber)
             return@withContext (newSessionId)
         }
-
-        refreshMessages()
 
         return newSessionId
     }

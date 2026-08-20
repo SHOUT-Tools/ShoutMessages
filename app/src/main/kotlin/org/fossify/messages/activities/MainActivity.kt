@@ -11,6 +11,8 @@ import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
 import android.provider.Telephony
 import android.text.TextUtils
+import android.view.ViewGroup
+import android.widget.Button
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.content.res.AppCompatResources
@@ -44,7 +46,6 @@ import org.fossify.commons.extensions.getProperPrimaryColor
 import org.fossify.commons.extensions.getProperTextColor
 import org.fossify.commons.extensions.hideKeyboard
 import org.fossify.commons.extensions.navigationBarHeight
-import org.fossify.commons.extensions.onTabSelectionChanged
 import org.fossify.commons.extensions.openNotificationSettings
 import org.fossify.commons.extensions.toast
 import org.fossify.commons.extensions.underlineText
@@ -93,13 +94,13 @@ import org.fossify.messages.models.SearchResult
 import tools.shout.mobile.Constants.EXTRA_IS_SHOUT
 import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.dialogs.BottomSheetSmsDefault
-import tools.shout.mobile.models.ShoutSession
 import tools.shout.mobile.services.session.ShoutSessionUtils
 import tools.shout.mobile.utils.events.EventUtils
 import tools.shout.mobile.utils.phone.StandardizedPhoneNumberUtils
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
+import tools.shout.mobile.Constants.EXTRA_IS_SECURE
 import java.io.IOException
 import java.io.OutputStream
 
@@ -121,7 +122,6 @@ class MainActivity : SimpleActivity() {
     private var bottomSheetSettingSmsDefault: BottomSheetSmsDefault? = null
 
     val shoutTabPosition = 0
-    val isShoutTab: Boolean get() = binding.tabLayout.selectedTabPosition == shoutTabPosition
 
     val RESULT_CODE_SAVE_LOG = 1
 
@@ -164,9 +164,6 @@ class MainActivity : SimpleActivity() {
 
         checkForDefaultSMSRole()
 
-//        clearAllMessagesIfNeeded {
-//        }
-
         if (checkAppSideloading()) {
             return
         }
@@ -185,8 +182,6 @@ class MainActivity : SimpleActivity() {
             toolbarNavigationIcon = NavigationIcon.Arrow,
             statusBarColor = getProperBackgroundColor()
         )
-
-        setupTabSwitching()
 
         initMessenger()
 
@@ -233,18 +228,6 @@ class MainActivity : SimpleActivity() {
         } else {
             appLockManager.lock()
             super.onBackPressed()
-        }
-    }
-
-    private fun setupTabSwitching() {
-        binding.tabLayout.onTabSelectionChanged { selectedTab ->
-            setupNoConversationsPlaceholder(selectedTab.position)
-
-            if (selectedTab.position == shoutTabPosition) {
-                viewModel.enterShoutMode()
-            } else {
-                viewModel.enterVanillaSMSMode()
-            }
         }
     }
 
@@ -340,6 +323,7 @@ class MainActivity : SimpleActivity() {
         }
 
         binding.conversationsFab.setOnClickListener {
+//            firebaseCrash()
             launchNewConversation()
         }
     }
@@ -421,8 +405,6 @@ class MainActivity : SimpleActivity() {
                     )
                 }
                 if (conv != null) {
-                    // FIXME: Scheduled message date is being reset here. Conversations with
-                    //  scheduled messages will have their original date.
                     insertOrUpdateConversation(conv)
                 }
             }
@@ -457,7 +439,6 @@ class MainActivity : SimpleActivity() {
                 recyclerView = binding.conversationsList,
                 onRefresh = { notifyDatasetChanged() },
                 itemClick = { handleConversationClick(it) },
-                isInShoutMode = { viewModel.shouldShowShouts },
                 getShoutSnippetForConversation = { conversation -> viewModel.getShoutSnippetForConversation(conversation) }
             )
 
@@ -474,10 +455,9 @@ class MainActivity : SimpleActivity() {
         conversations: ArrayList<Conversation>,
         cached: Boolean = false,
     ) {
-        val sessions = viewModel.getSessions()
-        val filtered = filterConversationsForOnesWithShoutSessions(conversations, sessions)
+        val conversationsIncludingSecureChats = viewModel.getFullConversationsListIncludingSecureChats(conversations)
 
-        val sortedConversations = filtered
+        val sortedConversations = conversationsIncludingSecureChats
             .sortedWith(
                 compareByDescending<Conversation> {
                     config.pinnedConversations.contains(it.threadId.toString())
@@ -550,15 +530,15 @@ class MainActivity : SimpleActivity() {
         val conversation = any as Conversation
 
         lifecycleScope.launch(Dispatchers.IO) {
-            if (isShoutTab) {
-                handleShoutConversationClick(conversation)
+            if (conversation.isSecureInstance) {
+                handleSecureConversationClick(conversation)
             } else {
-                handleVanillaConversationClick(conversation)
+                handleBasicConversationClick(conversation)
             }
         }
     }
 
-    private suspend fun handleShoutConversationClick(conversation: Conversation) {
+    private fun handleSecureConversationClick(conversation: Conversation) {
         val session =
             viewModel.getShoutSessionForPhoneNumber(conversation.phoneNumber) ?: throw Error("Could not find shout session for conversation on main screen")
         if (session.isStillInHandshake) {
@@ -568,28 +548,29 @@ class MainActivity : SimpleActivity() {
         }
     }
 
-    private suspend fun handleVanillaConversationClick(conversation: Conversation) {
+    private fun handleBasicConversationClick(conversation: Conversation) {
         startChat(conversation)
     }
 
-    private suspend fun startChat(conversation: Conversation) {
+    private fun startChat(conversation: Conversation) {
+        require(conversation.phoneNumber != null) { throw Exception("No phone number available for chat.") }
+
         Intent(this, ThreadActivity::class.java).apply {
             putExtra(THREAD_ID, conversation.threadId)
             putExtra(THREAD_TITLE, conversation.title)
             putExtra(EXTRA_PHONE_NUMBER, conversation.phoneNumber)
-            if (viewModel.shouldShowShouts) {
-                putExtra(EXTRA_IS_SHOUT, true)
-            }
+            putExtra(EXTRA_IS_SECURE, conversation.isSecureInstance)
             startActivity(this)
         }
     }
 
     private fun launchNewConversation() {
         hideKeyboard()
+
         Intent(this, NewConversationActivity::class.java).apply {
-            putExtra(EXTRA_IS_SHOUT, (binding.tabLayout.selectedTabPosition == 0))
             startActivity(this)
         }
+
     }
 
     @SuppressLint("NewApi")
@@ -791,25 +772,6 @@ class MainActivity : SimpleActivity() {
         }
     }
 
-    // MARK: Shout features
-
-    private fun filterConversationsForOnesWithShoutSessions(conversations: ArrayList<Conversation>, sessions: List<ShoutSession>): List<Conversation> {
-        return if (isShoutTab) {
-            conversations.filter {
-                val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeIntoE164(it.phoneNumber)
-                getShoutPhoneNumbers(sessions).contains(standardizedPhoneNumber)
-            } as ArrayList<Conversation>
-        } else {
-            conversations
-        }
-    }
-
-    private fun getShoutPhoneNumbers(sessions: List<ShoutSession>): List<String> {
-        return sessions.map { session ->
-            session.phoneNumber
-        }
-    }
-
     private fun checkForDefaultSMSRole() {
         if (isQPlus()) {
             val roleManager = getSystemService(RoleManager::class.java) ?: throw Error("No RoleManager available")
@@ -854,6 +816,7 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun onFinishedSettingDefaultSMS() {
+        askPermissions()
         initMessenger()
     }
 
@@ -930,4 +893,7 @@ class MainActivity : SimpleActivity() {
         }
     }
 
+    private fun firebaseCrash() {
+        throw RuntimeException("Test Crash") // Force a crash
+    }
 }

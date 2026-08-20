@@ -288,7 +288,7 @@ class HandshakeUITests() {
             .check(ViewAssertions.matches(ViewMatchers.isClickable()))
             .perform(ViewActions.replaceText(message), ViewActions.closeSoftKeyboard())
 
-        Espresso.onView(ViewMatchers.withId(R.id.thread_send_message))
+        Espresso.onView(ViewMatchers.withId(R.id.thread_send_button_normal))
             .check(ViewAssertions.matches(ViewMatchers.isClickable()))
             .perform(ViewActions.click())
 

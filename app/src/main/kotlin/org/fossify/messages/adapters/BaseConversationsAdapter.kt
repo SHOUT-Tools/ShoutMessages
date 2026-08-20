@@ -24,6 +24,7 @@ import org.fossify.messages.databinding.ItemConversationBinding
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.getAllDrafts
 import org.fossify.messages.models.Conversation
+import tools.shout.mobile.utils.phone.E164PhoneNumber
 
 @Suppress("LeakingThis")
 abstract class BaseConversationsAdapter(
@@ -31,7 +32,6 @@ abstract class BaseConversationsAdapter(
     recyclerView: MyRecyclerView,
     onRefresh: () -> Unit,
     itemClick: (Conversation) -> Unit,
-    val isShout: (() -> Boolean)? = null,
     val getShoutSnippetForConversation: ((Conversation) -> String?)? = null
 ) : MyRecyclerViewListAdapter<Conversation>(
     activity = activity,
@@ -123,7 +123,15 @@ abstract class BaseConversationsAdapter(
         bindViewHolder(holder)
     }
 
-    override fun getItemId(position: Int) = getItem(position).threadId
+    override fun getItemId(position: Int): Long {
+        getItem(position).also {
+            return if (it.isSecureInstance) {
+                -(it.threadId)
+            } else {
+                it.threadId
+            }
+        }
+    }
 
     override fun onViewRecycled(holder: ViewHolder) {
         super.onViewRecycled(holder)
@@ -155,7 +163,12 @@ abstract class BaseConversationsAdapter(
             conversationFrame.isSelected = selectedKeys.contains(conversation.hashCode())
 
             conversationAddress.apply {
-                text = conversation.title
+                text = if (conversation.isSecureInstance) {
+                    "❤${conversation.title}"
+                } else {
+                    conversation.title
+                }
+
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * 1.2f)
             }
 
@@ -208,9 +221,7 @@ abstract class BaseConversationsAdapter(
     override fun onChange(position: Int) = currentList.getOrNull(position)?.title ?: ""
 
     private fun getAppropriateTextSnippet(conversation: Conversation): String {
-        val shouldShowShout = isShout?.invoke()
-
-        if (shouldShowShout!!) {
+        if (conversation.isSecureInstance) {
             val shoutSnippet = getShoutSnippetForConversation?.invoke(conversation)
             return shoutSnippet ?: "Secure chat"
         }

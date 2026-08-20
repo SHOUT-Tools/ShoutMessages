@@ -35,24 +35,33 @@ class ThreadActivityViewModel: ViewModel() {
 
     var address: String? = null
 
-    fun setupForShout(phoneNumber: String, context: Context) {
-        shoutSessionsDb = context.sessionsDb
-        shoutsDb = context.shoutsDB
-        buffersDb = context.shoutBuffersDb
-        transportEncodingUtils = context.transportEncodingUtils
-        partsDb = context.shoutMessageSegmentsDb
+    lateinit var name: String
+
+    fun setup(phoneNumber: String, nameOfChatPartner: String, isShoutEnabled: Boolean, context: Context) {
+        if (isShoutEnabled) {
+            shoutSessionsDb = context.sessionsDb
+            shoutsDb = context.shoutsDB
+            buffersDb = context.shoutBuffersDb
+            transportEncodingUtils = context.transportEncodingUtils
+            partsDb = context.shoutMessageSegmentsDb
+        }
+
+        address = phoneNumber
+        name = nameOfChatPartner
 
         viewModelScope.launch(Dispatchers.IO) {
-            address = phoneNumber
-            val session = shoutSessionsDb!!.getShoutSessionWithPhoneNumber(phoneNumber) ?: throw Error("Couldn't retrieve Shout session for $phoneNumber")
-            sessionId = session.id
 
-            launch {
-                observeShouts(phoneNumber)
-            }
+            if (isShoutEnabled) {
+                val session = shoutSessionsDb!!.getShoutSessionWithPhoneNumber(phoneNumber) ?: throw Error("Couldn't retrieve Shout session for $phoneNumber")
+                sessionId = session.id
 
-            launch {
-                observeBuffers()
+                launch {
+                    observeShouts(phoneNumber)
+                }
+
+                launch {
+                    observeBuffers()
+                }
             }
         }
     }

@@ -59,8 +59,9 @@ class ThreadAdapter(
     activity: SimpleActivity,
     recyclerView: MyRecyclerView,
     itemClick: (Any) -> Unit,
-    val isShout: Boolean,
+    val shouldShowSecureMessages: Boolean,
     val isRecycleBin: Boolean,
+    val isSecure: Boolean,
     val deleteMessages: (messages: List<Message>, toRecycleBin: Boolean, fromRecycleBin: Boolean) -> Unit,
 ) : MyRecyclerViewListAdapter<ThreadItem>(activity, recyclerView, ThreadItemDiffCallback(), itemClick) {
     private var fontSize = activity.getTextSize()
@@ -130,6 +131,7 @@ class ThreadAdapter(
             THREAD_SENT_MESSAGE_SENDING -> ItemThreadSendingBinding.inflate(layoutInflater, parent, false)
             THREAD_INCOMING_SEQUENCE -> ItemThreadIncomingBinding.inflate(layoutInflater, parent, false)
             THREAD_OUTGOING_SEQUENCE -> ItemThreadOutgoingBinding.inflate(layoutInflater, parent, false)
+            THREAD_SECURE_HEADER -> ItemSecureHeaderBinding.inflate(layoutInflater, parent, false)
             else -> ItemMessageBinding.inflate(layoutInflater, parent, false)
         }
 
@@ -149,7 +151,8 @@ class ThreadAdapter(
                 is ThreadSending -> setupThreadSending(itemView)
                 is ThreadIncomingProgress -> setupThreadIncomingProgress(itemView, item.numPartsReceived, null)
                 is ThreadOutgoingProgress -> setupThreadOutgoingProgress(itemView, item.numPartsSent, item.numPartsTotal)
-                is Message -> setupView(holder, itemView, item)
+                is Message -> setupView(holder, itemView, item, isSecure)
+                is ThreadSecureHeader -> return@bindView
             }
         }
         bindViewHolder(holder)
@@ -171,6 +174,7 @@ class ThreadAdapter(
             is ThreadSending -> THREAD_SENT_MESSAGE_SENDING
             is ThreadIncomingProgress -> THREAD_INCOMING_SEQUENCE
             is ThreadOutgoingProgress -> THREAD_OUTGOING_SEQUENCE
+            is ThreadSecureHeader -> THREAD_SECURE_HEADER
             is Message -> if (item.isReceivedMessage()) THREAD_RECEIVED_MESSAGE else THREAD_SENT_MESSAGE
         }
     }
@@ -284,7 +288,7 @@ class ThreadAdapter(
         }
     }
 
-    private fun setupView(holder: ViewHolder, view: View, message: Message) {
+    private fun setupView(holder: ViewHolder, view: View, message: Message, isSecure: Boolean) {
         ItemMessageBinding.bind(view).apply {
             threadMessageHolder.isSelected = selectedKeys.contains(message.hashCode())
             threadMessageBody.apply {
@@ -304,7 +308,7 @@ class ThreadAdapter(
             if (message.isReceivedMessage()) {
                 setupReceivedMessageView(messageBinding = this, message = message)
             } else {
-                setupSentMessageView(messageBinding = this, message = message)
+                setupSentMessageView(messageBinding = this, message = message, isSecure)
             }
 
             if (message.attachment?.attachments?.isNotEmpty() == true) {
@@ -371,7 +375,7 @@ class ThreadAdapter(
         }
     }
 
-    private fun setupSentMessageView(messageBinding: ItemMessageBinding, message: Message) {
+    private fun setupSentMessageView(messageBinding: ItemMessageBinding, message: Message, isSecure: Boolean) {
         messageBinding.apply {
             with(ConstraintSet()) {
                 clone(threadMessageHolder)
@@ -380,8 +384,19 @@ class ThreadAdapter(
                 applyTo(threadMessageHolder)
             }
 
-            val primaryColor = activity.getProperPrimaryColor()
-            val contrastColor = primaryColor.getContrastColor()
+            val primaryColor = if (isSecure) {
+                activity.resources.getColor(R.color.ok_thanks_primary, activity.theme)
+            }
+            else {
+                activity.resources.getColor(R.color.ok_thanks_accent, activity.theme)
+            }
+
+            val textColor = if (isSecure) {
+                activity.resources.getColor(R.color.text_color_white, activity.theme)
+            }
+            else {
+                activity.resources.getColor(R.color.text_color_black, activity.theme)
+            }
 
             threadMessageBody.apply {
                 updateLayoutParams<RelativeLayout.LayoutParams> {
@@ -391,7 +406,8 @@ class ThreadAdapter(
 
                 background = AppCompatResources.getDrawable(activity, R.drawable.item_sent_background)
                 background.applyColorFilter(primaryColor)
-                setTextColor(contrastColor)
+
+                setTextColor(textColor)
                 setLinkTextColor(contrastColor)
 
                 if (message.isScheduled) {
@@ -426,7 +442,7 @@ class ThreadAdapter(
             .placeholder(placeholderDrawable)
             .transform(transformation)
 
-        if (isShout) {
+        if (shouldShowSecureMessages) {
             val encryptedAttachmentId = attachment.id
 
             CoroutineScope(Dispatchers.IO).launch {
@@ -453,8 +469,6 @@ class ThreadAdapter(
                 .listener(object : RequestListener<Drawable> {
                     override fun onLoadFailed(e: GlideException?, model: Any?, target: Target<Drawable>, isFirstResource: Boolean): Boolean {
                         e?.also {
-                            Log.e("SHOUT", e.message!!)
-
                             for (t in e.getRootCauses()) {
                                 Log.e("SHOUT", "Caused by", t)
                             }
@@ -594,7 +608,6 @@ class ThreadAdapter(
                 tvReceivingLabel.text = "Receiving image..."
             }
         }
-
     }
 
     private fun setupThreadOutgoingProgress(view: View, messagesSent: Int, total: Int) {
@@ -636,6 +649,7 @@ private class ThreadItemDiffCallback : DiffUtil.ItemCallback<ThreadItem>() {
             is Message -> Message.areItemsTheSame(oldItem, newItem as Message)
             is ThreadIncomingProgress -> oldItem.id == (newItem as ThreadIncomingProgress).id
             is ThreadOutgoingProgress -> oldItem.id == (newItem as ThreadOutgoingProgress).id
+            is ThreadSecureHeader -> oldItem.id == (newItem as ThreadSecureHeader).id
         }
     }
 
@@ -649,6 +663,7 @@ private class ThreadItemDiffCallback : DiffUtil.ItemCallback<ThreadItem>() {
             is Message -> Message.areContentsTheSame(oldItem, newItem as Message)
             is ThreadIncomingProgress -> (oldItem.id == (newItem as ThreadIncomingProgress).id) && (oldItem.numPartsReceived == (newItem as ThreadIncomingProgress).numPartsReceived)
             is ThreadOutgoingProgress -> oldItem.id == (newItem as ThreadOutgoingProgress).id
+            is ThreadSecureHeader -> oldItem.id == (newItem as ThreadSecureHeader).id
         }
     }
 

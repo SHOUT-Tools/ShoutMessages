@@ -318,7 +318,7 @@
             android:name=".activities.ThreadActivity"
             android:configChanges="orientation"
             android:exported="false"
-            android:launchMode="singleTop"
+            android:launchMode="standard"
             android:parentActivityName=".activities.MainActivity"
             android:windowSoftInputMode="adjustResize" />
         <activity
@@ -502,6 +502,11 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/provider_paths" />
         </provider>
+
+        <meta-data
+            android:name="firebase_crashlytics_collection_enabled"
+            android:value="true" />
+
     </application>
 
 </manifest>
