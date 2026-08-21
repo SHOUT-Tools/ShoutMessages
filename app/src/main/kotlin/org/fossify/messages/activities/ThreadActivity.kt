@@ -275,7 +275,7 @@ class ThreadActivity : SimpleActivity() {
     private val isPotentiallyALargeSMSBurst: Boolean
         get() = estimateTotalNumMessagesForShout > Constants.WARN_IF_THIS_MANY_MESSAGES
 
-    private var shoutChoosePhotoLaunch: ActivityResultLauncher<Intent>? = null
+    private var shoutChooseActivityResultLaunch: ActivityResultLauncher<Intent>? = null
 
     private val viewModel: ThreadActivityViewModel by viewModels()
 
@@ -1575,9 +1575,10 @@ class ThreadActivity : SimpleActivity() {
 
     private fun launchShoutGetContentIntent(mimeTypes: Array<String>, requestCode: Int) {
         val intentPrepareImageActivity= Intent(this, PrepareImageActivity::class.java)
+
         intentPrepareImageActivity.putExtra(EXTRA_PHONE_NUMBER, participants.getAddresses().first())
 
-        shoutChoosePhotoLaunch?.launch (
+        shoutChooseActivityResultLaunch?.launch (
             intentPrepareImageActivity
         ) ?: throw Error("Could not find launcher for Shout photo picker")
 
@@ -2265,7 +2266,7 @@ class ThreadActivity : SimpleActivity() {
             }
         }
 
-        shoutChoosePhotoLaunch = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        shoutChooseActivityResultLaunch = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == RESULT_OK) {
                 val data = result.data ?: return@registerForActivityResult
                 val imageUri = data.getStringExtra(Constants.EXTRA_MODIFIED_IMAGE_URI)?.toUri()

@@ -23,9 +23,10 @@ import tools.shout.mobile.utils.images.ImageUtils
 import java.io.ByteArrayOutputStream
 import java.util.UUID
 import kotlin.also
-import kotlin.uuid.Uuid
 
 data class PrepareImageUiState(
+    var isEditing: Boolean = false,
+    var isModified: Boolean = false,
     var originalImageUri: Uri? = null,
     var modifiedImageUri: Uri? = null,
     var quality: Int = 50,
@@ -42,9 +43,6 @@ class PrepareImageViewModel: ViewModel() {
     private val _uiState = MutableStateFlow(PrepareImageUiState())
     val uiState: StateFlow<PrepareImageUiState> = _uiState.asStateFlow()
 
-    private val _isInEditMode = MutableStateFlow(false)
-    val isInEditMode: StateFlow<Boolean> = _isInEditMode.asStateFlow()
-
     lateinit var imageUtils: ImageUtils
     lateinit var transportEncodingUtils: TransportEncodingUtils
     lateinit var loggingUtils: LoggingUtils
@@ -52,7 +50,7 @@ class PrepareImageViewModel: ViewModel() {
 
     var addressForEncoding: String? = null
 
-    fun setup(context: Context, phoneNumber: String) {
+    fun setup(context: Context, phoneNumber: String, name: String? = null) {
         imageUtils = context.imageUtils
         transportEncodingUtils = context.transportEncodingUtils
         sessionDb = context.sessionsDb
@@ -63,6 +61,10 @@ class PrepareImageViewModel: ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             addressForEncoding = phoneNumber
         }
+    }
+
+    fun toggleEditMode() {
+        _uiState.value = _uiState.value.copy(isEditing = false)
     }
 
     fun setSourceImage(imageUri: Uri?) {
@@ -92,7 +94,7 @@ class PrepareImageViewModel: ViewModel() {
         updatePreview()
     }
 
-    fun getIsImageSelectable(): Boolean {
+    fun getIsImageValidForSending(): Boolean {
         return uiState.value.numMessages < Constants.MAX_MESSAGES &&
             uiState.value.originalImageUri != null
     }
@@ -116,7 +118,7 @@ class PrepareImageViewModel: ViewModel() {
             _uiState.value.modifiedImageUri = newUri
 
             val updatedResolutionText = getImageResolutionText()
-            val isImageAcceptable = getIsImageSelectable()
+            val isImageAcceptable = getIsImageValidForSending()
 
             _uiState.update { currentState ->
                 currentState.copy(

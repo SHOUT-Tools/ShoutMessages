@@ -4,6 +4,7 @@ import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.content.SharedPreferences
 import android.graphics.Bitmap
+import android.graphics.drawable.BitmapDrawable
 import android.os.Bundle
 import android.provider.MediaStore
 import android.view.View
@@ -21,16 +22,15 @@ import org.fossify.commons.extensions.viewBinding
 import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.databinding.ActivityPrepareImageBinding
+import org.fossify.messages.helpers.THREAD_TITLE
 import tools.shout.mobile.Constants
 import tools.shout.mobile.utils.codec.TransportEncodingUtils
 import tools.shout.mobile.utils.images.ImageUtils
 import kotlin.getValue
 
-class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListener {
+class PrepareImageActivity : SimpleActivity() {
 
     val viewModel: PrepareImageViewModel by viewModels()
-
-    // Activity state vars
 
     private val binding by viewBinding(ActivityPrepareImageBinding::inflate)
 
@@ -47,9 +47,12 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
         this.sharedPref = getPreferences(MODE_PRIVATE)
 
         lifecycleScope.launch {
+
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 require(getPhoneNumber() != null) { "No phone number for image preparation screen to work with "}
-                viewModel.setup(applicationContext, getPhoneNumber()!!)
+
+                viewModel.setup(applicationContext, getPhoneNumber()!!, getName())
+
                 viewModel.uiState.collect { newUiState ->
 
                     newUiState.previewBitmap?.also { bitmap ->
@@ -57,7 +60,7 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
                     }
 
                     newUiState.textResolution?.also {
-                        updatePreviewCaption(it)
+
                     }
 
                     newUiState.isImageAcceptable.also {
@@ -73,7 +76,7 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
         }
 
         setupClickListeners()
-        setupChoosers()
+        setupSliders()
 
         val view = binding.root
         setContentView(view)
@@ -82,13 +85,14 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
 
 
     private fun setupClickListeners() {
-        binding.select.setOnClickListener {
-            launchImagePicker()
+        binding.buttonEdit.setOnClickListener {
+            viewModel.toggleEditMode()
         }
+
         binding.buttonSend.setOnClickListener {
-            finishActivityWithConfirmedImage()
+            finishActivityWithConfirmedImageAndSettings()
         }
-        binding.buttonCancel.setOnClickListener {
+        binding.buttonBack.setOnClickListener {
             finishActivityWithCancel()
         }
     }
@@ -96,25 +100,11 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
     // Begin: UI update
 
     fun updatePreviewImage(newBitmap: Bitmap?) {
-        binding.imageView.apply {
-            setImageBitmap(newBitmap)
-        }
-    }
-
-    fun updatePreviewCaption(newString: String?) {
-        binding.tvImageCaption.apply {
-            visibility = if (newString != null) { View.VISIBLE } else { View.INVISIBLE }
-            text = newString
-        }
+        binding.imageModified.setImageBitmap(newBitmap)
     }
 
     fun updateNumMessages(newTotal: Int) {
-        binding.tvNumMessages.visibility = View.VISIBLE
-        binding.tvNumMessages.text = "This image can be sent in approximately ${newTotal.toString()} SMS messages."
-    }
-
-    fun updateMessageColor(newColor: Int) {
-        binding.tvNumMessages.setTextColor(newColor)
+        binding.labelHowManyMessages.text = "This can be sent in approximately \${newTotal.toString()} messages."
     }
 
     fun updateIsImageAcceptable(isAcceptableNow: Boolean) {
@@ -126,48 +116,8 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
 
     // Begin: Choosers
 
-    private fun setupChoosers() {
-        val adapter = ArrayAdapter.createFromResource(
-            this,
-            R.array.qualityOptions, R.layout.spinner_image_prep
-        )
-        adapter.setDropDownViewResource(R.layout.spinner_image_prep)
+    private fun setupSliders() {
 
-        binding.spinnerQuality.apply {
-            setAdapter(adapter)
-            onItemSelectedListener = this@PrepareImageActivity
-            setSelection(0)
-        }
-
-        // Set downscale spinner options
-        val adapterDownscale = ArrayAdapter.createFromResource(
-            applicationContext,
-            R.array.downscaleOptions, android.R.layout.simple_spinner_item
-        )
-        adapterDownscale.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-
-        binding.spinnerDownscale.apply {
-            setAdapter(adapterDownscale)
-            onItemSelectedListener = this@PrepareImageActivity
-            setSelection(2)
-        }
-    }
-
-    override fun onItemSelected(parent: AdapterView<*>, view: View?, pos: Int, id: Long) {
-        val r = resources
-        when (parent.id) {
-            binding.spinnerQuality.id -> {
-                // Handle quality spinner item selected
-                val qualityValues = r.getIntArray(R.array.qualities)
-                viewModel.setQuality(qualityValues[pos])
-            }
-
-            binding.spinnerDownscale.id -> {
-                // Handle downscale spinner item selected
-                val downscaleValues = r.getIntArray(R.array.downscales)
-                viewModel.setScaleFactor(1.0f / downscaleValues[pos].toFloat())
-            }
-        }
     }
 
     // End: Choosers
@@ -188,8 +138,6 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
         }
     }
 
-    override fun onNothingSelected(parent: AdapterView<*>?) {}
-
 
     // End: Image picker
 
@@ -199,7 +147,7 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
         finish()
     }
 
-    private fun finishActivityWithConfirmedImage() {
+    private fun finishActivityWithConfirmedImageAndSettings() {
         viewModel.uiState.value.modifiedImageUri?.also {
             val resultIntent = Intent().apply {
                 putExtra(Constants.EXTRA_MODIFIED_IMAGE_URI, it.toString())
@@ -215,6 +163,11 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
     private fun getPhoneNumber(): String? {
         return intent.getStringExtra(EXTRA_PHONE_NUMBER)
     }
+
+    private fun getName(): String? {
+        return intent.getStringExtra(THREAD_TITLE)
+    }
+
 
     // Begin: From Intent
 
