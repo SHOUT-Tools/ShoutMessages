@@ -24,6 +24,7 @@ import org.fossify.messages.databinding.ActivityPrepareImageBinding
 import tools.shout.mobile.Constants
 import tools.shout.mobile.utils.codec.TransportEncodingUtils
 import tools.shout.mobile.utils.images.ImageUtils
+import kotlin.getValue
 
 class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListener {
 
@@ -71,7 +72,6 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
             }
         }
 
-        setupInitialUIState()
         setupClickListeners()
         setupChoosers()
 
@@ -80,9 +80,6 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
         temporaryFixForEdges(binding)
     }
 
-    private fun setupInitialUIState() {
-        binding.tvImageCaption.visibility = View.INVISIBLE
-    }
 
     private fun setupClickListeners() {
         binding.select.setOnClickListener {

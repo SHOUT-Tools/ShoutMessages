@@ -36,13 +36,15 @@ eventbus = "3.3.1"
 
 #Room
 room = "2.8.4"
+
 #Fossify
-commons = "4.1.0b"
+commons = "v4.1.1c"
 android-smsmms = "c3e678befd"
 indicator-fast-scroll = "4524cd0b61"
 #Mockito
 mockito-core = "5.20.0"
 mockito-kotlin = "5.4"
+
 #EncryptedPreferences
 encrypted-prefs="1.1.0"
 tikaCore = "3.2.3"

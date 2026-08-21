@@ -41,6 +41,10 @@ data class PrepareImageUiState(
 class PrepareImageViewModel: ViewModel() {
     private val _uiState = MutableStateFlow(PrepareImageUiState())
     val uiState: StateFlow<PrepareImageUiState> = _uiState.asStateFlow()
+
+    private val _isInEditMode = MutableStateFlow(false)
+    val isInEditMode: StateFlow<Boolean> = _isInEditMode.asStateFlow()
+
     lateinit var imageUtils: ImageUtils
     lateinit var transportEncodingUtils: TransportEncodingUtils
     lateinit var loggingUtils: LoggingUtils
