@@ -4,12 +4,11 @@ import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.content.SharedPreferences
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.drawable.BitmapDrawable
 import android.os.Bundle
 import android.provider.MediaStore
 import android.view.View
-import android.widget.AdapterView
-import android.widget.ArrayAdapter
 import androidx.activity.viewModels
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -17,6 +16,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.viewbinding.ViewBinding
+import com.bumptech.glide.Glide
 import kotlinx.coroutines.launch
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.messages.R
@@ -26,7 +26,9 @@ import org.fossify.messages.helpers.THREAD_TITLE
 import tools.shout.mobile.Constants
 import tools.shout.mobile.utils.codec.TransportEncodingUtils
 import tools.shout.mobile.utils.images.ImageUtils
-import kotlin.getValue
+import java.io.InputStream
+import androidx.core.graphics.drawable.toDrawable
+
 
 class PrepareImageActivity : SimpleActivity() {
 
@@ -54,6 +56,10 @@ class PrepareImageActivity : SimpleActivity() {
                 viewModel.setup(applicationContext, getPhoneNumber()!!, getName())
 
                 viewModel.uiState.collect { newUiState ->
+
+                    newUiState.isEditing.also {
+                        if (it) { setupEditModeUI(true, newUiState.isModified) } else { setupEditModeUI(false) }
+                    }
 
                     newUiState.previewBitmap?.also { bitmap ->
                         updatePreviewImage(bitmap)
@@ -83,6 +89,30 @@ class PrepareImageActivity : SimpleActivity() {
         temporaryFixForEdges(binding)
     }
 
+    private fun setupEditModeUI(isEditing: Boolean, isModified: Boolean = false) {
+        if (!isEditing) {
+            binding.layout.background.alpha = 1
+            binding.holderAllControls.visibility = View.GONE
+            binding.imageModified.visibility = View.GONE
+        }
+        else {
+            binding.holderAllControls.visibility = View.VISIBLE
+            if (isModified) {
+                binding.imageModified.visibility = View.VISIBLE
+
+                binding.layout.background.alpha = 0
+                binding.layout.setBackgroundColor(resources.getColor(R.color.text_color_white, applicationContext.theme))
+
+                viewModel.getModifiedImage().also {
+                    Glide.with(this)
+                        .load(it)
+                        .into(binding.imageModified)
+
+                }
+
+            }
+        }
+    }
 
     private fun setupClickListeners() {
         binding.buttonEdit.setOnClickListener {

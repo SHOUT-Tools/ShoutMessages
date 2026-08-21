@@ -3,6 +3,7 @@ package org.fossify.messages.activities.shout
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.drawable.Drawable
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -23,6 +24,7 @@ import tools.shout.mobile.utils.images.ImageUtils
 import java.io.ByteArrayOutputStream
 import java.util.UUID
 import kotlin.also
+import com.bumptech.glide.Glide
 
 data class PrepareImageUiState(
     var isEditing: Boolean = false,
@@ -35,7 +37,8 @@ data class PrepareImageUiState(
     var numMessages: Int = 0,
     var textResolution: String? = null,
     var textColor: Int = 0,
-    var isImageAcceptable: Boolean = false
+    var isImageAcceptable: Boolean = false,
+    var numCrunchingPasses: Int = 1
 )
 
 
@@ -65,6 +68,15 @@ class PrepareImageViewModel: ViewModel() {
 
     fun toggleEditMode() {
         _uiState.value = _uiState.value.copy(isEditing = false)
+    }
+
+    fun getOriginalImage(): String {
+        require(_uiState.value.originalImageUri != null) { "Couldn't find original image to work from "}
+        return _uiState.value.originalImageUri.toString()
+    }
+
+    fun getModifiedImage(): String {
+        return _uiState.value.originalImageUri.toString()
     }
 
     fun setSourceImage(imageUri: Uri?) {
