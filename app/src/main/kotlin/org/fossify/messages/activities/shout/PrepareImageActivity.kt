@@ -4,10 +4,11 @@ import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.content.SharedPreferences
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
+import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
+import android.transition.Transition
 import android.view.View
 import androidx.activity.viewModels
 import androidx.core.view.ViewCompat
@@ -28,6 +29,8 @@ import tools.shout.mobile.utils.codec.TransportEncodingUtils
 import tools.shout.mobile.utils.images.ImageUtils
 import java.io.InputStream
 import androidx.core.graphics.drawable.toDrawable
+import com.bumptech.glide.request.target.CustomTarget
+import tools.shout.mobile.Constants.EXTRA_ORIGINAL_IMAGE_URI
 
 
 class PrepareImageActivity : SimpleActivity() {
@@ -51,10 +54,7 @@ class PrepareImageActivity : SimpleActivity() {
         lifecycleScope.launch {
 
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                require(getPhoneNumber() != null) { "No phone number for image preparation screen to work with "}
-
-                viewModel.setup(applicationContext, getPhoneNumber()!!, getName())
-
+                viewModel.setup(applicationContext, getOriginalImageUri(),  getName())
                 viewModel.uiState.collect { newUiState ->
 
                     newUiState.isEditing.also {
@@ -81,12 +81,30 @@ class PrepareImageActivity : SimpleActivity() {
             }
         }
 
+        setupBackground()
         setupClickListeners()
         setupSliders()
 
         val view = binding.root
         setContentView(view)
         temporaryFixForEdges(binding)
+    }
+
+    private fun setupBackground() {
+        Glide.with(this)
+            .load(getOriginalImageUri())
+            .into(object : CustomTarget<Drawable>() {
+                override fun onResourceReady(
+                    resource: Drawable,
+                    transition: com.bumptech.glide.request.transition.Transition<in Drawable>?
+                ) {
+                    binding.layout.background = resource
+                }
+
+                override fun onLoadCleared(placeholder: Drawable?) {
+                    binding.layout.background = placeholder
+                }
+            })
     }
 
     private fun setupEditModeUI(isEditing: Boolean, isModified: Boolean = false) {
@@ -154,11 +172,6 @@ class PrepareImageActivity : SimpleActivity() {
 
     // Begin: Image picker
 
-    fun launchImagePicker() {
-        val gallery = Intent(Intent.ACTION_PICK, MediaStore.Images.Media.INTERNAL_CONTENT_URI)
-        startActivityForResult(gallery, REQUEST_CODE_SELECT_IMAGE)
-    }
-
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (resultCode == RESULT_OK) {
@@ -190,8 +203,14 @@ class PrepareImageActivity : SimpleActivity() {
         } ?: throw Error("Couldn't find an imageUri.")
     }
 
-    private fun getPhoneNumber(): String? {
-        return intent.getStringExtra(EXTRA_PHONE_NUMBER)
+    private fun getOriginalImageUri(): Uri {
+        try {
+            val imageUriString= intent.getStringExtra(EXTRA_ORIGINAL_IMAGE_URI)
+            return Uri.parse(imageUriString) ?: throw Exception("Could not parse original image URI")
+        }
+        catch(e: Exception) {
+            throw e
+        }
     }
 
     private fun getName(): String? {

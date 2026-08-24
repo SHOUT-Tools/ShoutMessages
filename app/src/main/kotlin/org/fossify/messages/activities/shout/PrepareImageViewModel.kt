@@ -3,7 +3,6 @@ package org.fossify.messages.activities.shout
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
-import android.graphics.drawable.Drawable
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -26,20 +25,7 @@ import java.util.UUID
 import kotlin.also
 import com.bumptech.glide.Glide
 
-data class PrepareImageUiState(
-    var isEditing: Boolean = false,
-    var isModified: Boolean = false,
-    var originalImageUri: Uri? = null,
-    var modifiedImageUri: Uri? = null,
-    var quality: Int = 50,
-    var scaleFactor: Float = 1.0f,
-    var previewBitmap: Bitmap? = null,
-    var numMessages: Int = 0,
-    var textResolution: String? = null,
-    var textColor: Int = 0,
-    var isImageAcceptable: Boolean = false,
-    var numCrunchingPasses: Int = 1
-)
+
 
 
 class PrepareImageViewModel: ViewModel() {
@@ -53,11 +39,27 @@ class PrepareImageViewModel: ViewModel() {
 
     var addressForEncoding: String? = null
 
-    fun setup(context: Context, phoneNumber: String, name: String? = null) {
+    data class PrepareImageUiState(
+        var isEditing: Boolean = false,
+        var isModified: Boolean = false,
+        var originalImageUri: Uri? =  null,
+        var modifiedImageUri: Uri? = null,
+        var quality: Int = 50,
+        var scaleFactor: Float = 1.0f,
+        var previewBitmap: Bitmap? = null,
+        var numMessages: Int = 0,
+        var textResolution: String? = null,
+        var textColor: Int = 0,
+        var isImageAcceptable: Boolean = false,
+        var numCrunchingPasses: Int = 1
+    )
+
+    fun setup(context: Context, originalImage: Uri, name: String? = null) {
         imageUtils = context.imageUtils
         transportEncodingUtils = context.transportEncodingUtils
         sessionDb = context.sessionsDb
-        setupPhoneNumber(phoneNumber)
+
+        _uiState.value.originalImageUri = originalImage
     }
 
     private fun setupPhoneNumber(phoneNumber: String) {
@@ -70,9 +72,12 @@ class PrepareImageViewModel: ViewModel() {
         _uiState.value = _uiState.value.copy(isEditing = false)
     }
 
-    fun getOriginalImage(): String {
+    fun getOriginalImage(): Uri {
         require(_uiState.value.originalImageUri != null) { "Couldn't find original image to work from "}
-        return _uiState.value.originalImageUri.toString()
+        _uiState.value.originalImageUri?.also {
+            return it
+        }
+        throw Exception("Could not get original image URI")
     }
 
     fun getModifiedImage(): String {
@@ -122,7 +127,7 @@ class PrepareImageViewModel: ViewModel() {
 
     fun updatePreview() {
         _uiState.value.also {
-            if (it.originalImageUri == null) { return }
+            require (it.originalImageUri != null) { "Could not get original image URI "}
 
             val updatedPreviewBytesAndBitmap = imageUtils.getCompressedScaledBitmap(imageUri=it.originalImageUri, scaleFactor=_uiState.value.scaleFactor, quality=_uiState.value.quality)
 

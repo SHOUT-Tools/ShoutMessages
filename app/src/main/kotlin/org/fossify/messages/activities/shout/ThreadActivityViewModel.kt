@@ -37,7 +37,9 @@ class ThreadActivityViewModel: ViewModel() {
 
     lateinit var name: String
 
-    fun setup(phoneNumber: String, nameOfChatPartner: String, isShoutEnabled: Boolean, context: Context) {
+    fun setup(originalimageUri: String?, nameOfChatPartner: String?, isShoutEnabled: Boolean, context: Context) {
+        require(originalimageUri != null) { "Didn't get original image URI to prepare "}
+
         if (isShoutEnabled) {
             shoutSessionsDb = context.sessionsDb
             shoutsDb = context.shoutsDB
