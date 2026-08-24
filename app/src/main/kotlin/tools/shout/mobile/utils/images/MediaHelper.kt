@@ -16,7 +16,6 @@ import org.fossify.messages.extensions.loggingUtils
 class ImageUtils(val context: Context) {
 
     private val contentResolver = context.contentResolver
-    private val loggingUtils = context.loggingUtils
 
     fun saveShoutPreparedImageLocally(filename: String?, outputStream: OutputStream): Uri {
 
@@ -52,11 +51,18 @@ class ImageUtils(val context: Context) {
         return bitmap
     }
 
-    fun getCompressedScaledBitmap(imageUri: Uri?, scaleFactor: Float, quality: Int): Pair<ByteArrayOutputStream, Bitmap?> {
+    fun getCompressedScaledBitmap(imageUri: Uri?, scaleFactor: Float, quality: Int, numPasses: Int = 1): Pair<ByteArrayOutputStream, Bitmap?> {
         val bmp = getScaledBitmap(imageUri, scaleFactor)
         val out = ByteArrayOutputStream()
 
-        bmp.compress(Bitmap.CompressFormat.WEBP, quality, out)
+        val format = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+            Bitmap.CompressFormat.WEBP_LOSSY
+        }
+        else {
+            Bitmap.CompressFormat.WEBP
+        }
+
+        bmp.compress(format, quality, out)
         val byteArray = out.toByteArray()
         val previewBitmap = BitmapFactory.decodeByteArray(byteArray, 0, byteArray.size)
 

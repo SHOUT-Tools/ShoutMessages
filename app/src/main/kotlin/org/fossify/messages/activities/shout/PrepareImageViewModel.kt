@@ -23,9 +23,10 @@ import tools.shout.mobile.utils.images.ImageUtils
 import java.io.ByteArrayOutputStream
 import java.util.UUID
 import kotlin.also
-import com.bumptech.glide.Glide
 
 
+// TODO: Reset if we return to the initial values
+// TODO: What is the range we want for these slider values??
 
 
 class PrepareImageViewModel: ViewModel() {
@@ -48,7 +49,7 @@ class PrepareImageViewModel: ViewModel() {
         var scaleFactor: Float = 1.0f,
         var previewBitmap: Bitmap? = null,
         var numMessages: Int = 0,
-        var textResolution: String? = null,
+        var textDescribingResolution: String? = null,
         var textColor: Int = 0,
         var isImageAcceptable: Boolean = false,
         var numCrunchingPasses: Int = 1
@@ -140,7 +141,7 @@ class PrepareImageViewModel: ViewModel() {
             _uiState.update { currentState ->
                 currentState.copy(
                     previewBitmap = updatedPreviewBytesAndBitmap.second,
-                    textResolution = updatedResolutionText,
+                    textDescribingResolution = updatedResolutionText,
                     isImageAcceptable = isImageAcceptable
                 )
             }
@@ -178,5 +179,22 @@ class PrepareImageViewModel: ViewModel() {
             return "$it.webp"
         }
     }
+
+    fun updateSizeAndImage(newValue: Float) {
+        _uiState.value = _uiState.value.copy(
+            scaleFactor = newValue,
+            isModified = true
+        )
+        updatePreview()
+    }
+
+    fun updateQualityAndImage(newValue: Float) {
+        _uiState.value = _uiState.value.copy(
+            quality = newValue.toInt(),
+            isModified = true
+        )
+        updatePreview()
+    }
+
 
 }

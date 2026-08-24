@@ -1,14 +1,11 @@
 package org.fossify.messages.activities.shout
 
 import android.content.Intent
-import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.content.SharedPreferences
 import android.graphics.Bitmap
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Bundle
-import android.provider.MediaStore
-import android.transition.Transition
 import android.view.View
 import androidx.activity.viewModels
 import androidx.core.view.ViewCompat
@@ -26,9 +23,6 @@ import org.fossify.messages.databinding.ActivityPrepareImageBinding
 import org.fossify.messages.helpers.THREAD_TITLE
 import tools.shout.mobile.Constants
 import tools.shout.mobile.utils.codec.TransportEncodingUtils
-import tools.shout.mobile.utils.images.ImageUtils
-import java.io.InputStream
-import androidx.core.graphics.drawable.toDrawable
 import com.bumptech.glide.request.target.CustomTarget
 import tools.shout.mobile.Constants.EXTRA_ORIGINAL_IMAGE_URI
 
@@ -39,7 +33,6 @@ class PrepareImageActivity : SimpleActivity() {
 
     private val binding by viewBinding(ActivityPrepareImageBinding::inflate)
 
-    private lateinit var imageUtils: ImageUtils
     private lateinit var transportEncodingUtils: TransportEncodingUtils
     private lateinit var sharedPref: SharedPreferences
 
@@ -47,7 +40,6 @@ class PrepareImageActivity : SimpleActivity() {
         super.onCreate(savedInstanceState)
         val context = applicationContext
 
-        imageUtils = ImageUtils(context)
         transportEncodingUtils = TransportEncodingUtils(context)
         this.sharedPref = getPreferences(MODE_PRIVATE)
 
@@ -65,8 +57,8 @@ class PrepareImageActivity : SimpleActivity() {
                         updatePreviewImage(bitmap)
                     }
 
-                    newUiState.textResolution?.also {
-
+                    newUiState.textDescribingResolution?.also {
+                        updateQualityLabel(it)
                     }
 
                     newUiState.isImageAcceptable.also {
@@ -159,30 +151,26 @@ class PrepareImageActivity : SimpleActivity() {
         binding.buttonSend.isActivated = isAcceptableNow
     }
 
+    fun updateQualityLabel(newText: String) {
+        binding.labelQuality.text = newText
+    }
+
     // End: UI update
 
 
     // Begin: Choosers
 
     private fun setupSliders() {
+        binding.sliderSize.addOnChangeListener { slider, newValue, bool ->
+            viewModel.updateSizeAndImage(newValue)
+        }
 
-    }
-
-    // End: Choosers
-
-    // Begin: Image picker
-
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (resultCode == RESULT_OK) {
-            if (requestCode == REQUEST_CODE_SELECT_IMAGE) {
-                viewModel.setSourceImage(data?.data)
-            }
+        binding.sliderQuality.addOnChangeListener { slider, newValue, bool ->
+            viewModel.updateQualityAndImage(newValue)
         }
     }
 
-
-    // End: Image picker
+    // End: Choosers
 
 
     private fun finishActivityWithCancel() {
