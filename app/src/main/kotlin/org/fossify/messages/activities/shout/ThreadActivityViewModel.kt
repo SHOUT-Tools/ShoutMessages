@@ -37,8 +37,7 @@ class ThreadActivityViewModel: ViewModel() {
 
     lateinit var name: String
 
-    fun setup(originalimageUri: String?, nameOfChatPartner: String?, isShoutEnabled: Boolean, context: Context) {
-        require(originalimageUri != null) { "Didn't get original image URI to prepare "}
+    fun setup(phoneNumber: String, nameOfChatPartner: String?, isShoutEnabled: Boolean, context: Context) {
 
         if (isShoutEnabled) {
             shoutSessionsDb = context.sessionsDb
@@ -49,7 +48,9 @@ class ThreadActivityViewModel: ViewModel() {
         }
 
         address = phoneNumber
-        name = nameOfChatPartner
+        nameOfChatPartner?.also {
+            name = it
+        }
 
         viewModelScope.launch(Dispatchers.IO) {
 
