@@ -101,7 +101,7 @@ class PrepareImageActivity : SimpleActivity() {
 
     private fun setupEditModeUI(isEditing: Boolean, isModified: Boolean = false) {
         if (!isEditing) {
-            binding.layout.background.alpha = 1
+            binding.layout.background?.alpha = 1
             binding.holderAllControls.visibility = View.GONE
             binding.imageModified.visibility = View.GONE
         }
@@ -110,7 +110,7 @@ class PrepareImageActivity : SimpleActivity() {
             if (isModified) {
                 binding.imageModified.visibility = View.VISIBLE
 
-                binding.layout.background.alpha = 0
+                binding.layout.background?.alpha = 0
                 binding.layout.setBackgroundColor(resources.getColor(R.color.text_color_white, applicationContext.theme))
 
                 viewModel.getModifiedImage().also {
@@ -193,7 +193,9 @@ class PrepareImageActivity : SimpleActivity() {
 
     private fun getOriginalImageUri(): Uri {
         try {
-            val imageUriString= intent.getStringExtra(EXTRA_ORIGINAL_IMAGE_URI)
+            val imageUriString = intent.getStringExtra(EXTRA_ORIGINAL_IMAGE_URI)
+            require(imageUriString != null) { "Tried to get original image URI from extra, but it was null."}
+
             return Uri.parse(imageUriString) ?: throw Exception("Could not parse original image URI")
         }
         catch(e: Exception) {

@@ -2363,7 +2363,8 @@ class ThreadActivity : SimpleActivity() {
 
     private fun prepareImageForShoutSegments(newUri: Uri) {
         Intent(this, PrepareImageActivity::class.java).apply {
-            putExtra(EXTRA_ORIGINAL_IMAGE_URI, newUri)
+            putExtra(EXTRA_ORIGINAL_IMAGE_URI, newUri.toString())
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }.also {
             shoutPrepareActivityResultLaunch?.launch(it)
         }
