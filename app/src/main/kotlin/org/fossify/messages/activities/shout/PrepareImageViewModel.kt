@@ -38,8 +38,6 @@ class PrepareImageViewModel: ViewModel() {
     lateinit var loggingUtils: LoggingUtils
     lateinit var sessionDb: ShoutSessionsDao
 
-    var addressForEncoding: String? = null
-
     data class PrepareImageUiState(
         var isEditing: Boolean = false,
         var isModified: Boolean = false,
@@ -61,12 +59,6 @@ class PrepareImageViewModel: ViewModel() {
         sessionDb = context.sessionsDb
 
         _uiState.value.originalImageUri = originalImage
-    }
-
-    private fun setupPhoneNumber(phoneNumber: String) {
-        viewModelScope.launch(Dispatchers.IO) {
-            addressForEncoding = phoneNumber
-        }
     }
 
     fun toggleEditMode() {
