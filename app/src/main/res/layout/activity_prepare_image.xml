@@ -91,8 +91,12 @@
             <com.google.android.material.slider.Slider
                 android:id="@+id/slider_size"
                 style="@style/Widget.Material3Expressive.Slider.Medium"
+                app:centered="true"
+                android:valueFrom="1.0"
+                android:valueTo="100.0"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+            />
         </LinearLayout>
 
         <LinearLayout
@@ -126,10 +130,12 @@
             <com.google.android.material.slider.Slider
                 android:id="@+id/slider_quality"
                 style="@style/Widget.Material3Expressive.Slider.Medium"
+                app:centered="true"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:valueFrom="1.0"
-                android:valueTo="100.0" />
+                android:valueTo="100.0"
+            />
         </LinearLayout>
     </LinearLayout>
 

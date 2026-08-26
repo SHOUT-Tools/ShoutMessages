@@ -36,6 +36,7 @@ class PrepareImageActivity : SimpleActivity() {
         }
 
         viewModel.setup(applicationContext, originalUri, getName())
+
         setupBackground(originalUri)
 
         setupClickListeners()
@@ -55,10 +56,8 @@ class PrepareImageActivity : SimpleActivity() {
                         binding.imageModified.visibility = View.GONE
                     }
 
-                    // Update bitmapped preview if available
                     updatePreviewImage(uiState.previewBitmap)
 
-                    // Update Labels & Actions
                     updateQualityLabel(uiState.textDescribingResolution.orEmpty())
                     updateIsImageAcceptable(uiState.isImageAcceptable)
                     updateNumMessages(uiState.numMessages)
@@ -133,9 +132,6 @@ class PrepareImageActivity : SimpleActivity() {
         viewModel.uiState.value.modifiedImageUri?.let { uri ->
             val resultIntent = Intent().apply {
                 putExtra(Constants.EXTRA_MODIFIED_IMAGE_URI, uri.toString())
-                putExtra(Constants.EXTRA_IMAGE_SCALE_FACTOR, viewModel.uiState.value.scaleFactor)
-                putExtra(Constants.EXTRA_IMAGE_QUALITY, viewModel.uiState.value.quality)
-                putExtra(Constants.EXTRA_ESTIMATED_NUM_SHOUTS, viewModel.uiState.value.numMessages)
             }
             setResult(RESULT_OK, resultIntent)
             finish()

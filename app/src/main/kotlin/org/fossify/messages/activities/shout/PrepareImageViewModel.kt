@@ -6,7 +6,6 @@ import android.graphics.Color
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,6 +37,8 @@ class PrepareImageViewModel: ViewModel() {
     lateinit var loggingUtils: LoggingUtils
     lateinit var sessionDb: ShoutSessionsDao
 
+    private var imageFilename: String? = null
+
     data class PrepareImageUiState(
         var isEditing: Boolean = false,
         var isModified: Boolean = false,
@@ -63,19 +64,6 @@ class PrepareImageViewModel: ViewModel() {
 
     fun toggleEditMode() {
         _uiState.value = _uiState.value.copy(isEditing = !_uiState.value.isEditing)
-    }
-
-    fun getModifiedImage(): String {
-        return _uiState.value.originalImageUri.toString()
-    }
-
-    fun setSourceImage(imageUri: Uri?) {
-        _uiState.update { currentState ->
-            currentState.copy(
-                originalImageUri = imageUri
-            )
-        }
-        updatePreview()
     }
 
     fun setQuality(newQuality: Int) {
@@ -116,7 +104,8 @@ class PrepareImageViewModel: ViewModel() {
 
             val updatedPreviewBytesAndBitmap = imageUtils.getCompressedScaledBitmap(imageUri=it.originalImageUri, scaleFactor=_uiState.value.scaleFactor, quality=_uiState.value.quality)
 
-            val newUri = imageUtils.saveShoutPreparedImageLocally(getNewWebPFilename(), updatedPreviewBytesAndBitmap.first)
+            val newUri = imageUtils.saveShoutPreparedImageLocally(getFilename(), updatedPreviewBytesAndBitmap.first)
+
             _uiState.value.modifiedImageUri = newUri
 
             val updatedResolutionText = getImageResolutionText()
@@ -178,6 +167,14 @@ class PrepareImageViewModel: ViewModel() {
             isModified = true
         )
         updatePreview()
+    }
+
+    fun getFilename(): String {
+        imageFilename?.also {
+            return it
+        }
+        imageFilename = getNewWebPFilename()
+        return imageFilename!!
     }
 
 

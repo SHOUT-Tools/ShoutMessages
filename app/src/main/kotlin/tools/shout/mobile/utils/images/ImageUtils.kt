@@ -8,35 +8,37 @@ import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.Environment
 import android.provider.MediaStore
+import androidx.core.content.FileProvider
 import java.io.*
 import androidx.core.graphics.scale
-import org.fossify.messages.extensions.loggingUtils
 
 
 class ImageUtils(val context: Context) {
 
     private val contentResolver = context.contentResolver
 
-    fun saveShoutPreparedImageLocally(filename: String?, outputStream: OutputStream): Uri {
+    fun saveShoutPreparedImageLocally(filename: String, outputStream: OutputStream): Uri {
 
-        val contentValues = ContentValues().apply {
-            put(MediaStore.MediaColumns.DISPLAY_NAME, filename)
-            put(MediaStore.MediaColumns.MIME_TYPE, "image/webp")
-            put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES)
+        val tempDir = File(context.cacheDir, ".temp_images").apply {
+            if (!exists()) mkdirs()
         }
 
-        val imageUri = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues)
-            ?: throw IOError(IOException("Failed to create new MediaStore record."))
+        val targetFile = File(tempDir, filename)
 
-        contentResolver.openOutputStream(imageUri)?.use { destinationStream ->
+        FileOutputStream(targetFile).use { destinationStream ->
             if (outputStream is ByteArrayOutputStream) {
                 outputStream.writeTo(destinationStream)
             } else {
-                throw IllegalArgumentException("Unsupported OutputStream type. Expected ByteArrayOutputStream to extract bytes.")
+                throw IllegalArgumentException("Unsupported OutputStream type. Expected ByteArrayOutputStream.")
             }
-        } ?: throw IOException("Failed to open output stream for URI: $imageUri")
+        }
 
-        return imageUri
+        return FileProvider.getUriForFile(
+            context,
+            "${context.packageName}.fileprovider",
+            targetFile
+        )
+
     }
 
     fun getScaledBitmap(imageUri: Uri?, scaleFactor: Float): Bitmap {
