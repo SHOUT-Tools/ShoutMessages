@@ -70,15 +70,7 @@ class PrepareImageViewModel: ViewModel() {
     }
 
     fun toggleEditMode() {
-        _uiState.value = _uiState.value.copy(isEditing = false)
-    }
-
-    fun getOriginalImage(): Uri {
-        require(_uiState.value.originalImageUri != null) { "Couldn't find original image to work from "}
-        _uiState.value.originalImageUri?.also {
-            return it
-        }
-        throw Exception("Could not get original image URI")
+        _uiState.value = _uiState.value.copy(isEditing = !_uiState.value.isEditing)
     }
 
     fun getModifiedImage(): String {

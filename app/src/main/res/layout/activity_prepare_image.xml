@@ -1,193 +1,177 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout
+<RelativeLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/backdrop_editing"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/white"
->
-
-<RelativeLayout
     android:id="@+id/layout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:contentDescription="Background">
 
+    <!-- Original image background -->
+    <ImageView
+        android:id="@+id/image_background"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:contentDescription="Original Background" />
+
+    <!-- Preview overlay for edited image -->
+    <ImageView
+        android:id="@+id/image_modified"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_above="@id/holder_edit_controls"
+        android:layout_below="@id/button_back"
+        android:scaleType="centerCrop"
+        android:visibility="gone" />
+
     <ImageButton
         android:id="@+id/button_back"
         android:layout_width="40dp"
         android:layout_height="40dp"
-        android:layout_alignParentTop="true"
         android:layout_alignParentStart="true"
+        android:layout_alignParentTop="true"
         android:layout_margin="10dp"
+        android:background="@drawable/bubble_send_button"
+        android:backgroundTint="@color/md_blue"
         android:contentDescription="Back"
-
-        />
+        app:srcCompat="@drawable/ic_arrow_back" />
 
     <ImageButton
         android:id="@+id/button_edit"
         android:layout_width="40dp"
         android:layout_height="40dp"
+        android:layout_alignParentEnd="true"
         android:layout_alignParentTop="true"
-        android:layout_alignParentEnd="true"
         android:layout_margin="10dp"
-        android:contentDescription="Edit" />
+        android:background="@drawable/bubble_sending"
+        android:backgroundTint="@color/md_blue"
+        android:contentDescription="Edit"
+        app:srcCompat="@drawable/ic_edit" />
 
-    <ImageView
-        android:id="@+id/image_modified"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/button_back"
-        android:layout_above="@id/holder_all_controls"
-        android:layout_centerHorizontal="true"
-        android:visibility="gone"
-    />
-
-    <RelativeLayout
-        android:id="@+id/holder_all_controls"
+    <LinearLayout
+        android:id="@+id/holder_edit_controls"
         android:layout_width="match_parent"
-        android:layout_height="300dp"
-        android:layout_alignParentBottom="true"
-        android:layout_alignParentStart="true"
-        android:layout_alignParentEnd="true"
-        android:layout_marginBottom="51dp"
-    >
-        <RelativeLayout
+        android:layout_height="wrap_content"
+        android:layout_above="@id/sending_controls"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="8dp"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <LinearLayout
             android:id="@+id/holder_size_controls"
             android:layout_width="match_parent"
-            android:layout_height="96dp"
-            android:layout_alignParentTop="true"
-            android:layout_alignParentStart="true"
-            android:layout_alignParentEnd="true"
-        >
-
-            <TextView
-                android:id="@+id/label_size"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_alignParentTop="true"
-                android:layout_alignParentStart="true"
-                android:text="Size"
-            />
-
-            <TextView
-                android:id="@+id/label_size_status"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_alignBaseline="@id/label_size"
-                android:layout_alignParentEnd="true"
-                tools:text="50% less than original"
-                />
-
-            <com.google.android.material.slider.Slider
-                android:id="@+id/slider_size"
-                android:layout_width="match_parent"
-                android:layout_height="44dp"
-                android:layout_below="@id/label_size"
-                android:layout_alignParentBottom="true"
-                android:layout_centerHorizontal="true"
-            />
-
-        </RelativeLayout>
-
-        <RelativeLayout
-            android:id="@+id/holder_quality_controls"
-            android:layout_width="match_parent"
-            android:layout_height="96dp"
-            android:layout_below="@id/holder_size_controls"
-            android:layout_alignParentStart="true"
-            android:layout_alignParentEnd="true"
-        >
-
-            <TextView
-                android:id="@+id/label_quality"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_alignParentTop="true"
-                android:layout_alignParentStart="true"
-                android:text="Quality"
-            />
-
-            <TextView
-                android:id="@+id/label_quality_status"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_alignBaseline="@id/label_quality"
-                android:layout_alignParentEnd="true"
-                tools:text="50% less than original"
-            />
-
-            <com.google.android.material.slider.Slider
-                android:id="@+id/slider_quality"
-                android:layout_width="match_parent"
-                android:layout_height="44dp"
-                android:layout_below="@id/label_quality"
-                android:layout_alignParentBottom="true"
-                android:layout_centerHorizontal="true"
-                android:valueFrom="1.0"
-                android:valueTo="100.0"
-            />
-
-        </RelativeLayout>
-        
-        <RelativeLayout
-            android:id="@+id/sending_controls"
-            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_alignParentStart="true"
-            android:layout_alignParentEnd="true"
-            android:layout_alignParentBottom="true"
-            >
+            android:background="@color/white"
+            android:orientation="vertical"
+            android:padding="8dp">
 
             <RelativeLayout
-                android:id="@+id/sending_info_bubble"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_alignParentStart="true"
-                android:layout_alignParentTop="true"
-            />
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
 
                 <TextView
-                    android:id="@+id/label_sending_to_recipient"
+                    android:id="@+id/label_size"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_alignParentTop="true"
                     android:layout_alignParentStart="true"
-                />
+                    android:text="Size" />
 
                 <TextView
-                    android:id="@+id/label_how_many_messages"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_below="@id/label_sending_to_recipient"
-                    android:layout_alignStart="@id/label_sending_to_recipient"
-                />
-
-                <ImageView
-                    android:id="@+id/button_info"
+                    android:id="@+id/label_size_status"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
-                    android:layout_centerVertical="true"
-                />
-
+                    tools:text="50% less than original" />
             </RelativeLayout>
+
+            <com.google.android.material.slider.Slider
+                android:id="@+id/slider_size"
+                style="@style/Widget.Material3Expressive.Slider.Medium"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/holder_quality_controls"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@color/white"
+            android:orientation="vertical"
+            android:padding="8dp">
+
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <TextView
+                    android:id="@+id/label_quality"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentStart="true"
+                    android:text="Quality" />
+
+                <TextView
+                    android:id="@+id/label_quality_status"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    tools:text="50% less than original" />
+            </RelativeLayout>
+
+            <com.google.android.material.slider.Slider
+                android:id="@+id/slider_quality"
+                style="@style/Widget.Material3Expressive.Slider.Medium"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:valueFrom="1.0"
+                android:valueTo="100.0" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <RelativeLayout
+        android:id="@+id/sending_controls"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentStart="true"
+            android:layout_centerVertical="true"
+            android:layout_toStartOf="@id/button_send"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/label_sending_to_recipient"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                tools:text="Sending to Contact" />
+
+            <TextView
+                android:id="@+id/label_how_many_messages"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                tools:text="This can be sent in approx 1 message." />
+        </LinearLayout>
 
         <ImageButton
             android:id="@+id/button_send"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:layout_alignParentEnd="true"
-            android:layout_alignParentTop="true"
-            android:contentDescription="Send button" />
+            android:layout_centerVertical="true"
+            android:background="@drawable/bubble_send_button"
+            android:backgroundTint="@color/md_blue"
+            android:contentDescription="Send button"
+            app:srcCompat="@drawable/ic_send_vector" />
 
-        </RelativeLayout>
+    </RelativeLayout>
 
 </RelativeLayout>
-
-
-
-</FrameLayout>
-

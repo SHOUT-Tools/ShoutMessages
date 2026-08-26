@@ -1506,9 +1506,9 @@ class ThreadActivity : SimpleActivity() {
             bus?.post(Events.RefreshMessages())
         }
 
-        if (!allMessagesFetched && messages.size >= MESSAGES_LIMIT) {
+        if (!allMessagesFetched && messages.size >= MESSAGES_LIMIT && !isSecureChat) {
             val threadLoading = ThreadLoading(generateRandomId())
-//            items.add(0, threadLoading)
+            items.add(0, threadLoading)
         }
 
         viewModel.incomingProgressBarStates.value?.also { states ->
