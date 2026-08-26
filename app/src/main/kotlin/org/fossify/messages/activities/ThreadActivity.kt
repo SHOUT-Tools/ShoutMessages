@@ -1625,7 +1625,8 @@ class ThreadActivity : SimpleActivity() {
             return
         }
 
-        val mimeType = contentResolver.getType(uri)
+        val mimeType = if (isSecureChat) { "images/webp" } else contentResolver.getType(uri)
+
         if (mimeType == null) {
             toast(org.fossify.commons.R.string.unknown_error_occurred)
             return
