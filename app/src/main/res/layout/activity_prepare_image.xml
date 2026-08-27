@@ -37,6 +37,7 @@
         app:layout_constraintTop_toTopOf="parent"
         android:layout_marginTop="32dp"
         android:layout_marginHorizontal="10dp"
+        android:padding="8dp"
         android:background="@drawable/bubble_send_button"
         android:backgroundTint="@color/ok_thanks_secondary"
         android:contentDescription="Back"
@@ -49,10 +50,11 @@
 
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
+        android:padding="8dp"
 
         android:layout_marginTop="32dp"
         android:layout_marginHorizontal="10dp"
-        android:background="@drawable/bubble_send_button"
+        android:background="@color/selector_edit_color"
         android:backgroundTint="@color/ok_thanks_secondary"
         android:contentDescription="Edit"
         app:srcCompat="@drawable/ic_edit" />

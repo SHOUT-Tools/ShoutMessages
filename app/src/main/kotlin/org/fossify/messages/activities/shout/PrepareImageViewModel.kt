@@ -25,7 +25,6 @@ import kotlin.also
 
 
 // TODO: Reset if we return to the initial values
-// TODO: What is the range we want for these slider values??
 
 
 class PrepareImageViewModel: ViewModel() {
@@ -64,6 +63,8 @@ class PrepareImageViewModel: ViewModel() {
 
     fun toggleEditMode() {
         _uiState.value = _uiState.value.copy(isEditing = !_uiState.value.isEditing)
+
+
     }
 
     fun setQuality(newQuality: Int) {

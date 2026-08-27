@@ -56,6 +56,8 @@ class PrepareImageActivity : SimpleActivity() {
                         binding.imageModified.visibility = View.GONE
                     }
 
+                    binding.buttonEdit.isEnabled = uiState.isEditing
+
                     updatePreviewImage(uiState.previewBitmap)
 
                     updateQualityLabel(uiState.textDescribingResolution.orEmpty())
