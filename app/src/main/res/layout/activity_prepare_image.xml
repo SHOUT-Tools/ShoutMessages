@@ -8,21 +8,21 @@
     android:layout_height="match_parent"
     android:contentDescription="Background">
 
-    <!-- Original image background -->
     <ImageView
         android:id="@+id/image_background"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:scaleType="centerCrop"
+        tools:srcCompat="@drawable/fugazi"
         android:contentDescription="Original Background" />
 
-    <!-- Preview overlay for edited image -->
     <ImageView
         android:id="@+id/image_modified"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:layout_above="@id/holder_edit_controls"
         android:layout_below="@id/button_back"
+        android:contentDescription="Modified"
         android:scaleType="centerCrop"
         android:visibility="gone" />
 
@@ -32,7 +32,8 @@
         android:layout_height="40dp"
         android:layout_alignParentStart="true"
         android:layout_alignParentTop="true"
-        android:layout_margin="10dp"
+        android:layout_marginTop="32dp"
+        android:layout_marginHorizontal="10dp"
         android:background="@drawable/bubble_send_button"
         android:backgroundTint="@color/md_blue"
         android:contentDescription="Back"
@@ -44,9 +45,11 @@
         android:layout_height="40dp"
         android:layout_alignParentEnd="true"
         android:layout_alignParentTop="true"
-        android:layout_margin="10dp"
-        android:background="@drawable/bubble_sending"
+        android:layout_marginTop="32dp"
+        android:layout_marginHorizontal="10dp"
+        android:background="@drawable/bubble_send_button"
         android:backgroundTint="@color/md_blue"
+        android:padding="10dp"
         android:contentDescription="Edit"
         app:srcCompat="@drawable/ic_edit" />
 
