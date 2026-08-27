@@ -84,10 +84,12 @@
 
                 <TextView
                     android:id="@+id/label_size"
+                    android:drawableStart="@drawable/ic_resize"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentTop="true"
                     android:layout_alignParentStart="true"
+                    android:textSize="20sp"
                     android:text="Size" />
 
                 <TextView
@@ -97,6 +99,8 @@
                     android:layout_alignBaseline="@id/label_size"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:textSize="12sp"
+
                     tools:text="50% less than original" />
 
                 <com.google.android.material.slider.Slider
@@ -115,7 +119,7 @@
 
         <RelativeLayout
             android:id="@+id/holder_quality_controls"
-            app:layout_constraintTop_bottomOf="@id/holder_size_controls"
+            app:layout_constraintTop_toBottomOf="@id/holder_size_controls"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
@@ -125,10 +129,14 @@
 
                 <TextView
                     android:id="@+id/label_quality"
+                    android:drawableStart="@drawable/ic_7_mp"
+                    android:drawablePadding="4dp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentTop="true"
                     android:layout_alignParentStart="true"
+                    android:textSize="20sp"
+                    android:textColor="#45464D"
                     android:text="Quality" />
 
                 <TextView
@@ -137,6 +145,8 @@
                     android:layout_height="wrap_content"
                     android:layout_alignParentTop="true"
                     android:layout_alignParentEnd="true"
+                    android:textSize="12sp"
+                    android:textColor="#45464D"
                     tools:text="50% less than original" />
 
                 <com.google.android.material.slider.Slider
@@ -156,8 +166,8 @@
     </LinearLayout>
 
     <RelativeLayout
-        android:id="@+id/sending_controls"
-        android:layout_width="match_parent"
+        android:id="@+id/holder_sending_info"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="16dp"
         android:layout_marginVertical="16dp"
@@ -165,9 +175,9 @@
         android:orientation="horizontal"
         android:padding="16dp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="@id/holder_edit_controls"
+        app:layout_constraintEnd_toStartOf="@id/button_send"
         app:layout_constraintHorizontal_bias="0.0"
-        app:layout_constraintStart_toStartOf="@id/holder_edit_controls"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/holder_edit_controls"
         app:layout_constraintVertical_bias="1.0">
 
@@ -179,27 +189,46 @@
             <TextView
                 android:id="@+id/label_sending_to_recipient"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                tools:text="Sending to Contact" />
+                android:layout_height="12dp"
+                android:drawablePadding="4dp"
+                android:textColor="#45464D"
+                android:textSize="11sp"
+                tools:text="Sending to Bob" />
 
             <TextView
                 android:id="@+id/label_how_many_messages"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:textColor="#45464D"
+                android:textSize="12sp"
                 tools:text="This can be sent in approx 1 message." />
         </LinearLayout>
 
         <ImageButton
-            android:id="@+id/button_send"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:id="@+id/button_info"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_alignParentEnd="true"
-            android:background="@drawable/bubble_send_button"
-            android:backgroundTint="@color/md_blue"
-            android:contentDescription="Send button"
-            app:srcCompat="@drawable/ic_send_vector" />
+            android:src="@drawable/ic_info">
+        </ImageButton>
 
     </RelativeLayout>
+
+    <ImageButton
+        android:id="@+id/button_send"
+        android:layout_width="54dp"
+        android:layout_height="54dp"
+        app:layout_constraintStart_toEndOf="@id/holder_sending_info"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/holder_sending_info"
+        app:layout_constraintBottom_toBottomOf="@id/holder_sending_info"
+        android:padding="16dp"
+        android:scaleType="fitCenter"
+        android:layout_marginRight="16dp"
+        android:background="@drawable/bubble_send_button"
+        android:backgroundTint="@color/md_blue"
+        android:contentDescription="Send button"
+        app:srcCompat="@drawable/ic_send_vector" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
 
