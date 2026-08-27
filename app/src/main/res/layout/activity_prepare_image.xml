@@ -7,7 +7,6 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
 >
-
     <ImageView
         android:id="@+id/image_background"
         android:layout_width="match_parent"
@@ -62,84 +61,95 @@
         android:id="@+id/holder_edit_controls"
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:layout_marginBottom="100dp"
 
-        app:layout_constraintHeight_percent="0.4"
+        app:layout_constraintHeight_percent="0.3"
         app:layout_constraintBottom_toBottomOf="parent"
 
         android:orientation="vertical"
         android:paddingHorizontal="16dp"
         android:paddingVertical="8dp"
         android:background="@color/dark_grey"
-        android:visibility="gone"
+        android:visibility="invisible"
         tools:visibility="visible">
 
-        <LinearLayout
+        <RelativeLayout
             android:id="@+id/holder_size_controls"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:background="@color/white"
+            android:background="@drawable/pane_size"
             android:orientation="vertical"
-            android:padding="8dp">
+            android:padding="16dp">
 
                 <TextView
                     android:id="@+id/label_size"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_alignParentTop="true"
+                    android:layout_alignParentStart="true"
                     android:text="Size" />
 
                 <TextView
                     android:id="@+id/label_size_status"
+                    android:layout_alignParentTop="true"
+                    android:layout_alignParentEnd="true"
+                    android:layout_alignBaseline="@id/label_size"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     tools:text="50% less than original" />
 
-            <com.google.android.material.slider.Slider
-                android:id="@+id/slider_size"
-                style="@style/Widget.Material3Expressive.Slider.Medium"
-                app:centered="true"
-                android:valueFrom="0.1"
-                android:valueTo="1.0"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-            />
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/slider_size"
+                    style="@style/Widget.Material3Expressive.Slider.Medium"
+                    app:centered="true"
+                    android:valueFrom="0.1"
+                    android:valueTo="1.0"
+                    android:layout_below="@id/label_size_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                />
 
-        </LinearLayout>
+        </RelativeLayout>
 
-        <LinearLayout
+        <RelativeLayout
             android:id="@+id/holder_quality_controls"
+            app:layout_constraintTop_bottomOf="@id/holder_size_controls"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:layout_marginTop="8dp"
-            android:background="@color/white"
-            android:orientation="vertical"
-            android:padding="8dp">
+            android:layout_marginTop="4dp"
+            android:background="@drawable/pane_quality"
+            android:padding="16dp">
 
                 <TextView
                     android:id="@+id/label_quality"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_alignParentTop="true"
+                    android:layout_alignParentStart="true"
                     android:text="Quality" />
 
                 <TextView
                     android:id="@+id/label_quality_status"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    app:layout_constraintEnd_toEndOf="parent"
+                    android:layout_alignParentTop="true"
+                    android:layout_alignParentEnd="true"
                     tools:text="50% less than original" />
 
-            <com.google.android.material.slider.Slider
-                android:id="@+id/slider_quality"
-                style="@style/Widget.Material3Expressive.Slider.Medium"
-                app:centered="true"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:valueFrom="1.0"
-                android:valueTo="100.0"
-            />
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/slider_quality"
+                    style="@style/Widget.Material3Expressive.Slider.Medium"
+                    app:centered="true"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@id/label_quality"
+                    android:valueFrom="1.0"
+                    android:valueTo="100.0"
+                 />
 
-        </LinearLayout>
+        </RelativeLayout>
 
     </LinearLayout>
 
@@ -147,16 +157,20 @@
         android:id="@+id/sending_controls"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_margin="16dp"
+        android:background="@color/white"
+        android:orientation="horizontal"
+        android:padding="16dp"
         app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="@id/holder_edit_controls"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toStartOf="@id/holder_edit_controls"
         app:layout_constraintTop_toBottomOf="@id/holder_edit_controls"
-        android:padding="16dp">
+        app:layout_constraintVertical_bias="1.0">
 
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:layout_constraintStart_toStartOf="parent"
-            android:layout_centerVertical="true"
-            android:layout_toStartOf="@id/button_send"
             android:orientation="vertical">
 
             <TextView
@@ -174,10 +188,9 @@
 
         <ImageButton
             android:id="@+id/button_send"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:layout_alignParentEnd="true"
-            android:layout_centerVertical="true"
             android:background="@drawable/bubble_send_button"
             android:backgroundTint="@color/md_blue"
             android:contentDescription="Send button"
