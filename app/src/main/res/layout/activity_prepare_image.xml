@@ -1,17 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout
+    android:id="@+id/layout"
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
 >
-
-<androidx.constraintlayout.widget.ConstraintLayout
-    android:id="@+id/layout"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:contentDescription="Background">
 
     <ImageView
         android:id="@+id/image_background"
@@ -81,7 +76,8 @@
         <LinearLayout
             android:id="@+id/holder_size_controls"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
+            android:layout_weight="1"
             android:background="@color/white"
             android:orientation="vertical"
             android:padding="8dp">
@@ -90,16 +86,13 @@
                     android:id="@+id/label_size"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    app:layout_constraintStart_toStartOf="parent"
                     android:text="Size" />
 
                 <TextView
                     android:id="@+id/label_size_status"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    app:layout_constraintEnd_toEndOf="parent"
                     tools:text="50% less than original" />
-
 
             <com.google.android.material.slider.Slider
                 android:id="@+id/slider_size"
@@ -110,12 +103,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
             />
+
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/holder_quality_controls"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
+            android:layout_weight="1"
             android:layout_marginTop="8dp"
             android:background="@color/white"
             android:orientation="vertical"
@@ -125,7 +120,6 @@
                     android:id="@+id/label_quality"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    app:layout_constraintStart_toStartOf="parent"
                     android:text="Quality" />
 
                 <TextView
@@ -133,7 +127,6 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     app:layout_constraintEnd_toEndOf="parent"
-                    android:layout_alignParentEnd="true"
                     tools:text="50% less than original" />
 
             <com.google.android.material.slider.Slider
@@ -147,6 +140,7 @@
             />
 
         </LinearLayout>
+
     </LinearLayout>
 
     <RelativeLayout
@@ -193,4 +187,3 @@
 
 </androidx.constraintlayout.widget.ConstraintLayout>
 
-</androidx.constraintlayout.widget.ConstraintLayout>
