@@ -6,7 +6,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
-import androidx.appcompat.app.AlertDialog
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
@@ -14,10 +13,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.bumptech.glide.Glide
 import kotlinx.coroutines.launch
-import org.fossify.commons.dialogs.ConfirmationDialog
-import org.fossify.commons.dialogs.WhatsNewDialog
 import org.fossify.commons.extensions.viewBinding
-import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.databinding.ActivityPrepareImageBinding
 import org.fossify.messages.helpers.THREAD_TITLE
@@ -146,6 +142,8 @@ class PrepareImageActivity : SimpleActivity() {
     private fun setupSliders() {
         binding.sliderSize.addOnChangeListener { _, newValue, _ ->
             viewModel.updateSizeAndImage(newValue)
+            binding.imageModified.scaleX = newValue
+            binding.imageModified.scaleY = newValue
         }
 
         binding.sliderQuality.addOnChangeListener { _, newValue, _ ->

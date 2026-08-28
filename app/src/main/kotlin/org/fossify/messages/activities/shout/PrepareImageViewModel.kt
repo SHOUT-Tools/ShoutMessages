@@ -134,7 +134,6 @@ class PrepareImageViewModel: ViewModel() {
             scaleFactor = newValue,
             isModified = true
         )
-
         updateImageWithDebouncing()
 
     }
