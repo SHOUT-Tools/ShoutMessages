@@ -49,10 +49,10 @@ class PrepareImageActivity : SimpleActivity() {
                     setControlsVisibility(uiState.isEditing)
 
                     if (uiState.isEditing && uiState.isModified) {
-                        binding.imageBackground.visibility = View.GONE
+                        binding.imageOriginalBackground.visibility = View.INVISIBLE
                         binding.imageModified.visibility = View.VISIBLE
                     } else {
-                        binding.imageBackground.visibility = View.VISIBLE
+                        binding.imageOriginalBackground.visibility = View.VISIBLE
                         binding.imageModified.visibility = View.GONE
                     }
 
@@ -72,7 +72,7 @@ class PrepareImageActivity : SimpleActivity() {
         Glide.with(this)
             .load(uri)
             .centerCrop()
-            .into(binding.imageBackground)
+            .into(binding.imageOriginalBackground)
     }
 
     private fun setControlsVisibility(shouldShow: Boolean) {

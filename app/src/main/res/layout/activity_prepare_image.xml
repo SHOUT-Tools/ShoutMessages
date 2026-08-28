@@ -8,25 +8,29 @@
     android:layout_height="match_parent"
 >
     <ImageView
-        android:id="@+id/image_background"
+        android:id="@+id/image_original_background"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:scaleType="centerCrop"
         tools:srcCompat="@drawable/fugazi"
+        tools:visibility="invisible"
         android:contentDescription="Original Background" />
 
     <ImageView
         android:id="@+id/image_modified"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-
+        android:layout_width="0dp"
+        android:layout_height="0dp"
         app:layout_constraintBottom_toTopOf="@id/holder_edit_controls"
         app:layout_constraintTop_toBottomOf="@id/button_back"
-        app:layout_constraintStart_toStartOf="parent"
-
+        app:layout_constraintStart_toStartOf="@id/holder_edit_controls"
+        app:layout_constraintEnd_toEndOf="@id/holder_edit_controls"
         android:contentDescription="Modified"
+        android:layout_marginHorizontal="64dp"
         android:scaleType="centerCrop"
-        android:visibility="gone" />
+        android:visibility="gone"
+        tools:visibility="visible"
+        tools:srcCompat="@drawable/fugazi"
+    />
 
     <ImageButton
         android:id="@+id/button_back"
@@ -47,16 +51,14 @@
         android:id="@+id/button_edit"
         android:layout_width="40dp"
         android:layout_height="40dp"
-
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         android:padding="8dp"
-
         android:layout_marginTop="32dp"
         android:layout_marginHorizontal="10dp"
         android:background="@color/selector_edit_color"
-        android:backgroundTint="@color/ok_thanks_secondary"
         android:contentDescription="Edit"
+        android:enabled="false"
         app:srcCompat="@drawable/ic_edit" />
 
     <LinearLayout
@@ -64,14 +66,14 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginBottom="100dp"
-
+        app:layout_constraintVertical_bias="1.0"
         app:layout_constraintHeight_percent="0.25"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
-
         android:orientation="vertical"
         android:paddingHorizontal="16dp"
         android:paddingVertical="8dp"
-        android:background="@color/dark_grey"
+        android:background="@color/selector_edit_panel_background"
         android:visibility="invisible"
         tools:visibility="visible">
 
@@ -121,7 +123,6 @@
 
         <RelativeLayout
             android:id="@+id/holder_quality_controls"
-            app:layout_constraintTop_toBottomOf="@id/holder_size_controls"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
@@ -226,7 +227,7 @@
         app:layout_constraintBottom_toBottomOf="@id/holder_sending_info"
         android:padding="16dp"
         android:scaleType="fitCenter"
-        android:layout_marginRight="16dp"
+        android:layout_marginEnd="16dp"
         android:background="@drawable/bubble_send_button"
         android:backgroundTint="@color/md_blue"
         android:contentDescription="Send button"
