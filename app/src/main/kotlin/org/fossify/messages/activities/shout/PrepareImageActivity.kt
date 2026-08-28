@@ -32,9 +32,6 @@ class PrepareImageActivity : SimpleActivity() {
     val imageIsSmallEnoughToSend: Boolean
         get() = viewModel.uiState.value.isImageAcceptable
 
-    val textColorNumMessages: Int
-        get() = viewModel.uiState.value.numMessages
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
@@ -112,7 +109,7 @@ class PrepareImageActivity : SimpleActivity() {
 
     private fun updatePreviewImage(newBitmap: Bitmap?) {
         if (newBitmap == null) {
-            binding.imageModified.setImageDrawable(null)
+//            binding.imageModified.setImageDrawable(null)
             return
         }
 
@@ -122,13 +119,11 @@ class PrepareImageActivity : SimpleActivity() {
             .into(binding.imageModified)
     }
 
-    private fun updateWidthOfModifiedImage() {
-
-    }
-
     private fun updateNumMessages(newTotal: Int?) {
         if (newTotal != null) {
-            binding.labelHowManyMessages.setTextColor(textColorNumMessages)
+            val isAcceptable = viewModel.uiState.value.isImageAcceptable
+            val textColor = viewModel.getMessageCountTextColor(isAcceptable)
+            binding.labelHowManyMessages.setTextColor(textColor)
             binding.labelHowManyMessages.text = "This can be sent in $newTotal messages"
         }
         else {
