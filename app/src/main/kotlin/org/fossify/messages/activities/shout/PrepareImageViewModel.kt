@@ -7,8 +7,6 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -41,7 +39,11 @@ class PrepareImageViewModel: ViewModel() {
     lateinit var sessionDb: ShoutSessionsDao
 
     private var imageFilename: String? = null
+
     private var originalBitmap: Bitmap? = null
+
+    var previewBitmap: Bitmap? = null
+
 
     var title: String? = null
 
@@ -52,7 +54,6 @@ class PrepareImageViewModel: ViewModel() {
         var modifiedImageUri: Uri? = null,
         var quality: Int = 50,
         var scaleFactor: Float = 1.0f,
-        var previewBitmap: Bitmap? = null,
         var numMessages: Int = 0,
         var textColor: Int = 0,
         var isImageAcceptable: Boolean = false,
@@ -65,13 +66,19 @@ class PrepareImageViewModel: ViewModel() {
         sessionDb = context.sessionsDb
         title = name
 
-        _uiState.value.originalImageUri = originalImage
-//        originalBitmap = ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, originalImage))
+        _uiState.update {
+            it.copy(
+                originalImageUri = originalImage
+            )
+        }
     }
 
     fun toggleEditMode() {
-        _uiState.value = _uiState.value.copy(isEditing = !_uiState.value.isEditing)
-
+        _uiState.update {
+            it.copy(
+                isEditing = !_uiState.value.isEditing
+            )
+        }
 
     }
 
@@ -112,10 +119,10 @@ class PrepareImageViewModel: ViewModel() {
             val estimatedNumMessages = transportEncodingUtils.estimateNumTexts(stream.toByteArray())
             val isAcceptable = estimatedNumMessages <= Constants.MAX_NUM_MESSAGES_FOR_IMAGE
             val textColor = getMessageCountTextColor(isAcceptable)
+            previewBitmap = newBitmap
 
             _uiState.update { currentState ->
                 currentState.copy(
-                    previewBitmap = newBitmap,
                     modifiedImageUri = newUri,
                     numMessages = estimatedNumMessages,
                     textColor = textColor,
@@ -132,10 +139,12 @@ class PrepareImageViewModel: ViewModel() {
     }
 
     fun updateSizeAndImage(newValue: Float) {
-        _uiState.value = _uiState.value.copy(
-            scaleFactor = newValue,
-            isModified = true
-        )
+        _uiState.update {
+            it.copy(
+                scaleFactor = newValue,
+                isModified = true
+            )
+        }
 
         viewModelScope.launch(Dispatchers.IO) {
             updatePreview()
@@ -144,10 +153,12 @@ class PrepareImageViewModel: ViewModel() {
     }
 
     fun updateQualityAndImage(newValue: Float) {
-        _uiState.value = _uiState.value.copy(
-            quality = newValue.toInt(),
-            isModified = true
-        )
+        _uiState.update {
+            it.copy(
+                quality = newValue.toInt(),
+                isModified = true
+            )
+        }
 
         viewModelScope.launch(Dispatchers.IO) {
             updatePreview()

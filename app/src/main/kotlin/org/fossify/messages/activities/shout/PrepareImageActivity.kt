@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.launch
+import org.fossify.commons.extensions.toInt
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.databinding.ActivityPrepareImageBinding
@@ -70,9 +71,7 @@ class PrepareImageActivity : SimpleActivity() {
                     }
 
                     binding.buttonEdit.isActivated = uiState.isEditing
-
-                    updatePreviewImage(uiState.previewBitmap)
-
+                    updatePreviewImage(viewModel.previewBitmap)
                     updateIsImageAcceptable(uiState.isImageAcceptable)
                     updateNumMessages(uiState.numMessages)
                 }
@@ -110,7 +109,6 @@ class PrepareImageActivity : SimpleActivity() {
 
     private fun updatePreviewImage(newBitmap: Bitmap?) {
         if (newBitmap == null) {
-//            binding.imageModified.setImageDrawable(null)
             return
         }
 
@@ -148,14 +146,14 @@ class PrepareImageActivity : SimpleActivity() {
         lifecycleScope.launch {
             sliderSizeProgressFlow
                 .sample(33)
-                .distinctUntilChanged()
                 .collect {
                     viewModel.updateSizeAndImage(it)
                 }
+        }
 
+        lifecycleScope.launch {
             sliderQualityProgressFlow
                 .sample(33)
-                .distinctUntilChanged()
                 .collect {
                     viewModel.updateQualityAndImage(it)
                 }
@@ -172,7 +170,7 @@ class PrepareImageActivity : SimpleActivity() {
 
         binding.sliderQuality.addOnChangeListener { _, newValue, _ ->
             sliderQualityProgressFlow.value = newValue
-            binding.labelQualityStatus.text = "$newValue% less than original"
+            binding.labelQualityStatus.text = "${newValue.toInt()}% less than original"
         }
     }
 
