@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.fossify.messages.extensions.imageUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.transportEncodingUtils
@@ -78,17 +80,16 @@ class PrepareImageViewModel: ViewModel() {
     }
 
 
-    fun updatePreview() {
+    suspend fun updatePreview() {
         try {
             _uiState.value.also {
                 require (it.originalImageUri != null) { "Could not get original image URI "}
 
                 val updatedPreviewBytesAndBitmap = imageUtils.getCompressedScaledBitmap(imageUri=it.originalImageUri, scaleFactor=_uiState.value.scaleFactor, quality=_uiState.value.quality)
                 val newUri = imageUtils.saveShoutPreparedImageLocally(getFilename(), updatedPreviewBytesAndBitmap.first)
-                _uiState.value.modifiedImageUri = newUri
 
-                viewModelScope.launch {
-                    updateStateWithNewModifiedImage(updatedPreviewBytesAndBitmap.second, updatedPreviewBytesAndBitmap.first)
+                withContext(Dispatchers.Main) {
+                    updateUIStateWithNewModifiedImage(newUri, updatedPreviewBytesAndBitmap.second, updatedPreviewBytesAndBitmap.first)
                 }
             }
         }
@@ -106,7 +107,7 @@ class PrepareImageViewModel: ViewModel() {
         }
     }
 
-    fun updateStateWithNewModifiedImage(newBitmap: Bitmap?, stream: ByteArrayOutputStream) {
+    fun updateUIStateWithNewModifiedImage(newUri: Uri, newBitmap: Bitmap?, stream: ByteArrayOutputStream) {
         if (uiState.value.isModified) {
             val estimatedNumMessages = transportEncodingUtils.estimateNumTexts(stream.toByteArray())
             val isAcceptable = estimatedNumMessages <= Constants.MAX_NUM_MESSAGES_FOR_IMAGE
@@ -115,9 +116,10 @@ class PrepareImageViewModel: ViewModel() {
             _uiState.update { currentState ->
                 currentState.copy(
                     previewBitmap = newBitmap,
+                    modifiedImageUri = newUri,
                     numMessages = estimatedNumMessages,
                     textColor = textColor,
-                    isImageAcceptable = isAcceptable
+                    isImageAcceptable = isAcceptable,
                 )
             }
         }
@@ -134,28 +136,27 @@ class PrepareImageViewModel: ViewModel() {
             scaleFactor = newValue,
             isModified = true
         )
-        updateImageWithThrottling()
 
-    }
-
-    private fun updateImageWithThrottling() {
-        imageModificationJob?.cancel()
-        imageModificationJob = viewModelScope.launch {
-            delay(500)
+        viewModelScope.launch(Dispatchers.IO) {
             updatePreview()
         }
 
     }
-
-    private var imageModificationJob: Job? = null
 
     fun updateQualityAndImage(newValue: Float) {
         _uiState.value = _uiState.value.copy(
             quality = newValue.toInt(),
             isModified = true
         )
-       updateImageWithThrottling()
+
+        viewModelScope.launch(Dispatchers.IO) {
+            updatePreview()
+        }
     }
+
+    private var imageModificationJob: Job? = null
+
+
 
     fun getFilename(): String {
         imageFilename?.also {
