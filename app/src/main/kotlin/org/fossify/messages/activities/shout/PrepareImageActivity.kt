@@ -51,6 +51,8 @@ class PrepareImageActivity : SimpleActivity() {
 
         setupClickListeners()
         setupSliders()
+        setupLabels()
+
         temporaryFixForEdges()
 
         lifecycleScope.launch {
@@ -66,7 +68,7 @@ class PrepareImageActivity : SimpleActivity() {
                         binding.imageModified.visibility = View.GONE
                     }
 
-                    binding.buttonEdit.isEnabled = uiState.isEditing
+                    binding.buttonEdit.isActivated = uiState.isEditing
 
                     updatePreviewImage(uiState.previewBitmap)
 
@@ -139,6 +141,11 @@ class PrepareImageActivity : SimpleActivity() {
         binding.sliderQuality.addOnChangeListener { _, newValue, _ ->
             viewModel.updateQualityAndImage(newValue)
         }
+    }
+
+    private fun setupLabels() {
+        val name = getName()
+        binding.labelSendingToRecipient.text = "Send to $name (secure)"
     }
 
     private fun finishActivityWithCancel() {
