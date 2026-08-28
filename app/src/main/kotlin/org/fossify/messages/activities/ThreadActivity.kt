@@ -561,7 +561,7 @@ class ThreadActivity : SimpleActivity() {
                 PICK_VIDEO_INTENT -> addAttachment(data)
                 PICK_CONTACT_INTENT -> addContactAttachment(data)
                 PICK_SAVE_FILE_INTENT -> saveAttachment(resultData)
-                PICK_PHOTO_SHOUT_INTENT -> prepareImageForShoutSegments(data)
+                PICK_PHOTO_SHOUT_INTENT -> prepareImageForShoutSegments(data, nameOfChatPartner)
             }
         }
     }
@@ -2362,9 +2362,10 @@ class ThreadActivity : SimpleActivity() {
         return false
     }
 
-    private fun prepareImageForShoutSegments(newUri: Uri) {
+    private fun prepareImageForShoutSegments(newUri: Uri, name: String) {
         Intent(this, PrepareImageActivity::class.java).apply {
             putExtra(EXTRA_ORIGINAL_IMAGE_URI, newUri.toString())
+            putExtra(THREAD_TITLE, name)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }.also {
             shoutPrepareActivityResultLaunch?.launch(it)

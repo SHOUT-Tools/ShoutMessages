@@ -3,6 +3,7 @@ package org.fossify.messages.activities.shout
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.ImageDecoder
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -37,6 +38,9 @@ class PrepareImageViewModel: ViewModel() {
     lateinit var sessionDb: ShoutSessionsDao
 
     private var imageFilename: String? = null
+    private var originalBitmap: Bitmap? = null
+
+    var title: String? = null
 
     data class PrepareImageUiState(
         var isEditing: Boolean = false,
@@ -47,7 +51,6 @@ class PrepareImageViewModel: ViewModel() {
         var scaleFactor: Float = 1.0f,
         var previewBitmap: Bitmap? = null,
         var numMessages: Int = 0,
-        var textDescribingResolution: String? = null,
         var textColor: Int = 0,
         var isImageAcceptable: Boolean = false,
         var numCrunchingPasses: Int = 1
@@ -57,8 +60,10 @@ class PrepareImageViewModel: ViewModel() {
         imageUtils = context.imageUtils
         transportEncodingUtils = context.transportEncodingUtils
         sessionDb = context.sessionsDb
+        title = name
 
         _uiState.value.originalImageUri = originalImage
+//        originalBitmap = ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, originalImage))
     }
 
     fun toggleEditMode() {
@@ -89,14 +94,6 @@ class PrepareImageViewModel: ViewModel() {
         return uiState.value.isImageAcceptable
     }
 
-    fun getImageResolutionText(): String {
-        _uiState.value.also {
-            it.previewBitmap?.also {
-                return "${it.width} by ${it.height}"
-            }
-            return ""
-        }
-    }
 
     fun updatePreview() {
         _uiState.value.also {
@@ -108,13 +105,12 @@ class PrepareImageViewModel: ViewModel() {
 
             _uiState.value.modifiedImageUri = newUri
 
-            val updatedResolutionText = getImageResolutionText()
+
             val isImageAcceptable = getIsImageValidForSending()
 
             _uiState.update { currentState ->
                 currentState.copy(
                     previewBitmap = updatedPreviewBytesAndBitmap.second,
-                    textDescribingResolution = updatedResolutionText,
                     isImageAcceptable = isImageAcceptable
                 )
             }

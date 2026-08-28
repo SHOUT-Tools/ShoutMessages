@@ -37,8 +37,8 @@ data class ShoutTransportMeta(
 ) {
 
     init {
-        require (messageId in 0..MAX_PARENT_ID)
-        require (segmentIndex in 0..4095)
+        require (messageId in 0..MAX_PARENT_ID) { "Message ID out of range "}
+        require (segmentIndex in 0..4095) { "Segment index out of range" }
     }
 
     fun prependToEncryptedString(encryptedChunk: ByteArray): ByteArray

@@ -72,7 +72,9 @@ class PrepareImageActivity : SimpleActivity() {
 
                     updatePreviewImage(uiState.previewBitmap)
 
-                    updateQualityLabel(uiState.textDescribingResolution.orEmpty())
+                    updateQualityLabel(getTextDescribingQuality())
+                    updateSizeLabel(getTextDescribingSize())
+
                     updateIsImageAcceptable(uiState.isImageAcceptable)
                     updateNumMessages(uiState.numMessages)
                 }
@@ -130,7 +132,11 @@ class PrepareImageActivity : SimpleActivity() {
     }
 
     private fun updateQualityLabel(newText: String) {
-        binding.labelQuality.text = newText
+        binding.labelQualityStatus.text = newText
+    }
+
+    private fun updateSizeLabel(newText: String) {
+        binding.labelSizeStatus.text = newText
     }
 
     private fun setupSliders() {
@@ -146,6 +152,8 @@ class PrepareImageActivity : SimpleActivity() {
     private fun setupLabels() {
         val name = getName()
         binding.labelSendingToRecipient.text = "Send to $name (secure)"
+        binding.labelSize.text = "Size"
+        binding.labelQuality.text = "Quality"
     }
 
     private fun finishActivityWithCancel() {
@@ -173,7 +181,7 @@ class PrepareImageActivity : SimpleActivity() {
     }
 
     private fun getName(): String? {
-        return intent.getStringExtra(THREAD_TITLE)
+        return intent.getStringExtra(THREAD_TITLE) ?: "recipient"
     }
 
     private fun launchInfoExplainer() {
@@ -184,6 +192,17 @@ class PrepareImageActivity : SimpleActivity() {
                 dialog.dismiss()
             }
             .show()
+    }
+
+    private fun getTextDescribingSize(): String {
+        val scaleFactor = viewModel.uiState.value.scaleFactor.toInt().toString()
+        return "$scaleFactor less than original"
+    }
+
+
+    private fun getTextDescribingQuality(): String {
+        val quality = viewModel.uiState.value.quality
+        return "$quality less than original"
     }
 
     private fun temporaryFixForEdges() {
