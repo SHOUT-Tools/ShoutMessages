@@ -86,8 +86,7 @@ class PrepareImageViewModel: ViewModel() {
     }
 
     fun getIsImageValidForSending(): Boolean {
-        return uiState.value.numMessages < Constants.MAX_MESSAGES &&
-            uiState.value.originalImageUri != null
+        return uiState.value.isImageAcceptable
     }
 
     fun getImageResolutionText(): String {
@@ -126,23 +125,25 @@ class PrepareImageViewModel: ViewModel() {
         }
     }
 
-    fun getMessageCountTextColor(numMessages: Int): Int {
-        val exceedsLimit = numMessages > Constants.MAX_MESSAGES
-        val enoughForWarning = numMessages >= Constants.WARN_IF_THIS_MANY_MESSAGES
-        if (exceedsLimit) return Color.RED
-        else if (enoughForWarning) return Color.rgb(200, 100, 0)
-        else return Color.BLACK
+    fun getMessageCountTextColor(isAcceptable: Boolean): Int {
+        return if (isAcceptable) {
+            Color.BLACK
+        }
+        else {
+            Color.RED
+        }
     }
 
     fun updateNumSmsMessages(stream: ByteArrayOutputStream) {
-        val estimate = transportEncodingUtils.estimateNumTexts(stream.toByteArray())
-
-        val textColor = getMessageCountTextColor(estimate)
+        val estimatedNumMessages = transportEncodingUtils.estimateNumTexts(stream.toByteArray())
+        val isAcceptable = estimatedNumMessages <= Constants.MAX_NUM_MESSAGES_FOR_IMAGE
+        val textColor = getMessageCountTextColor(isAcceptable)
 
         _uiState.update { currentState ->
             currentState.copy(
-                numMessages = estimate,
-                textColor = textColor
+                numMessages = estimatedNumMessages,
+                textColor = textColor,
+                isImageAcceptable = isAcceptable
             )
 
         }
@@ -177,6 +178,5 @@ class PrepareImageViewModel: ViewModel() {
         imageFilename = getNewWebPFilename()
         return imageFilename!!
     }
-
 
 }

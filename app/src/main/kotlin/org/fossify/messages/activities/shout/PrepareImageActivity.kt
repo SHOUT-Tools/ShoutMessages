@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
@@ -13,7 +14,10 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.bumptech.glide.Glide
 import kotlinx.coroutines.launch
+import org.fossify.commons.dialogs.ConfirmationDialog
+import org.fossify.commons.dialogs.WhatsNewDialog
 import org.fossify.commons.extensions.viewBinding
+import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.databinding.ActivityPrepareImageBinding
 import org.fossify.messages.helpers.THREAD_TITLE
@@ -24,6 +28,12 @@ class PrepareImageActivity : SimpleActivity() {
 
     private val viewModel: PrepareImageViewModel by viewModels()
     private val binding by viewBinding(ActivityPrepareImageBinding::inflate)
+
+    val imageIsSmallEnoughToSend: Boolean
+        get() = viewModel.uiState.value.isImageAcceptable
+
+    val textColorNumMessages: Int
+        get() = viewModel.uiState.value.numMessages
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -84,7 +94,12 @@ class PrepareImageActivity : SimpleActivity() {
             viewModel.toggleEditMode()
         }
         binding.buttonSend.setOnClickListener {
-            finishActivityWithConfirmedImageAndSettings()
+            if (imageIsSmallEnoughToSend) {
+                finishActivityWithConfirmedImageAndSettings()
+            }
+        }
+        binding.buttonInfo.setOnClickListener {
+            launchInfoExplainer()
         }
         binding.buttonBack.setOnClickListener {
             finishActivityWithCancel()
@@ -104,6 +119,7 @@ class PrepareImageActivity : SimpleActivity() {
     }
 
     private fun updateNumMessages(newTotal: Int) {
+        binding.labelHowManyMessages.setTextColor(textColorNumMessages)
         binding.labelHowManyMessages.text = "This can be sent in $newTotal messages"
     }
 
@@ -153,6 +169,16 @@ class PrepareImageActivity : SimpleActivity() {
         return intent.getStringExtra(THREAD_TITLE)
     }
 
+    private fun launchInfoExplainer() {
+        AlertDialog.Builder(applicationContext)
+            .setTitle(R.string.about_message_delivery_headline)
+            .setMessage(R.string.about_message_delivery)
+            .setPositiveButton(R.string.ok) { dialog, _ ->
+                dialog.dismiss()
+            }
+            .show()
+    }
+
     private fun temporaryFixForEdges() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
             val barsAndKeyboard = insets.getInsets(
@@ -168,4 +194,5 @@ class PrepareImageActivity : SimpleActivity() {
             insets
         }
     }
+
 }
