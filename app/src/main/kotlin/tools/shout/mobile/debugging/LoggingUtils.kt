@@ -13,7 +13,6 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 
-const val KEY_HANDSHAKE_STATE = "handshake_state"
 const val TAG_SHOUT = "SHOUT"
 
 

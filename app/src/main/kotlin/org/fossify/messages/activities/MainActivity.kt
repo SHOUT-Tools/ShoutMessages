@@ -470,7 +470,7 @@ class MainActivity : SimpleActivity() {
         if (cached && config.appRunCount == 1) {
             // there are no cached conversations on the first run so we show the
             // loading placeholder and progress until we are done loading from telephony
-            showOrHideProgress(conversations.isEmpty())
+            showOrHideProgress(conversationsIncludingSecureChats.isEmpty())
         } else {
             showOrHideProgress(false)
             showOrHidePlaceholder(conversations.isEmpty())
