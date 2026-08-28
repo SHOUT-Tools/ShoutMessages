@@ -122,9 +122,14 @@ class PrepareImageActivity : SimpleActivity() {
             .into(binding.imageModified)
     }
 
-    private fun updateNumMessages(newTotal: Int) {
-        binding.labelHowManyMessages.setTextColor(textColorNumMessages)
-        binding.labelHowManyMessages.text = "This can be sent in $newTotal messages"
+    private fun updateNumMessages(newTotal: Int?) {
+        if (newTotal != null) {
+            binding.labelHowManyMessages.setTextColor(textColorNumMessages)
+            binding.labelHowManyMessages.text = "This can be sent in $newTotal messages"
+        }
+        else {
+            binding.labelHowManyMessages.text = "Adjust sliders to make image small enough to send over SMS"
+        }
     }
 
     private fun updateIsImageAcceptable(isAcceptableNow: Boolean) {
@@ -185,18 +190,18 @@ class PrepareImageActivity : SimpleActivity() {
     }
 
     private fun launchInfoExplainer() {
-        AlertDialog.Builder(applicationContext)
-            .setTitle(R.string.about_message_delivery_headline)
-            .setMessage(R.string.about_message_delivery)
-            .setPositiveButton(R.string.ok) { dialog, _ ->
-                dialog.dismiss()
-            }
-            .show()
+//        AlertDialog.Builder(applicationContext)
+//            .setTitle(R.string.about_message_delivery_headline)
+//            .setMessage(R.string.about_message_delivery)
+//            .setPositiveButton(R.string.ok) { dialog, _ ->
+//                dialog.dismiss()
+//            }
+//            .show()
     }
 
     private fun getTextDescribingSize(): String {
-        val scaleFactor = viewModel.uiState.value.scaleFactor.toInt().toString()
-        return "$scaleFactor less than original"
+        val scaleFactor = (viewModel.uiState.value.scaleFactor * 100).toInt().toString()
+        return "$scaleFactor% less than original"
     }
 
 

@@ -69,7 +69,6 @@
         android:orientation="vertical"
         android:paddingHorizontal="16dp"
         android:paddingVertical="8dp"
-        android:background="@color/selector_edit_panel_background"
         android:visibility="gone"
         tools:visibility="visible">
 
@@ -89,7 +88,7 @@
                 android:layout_alignParentTop="true"
                 android:layout_alignParentStart="true"
                 android:textSize="20sp"
-                android:text="@string/label_size" />
+                android:text="Size" />
 
             <TextView
                 android:id="@+id/label_size_status"
@@ -107,6 +106,7 @@
                 app:centered="true"
                 android:valueFrom="0.1"
                 android:valueTo="1.0"
+                android:value="0.5"
                 android:layout_marginVertical="16dp"
                 android:layout_below="@id/label_size_status"
                 android:layout_width="match_parent"
@@ -153,6 +153,7 @@
                 android:layout_height="wrap_content"
                 android:layout_below="@id/label_quality"
                 android:valueFrom="1.0"
+                android:value="50"
                 android:valueTo="100.0" />
 
         </RelativeLayout>

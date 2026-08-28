@@ -3,7 +3,6 @@ package org.fossify.messages.activities.shout
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
-import android.graphics.ImageDecoder
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -96,28 +95,32 @@ class PrepareImageViewModel: ViewModel() {
 
 
     fun updatePreview() {
-        _uiState.value.also {
-            require (it.originalImageUri != null) { "Could not get original image URI "}
+        try {
+            _uiState.value.also {
+                require (it.originalImageUri != null) { "Could not get original image URI "}
 
-            val updatedPreviewBytesAndBitmap = imageUtils.getCompressedScaledBitmap(imageUri=it.originalImageUri, scaleFactor=_uiState.value.scaleFactor, quality=_uiState.value.quality)
+                val updatedPreviewBytesAndBitmap = imageUtils.getCompressedScaledBitmap(imageUri=it.originalImageUri, scaleFactor=_uiState.value.scaleFactor, quality=_uiState.value.quality)
 
-            val newUri = imageUtils.saveShoutPreparedImageLocally(getFilename(), updatedPreviewBytesAndBitmap.first)
+                val newUri = imageUtils.saveShoutPreparedImageLocally(getFilename(), updatedPreviewBytesAndBitmap.first)
 
-            _uiState.value.modifiedImageUri = newUri
+                _uiState.value.modifiedImageUri = newUri
 
+                val isImageAcceptable = getIsImageValidForSending()
 
-            val isImageAcceptable = getIsImageValidForSending()
+                _uiState.update { currentState ->
+                    currentState.copy(
+                        previewBitmap = updatedPreviewBytesAndBitmap.second,
+                        isImageAcceptable = isImageAcceptable
+                    )
+                }
 
-            _uiState.update { currentState ->
-                currentState.copy(
-                    previewBitmap = updatedPreviewBytesAndBitmap.second,
-                    isImageAcceptable = isImageAcceptable
-                )
+                viewModelScope.launch {
+                    updateNumSmsMessages(updatedPreviewBytesAndBitmap.first)
+                }
             }
-
-            viewModelScope.launch {
-                updateNumSmsMessages(updatedPreviewBytesAndBitmap.first)
-            }
+        }
+        catch(e: Exception) {
+            loggingUtils.secureLog(e.message ?: "Error preparing preview image")
         }
     }
 
@@ -131,17 +134,18 @@ class PrepareImageViewModel: ViewModel() {
     }
 
     fun updateNumSmsMessages(stream: ByteArrayOutputStream) {
-        val estimatedNumMessages = transportEncodingUtils.estimateNumTexts(stream.toByteArray())
-        val isAcceptable = estimatedNumMessages <= Constants.MAX_NUM_MESSAGES_FOR_IMAGE
-        val textColor = getMessageCountTextColor(isAcceptable)
+        if (uiState.value.isModified) {
+            val estimatedNumMessages = transportEncodingUtils.estimateNumTexts(stream.toByteArray())
+            val isAcceptable = estimatedNumMessages <= Constants.MAX_NUM_MESSAGES_FOR_IMAGE
+            val textColor = getMessageCountTextColor(isAcceptable)
 
-        _uiState.update { currentState ->
-            currentState.copy(
-                numMessages = estimatedNumMessages,
-                textColor = textColor,
-                isImageAcceptable = isAcceptable
-            )
-
+            _uiState.update { currentState ->
+                currentState.copy(
+                    numMessages = estimatedNumMessages,
+                    textColor = textColor,
+                    isImageAcceptable = isAcceptable
+                )
+            }
         }
     }
 
@@ -156,7 +160,7 @@ class PrepareImageViewModel: ViewModel() {
             scaleFactor = newValue,
             isModified = true
         )
-        updatePreview()
+//        updatePreview()
     }
 
     fun updateQualityAndImage(newValue: Float) {
@@ -164,7 +168,7 @@ class PrepareImageViewModel: ViewModel() {
             quality = newValue.toInt(),
             isModified = true
         )
-        updatePreview()
+//        updatePreview()
     }
 
     fun getFilename(): String {
