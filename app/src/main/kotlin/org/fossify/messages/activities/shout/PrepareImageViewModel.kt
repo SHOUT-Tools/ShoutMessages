@@ -134,14 +134,14 @@ class PrepareImageViewModel: ViewModel() {
             scaleFactor = newValue,
             isModified = true
         )
-        updateImageWithDebouncing()
+        updateImageWithThrottling()
 
     }
 
-    private fun updateImageWithDebouncing() {
+    private fun updateImageWithThrottling() {
         imageModificationJob?.cancel()
         imageModificationJob = viewModelScope.launch {
-            delay(250)
+            delay(500)
             updatePreview()
         }
 
@@ -154,7 +154,7 @@ class PrepareImageViewModel: ViewModel() {
             quality = newValue.toInt(),
             isModified = true
         )
-       updateImageWithDebouncing()
+       updateImageWithThrottling()
     }
 
     fun getFilename(): String {

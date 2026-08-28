@@ -12,6 +12,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.bumptech.glide.Glide
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.launch
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.messages.activities.SimpleActivity
@@ -24,6 +27,10 @@ class PrepareImageActivity : SimpleActivity() {
 
     private val viewModel: PrepareImageViewModel by viewModels()
     private val binding by viewBinding(ActivityPrepareImageBinding::inflate)
+
+    private val sliderSizeProgressFlow = MutableStateFlow(0.5f)
+    private val sliderQualityProgressFlow = MutableStateFlow(50f)
+
 
     val imageIsSmallEnoughToSend: Boolean
         get() = viewModel.uiState.value.isImageAcceptable
@@ -140,14 +147,30 @@ class PrepareImageActivity : SimpleActivity() {
     }
 
     private fun setupSliders() {
+        lifecycleScope.launch {
+            sliderSizeProgressFlow
+                .sample(33)
+                .distinctUntilChanged()
+                .collect {
+                    viewModel.updateSizeAndImage(it)
+                }
+
+            sliderQualityProgressFlow
+                .sample(33)
+                .distinctUntilChanged()
+                .collect {
+                    viewModel.updateQualityAndImage(it)
+                }
+        }
+
         binding.sliderSize.addOnChangeListener { _, newValue, _ ->
-            viewModel.updateSizeAndImage(newValue)
             binding.imageModified.scaleX = newValue
             binding.imageModified.scaleY = newValue
+            sliderSizeProgressFlow.value = newValue
         }
 
         binding.sliderQuality.addOnChangeListener { _, newValue, _ ->
-            viewModel.updateQualityAndImage(newValue)
+            sliderQualityProgressFlow.value = newValue
         }
     }
 
