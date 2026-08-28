@@ -154,8 +154,6 @@ class PrepareImageViewModel: ViewModel() {
         }
     }
 
-    private var imageModificationJob: Job? = null
-
 
 
     fun getFilename(): String {

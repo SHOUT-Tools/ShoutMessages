@@ -73,9 +73,6 @@ class PrepareImageActivity : SimpleActivity() {
 
                     updatePreviewImage(uiState.previewBitmap)
 
-                    updateQualityLabel(getTextDescribingQuality())
-                    updateSizeLabel(getTextDescribingSize())
-
                     updateIsImageAcceptable(uiState.isImageAcceptable)
                     updateNumMessages(uiState.numMessages)
                 }
@@ -168,10 +165,14 @@ class PrepareImageActivity : SimpleActivity() {
             binding.imageModified.scaleX = newValue
             binding.imageModified.scaleY = newValue
             sliderSizeProgressFlow.value = newValue
+
+            val scaleFactor = (newValue * 100).toInt().toString()
+            binding.labelSizeStatus.text = "$scaleFactor% less than original"
         }
 
         binding.sliderQuality.addOnChangeListener { _, newValue, _ ->
             sliderQualityProgressFlow.value = newValue
+            binding.labelQualityStatus.text = "$newValue% less than original"
         }
     }
 
@@ -218,17 +219,6 @@ class PrepareImageActivity : SimpleActivity() {
 //                dialog.dismiss()
 //            }
 //            .show()
-    }
-
-    private fun getTextDescribingSize(): String {
-        val scaleFactor = (viewModel.uiState.value.scaleFactor * 100).toInt().toString()
-        return "$scaleFactor% less than original"
-    }
-
-
-    private fun getTextDescribingQuality(): String {
-        val quality = viewModel.uiState.value.quality
-        return "$quality% less than original"
     }
 
     private fun temporaryFixForEdges() {
