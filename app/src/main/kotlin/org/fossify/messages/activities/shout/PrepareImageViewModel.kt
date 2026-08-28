@@ -6,6 +6,8 @@ import android.graphics.Color
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -71,24 +73,6 @@ class PrepareImageViewModel: ViewModel() {
 
     }
 
-    fun setQuality(newQuality: Int) {
-        _uiState.update { currentState ->
-            currentState.copy(
-                quality = newQuality
-            )
-        }
-        updatePreview()
-    }
-
-    fun setScaleFactor(newScaleFactor: Float) {
-        _uiState.update { currentState ->
-            currentState.copy(
-                scaleFactor = newScaleFactor
-            )
-        }
-        updatePreview()
-    }
-
     fun getIsImageValidForSending(): Boolean {
         return uiState.value.isImageAcceptable
     }
@@ -100,22 +84,11 @@ class PrepareImageViewModel: ViewModel() {
                 require (it.originalImageUri != null) { "Could not get original image URI "}
 
                 val updatedPreviewBytesAndBitmap = imageUtils.getCompressedScaledBitmap(imageUri=it.originalImageUri, scaleFactor=_uiState.value.scaleFactor, quality=_uiState.value.quality)
-
                 val newUri = imageUtils.saveShoutPreparedImageLocally(getFilename(), updatedPreviewBytesAndBitmap.first)
-
                 _uiState.value.modifiedImageUri = newUri
 
-                val isImageAcceptable = getIsImageValidForSending()
-
-                _uiState.update { currentState ->
-                    currentState.copy(
-                        previewBitmap = updatedPreviewBytesAndBitmap.second,
-                        isImageAcceptable = isImageAcceptable
-                    )
-                }
-
                 viewModelScope.launch {
-                    updateNumSmsMessages(updatedPreviewBytesAndBitmap.first)
+                    updateStateWithNewModifiedImage(updatedPreviewBytesAndBitmap.second, updatedPreviewBytesAndBitmap.first)
                 }
             }
         }
@@ -133,7 +106,7 @@ class PrepareImageViewModel: ViewModel() {
         }
     }
 
-    fun updateNumSmsMessages(stream: ByteArrayOutputStream) {
+    fun updateStateWithNewModifiedImage(newBitmap: Bitmap?, stream: ByteArrayOutputStream) {
         if (uiState.value.isModified) {
             val estimatedNumMessages = transportEncodingUtils.estimateNumTexts(stream.toByteArray())
             val isAcceptable = estimatedNumMessages <= Constants.MAX_NUM_MESSAGES_FOR_IMAGE
@@ -141,6 +114,7 @@ class PrepareImageViewModel: ViewModel() {
 
             _uiState.update { currentState ->
                 currentState.copy(
+                    previewBitmap = newBitmap,
                     numMessages = estimatedNumMessages,
                     textColor = textColor,
                     isImageAcceptable = isAcceptable
@@ -160,15 +134,28 @@ class PrepareImageViewModel: ViewModel() {
             scaleFactor = newValue,
             isModified = true
         )
-//        updatePreview()
+
+        updateImageWithDebouncing()
+
     }
+
+    private fun updateImageWithDebouncing() {
+        imageModificationJob?.cancel()
+        imageModificationJob = viewModelScope.launch {
+            delay(250)
+            updatePreview()
+        }
+
+    }
+
+    private var imageModificationJob: Job? = null
 
     fun updateQualityAndImage(newValue: Float) {
         _uiState.value = _uiState.value.copy(
             quality = newValue.toInt(),
             isModified = true
         )
-//        updatePreview()
+       updateImageWithDebouncing()
     }
 
     fun getFilename(): String {

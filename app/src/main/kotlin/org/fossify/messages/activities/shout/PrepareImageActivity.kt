@@ -122,6 +122,10 @@ class PrepareImageActivity : SimpleActivity() {
             .into(binding.imageModified)
     }
 
+    private fun updateWidthOfModifiedImage() {
+
+    }
+
     private fun updateNumMessages(newTotal: Int?) {
         if (newTotal != null) {
             binding.labelHowManyMessages.setTextColor(textColorNumMessages)
@@ -207,7 +211,7 @@ class PrepareImageActivity : SimpleActivity() {
 
     private fun getTextDescribingQuality(): String {
         val quality = viewModel.uiState.value.quality
-        return "$quality less than original"
+        return "$quality% less than original"
     }
 
     private fun temporaryFixForEdges() {
