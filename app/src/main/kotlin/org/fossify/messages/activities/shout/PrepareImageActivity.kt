@@ -13,7 +13,9 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.bumptech.glide.Glide
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.launch
@@ -24,8 +26,11 @@ import org.fossify.messages.databinding.ActivityPrepareImageBinding
 import org.fossify.messages.helpers.THREAD_TITLE
 import tools.shout.mobile.Constants
 import tools.shout.mobile.Constants.EXTRA_ORIGINAL_IMAGE_URI
+import kotlin.time.Duration.Companion.milliseconds
 
 class PrepareImageActivity : SimpleActivity() {
+
+    private val DEBOUNCE_MS = 2000.milliseconds
 
     private val viewModel: PrepareImageViewModel by viewModels()
     private val binding by viewBinding(ActivityPrepareImageBinding::inflate)
@@ -71,7 +76,8 @@ class PrepareImageActivity : SimpleActivity() {
                     }
 
                     binding.buttonEdit.isActivated = uiState.isEditing
-                    updatePreviewImage(viewModel.previewBitmap)
+
+                    updatePreviewImage(uiState.previewBitmap)
                     updateIsImageAcceptable(uiState.isImageAcceptable)
                     updateNumMessages(uiState.numMessages)
                 }
@@ -145,7 +151,7 @@ class PrepareImageActivity : SimpleActivity() {
     private fun setupSliders() {
         lifecycleScope.launch {
             sliderSizeProgressFlow
-                .sample(33)
+                .debounce(DEBOUNCE_MS)
                 .collect {
                     viewModel.updateSizeAndImage(it)
                 }
@@ -153,7 +159,7 @@ class PrepareImageActivity : SimpleActivity() {
 
         lifecycleScope.launch {
             sliderQualityProgressFlow
-                .sample(33)
+                .debounce(DEBOUNCE_MS)
                 .collect {
                     viewModel.updateQualityAndImage(it)
                 }

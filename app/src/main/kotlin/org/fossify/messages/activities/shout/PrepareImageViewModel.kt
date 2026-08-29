@@ -7,6 +7,7 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,7 +29,6 @@ import kotlin.also
 
 // TODO: Reset if we return to the initial values
 
-
 class PrepareImageViewModel: ViewModel() {
     private val _uiState = MutableStateFlow(PrepareImageUiState())
     val uiState: StateFlow<PrepareImageUiState> = _uiState.asStateFlow()
@@ -42,10 +42,9 @@ class PrepareImageViewModel: ViewModel() {
 
     private var originalBitmap: Bitmap? = null
 
-    var previewBitmap: Bitmap? = null
-
-
     var title: String? = null
+
+    private var imageProcessingJob: Job? = null
 
     data class PrepareImageUiState(
         var isEditing: Boolean = false,
@@ -57,7 +56,8 @@ class PrepareImageViewModel: ViewModel() {
         var numMessages: Int = 0,
         var textColor: Int = 0,
         var isImageAcceptable: Boolean = false,
-        var numCrunchingPasses: Int = 1
+        var numCrunchingPasses: Int = 1,
+        var previewBitmap: Bitmap? = null
     )
 
     fun setup(context: Context, originalImage: Uri, name: String? = null) {
@@ -86,6 +86,12 @@ class PrepareImageViewModel: ViewModel() {
         return uiState.value.isImageAcceptable
     }
 
+    suspend fun updatePreviewDebounced() {
+        imageProcessingJob?.cancel()
+        imageProcessingJob = viewModelScope.launch(Dispatchers.IO) {
+            updatePreview()
+        }
+    }
 
     suspend fun updatePreview() {
         try {
@@ -119,7 +125,6 @@ class PrepareImageViewModel: ViewModel() {
             val estimatedNumMessages = transportEncodingUtils.estimateNumTexts(stream.toByteArray())
             val isAcceptable = estimatedNumMessages <= Constants.MAX_NUM_MESSAGES_FOR_IMAGE
             val textColor = getMessageCountTextColor(isAcceptable)
-            previewBitmap = newBitmap
 
             _uiState.update { currentState ->
                 currentState.copy(
@@ -127,6 +132,7 @@ class PrepareImageViewModel: ViewModel() {
                     numMessages = estimatedNumMessages,
                     textColor = textColor,
                     isImageAcceptable = isAcceptable,
+                    previewBitmap = newBitmap
                 )
             }
         }
