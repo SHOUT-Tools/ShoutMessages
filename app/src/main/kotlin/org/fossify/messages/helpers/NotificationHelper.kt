@@ -7,6 +7,7 @@ import android.app.NotificationManager.IMPORTANCE_HIGH
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.graphics.Bitmap
 import android.media.AudioAttributes
 import android.media.AudioManager
@@ -56,6 +57,8 @@ class NotificationHelper(private val context: Context) {
         val notificationId = threadId.hashCode()
         val contentIntent = Intent(context, ThreadActivity::class.java).apply {
             putExtra(THREAD_ID, threadId)
+            putExtra(THREAD_NUMBER, address)
+            putExtra(EXTRA_PHONE_NUMBER, address)
         }
         val contentPendingIntent =
             PendingIntent.getActivity(
@@ -100,6 +103,7 @@ class NotificationHelper(private val context: Context) {
             val replyIntent = Intent(context, DirectReplyReceiver::class.java).apply {
                 putExtra(THREAD_ID, threadId)
                 putExtra(THREAD_NUMBER, address)
+                putExtra(EXTRA_PHONE_NUMBER, address)
             }
 
             val replyPendingIntent =

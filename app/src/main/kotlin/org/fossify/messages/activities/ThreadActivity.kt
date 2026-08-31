@@ -498,7 +498,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun getThreadTitleFromExtra(): String {
-        return intent.getStringExtra(THREAD_TITLE)!!
+        return intent.getStringExtra(THREAD_TITLE) ?: getSafePhoneNumberFromIntent()
     }
 
     private fun getSecureAwareTitleFromBaseTitle(baseTitle: String, isSecure: Boolean): String? {
@@ -1939,7 +1939,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun getSafePhoneNumberFromIntent(): E164PhoneNumber {
-        val rawPhone = intent.getStringExtra(EXTRA_PHONE_NUMBER)
+        val rawPhone = intent.getStringExtra(EXTRA_PHONE_NUMBER) ?: intent.getStringExtra(THREAD_NUMBER)
 
         require(rawPhone != null) { "Could not find phone number for thread." }
 
