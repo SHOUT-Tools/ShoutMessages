@@ -121,8 +121,6 @@ class MainActivity : SimpleActivity() {
     private val binding by viewBinding(ActivityMainBinding::inflate)
     private var bottomSheetSettingSmsDefault: BottomSheetSmsDefault? = null
 
-    val shoutTabPosition = 0
-
     val RESULT_CODE_SAVE_LOG = 1
 
     @SuppressLint("InlinedApi")
@@ -466,8 +464,6 @@ class MainActivity : SimpleActivity() {
             ).toMutableList() as ArrayList<Conversation>
 
         if (cached && config.appRunCount == 1) {
-            // there are no cached conversations on the first run so we show the
-            // loading placeholder and progress until we are done loading from telephony
             showOrHideProgress(conversationsIncludingSecureChats.isEmpty())
         } else {
             showOrHideProgress(false)

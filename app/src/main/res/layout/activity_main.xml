@@ -51,7 +51,7 @@
                         android:layout_height="wrap_content"
                         android:layout_alignParentTop="true"
                         android:indeterminate="true"
-                        android:visibility="gone"
+                        android:visibility="visible"
                         app:hideAnimationBehavior="outward"
                         app:showAnimationBehavior="inward"
                         app:showDelay="250"
