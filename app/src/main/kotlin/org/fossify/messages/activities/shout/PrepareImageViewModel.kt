@@ -70,12 +70,6 @@ class PrepareImageViewModel: ViewModel() {
         sessionDb = context.sessionsDb
         title = name
 
-        _uiState.update {
-            it.copy(
-                originalImageUri = originalImage
-            )
-        }
-
         viewModelScope.launch(Dispatchers.IO) {
             val downsampledUri = downsampleIfHD(originalImage, context)
             if (downsampledUri != null) {
@@ -85,7 +79,22 @@ class PrepareImageViewModel: ViewModel() {
                     )
                 }
             }
+            else {
+                _uiState.update {
+                    it.copy(
+                        originalImageUri = originalImage
+                    )
+                }
+            }
         }
+
+        _uiState.update {
+            it.copy(
+                originalImageUri = originalImage
+            )
+        }
+
+
     }
 
     private fun downsampleIfHD(uri: Uri, context: Context): Uri? {
