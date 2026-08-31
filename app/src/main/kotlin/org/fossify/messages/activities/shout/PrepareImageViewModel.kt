@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.net.Uri
+import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -24,6 +25,8 @@ import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.utils.codec.TransportEncodingUtils
 import tools.shout.mobile.utils.images.ImageUtils
 import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.OutputStream
 import java.util.UUID
 import kotlin.also
 
@@ -54,7 +57,7 @@ class PrepareImageViewModel: ViewModel() {
         var modifiedImageUri: Uri? = null,
         var quality: Int = 50,
         var scaleFactor: Float = 1.0f,
-        var numMessages: Int = 0,
+        var numMessages: Int? = null,
         var textColor: Int = 0,
         var isImageAcceptable: Boolean = false,
         var numCrunchingPasses: Int = 1,
@@ -67,32 +70,68 @@ class PrepareImageViewModel: ViewModel() {
         sessionDb = context.sessionsDb
         title = name
 
-        val sourceImage = downsampleIfHD(originalImage)
+        viewModelScope.launch(Dispatchers.IO) {
+            val downsampledUri = downsampleIfHD(originalImage, context)
+            if (downsampledUri != null) {
+                _uiState.update {
+                    it.copy(
+                        originalImageUri = downsampledUri
+                    )
+                }
+            }
+            else {
+                _uiState.update {
+                    it.copy(
+                        originalImageUri = originalImage
+                    )
+                }
+            }
+        }
 
         _uiState.update {
             it.copy(
                 originalImageUri = originalImage
             )
         }
+
+
     }
 
-    private fun downsampleIfHD(uri: Uri) {
+    private fun downsampleIfHD(uri: Uri, context: Context): Uri? {
         val options = BitmapFactory.Options().apply {
             inJustDecodeBounds = true
         }
-        BitmapFactory.decodeFile(uri.toString(), options)
+        context.contentResolver.openInputStream(uri)?.use { stream ->
+            BitmapFactory.decodeStream(stream, null, options)
+        }
         val width = options.outWidth
         if (width > maxPixelWidthForSD) {
             val sdBitmap = imageUtils.rescaleToWidth(uri, maxPixelWidthForSD)
-            val newUri = imageUtils.saveBitmapToWebP(sdBitmap)
-            _uiState.update {
-                it.copy(
-                    originalImageUri = sdUri
-                )
-            }
-        }
 
+            val tempDir = File(context.filesDir, "images").apply {
+                if (!exists()) mkdirs()
+            }
+
+            val imageFile = File(tempDir, "temp_image_${System.currentTimeMillis()}.webp")
+
+            imageFile.outputStream().use { stream ->
+                val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    Bitmap.CompressFormat.WEBP_LOSSY
+                } else {
+                    @Suppress("DEPRECATION")
+                    Bitmap.CompressFormat.WEBP
+                }
+                sdBitmap.compress(format, 100, stream)
+            }
+
+            sdBitmap.recycle()
+
+            // Use Uri.fromFile for internal use, or FileProvider for external intents
+            return Uri.fromFile(imageFile)
+        }
+        return null
     }
+
 
     fun toggleEditMode() {
         _uiState.update {
@@ -121,7 +160,7 @@ class PrepareImageViewModel: ViewModel() {
 
                 val updatedPreviewBytesAndBitmap = imageUtils.getCompressedScaledBitmap(imageUri=it.originalImageUri, scaleFactor=_uiState.value.scaleFactor, quality=_uiState.value.quality)
                 val newUri = imageUtils
-                    .saveShoutPreparedImageLocally(getFilename(), updatedPreviewBytesAndBitmap.outputStream)
+                    .saveShoutPreparedImageLocally(getNewWebPFilename(), updatedPreviewBytesAndBitmap.outputStream)
 
                 withContext(Dispatchers.Main) {
                     updateUIStateWithNewModifiedImage(newUri, updatedPreviewBytesAndBitmap.bitmap, updatedPreviewBytesAndBitmap.outputStream)
@@ -165,7 +204,8 @@ class PrepareImageViewModel: ViewModel() {
         _uiState.update {
             it.copy(
                 scaleFactor = newValue,
-                isModified = true
+                isModified = true,
+                numMessages = null
             )
         }
 
@@ -179,7 +219,8 @@ class PrepareImageViewModel: ViewModel() {
         _uiState.update {
             it.copy(
                 quality = newValue.toInt(),
-                isModified = true
+                isModified = true,
+                numMessages = null
             )
         }
 
@@ -188,14 +229,21 @@ class PrepareImageViewModel: ViewModel() {
         }
     }
 
-
-
     fun getFilename(): String {
         imageFilename?.also {
             return it
         }
-        imageFilename = imageUtils.getNewWebPFilename()
+        imageFilename = getNewWebPFilename()
         return imageFilename!!
     }
+
+
+
+    private fun getNewWebPFilename(): String {
+        UUID.randomUUID().also {
+            return "$it.webp"
+        }
+    }
+
 
 }

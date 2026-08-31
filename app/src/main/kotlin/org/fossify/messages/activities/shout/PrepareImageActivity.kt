@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.launch
 import org.fossify.commons.extensions.toInt
 import org.fossify.commons.extensions.viewBinding
+import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.databinding.ActivityPrepareImageBinding
 import org.fossify.messages.helpers.THREAD_TITLE
@@ -129,15 +130,30 @@ class PrepareImageActivity : SimpleActivity() {
             val isAcceptable = viewModel.uiState.value.isImageAcceptable
             val textColor = viewModel.getMessageCountTextColor(isAcceptable)
             binding.labelHowManyMessages.setTextColor(textColor)
-            binding.labelHowManyMessages.text = "This can be sent in $newTotal messages"
+
+            val newText = if (isAcceptable) "This can be sent in $newTotal messages" else "This would take $newTotal messages to send"
+            binding.labelHowManyMessages.text = newText
+
+            setSendButtonStatusBasedOnAcceptability(isAcceptable)
         }
         else {
-            binding.labelHowManyMessages.text = "Adjust sliders to make image small enough to send over SMS"
+            binding.labelHowManyMessages.text = "Calculating..."
         }
     }
 
     private fun updateIsImageAcceptable(isAcceptableNow: Boolean) {
         binding.buttonSend.isActivated = isAcceptableNow
+    }
+
+    private fun setSendButtonStatusBasedOnAcceptability(isAcceptable: Boolean) {
+        if (isAcceptable) {
+            binding.buttonSend.isEnabled = true
+            binding.buttonSend.background.setTint(resources.getColor(R.color.ok_thanks_primary, applicationContext.theme))
+        }
+        else {
+            binding.buttonSend.isEnabled = false
+            binding.buttonSend.background.setTint(resources.getColor(R.color.ok_thanks_gray, applicationContext.theme))
+        }
     }
 
     private fun updateQualityLabel(newText: String) {
@@ -172,11 +188,13 @@ class PrepareImageActivity : SimpleActivity() {
 
             val scaleFactor = (newValue * 100).toInt().toString()
             binding.labelSizeStatus.text = "$scaleFactor% less than original"
+            setNumMessagesToCalculating()
         }
 
         binding.sliderQuality.addOnChangeListener { _, newValue, _ ->
             sliderQualityProgressFlow.value = newValue
             binding.labelQualityStatus.text = "${newValue.toInt()}% less than original"
+            setNumMessagesToCalculating()
         }
     }
 
@@ -223,6 +241,10 @@ class PrepareImageActivity : SimpleActivity() {
 //                dialog.dismiss()
 //            }
 //            .show()
+    }
+
+    private fun setNumMessagesToCalculating() {
+        binding.labelHowManyMessages.text = "Calculating..."
     }
 
     private fun temporaryFixForEdges() {
