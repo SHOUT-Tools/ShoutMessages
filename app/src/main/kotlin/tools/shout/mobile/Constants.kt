@@ -16,7 +16,7 @@ object Constants {
     var APP_NAME: String = "Shout"
     var WEB_BASE: String = "https://shout.tools"
     var WARN_IF_THIS_MANY_MESSAGES: Int = 10
-    var MAX_NUM_MESSAGES_FOR_IMAGE: Int = 75
+    var MAX_NUM_MESSAGES_FOR_IMAGE: Int = 100
     var MAX_CONTENT_LENGTH_PER_PART: Int =
         100
 
