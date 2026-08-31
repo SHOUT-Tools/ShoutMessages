@@ -2,6 +2,7 @@ package org.fossify.messages.activities.shout
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.net.Uri
 import androidx.lifecycle.ViewModel
@@ -33,14 +34,14 @@ class PrepareImageViewModel: ViewModel() {
     private val _uiState = MutableStateFlow(PrepareImageUiState())
     val uiState: StateFlow<PrepareImageUiState> = _uiState.asStateFlow()
 
+    val maxPixelWidthForSD = 1024
+
     lateinit var imageUtils: ImageUtils
     lateinit var transportEncodingUtils: TransportEncodingUtils
     lateinit var loggingUtils: LoggingUtils
     lateinit var sessionDb: ShoutSessionsDao
 
     private var imageFilename: String? = null
-
-    private var originalBitmap: Bitmap? = null
 
     var title: String? = null
 
@@ -66,11 +67,31 @@ class PrepareImageViewModel: ViewModel() {
         sessionDb = context.sessionsDb
         title = name
 
+        val sourceImage = downsampleIfHD(originalImage)
+
         _uiState.update {
             it.copy(
                 originalImageUri = originalImage
             )
         }
+    }
+
+    private fun downsampleIfHD(uri: Uri) {
+        val options = BitmapFactory.Options().apply {
+            inJustDecodeBounds = true
+        }
+        BitmapFactory.decodeFile(uri.toString(), options)
+        val width = options.outWidth
+        if (width > maxPixelWidthForSD) {
+            val sdBitmap = imageUtils.rescaleToWidth(uri, maxPixelWidthForSD)
+            val newUri = imageUtils.saveBitmapToWebP(sdBitmap)
+            _uiState.update {
+                it.copy(
+                    originalImageUri = sdUri
+                )
+            }
+        }
+
     }
 
     fun toggleEditMode() {
@@ -99,10 +120,11 @@ class PrepareImageViewModel: ViewModel() {
                 require (it.originalImageUri != null) { "Could not get original image URI "}
 
                 val updatedPreviewBytesAndBitmap = imageUtils.getCompressedScaledBitmap(imageUri=it.originalImageUri, scaleFactor=_uiState.value.scaleFactor, quality=_uiState.value.quality)
-                val newUri = imageUtils.saveShoutPreparedImageLocally(getFilename(), updatedPreviewBytesAndBitmap.first)
+                val newUri = imageUtils
+                    .saveShoutPreparedImageLocally(getFilename(), updatedPreviewBytesAndBitmap.outputStream)
 
                 withContext(Dispatchers.Main) {
-                    updateUIStateWithNewModifiedImage(newUri, updatedPreviewBytesAndBitmap.second, updatedPreviewBytesAndBitmap.first)
+                    updateUIStateWithNewModifiedImage(newUri, updatedPreviewBytesAndBitmap.bitmap, updatedPreviewBytesAndBitmap.outputStream)
                 }
             }
         }
@@ -138,11 +160,6 @@ class PrepareImageViewModel: ViewModel() {
         }
     }
 
-    private fun getNewWebPFilename(): String {
-        UUID.randomUUID().also {
-            return "$it.webp"
-        }
-    }
 
     fun updateSizeAndImage(newValue: Float) {
         _uiState.update {
@@ -177,7 +194,7 @@ class PrepareImageViewModel: ViewModel() {
         imageFilename?.also {
             return it
         }
-        imageFilename = getNewWebPFilename()
+        imageFilename = imageUtils.getNewWebPFilename()
         return imageFilename!!
     }
 

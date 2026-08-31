@@ -7,6 +7,8 @@ import android.graphics.ImageDecoder
 import android.net.Uri
 import java.io.*
 import androidx.core.graphics.scale
+import java.util.UUID
+import kotlin.math.roundToInt
 
 
 class ImageUtils(val context: Context) {
@@ -43,9 +45,9 @@ class ImageUtils(val context: Context) {
         return bitmap
     }
 
-    fun getCompressedScaledBitmap(imageUri: Uri?, scaleFactor: Float, quality: Int): Pair<ByteArrayOutputStream, Bitmap?> {
-        val bmp = getScaledBitmap(imageUri, scaleFactor)
-        val out = ByteArrayOutputStream()
+    fun getCompressedScaledBitmap(imageUri: Uri?, scaleFactor: Float, quality: Int): ImageProcessingResult {
+        val bitmap = getScaledBitmap(imageUri, scaleFactor)
+        val outputStream = ByteArrayOutputStream()
 
         val format = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
             Bitmap.CompressFormat.WEBP_LOSSY
@@ -54,10 +56,40 @@ class ImageUtils(val context: Context) {
             Bitmap.CompressFormat.WEBP
         }
 
-        bmp.compress(format, quality, out)
-        val byteArray = out.toByteArray()
+        bitmap.compress(format, quality, outputStream)
+
+        val byteArray = outputStream.toByteArray()
         val previewBitmap = BitmapFactory.decodeByteArray(byteArray, 0, byteArray.size)
 
-        return Pair(out, previewBitmap)
+        return ImageProcessingResult(outputStream, previewBitmap)
     }
+
+    fun rescaleToWidth(imageUri: Uri, newWidth: Int): Bitmap {
+        val source: ImageDecoder.Source = ImageDecoder.createSource(contentResolver, imageUri)
+        val oldBitmap = ImageDecoder.decodeBitmap(source)
+        val aspectRatio:Float = oldBitmap.width.toFloat() / oldBitmap.height.toFloat()
+        val newHeight = (newWidth / aspectRatio).roundToInt()
+        return oldBitmap.scale(newWidth, newHeight, false)
+    }
+
+    fun saveBitmapToWebP(bitmap: Bitmap): Uri {
+        val outputStream = ByteArrayOutputStream()
+        val format = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+            Bitmap.CompressFormat.WEBP_LOSSY
+        }
+        else {
+            Bitmap.CompressFormat.WEBP
+        }
+        bitmap.compress(format, 100, outputStream)
+        val newFilename = getNewWebPFilename()
+        return saveShoutPreparedImageLocally(newFilename, outputStream)
+    }
+
+    fun getNewWebPFilename(): String {
+        UUID.randomUUID().also {
+            return "$it.webp"
+        }
+    }
+
+    data class ImageProcessingResult(val outputStream: ByteArrayOutputStream, val bitmap: Bitmap?)
 }
