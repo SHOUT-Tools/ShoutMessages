@@ -723,6 +723,9 @@ class ThreadActivity : SimpleActivity() {
                         toRecycleBin,
                         fromRecycleBin
                     )
+                },
+                cancelMultipartAttachment = {
+                    TODO("Cancel multipart attachment")
                 }
             )
 

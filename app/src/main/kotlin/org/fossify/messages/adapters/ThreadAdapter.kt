@@ -63,6 +63,7 @@ class ThreadAdapter(
     val isRecycleBin: Boolean,
     val isSecure: Boolean,
     val deleteMessages: (messages: List<Message>, toRecycleBin: Boolean, fromRecycleBin: Boolean) -> Unit,
+    val cancelMultipartAttachment: (Int) -> Unit
 ) : MyRecyclerViewListAdapter<ThreadItem>(activity, recyclerView, ThreadItemDiffCallback(), itemClick) {
     private var fontSize = activity.getTextSize()
 
@@ -150,7 +151,7 @@ class ThreadAdapter(
                 is ThreadSent -> setupThreadSuccess(itemView, item.delivered)
                 is ThreadSending -> setupThreadSending(itemView)
                 is ThreadIncomingProgress -> setupThreadIncomingProgress(itemView, item.numPartsReceived, null)
-                is ThreadOutgoingProgress -> setupThreadOutgoingProgress(itemView, item.numPartsSent, item.numPartsTotal)
+                is ThreadOutgoingProgress -> setupThreadOutgoingProgress(itemView, item.numPartsSent, item.numPartsTotal, item.id)
                 is Message -> setupView(holder, itemView, item, isSecure)
                 is ThreadSecureHeader -> return@bindView
             }
@@ -610,11 +611,14 @@ class ThreadAdapter(
         }
     }
 
-    private fun setupThreadOutgoingProgress(view: View, messagesSent: Int, total: Int) {
+    private fun setupThreadOutgoingProgress(view: View, messagesSent: Int, total: Int, id: Int) {
         ItemThreadOutgoingBinding.bind(view).apply {
             progressWheel.show()
             tvImageSendingLabel.text = "Sending..."
             tvImageSendingStatus.text = "$messagesSent messages of $total"
+            buttonCancel.setOnClickListener {
+                cancelMultipartAttachment(id)
+            }
         }
     }
 
