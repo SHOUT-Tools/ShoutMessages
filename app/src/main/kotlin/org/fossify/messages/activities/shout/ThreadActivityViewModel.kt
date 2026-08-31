@@ -37,7 +37,8 @@ class ThreadActivityViewModel: ViewModel() {
 
     lateinit var name: String
 
-    fun setup(phoneNumber: String, nameOfChatPartner: String, isShoutEnabled: Boolean, context: Context) {
+    fun setup(phoneNumber: String, nameOfChatPartner: String?, isShoutEnabled: Boolean, context: Context) {
+
         if (isShoutEnabled) {
             shoutSessionsDb = context.sessionsDb
             shoutsDb = context.shoutsDB
@@ -47,7 +48,9 @@ class ThreadActivityViewModel: ViewModel() {
         }
 
         address = phoneNumber
-        name = nameOfChatPartner
+        nameOfChatPartner?.also {
+            name = it
+        }
 
         viewModelScope.launch(Dispatchers.IO) {
 

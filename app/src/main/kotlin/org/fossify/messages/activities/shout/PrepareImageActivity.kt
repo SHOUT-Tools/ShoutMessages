@@ -1,227 +1,231 @@
 package org.fossify.messages.activities.shout
 
 import android.content.Intent
-import android.content.Intent.EXTRA_PHONE_NUMBER
-import android.content.SharedPreferences
 import android.graphics.Bitmap
+import android.net.Uri
 import android.os.Bundle
-import android.provider.MediaStore
 import android.view.View
-import android.widget.AdapterView
-import android.widget.ArrayAdapter
 import androidx.activity.viewModels
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.viewbinding.ViewBinding
+import com.bumptech.glide.Glide
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.launch
+import org.fossify.commons.extensions.toInt
 import org.fossify.commons.extensions.viewBinding
-import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.databinding.ActivityPrepareImageBinding
+import org.fossify.messages.helpers.THREAD_TITLE
 import tools.shout.mobile.Constants
-import tools.shout.mobile.utils.codec.TransportEncodingUtils
-import tools.shout.mobile.utils.images.ImageUtils
+import tools.shout.mobile.Constants.EXTRA_ORIGINAL_IMAGE_URI
+import kotlin.time.Duration.Companion.milliseconds
 
-class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListener {
+class PrepareImageActivity : SimpleActivity() {
 
-    val viewModel: PrepareImageViewModel by viewModels()
+    private val DEBOUNCE_MS = 2000.milliseconds
 
-    // Activity state vars
-
+    private val viewModel: PrepareImageViewModel by viewModels()
     private val binding by viewBinding(ActivityPrepareImageBinding::inflate)
 
-    private lateinit var imageUtils: ImageUtils
-    private lateinit var transportEncodingUtils: TransportEncodingUtils
-    private lateinit var sharedPref: SharedPreferences
+    private val sliderSizeProgressFlow = MutableStateFlow(0.5f)
+    private val sliderQualityProgressFlow = MutableStateFlow(50f)
+
+
+    val imageIsSmallEnoughToSend: Boolean
+        get() = viewModel.uiState.value.isImageAcceptable
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val context = applicationContext
+        setContentView(binding.root)
 
-        imageUtils = ImageUtils(context)
-        transportEncodingUtils = TransportEncodingUtils(context)
-        this.sharedPref = getPreferences(MODE_PRIVATE)
+        val originalUri = getOriginalImageUri()
+        if (originalUri == null) {
+            finish()
+            return
+        }
+
+        viewModel.setup(applicationContext, originalUri, getName())
+
+        setupBackground(originalUri)
+
+        setupClickListeners()
+        setupSliders()
+        setupLabels()
+
+        temporaryFixForEdges()
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                require(getPhoneNumber() != null) { "No phone number for image preparation screen to work with "}
-                viewModel.setup(applicationContext, getPhoneNumber()!!)
-                viewModel.uiState.collect { newUiState ->
+                viewModel.uiState.collect { uiState ->
+                    setControlsVisibility(uiState.isEditing)
 
-                    newUiState.previewBitmap?.also { bitmap ->
-                        updatePreviewImage(bitmap)
+                    if (uiState.isEditing && uiState.isModified) {
+                        binding.imageOriginalBackground.visibility = View.INVISIBLE
+                        binding.imageModified.visibility = View.VISIBLE
+                    } else {
+                        binding.imageOriginalBackground.visibility = View.VISIBLE
+                        binding.imageModified.visibility = View.GONE
                     }
 
-                    newUiState.textResolution?.also {
-                        updatePreviewCaption(it)
-                    }
+                    binding.buttonEdit.isActivated = uiState.isEditing
 
-                    newUiState.isImageAcceptable.also {
-                        updateIsImageAcceptable(it)
-                    }
-
-                    newUiState.numMessages.also {
-                        updateNumMessages(it)
-                    }
-
+                    updatePreviewImage(uiState.previewBitmap)
+                    updateIsImageAcceptable(uiState.isImageAcceptable)
+                    updateNumMessages(uiState.numMessages)
                 }
             }
         }
-
-        setupInitialUIState()
-        setupClickListeners()
-        setupChoosers()
-
-        val view = binding.root
-        setContentView(view)
-        temporaryFixForEdges(binding)
     }
 
-    private fun setupInitialUIState() {
-        binding.tvImageCaption.visibility = View.INVISIBLE
+    private fun setupBackground(uri: Uri) {
+        Glide.with(this)
+            .load(uri)
+            .centerCrop()
+            .into(binding.imageOriginalBackground)
+    }
+
+    private fun setControlsVisibility(shouldShow: Boolean) {
+        binding.holderEditControls.visibility = if (shouldShow) View.VISIBLE else View.GONE
     }
 
     private fun setupClickListeners() {
-        binding.select.setOnClickListener {
-            launchImagePicker()
+        binding.buttonEdit.setOnClickListener {
+            viewModel.toggleEditMode()
         }
         binding.buttonSend.setOnClickListener {
-            finishActivityWithConfirmedImage()
+            if (imageIsSmallEnoughToSend) {
+                finishActivityWithConfirmedImageAndSettings()
+            }
         }
-        binding.buttonCancel.setOnClickListener {
+        binding.buttonInfo.setOnClickListener {
+            launchInfoExplainer()
+        }
+        binding.buttonBack.setOnClickListener {
             finishActivityWithCancel()
         }
     }
 
-    // Begin: UI update
+    private fun updatePreviewImage(newBitmap: Bitmap?) {
+        if (newBitmap == null) {
+            return
+        }
 
-    fun updatePreviewImage(newBitmap: Bitmap?) {
-        binding.imageView.apply {
-            setImageBitmap(newBitmap)
+        Glide.with(this)
+            .load(newBitmap)
+            .centerCrop()
+            .into(binding.imageModified)
+    }
+
+    private fun updateNumMessages(newTotal: Int?) {
+        if (newTotal != null) {
+            val isAcceptable = viewModel.uiState.value.isImageAcceptable
+            val textColor = viewModel.getMessageCountTextColor(isAcceptable)
+            binding.labelHowManyMessages.setTextColor(textColor)
+            binding.labelHowManyMessages.text = "This can be sent in $newTotal messages"
+        }
+        else {
+            binding.labelHowManyMessages.text = "Adjust sliders to make image small enough to send over SMS"
         }
     }
 
-    fun updatePreviewCaption(newString: String?) {
-        binding.tvImageCaption.apply {
-            visibility = if (newString != null) { View.VISIBLE } else { View.INVISIBLE }
-            text = newString
-        }
-    }
-
-    fun updateNumMessages(newTotal: Int) {
-        binding.tvNumMessages.visibility = View.VISIBLE
-        binding.tvNumMessages.text = "This image can be sent in approximately ${newTotal.toString()} SMS messages."
-    }
-
-    fun updateMessageColor(newColor: Int) {
-        binding.tvNumMessages.setTextColor(newColor)
-    }
-
-    fun updateIsImageAcceptable(isAcceptableNow: Boolean) {
+    private fun updateIsImageAcceptable(isAcceptableNow: Boolean) {
         binding.buttonSend.isActivated = isAcceptableNow
     }
 
-    // End: UI update
-
-
-    // Begin: Choosers
-
-    private fun setupChoosers() {
-        val adapter = ArrayAdapter.createFromResource(
-            this,
-            R.array.qualityOptions, R.layout.spinner_image_prep
-        )
-        adapter.setDropDownViewResource(R.layout.spinner_image_prep)
-
-        binding.spinnerQuality.apply {
-            setAdapter(adapter)
-            onItemSelectedListener = this@PrepareImageActivity
-            setSelection(0)
-        }
-
-        // Set downscale spinner options
-        val adapterDownscale = ArrayAdapter.createFromResource(
-            applicationContext,
-            R.array.downscaleOptions, android.R.layout.simple_spinner_item
-        )
-        adapterDownscale.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-
-        binding.spinnerDownscale.apply {
-            setAdapter(adapterDownscale)
-            onItemSelectedListener = this@PrepareImageActivity
-            setSelection(2)
-        }
+    private fun updateQualityLabel(newText: String) {
+        binding.labelQualityStatus.text = newText
     }
 
-    override fun onItemSelected(parent: AdapterView<*>, view: View?, pos: Int, id: Long) {
-        val r = resources
-        when (parent.id) {
-            binding.spinnerQuality.id -> {
-                // Handle quality spinner item selected
-                val qualityValues = r.getIntArray(R.array.qualities)
-                viewModel.setQuality(qualityValues[pos])
-            }
+    private fun updateSizeLabel(newText: String) {
+        binding.labelSizeStatus.text = newText
+    }
 
-            binding.spinnerDownscale.id -> {
-                // Handle downscale spinner item selected
-                val downscaleValues = r.getIntArray(R.array.downscales)
-                viewModel.setScaleFactor(1.0f / downscaleValues[pos].toFloat())
-            }
+    private fun setupSliders() {
+        lifecycleScope.launch {
+            sliderSizeProgressFlow
+                .debounce(DEBOUNCE_MS)
+                .collect {
+                    viewModel.updateSizeAndImage(it)
+                }
+        }
+
+        lifecycleScope.launch {
+            sliderQualityProgressFlow
+                .debounce(DEBOUNCE_MS)
+                .collect {
+                    viewModel.updateQualityAndImage(it)
+                }
+        }
+
+        binding.sliderSize.addOnChangeListener { _, newValue, _ ->
+            binding.imageModified.scaleX = newValue
+            binding.imageModified.scaleY = newValue
+            sliderSizeProgressFlow.value = newValue
+
+            val scaleFactor = (newValue * 100).toInt().toString()
+            binding.labelSizeStatus.text = "$scaleFactor% less than original"
+        }
+
+        binding.sliderQuality.addOnChangeListener { _, newValue, _ ->
+            sliderQualityProgressFlow.value = newValue
+            binding.labelQualityStatus.text = "${newValue.toInt()}% less than original"
         }
     }
 
-    // End: Choosers
-
-    // Begin: Image picker
-
-    fun launchImagePicker() {
-        val gallery = Intent(Intent.ACTION_PICK, MediaStore.Images.Media.INTERNAL_CONTENT_URI)
-        startActivityForResult(gallery, REQUEST_CODE_SELECT_IMAGE)
+    private fun setupLabels() {
+        val name = getName()
+        binding.labelSendingToRecipient.text = "Send to $name (secure)"
+        binding.labelSize.text = "Size"
+        binding.labelQuality.text = "Quality"
     }
-
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (resultCode == RESULT_OK) {
-            if (requestCode == REQUEST_CODE_SELECT_IMAGE) {
-                viewModel.setSourceImage(data?.data)
-            }
-        }
-    }
-
-    override fun onNothingSelected(parent: AdapterView<*>?) {}
-
-
-    // End: Image picker
-
 
     private fun finishActivityWithCancel() {
         setResult(RESULT_CANCELED)
         finish()
     }
 
-    private fun finishActivityWithConfirmedImage() {
-        viewModel.uiState.value.modifiedImageUri?.also {
+    private fun finishActivityWithConfirmedImageAndSettings() {
+        viewModel.uiState.value.modifiedImageUri?.let { uri ->
             val resultIntent = Intent().apply {
-                putExtra(Constants.EXTRA_MODIFIED_IMAGE_URI, it.toString())
-                putExtra(Constants.EXTRA_IMAGE_SCALE_FACTOR, viewModel.uiState.value.scaleFactor)
-                putExtra(Constants.EXTRA_IMAGE_QUALITY, viewModel.uiState.value.quality)
-                putExtra(Constants.EXTRA_ESTIMATED_NUM_SHOUTS, viewModel.uiState.value.numMessages)
+                putExtra(Constants.EXTRA_MODIFIED_IMAGE_URI, uri.toString())
             }
             setResult(RESULT_OK, resultIntent)
             finish()
-        } ?: throw Error("Couldn't find an imageUri.")
+        }
     }
 
-    private fun getPhoneNumber(): String? {
-        return intent.getStringExtra(EXTRA_PHONE_NUMBER)
+    private fun getOriginalImageUri(): Uri? {
+        val imageUriString = intent.getStringExtra(EXTRA_ORIGINAL_IMAGE_URI) ?: return null
+        return try {
+            Uri.parse(imageUriString)
+        } catch (e: Exception) {
+            null
+        }
     }
 
-    // Begin: From Intent
+    private fun getName(): String? {
+        return intent.getStringExtra(THREAD_TITLE) ?: "recipient"
+    }
 
-    private fun temporaryFixForEdges(binding: ViewBinding) {
+    private fun launchInfoExplainer() {
+//        AlertDialog.Builder(applicationContext)
+//            .setTitle(R.string.about_message_delivery_headline)
+//            .setMessage(R.string.about_message_delivery)
+//            .setPositiveButton(R.string.ok) { dialog, _ ->
+//                dialog.dismiss()
+//            }
+//            .show()
+    }
+
+    private fun temporaryFixForEdges() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
             val barsAndKeyboard = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime()
@@ -237,7 +241,4 @@ class PrepareImageActivity : SimpleActivity(), AdapterView.OnItemSelectedListene
         }
     }
 
-    companion object {
-        private const val REQUEST_CODE_SELECT_IMAGE = 100
-    }
 }

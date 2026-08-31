@@ -91,7 +91,7 @@ class TransportEncodingUtils(val context: Context) {
             }
     }
 
-    fun annotateChunkedContentWithTransportMeta(encryptedChunks: List<ByteArray>, parentMessageId: Int, isData: Boolean): List<ByteArray> {
+    fun annotateChunkedContentWithTransportMeta(encryptedChunks: List<ByteArray>, parentMessageId: Int, isData: Boolean, isEstimate: Boolean = false): List<ByteArray> {
         return encryptedChunks.mapIndexed { segmentIndex, encryptedChunk ->
             val ongoingStatus = getWhetherMessageIsOngoingOrConcludes(segmentIndex, encryptedChunks.lastIndex)
 
@@ -99,7 +99,8 @@ class TransportEncodingUtils(val context: Context) {
                 messageId = parentMessageId,
                 segmentIndex = segmentIndex,
                 ongoingStatus = ongoingStatus,
-                isData = isData
+                isData = isData,
+                isEstimate = isEstimate
             )
 
             val annotated = newTransportMetadata.prependToEncryptedString(encryptedChunk)
@@ -137,7 +138,7 @@ class TransportEncodingUtils(val context: Context) {
     fun estimateNumTexts(bytes: ByteArray, phoneNumber: String? = null): Int {
         val encrypted = encryptionUtils.mockEncryptToEstimateLength(bytes)
         val chunked = breakEncryptedBytesIntoChunks(encrypted)
-        val withTransportMeta = annotateChunkedContentWithTransportMeta(chunked, 0, true)
+        val withTransportMeta = annotateChunkedContentWithTransportMeta(chunked, 0, true, isEstimate=true)
         return withTransportMeta.size
     }
 

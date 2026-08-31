@@ -81,7 +81,7 @@
                 android:layout_height="wrap_content"
                 android:background="?attr/selectableItemBackground"
                 android:clickable="true"
-                android:drawableEnd="@drawable/ic_edit_vector"
+                android:drawableEnd="@drawable/ic_edit"
                 android:drawablePadding="@dimen/bigger_margin"
                 android:ellipsize="end"
                 android:focusable="true"

@@ -17,7 +17,6 @@ import org.fossify.messages.messaging.getSendMessageSettings
 import org.fossify.messages.messaging.sendMessageCompat
 import org.fossify.messages.models.Attachment
 import tools.shout.mobile.models.Shout
-import tools.shout.mobile.models.ThreadId
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.toArrayList
@@ -25,7 +24,6 @@ import org.fossify.messages.models.MessageAttachment
 import tools.shout.mobile.models.ShoutSession
 import tools.shout.mobile.utils.codec.Ciphertext
 import tools.shout.mobile.utils.content.handlers.ShoutSMSCategory
-import kotlin.math.log
 import kotlin.time.Duration.Companion.seconds
 
 
@@ -166,8 +164,6 @@ class OutgoingShoutUtils(val context: Context) {
             context.contentResolver.openInputStream(uri)?.use {
                 val bytes = it.readBytes()
                 val sequence = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, phoneNumber, true)
-
-                loggingUtils.log("Queuing up ${sequence.sendableTexts.count()} total texts to send for this image")
                 val fireAndForgetScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
                 var numSent = 0
@@ -187,8 +183,6 @@ class OutgoingShoutUtils(val context: Context) {
                             messageId = messageId
                         )
                         numSent += 1
-
-                        loggingUtils.log("Sent $numSent of ${sequence.total} texts")
 
                         if (numSent >=  sequence.total) {
                             viewModel.outgoingProgressBarState.value = null
@@ -226,8 +220,6 @@ class OutgoingShoutUtils(val context: Context) {
         if (subId == -1) {
             subId = Settings.DEFAULT_SUBSCRIPTION_ID
         }
-
-        loggingUtils.log("Our outgoing handshake SMS: $encodedHandshakeMessage")
 
         messagingUtils.sendSmsMessage(
             text = encodedHandshakeMessage,

@@ -2,16 +2,19 @@ package org.fossify.messages.activities.shout
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.fossify.messages.extensions.imageUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.transportEncodingUtils
@@ -23,137 +26,176 @@ import tools.shout.mobile.utils.images.ImageUtils
 import java.io.ByteArrayOutputStream
 import java.util.UUID
 import kotlin.also
-import kotlin.uuid.Uuid
 
-data class PrepareImageUiState(
-    var originalImageUri: Uri? = null,
-    var modifiedImageUri: Uri? = null,
-    var quality: Int = 50,
-    var scaleFactor: Float = 1.0f,
-    var previewBitmap: Bitmap? = null,
-    var numMessages: Int = 0,
-    var textResolution: String? = null,
-    var textColor: Int = 0,
-    var isImageAcceptable: Boolean = false
-)
 
+// TODO: Reset if we return to the initial values
 
 class PrepareImageViewModel: ViewModel() {
     private val _uiState = MutableStateFlow(PrepareImageUiState())
     val uiState: StateFlow<PrepareImageUiState> = _uiState.asStateFlow()
+
+    val maxPixelWidthForSD = 1024
+
     lateinit var imageUtils: ImageUtils
     lateinit var transportEncodingUtils: TransportEncodingUtils
     lateinit var loggingUtils: LoggingUtils
     lateinit var sessionDb: ShoutSessionsDao
 
-    var addressForEncoding: String? = null
+    private var imageFilename: String? = null
 
-    fun setup(context: Context, phoneNumber: String) {
+    var title: String? = null
+
+    private var imageProcessingJob: Job? = null
+
+    data class PrepareImageUiState(
+        var isEditing: Boolean = false,
+        var isModified: Boolean = false,
+        var originalImageUri: Uri? =  null,
+        var modifiedImageUri: Uri? = null,
+        var quality: Int = 50,
+        var scaleFactor: Float = 1.0f,
+        var numMessages: Int = 0,
+        var textColor: Int = 0,
+        var isImageAcceptable: Boolean = false,
+        var numCrunchingPasses: Int = 1,
+        var previewBitmap: Bitmap? = null
+    )
+
+    fun setup(context: Context, originalImage: Uri, name: String? = null) {
         imageUtils = context.imageUtils
         transportEncodingUtils = context.transportEncodingUtils
         sessionDb = context.sessionsDb
-        setupPhoneNumber(phoneNumber)
-    }
+        title = name
 
-    private fun setupPhoneNumber(phoneNumber: String) {
-        viewModelScope.launch(Dispatchers.IO) {
-            addressForEncoding = phoneNumber
-        }
-    }
+        val sourceImage = downsampleIfHD(originalImage)
 
-    fun setSourceImage(imageUri: Uri?) {
-        _uiState.update { currentState ->
-            currentState.copy(
-                originalImageUri = imageUri
+        _uiState.update {
+            it.copy(
+                originalImageUri = originalImage
             )
         }
-        updatePreview()
     }
 
-    fun setQuality(newQuality: Int) {
-        _uiState.update { currentState ->
-            currentState.copy(
-                quality = newQuality
-            )
+    private fun downsampleIfHD(uri: Uri) {
+        val options = BitmapFactory.Options().apply {
+            inJustDecodeBounds = true
         }
-        updatePreview()
-    }
-
-    fun setScaleFactor(newScaleFactor: Float) {
-        _uiState.update { currentState ->
-            currentState.copy(
-                scaleFactor = newScaleFactor
-            )
-        }
-        updatePreview()
-    }
-
-    fun getIsImageSelectable(): Boolean {
-        return uiState.value.numMessages < Constants.MAX_MESSAGES &&
-            uiState.value.originalImageUri != null
-    }
-
-    fun getImageResolutionText(): String {
-        _uiState.value.also {
-            it.previewBitmap?.also {
-                return "${it.width} by ${it.height}"
+        BitmapFactory.decodeFile(uri.toString(), options)
+        val width = options.outWidth
+        if (width > maxPixelWidthForSD) {
+            val sdBitmap = imageUtils.rescaleToWidth(uri, maxPixelWidthForSD)
+            val newUri = imageUtils.saveBitmapToWebP(sdBitmap)
+            _uiState.update {
+                it.copy(
+                    originalImageUri = sdUri
+                )
             }
-            return ""
+        }
+
+    }
+
+    fun toggleEditMode() {
+        _uiState.update {
+            it.copy(
+                isEditing = !_uiState.value.isEditing
+            )
+        }
+
+    }
+
+    fun getIsImageValidForSending(): Boolean {
+        return uiState.value.isImageAcceptable
+    }
+
+    suspend fun updatePreviewDebounced() {
+        imageProcessingJob?.cancel()
+        imageProcessingJob = viewModelScope.launch(Dispatchers.IO) {
+            updatePreview()
         }
     }
 
-    fun updatePreview() {
-        _uiState.value.also {
-            if (it.originalImageUri == null) { return }
+    suspend fun updatePreview() {
+        try {
+            _uiState.value.also {
+                require (it.originalImageUri != null) { "Could not get original image URI "}
 
-            val updatedPreviewBytesAndBitmap = imageUtils.getCompressedScaledBitmap(imageUri=it.originalImageUri, scaleFactor=_uiState.value.scaleFactor, quality=_uiState.value.quality)
+                val updatedPreviewBytesAndBitmap = imageUtils.getCompressedScaledBitmap(imageUri=it.originalImageUri, scaleFactor=_uiState.value.scaleFactor, quality=_uiState.value.quality)
+                val newUri = imageUtils
+                    .saveShoutPreparedImageLocally(getFilename(), updatedPreviewBytesAndBitmap.outputStream)
 
-            val newUri = imageUtils.saveShoutPreparedImageLocally(getNewWebPFilename(), updatedPreviewBytesAndBitmap.first)
-            _uiState.value.modifiedImageUri = newUri
+                withContext(Dispatchers.Main) {
+                    updateUIStateWithNewModifiedImage(newUri, updatedPreviewBytesAndBitmap.bitmap, updatedPreviewBytesAndBitmap.outputStream)
+                }
+            }
+        }
+        catch(e: Exception) {
+            loggingUtils.secureLog(e.message ?: "Error preparing preview image")
+        }
+    }
 
-            val updatedResolutionText = getImageResolutionText()
-            val isImageAcceptable = getIsImageSelectable()
+    fun getMessageCountTextColor(isAcceptable: Boolean): Int {
+        return if (isAcceptable) {
+            Color.BLACK
+        }
+        else {
+            Color.RED
+        }
+    }
+
+    fun updateUIStateWithNewModifiedImage(newUri: Uri, newBitmap: Bitmap?, stream: ByteArrayOutputStream) {
+        if (uiState.value.isModified) {
+            val estimatedNumMessages = transportEncodingUtils.estimateNumTexts(stream.toByteArray())
+            val isAcceptable = estimatedNumMessages <= Constants.MAX_NUM_MESSAGES_FOR_IMAGE
+            val textColor = getMessageCountTextColor(isAcceptable)
 
             _uiState.update { currentState ->
                 currentState.copy(
-                    previewBitmap = updatedPreviewBytesAndBitmap.second,
-                    textResolution = updatedResolutionText,
-                    isImageAcceptable = isImageAcceptable
+                    modifiedImageUri = newUri,
+                    numMessages = estimatedNumMessages,
+                    textColor = textColor,
+                    isImageAcceptable = isAcceptable,
+                    previewBitmap = newBitmap
                 )
             }
-
-            viewModelScope.launch {
-                updateNumSmsMessages(updatedPreviewBytesAndBitmap.first)
-            }
         }
     }
 
-    fun getMessageCountTextColor(numMessages: Int): Int {
-        val exceedsLimit = numMessages > Constants.MAX_MESSAGES
-        val enoughForWarning = numMessages >= Constants.WARN_IF_THIS_MANY_MESSAGES
-        if (exceedsLimit) return Color.RED
-        else if (enoughForWarning) return Color.rgb(200, 100, 0)
-        else return Color.BLACK
-    }
 
-    fun updateNumSmsMessages(stream: ByteArrayOutputStream) {
-        val estimate = transportEncodingUtils.estimateNumTexts(stream.toByteArray())
-
-        val textColor = getMessageCountTextColor(estimate)
-
-        _uiState.update { currentState ->
-            currentState.copy(
-                numMessages = estimate,
-                textColor = textColor
+    fun updateSizeAndImage(newValue: Float) {
+        _uiState.update {
+            it.copy(
+                scaleFactor = newValue,
+                isModified = true
             )
+        }
 
+        viewModelScope.launch(Dispatchers.IO) {
+            updatePreview()
+        }
+
+    }
+
+    fun updateQualityAndImage(newValue: Float) {
+        _uiState.update {
+            it.copy(
+                quality = newValue.toInt(),
+                isModified = true
+            )
+        }
+
+        viewModelScope.launch(Dispatchers.IO) {
+            updatePreview()
         }
     }
 
-    private fun getNewWebPFilename(): String {
-        UUID.randomUUID().also {
-            return "$it.webp"
+
+
+    fun getFilename(): String {
+        imageFilename?.also {
+            return it
         }
+        imageFilename = imageUtils.getNewWebPFilename()
+        return imageFilename!!
     }
 
 }

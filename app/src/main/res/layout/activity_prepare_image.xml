@@ -1,157 +1,227 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout
     android:id="@+id/layout"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="#ddd"
->
+    android:layout_height="match_parent">
 
-    <LinearLayout
+    <ImageView
+        android:id="@+id/image_original_background"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:scaleType="centerCrop"
+        tools:srcCompat="@drawable/fugazi"
+        tools:visibility="invisible"
+        android:contentDescription="Original Background" />
 
-        <ScrollView
+    <ImageButton
+        android:id="@+id/button_back"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:layout_marginTop="32dp"
+        android:layout_marginHorizontal="10dp"
+        android:padding="8dp"
+        android:background="@drawable/bubble_send_button"
+        android:backgroundTint="@color/ok_thanks_secondary"
+        android:contentDescription="Back"
+        app:srcCompat="@drawable/ic_arrow_back" />
+
+    <ImageButton
+        android:id="@+id/button_edit"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:padding="8dp"
+        android:layout_marginTop="32dp"
+        android:layout_marginHorizontal="10dp"
+        android:background="@drawable/bubble_send_button"
+        android:backgroundTint="@color/selector_edit_color"
+        android:contentDescription="Edit"
+        app:srcCompat="@drawable/ic_edit" />
+
+    <ImageView
+        android:id="@+id/image_modified"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintTop_toBottomOf="@id/button_back"
+        app:layout_constraintBottom_toTopOf="@id/holder_edit_controls"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:contentDescription="Modified"
+        android:layout_marginHorizontal="64dp"
+        android:scaleType="centerCrop"
+        android:visibility="gone"
+        tools:visibility="visible"
+        tools:srcCompat="@drawable/fugazi" />
+
+    <LinearLayout
+        android:id="@+id/holder_edit_controls"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toTopOf="@id/holder_sending_info"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="8dp"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <RelativeLayout
+            android:id="@+id/holder_size_controls"
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="wrap_content"
+            android:background="@drawable/pane_size"
+            android:orientation="vertical"
+            android:padding="16dp">
 
-            <LinearLayout
+            <TextView
+                android:id="@+id/label_size"
+                android:drawableStart="@drawable/ic_resize"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentTop="true"
+                android:layout_alignParentStart="true"
+                android:textSize="20sp"
+                android:text="Size" />
+
+            <TextView
+                android:id="@+id/label_size_status"
+                android:layout_alignParentTop="true"
+                android:layout_alignParentEnd="true"
+                android:layout_alignBaseline="@id/label_size"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="12sp"
+                tools:text="50% less than original" />
+
+            <com.google.android.material.slider.Slider
+                android:id="@+id/slider_size"
+                style="@style/Widget.Material3Expressive.Slider.Medium"
+                app:centered="true"
+                android:valueFrom="0.1"
+                android:valueTo="1.0"
+                android:value="0.5"
+                app:labelBehavior="gone"
+                android:layout_marginVertical="16dp"
+                android:layout_below="@id/label_size_status"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:orientation="vertical"
-                android:padding="10dp">
+                android:layout_height="wrap_content" />
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Image  to send"
-                    android:textColor="#000000"
-                    android:textAllCaps="true" />
+        </RelativeLayout>
 
-                <Button
-                    android:id="@+id/select"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal"
-                    android:drawableLeft="@android:drawable/ic_menu_gallery"
-                    android:minHeight="32dp"
-                    style="@style/Widget.MaterialComponents.Button.TextButton"
-                    android:text="Select Image" />
+        <RelativeLayout
+            android:id="@+id/holder_quality_controls"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/pane_quality"
+            android:padding="16dp">
 
-                <ImageView
-                    android:id="@+id/imageView"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal"
-                    android:layout_marginTop="10dp"
-                    android:adjustViewBounds="true" />
+            <TextView
+                android:id="@+id/label_quality"
+                android:drawableStart="@drawable/ic_7_mp"
+                android:drawablePadding="4dp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentTop="true"
+                android:layout_alignParentStart="true"
+                android:textSize="20sp"
+                android:textColor="#45464D"
+                android:text="Quality" />
 
-                <TextView
-                    android:id="@+id/tvImageCaption"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:textColor="#000000"
-                    android:layout_marginBottom="20dp"
-                    android:text="Caption"
-                />
+            <TextView
+                android:id="@+id/label_quality_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentTop="true"
+                android:layout_alignParentEnd="true"
+                android:textSize="12sp"
+                android:textColor="#45464D"
+                tools:text="50% less than original" />
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
+            <com.google.android.material.slider.Slider
+                android:id="@+id/slider_quality"
+                style="@style/Widget.Material3Expressive.Slider.Medium"
+                app:centered="true"
+                android:layout_marginVertical="16dp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@id/label_quality"
+                app:labelBehavior="gone"
+                android:valueFrom="1.0"
+                android:value="50"
+                android:valueTo="100.0" />
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="Downscale"
-                            android:textColor="#000000"
-                            android:textAllCaps="true" />
-
-                        <androidx.appcompat.widget.AppCompatSpinner
-                            android:id="@+id/spinner_downscale"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:padding="20dp" />
-
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="Quality"
-                            android:textColor="#000000"
-                            android:textAllCaps="true" />
-
-                        <androidx.appcompat.widget.AppCompatSpinner
-                            android:id="@+id/spinner_quality"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:foregroundTint="@color/hint_black"
-                            android:padding="20dp" />
-
-                    </LinearLayout>
-
-
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:padding="20dp"
-                >
-
-                    <TextView
-                        android:id="@+id/tvNumMessages"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textColor="#000000"
-                        android:text="Number of messages" />
-
-                </LinearLayout>
-
-
-                <LinearLayout
-                    android:id="@+id/sendOrCancel"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <Button
-                        android:id="@+id/buttonSend"
-                        android:text="Done"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        style="@style/Widget.MaterialComponents.Button.TextButton"
-                        />
-                    <Button
-                        android:id="@+id/buttonCancel"
-                        android:text="Cancel"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        style="@style/Widget.MaterialComponents.Button.TextButton"
-                        />
-
-                </LinearLayout>
-
-            </LinearLayout>
-
-
-        </ScrollView>
-
-
+        </RelativeLayout>
 
     </LinearLayout>
-</LinearLayout>
+
+    <RelativeLayout
+        android:id="@+id/holder_sending_info"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/pane_system_send_image_bubble"
+        android:orientation="horizontal"
+        android:padding="16dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/button_send"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/label_sending_to_recipient"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:drawablePadding="4dp"
+                android:textColor="#45464D"
+                android:textSize="11sp"
+                tools:text="Sending to Bob" />
+
+            <TextView
+                android:id="@+id/label_how_many_messages"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#45464D"
+                android:textSize="12sp"
+                tools:text="This can be sent in approx 1 message." />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/button_info"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
+            android:src="@drawable/ic_info" />
+
+    </RelativeLayout>
+
+    <ImageButton
+        android:id="@+id/button_send"
+        android:layout_width="54dp"
+        android:layout_height="54dp"
+        app:layout_constraintStart_toEndOf="@id/holder_sending_info"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/holder_sending_info"
+        app:layout_constraintBottom_toBottomOf="@id/holder_sending_info"
+        android:padding="16dp"
+        android:scaleType="fitCenter"
+        android:layout_marginEnd="16dp"
+        android:background="@drawable/bubble_send_button"
+        android:backgroundTint="@color/md_blue"
+        android:contentDescription="Send button"
+        app:srcCompat="@drawable/ic_send_vector" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

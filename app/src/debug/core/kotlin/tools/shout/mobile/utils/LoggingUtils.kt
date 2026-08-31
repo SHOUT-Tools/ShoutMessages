@@ -17,7 +17,7 @@ class LoggingUtils(val context: Context) {
     val newLine = System.getProperty("line.separator") ?: "\n"
     private val timestampFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS")
 
-    fun log(text: String) {
+    fun secureLog(text: String) {
         // No-op in release build
     }
 

@@ -173,7 +173,8 @@ import org.fossify.messages.helpers.IS_RECYCLE_BIN
 import org.fossify.messages.helpers.MESSAGES_LIMIT
 import org.fossify.messages.helpers.PICK_CONTACT_INTENT
 import org.fossify.messages.helpers.PICK_DOCUMENT_INTENT
-import org.fossify.messages.helpers.PICK_PHOTO_INTENT
+import org.fossify.messages.helpers.PICK_PHOTO_DEFAULT_INTENT
+import org.fossify.messages.helpers.PICK_PHOTO_SHOUT_INTENT
 import org.fossify.messages.helpers.PICK_SAVE_FILE_INTENT
 import org.fossify.messages.helpers.PICK_VIDEO_INTENT
 import org.fossify.messages.helpers.SEARCHED_MESSAGE_ID
@@ -211,6 +212,7 @@ import java.io.OutputStream
 import kotlin.getValue
 import tools.shout.mobile.Constants
 import tools.shout.mobile.Constants.EXTRA_IS_SECURE
+import tools.shout.mobile.Constants.EXTRA_ORIGINAL_IMAGE_URI
 import tools.shout.mobile.Constants.EXTRA_SESSION_ID
 import tools.shout.mobile.handshake.HandshakeEvent
 import tools.shout.mobile.models.ShoutSession
@@ -275,7 +277,7 @@ class ThreadActivity : SimpleActivity() {
     private val isPotentiallyALargeSMSBurst: Boolean
         get() = estimateTotalNumMessagesForShout > Constants.WARN_IF_THIS_MANY_MESSAGES
 
-    private var shoutChoosePhotoLaunch: ActivityResultLauncher<Intent>? = null
+    private var shoutPrepareActivityResultLaunch: ActivityResultLauncher<Intent>? = null
 
     private val viewModel: ThreadActivityViewModel by viewModels()
 
@@ -555,11 +557,11 @@ class ThreadActivity : SimpleActivity() {
                 CAPTURE_VIDEO_INTENT,
                 PICK_DOCUMENT_INTENT,
                 CAPTURE_AUDIO_INTENT,
-                PICK_PHOTO_INTENT,
+                PICK_PHOTO_DEFAULT_INTENT,
                 PICK_VIDEO_INTENT -> addAttachment(data)
-
                 PICK_CONTACT_INTENT -> addContactAttachment(data)
                 PICK_SAVE_FILE_INTENT -> saveAttachment(resultData)
+                PICK_PHOTO_SHOUT_INTENT -> prepareImageForShoutSegments(data, nameOfChatPartner)
             }
         }
     }
@@ -1504,9 +1506,9 @@ class ThreadActivity : SimpleActivity() {
             bus?.post(Events.RefreshMessages())
         }
 
-        if (!allMessagesFetched && messages.size >= MESSAGES_LIMIT) {
+        if (!allMessagesFetched && messages.size >= MESSAGES_LIMIT && !isSecureChat) {
             val threadLoading = ThreadLoading(generateRandomId())
-//            items.add(0, threadLoading)
+            items.add(0, threadLoading)
         }
 
         viewModel.incomingProgressBarStates.value?.also { states ->
@@ -1573,15 +1575,6 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-    private fun launchShoutGetContentIntent(mimeTypes: Array<String>, requestCode: Int) {
-        val intentPrepareImageActivity= Intent(this, PrepareImageActivity::class.java)
-        intentPrepareImageActivity.putExtra(EXTRA_PHONE_NUMBER, participants.getAddresses().first())
-
-        shoutChoosePhotoLaunch?.launch (
-            intentPrepareImageActivity
-        ) ?: throw Error("Could not find launcher for Shout photo picker")
-
-    }
 
     private fun launchPickContactIntent() {
         Intent(Intent.ACTION_PICK).apply {
@@ -1632,7 +1625,8 @@ class ThreadActivity : SimpleActivity() {
             return
         }
 
-        val mimeType = contentResolver.getType(uri)
+        val mimeType = if (isSecureChat) { "images/webp" } else contentResolver.getType(uri)
+
         if (mimeType == null) {
             toast(org.fossify.commons.R.string.unknown_error_occurred)
             return
@@ -2230,14 +2224,8 @@ class ThreadActivity : SimpleActivity() {
         ).forEach { it.setTextColor(textColor) }
 
         choosePhoto.setOnClickListener {
-            if (!isSendShoutMode()) {
-                launchGetContentIntent(arrayOf("image/*"), PICK_PHOTO_INTENT)
-            }
-            else {
-                launchShoutGetContentIntent(arrayOf("image/*"), PICK_PHOTO_INTENT)
-            }
-
-
+            val requestCode = if (isSendShoutMode()) PICK_PHOTO_SHOUT_INTENT else PICK_PHOTO_DEFAULT_INTENT
+            launchGetContentIntent(arrayOf("image/*"), requestCode)
         }
         chooseVideo.setOnClickListener {
             launchGetContentIntent(arrayOf("video/*"), PICK_VIDEO_INTENT)
@@ -2265,7 +2253,7 @@ class ThreadActivity : SimpleActivity() {
             }
         }
 
-        shoutChoosePhotoLaunch = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        shoutPrepareActivityResultLaunch = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == RESULT_OK) {
                 val data = result.data ?: return@registerForActivityResult
                 val imageUri = data.getStringExtra(Constants.EXTRA_MODIFIED_IMAGE_URI)?.toUri()
@@ -2372,6 +2360,16 @@ class ThreadActivity : SimpleActivity() {
             }
         }
         return false
+    }
+
+    private fun prepareImageForShoutSegments(newUri: Uri, name: String) {
+        Intent(this, PrepareImageActivity::class.java).apply {
+            putExtra(EXTRA_ORIGINAL_IMAGE_URI, newUri.toString())
+            putExtra(THREAD_TITLE, name)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }.also {
+            shoutPrepareActivityResultLaunch?.launch(it)
+        }
     }
 
     private fun prepareShoutAttachment(newUri: Uri) {

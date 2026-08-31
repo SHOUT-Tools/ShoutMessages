@@ -1,13 +1,5 @@
 package org.fossify.messages.helpers
 
-import android.util.Log
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import org.fossify.messages.models.Events
 import org.greenrobot.eventbus.EventBus
 import org.joda.time.DateTime
@@ -99,7 +91,8 @@ const val MESSAGES_LIMIT = 30
 const val MAX_MESSAGE_LENGTH = 5000
 
 // intent launch request codes
-const val PICK_PHOTO_INTENT = 42
+const val PICK_PHOTO_DEFAULT_INTENT = 42
+const val PICK_PHOTO_SHOUT_INTENT = 50
 const val PICK_VIDEO_INTENT = 49
 const val PICK_SAVE_FILE_INTENT = 43
 const val CAPTURE_PHOTO_INTENT = 44
