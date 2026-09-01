@@ -515,30 +515,34 @@ class ThreadAdapter(
 
         val shouldShowThumbnail = getShouldShowThumbnail(message)
 
-        CoroutineScope(Dispatchers.IO).launch {
-            val encryptedAttachment = root.context.shoutAttachmentsDb.getAttachmentWithId(encryptedAttachmentId!!)
+        if (shouldShowThumbnail) {
+            secureImageView.imagePreview.setImageResource(R.drawable.ic_image_vector)
+        }
+        else {
+            CoroutineScope(Dispatchers.IO).launch {
+                val encryptedAttachment = root.context.shoutAttachmentsDb.getAttachmentWithId(encryptedAttachmentId!!)
 
-            withContext(Dispatchers.Main) {
-                val options = RequestOptions()
-                    .override(150, 150) // Downscales the decoded Bitmap in memory
-                    .centerCrop()
+                withContext(Dispatchers.Main) {
+                    val options = RequestOptions()
+                        .override(150, 150) // Downscales the decoded Bitmap in memory
+                        .centerCrop()
 
-                val builder = Glide.with(root.context)
-                    .asBitmap()
-                    .load(encryptedAttachment!!.bytes)
-                    .apply(options)
+                    val builder = Glide.with(root.context)
+                        .asBitmap()
+                        .load(encryptedAttachment!!.bytes)
+                        .apply(options)
 
-                try {
-                    builder.into(secureImageView.imagePreview)
-                } catch (e: Exception) {
-                    throw e
+                    try {
+                        builder.into(secureImageView.imagePreview)
+                    } catch (e: Exception) {
+                        throw e
+                    }
                 }
             }
         }
     }
 
     private fun getShouldShowThumbnail(message: Message): Boolean {
-        // TODO: Implement a rule here if we want
         return false
     }
 
