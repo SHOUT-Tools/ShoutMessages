@@ -17,16 +17,18 @@ import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutsDao
 import tools.shout.mobile.models.Shout
 import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.services.sending.OutgoingShoutUtils
 import tools.shout.mobile.utils.codec.TransportEncodingUtils
 
 class ThreadActivityViewModel: ViewModel() {
     var shoutSessionsDb: ShoutSessionsDao? = null
     var shoutsDb: ShoutsDao? = null
     var buffersDb: ShoutBuffersDao? = null
-    var partsDb: ShoutMessageSegmentsDao? = null
 
     var sessionId: ShoutSessionId? = null
-    var transportEncodingUtils: TransportEncodingUtils? = null
+    lateinit var partsDb: ShoutMessageSegmentsDao
+    lateinit var transportEncodingUtils: TransportEncodingUtils
+    lateinit var shoutSendingUtils: OutgoingShoutUtils
 
     val shouts = MutableStateFlow<List<Shout>>(emptyList())
 
@@ -99,8 +101,8 @@ class ThreadActivityViewModel: ViewModel() {
         return sessionId
     }
 
-    fun estimateNumTexts(byteArray: ByteArray): Int {
-        return transportEncodingUtils!!.estimateNumTexts(byteArray)
+    fun cancelSendingJob(id: Int?) {
+        shoutSendingUtils.cancel(id)
     }
 
 

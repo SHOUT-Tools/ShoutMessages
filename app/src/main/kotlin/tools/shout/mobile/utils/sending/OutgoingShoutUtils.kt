@@ -4,6 +4,7 @@ import android.content.Context
 import com.klinker.android.send_message.Settings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -41,6 +42,9 @@ class OutgoingShoutUtils(val context: Context) {
     val standardizedPhoneNumberUtils by lazy { context.phoneNumberUtils }
     val settings by lazy { context.getSendMessageSettings() }
     val loggingUtils = context.loggingUtils
+
+    var jobSendingSegments: Job? = null
+
 
     suspend fun sendMessageNormallyOrViaShout(
         text: String,
@@ -164,11 +168,12 @@ class OutgoingShoutUtils(val context: Context) {
             context.contentResolver.openInputStream(uri)?.use {
                 val bytes = it.readBytes()
                 val sequence = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, phoneNumber, true)
-                val fireAndForgetScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+                val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
                 var numSent = 0
 
-                fireAndForgetScope.launch(Dispatchers.IO) {
+
+                jobSendingSegments = scope.launch(Dispatchers.IO) {
                     viewModel.outgoingProgressBarState.value = ThreadActivityViewModel.OutgoingBarState(
                         sequence.id,
                         0, sequence.total
@@ -232,6 +237,10 @@ class OutgoingShoutUtils(val context: Context) {
 
     private fun getSubId(phone: String): Int {
         return context.getHandshakeSubId(phone)
+    }
+
+    fun cancel(id: Int?) {
+        jobSendingSegments?.cancel()
     }
 
 }

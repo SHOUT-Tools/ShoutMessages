@@ -725,7 +725,7 @@ class ThreadActivity : SimpleActivity() {
                     )
                 },
                 cancelMultipartAttachment = {
-                    TODO("Cancel multipart attachment")
+                    viewModel.cancelSendingJob(it)
                 }
             )
 
