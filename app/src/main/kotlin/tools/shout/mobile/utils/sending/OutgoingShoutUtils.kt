@@ -1,4 +1,4 @@
-package tools.shout.mobile.services.sending
+package tools.shout.mobile.utils.sending
 
 import android.content.Context
 import com.klinker.android.send_message.Settings
@@ -29,7 +29,7 @@ import kotlin.time.Duration.Companion.seconds
 
 
 /**
- * These functions add Shoutified encrypted text and data and control messages to the default sending functions in Messaging.
+ * These functions add Shout encrypted text and data and control messages to the default sending functions in Messaging.
  *
  */
 
@@ -239,7 +239,7 @@ class OutgoingShoutUtils(val context: Context) {
         return context.getHandshakeSubId(phone)
     }
 
-    fun cancel(id: Int?) {
+    fun cancelMultipartSendingTask(id: Int?) {
         jobSendingSegments?.cancel()
     }
 

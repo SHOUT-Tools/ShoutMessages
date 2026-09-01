@@ -63,7 +63,7 @@ class ThreadAdapter(
     val isRecycleBin: Boolean,
     val isSecure: Boolean,
     val deleteMessages: (messages: List<Message>, toRecycleBin: Boolean, fromRecycleBin: Boolean) -> Unit,
-    val cancelMultipartAttachment: (Int) -> Unit
+    val cancelSendingJob: (Int) -> Unit
 ) : MyRecyclerViewListAdapter<ThreadItem>(activity, recyclerView, ThreadItemDiffCallback(), itemClick) {
     private var fontSize = activity.getTextSize()
 
@@ -312,13 +312,17 @@ class ThreadAdapter(
                 setupSentMessageView(messageBinding = this, message = message, isSecure)
             }
 
+            // If there's an attachment, we add a child view to the message
+
             if (message.attachment?.attachments?.isNotEmpty() == true) {
                 threadMessageAttachmentsHolder.beVisible()
                 threadMessageAttachmentsHolder.removeAllViews()
                 for (attachment in message.attachment.attachments) {
                     val mimetype = attachment.mimetype
                     when {
-                        mimetype.isImageMimeType() || mimetype.isVideoMimeType() -> setupImageView(holder, binding = this, message, attachment)
+                        mimetype.isImageMimeType() || mimetype.isVideoMimeType() -> {
+                            setupImageView(holder, binding = this, message, attachment)
+                        }
                         mimetype.isVCardMimeType() -> setupVCardView(holder, threadMessageAttachmentsHolder, message, attachment)
                         else -> setupFileView(holder, threadMessageAttachmentsHolder, message, attachment)
                     }
@@ -428,10 +432,17 @@ class ThreadAdapter(
         }
     }
 
-    private fun setupImageView(holder: ViewHolder, binding: ItemMessageBinding, message: Message, attachment: Attachment) = binding.apply {
+    private fun setupImageView(holder: ViewHolder, binding: ItemMessageBinding, message: Message, attachment: Attachment) {
+        if (shouldShowSecureMessages) {
+            setupSecureImageView(holder, binding, message, attachment)
+        } else {
+            setupNormalImageView(holder, binding, message, attachment)
+        }
+    }
+
+    private fun setupNormalImageView(holder: ViewHolder, binding: ItemMessageBinding, message: Message, attachment: Attachment) = binding.apply {
         val mimetype = attachment.mimetype
         val uri = attachment.getUri()
-
         val imageView = ItemAttachmentImageBinding.inflate(layoutInflater)
         threadMessageAttachmentsHolder.addView(imageView.root)
 
@@ -443,28 +454,7 @@ class ThreadAdapter(
             .placeholder(placeholderDrawable)
             .transform(transformation)
 
-        if (shouldShowSecureMessages) {
-            val encryptedAttachmentId = attachment.id
-
-            CoroutineScope(Dispatchers.IO).launch {
-                val encryptedAttachment = root.context.shoutAttachmentsDb.getAttachmentWithId(encryptedAttachmentId!!)
-
-                withContext(Dispatchers.Main) {
-                    val builder = Glide.with(root.context)
-                        .asBitmap()
-                        .load(encryptedAttachment!!.bytes)
-                        .apply(options)
-
-                    try {
-                        builder.into(imageView.attachmentImage)
-                    } catch (e: Exception) {
-                        throw e
-                    }
-                }
-            }
-        }
-        else {
-            var builder = Glide.with(root.context)
+        var builder = Glide.with(root.context)
                 .load(uri)
                 .apply(options)
                 .listener(object : RequestListener<Drawable> {
@@ -481,7 +471,7 @@ class ThreadAdapter(
                     }
 
                     override fun onResourceReady(dr: Drawable, a: Any, t: Target<Drawable>, d: DataSource, i: Boolean) = false
-                })
+            })
 
             // limit attachment sizes to avoid causing OOM
             var wantedAttachmentSize = Size(attachment.width, attachment.height)
@@ -513,8 +503,43 @@ class ThreadAdapter(
                 holder.viewLongClicked()
                 true
             }
-        }
+    }
 
+    private fun setupSecureImageView(holder: ViewHolder, binding: ItemMessageBinding, message: Message, attachment: Attachment) = binding.apply {
+        val mimetype = attachment.mimetype
+        val uri = attachment.getUri()
+        val secureImageView = ItemSecureImageBinding.inflate(layoutInflater)
+        threadMessageAttachmentsHolder.addView(secureImageView.root)
+
+        val encryptedAttachmentId = attachment.id
+
+        val shouldShowThumbnail = getShouldShowThumbnail(message)
+
+        CoroutineScope(Dispatchers.IO).launch {
+            val encryptedAttachment = root.context.shoutAttachmentsDb.getAttachmentWithId(encryptedAttachmentId!!)
+
+            withContext(Dispatchers.Main) {
+                val options = RequestOptions()
+                    .override(150, 150) // Downscales the decoded Bitmap in memory
+                    .centerCrop()
+
+                val builder = Glide.with(root.context)
+                    .asBitmap()
+                    .load(encryptedAttachment!!.bytes)
+                    .apply(options)
+
+                try {
+                    builder.into(secureImageView.imagePreview)
+                } catch (e: Exception) {
+                    throw e
+                }
+            }
+        }
+    }
+
+    private fun getShouldShowThumbnail(message: Message): Boolean {
+        // TODO: Implement a rule here if we want
+        return false
     }
 
     private fun setupVCardView(holder: ViewHolder, parent: LinearLayout, message: Message, attachment: Attachment) {
@@ -617,7 +642,7 @@ class ThreadAdapter(
             tvImageSendingLabel.text = "Sending..."
             tvImageSendingStatus.text = "$messagesSent messages of $total"
             buttonCancel.setOnClickListener {
-                cancelMultipartAttachment(id)
+                cancelSendingJob(id)
             }
         }
     }

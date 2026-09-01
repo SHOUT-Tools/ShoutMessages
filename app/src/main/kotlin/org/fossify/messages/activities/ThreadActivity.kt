@@ -322,7 +322,7 @@ class ThreadActivity : SimpleActivity() {
 
         threadId = intent.getLongExtra(THREAD_ID, 0L)
 
-        getThreadTitleFromExtra()?.let {
+        getThreadTitleFromExtra().let {
             binding.threadToolbar.title = getSecureAwareTitleFromBaseTitle(it, isSecureChat)
         }
 
@@ -476,7 +476,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
    private fun observeShoutData() {
-        lifecycleScope.launch(Dispatchers.Main) {
+        lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     viewModel.shouts.collect {
@@ -484,13 +484,13 @@ class ThreadActivity : SimpleActivity() {
                     }
                 }
                 launch {
-                    viewModel.incomingProgressBarStates.collect {
-                        updateIncomingProgressBars(viewModel.incomingProgressBarStates.value)
+                    viewModel.incomingProgressBarStates.collect { state ->
+                        updateIncomingProgressBars(state)
                     }
                 }
                 launch {
-                    viewModel.outgoingProgressBarState.collect {
-                        updateOutgoingProgressBar(viewModel.outgoingProgressBarState.value)
+                    viewModel.outgoingProgressBarState.collect { state ->
+                        updateOutgoingProgressBar(state)
                     }
                 }
             }
@@ -724,7 +724,7 @@ class ThreadActivity : SimpleActivity() {
                         fromRecycleBin
                     )
                 },
-                cancelMultipartAttachment = {
+                cancelSendingJob = {
                     viewModel.cancelSendingJob(it)
                 }
             )
@@ -1851,7 +1851,6 @@ class ThreadActivity : SimpleActivity() {
             }
         }
         return
-
     }
 
     private fun clearCurrentMessage() {
@@ -2449,9 +2448,9 @@ class ThreadActivity : SimpleActivity() {
     // region SEGUE TO SECURE CHAT
 
     private fun launchSecureChat() {
+        val safePhoneNumber = getSafePhoneNumberFromIntent()
 
         lifecycleScope.launch(Dispatchers.IO) {
-            val safePhoneNumber = getSafePhoneNumberFromIntent()
             val preexistingSession = sessionsDb.getShoutSessionWithPhoneNumber(safePhoneNumber)
 
             if (preexistingSession != null) {

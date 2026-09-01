@@ -17,15 +17,16 @@ import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutsDao
 import tools.shout.mobile.models.Shout
 import tools.shout.mobile.models.ShoutSessionId
-import tools.shout.mobile.services.sending.OutgoingShoutUtils
+import tools.shout.mobile.utils.sending.OutgoingShoutUtils
 import tools.shout.mobile.utils.codec.TransportEncodingUtils
 
 class ThreadActivityViewModel: ViewModel() {
-    var shoutSessionsDb: ShoutSessionsDao? = null
-    var shoutsDb: ShoutsDao? = null
-    var buffersDb: ShoutBuffersDao? = null
 
     var sessionId: ShoutSessionId? = null
+
+    lateinit var shoutsDb: ShoutsDao
+    lateinit var buffersDb: ShoutBuffersDao
+    lateinit var shoutSessionsDb: ShoutSessionsDao
     lateinit var partsDb: ShoutMessageSegmentsDao
     lateinit var transportEncodingUtils: TransportEncodingUtils
     lateinit var shoutSendingUtils: OutgoingShoutUtils
@@ -57,7 +58,7 @@ class ThreadActivityViewModel: ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
 
             if (isShoutEnabled) {
-                val session = shoutSessionsDb!!.getShoutSessionWithPhoneNumber(phoneNumber) ?: throw Error("Couldn't retrieve Shout session for $phoneNumber")
+                val session = shoutSessionsDb.getShoutSessionWithPhoneNumber(phoneNumber) ?: throw Error("Couldn't retrieve Shout session for $phoneNumber")
                 sessionId = session.id
 
                 launch {
@@ -75,7 +76,7 @@ class ThreadActivityViewModel: ViewModel() {
         require(address != null) { "Need phone number to observe incoming sequences" }
 
         address?.also {
-            buffersDb!!.watchDataBuffers(address!!).collect { latestDataBuffers ->
+            buffersDb.watchDataBuffers(address!!).collect { latestDataBuffers ->
 
                 val incomingSmsUiStates = latestDataBuffers.map { buffer ->
 
@@ -92,7 +93,7 @@ class ThreadActivityViewModel: ViewModel() {
     }
 
     private suspend fun observeShouts(phoneNumber: String) {
-        shoutsDb!!.watchAllShoutsForPhoneNumber(phoneNumber).collect { updatedShouts ->
+        shoutsDb.watchAllShoutsForPhoneNumber(phoneNumber).collect { updatedShouts ->
             shouts.value = updatedShouts
         }
     }
@@ -102,7 +103,7 @@ class ThreadActivityViewModel: ViewModel() {
     }
 
     fun cancelSendingJob(id: Int?) {
-        shoutSendingUtils.cancel(id)
+        shoutSendingUtils.cancelMultipartSendingTask(id)
     }
 
 

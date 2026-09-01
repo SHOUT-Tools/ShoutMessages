@@ -104,7 +104,7 @@ import tools.shout.mobile.models.ThreadId
 import tools.shout.mobile.services.content.handlers.ChatMessageUtils
 import tools.shout.mobile.services.content.handlers.IncomingHandshakeMessagesUtils
 import tools.shout.mobile.services.encryption.SecureStorageUtils
-import tools.shout.mobile.services.sending.OutgoingShoutUtils
+import tools.shout.mobile.utils.sending.OutgoingShoutUtils
 import tools.shout.mobile.services.session.ShoutSessionUtils
 import tools.shout.mobile.utils.codec.ReassemblyUtils
 import tools.shout.mobile.utils.codec.TransportEncodingUtils
