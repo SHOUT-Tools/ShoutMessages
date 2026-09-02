@@ -1,6 +1,7 @@
 package tools.shout.mobile.utils.sending
 
 import android.content.Context
+import androidx.core.util.TimeUtils
 import com.klinker.android.send_message.Settings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -20,11 +21,20 @@ import org.fossify.messages.models.Attachment
 import tools.shout.mobile.models.Shout
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.sessionsDb
+import org.fossify.messages.extensions.shoutAttachmentsDb
 import org.fossify.messages.extensions.toArrayList
+import org.fossify.messages.interfaces.ShoutAttachmentsDao
+import org.fossify.messages.interfaces.ShoutSessionsDao
+import org.fossify.messages.messaging.MessagingUtils
 import org.fossify.messages.models.MessageAttachment
+import tools.shout.mobile.debugging.LoggingUtils
+import tools.shout.mobile.models.ShoutAttachment
 import tools.shout.mobile.models.ShoutSession
+import tools.shout.mobile.services.content.handlers.ChatMessageUtils
 import tools.shout.mobile.utils.codec.Ciphertext
+import tools.shout.mobile.utils.codec.TransportEncodingUtils
 import tools.shout.mobile.utils.content.handlers.ShoutSMSCategory
+import tools.shout.mobile.utils.phone.StandardizedPhoneNumberUtils
 import kotlin.time.Duration.Companion.seconds
 
 
@@ -40,15 +50,25 @@ class OutgoingShoutUtils(val context: Context) {
         var jobSendingSegments: Job? = null
     }
 
-    val transportEncodingUtils by lazy { context.transportEncodingUtils }
-    val messagingUtils by lazy { context.messagingUtils }
-    val chatMessageUtils by lazy { context.chatMessageUtils }
-    val sessionsDb by lazy { context.sessionsDb }
-    val standardizedPhoneNumberUtils by lazy { context.phoneNumberUtils }
+    var transportEncodingUtils: TransportEncodingUtils
+    var messagingUtils: MessagingUtils
+    var chatMessageUtils: ChatMessageUtils
+    var sessionsDb: ShoutSessionsDao
+    var standardizedPhoneNumberUtils: StandardizedPhoneNumberUtils
+    var loggingUtils: LoggingUtils
+    var shoutAttachmentsDb: ShoutAttachmentsDao
+
     val settings by lazy { context.getSendMessageSettings() }
-    val loggingUtils = context.loggingUtils
 
-
+    init {
+        transportEncodingUtils = context.transportEncodingUtils
+        messagingUtils = context.messagingUtils
+        chatMessageUtils = context.chatMessageUtils
+        sessionsDb = context.sessionsDb
+        standardizedPhoneNumberUtils = context.phoneNumberUtils
+        loggingUtils = context.loggingUtils
+        shoutAttachmentsDb = context.shoutAttachmentsDb
+    }
 
     suspend fun sendMessageNormallyOrViaShout(
         text: String,
@@ -169,6 +189,9 @@ class OutgoingShoutUtils(val context: Context) {
         try {
             val attachment = attachments[0]
             val uri = attachment.getUri()
+
+            saveAttachmentToDB(attachment)
+
             context.contentResolver.openInputStream(uri)?.use {
                 val bytes = it.readBytes()
                 val sequence = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, phoneNumber, true)
@@ -216,6 +239,26 @@ class OutgoingShoutUtils(val context: Context) {
             }
         } catch (e: Exception) {
             throw e
+        }
+    }
+
+    private suspend fun saveAttachmentToDB(attachment: Attachment) {
+        try {
+            context.contentResolver.openInputStream(attachment.getUri())?.use { inputStream ->
+                val imageBytes = inputStream.readBytes()
+                val newShoutAttachment = ShoutAttachment(
+                    id = 0,
+                    filename = attachment.filename,
+                    mimetype = attachment.mimetype,
+                    bytes = imageBytes,
+                    date = now()
+                )
+                shoutAttachmentsDb.insertOrUpdate(newShoutAttachment)
+
+            }
+        }
+        catch(e: Exception) {
+            e.printStackTrace()
         }
     }
 

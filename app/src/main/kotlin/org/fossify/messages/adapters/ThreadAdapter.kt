@@ -511,8 +511,8 @@ class ThreadAdapter(
         val secureImageView = ItemSecureImageBinding.inflate(layoutInflater)
         threadMessageAttachmentsHolder.addView(secureImageView.root)
 
-        val encryptedAttachmentId = attachment.id
-        val encryptedAttachment = root.context.shoutAttachmentsDb.getAttachmentWithId(encryptedAttachmentId!!)
+        val encryptedAttachmentId = attachment.id ?: throw Exception("Could not find encrypted attachment ID")
+        val encryptedAttachment = root.context.shoutAttachmentsDb.getAttachmentWithId(encryptedAttachmentId)
 
         val shouldShowThumbnail = getShouldShowThumbnail(message)
         if (shouldShowThumbnail) {
