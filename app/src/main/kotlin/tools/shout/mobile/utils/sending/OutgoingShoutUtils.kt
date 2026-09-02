@@ -192,8 +192,7 @@ class OutgoingShoutUtils(val context: Context) {
                         if (numSent >=  sequence.total) {
                             viewModel.outgoingProgressBarState.value = null
                             val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber) ?: throw Exception("Could not retrieve session")
-                            val text = "Sent image in $numSent messages."
-                            insertNewShoutForSentChatMessage(text, phoneNumber, session, null)
+                            insertNewShoutForSentChatMessage("Image", phoneNumber, session, attachments)
                         }
                         else {
                             viewModel.outgoingProgressBarState.value = ThreadActivityViewModel.OutgoingBarState(

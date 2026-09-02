@@ -54,6 +54,7 @@ import org.fossify.messages.models.Message
 import org.fossify.messages.models.ThreadItem
 import org.fossify.messages.models.ThreadItem.*
 import androidx.core.graphics.drawable.toDrawable
+import tools.shout.mobile.models.ShoutAttachment
 
 class ThreadAdapter(
     activity: SimpleActivity,
@@ -62,6 +63,7 @@ class ThreadAdapter(
     val shouldShowSecureMessages: Boolean,
     val isRecycleBin: Boolean,
     val isSecure: Boolean,
+    val openSecureImage: (ShoutAttachment) -> Unit,
     val deleteMessages: (messages: List<Message>, toRecycleBin: Boolean, fromRecycleBin: Boolean) -> Unit,
     val cancelSendingJob: (Int) -> Unit
 ) : MyRecyclerViewListAdapter<ThreadItem>(activity, recyclerView, ThreadItemDiffCallback(), itemClick) {
@@ -506,22 +508,18 @@ class ThreadAdapter(
     }
 
     private fun setupSecureImageView(holder: ViewHolder, binding: ItemMessageBinding, message: Message, attachment: Attachment) = binding.apply {
-        val mimetype = attachment.mimetype
-        val uri = attachment.getUri()
         val secureImageView = ItemSecureImageBinding.inflate(layoutInflater)
         threadMessageAttachmentsHolder.addView(secureImageView.root)
 
         val encryptedAttachmentId = attachment.id
+        val encryptedAttachment = root.context.shoutAttachmentsDb.getAttachmentWithId(encryptedAttachmentId!!)
 
         val shouldShowThumbnail = getShouldShowThumbnail(message)
-
         if (shouldShowThumbnail) {
             secureImageView.imagePreview.setImageResource(R.drawable.ic_image_vector)
         }
         else {
             CoroutineScope(Dispatchers.IO).launch {
-                val encryptedAttachment = root.context.shoutAttachmentsDb.getAttachmentWithId(encryptedAttachmentId!!)
-
                 withContext(Dispatchers.Main) {
                     val options = RequestOptions()
                         .override(150, 150) // Downscales the decoded Bitmap in memory
@@ -538,6 +536,11 @@ class ThreadAdapter(
                         throw e
                     }
                 }
+            }
+        }
+        secureImageView.imagePreview.setOnClickListener {
+            encryptedAttachment?.also {
+                openSecureImage(it)
             }
         }
     }
@@ -635,7 +638,7 @@ class ThreadAdapter(
     private fun setupThreadIncomingProgress(view: View, numPartsReceived: Int?, numPartsTotal: Int?) {
         ItemThreadIncomingBinding.bind(view).apply {
             numPartsReceived?.also {
-                tvReceivingLabel.text = "Receiving image..."
+                tvReceivingStatus.text = "Receiving image..."
             }
         }
     }

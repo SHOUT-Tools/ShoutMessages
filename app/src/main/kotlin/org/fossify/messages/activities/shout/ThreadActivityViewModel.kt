@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import org.fossify.messages.extensions.outgoingShoutUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutBuffersDb
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
@@ -45,6 +46,7 @@ class ThreadActivityViewModel: ViewModel() {
         if (isShoutEnabled) {
             shoutSessionsDb = context.sessionsDb
             shoutsDb = context.shoutsDB
+            shoutSendingUtils = context.outgoingShoutUtils
             buffersDb = context.shoutBuffersDb
             transportEncodingUtils = context.transportEncodingUtils
             partsDb = context.shoutMessageSegmentsDb

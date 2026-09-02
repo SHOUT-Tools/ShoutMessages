@@ -98,7 +98,8 @@ object Constants {
     const val EXTRA_MODIFIED_IMAGE_URI = "extra_image_modified_url"
     const val EXTRA_IMAGE_SCALE_FACTOR = "extra_scale"
     const val EXTRA_IMAGE_QUALITY = "extra_quality"
-
+    const val EXTRA_IMAGE_BYTES = "extra_image_bytes"
+    const val EXTRA_MIME_TYPE = "extra_mime_type"
     const val EXTRA_SESSION_ID = "extra_session_id"
     const val EXTRA_ESTIMATED_NUM_SHOUTS = "extra_estimated_num_shouts"
 

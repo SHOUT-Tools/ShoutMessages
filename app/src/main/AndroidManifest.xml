@@ -414,6 +414,11 @@
             android:exported="false"
             android:label="Prepare image for Shout"
             android:parentActivityName=".activities.ThreadActivity" />
+        <activity android:name=".activities.shout.SecureImageActivity"
+            android:configChanges="orientation"
+            android:exported="false"
+            android:label="Display secure Shout image"
+            android:parentActivityName=".activities.ThreadActivity" />
 
         <service
             android:name=".services.HeadlessSmsSendService"

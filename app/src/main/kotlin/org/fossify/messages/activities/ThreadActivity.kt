@@ -111,6 +111,7 @@ import org.fossify.messages.BuildConfig
 import org.fossify.messages.R
 import org.fossify.messages.activities.shout.NewHandshakeActivity
 import org.fossify.messages.activities.shout.PrepareImageActivity
+import org.fossify.messages.activities.shout.SecureImageActivity
 import org.fossify.messages.activities.shout.ThreadActivityViewModel
 import org.fossify.messages.adapters.AttachmentsAdapter
 import org.fossify.messages.adapters.AutoCompleteTextViewAdapter
@@ -141,6 +142,7 @@ import org.fossify.messages.extensions.getSmsDraft
 import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.getThreadParticipants
 import org.fossify.messages.extensions.getThreadTitle
+import org.fossify.messages.extensions.imageUtils
 import org.fossify.messages.extensions.indexOfFirstOrNull
 import org.fossify.messages.extensions.isGifMimeType
 import org.fossify.messages.extensions.isImageMimeType
@@ -211,10 +213,13 @@ import java.io.InputStream
 import java.io.OutputStream
 import kotlin.getValue
 import tools.shout.mobile.Constants
+import tools.shout.mobile.Constants.EXTRA_IMAGE_BYTES
 import tools.shout.mobile.Constants.EXTRA_IS_SECURE
 import tools.shout.mobile.Constants.EXTRA_ORIGINAL_IMAGE_URI
 import tools.shout.mobile.Constants.EXTRA_SESSION_ID
+import tools.shout.mobile.Constants.EXTRA_MIME_TYPE
 import tools.shout.mobile.handshake.HandshakeEvent
+import tools.shout.mobile.models.ShoutAttachment
 import tools.shout.mobile.models.ShoutSession
 import tools.shout.mobile.models.ShoutSessionId
 import tools.shout.mobile.utils.phone.E164PhoneNumber
@@ -717,6 +722,9 @@ class ThreadActivity : SimpleActivity() {
                 isRecycleBin = isRecycleBin,
                 isSecure = getIsSecureFromExtras(),
                 shouldShowSecureMessages = isShowingSecureMessages,
+                openSecureImage = { secureAttachment ->
+                    openSecureAttachment(secureAttachment)
+                },
                 deleteMessages = { messages, toRecycleBin, fromRecycleBin ->
                     deleteMessages(
                         messages,
@@ -2513,4 +2521,10 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
+    private fun openSecureAttachment(attachment: ShoutAttachment) {
+        Intent(this, SecureImageActivity::class.java).apply {
+            putExtra(EXTRA_IMAGE_BYTES, attachment.bytes)
+            putExtra(EXTRA_MIME_TYPE, attachment.mimetype)
+        }
+    }
 }
