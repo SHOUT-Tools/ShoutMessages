@@ -106,6 +106,7 @@ class ThreadActivityViewModel: ViewModel() {
 
     fun cancelSendingJob(id: Int?) {
         shoutSendingUtils.cancelMultipartSendingTask(id)
+
     }
 
 

@@ -35,6 +35,11 @@ import kotlin.time.Duration.Companion.seconds
 
 
 class OutgoingShoutUtils(val context: Context) {
+
+    companion object {
+        var jobSendingSegments: Job? = null
+    }
+
     val transportEncodingUtils by lazy { context.transportEncodingUtils }
     val messagingUtils by lazy { context.messagingUtils }
     val chatMessageUtils by lazy { context.chatMessageUtils }
@@ -43,7 +48,6 @@ class OutgoingShoutUtils(val context: Context) {
     val settings by lazy { context.getSendMessageSettings() }
     val loggingUtils = context.loggingUtils
 
-    var jobSendingSegments: Job? = null
 
 
     suspend fun sendMessageNormallyOrViaShout(
@@ -171,7 +175,6 @@ class OutgoingShoutUtils(val context: Context) {
                 val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
                 var numSent = 0
-
 
                 jobSendingSegments = scope.launch(Dispatchers.IO) {
                     viewModel.outgoingProgressBarState.value = ThreadActivityViewModel.OutgoingBarState(
