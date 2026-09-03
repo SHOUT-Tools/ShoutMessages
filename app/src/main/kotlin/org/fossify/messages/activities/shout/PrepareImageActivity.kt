@@ -181,20 +181,24 @@ class PrepareImageActivity : SimpleActivity() {
                 }
         }
 
-        binding.sliderSize.addOnChangeListener { _, newValue, _ ->
-            binding.imageModified.scaleX = newValue
-            binding.imageModified.scaleY = newValue
-            sliderSizeProgressFlow.value = newValue
+        binding.sliderSize.addOnChangeListener { _, newValue, fromUser ->
+            if (fromUser) {
+                binding.imageModified.scaleX = newValue
+                binding.imageModified.scaleY = newValue
+                sliderSizeProgressFlow.value = newValue
 
-            val scaleFactor = (newValue * 100).toInt().toString()
-            binding.labelSizeStatus.text = "$scaleFactor% less than original"
-            setNumMessagesToCalculating()
+                val scaleFactor = (newValue * 100).toInt().toString()
+                binding.labelSizeStatus.text = "$scaleFactor% less than original"
+                setNumMessagesToCalculating()
+            }
         }
 
-        binding.sliderQuality.addOnChangeListener { _, newValue, _ ->
-            sliderQualityProgressFlow.value = newValue
-            binding.labelQualityStatus.text = "${newValue.toInt()}% less than original"
-            setNumMessagesToCalculating()
+        binding.sliderQuality.addOnChangeListener { _, newValue, fromUser ->
+            if (fromUser) {
+                sliderQualityProgressFlow.value = newValue
+                binding.labelQualityStatus.text = "${newValue.toInt()}% less than original"
+                setNumMessagesToCalculating()
+            }
         }
     }
 

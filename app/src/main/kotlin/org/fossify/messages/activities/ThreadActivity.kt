@@ -735,8 +735,8 @@ class ThreadActivity : SimpleActivity() {
                 fetchEncryptedAttachment = { id ->
                     viewModel.fetchShoutAttachment(id)
                 },
-                cancelSendingJob = {
-                    viewModel.cancelSendingJob(it)
+                cancelSendingJob = { id ->
+                    viewModel.cancelSendingJob(id)
                 }
             )
 
@@ -871,7 +871,7 @@ class ThreadActivity : SimpleActivity() {
                 } else if (fromRecycleBin) {
                     restoreMessageFromRecycleBin(messageId)
                 } else {
-                    deleteMessage(messageId, message.isMMS)
+                    deleteMessage(messageId, message.isMMS, isShowingSecureMessages)
                 }
             }
         }

@@ -3,6 +3,7 @@ package org.fossify.messages.activities
 import android.annotation.SuppressLint
 import android.app.role.RoleManager
 import android.content.Intent
+import android.content.Intent.ACTION_SEND
 import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
@@ -253,7 +254,7 @@ class MainActivity : SimpleActivity() {
 
         binding.mainMenu.getToolbar().setOnMenuItemClickListener { menuItem ->
             when (menuItem.itemId) {
-                R.id.show_recycle_bin -> launchRecycleBin()
+                R.id.invite_friend -> launchInviteFriend()
                 R.id.show_archived -> launchArchivedConversations()
                 R.id.settings -> launchSettings()
                 R.id.about -> launchAbout()
@@ -266,7 +267,6 @@ class MainActivity : SimpleActivity() {
 
     private fun refreshMenuItems() {
         binding.mainMenu.getToolbar().menu.apply {
-            findItem(R.id.show_recycle_bin).isVisible = config.useRecycleBin
             findItem(R.id.show_archived).isVisible = config.isArchiveAvailable
         }
     }
@@ -708,6 +708,30 @@ class MainActivity : SimpleActivity() {
     private fun launchRecycleBin() {
         hideKeyboard()
         startActivity(Intent(applicationContext, RecycleBinConversationsActivity::class.java))
+    }
+
+    private fun launchInviteFriend() {
+        val shareText = "Let's chat on Shout Messages."
+//        hideKeyboard()
+//            val sendIntent = Intent(ACTION_SEND)
+//                .setType("text/plain")
+//                .putExtra(Intent.EXTRA_TEXT, previewText)
+//            val shareIntent = Intent.createChooser(sendIntent, null)
+//            val customActions = arrayOf(
+//                ChooserAction.Builder(
+//                    Icon.createWithResource(context, R.drawable.ic_logo),
+//                    "Custom",
+//                    PendingIntent.getBroadcast(
+//                        context,
+//                        1,
+//                        Intent(Intent.ACTION_VIEW),
+//                        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_CANCEL_CURRENT
+//                    )
+//                ).build()
+//            )
+//            shareIntent.putExtra(Intent.EXTRA_CHOOSER_CUSTOM_ACTIONS, customActions)
+//            context.startActivity(shareIntent)
+//        }
     }
 
     private fun launchArchivedConversations() {

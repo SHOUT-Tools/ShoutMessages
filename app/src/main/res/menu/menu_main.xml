@@ -4,9 +4,9 @@
     xmlns:tools="http://schemas.android.com/tools"
     tools:ignore="AppCompatResource,AlwaysShowAction">
     <item
-        android:id="@+id/show_recycle_bin"
+        android:id="@+id/invite_friend"
         android:showAsAction="never"
-        android:title="@string/show_the_recycle_bin"
+        android:title="Invite Friend"
         app:showAsAction="never" />
     <item
         android:id="@+id/show_archived"

@@ -1126,7 +1126,10 @@ fun Context.updateConversationArchivedStatus(threadId: Long, archived: Boolean) 
     }
 }
 
-fun Context.deleteMessage(id: Long, isMMS: Boolean) {
+fun Context.deleteMessage(id: Long, isMMS: Boolean, isShout: Boolean = false) {
+    if (isShout) {
+        deleteShoutMessage(id)
+    }
     val uri = if (isMMS) Mms.CONTENT_URI else Sms.CONTENT_URI
     val selection = "${Sms._ID} = ?"
     val selectionArgs = arrayOf(id.toString())
@@ -1135,6 +1138,12 @@ fun Context.deleteMessage(id: Long, isMMS: Boolean) {
         messagesDB.delete(id)
     } catch (e: Exception) {
         showErrorToast(e)
+    }
+}
+
+fun Context.deleteShoutMessage(id: Long) {
+    coroutineScope.launch(Dispatchers.IO) {
+        shoutsDB.delete(id)
     }
 }
 
