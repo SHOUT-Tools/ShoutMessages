@@ -8,18 +8,22 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.outgoingShoutUtils
 import org.fossify.messages.extensions.sessionsDb
+import org.fossify.messages.extensions.shoutAttachmentsDb
 import org.fossify.messages.extensions.shoutBuffersDb
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import org.fossify.messages.extensions.shoutsDB
 import org.fossify.messages.extensions.transportEncodingUtils
+import org.fossify.messages.interfaces.ShoutAttachmentsDao
 import org.fossify.messages.interfaces.ShoutBuffersDao
 import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutsDao
 import tools.shout.mobile.models.Shout
+import tools.shout.mobile.models.ShoutAttachment
 import tools.shout.mobile.models.ShoutSessionId
 import tools.shout.mobile.utils.sending.OutgoingShoutUtils
 import tools.shout.mobile.utils.codec.TransportEncodingUtils
+import tools.shout.mobile.utils.sending.ShoutAttachmentId
 
 class ThreadActivityViewModel: ViewModel() {
 
@@ -31,6 +35,7 @@ class ThreadActivityViewModel: ViewModel() {
     lateinit var partsDb: ShoutMessageSegmentsDao
     lateinit var transportEncodingUtils: TransportEncodingUtils
     lateinit var shoutSendingUtils: OutgoingShoutUtils
+    lateinit var shoutAttachmentsDb: ShoutAttachmentsDao
 
     val shouts = MutableStateFlow<List<Shout>>(emptyList())
 
@@ -47,6 +52,7 @@ class ThreadActivityViewModel: ViewModel() {
             shoutSessionsDb = context.sessionsDb
             shoutsDb = context.shoutsDB
             shoutSendingUtils = context.outgoingShoutUtils
+            shoutAttachmentsDb = context.shoutAttachmentsDb
             buffersDb = context.shoutBuffersDb
             transportEncodingUtils = context.transportEncodingUtils
             partsDb = context.shoutMessageSegmentsDb
@@ -124,6 +130,10 @@ class ThreadActivityViewModel: ViewModel() {
                 0
             }
         }
+    }
+
+    fun fetchShoutAttachment(id: ShoutAttachmentId): ShoutAttachment? {
+        return shoutAttachmentsDb.getAttachmentWithId(id)
     }
 
 

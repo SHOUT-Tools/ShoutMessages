@@ -732,6 +732,9 @@ class ThreadActivity : SimpleActivity() {
                         fromRecycleBin
                     )
                 },
+                fetchEncryptedAttachment = { id ->
+                    viewModel.fetchShoutAttachment(id)
+                },
                 cancelSendingJob = {
                     viewModel.cancelSendingJob(it)
                 }
@@ -1827,7 +1830,7 @@ class ThreadActivity : SimpleActivity() {
 
                 withContext(Dispatchers.IO) {
                     outgoingShoutUtils.sendMessageNormallyOrViaShout(
-                        text, addresses.toSet(), subscriptionId, attachments, messageToResend, shouldUserSendAsShout(), viewModel
+                        text, addresses.toSet(), subscriptionId, attachments, messageToResend, shouldUserSendAsShout(), viewModel, ::scrollToBottom
                     )
                     withContext(Dispatchers.Main) {
                         scrollToBottom()

@@ -34,6 +34,7 @@ import tools.shout.mobile.services.content.handlers.ChatMessageUtils
 import tools.shout.mobile.utils.codec.Ciphertext
 import tools.shout.mobile.utils.codec.TransportEncodingUtils
 import tools.shout.mobile.utils.content.handlers.ShoutSMSCategory
+import tools.shout.mobile.utils.misc.Timestamp
 import tools.shout.mobile.utils.phone.StandardizedPhoneNumberUtils
 import kotlin.time.Duration.Companion.seconds
 
@@ -43,32 +44,24 @@ import kotlin.time.Duration.Companion.seconds
  *
  */
 
+typealias ShoutAttachmentId = Long
 
 class OutgoingShoutUtils(val context: Context) {
+
 
     companion object {
         var jobSendingSegments: Job? = null
     }
 
-    var transportEncodingUtils: TransportEncodingUtils
-    var messagingUtils: MessagingUtils
-    var chatMessageUtils: ChatMessageUtils
-    var sessionsDb: ShoutSessionsDao
-    var standardizedPhoneNumberUtils: StandardizedPhoneNumberUtils
-    var loggingUtils: LoggingUtils
-    var shoutAttachmentsDb: ShoutAttachmentsDao
+    val transportEncodingUtils by lazy { context.transportEncodingUtils }
+    val messagingUtils by lazy { context.messagingUtils }
+    val chatMessageUtils by lazy { context.chatMessageUtils }
+    val sessionsDb by lazy { context.sessionsDb }
+    val standardizedPhoneNumberUtils by lazy { context.phoneNumberUtils }
+    val shoutAttachmentsDb by lazy { context.shoutAttachmentsDb }
 
     val settings by lazy { context.getSendMessageSettings() }
-
-    init {
-        transportEncodingUtils = context.transportEncodingUtils
-        messagingUtils = context.messagingUtils
-        chatMessageUtils = context.chatMessageUtils
-        sessionsDb = context.sessionsDb
-        standardizedPhoneNumberUtils = context.phoneNumberUtils
-        loggingUtils = context.loggingUtils
-        shoutAttachmentsDb = context.shoutAttachmentsDb
-    }
+    val loggingUtils = context.loggingUtils
 
     suspend fun sendMessageNormallyOrViaShout(
         text: String,
@@ -77,7 +70,8 @@ class OutgoingShoutUtils(val context: Context) {
         attachments: List<Attachment>,
         messageId: Long? = null,
         isShout: Boolean,
-        viewModelForProgressBars: ThreadActivityViewModel
+        viewModelForProgressBars: ThreadActivityViewModel,
+        scrollToBottom: () -> Unit
     ) {
 
         if (isShout) {
@@ -88,7 +82,8 @@ class OutgoingShoutUtils(val context: Context) {
                 attachments,
                 messageId,
                 ShoutSMSCategory.CONTENT_COMPRESSED,
-                viewModelForProgressBars
+                viewModelForProgressBars,
+                scrollToBottom
             )
         } else {
             context.sendMessageCompat(
@@ -108,7 +103,8 @@ class OutgoingShoutUtils(val context: Context) {
         attachments: List<Attachment>,
         messageId: Long? = null,
         shoutSmsCategory: ShoutSMSCategory,
-        viewModel: ThreadActivityViewModel
+        viewModel: ThreadActivityViewModel,
+        scrollToBottom: () -> Unit
     ) {
         val phoneNumber = addresses.first()
         val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
@@ -137,7 +133,7 @@ class OutgoingShoutUtils(val context: Context) {
         if (attachments.isNotEmpty()) {
             queueAttachmentsForSMSChunking(
                 text,
-                phoneNumber, attachments, messageId, viewModel
+                phoneNumber, attachments, messageId, viewModel, scrollToBottom
             )
         }
 
@@ -183,14 +179,14 @@ class OutgoingShoutUtils(val context: Context) {
         phoneNumber: String,
         attachments: List<Attachment>,
         messageId: Long? = null,
-        viewModel: ThreadActivityViewModel
+        viewModel: ThreadActivityViewModel,
+        scrollDown: () -> Unit
     ) {
 
         try {
             val attachment = attachments[0]
             val uri = attachment.getUri()
-
-            saveAttachmentToDB(attachment)
+            attachment.id = saveAttachmentToDB(attachment)
 
             context.contentResolver.openInputStream(uri)?.use {
                 val bytes = it.readBytes()
@@ -202,7 +198,7 @@ class OutgoingShoutUtils(val context: Context) {
                 jobSendingSegments = scope.launch(Dispatchers.IO) {
                     viewModel.outgoingProgressBarState.value = ThreadActivityViewModel.OutgoingBarState(
                         sequence.id,
-                        0, sequence.total
+                        0, sequence.total,
                     )
 
                     sequence.sendableTexts.forEach { text ->
@@ -227,12 +223,7 @@ class OutgoingShoutUtils(val context: Context) {
                         }
 
                         delay(5.seconds)
-
-
                     }
-
-
-
                 }
 
 
@@ -242,7 +233,7 @@ class OutgoingShoutUtils(val context: Context) {
         }
     }
 
-    private suspend fun saveAttachmentToDB(attachment: Attachment) {
+    private fun saveAttachmentToDB(attachment: Attachment): ShoutAttachmentId? {
         try {
             context.contentResolver.openInputStream(attachment.getUri())?.use { inputStream ->
                 val imageBytes = inputStream.readBytes()
@@ -251,15 +242,16 @@ class OutgoingShoutUtils(val context: Context) {
                     filename = attachment.filename,
                     mimetype = attachment.mimetype,
                     bytes = imageBytes,
-                    date = now()
+                    date = Timestamp.inMs()
                 )
-                shoutAttachmentsDb.insertOrUpdate(newShoutAttachment)
-
+                return shoutAttachmentsDb.insertOrUpdate(newShoutAttachment)
             }
         }
         catch(e: Exception) {
             e.printStackTrace()
+            return null
         }
+        return null
     }
 
 

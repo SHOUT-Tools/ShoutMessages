@@ -63,6 +63,7 @@ class ThreadAdapter(
     val shouldShowSecureMessages: Boolean,
     val isRecycleBin: Boolean,
     val isSecure: Boolean,
+    val fetchEncryptedAttachment: (Long) -> ShoutAttachment?,
     val openSecureImage: (ShoutAttachment) -> Unit,
     val deleteMessages: (messages: List<Message>, toRecycleBin: Boolean, fromRecycleBin: Boolean) -> Unit,
     val cancelSendingJob: (Int) -> Unit
@@ -510,37 +511,34 @@ class ThreadAdapter(
     private fun setupSecureImageView(holder: ViewHolder, binding: ItemMessageBinding, message: Message, attachment: Attachment) = binding.apply {
         val secureImageView = ItemSecureImageBinding.inflate(layoutInflater)
         threadMessageAttachmentsHolder.addView(secureImageView.root)
-
-        val encryptedAttachmentId = attachment.id ?: throw Exception("Could not find encrypted attachment ID")
-        val encryptedAttachment = root.context.shoutAttachmentsDb.getAttachmentWithId(encryptedAttachmentId)
-
-        val shouldShowThumbnail = getShouldShowThumbnail(message)
-        if (shouldShowThumbnail) {
+        val shouldJustShowThumbnail = getShouldShowThumbnail(message)
+        if (!shouldJustShowThumbnail) {
             secureImageView.imagePreview.setImageResource(R.drawable.ic_image_vector)
         }
         else {
-            CoroutineScope(Dispatchers.IO).launch {
-                withContext(Dispatchers.Main) {
-                    val options = RequestOptions()
-                        .override(150, 150) // Downscales the decoded Bitmap in memory
-                        .centerCrop()
+            attachment.id?.also { id ->
+                CoroutineScope(Dispatchers.IO).launch {
+                    fetchEncryptedAttachment(id)?.also { encryptedAttachment ->
+                        withContext(Dispatchers.Main) {
+                            val options = RequestOptions()
+                                .override(150, 150)
+                                .centerCrop()
 
-                    val builder = Glide.with(root.context)
-                        .asBitmap()
-                        .load(encryptedAttachment!!.bytes)
-                        .apply(options)
+                            val builder = Glide.with(root.context)
+                                .asBitmap()
+                                .load(encryptedAttachment.bytes)
+                                .apply(options)
 
-                    try {
-                        builder.into(secureImageView.imagePreview)
-                    } catch (e: Exception) {
-                        throw e
+                            try {
+                                builder.into(secureImageView.imagePreview)
+                            } catch (e: Exception) {
+                                throw e
+                            }
+                        }
+                        return@also
                     }
                 }
-            }
-        }
-        secureImageView.imagePreview.setOnClickListener {
-            encryptedAttachment?.also {
-                openSecureImage(it)
+                secureImageView.imagePreview.setImageResource(R.drawable.ic_image_vector)
             }
         }
     }
