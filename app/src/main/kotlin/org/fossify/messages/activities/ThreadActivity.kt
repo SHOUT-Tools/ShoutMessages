@@ -143,7 +143,6 @@ import org.fossify.messages.extensions.getSmsDraft
 import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.getThreadParticipants
 import org.fossify.messages.extensions.getThreadTitle
-import org.fossify.messages.extensions.imageUtils
 import org.fossify.messages.extensions.indexOfFirstOrNull
 import org.fossify.messages.extensions.isGifMimeType
 import org.fossify.messages.extensions.isImageMimeType
@@ -490,13 +489,15 @@ class ThreadActivity : SimpleActivity() {
                     }
                 }
                 launch {
-                    viewModel.incomingProgressBarStates.collect { state ->
-                        updateIncomingProgressBars(state)
+                    viewModel.incomingProgressBarStates.collect {
+                        val newList = getThreadItems()
+                        getOrCreateThreadAdapter().submitList(newList)
                     }
                 }
                 launch {
-                    viewModel.outgoingProgressBarState.collect { state ->
-                        updateOutgoingProgressBars(state)
+                    viewModel.outgoingProgressBarState.collect {
+                        val newList = getThreadItems()
+                        getOrCreateThreadAdapter().submitList(newList)
                     }
                 }
             }
