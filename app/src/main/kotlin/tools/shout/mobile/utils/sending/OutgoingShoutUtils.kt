@@ -31,6 +31,7 @@ import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.models.ShoutAttachment
 import tools.shout.mobile.models.ShoutSession
 import tools.shout.mobile.services.content.handlers.ChatMessageUtils
+import tools.shout.mobile.utils.codec.BufferId
 import tools.shout.mobile.utils.codec.Ciphertext
 import tools.shout.mobile.utils.codec.TransportEncodingUtils
 import tools.shout.mobile.utils.content.handlers.ShoutSMSCategory
@@ -276,7 +277,7 @@ class OutgoingShoutUtils(val context: Context) {
         return context.getHandshakeSubId(phone)
     }
 
-    fun cancelMultipartSendingTask(id: Int?) {
+    fun cancelMultipartSendingTask(id: BufferId?) {
         jobSendingSegments?.cancel()
     }
 

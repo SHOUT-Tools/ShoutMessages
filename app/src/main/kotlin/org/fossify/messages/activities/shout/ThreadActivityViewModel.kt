@@ -21,6 +21,7 @@ import org.fossify.messages.interfaces.ShoutsDao
 import tools.shout.mobile.models.Shout
 import tools.shout.mobile.models.ShoutAttachment
 import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.utils.codec.BufferId
 import tools.shout.mobile.utils.sending.OutgoingShoutUtils
 import tools.shout.mobile.utils.codec.TransportEncodingUtils
 import tools.shout.mobile.utils.sending.ShoutAttachmentId
@@ -110,8 +111,13 @@ class ThreadActivityViewModel: ViewModel() {
         return sessionId
     }
 
-    fun cancelSendingJob(id: Int?) {
+    fun cancelSendingJob(id: BufferId?) {
         shoutSendingUtils.cancelMultipartSendingTask(id)
+        viewModelScope.launch(Dispatchers.IO) {
+            id?.also {
+                buffersDb.cancelBuffer(it)
+            }
+        }
 
     }
 
@@ -135,6 +141,5 @@ class ThreadActivityViewModel: ViewModel() {
     fun fetchShoutAttachment(id: ShoutAttachmentId): ShoutAttachment? {
         return shoutAttachmentsDb.getAttachmentWithId(id)
     }
-
 
 }

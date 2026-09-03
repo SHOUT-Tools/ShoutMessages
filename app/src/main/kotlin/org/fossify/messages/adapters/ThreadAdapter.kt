@@ -512,8 +512,10 @@ class ThreadAdapter(
         val secureImageView = ItemSecureImageBinding.inflate(layoutInflater)
         threadMessageAttachmentsHolder.addView(secureImageView.root)
         val shouldJustShowThumbnail = getShouldShowThumbnail(message)
-        if (!shouldJustShowThumbnail) {
-            secureImageView.imagePreview.setImageResource(R.drawable.ic_image_vector)
+        secureImageView.imagePreview.setImageResource(R.drawable.ic_image_vector)
+
+        if (shouldJustShowThumbnail) {
+            return@apply
         }
         else {
             attachment.id?.also { id ->
@@ -538,7 +540,6 @@ class ThreadAdapter(
                         return@also
                     }
                 }
-                secureImageView.imagePreview.setImageResource(R.drawable.ic_image_vector)
             }
         }
     }
