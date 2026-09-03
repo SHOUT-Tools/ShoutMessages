@@ -8,7 +8,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import org.fossify.messages.activities.shout.ThreadActivityViewModel
 import org.fossify.messages.extensions.chatMessageUtils
 import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.loggingUtils
@@ -23,19 +22,13 @@ import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutAttachmentsDb
 import org.fossify.messages.extensions.toArrayList
-import org.fossify.messages.interfaces.ShoutAttachmentsDao
-import org.fossify.messages.interfaces.ShoutSessionsDao
-import org.fossify.messages.messaging.MessagingUtils
 import org.fossify.messages.models.MessageAttachment
-import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.models.ShoutAttachment
+import tools.shout.mobile.models.ShoutSendingJob
 import tools.shout.mobile.models.ShoutSession
-import tools.shout.mobile.services.content.handlers.ChatMessageUtils
 import tools.shout.mobile.utils.codec.Ciphertext
-import tools.shout.mobile.utils.codec.TransportEncodingUtils
 import tools.shout.mobile.utils.content.handlers.ShoutSMSCategory
 import tools.shout.mobile.utils.misc.Timestamp
-import tools.shout.mobile.utils.phone.StandardizedPhoneNumberUtils
 import kotlin.time.Duration.Companion.seconds
 
 
@@ -73,7 +66,6 @@ class OutgoingShoutUtils(val context: Context) {
         attachments: List<Attachment>,
         messageId: Long? = null,
         isShout: Boolean,
-        viewModelForProgressBars: ThreadActivityViewModel,
         scrollToBottom: () -> Unit
     ) {
 
@@ -85,7 +77,6 @@ class OutgoingShoutUtils(val context: Context) {
                 attachments,
                 messageId,
                 ShoutSMSCategory.CONTENT_COMPRESSED,
-                viewModelForProgressBars,
                 scrollToBottom
             )
         } else {
@@ -106,7 +97,6 @@ class OutgoingShoutUtils(val context: Context) {
         attachments: List<Attachment>,
         messageId: Long? = null,
         shoutSmsCategory: ShoutSMSCategory,
-        viewModel: ThreadActivityViewModel,
         scrollToBottom: () -> Unit
     ) {
         val phoneNumber = addresses.first()
@@ -136,7 +126,7 @@ class OutgoingShoutUtils(val context: Context) {
         if (attachments.isNotEmpty()) {
             queueAttachmentsForSMSChunking(
                 text,
-                phoneNumber, attachments, messageId, viewModel, scrollToBottom
+                phoneNumber, attachments, messageId, scrollToBottom
             )
         }
 
@@ -182,7 +172,6 @@ class OutgoingShoutUtils(val context: Context) {
         phoneNumber: String,
         attachments: List<Attachment>,
         messageId: Long? = null,
-        viewModel: ThreadActivityViewModel,
         scrollDown: () -> Unit
     ) {
 
@@ -195,13 +184,23 @@ class OutgoingShoutUtils(val context: Context) {
                 val bytes = it.readBytes()
                 val sequence = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, phoneNumber, true)
 
-                var numSent = 0
+                var numPartsSent = 0
 
                 jobSendingSegments = scope.launch(Dispatchers.IO) {
-                    viewModel.outgoingProgressBarState.value = ThreadActivityViewModel.OutgoingBarState(
-                        sequence.id,
-                        0, sequence.total,
+
+//                    // TODO: Move to a viewModel poll and instead just update DB state from here
+//                    viewModel.outgoingProgressBarState.value = ThreadActivityViewModel.OutgoingBarState(
+//                        sequence.id,
+//                        0, sequence.total,
+//                    )
+
+                    val newSendingJob = ShoutSendingJob(
+                        id = 0,
+                        phoneNumber = phoneNumber,
+                        total = sequence.total
                     )
+                    val sendingJobId = shoutSendingJobsDb.insertOrUpdate(newSendingJob)
+                    require(sendingJobId != null) { "Could not get ID for sending job" }
 
                     sequence.sendableTexts.forEach { text ->
                         messagingUtils.sendSmsMessage(
@@ -211,18 +210,17 @@ class OutgoingShoutUtils(val context: Context) {
                             requireDeliveryReport = settings.deliveryReports,
                             messageId = messageId
                         )
-                        numSent += 1
+                        numPartsSent += 1
 
-                        if (numSent >=  sequence.total) {
-                            viewModel.outgoingProgressBarState.value = null
+                        shoutSendingJobsDb.updateProgress(sendingJobId, numPartsSent)
+
+                        val isComplete = (numPartsSent >= sequence.total)
+
+                        if (isComplete) {
                             val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber) ?: throw Exception("Could not retrieve session")
                             insertNewShoutForSentChatMessage("Image", phoneNumber, session, attachments)
                         }
-                        else {
-                            viewModel.outgoingProgressBarState.value = ThreadActivityViewModel.OutgoingBarState(
-                                sequence.id, numSent, sequence.total
-                            )
-                        }
+
                         delay(5.seconds)
                     }
                 }
@@ -277,7 +275,7 @@ class OutgoingShoutUtils(val context: Context) {
         return context.getHandshakeSubId(phone)
     }
 
-    suspend fun cancelMultipartSendingTask(id: Long) {
+    fun cancelMultipartSendingTask(id: Long) {
         jobSendingSegments?.cancel()
 
         scope.launch(Dispatchers.IO) {

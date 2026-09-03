@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import org.fossify.messages.extensions.outgoingShoutSendingJobsDb
 import org.fossify.messages.extensions.outgoingShoutUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutAttachmentsDb
@@ -16,12 +17,12 @@ import org.fossify.messages.extensions.transportEncodingUtils
 import org.fossify.messages.interfaces.ShoutAttachmentsDao
 import org.fossify.messages.interfaces.ShoutBuffersDao
 import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
+import org.fossify.messages.interfaces.ShoutSendingJobsDao
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutsDao
 import tools.shout.mobile.models.Shout
 import tools.shout.mobile.models.ShoutAttachment
 import tools.shout.mobile.models.ShoutSessionId
-import tools.shout.mobile.utils.codec.BufferId
 import tools.shout.mobile.utils.sending.OutgoingShoutUtils
 import tools.shout.mobile.utils.codec.TransportEncodingUtils
 import tools.shout.mobile.utils.sending.ShoutAttachmentId
@@ -37,11 +38,12 @@ class ThreadActivityViewModel: ViewModel() {
     lateinit var transportEncodingUtils: TransportEncodingUtils
     lateinit var shoutSendingUtils: OutgoingShoutUtils
     lateinit var shoutAttachmentsDb: ShoutAttachmentsDao
+    lateinit var shoutSendingJobsDb: ShoutSendingJobsDao
 
     val shouts = MutableStateFlow<List<Shout>>(emptyList())
 
     val incomingProgressBarStates = MutableStateFlow<List<IncomingBarState>?>(emptyList())
-    val outgoingProgressBarState = MutableStateFlow<OutgoingBarState?>(null)
+    val outgoingProgressBarState = MutableStateFlow<List<OutgoingBarState>?>(emptyList())
 
     var address: String? = null
 
@@ -54,6 +56,7 @@ class ThreadActivityViewModel: ViewModel() {
             shoutsDb = context.shoutsDB
             shoutSendingUtils = context.outgoingShoutUtils
             shoutAttachmentsDb = context.shoutAttachmentsDb
+            shoutSendingJobsDb = context.outgoingShoutSendingJobsDb
             buffersDb = context.shoutBuffersDb
             transportEncodingUtils = context.transportEncodingUtils
             partsDb = context.shoutMessageSegmentsDb
@@ -75,13 +78,17 @@ class ThreadActivityViewModel: ViewModel() {
                 }
 
                 launch {
-                    observeBuffers()
+                    observeIncomingBuffers()
+                }
+
+                launch {
+                    observeOutgoingJobs()
                 }
             }
         }
     }
 
-    private suspend fun observeBuffers() {
+    private suspend fun observeIncomingBuffers() {
         require(address != null) { "Need phone number to observe incoming sequences" }
 
         address?.also {
@@ -95,10 +102,32 @@ class ThreadActivityViewModel: ViewModel() {
                         null
                     )
                 }
-
                 incomingProgressBarStates.value = incomingSmsUiStates
             }
         }
+    }
+
+    private suspend fun observeOutgoingJobs() {
+        require(address != null) { "Need phone number to observe incoming sequences" }
+
+        address?.also {
+            shoutSendingJobsDb.watchOutgoingJobs(it).collect { latestOutgoingJobs ->
+
+                val outgoingSmsUiState = latestOutgoingJobs.map { job ->
+
+                    OutgoingBarState(
+                        job.id.toInt(),
+                        job.partsSent,
+                        job.total,
+                        isCanceled = job.isCanceled,
+                        isPaused = job.isPaused
+                    )
+                }
+                outgoingProgressBarState.value = outgoingSmsUiState
+
+            }
+        }
+
     }
 
     private suspend fun observeShouts(phoneNumber: String) {
@@ -124,7 +153,6 @@ class ThreadActivityViewModel: ViewModel() {
         }
     }
     class IncomingBarState(val id: Int, var numPartsReceived: Int, val numTotalParts: Int?) {
-
         fun getProgress(): Int {
             return if (numTotalParts != null) {
                 (numPartsReceived.toDouble() / numTotalParts.toDouble() * 100).toInt()

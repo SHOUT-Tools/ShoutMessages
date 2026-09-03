@@ -495,7 +495,7 @@ class ThreadActivity : SimpleActivity() {
                 }
                 launch {
                     viewModel.outgoingProgressBarState.collect { state ->
-                        updateOutgoingProgressBar(state)
+                        updateOutgoingProgressBars(state)
                     }
                 }
             }
@@ -1531,8 +1531,11 @@ class ThreadActivity : SimpleActivity() {
             }
         }
 
-        viewModel.outgoingProgressBarState.value?.also {
-            items.add(ThreadItem.ThreadOutgoingProgress(it.id, it.numPartsSent, it.numTotalParts))
+        viewModel.outgoingProgressBarState.value?.also { states ->
+            states.forEach {
+                items.add(ThreadItem.ThreadOutgoingProgress(it.id, it.numPartsSent, it.numTotalParts))
+            }
+
         }
 
         return items
@@ -1830,7 +1833,7 @@ class ThreadActivity : SimpleActivity() {
 
                 withContext(Dispatchers.IO) {
                     outgoingShoutUtils.sendMessageNormallyOrViaShout(
-                        text, addresses.toSet(), subscriptionId, attachments, messageToResend, shouldUserSendAsShout(), viewModel, ::scrollToBottom
+                        text, addresses.toSet(), subscriptionId, attachments, messageToResend, shouldUserSendAsShout(),  ::scrollToBottom
                     )
                     withContext(Dispatchers.Main) {
                         scrollToBottom()
@@ -2423,19 +2426,30 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-    private fun updateOutgoingProgressBar(bar: ThreadActivityViewModel.OutgoingBarState?) {
-        if (bar == null) { return }
+    private fun updateOutgoingProgressBars(bars: List<ThreadActivityViewModel.OutgoingBarState>?) {
+        bars?.forEach { bar ->
+            val position = getOrCreateThreadAdapter().currentList.indexOfFirst { item ->
+                item is ThreadItem.ThreadOutgoingProgress && item.id == bar.id
+            }
+            if (position != -1) {
+                val viewHolder = binding.threadMessagesList.findViewHolderForAdapterPosition(position)
+                val threadViewHolder = viewHolder as? ThreadAdapter.ThreadViewHolder
+                val binding = threadViewHolder?.binding as? ItemThreadOutgoingBinding
+                binding?.apply {
+                    if (bar.isCanceled) {
+                        tvImageSendingLabel.text = "Canceled"
+                        outgoingImageLayout.background = resources.getColor(R.color.ok_thanks_gray)
 
-        val position = getOrCreateThreadAdapter().currentList.indexOfFirst { item ->
-            item is ThreadItem.ThreadOutgoingProgress && item.id == bar.id
-        }
-        if (position != -1) {
-            val viewHolder = binding.threadMessagesList.findViewHolderForAdapterPosition(position)
-            val threadViewHolder = viewHolder as? ThreadAdapter.ThreadViewHolder
-            val binding = threadViewHolder?.binding as? ItemThreadOutgoingBinding
-            binding?.let {
-                it.tvImageSendingStatus.text = "${bar.numPartsSent} messages of ${bar.numTotalParts}"
-                it.progressWheel.progress = bar.getProgress()
+                    }
+                    else {
+                        val totalText = "${bar.numTotalParts}"
+                        tvImageSendingStatus.text = "${bar.numPartsSent} messages of $totalText"
+                        Log.d("SHOUT", "Updating progress bar to ${bar.numPartsSent}")
+                        if (bar.numTotalParts != null) {
+                            progressWheel.progress = bar.getProgress()
+                        }
+                    }
+                }
             }
         }
     }

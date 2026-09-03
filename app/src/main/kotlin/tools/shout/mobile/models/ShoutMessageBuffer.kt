@@ -29,6 +29,8 @@ data class ShoutMessageBuffer(
     @ColumnInfo(name = "time_we_last_received_part_ms") var latestPartReceivedMs: Long = Timestamp.inMs(),
     @ColumnInfo(name = "time_we_first_requested_resend_ms") var timeFirstRequestedResend: Long? = null,
     @ColumnInfo(name = "time_we_last_requested_resend_ms") var timeMostRecentResendRequest: Long? = null,
+    @ColumnInfo(name = "is_canceled") var isCanceled: Boolean = false,
+    @ColumnInfo(name = "is_paused") var isPaused: Boolean = false
 ) {
 
     val startedTooLongAgo: Boolean

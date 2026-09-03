@@ -1,8 +1,17 @@
 package org.fossify.messages.interfaces
 
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
+import tools.shout.mobile.models.ShoutMessageBuffer
+import tools.shout.mobile.models.ShoutSendingJob
+import tools.shout.mobile.utils.codec.BufferId
 
 interface ShoutSendingJobsDao {
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertOrUpdate(newSendingJob: ShoutSendingJob): BufferId?
+
     @Query("SELECT * from shout_sending_jobs")
     fun getAll()
 
@@ -14,5 +23,11 @@ interface ShoutSendingJobsDao {
 
     @Query("UPDATE shout_sending_jobs SET is_paused = false WHERE id=:id")
     fun unpause(id: Long)
+
+    @Query("UPDATE shout_sending_jobs SET num_parts_sent = :numPartsSent WHERE id=:id")
+    fun updateProgress(id: Long, numPartsSent: Int)
+
+    @Query("SELECT * FROM shout_sending_jobs WHERE phone_number = :phoneNumber ORDER BY created ASC")
+    fun watchOutgoingJobs(phoneNumber: String): Flow<List<ShoutSendingJob>>
 
 }
