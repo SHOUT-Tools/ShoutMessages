@@ -47,14 +47,4 @@ interface ShoutBuffersDao {
     @Query("UPDATE shout_buffers SET num_parts_received = num_parts_received + 1, time_we_last_received_part_ms = :timestamp WHERE id = :id")
     suspend fun incrementPartsReceived(id: BufferId, timestamp: Long)
 
-    @Query("UPDATE shout_buffers SET is_canceled = true WHERE id=:id")
-    suspend fun cancelBuffer(id: BufferId)
-
-    @Query("UPDATE shout_buffers SET is_paused = true WHERE id=:id")
-    suspend fun pauseBuffer(id: BufferId)
-
-    @Query("UPDATE shout_buffers SET is_paused = false WHERE id=:id")
-    suspend fun unpauseBuffer(id: BufferId)
-
-
 }

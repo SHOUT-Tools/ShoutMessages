@@ -111,18 +111,14 @@ class ThreadActivityViewModel: ViewModel() {
         return sessionId
     }
 
-    fun cancelSendingJob(id: BufferId?) {
-        shoutSendingUtils.cancelMultipartSendingTask(id)
+    fun cancelSendingJob(id: Long) {
         viewModelScope.launch(Dispatchers.IO) {
-            id?.also {
-                buffersDb.cancelBuffer(it)
-            }
+            shoutSendingUtils.cancelMultipartSendingTask(id)
         }
-
     }
 
 
-   class OutgoingBarState(val id: Int, var numPartsSent: Int, val numTotalParts: Int) {
+   class OutgoingBarState(val id: Int, var numPartsSent: Int, val numTotalParts: Int, val isCanceled: Boolean = false, val isPaused: Boolean = false) {
         fun getProgress(): Int {
             return (numPartsSent.toDouble() / numTotalParts.toDouble() * 100).toInt()
         }

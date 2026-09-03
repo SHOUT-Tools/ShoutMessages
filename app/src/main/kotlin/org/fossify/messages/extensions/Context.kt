@@ -98,6 +98,7 @@ import java.io.FileNotFoundException
 import org.fossify.messages.interfaces.ShoutsDao
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
+import org.fossify.messages.interfaces.ShoutSendingJobsDao
 import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.handshake.ShoutKeystore
 import tools.shout.mobile.models.ThreadId
@@ -165,6 +166,10 @@ val Context.shoutAttachmentsDb: ShoutAttachmentsDao
 val Context.draftsDB: DraftsDao
     get() = getMessagesDB().DraftsDao()
 
+val Context.outgoingShoutSendingJobsDb: ShoutSendingJobsDao
+    get() = getMessagesDB().ShoutSendingJobsDao()
+
+
 val Context.notificationHelper
     get() = NotificationHelper(this)
 
@@ -224,6 +229,7 @@ val Context.resendUtils
 
 val Context.outgoingShoutUtils
     get() = OutgoingShoutUtils(this)
+
 
 val Context.outgoingSmsQueueUtils
     get() = OutgoingTimeReleaseSmsSendUtils(this)

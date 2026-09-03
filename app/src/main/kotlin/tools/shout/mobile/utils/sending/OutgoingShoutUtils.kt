@@ -1,7 +1,6 @@
 package tools.shout.mobile.utils.sending
 
 import android.content.Context
-import androidx.core.util.TimeUtils
 import com.klinker.android.send_message.Settings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -15,6 +14,7 @@ import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.transportEncodingUtils
 import org.fossify.messages.extensions.messagingUtils
+import org.fossify.messages.extensions.outgoingShoutSendingJobsDb
 import org.fossify.messages.messaging.getSendMessageSettings
 import org.fossify.messages.messaging.sendMessageCompat
 import org.fossify.messages.models.Attachment
@@ -31,7 +31,6 @@ import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.models.ShoutAttachment
 import tools.shout.mobile.models.ShoutSession
 import tools.shout.mobile.services.content.handlers.ChatMessageUtils
-import tools.shout.mobile.utils.codec.BufferId
 import tools.shout.mobile.utils.codec.Ciphertext
 import tools.shout.mobile.utils.codec.TransportEncodingUtils
 import tools.shout.mobile.utils.content.handlers.ShoutSMSCategory
@@ -60,9 +59,12 @@ class OutgoingShoutUtils(val context: Context) {
     val sessionsDb by lazy { context.sessionsDb }
     val standardizedPhoneNumberUtils by lazy { context.phoneNumberUtils }
     val shoutAttachmentsDb by lazy { context.shoutAttachmentsDb }
+    val shoutSendingJobsDb by lazy { context.outgoingShoutSendingJobsDb }
 
     val settings by lazy { context.getSendMessageSettings() }
     val loggingUtils = context.loggingUtils
+    val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+
 
     suspend fun sendMessageNormallyOrViaShout(
         text: String,
@@ -192,7 +194,6 @@ class OutgoingShoutUtils(val context: Context) {
             context.contentResolver.openInputStream(uri)?.use {
                 val bytes = it.readBytes()
                 val sequence = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, phoneNumber, true)
-                val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
                 var numSent = 0
 
@@ -222,7 +223,6 @@ class OutgoingShoutUtils(val context: Context) {
                                 sequence.id, numSent, sequence.total
                             )
                         }
-
                         delay(5.seconds)
                     }
                 }
@@ -277,8 +277,14 @@ class OutgoingShoutUtils(val context: Context) {
         return context.getHandshakeSubId(phone)
     }
 
-    fun cancelMultipartSendingTask(id: BufferId?) {
+    suspend fun cancelMultipartSendingTask(id: Long) {
         jobSendingSegments?.cancel()
+
+        scope.launch(Dispatchers.IO) {
+            shoutSendingJobsDb.cancel(id)
+        }
+
+
     }
 
 }
