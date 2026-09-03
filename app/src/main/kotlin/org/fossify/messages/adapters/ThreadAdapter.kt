@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
+import android.os.Bundle
 import android.util.Log
 import android.util.Size
 import android.util.TypedValue
@@ -54,6 +55,7 @@ import org.fossify.messages.models.Message
 import org.fossify.messages.models.ThreadItem
 import org.fossify.messages.models.ThreadItem.*
 import androidx.core.graphics.drawable.toDrawable
+import org.fossify.messages.adapters.ThreadItemDiffCallback.Payload
 import tools.shout.mobile.models.ShoutAttachment
 
 class ThreadAdapter(
@@ -143,23 +145,54 @@ class ThreadAdapter(
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        val item = getItem(position)
-        val isClickable = item is ThreadError || item is Message
-        val isLongClickable = item is Message
-        holder.bindView(item, isClickable, isLongClickable) { itemView, _ ->
-            when (item) {
-                is ThreadLoading -> setupThreadLoading(itemView)
-                is ThreadDateTime -> setupDateTime(itemView, item)
-                is ThreadError -> setupThreadError(itemView)
-                is ThreadSent -> setupThreadSuccess(itemView, item.delivered)
-                is ThreadSending -> setupThreadSending(itemView)
-                is ThreadIncomingProgress -> setupThreadIncomingProgress(itemView, item.numPartsReceived, null)
-                is ThreadOutgoingProgress -> setupThreadOutgoingProgress(itemView, item.numPartsSent, item.numPartsTotal, item.id.toLong())
-                is Message -> setupView(holder, itemView, item, isSecure)
-                is ThreadSecureHeader -> return@bindView
+        onBindViewHolder(holder, position, mutableListOf())
+    }
+
+    override fun onBindViewHolder(holder: ViewHolder, position: Int, payloads: MutableList<Any>) {
+        if (payloads.isNotEmpty()) {
+            val item = getItem(position)
+            for (payload in payloads) {
+                when (payload) {
+                    is Payload.IncomingProgressChanged -> {
+                        if (item is ThreadIncomingProgress) {
+                            val binding = ItemThreadIncomingBinding.bind(holder.itemView)
+                            binding.tvReceivingStatus.text = "${payload.numPartsReceived} parts"
+                        }
+                    }
+                    is Payload.OutgoingProgressChanged -> {
+                        if (item is ThreadOutgoingProgress) {
+                            val binding = ItemThreadOutgoingBinding.bind(holder.itemView)
+                            binding.tvImageSendingStatus.text = "${payload.numPartsSent} of ${item.numPartsTotal}"
+                        }
+                    }
+                    is Payload.OutgoingAttachmentCanceled -> {
+                        if (item is ThreadOutgoingProgress) {
+                            val binding = ItemThreadOutgoingBinding.bind(holder.itemView)
+                            binding.tvImageSendingLabel.text = "Canceled"
+                        }
+                    }
+                }
             }
         }
-        bindViewHolder(holder)
+        else {
+            val item = getItem(position)
+            val isClickable = item is ThreadError || item is Message
+            val isLongClickable = item is Message
+            holder.bindView(item, isClickable, isLongClickable) { itemView, _ ->
+                when (item) {
+                    is ThreadLoading -> setupThreadLoading(itemView)
+                    is ThreadDateTime -> setupDateTime(itemView, item)
+                    is ThreadError -> setupThreadError(itemView)
+                    is ThreadSent -> setupThreadSuccess(itemView, item.delivered)
+                    is ThreadSending -> setupThreadSending(itemView)
+                    is ThreadIncomingProgress -> setupThreadIncomingProgress(itemView, item.numPartsReceived, null)
+                    is ThreadOutgoingProgress -> setupThreadOutgoingProgress(itemView, item.numPartsSent, item.numPartsTotal, item.id.toLong())
+                    is Message -> setupView(holder, itemView, item, isSecure)
+                    is ThreadSecureHeader -> return@bindView
+                }
+            }
+            bindViewHolder(holder)
+        }
     }
 
     override fun getItemId(position: Int): Long {
@@ -696,19 +729,41 @@ private class ThreadItemDiffCallback : DiffUtil.ItemCallback<ThreadItem>() {
             is ThreadError -> oldItem.messageText == (newItem as ThreadError).messageText
             is ThreadSent -> oldItem.delivered == (newItem as ThreadSent).delivered
             is Message -> Message.areContentsTheSame(oldItem, newItem as Message)
-            is ThreadIncomingProgress -> (oldItem.id == (newItem as ThreadIncomingProgress).id) && (oldItem.numPartsReceived == (newItem as ThreadIncomingProgress).numPartsReceived)
-            is ThreadOutgoingProgress -> oldItem.id == (newItem as ThreadOutgoingProgress).id
+            is ThreadIncomingProgress -> {
+                val newProgress = newItem as ThreadIncomingProgress
+                oldItem.id == newProgress.id && oldItem.numPartsReceived == newProgress.numPartsReceived
+            }
+            is ThreadOutgoingProgress -> {
+                val newProgress = newItem as ThreadOutgoingProgress
+                oldItem.id == newProgress.id &&
+                    oldItem.numPartsSent == newProgress.numPartsSent &&
+                    oldItem.numPartsTotal == newProgress.numPartsTotal && oldItem.isCanceled == newProgress.isCanceled
+            }
             is ThreadSecureHeader -> oldItem.id == (newItem as ThreadSecureHeader).id
         }
     }
 
     override fun getChangePayload(oldItem: ThreadItem, newItem: ThreadItem): Any? {
-        if (oldItem is ThreadItem.ThreadIncomingProgress && newItem is ThreadItem.ThreadIncomingProgress) {
+        if (oldItem is ThreadIncomingProgress && newItem is ThreadIncomingProgress) {
             if (oldItem.numPartsReceived != newItem.numPartsReceived) {
-                // Return a lightweight flag or a Bundle containing the new numbers
-                return "PROGRESS_UPDATE"
+                return Payload.IncomingProgressChanged(newItem.numPartsReceived)
+            }
+        }
+        if (oldItem is ThreadOutgoingProgress && newItem is ThreadOutgoingProgress) {
+            if (oldItem.numPartsSent != newItem.numPartsSent || oldItem.numPartsTotal != newItem.numPartsTotal) {
+                return Payload.OutgoingProgressChanged(newItem.numPartsSent)
+            }
+            if (newItem.isCanceled != oldItem.isCanceled) {
+                return Payload.OutgoingAttachmentCanceled(newItem.isCanceled)
             }
         }
         return super.getChangePayload(oldItem, newItem)
     }
+
+    sealed class Payload {
+        data class IncomingProgressChanged(val numPartsReceived: Int): Payload()
+        data class OutgoingProgressChanged(val numPartsSent: Int): Payload()
+        data class OutgoingAttachmentCanceled(val isCanceled: Boolean)
+    }
+
 }

@@ -39,6 +39,7 @@ import androidx.activity.viewModels
 import androidx.annotation.StringRes
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
@@ -1527,13 +1528,16 @@ class ThreadActivity : SimpleActivity() {
 
         viewModel.incomingProgressBarStates.value?.also { states ->
             states.forEach {
-                items.add(ThreadItem.ThreadIncomingProgress(it.id, it.numPartsReceived, it.numTotalParts))
+                items.add(
+                    ThreadItem.ThreadIncomingProgress(it.id, it.numPartsReceived, it.numTotalParts))
             }
         }
 
         viewModel.outgoingProgressBarState.value?.also { states ->
             states.forEach {
-                items.add(ThreadItem.ThreadOutgoingProgress(it.id, it.numPartsSent, it.numTotalParts))
+                items.add(
+                    ThreadItem.ThreadOutgoingProgress(it.id, it.numPartsSent, it.numTotalParts, it.isCanceled)
+                )
             }
 
         }
@@ -2438,7 +2442,7 @@ class ThreadActivity : SimpleActivity() {
                 binding?.apply {
                     if (bar.isCanceled) {
                         tvImageSendingLabel.text = "Canceled"
-                        outgoingImageLayout.background = resources.getColor(R.color.ok_thanks_gray)
+                        outgoingImageLayout.background.setTint(ContextCompat.getColor(applicationContext, R.color.ok_thanks_gray))
 
                     }
                     else {
