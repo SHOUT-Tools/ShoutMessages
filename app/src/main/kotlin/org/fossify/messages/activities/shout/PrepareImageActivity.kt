@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
@@ -181,20 +182,24 @@ class PrepareImageActivity : SimpleActivity() {
                 }
         }
 
-        binding.sliderSize.addOnChangeListener { _, newValue, _ ->
-            binding.imageModified.scaleX = newValue
-            binding.imageModified.scaleY = newValue
-            sliderSizeProgressFlow.value = newValue
+        binding.sliderSize.addOnChangeListener { _, newValue, fromUser ->
+            if (fromUser) {
+                binding.imageModified.scaleX = newValue
+                binding.imageModified.scaleY = newValue
+                sliderSizeProgressFlow.value = newValue
 
-            val scaleFactor = (newValue * 100).toInt().toString()
-            binding.labelSizeStatus.text = "$scaleFactor% less than original"
-            setNumMessagesToCalculating()
+                val scaleFactor = (newValue * 100).toInt().toString()
+                binding.labelSizeStatus.text = "$scaleFactor% less than original"
+                setNumMessagesToCalculating()
+            }
         }
 
-        binding.sliderQuality.addOnChangeListener { _, newValue, _ ->
-            sliderQualityProgressFlow.value = newValue
-            binding.labelQualityStatus.text = "${newValue.toInt()}% less than original"
-            setNumMessagesToCalculating()
+        binding.sliderQuality.addOnChangeListener { _, newValue, fromUser ->
+            if (fromUser) {
+                sliderQualityProgressFlow.value = newValue
+                binding.labelQualityStatus.text = "${newValue.toInt()}% less than original"
+                setNumMessagesToCalculating()
+            }
         }
     }
 
@@ -234,13 +239,13 @@ class PrepareImageActivity : SimpleActivity() {
     }
 
     private fun launchInfoExplainer() {
-//        AlertDialog.Builder(applicationContext)
-//            .setTitle(R.string.about_message_delivery_headline)
-//            .setMessage(R.string.about_message_delivery)
-//            .setPositiveButton(R.string.ok) { dialog, _ ->
-//                dialog.dismiss()
-//            }
-//            .show()
+        AlertDialog.Builder(applicationContext)
+            .setTitle(R.string.about_message_delivery_headline)
+            .setMessage(R.string.about_message_delivery)
+            .setPositiveButton(R.string.ok) { dialog, _ ->
+                dialog.dismiss()
+            }
+            .show()
     }
 
     private fun setNumMessagesToCalculating() {

@@ -182,20 +182,18 @@ class PrepareImageViewModel: ViewModel() {
     }
 
     fun updateUIStateWithNewModifiedImage(newUri: Uri, newBitmap: Bitmap?, stream: ByteArrayOutputStream) {
-        if (uiState.value.isModified) {
-            val estimatedNumMessages = transportEncodingUtils.estimateNumTexts(stream.toByteArray())
-            val isAcceptable = estimatedNumMessages <= Constants.MAX_NUM_MESSAGES_FOR_IMAGE
-            val textColor = getMessageCountTextColor(isAcceptable)
+        val estimatedNumMessages = transportEncodingUtils.estimateNumTexts(stream.toByteArray())
+        val isAcceptable = estimatedNumMessages <= Constants.MAX_NUM_MESSAGES_FOR_IMAGE
+        val textColor = getMessageCountTextColor(isAcceptable)
 
-            _uiState.update { currentState ->
-                currentState.copy(
-                    modifiedImageUri = newUri,
-                    numMessages = estimatedNumMessages,
-                    textColor = textColor,
-                    isImageAcceptable = isAcceptable,
-                    previewBitmap = newBitmap
-                )
-            }
+        _uiState.update { currentState ->
+            currentState.copy(
+                modifiedImageUri = newUri,
+                numMessages = estimatedNumMessages,
+                textColor = textColor,
+                isImageAcceptable = isAcceptable,
+                previewBitmap = newBitmap
+            )
         }
     }
 

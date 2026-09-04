@@ -21,7 +21,6 @@ import android.telephony.SmsManager
 import android.telephony.SmsMessage
 import android.telephony.SubscriptionInfo
 import android.text.TextUtils
-import android.util.Log
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.KeyEvent
@@ -111,14 +110,13 @@ import org.fossify.messages.BuildConfig
 import org.fossify.messages.R
 import org.fossify.messages.activities.shout.NewHandshakeActivity
 import org.fossify.messages.activities.shout.PrepareImageActivity
+import org.fossify.messages.activities.shout.SecureImageActivity
 import org.fossify.messages.activities.shout.ThreadActivityViewModel
 import org.fossify.messages.adapters.AttachmentsAdapter
 import org.fossify.messages.adapters.AutoCompleteTextViewAdapter
 import org.fossify.messages.adapters.ThreadAdapter
 import org.fossify.messages.databinding.ActivityThreadBinding
 import org.fossify.messages.databinding.ItemSelectedContactBinding
-import org.fossify.messages.databinding.ItemThreadIncomingBinding
-import org.fossify.messages.databinding.ItemThreadOutgoingBinding
 import org.fossify.messages.dialogs.InvalidNumberDialog
 import org.fossify.messages.dialogs.RenameConversationDialog
 import org.fossify.messages.dialogs.ScheduleMessageDialog
@@ -211,10 +209,14 @@ import java.io.InputStream
 import java.io.OutputStream
 import kotlin.getValue
 import tools.shout.mobile.Constants
+import tools.shout.mobile.Constants.EXTRA_IMAGE_BYTES
 import tools.shout.mobile.Constants.EXTRA_IS_SECURE
 import tools.shout.mobile.Constants.EXTRA_ORIGINAL_IMAGE_URI
 import tools.shout.mobile.Constants.EXTRA_SESSION_ID
+import tools.shout.mobile.Constants.EXTRA_MIME_TYPE
+import tools.shout.mobile.Constants.EXTRA_SHOUT_ATTACHMENT_ID
 import tools.shout.mobile.handshake.HandshakeEvent
+import tools.shout.mobile.models.ShoutAttachment
 import tools.shout.mobile.models.ShoutSession
 import tools.shout.mobile.models.ShoutSessionId
 import tools.shout.mobile.utils.phone.E164PhoneNumber
@@ -233,12 +235,24 @@ class ThreadActivity : SimpleActivity() {
     private var currentSIMCardIndex = 0
     private var isActivityVisible = false
     private var refreshedSinceSent = false
-    private var threadItems = ArrayList<ThreadItem>()
+    private var threadItems: ArrayList<ThreadItem>
+        get() {
+            return viewModel.threadItems.value.toArrayList()
+        }
+        set(newValue) {
+            viewModel.updateThreadItems(newValue.toList())
+        }
     private var bus: EventBus? = null
     private var conversation: Conversation? = null
     private var participants = ArrayList<SimpleContact>()
     private var privateContacts = ArrayList<SimpleContact>()
-    private var messages = ArrayList<Message>()
+    private var messages: ArrayList<Message>
+        get() {
+            return viewModel.messages.value.toArrayList()
+        }
+        set(newValue) {
+            viewModel.updateMessages(newValue.toList())
+        }
 
     private val availableSIMCards = ArrayList<SIMCard>()
     private var lastAttachmentUri: String? = null
@@ -253,8 +267,6 @@ class ThreadActivity : SimpleActivity() {
     private var messageToResend: Long? = null
     private var scheduledMessage: Message? = null
     private lateinit var scheduledDateTime: DateTime
-
-    private var isShowingSecureMessages: Boolean = true           // from the user
 
     private var isAttachmentPickerVisible = false
 
@@ -322,7 +334,7 @@ class ThreadActivity : SimpleActivity() {
 
         threadId = intent.getLongExtra(THREAD_ID, 0L)
 
-        getThreadTitleFromExtra()?.let {
+        getThreadTitleFromExtra().let {
             binding.threadToolbar.title = getSecureAwareTitleFromBaseTitle(it, isSecureChat)
         }
 
@@ -433,7 +445,7 @@ class ThreadActivity : SimpleActivity() {
             findItem(R.id.manage_people).isVisible = !isSpecialNumber() && !isRecycleBin
             findItem(R.id.mark_as_unread).isVisible = threadItems.isNotEmpty() && !isRecycleBin
 
-            // allow saving number in cases when we don't have it stored yet and it is a casual readable number
+            // allow saving number in cases when we don't have it stored yet, and it is a casual readable number
             findItem(R.id.add_number_to_contact).isVisible =
                 participants.size == 1 && participants.first().name == firstPhoneNumber && firstPhoneNumber.any {
                     it.isDigit()
@@ -476,7 +488,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
    private fun observeShoutData() {
-        lifecycleScope.launch(Dispatchers.Main) {
+        lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     viewModel.shouts.collect {
@@ -485,16 +497,22 @@ class ThreadActivity : SimpleActivity() {
                 }
                 launch {
                     viewModel.incomingProgressBarStates.collect {
-                        updateIncomingProgressBars(viewModel.incomingProgressBarStates.value)
+                        val newList = gatherThreadItems()
+                        submitNewList()
                     }
                 }
                 launch {
                     viewModel.outgoingProgressBarState.collect {
-                        updateOutgoingProgressBar(viewModel.outgoingProgressBarState.value)
+                        val newList = gatherThreadItems()
+                        submitNewList()
                     }
                 }
             }
         }
+    }
+
+    private fun submitNewList() {
+        // TODO: Thread-safe table update.
     }
 
     private fun getThreadTitleFromExtra(): String {
@@ -521,20 +539,11 @@ class ThreadActivity : SimpleActivity() {
     
     fun enableShout() {
         setupAppearanceForSecureMode(true)
-
-        binding.allMessagesToggle.setOnCheckedChangeListener { _, isChecked ->
-            isShowingSecureMessages = isChecked
-            setupAdapter() //
-        }
     }
 
     fun disableShout() {
         setupAppearanceForSecureMode(false)
-
-        isShowingSecureMessages = false
-        binding.switchContainer.visibility = View.GONE
-
-        setupAdapter()
+        setupAdapterAndUpdateMessages()
     }
 
     fun showOrHideAdvancedMessageOptions(isChecked: Boolean) {
@@ -594,7 +603,7 @@ class ThreadActivity : SimpleActivity() {
             }
 
             setupParticipants()
-            setupAdapter()
+            setupAdapterAndUpdateMessages()
 
             runOnUiThread {
                 if (messages.isEmpty()) {
@@ -642,7 +651,7 @@ class ThreadActivity : SimpleActivity() {
 
             try {
                 if (participants.isNotEmpty() && messages.hashCode() == cachedMessagesCode && !hasParticipantWithoutName) {
-                    setupAdapter()
+                    setupAdapterAndUpdateMessages()
                     return@ensureBackgroundThread
                 }
             } catch (ignored: Exception) {
@@ -699,7 +708,7 @@ class ThreadActivity : SimpleActivity() {
             }
 
             setupAttachmentSizes()
-            setupAdapter()
+            setupAdapterAndUpdateMessages()
             runOnUiThread {
                 setupThreadTitle()
                 setupSIMSelector()
@@ -716,13 +725,22 @@ class ThreadActivity : SimpleActivity() {
                 itemClick = { handleItemClick(it) },
                 isRecycleBin = isRecycleBin,
                 isSecure = getIsSecureFromExtras(),
-                shouldShowSecureMessages = isShowingSecureMessages,
+                shouldShowSecureMessages = isSecureChat,
+                launchSecureImageActivity = { id ->
+                    openSecureAttachment(id)
+                },
                 deleteMessages = { messages, toRecycleBin, fromRecycleBin ->
                     deleteMessages(
                         messages,
                         toRecycleBin,
                         fromRecycleBin
                     )
+                },
+                fetchEncryptedAttachment = { id ->
+                    viewModel.fetchShoutAttachment(id)
+                },
+                cancelSendingJob = { id ->
+                    viewModel.cancelSendingJob(id)
                 }
             )
 
@@ -739,8 +757,8 @@ class ThreadActivity : SimpleActivity() {
         return currAdapter as ThreadAdapter
     }
 
-    private fun setupAdapter() {
-        threadItems = getThreadItems()
+    private fun setupAdapterAndUpdateMessages() {
+        threadItems = gatherThreadItems()
 
         runOnUiThread {
             refreshMenuItems()
@@ -817,9 +835,9 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun handleItemClick(any: Any) {
-        when {
-            any is Message && any.isScheduled -> showScheduledMessageInfo(any)
-            any is ThreadError -> {
+        when (any) {
+            is Message if any.isScheduled -> showScheduledMessageInfo(any)
+            is ThreadError -> {
                 binding.messageHolder.threadTypeMessage.setText(any.messageText)
                 messageToResend = any.messageId
             }
@@ -833,7 +851,7 @@ class ThreadActivity : SimpleActivity() {
     ) {
         val deletePosition = threadItems.indexOf(messagesToRemove.first())
         messages.removeAll(messagesToRemove.toSet())
-        threadItems = getThreadItems()
+        threadItems = gatherThreadItems()
 
         runOnUiThread {
             if (messages.isEmpty()) {
@@ -857,7 +875,7 @@ class ThreadActivity : SimpleActivity() {
                 } else if (fromRecycleBin) {
                     restoreMessageFromRecycleBin(messageId)
                 } else {
-                    deleteMessage(messageId, message.isMMS)
+                    deleteMessage(messageId, message.isMMS, isSecureChat)
                 }
             }
         }
@@ -905,7 +923,7 @@ class ThreadActivity : SimpleActivity() {
 
             messages.addAll(0, olderMessages)
             allMessagesFetched = olderMessages.isEmpty()
-            threadItems = getThreadItems()
+            threadItems = gatherThreadItems()
 
             runOnUiThread {
                 loadingOlderMessages = false
@@ -1427,7 +1445,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     @SuppressLint("MissingPermission")
-    private fun getThreadItems(): ArrayList<ThreadItem> {
+    private fun gatherThreadItems(): ArrayList<ThreadItem> {
         val items = ArrayList<ThreadItem>()
         if (isSecureChat) {
             items.add(ThreadItem.ThreadSecureHeader(generateRandomId()))
@@ -1436,6 +1454,7 @@ class ThreadActivity : SimpleActivity() {
         if (isFinishing) {
             return items
         }
+
         messages.sortBy { it.date }
 
         val subscriptionIdToSimId = HashMap<Int, String>()
@@ -1448,10 +1467,9 @@ class ThreadActivity : SimpleActivity() {
         var prevSIMId = -2
         var hadUnreadItems = false
 
-        val messagesReadyForRecyclerView = if (isShowingSecureMessages) {
+        val messagesReadyForRecyclerView = if (isSecureChat) {
             viewModel.shouts.value.sortedBy{ it.date }.map { it.toMessage() }
         } else messages
-
 
         val cnt = messagesReadyForRecyclerView.size
 
@@ -1481,7 +1499,7 @@ class ThreadActivity : SimpleActivity() {
             if (!message.read) {
                 hadUnreadItems = true
                 ensureBackgroundThread {
-                    if (!isShowingSecureMessages) {
+                    if (!isSecureChat) {
                         markMessageRead(message.id, message.isMMS)
                     }
                     else {
@@ -1513,12 +1531,21 @@ class ThreadActivity : SimpleActivity() {
 
         viewModel.incomingProgressBarStates.value?.also { states ->
             states.forEach {
-                items.add(ThreadItem.ThreadIncomingProgress(it.id, it.numPartsReceived, it.numTotalParts))
+                items.add(
+                    ThreadItem.ThreadIncomingProgress(it.id, it.numPartsReceived, it.numTotalParts))
             }
         }
 
-        viewModel.outgoingProgressBarState.value?.also {
-            items.add(ThreadItem.ThreadOutgoingProgress(it.id, it.numPartsSent, it.numTotalParts))
+        viewModel.outgoingProgressBarState.value?.also { states ->
+            states.forEach {
+                if (!it.isFinished || !it.isCanceled) {
+                    items.add(
+                        ThreadItem.ThreadOutgoingProgress(it.id, it.numPartsSent, it.numTotalParts, it.isCanceled)
+                    )
+                }
+
+            }
+
         }
 
         return items
@@ -1816,7 +1843,7 @@ class ThreadActivity : SimpleActivity() {
 
                 withContext(Dispatchers.IO) {
                     outgoingShoutUtils.sendMessageNormallyOrViaShout(
-                        text, addresses.toSet(), subscriptionId, attachments, messageToResend, shouldUserSendAsShout(), viewModel
+                        text, addresses.toSet(), subscriptionId, attachments, messageToResend, shouldUserSendAsShout()
                     )
                     withContext(Dispatchers.Main) {
                         scrollToBottom()
@@ -1848,7 +1875,6 @@ class ThreadActivity : SimpleActivity() {
             }
         }
         return
-
     }
 
     private fun clearCurrentMessage() {
@@ -1866,7 +1892,7 @@ class ThreadActivity : SimpleActivity() {
             messages.add(message)
         }
 
-        val newItems = getThreadItems()
+        val newItems = gatherThreadItems()
         runOnUiThread {
             getOrCreateThreadAdapter().updateMessages(newItems, newItems.lastIndex)
             if (!refreshedSinceSent) {
@@ -2058,7 +2084,7 @@ class ThreadActivity : SimpleActivity() {
 
         }
 
-        setupAdapter()
+        setupAdapterAndUpdateMessages()
         runOnUiThread {
             setupSIMSelector()
         }
@@ -2157,8 +2183,6 @@ class ThreadActivity : SimpleActivity() {
         isScheduledMessage = false
 //        updateSendButtonDrawable()
     }
-
-
 
     private fun buildScheduledMessage(text: String, subscriptionId: Int, messageId: Long): Message {
         val threadId = if (messages.isEmpty()) messageId else threadId
@@ -2389,44 +2413,6 @@ class ThreadActivity : SimpleActivity() {
         finish()
     }
 
-    private fun updateIncomingProgressBars(bars: List<ThreadActivityViewModel.IncomingBarState>?) {
-        bars?.forEach { bar ->
-            val position = getOrCreateThreadAdapter().currentList.indexOfFirst { item ->
-                item is ThreadItem.ThreadIncomingProgress && item.id == bar.id
-            }
-            if (position != -1) {
-                val viewHolder = binding.threadMessagesList.findViewHolderForAdapterPosition(position)
-                val threadViewHolder = viewHolder as? ThreadAdapter.ThreadViewHolder
-                val binding = threadViewHolder?.binding as? ItemThreadIncomingBinding
-                binding?.let {
-                    val totalText = if (bar.numTotalParts != null) "${bar.numTotalParts}" else "several"
-                    it.tvReceivingStatus.text = "${bar.numPartsReceived} messages of $totalText"
-                    Log.d("SHOUT", "Updating progress bar to ${bar.numPartsReceived}")
-                    if (bar.numTotalParts != null) {
-                        it.progressWheel.progress = bar.getProgress()
-                    }
-                }
-            }
-        }
-    }
-
-    private fun updateOutgoingProgressBar(bar: ThreadActivityViewModel.OutgoingBarState?) {
-        if (bar == null) { return }
-
-        val position = getOrCreateThreadAdapter().currentList.indexOfFirst { item ->
-            item is ThreadItem.ThreadOutgoingProgress && item.id == bar.id
-        }
-        if (position != -1) {
-            val viewHolder = binding.threadMessagesList.findViewHolderForAdapterPosition(position)
-            val threadViewHolder = viewHolder as? ThreadAdapter.ThreadViewHolder
-            val binding = threadViewHolder?.binding as? ItemThreadOutgoingBinding
-            binding?.let {
-                it.tvImageSendingStatus.text = "${bar.numPartsSent} messages of ${bar.numTotalParts}"
-                it.progressWheel.progress = bar.getProgress()
-            }
-        }
-    }
-
     private fun temporaryFixForEdges(binding: ViewBinding) {
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
             val barsAndKeyboard = insets.getInsets(
@@ -2446,9 +2432,9 @@ class ThreadActivity : SimpleActivity() {
     // region SEGUE TO SECURE CHAT
 
     private fun launchSecureChat() {
+        val safePhoneNumber = getSafePhoneNumberFromIntent()
 
         lifecycleScope.launch(Dispatchers.IO) {
-            val safePhoneNumber = getSafePhoneNumberFromIntent()
             val preexistingSession = sessionsDb.getShoutSessionWithPhoneNumber(safePhoneNumber)
 
             if (preexistingSession != null) {
@@ -2511,4 +2497,12 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
+    private fun openSecureAttachment(encryptedAttachmentId: Long) {
+        Intent(this, SecureImageActivity::class.java).apply {
+            putExtra(EXTRA_SHOUT_ATTACHMENT_ID, encryptedAttachmentId)
+        }.also {
+            startActivity(it)
+        }
+
+    }
 }

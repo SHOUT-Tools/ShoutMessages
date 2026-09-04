@@ -76,7 +76,7 @@ class TransportDecodingUtils(private val context: Context) {
 
         when (completionState) {
             ShoutMessageCompletionStatus.CompleteStatus -> {
-                decodeMessageUsingShoutTransportMeta(transportMeta, newSegment.phoneNumber, session?.id, buffer?.id)
+                decodeCompletedMessageUsingTransportMeta(transportMeta, newSegment.phoneNumber, session?.id, buffer?.id)
             }
             is ShoutMessageCompletionStatus.IncompleteFinishedWithMissingParts -> {
                 handleIncompleteMessage(newSegment, completionState.missingPartsIndices)
@@ -110,7 +110,7 @@ class TransportDecodingUtils(private val context: Context) {
     }
 
 
-    private suspend fun decodeMessageUsingShoutTransportMeta(meta: ShoutTransportMeta, phoneNumber: String, sessionId: ShoutSessionId?, bufferId: BufferId?) {
+    private suspend fun decodeCompletedMessageUsingTransportMeta(meta: ShoutTransportMeta, phoneNumber: String, sessionId: ShoutSessionId?, bufferId: BufferId?) {
         try {
             val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.messageId, phoneNumber) ?: throw Error("Could not reassemble string")
 

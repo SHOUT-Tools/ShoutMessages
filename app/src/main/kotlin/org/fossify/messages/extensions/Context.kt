@@ -98,13 +98,14 @@ import java.io.FileNotFoundException
 import org.fossify.messages.interfaces.ShoutsDao
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
+import org.fossify.messages.interfaces.ShoutSendingJobsDao
 import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.handshake.ShoutKeystore
 import tools.shout.mobile.models.ThreadId
 import tools.shout.mobile.services.content.handlers.ChatMessageUtils
 import tools.shout.mobile.services.content.handlers.IncomingHandshakeMessagesUtils
 import tools.shout.mobile.services.encryption.SecureStorageUtils
-import tools.shout.mobile.services.sending.OutgoingShoutUtils
+import tools.shout.mobile.utils.sending.OutgoingShoutUtils
 import tools.shout.mobile.services.session.ShoutSessionUtils
 import tools.shout.mobile.utils.codec.ReassemblyUtils
 import tools.shout.mobile.utils.codec.TransportEncodingUtils
@@ -165,6 +166,10 @@ val Context.shoutAttachmentsDb: ShoutAttachmentsDao
 val Context.draftsDB: DraftsDao
     get() = getMessagesDB().DraftsDao()
 
+val Context.outgoingShoutSendingJobsDb: ShoutSendingJobsDao
+    get() = getMessagesDB().ShoutSendingJobsDao()
+
+
 val Context.notificationHelper
     get() = NotificationHelper(this)
 
@@ -224,6 +229,7 @@ val Context.resendUtils
 
 val Context.outgoingShoutUtils
     get() = OutgoingShoutUtils(this)
+
 
 val Context.outgoingSmsQueueUtils
     get() = OutgoingTimeReleaseSmsSendUtils(this)
@@ -1120,7 +1126,10 @@ fun Context.updateConversationArchivedStatus(threadId: Long, archived: Boolean) 
     }
 }
 
-fun Context.deleteMessage(id: Long, isMMS: Boolean) {
+fun Context.deleteMessage(id: Long, isMMS: Boolean, isShout: Boolean = false) {
+    if (isShout) {
+        deleteShoutMessage(id)
+    }
     val uri = if (isMMS) Mms.CONTENT_URI else Sms.CONTENT_URI
     val selection = "${Sms._ID} = ?"
     val selectionArgs = arrayOf(id.toString())
@@ -1129,6 +1138,12 @@ fun Context.deleteMessage(id: Long, isMMS: Boolean) {
         messagesDB.delete(id)
     } catch (e: Exception) {
         showErrorToast(e)
+    }
+}
+
+fun Context.deleteShoutMessage(id: Long) {
+    coroutineScope.launch(Dispatchers.IO) {
+        shoutsDB.delete(id)
     }
 }
 

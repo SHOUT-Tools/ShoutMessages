@@ -1,46 +1,63 @@
-package tools.shout.mobile.services.sending
+package tools.shout.mobile.utils.sending
 
 import android.content.Context
 import com.klinker.android.send_message.Settings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import org.fossify.messages.activities.shout.ThreadActivityViewModel
 import org.fossify.messages.extensions.chatMessageUtils
 import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.transportEncodingUtils
 import org.fossify.messages.extensions.messagingUtils
+import org.fossify.messages.extensions.outgoingShoutSendingJobsDb
 import org.fossify.messages.messaging.getSendMessageSettings
 import org.fossify.messages.messaging.sendMessageCompat
 import org.fossify.messages.models.Attachment
 import tools.shout.mobile.models.Shout
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.sessionsDb
+import org.fossify.messages.extensions.shoutAttachmentsDb
 import org.fossify.messages.extensions.toArrayList
 import org.fossify.messages.models.MessageAttachment
+import tools.shout.mobile.models.ShoutAttachment
+import tools.shout.mobile.models.ShoutSendingJob
 import tools.shout.mobile.models.ShoutSession
 import tools.shout.mobile.utils.codec.Ciphertext
 import tools.shout.mobile.utils.content.handlers.ShoutSMSCategory
+import tools.shout.mobile.utils.misc.Timestamp
 import kotlin.time.Duration.Companion.seconds
 
 
 /**
- * These functions add Shoutified encrypted text and data and control messages to the default sending functions in Messaging.
+ * These functions add Shout encrypted text and data and control messages to the default sending functions in Messaging.
  *
  */
 
+typealias ShoutAttachmentId = Long
 
 class OutgoingShoutUtils(val context: Context) {
+
+
+    companion object {
+        var jobSendingSegments: Job? = null
+    }
+
     val transportEncodingUtils by lazy { context.transportEncodingUtils }
     val messagingUtils by lazy { context.messagingUtils }
     val chatMessageUtils by lazy { context.chatMessageUtils }
     val sessionsDb by lazy { context.sessionsDb }
     val standardizedPhoneNumberUtils by lazy { context.phoneNumberUtils }
+    val shoutAttachmentsDb by lazy { context.shoutAttachmentsDb }
+    val shoutSendingJobsDb by lazy { context.outgoingShoutSendingJobsDb }
+
     val settings by lazy { context.getSendMessageSettings() }
     val loggingUtils = context.loggingUtils
+    val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+
 
     suspend fun sendMessageNormallyOrViaShout(
         text: String,
@@ -48,8 +65,7 @@ class OutgoingShoutUtils(val context: Context) {
         subscriptionId: Int,
         attachments: List<Attachment>,
         messageId: Long? = null,
-        isShout: Boolean,
-        viewModelForProgressBars: ThreadActivityViewModel
+        isShout: Boolean
     ) {
 
         if (isShout) {
@@ -60,7 +76,6 @@ class OutgoingShoutUtils(val context: Context) {
                 attachments,
                 messageId,
                 ShoutSMSCategory.CONTENT_COMPRESSED,
-                viewModelForProgressBars
             )
         } else {
             context.sendMessageCompat(
@@ -79,8 +94,7 @@ class OutgoingShoutUtils(val context: Context) {
         subId: Int,
         attachments: List<Attachment>,
         messageId: Long? = null,
-        shoutSmsCategory: ShoutSMSCategory,
-        viewModel: ThreadActivityViewModel
+        shoutSmsCategory: ShoutSMSCategory
     ) {
         val phoneNumber = addresses.first()
         val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
@@ -109,7 +123,7 @@ class OutgoingShoutUtils(val context: Context) {
         if (attachments.isNotEmpty()) {
             queueAttachmentsForSMSChunking(
                 text,
-                phoneNumber, attachments, messageId, viewModel
+                phoneNumber, attachments, messageId
             )
         }
 
@@ -154,25 +168,35 @@ class OutgoingShoutUtils(val context: Context) {
         text: String,
         phoneNumber: String,
         attachments: List<Attachment>,
-        messageId: Long? = null,
-        viewModel: ThreadActivityViewModel
+        messageId: Long? = null
     ) {
 
         try {
             val attachment = attachments[0]
             val uri = attachment.getUri()
+            attachment.id = saveAttachmentToDB(attachment)
+
             context.contentResolver.openInputStream(uri)?.use {
                 val bytes = it.readBytes()
                 val sequence = transportEncodingUtils.encodeAndEncryptData(bytes, ShoutSMSCategory.DATA, phoneNumber, true)
-                val fireAndForgetScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
-                var numSent = 0
+                var numPartsSent = 0
 
-                fireAndForgetScope.launch(Dispatchers.IO) {
-                    viewModel.outgoingProgressBarState.value = ThreadActivityViewModel.OutgoingBarState(
-                        sequence.id,
-                        0, sequence.total
+                jobSendingSegments = scope.launch(Dispatchers.IO) {
+
+//                    // TODO: Move to a viewModel poll and instead just update DB state from here
+//                    viewModel.outgoingProgressBarState.value = ThreadActivityViewModel.OutgoingBarState(
+//                        sequence.id,
+//                        0, sequence.total,
+//                    )
+
+                    val newSendingJob = ShoutSendingJob(
+                        id = 0,
+                        phoneNumber = phoneNumber,
+                        total = sequence.total
                     )
+                    val sendingJobId = shoutSendingJobsDb.insertOrUpdate(newSendingJob)
+                    require(sendingJobId != null) { "Could not get ID for sending job" }
 
                     sequence.sendableTexts.forEach { text ->
                         messagingUtils.sendSmsMessage(
@@ -182,27 +206,20 @@ class OutgoingShoutUtils(val context: Context) {
                             requireDeliveryReport = settings.deliveryReports,
                             messageId = messageId
                         )
-                        numSent += 1
+                        numPartsSent += 1
 
-                        if (numSent >=  sequence.total) {
-                            viewModel.outgoingProgressBarState.value = null
+                        shoutSendingJobsDb.updateProgress(sendingJobId, numPartsSent)
+
+                        val isComplete = (numPartsSent >= sequence.total)
+
+                        if (isComplete) {
                             val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber) ?: throw Exception("Could not retrieve session")
-                            val text = "Sent image in $numSent messages."
-                            insertNewShoutForSentChatMessage(text, phoneNumber, session, null)
-                        }
-                        else {
-                            viewModel.outgoingProgressBarState.value = ThreadActivityViewModel.OutgoingBarState(
-                                sequence.id, numSent, sequence.total
-                            )
+                            insertNewShoutForSentChatMessage("Image", phoneNumber, session, attachments)
+                            shoutSendingJobsDb.delete(sendingJobId)
                         }
 
                         delay(5.seconds)
-
-
                     }
-
-
-
                 }
 
 
@@ -210,6 +227,27 @@ class OutgoingShoutUtils(val context: Context) {
         } catch (e: Exception) {
             throw e
         }
+    }
+
+    private fun saveAttachmentToDB(attachment: Attachment): ShoutAttachmentId? {
+        try {
+            context.contentResolver.openInputStream(attachment.getUri())?.use { inputStream ->
+                val imageBytes = inputStream.readBytes()
+                val newShoutAttachment = ShoutAttachment(
+                    id = 0,
+                    filename = attachment.filename,
+                    mimetype = attachment.mimetype,
+                    bytes = imageBytes,
+                    date = Timestamp.inMs()
+                )
+                return shoutAttachmentsDb.insertOrUpdate(newShoutAttachment)
+            }
+        }
+        catch(e: Exception) {
+            e.printStackTrace()
+            return null
+        }
+        return null
     }
 
 
@@ -232,6 +270,16 @@ class OutgoingShoutUtils(val context: Context) {
 
     private fun getSubId(phone: String): Int {
         return context.getHandshakeSubId(phone)
+    }
+
+    fun cancelMultipartSendingTask(id: Long) {
+        jobSendingSegments?.cancel()
+
+        scope.launch(Dispatchers.IO) {
+            shoutSendingJobsDb.cancel(id)
+        }
+
+
     }
 
 }

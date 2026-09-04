@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
+import android.os.Bundle
 import android.util.Log
 import android.util.Size
 import android.util.TypedValue
@@ -54,6 +55,8 @@ import org.fossify.messages.models.Message
 import org.fossify.messages.models.ThreadItem
 import org.fossify.messages.models.ThreadItem.*
 import androidx.core.graphics.drawable.toDrawable
+import org.fossify.messages.adapters.ThreadItemDiffCallback.Payload
+import tools.shout.mobile.models.ShoutAttachment
 
 class ThreadAdapter(
     activity: SimpleActivity,
@@ -62,7 +65,10 @@ class ThreadAdapter(
     val shouldShowSecureMessages: Boolean,
     val isRecycleBin: Boolean,
     val isSecure: Boolean,
+    val fetchEncryptedAttachment: (Long) -> ShoutAttachment?,
+    val launchSecureImageActivity: (Long) -> Unit,
     val deleteMessages: (messages: List<Message>, toRecycleBin: Boolean, fromRecycleBin: Boolean) -> Unit,
+    val cancelSendingJob: (Long) -> Unit
 ) : MyRecyclerViewListAdapter<ThreadItem>(activity, recyclerView, ThreadItemDiffCallback(), itemClick) {
     private var fontSize = activity.getTextSize()
 
@@ -139,23 +145,53 @@ class ThreadAdapter(
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        val item = getItem(position)
-        val isClickable = item is ThreadError || item is Message
-        val isLongClickable = item is Message
-        holder.bindView(item, isClickable, isLongClickable) { itemView, _ ->
-            when (item) {
-                is ThreadLoading -> setupThreadLoading(itemView)
-                is ThreadDateTime -> setupDateTime(itemView, item)
-                is ThreadError -> setupThreadError(itemView)
-                is ThreadSent -> setupThreadSuccess(itemView, item.delivered)
-                is ThreadSending -> setupThreadSending(itemView)
-                is ThreadIncomingProgress -> setupThreadIncomingProgress(itemView, item.numPartsReceived, null)
-                is ThreadOutgoingProgress -> setupThreadOutgoingProgress(itemView, item.numPartsSent, item.numPartsTotal)
-                is Message -> setupView(holder, itemView, item, isSecure)
-                is ThreadSecureHeader -> return@bindView
+        onBindViewHolder(holder, position, mutableListOf())
+    }
+
+    override fun onBindViewHolder(holder: ViewHolder, position: Int, payloads: MutableList<Any>) {
+        if (payloads.isNotEmpty()) {
+            val item = getItem(position)
+            for (payload in payloads) {
+                when (payload) {
+                    is Payload.IncomingProgressChanged -> {
+                        if (item is ThreadIncomingProgress) {
+                            val binding = ItemThreadIncomingBinding.bind(holder.itemView)
+                            binding.labelPartsReceived.text = "${payload.numPartsReceived} parts"
+                        }
+                    }
+                    is Payload.OutgoingProgressChanged -> {
+                        if (item is ThreadOutgoingProgress) {
+                            val binding = ItemThreadOutgoingBinding.bind(holder.itemView)
+                            binding.tvImageSendingStatus.text = "${payload.numPartsSent} of ${item.numPartsTotal}"
+
+                            if (item.isCanceled) {
+                                binding.tvImageSendingStatus.text = "Canceled"
+                                binding.outgoingImageLayout.setBackgroundColor(resources.getColor(R.color.ok_thanks_gray))
+                            }
+                        }
+                    }
+                }
             }
         }
-        bindViewHolder(holder)
+        else {
+            val item = getItem(position)
+            val isClickable = item is ThreadError || item is Message
+            val isLongClickable = item is Message
+            holder.bindView(item, isClickable, isLongClickable) { itemView, _ ->
+                when (item) {
+                    is ThreadLoading -> setupThreadLoading(itemView)
+                    is ThreadDateTime -> setupDateTime(itemView, item)
+                    is ThreadError -> setupThreadError(itemView)
+                    is ThreadSent -> setupThreadSuccess(itemView, item.delivered)
+                    is ThreadSending -> setupThreadSending(itemView)
+                    is ThreadIncomingProgress -> setupThreadIncomingProgress(itemView, item.numPartsReceived, null)
+                    is ThreadOutgoingProgress -> setupThreadOutgoingProgress(itemView, item.numPartsSent, item.numPartsTotal, item.isCanceled, item.id.toLong())
+                    is Message -> setupView(holder, itemView, item, isSecure)
+                    is ThreadSecureHeader -> return@bindView
+                }
+            }
+            bindViewHolder(holder)
+        }
     }
 
     override fun getItemId(position: Int): Long {
@@ -311,13 +347,17 @@ class ThreadAdapter(
                 setupSentMessageView(messageBinding = this, message = message, isSecure)
             }
 
+            // If there's an attachment, we add a child view to the message
+
             if (message.attachment?.attachments?.isNotEmpty() == true) {
                 threadMessageAttachmentsHolder.beVisible()
                 threadMessageAttachmentsHolder.removeAllViews()
                 for (attachment in message.attachment.attachments) {
                     val mimetype = attachment.mimetype
                     when {
-                        mimetype.isImageMimeType() || mimetype.isVideoMimeType() -> setupImageView(holder, binding = this, message, attachment)
+                        mimetype.isImageMimeType() || mimetype.isVideoMimeType() -> {
+                            setupImageView(holder, binding = this, message, attachment)
+                        }
                         mimetype.isVCardMimeType() -> setupVCardView(holder, threadMessageAttachmentsHolder, message, attachment)
                         else -> setupFileView(holder, threadMessageAttachmentsHolder, message, attachment)
                     }
@@ -427,10 +467,17 @@ class ThreadAdapter(
         }
     }
 
-    private fun setupImageView(holder: ViewHolder, binding: ItemMessageBinding, message: Message, attachment: Attachment) = binding.apply {
+    private fun setupImageView(holder: ViewHolder, binding: ItemMessageBinding, message: Message, attachment: Attachment) {
+        if (shouldShowSecureMessages) {
+            setupSecureImageView(holder, binding, message, attachment)
+        } else {
+            setupNormalImageView(holder, binding, message, attachment)
+        }
+    }
+
+    private fun setupNormalImageView(holder: ViewHolder, binding: ItemMessageBinding, message: Message, attachment: Attachment) = binding.apply {
         val mimetype = attachment.mimetype
         val uri = attachment.getUri()
-
         val imageView = ItemAttachmentImageBinding.inflate(layoutInflater)
         threadMessageAttachmentsHolder.addView(imageView.root)
 
@@ -442,28 +489,7 @@ class ThreadAdapter(
             .placeholder(placeholderDrawable)
             .transform(transformation)
 
-        if (shouldShowSecureMessages) {
-            val encryptedAttachmentId = attachment.id
-
-            CoroutineScope(Dispatchers.IO).launch {
-                val encryptedAttachment = root.context.shoutAttachmentsDb.getAttachmentWithId(encryptedAttachmentId!!)
-
-                withContext(Dispatchers.Main) {
-                    val builder = Glide.with(root.context)
-                        .asBitmap()
-                        .load(encryptedAttachment!!.bytes)
-                        .apply(options)
-
-                    try {
-                        builder.into(imageView.attachmentImage)
-                    } catch (e: Exception) {
-                        throw e
-                    }
-                }
-            }
-        }
-        else {
-            var builder = Glide.with(root.context)
+        var builder = Glide.with(root.context)
                 .load(uri)
                 .apply(options)
                 .listener(object : RequestListener<Drawable> {
@@ -480,7 +506,7 @@ class ThreadAdapter(
                     }
 
                     override fun onResourceReady(dr: Drawable, a: Any, t: Target<Drawable>, d: DataSource, i: Boolean) = false
-                })
+            })
 
             // limit attachment sizes to avoid causing OOM
             var wantedAttachmentSize = Size(attachment.width, attachment.height)
@@ -512,8 +538,54 @@ class ThreadAdapter(
                 holder.viewLongClicked()
                 true
             }
-        }
+    }
 
+    private fun setupSecureImageView(holder: ViewHolder, binding: ItemMessageBinding, message: Message, attachment: Attachment) = binding.apply {
+        val secureImageView = ItemSecureImageBinding.inflate(layoutInflater)
+        threadMessageAttachmentsHolder.addView(secureImageView.root)
+        val shouldJustShowThumbnail = getShouldShowThumbnail(message)
+        secureImageView.imagePreview.setImageResource(R.drawable.ic_image_vector)
+
+        if (shouldJustShowThumbnail) {
+            return@apply
+        }
+        else {
+            attachment.id?.also { id ->
+                secureImageView.imagePreview.setOnClickListener {
+                    launchSecureImageActivity(id)
+                }
+                secureImageView.labelTapHere.setOnClickListener {
+                    launchSecureImageActivity(id)
+                }
+
+                CoroutineScope(Dispatchers.IO).launch {
+                    fetchEncryptedAttachment(id)?.also { encryptedAttachment ->
+
+                        withContext(Dispatchers.Main) {
+                            val options = RequestOptions()
+                                .override(150, 150)
+                                .centerCrop()
+
+                            val builder = Glide.with(root.context)
+                                .asBitmap()
+                                .load(encryptedAttachment.bytes)
+                                .apply(options)
+
+                            try {
+                                builder.into(secureImageView.imagePreview)
+                            } catch (e: Exception) {
+                                e.printStackTrace()
+                            }
+                        }
+                        return@also
+                    }
+                }
+            }
+        }
+    }
+
+    private fun getShouldShowThumbnail(message: Message): Boolean {
+        return false
     }
 
     private fun setupVCardView(holder: ViewHolder, parent: LinearLayout, message: Message, attachment: Attachment) {
@@ -605,16 +677,23 @@ class ThreadAdapter(
     private fun setupThreadIncomingProgress(view: View, numPartsReceived: Int?, numPartsTotal: Int?) {
         ItemThreadIncomingBinding.bind(view).apply {
             numPartsReceived?.also {
-                tvReceivingLabel.text = "Receiving image..."
+                labelReceivingImage.text = "Receiving image..."
+                labelPartsReceived.text = "$numPartsReceived parts"
             }
         }
     }
 
-    private fun setupThreadOutgoingProgress(view: View, messagesSent: Int, total: Int) {
+    private fun setupThreadOutgoingProgress(view: View, messagesSent: Int, total: Int, isCanceled: Boolean, id: Long) {
         ItemThreadOutgoingBinding.bind(view).apply {
             progressWheel.show()
-            tvImageSendingLabel.text = "Sending image..."
-            tvImageSendingStatus.text = "$messagesSent messages of $total"
+            tvImageSendingLabel.text = "Sending..."
+            tvImageSendingStatus.text = "$messagesSent parts of $total"
+            buttonCancel.setOnClickListener {
+                cancelSendingJob(id)
+            }
+            if (isCanceled) {
+                outgoingImageLayout.setBackgroundColor(resources.getColor(R.color.ok_thanks_gray))
+            }
         }
     }
 
@@ -661,19 +740,37 @@ private class ThreadItemDiffCallback : DiffUtil.ItemCallback<ThreadItem>() {
             is ThreadError -> oldItem.messageText == (newItem as ThreadError).messageText
             is ThreadSent -> oldItem.delivered == (newItem as ThreadSent).delivered
             is Message -> Message.areContentsTheSame(oldItem, newItem as Message)
-            is ThreadIncomingProgress -> (oldItem.id == (newItem as ThreadIncomingProgress).id) && (oldItem.numPartsReceived == (newItem as ThreadIncomingProgress).numPartsReceived)
-            is ThreadOutgoingProgress -> oldItem.id == (newItem as ThreadOutgoingProgress).id
+            is ThreadIncomingProgress -> {
+                val newProgress = newItem as ThreadIncomingProgress
+                oldItem.id == newProgress.id && oldItem.numPartsReceived == newProgress.numPartsReceived
+            }
+            is ThreadOutgoingProgress -> {
+                val newProgress = newItem as ThreadOutgoingProgress
+                oldItem.id == newProgress.id &&
+                    oldItem.numPartsSent == newProgress.numPartsSent &&
+                    oldItem.numPartsTotal == newProgress.numPartsTotal && oldItem.isCanceled == newProgress.isCanceled
+            }
             is ThreadSecureHeader -> oldItem.id == (newItem as ThreadSecureHeader).id
         }
     }
 
     override fun getChangePayload(oldItem: ThreadItem, newItem: ThreadItem): Any? {
-        if (oldItem is ThreadItem.ThreadIncomingProgress && newItem is ThreadItem.ThreadIncomingProgress) {
+        if (oldItem is ThreadIncomingProgress && newItem is ThreadIncomingProgress) {
             if (oldItem.numPartsReceived != newItem.numPartsReceived) {
-                // Return a lightweight flag or a Bundle containing the new numbers
-                return "PROGRESS_UPDATE"
+                return Payload.IncomingProgressChanged(newItem.numPartsReceived)
+            }
+        }
+        if (oldItem is ThreadOutgoingProgress && newItem is ThreadOutgoingProgress) {
+            if (oldItem.numPartsSent != newItem.numPartsSent || oldItem.numPartsTotal != newItem.numPartsTotal || oldItem.isCanceled != newItem.isCanceled) {
+                return Payload.OutgoingProgressChanged(newItem.numPartsSent, newItem.isCanceled)
             }
         }
         return super.getChangePayload(oldItem, newItem)
     }
+
+    sealed class Payload {
+        data class IncomingProgressChanged(val numPartsReceived: Int): Payload()
+        data class OutgoingProgressChanged(val numPartsSent: Int, val isCanceled: Boolean): Payload()
+    }
+
 }

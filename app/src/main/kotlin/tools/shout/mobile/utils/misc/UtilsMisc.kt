@@ -22,8 +22,6 @@ import java.util.Random
 
 object UtilsMisc {
 
-
-
     fun isoDate(): String {
         val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
         return sdf.format(Date())

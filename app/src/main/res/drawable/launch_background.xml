@@ -1,0 +1,8 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <color android:color="#FF5260D9" />
+    </item>
+    <item
+        android:drawable="@drawable/app_icon"
+        android:gravity="center" />
+</layer-list>

@@ -32,7 +32,7 @@ class DataMessageUtils(val context: Context): IDecryptedContentHandler {
 
     override suspend fun handleDecryptedMessage(bytes: ByteArray, phoneNumber: String) {
         try {
-            val mimeType = "image/webp"
+            val mimeType = "image/webp"         // TODO: Handle other file types
             val newFilename = getNewFilename(mimeType)
 
             val encryptedAttachmentId = saveDecryptedAttachment(bytes, mimeType, newFilename)
@@ -44,7 +44,7 @@ class DataMessageUtils(val context: Context): IDecryptedContentHandler {
                 messageId = messageId,
                 uriString = "#",
                 mimetype = mimeType,
-                width = 0,          // This was originally calculated from a bitmap but we can do it later
+                width = 0,          // TODO: Calculate bounds in advance
                 height = 0,
                 filename = newFilename
             )

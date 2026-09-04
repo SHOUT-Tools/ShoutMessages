@@ -47,5 +47,4 @@ interface ShoutBuffersDao {
     @Query("UPDATE shout_buffers SET num_parts_received = num_parts_received + 1, time_we_last_received_part_ms = :timestamp WHERE id = :id")
     suspend fun incrementPartsReceived(id: BufferId, timestamp: Long)
 
-
 }
