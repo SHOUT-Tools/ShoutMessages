@@ -172,11 +172,17 @@ class ThreadActivityViewModel: ViewModel() {
 
 
    class OutgoingBarState(val id: Int, var numPartsSent: Int, val numTotalParts: Int, val isCanceled: Boolean = false, val isPaused: Boolean = false) {
+        val isFinished: Boolean
+        get() {
+            return (numPartsSent < numTotalParts)
+        }
+
         fun getProgress(): Int {
             return (numPartsSent.toDouble() / numTotalParts.toDouble() * 100).toInt()
         }
     }
     class IncomingBarState(val id: Int, var numPartsReceived: Int, val numTotalParts: Int?) {
+
         fun getProgress(): Int {
             return if (numTotalParts != null) {
                 (numPartsReceived.toDouble() / numTotalParts.toDouble() * 100).toInt()

@@ -1471,7 +1471,6 @@ class ThreadActivity : SimpleActivity() {
             viewModel.shouts.value.sortedBy{ it.date }.map { it.toMessage() }
         } else messages
 
-
         val cnt = messagesReadyForRecyclerView.size
 
         for (i in 0 until cnt) {
@@ -1539,9 +1538,12 @@ class ThreadActivity : SimpleActivity() {
 
         viewModel.outgoingProgressBarState.value?.also { states ->
             states.forEach {
-                items.add(
-                    ThreadItem.ThreadOutgoingProgress(it.id, it.numPartsSent, it.numTotalParts, it.isCanceled)
-                )
+                if (!it.isFinished || !it.isCanceled) {
+                    items.add(
+                        ThreadItem.ThreadOutgoingProgress(it.id, it.numPartsSent, it.numTotalParts, it.isCanceled)
+                    )
+                }
+
             }
 
         }

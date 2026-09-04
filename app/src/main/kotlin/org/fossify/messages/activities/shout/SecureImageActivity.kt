@@ -30,7 +30,7 @@ class SecureImageActivity : SimpleActivity() {
 
     private fun setupImage() {
         val id = getAttachmentFromExtra() ?: throw Exception("Could not get image ID")
-        val attachment = setupAttachmentFromId(id)
+        setupAttachmentFromId(id)
     }
 
     private fun getAttachmentFromExtra(): Long? {
