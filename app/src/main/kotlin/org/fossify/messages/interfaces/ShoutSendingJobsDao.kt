@@ -28,6 +28,9 @@ interface ShoutSendingJobsDao {
     @Query("UPDATE shout_sending_jobs SET num_parts_sent = :numPartsSent WHERE id=:id")
     fun updateProgress(id: Long, numPartsSent: Int)
 
+    @Query("DELETE FROM shout_sending_jobs WHERE id=:id")
+    fun delete(id: Long)
+
     @Query("SELECT * FROM shout_sending_jobs WHERE phone_number = :phoneNumber ORDER BY created ASC")
     fun watchOutgoingJobs(phoneNumber: String): Flow<List<ShoutSendingJob>>
 

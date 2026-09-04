@@ -215,6 +215,7 @@ class OutgoingShoutUtils(val context: Context) {
                         if (isComplete) {
                             val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber) ?: throw Exception("Could not retrieve session")
                             insertNewShoutForSentChatMessage("Image", phoneNumber, session, attachments)
+                            shoutSendingJobsDb.delete(sendingJobId)
                         }
 
                         delay(5.seconds)
