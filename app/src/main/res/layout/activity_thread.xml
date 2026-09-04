@@ -111,40 +111,6 @@
 
         </RelativeLayout>
 
-        <!-- Shout switch !-->
-        <LinearLayout
-            android:id="@+id/switchContainer"
-            android:layout_width="match_parent"
-            android:layout_height="64dp"
-            android:background="@color/cardview_light_background"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="end"
-            android:orientation="horizontal"
-            android:translationZ="1dp"
-            app:layout_constraintLeft_toLeftOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/thread_add_contacts">
-
-            <TextView
-                android:id="@+id/handshakeStatus"
-                android:layout_width="wrap_content"
-                android:layout_height="52dp"
-                android:padding="10dp"
-                android:text="Handshake not setup yet!"
-                android:visibility="gone" />
-
-            <com.google.android.material.switchmaterial.SwitchMaterial
-                android:id="@+id/allMessagesToggle"
-                android:layout_width="wrap_content"
-                android:layout_height="54dp"
-                android:checked="true"
-                android:padding="10dp"
-                android:text="Showing Shout Messages Only"
-                android:translationZ="8dp" />
-
-        </LinearLayout>
-        <!-- End shout switch !-->
-
         <com.qtalk.recyclerviewfastscroller.RecyclerViewFastScroller
             android:id="@+id/thread_messages_fastscroller"
             android:layout_width="match_parent"

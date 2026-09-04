@@ -163,12 +163,10 @@ class ThreadAdapter(
                         if (item is ThreadOutgoingProgress) {
                             val binding = ItemThreadOutgoingBinding.bind(holder.itemView)
                             binding.tvImageSendingStatus.text = "${payload.numPartsSent} of ${item.numPartsTotal}"
-                        }
-                    }
-                    is Payload.OutgoingAttachmentCanceled -> {
-                        if (item is ThreadOutgoingProgress) {
-                            val binding = ItemThreadOutgoingBinding.bind(holder.itemView)
-                            binding.tvImageSendingLabel.text = "Canceled"
+
+                            if (item.isCanceled) {
+                                binding.tvImageSendingStatus.text = "Canceled"
+                            }
                         }
                     }
                 }
@@ -750,11 +748,8 @@ private class ThreadItemDiffCallback : DiffUtil.ItemCallback<ThreadItem>() {
             }
         }
         if (oldItem is ThreadOutgoingProgress && newItem is ThreadOutgoingProgress) {
-            if (oldItem.numPartsSent != newItem.numPartsSent || oldItem.numPartsTotal != newItem.numPartsTotal) {
-                return Payload.OutgoingProgressChanged(newItem.numPartsSent)
-            }
-            if (newItem.isCanceled != oldItem.isCanceled) {
-                return Payload.OutgoingAttachmentCanceled(newItem.isCanceled)
+            if (oldItem.numPartsSent != newItem.numPartsSent || oldItem.numPartsTotal != newItem.numPartsTotal || oldItem.isCanceled != newItem.isCanceled) {
+                return Payload.OutgoingProgressChanged(newItem.numPartsSent, newItem.isCanceled)
             }
         }
         return super.getChangePayload(oldItem, newItem)
@@ -762,8 +757,7 @@ private class ThreadItemDiffCallback : DiffUtil.ItemCallback<ThreadItem>() {
 
     sealed class Payload {
         data class IncomingProgressChanged(val numPartsReceived: Int): Payload()
-        data class OutgoingProgressChanged(val numPartsSent: Int): Payload()
-        data class OutgoingAttachmentCanceled(val isCanceled: Boolean)
+        data class OutgoingProgressChanged(val numPartsSent: Int, val isCanceled: Boolean): Payload()
     }
 
 }

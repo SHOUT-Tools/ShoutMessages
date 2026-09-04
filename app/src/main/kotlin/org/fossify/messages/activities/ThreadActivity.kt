@@ -259,8 +259,6 @@ class ThreadActivity : SimpleActivity() {
     private var scheduledMessage: Message? = null
     private lateinit var scheduledDateTime: DateTime
 
-    private var isShowingSecureMessages: Boolean = true           // from the user
-
     private var isAttachmentPickerVisible = false
 
     private var estimateNumMessagesForShoutText: Int = 0
@@ -528,19 +526,10 @@ class ThreadActivity : SimpleActivity() {
     
     fun enableShout() {
         setupAppearanceForSecureMode(true)
-
-        binding.allMessagesToggle.setOnCheckedChangeListener { _, isChecked ->
-            isShowingSecureMessages = isChecked
-            setupAdapter() //
-        }
     }
 
     fun disableShout() {
         setupAppearanceForSecureMode(false)
-
-        isShowingSecureMessages = false
-        binding.switchContainer.visibility = View.GONE
-
         setupAdapter()
     }
 
@@ -723,7 +712,7 @@ class ThreadActivity : SimpleActivity() {
                 itemClick = { handleItemClick(it) },
                 isRecycleBin = isRecycleBin,
                 isSecure = getIsSecureFromExtras(),
-                shouldShowSecureMessages = isShowingSecureMessages,
+                shouldShowSecureMessages = isSecureChat,
                 openSecureImage = { secureAttachment ->
                     openSecureAttachment(secureAttachment)
                 },
@@ -873,7 +862,7 @@ class ThreadActivity : SimpleActivity() {
                 } else if (fromRecycleBin) {
                     restoreMessageFromRecycleBin(messageId)
                 } else {
-                    deleteMessage(messageId, message.isMMS, isShowingSecureMessages)
+                    deleteMessage(messageId, message.isMMS, isSecureChat)
                 }
             }
         }
@@ -1464,7 +1453,7 @@ class ThreadActivity : SimpleActivity() {
         var prevSIMId = -2
         var hadUnreadItems = false
 
-        val messagesReadyForRecyclerView = if (isShowingSecureMessages) {
+        val messagesReadyForRecyclerView = if (isSecureChat) {
             viewModel.shouts.value.sortedBy{ it.date }.map { it.toMessage() }
         } else messages
 
@@ -1497,7 +1486,7 @@ class ThreadActivity : SimpleActivity() {
             if (!message.read) {
                 hadUnreadItems = true
                 ensureBackgroundThread {
-                    if (!isShowingSecureMessages) {
+                    if (!isSecureChat) {
                         markMessageRead(message.id, message.isMMS)
                     }
                     else {
