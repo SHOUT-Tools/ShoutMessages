@@ -47,7 +47,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="9dp"
-            android:text="Size"
+            android:text="Unknown size"
             android:textSize="16sp"
             android:textAppearance="@style/messages_of"
             android:lineSpacingExtra="4sp"

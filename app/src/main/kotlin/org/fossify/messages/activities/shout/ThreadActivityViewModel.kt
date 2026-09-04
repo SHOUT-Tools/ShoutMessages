@@ -24,6 +24,7 @@ import org.fossify.messages.interfaces.ShoutSendingJobsDao
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutsDao
 import org.fossify.messages.models.Message
+import org.fossify.messages.models.ThreadItem
 import tools.shout.mobile.models.Shout
 import tools.shout.mobile.models.ShoutAttachment
 import tools.shout.mobile.models.ShoutSessionId
@@ -48,9 +49,18 @@ class ThreadActivityViewModel: ViewModel() {
     private val _messages = MutableStateFlow<List<Message>>(emptyList())
     val messages: StateFlow<List<Message>> = _messages.asStateFlow()
 
+    private val _threadItems = MutableStateFlow<List<ThreadItem>>(emptyList())
+    val threadItems: StateFlow<List<ThreadItem>> = _threadItems.asStateFlow()
+
     fun updateMessages(newList: List<Message>) {
         _messages.update {
             newList
+        }
+    }
+
+    fun updateThreadItems(newItems: List<ThreadItem>) {
+        _threadItems.update {
+            newItems
         }
     }
 

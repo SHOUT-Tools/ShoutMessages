@@ -234,7 +234,13 @@ class ThreadActivity : SimpleActivity() {
     private var currentSIMCardIndex = 0
     private var isActivityVisible = false
     private var refreshedSinceSent = false
-    private var threadItems = ArrayList<ThreadItem>()
+    private var threadItems: ArrayList<ThreadItem>
+        get() {
+            return viewModel.threadItems.value.toArrayList()
+        }
+        set(newValue) {
+            viewModel.updateThreadItems(newValue.toList())
+        }
     private var bus: EventBus? = null
     private var conversation: Conversation? = null
     private var participants = ArrayList<SimpleContact>()
