@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
@@ -238,13 +239,13 @@ class PrepareImageActivity : SimpleActivity() {
     }
 
     private fun launchInfoExplainer() {
-//        AlertDialog.Builder(applicationContext)
-//            .setTitle(R.string.about_message_delivery_headline)
-//            .setMessage(R.string.about_message_delivery)
-//            .setPositiveButton(R.string.ok) { dialog, _ ->
-//                dialog.dismiss()
-//            }
-//            .show()
+        AlertDialog.Builder(applicationContext)
+            .setTitle(R.string.about_message_delivery_headline)
+            .setMessage(R.string.about_message_delivery)
+            .setPositiveButton(R.string.ok) { dialog, _ ->
+                dialog.dismiss()
+            }
+            .show()
     }
 
     private fun setNumMessagesToCalculating() {
