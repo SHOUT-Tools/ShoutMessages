@@ -65,8 +65,7 @@ class OutgoingShoutUtils(val context: Context) {
         subscriptionId: Int,
         attachments: List<Attachment>,
         messageId: Long? = null,
-        isShout: Boolean,
-        scrollToBottom: () -> Unit
+        isShout: Boolean
     ) {
 
         if (isShout) {
@@ -77,7 +76,6 @@ class OutgoingShoutUtils(val context: Context) {
                 attachments,
                 messageId,
                 ShoutSMSCategory.CONTENT_COMPRESSED,
-                scrollToBottom
             )
         } else {
             context.sendMessageCompat(
@@ -96,8 +94,7 @@ class OutgoingShoutUtils(val context: Context) {
         subId: Int,
         attachments: List<Attachment>,
         messageId: Long? = null,
-        shoutSmsCategory: ShoutSMSCategory,
-        scrollToBottom: () -> Unit
+        shoutSmsCategory: ShoutSMSCategory
     ) {
         val phoneNumber = addresses.first()
         val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
@@ -126,7 +123,7 @@ class OutgoingShoutUtils(val context: Context) {
         if (attachments.isNotEmpty()) {
             queueAttachmentsForSMSChunking(
                 text,
-                phoneNumber, attachments, messageId, scrollToBottom
+                phoneNumber, attachments, messageId
             )
         }
 
@@ -171,8 +168,7 @@ class OutgoingShoutUtils(val context: Context) {
         text: String,
         phoneNumber: String,
         attachments: List<Attachment>,
-        messageId: Long? = null,
-        scrollDown: () -> Unit
+        messageId: Long? = null
     ) {
 
         try {

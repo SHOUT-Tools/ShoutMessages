@@ -1827,7 +1827,7 @@ class ThreadActivity : SimpleActivity() {
 
                 withContext(Dispatchers.IO) {
                     outgoingShoutUtils.sendMessageNormallyOrViaShout(
-                        text, addresses.toSet(), subscriptionId, attachments, messageToResend, shouldUserSendAsShout(),  ::scrollToBottom
+                        text, addresses.toSet(), subscriptionId, attachments, messageToResend, shouldUserSendAsShout()
                     )
                     withContext(Dispatchers.Main) {
                         scrollToBottom()

@@ -566,7 +566,7 @@ class ThreadAdapter(
                             try {
                                 builder.into(secureImageView.imagePreview)
                             } catch (e: Exception) {
-                                throw e
+                                e.printStackTrace()
                             }
                         }
                         return@also

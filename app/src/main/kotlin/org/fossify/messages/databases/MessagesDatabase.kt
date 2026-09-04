@@ -32,6 +32,7 @@ import tools.shout.mobile.models.Secret
 import tools.shout.mobile.models.ShoutAttachment
 import tools.shout.mobile.models.ShoutMessageSegment
 import tools.shout.mobile.models.ShoutMessageBuffer
+import tools.shout.mobile.models.ShoutSendingJob
 import tools.shout.mobile.models.ShoutSession
 import tools.shout.mobile.ratchets.RatchetsStates
 import tools.shout.mobile.ratchets.RatchetsStatesDao
@@ -48,6 +49,7 @@ import tools.shout.mobile.utils.encryption.DataProtectionUtils
         ShoutAttachment::class,
         ShoutMessageSegment::class,
         ShoutMessageBuffer::class,
+        ShoutSendingJob::class,
         Shout::class,
         ShoutSession::class,
         Secret::class,
