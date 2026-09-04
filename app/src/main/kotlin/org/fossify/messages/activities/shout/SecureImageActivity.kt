@@ -1,5 +1,6 @@
 package org.fossify.messages.activities.shout
 
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Bundle
 import androidx.core.view.ViewCompat
@@ -11,32 +12,41 @@ import kotlinx.coroutines.withContext
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.databinding.ActivitySecureImageBinding
-import tools.shout.mobile.Constants.EXTRA_IMAGE_BYTES
+import org.fossify.messages.extensions.shoutAttachmentsDb
+import org.fossify.messages.interfaces.ShoutAttachmentsDao
+import tools.shout.mobile.Constants.EXTRA_SHOUT_ATTACHMENT_ID
 
 class SecureImageActivity : SimpleActivity() {
     private val binding by viewBinding(ActivitySecureImageBinding::inflate)
+    private lateinit var shoutAttachmentsDb: ShoutAttachmentsDao
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        shoutAttachmentsDb = applicationContext.shoutAttachmentsDb
         setContentView(binding.root)
         temporaryFixForEdges()
         setupImage()
     }
 
     private fun setupImage() {
-        val bytes = getBytesFromExtra() ?: throw Exception("Could not get image bytes")
+        val id = getAttachmentFromExtra() ?: throw Exception("Could not get image ID")
+        val attachment = setupAttachmentFromId(id)
+    }
 
-        lifecycleScope.launch(Dispatchers.IO ){
-            val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+    private fun getAttachmentFromExtra(): Long? {
+        val id = intent.getLongExtra(EXTRA_SHOUT_ATTACHMENT_ID, -1)
+        if (id < 0) { throw Exception("Could not get valid shout attachment ID") }
+        return id
+    }
 
+    private fun setupAttachmentFromId(id: Long) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            val attachment = shoutAttachmentsDb.getAttachmentWithId(id) ?: throw Exception("Could not get Shout attachment")
+            val bitmap = BitmapFactory.decodeByteArray(attachment.bytes, 0, attachment.bytes.size)
             withContext(Dispatchers.Main) {
                 binding.image.setImageBitmap(bitmap)
             }
         }
-    }
-
-    private fun getBytesFromExtra(): ByteArray? {
-        return intent.getByteArrayExtra(EXTRA_IMAGE_BYTES)
     }
 
     private fun temporaryFixForEdges() {

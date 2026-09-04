@@ -214,6 +214,7 @@ import tools.shout.mobile.Constants.EXTRA_IS_SECURE
 import tools.shout.mobile.Constants.EXTRA_ORIGINAL_IMAGE_URI
 import tools.shout.mobile.Constants.EXTRA_SESSION_ID
 import tools.shout.mobile.Constants.EXTRA_MIME_TYPE
+import tools.shout.mobile.Constants.EXTRA_SHOUT_ATTACHMENT_ID
 import tools.shout.mobile.handshake.HandshakeEvent
 import tools.shout.mobile.models.ShoutAttachment
 import tools.shout.mobile.models.ShoutSession
@@ -496,13 +497,13 @@ class ThreadActivity : SimpleActivity() {
                 }
                 launch {
                     viewModel.incomingProgressBarStates.collect {
-                        val newList = getThreadItems()
+                        val newList = gatherThreadItems()
                         submitNewList()
                     }
                 }
                 launch {
                     viewModel.outgoingProgressBarState.collect {
-                        val newList = getThreadItems()
+                        val newList = gatherThreadItems()
                         submitNewList()
                     }
                 }
@@ -725,8 +726,8 @@ class ThreadActivity : SimpleActivity() {
                 isRecycleBin = isRecycleBin,
                 isSecure = getIsSecureFromExtras(),
                 shouldShowSecureMessages = isSecureChat,
-                openSecureImage = { secureAttachment ->
-                    openSecureAttachment(secureAttachment)
+                launchSecureImageActivity = { id ->
+                    openSecureAttachment(id)
                 },
                 deleteMessages = { messages, toRecycleBin, fromRecycleBin ->
                     deleteMessages(
@@ -757,7 +758,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun setupAdapterAndUpdateMessages() {
-        threadItems = getThreadItems()
+        threadItems = gatherThreadItems()
 
         runOnUiThread {
             refreshMenuItems()
@@ -850,7 +851,7 @@ class ThreadActivity : SimpleActivity() {
     ) {
         val deletePosition = threadItems.indexOf(messagesToRemove.first())
         messages.removeAll(messagesToRemove.toSet())
-        threadItems = getThreadItems()
+        threadItems = gatherThreadItems()
 
         runOnUiThread {
             if (messages.isEmpty()) {
@@ -922,7 +923,7 @@ class ThreadActivity : SimpleActivity() {
 
             messages.addAll(0, olderMessages)
             allMessagesFetched = olderMessages.isEmpty()
-            threadItems = getThreadItems()
+            threadItems = gatherThreadItems()
 
             runOnUiThread {
                 loadingOlderMessages = false
@@ -1444,7 +1445,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     @SuppressLint("MissingPermission")
-    private fun getThreadItems(): ArrayList<ThreadItem> {
+    private fun gatherThreadItems(): ArrayList<ThreadItem> {
         val items = ArrayList<ThreadItem>()
         if (isSecureChat) {
             items.add(ThreadItem.ThreadSecureHeader(generateRandomId()))
@@ -1889,7 +1890,7 @@ class ThreadActivity : SimpleActivity() {
             messages.add(message)
         }
 
-        val newItems = getThreadItems()
+        val newItems = gatherThreadItems()
         runOnUiThread {
             getOrCreateThreadAdapter().updateMessages(newItems, newItems.lastIndex)
             if (!refreshedSinceSent) {
@@ -2494,10 +2495,12 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-    private fun openSecureAttachment(attachment: ShoutAttachment) {
+    private fun openSecureAttachment(encryptedAttachmentId: Long) {
         Intent(this, SecureImageActivity::class.java).apply {
-            putExtra(EXTRA_IMAGE_BYTES, attachment.bytes)
-            putExtra(EXTRA_MIME_TYPE, attachment.mimetype)
+            putExtra(EXTRA_SHOUT_ATTACHMENT_ID, encryptedAttachmentId)
+        }.also {
+            startActivity(it)
         }
+
     }
 }

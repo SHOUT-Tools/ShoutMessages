@@ -66,7 +66,7 @@ class ThreadAdapter(
     val isRecycleBin: Boolean,
     val isSecure: Boolean,
     val fetchEncryptedAttachment: (Long) -> ShoutAttachment?,
-    val openSecureImage: (ShoutAttachment) -> Unit,
+    val launchSecureImageActivity: (Long) -> Unit,
     val deleteMessages: (messages: List<Message>, toRecycleBin: Boolean, fromRecycleBin: Boolean) -> Unit,
     val cancelSendingJob: (Long) -> Unit
 ) : MyRecyclerViewListAdapter<ThreadItem>(activity, recyclerView, ThreadItemDiffCallback(), itemClick) {
@@ -551,8 +551,16 @@ class ThreadAdapter(
         }
         else {
             attachment.id?.also { id ->
+                secureImageView.imagePreview.setOnClickListener {
+                    launchSecureImageActivity(id)
+                }
+                secureImageView.labelTapHere.setOnClickListener {
+                    launchSecureImageActivity(id)
+                }
+
                 CoroutineScope(Dispatchers.IO).launch {
                     fetchEncryptedAttachment(id)?.also { encryptedAttachment ->
+
                         withContext(Dispatchers.Main) {
                             val options = RequestOptions()
                                 .override(150, 150)
@@ -669,7 +677,7 @@ class ThreadAdapter(
     private fun setupThreadIncomingProgress(view: View, numPartsReceived: Int?, numPartsTotal: Int?) {
         ItemThreadIncomingBinding.bind(view).apply {
             numPartsReceived?.also {
-                labelReceiving.text = "Receiving image..."
+                labelReceivingImage.text = "Receiving image..."
                 labelPartsReceived.text = "$numPartsReceived parts"
             }
         }
