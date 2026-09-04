@@ -21,7 +21,6 @@ import android.telephony.SmsManager
 import android.telephony.SmsMessage
 import android.telephony.SubscriptionInfo
 import android.text.TextUtils
-import android.util.Log
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.KeyEvent
@@ -39,7 +38,6 @@ import androidx.activity.viewModels
 import androidx.annotation.StringRes
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.constraintlayout.widget.ConstraintLayout
-import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
@@ -119,8 +117,6 @@ import org.fossify.messages.adapters.AutoCompleteTextViewAdapter
 import org.fossify.messages.adapters.ThreadAdapter
 import org.fossify.messages.databinding.ActivityThreadBinding
 import org.fossify.messages.databinding.ItemSelectedContactBinding
-import org.fossify.messages.databinding.ItemThreadIncomingBinding
-import org.fossify.messages.databinding.ItemThreadOutgoingBinding
 import org.fossify.messages.dialogs.InvalidNumberDialog
 import org.fossify.messages.dialogs.RenameConversationDialog
 import org.fossify.messages.dialogs.ScheduleMessageDialog
@@ -243,7 +239,13 @@ class ThreadActivity : SimpleActivity() {
     private var conversation: Conversation? = null
     private var participants = ArrayList<SimpleContact>()
     private var privateContacts = ArrayList<SimpleContact>()
-    private var messages = ArrayList<Message>()
+    private var messages: ArrayList<Message>
+        get() {
+            return viewModel.messages.value.toArrayList()
+        }
+        set(newValue) {
+            viewModel.updateMessages(newValue.toList())
+        }
 
     private val availableSIMCards = ArrayList<SIMCard>()
     private var lastAttachmentUri: String? = null
@@ -489,17 +491,21 @@ class ThreadActivity : SimpleActivity() {
                 launch {
                     viewModel.incomingProgressBarStates.collect {
                         val newList = getThreadItems()
-                        getOrCreateThreadAdapter().submitList(newList)
+                        submitNewList()
                     }
                 }
                 launch {
                     viewModel.outgoingProgressBarState.collect {
                         val newList = getThreadItems()
-                        getOrCreateThreadAdapter().submitList(newList)
+                        submitNewList()
                     }
                 }
             }
         }
+    }
+
+    private fun submitNewList() {
+        // TODO: Thread-safe table update.
     }
 
     private fun getThreadTitleFromExtra(): String {
@@ -530,7 +536,7 @@ class ThreadActivity : SimpleActivity() {
 
     fun disableShout() {
         setupAppearanceForSecureMode(false)
-        setupAdapter()
+        setupAdapterAndUpdateMessages()
     }
 
     fun showOrHideAdvancedMessageOptions(isChecked: Boolean) {
@@ -590,7 +596,7 @@ class ThreadActivity : SimpleActivity() {
             }
 
             setupParticipants()
-            setupAdapter()
+            setupAdapterAndUpdateMessages()
 
             runOnUiThread {
                 if (messages.isEmpty()) {
@@ -638,7 +644,7 @@ class ThreadActivity : SimpleActivity() {
 
             try {
                 if (participants.isNotEmpty() && messages.hashCode() == cachedMessagesCode && !hasParticipantWithoutName) {
-                    setupAdapter()
+                    setupAdapterAndUpdateMessages()
                     return@ensureBackgroundThread
                 }
             } catch (ignored: Exception) {
@@ -695,7 +701,7 @@ class ThreadActivity : SimpleActivity() {
             }
 
             setupAttachmentSizes()
-            setupAdapter()
+            setupAdapterAndUpdateMessages()
             runOnUiThread {
                 setupThreadTitle()
                 setupSIMSelector()
@@ -744,7 +750,7 @@ class ThreadActivity : SimpleActivity() {
         return currAdapter as ThreadAdapter
     }
 
-    private fun setupAdapter() {
+    private fun setupAdapterAndUpdateMessages() {
         threadItems = getThreadItems()
 
         runOnUiThread {
@@ -1441,6 +1447,7 @@ class ThreadActivity : SimpleActivity() {
         if (isFinishing) {
             return items
         }
+
         messages.sortBy { it.date }
 
         val subscriptionIdToSimId = HashMap<Int, String>()
@@ -2068,7 +2075,7 @@ class ThreadActivity : SimpleActivity() {
 
         }
 
-        setupAdapter()
+        setupAdapterAndUpdateMessages()
         runOnUiThread {
             setupSIMSelector()
         }
@@ -2167,8 +2174,6 @@ class ThreadActivity : SimpleActivity() {
         isScheduledMessage = false
 //        updateSendButtonDrawable()
     }
-
-
 
     private fun buildScheduledMessage(text: String, subscriptionId: Int, messageId: Long): Message {
         val threadId = if (messages.isEmpty()) messageId else threadId
@@ -2397,55 +2402,6 @@ class ThreadActivity : SimpleActivity() {
 
     private fun handleInvalidationOfSession() {
         finish()
-    }
-
-    private fun updateIncomingProgressBars(bars: List<ThreadActivityViewModel.IncomingBarState>?) {
-        bars?.forEach { bar ->
-            val position = getOrCreateThreadAdapter().currentList.indexOfFirst { item ->
-                item is ThreadItem.ThreadIncomingProgress && item.id == bar.id
-            }
-            if (position != -1) {
-                val viewHolder = binding.threadMessagesList.findViewHolderForAdapterPosition(position)
-                val threadViewHolder = viewHolder as? ThreadAdapter.ThreadViewHolder
-                val binding = threadViewHolder?.binding as? ItemThreadIncomingBinding
-                binding?.let {
-                    val totalText = if (bar.numTotalParts != null) "${bar.numTotalParts}" else "several"
-                    it.tvReceivingStatus.text = "${bar.numPartsReceived} messages of $totalText"
-                    Log.d("SHOUT", "Updating progress bar to ${bar.numPartsReceived}")
-                    if (bar.numTotalParts != null) {
-                        it.progressWheel.progress = bar.getProgress()
-                    }
-                }
-            }
-        }
-    }
-
-    private fun updateOutgoingProgressBars(bars: List<ThreadActivityViewModel.OutgoingBarState>?) {
-        bars?.forEach { bar ->
-            val position = getOrCreateThreadAdapter().currentList.indexOfFirst { item ->
-                item is ThreadItem.ThreadOutgoingProgress && item.id == bar.id
-            }
-            if (position != -1) {
-                val viewHolder = binding.threadMessagesList.findViewHolderForAdapterPosition(position)
-                val threadViewHolder = viewHolder as? ThreadAdapter.ThreadViewHolder
-                val binding = threadViewHolder?.binding as? ItemThreadOutgoingBinding
-                binding?.apply {
-                    if (bar.isCanceled) {
-                        tvImageSendingLabel.text = "Canceled"
-                        outgoingImageLayout.background.setTint(ContextCompat.getColor(applicationContext, R.color.ok_thanks_gray))
-
-                    }
-                    else {
-                        val totalText = "${bar.numTotalParts}"
-                        tvImageSendingStatus.text = "${bar.numPartsSent} messages of $totalText"
-                        Log.d("SHOUT", "Updating progress bar to ${bar.numPartsSent}")
-                        if (bar.numTotalParts != null) {
-                            progressWheel.progress = bar.getProgress()
-                        }
-                    }
-                }
-            }
-        }
     }
 
     private fun temporaryFixForEdges(binding: ViewBinding) {

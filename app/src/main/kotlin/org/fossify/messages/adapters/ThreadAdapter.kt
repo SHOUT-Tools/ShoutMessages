@@ -156,7 +156,7 @@ class ThreadAdapter(
                     is Payload.IncomingProgressChanged -> {
                         if (item is ThreadIncomingProgress) {
                             val binding = ItemThreadIncomingBinding.bind(holder.itemView)
-                            binding.tvReceivingStatus.text = "${payload.numPartsReceived} parts"
+                            binding.labelPartsReceived.text = "${payload.numPartsReceived} parts"
                         }
                     }
                     is Payload.OutgoingProgressChanged -> {
@@ -669,7 +669,8 @@ class ThreadAdapter(
     private fun setupThreadIncomingProgress(view: View, numPartsReceived: Int?, numPartsTotal: Int?) {
         ItemThreadIncomingBinding.bind(view).apply {
             numPartsReceived?.also {
-                tvReceivingStatus.text = "Receiving image..."
+                labelReceiving.text = "Receiving image..."
+                labelPartsReceived.text = "$numPartsReceived parts"
             }
         }
     }
@@ -678,7 +679,7 @@ class ThreadAdapter(
         ItemThreadOutgoingBinding.bind(view).apply {
             progressWheel.show()
             tvImageSendingLabel.text = "Sending..."
-            tvImageSendingStatus.text = "$messagesSent messages of $total"
+            tvImageSendingStatus.text = "$messagesSent parts of $total"
             buttonCancel.setOnClickListener {
                 cancelSendingJob(id)
             }

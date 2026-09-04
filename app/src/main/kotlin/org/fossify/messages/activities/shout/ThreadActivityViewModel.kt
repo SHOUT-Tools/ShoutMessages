@@ -4,7 +4,10 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.outgoingShoutSendingJobsDb
 import org.fossify.messages.extensions.outgoingShoutUtils
@@ -20,6 +23,7 @@ import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
 import org.fossify.messages.interfaces.ShoutSendingJobsDao
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutsDao
+import org.fossify.messages.models.Message
 import tools.shout.mobile.models.Shout
 import tools.shout.mobile.models.ShoutAttachment
 import tools.shout.mobile.models.ShoutSessionId
@@ -31,6 +35,7 @@ class ThreadActivityViewModel: ViewModel() {
 
     var sessionId: ShoutSessionId? = null
 
+
     lateinit var shoutsDb: ShoutsDao
     lateinit var buffersDb: ShoutBuffersDao
     lateinit var shoutSessionsDb: ShoutSessionsDao
@@ -39,6 +44,15 @@ class ThreadActivityViewModel: ViewModel() {
     lateinit var shoutSendingUtils: OutgoingShoutUtils
     lateinit var shoutAttachmentsDb: ShoutAttachmentsDao
     lateinit var shoutSendingJobsDb: ShoutSendingJobsDao
+
+    private val _messages = MutableStateFlow<List<Message>>(emptyList())
+    val messages: StateFlow<List<Message>> = _messages.asStateFlow()
+
+    fun updateMessages(newList: List<Message>) {
+        _messages.update {
+            newList
+        }
+    }
 
     val shouts = MutableStateFlow<List<Shout>>(emptyList())
 
