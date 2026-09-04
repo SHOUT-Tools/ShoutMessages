@@ -166,6 +166,7 @@ class ThreadAdapter(
 
                             if (item.isCanceled) {
                                 binding.tvImageSendingStatus.text = "Canceled"
+                                binding.outgoingImageLayout.setBackgroundColor(resources.getColor(R.color.ok_thanks_gray))
                             }
                         }
                     }
@@ -184,7 +185,7 @@ class ThreadAdapter(
                     is ThreadSent -> setupThreadSuccess(itemView, item.delivered)
                     is ThreadSending -> setupThreadSending(itemView)
                     is ThreadIncomingProgress -> setupThreadIncomingProgress(itemView, item.numPartsReceived, null)
-                    is ThreadOutgoingProgress -> setupThreadOutgoingProgress(itemView, item.numPartsSent, item.numPartsTotal, item.id.toLong())
+                    is ThreadOutgoingProgress -> setupThreadOutgoingProgress(itemView, item.numPartsSent, item.numPartsTotal, item.isCanceled, item.id.toLong())
                     is Message -> setupView(holder, itemView, item, isSecure)
                     is ThreadSecureHeader -> return@bindView
                 }
@@ -673,13 +674,16 @@ class ThreadAdapter(
         }
     }
 
-    private fun setupThreadOutgoingProgress(view: View, messagesSent: Int, total: Int, id: Long) {
+    private fun setupThreadOutgoingProgress(view: View, messagesSent: Int, total: Int, isCanceled: Boolean, id: Long) {
         ItemThreadOutgoingBinding.bind(view).apply {
             progressWheel.show()
             tvImageSendingLabel.text = "Sending..."
             tvImageSendingStatus.text = "$messagesSent messages of $total"
             buttonCancel.setOnClickListener {
                 cancelSendingJob(id)
+            }
+            if (isCanceled) {
+                outgoingImageLayout.setBackgroundColor(resources.getColor(R.color.ok_thanks_gray))
             }
         }
     }

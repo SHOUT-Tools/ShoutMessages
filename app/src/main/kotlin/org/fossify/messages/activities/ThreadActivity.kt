@@ -436,7 +436,7 @@ class ThreadActivity : SimpleActivity() {
             findItem(R.id.manage_people).isVisible = !isSpecialNumber() && !isRecycleBin
             findItem(R.id.mark_as_unread).isVisible = threadItems.isNotEmpty() && !isRecycleBin
 
-            // allow saving number in cases when we don't have it stored yet and it is a casual readable number
+            // allow saving number in cases when we don't have it stored yet, and it is a casual readable number
             findItem(R.id.add_number_to_contact).isVisible =
                 participants.size == 1 && participants.first().name == firstPhoneNumber && firstPhoneNumber.any {
                     it.isDigit()
@@ -822,9 +822,9 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun handleItemClick(any: Any) {
-        when {
-            any is Message && any.isScheduled -> showScheduledMessageInfo(any)
-            any is ThreadError -> {
+        when (any) {
+            is Message if any.isScheduled -> showScheduledMessageInfo(any)
+            is ThreadError -> {
                 binding.messageHolder.threadTypeMessage.setText(any.messageText)
                 messageToResend = any.messageId
             }
