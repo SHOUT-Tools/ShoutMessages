@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.outgoingShoutSendingJobsDb
 import org.fossify.messages.extensions.outgoingShoutUtils
+import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutAttachmentsDb
 import org.fossify.messages.extensions.shoutBuffersDb
@@ -30,6 +31,7 @@ import tools.shout.mobile.models.ShoutAttachment
 import tools.shout.mobile.models.ShoutSessionId
 import tools.shout.mobile.utils.sending.OutgoingShoutUtils
 import tools.shout.mobile.utils.codec.TransportEncodingUtils
+import tools.shout.mobile.utils.phone.StandardizedPhoneNumberUtils
 import tools.shout.mobile.utils.sending.ShoutAttachmentId
 
 class ThreadActivityViewModel: ViewModel() {
@@ -45,6 +47,7 @@ class ThreadActivityViewModel: ViewModel() {
     lateinit var shoutSendingUtils: OutgoingShoutUtils
     lateinit var shoutAttachmentsDb: ShoutAttachmentsDao
     lateinit var shoutSendingJobsDb: ShoutSendingJobsDao
+    lateinit var phoneNumberUtils: StandardizedPhoneNumberUtils
 
     private val _messages = MutableStateFlow<List<Message>>(emptyList())
     val messages: StateFlow<List<Message>> = _messages.asStateFlow()
@@ -69,11 +72,13 @@ class ThreadActivityViewModel: ViewModel() {
     val incomingProgressBarStates = MutableStateFlow<List<IncomingBarState>?>(emptyList())
     val outgoingProgressBarState = MutableStateFlow<List<OutgoingBarState>?>(emptyList())
 
-    var phoneNumber: String? = null
+    var address: String? = null
 
     lateinit var name: String
 
-    fun setup(phoneNumber: String, nameOfChatPartner: String?, isShoutEnabled: Boolean, context: Context) {
+    fun setup(phoneNumber: String?, nameOfChatPartner: String?, isShoutEnabled: Boolean, context: Context) {
+
+        phoneNumberUtils = context.phoneNumberUtils
 
         if (isShoutEnabled) {
             shoutSessionsDb = context.sessionsDb
@@ -86,10 +91,15 @@ class ThreadActivityViewModel: ViewModel() {
             partsDb = context.shoutMessageSegmentsDb
         }
 
-        this@ThreadActivityViewModel.phoneNumber = phoneNumber
+        phoneNumber?.also {
+            this.address = phoneNumberUtils.standardizeIntoE164(phoneNumber)
+        }
+
         nameOfChatPartner?.also {
             name = it
         }
+
+        if (phoneNumber == null) { return }
 
         viewModelScope.launch(Dispatchers.IO) {
 
@@ -113,10 +123,10 @@ class ThreadActivityViewModel: ViewModel() {
     }
 
     private suspend fun observeIncomingBuffers() {
-        require(phoneNumber != null) { "Need phone number to observe incoming sequences" }
+        require(address != null) { "Need phone number to observe incoming sequences" }
 
-        phoneNumber?.also {
-            buffersDb.watchDataBuffers(phoneNumber!!).collect { latestDataBuffers ->
+        address?.also {
+            buffersDb.watchDataBuffers(address!!).collect { latestDataBuffers ->
 
                 val incomingSmsUiStates = latestDataBuffers.map { buffer ->
 
@@ -132,9 +142,9 @@ class ThreadActivityViewModel: ViewModel() {
     }
 
     private suspend fun observeOutgoingJobs() {
-        require(phoneNumber != null) { "Need phone number to observe incoming sequences" }
+        require(address != null) { "Need phone number to observe incoming sequences" }
 
-        phoneNumber?.also {
+        address?.also {
             shoutSendingJobsDb.watchOutgoingJobs(it).collect { latestOutgoingJobs ->
 
                 val outgoingSmsUiState = latestOutgoingJobs.map { job ->

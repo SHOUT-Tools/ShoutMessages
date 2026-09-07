@@ -277,9 +277,6 @@ class ThreadActivity : SimpleActivity() {
     private val isSecureChat: Boolean
         get() = getIsSecureFromExtras()
 
-    private val e164PhoneNumber: String
-        get() = getSafePhoneNumberFromIntent()
-
     private val nameOfChatPartner: String
         get() = getThreadTitleFromExtra()
 
@@ -326,7 +323,7 @@ class ThreadActivity : SimpleActivity() {
             return
         }
 
-        viewModel.setup(e164PhoneNumber, nameOfChatPartner, isSecureChat, applicationContext)
+        viewModel.setup(getSafePhoneNumberFromIntent(), nameOfChatPartner, isSecureChat, applicationContext)
 
         if (isSecureChat) {
             observeShoutData()
@@ -1965,17 +1962,9 @@ class ThreadActivity : SimpleActivity() {
         updateMessageType()
     }
 
-    private fun getSafePhoneNumberFromIntent(): E164PhoneNumber {
-        val rawPhone = intent.getStringExtra(EXTRA_PHONE_NUMBER) ?: viewModel.phoneNumber
-        if (rawPhone == null) {
-            intent.getStringExtra(THREAD_NUMBER)?.also {
-                return phoneNumberUtils.standardizeIntoE164(it)
-            }
-        }
-        else {
-            return phoneNumberUtils.standardizeIntoE164(rawPhone)
-        }
-        throw Exception("Could not get phone number")
+    private fun getSafePhoneNumberFromIntent(): E164PhoneNumber? {
+        val rawPhone = intent.getStringExtra(EXTRA_PHONE_NUMBER) ?: return null
+        return phoneNumberUtils.standardizeIntoE164(rawPhone)
     }
 
     private fun getPhoneNumbersFromIntent(): ArrayList<String> {
@@ -2438,7 +2427,7 @@ class ThreadActivity : SimpleActivity() {
     // region SEGUE TO SECURE CHAT
 
     private fun launchSecureChat() {
-        val safePhoneNumber = getSafePhoneNumberFromIntent()
+        val safePhoneNumber = getSafePhoneNumberFromIntent() ?: throw Exception("Could not get phone number for starting a secure chat")
 
         lifecycleScope.launch(Dispatchers.IO) {
             val preexistingSession = sessionsDb.getShoutSessionWithPhoneNumber(safePhoneNumber)
