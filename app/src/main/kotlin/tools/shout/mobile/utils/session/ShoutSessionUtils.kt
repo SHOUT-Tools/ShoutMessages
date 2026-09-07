@@ -30,11 +30,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.outgoingHandshakeUtils
+import org.fossify.messages.extensions.shoutsDB
 import tools.shout.mobile.handshake.ShoutKeystore
 import tools.shout.mobile.utils.misc.Timestamp
 
 class ShoutSessionUtils(val context: Context) {
     val sessionsDb = context.sessionsDb
+    val shoutsDb = context.shoutsDB
     val loggingUtils = context.loggingUtils
     val phoneNumberUtils = context.phoneNumberUtils
 
@@ -197,6 +199,8 @@ class ShoutSessionUtils(val context: Context) {
 
     suspend fun deleteSession(sessionId: ShoutSessionId) {
         withContext(Dispatchers.IO) {
+            val sessionToDelete = sessionsDb.getShoutSession(sessionId) ?: return@withContext
+            shoutsDb.deleteShoutsFromPhoneNumber(sessionToDelete.phoneNumber)
             sessionsDb.deleteShoutSession(sessionId)
         }
     }
