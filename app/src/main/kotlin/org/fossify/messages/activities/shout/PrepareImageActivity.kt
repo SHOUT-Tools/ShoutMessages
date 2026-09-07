@@ -239,7 +239,7 @@ class PrepareImageActivity : SimpleActivity() {
     }
 
     private fun launchInfoExplainer() {
-        AlertDialog.Builder(applicationContext)
+        AlertDialog.Builder(this)
             .setTitle(R.string.about_message_delivery_headline)
             .setMessage(R.string.about_message_delivery)
             .setPositiveButton(R.string.ok) { dialog, _ ->

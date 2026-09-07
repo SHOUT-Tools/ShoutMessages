@@ -6,7 +6,7 @@
     android:layout_width="295dp"
     android:layout_height="64dp"
     android:clipToOutline="true"
-    android:layout_marginStart="9.09dp"
+    android:layout_marginVertical="9dp"
     android:background="@drawable/bubble_incoming"
     tools:theme="@style/Theme.Material3.DayNight"> <!-- Root theme placement -->
 

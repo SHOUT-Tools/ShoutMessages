@@ -72,15 +72,16 @@ class ThreadActivityViewModel: ViewModel() {
     val incomingProgressBarStates = MutableStateFlow<List<IncomingBarState>?>(emptyList())
     val outgoingProgressBarState = MutableStateFlow<List<OutgoingBarState>?>(emptyList())
 
-    var address: String? = null
+    var rawAddress: String? = null
+    var e164address: String? = null
 
     lateinit var name: String
 
-    fun setup(phoneNumber: String?, nameOfChatPartner: String?, isShoutEnabled: Boolean, context: Context) {
+    fun setup(rawAddress: String?, nameOfChatPartner: String?, isSecureChat: Boolean, context: Context) {
 
         phoneNumberUtils = context.phoneNumberUtils
 
-        if (isShoutEnabled) {
+        if (isSecureChat) {
             shoutSessionsDb = context.sessionsDb
             shoutsDb = context.shoutsDB
             shoutSendingUtils = context.outgoingShoutUtils
@@ -91,24 +92,24 @@ class ThreadActivityViewModel: ViewModel() {
             partsDb = context.shoutMessageSegmentsDb
         }
 
-        phoneNumber?.also {
-            this.address = phoneNumberUtils.standardizeIntoE164(phoneNumber)
+        rawAddress?.also {
+            this.e164address = phoneNumberUtils.standardizeIntoE164(it)
         }
 
         nameOfChatPartner?.also {
             name = it
         }
 
-        if (phoneNumber == null) { return }
+        if (this.e164address == null) { return }
 
         viewModelScope.launch(Dispatchers.IO) {
 
-            if (isShoutEnabled) {
-                val session = shoutSessionsDb.getShoutSessionWithPhoneNumber(phoneNumber) ?: throw Error("Couldn't retrieve Shout session for $phoneNumber")
+            if (isSecureChat) {
+                val session = shoutSessionsDb.getShoutSessionWithPhoneNumber(e164address!!) ?: throw Error("Couldn't retrieve Shout session for $e164address")
                 sessionId = session.id
 
                 launch {
-                    observeShouts(phoneNumber)
+                    observeShouts(e164address!!)
                 }
 
                 launch {
@@ -123,10 +124,10 @@ class ThreadActivityViewModel: ViewModel() {
     }
 
     private suspend fun observeIncomingBuffers() {
-        require(address != null) { "Need phone number to observe incoming sequences" }
+        require(e164address != null) { "Need phone number to observe incoming sequences" }
 
-        address?.also {
-            buffersDb.watchDataBuffers(address!!).collect { latestDataBuffers ->
+        e164address?.also {
+            buffersDb.watchDataBuffers(e164address!!).collect { latestDataBuffers ->
 
                 val incomingSmsUiStates = latestDataBuffers.map { buffer ->
 
@@ -142,9 +143,9 @@ class ThreadActivityViewModel: ViewModel() {
     }
 
     private suspend fun observeOutgoingJobs() {
-        require(address != null) { "Need phone number to observe incoming sequences" }
+        require(e164address != null) { "Need phone number to observe incoming sequences" }
 
-        address?.also {
+        e164address?.also {
             shoutSendingJobsDb.watchOutgoingJobs(it).collect { latestOutgoingJobs ->
 
                 val outgoingSmsUiState = latestOutgoingJobs.map { job ->

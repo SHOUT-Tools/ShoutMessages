@@ -209,14 +209,11 @@ import java.io.InputStream
 import java.io.OutputStream
 import kotlin.getValue
 import tools.shout.mobile.Constants
-import tools.shout.mobile.Constants.EXTRA_IMAGE_BYTES
 import tools.shout.mobile.Constants.EXTRA_IS_SECURE
 import tools.shout.mobile.Constants.EXTRA_ORIGINAL_IMAGE_URI
 import tools.shout.mobile.Constants.EXTRA_SESSION_ID
-import tools.shout.mobile.Constants.EXTRA_MIME_TYPE
 import tools.shout.mobile.Constants.EXTRA_SHOUT_ATTACHMENT_ID
 import tools.shout.mobile.handshake.HandshakeEvent
-import tools.shout.mobile.models.ShoutAttachment
 import tools.shout.mobile.models.ShoutSession
 import tools.shout.mobile.models.ShoutSessionId
 import tools.shout.mobile.utils.phone.E164PhoneNumber
@@ -323,7 +320,11 @@ class ThreadActivity : SimpleActivity() {
             return
         }
 
-        viewModel.setup(getSafePhoneNumberFromIntent(), nameOfChatPartner, isSecureChat, applicationContext)
+        viewModel.setup(
+            rawAddress=getBasicPhoneNumberFromIntent(),
+            nameOfChatPartner=nameOfChatPartner,
+            isSecureChat = isSecureChat,
+            context = applicationContext)
 
         if (isSecureChat) {
             observeShoutData()
@@ -1962,8 +1963,12 @@ class ThreadActivity : SimpleActivity() {
         updateMessageType()
     }
 
+    private fun getBasicPhoneNumberFromIntent(): String? {
+        return intent.getStringExtra(EXTRA_PHONE_NUMBER)
+    }
+
     private fun getSafePhoneNumberFromIntent(): E164PhoneNumber? {
-        val rawPhone = intent.getStringExtra(EXTRA_PHONE_NUMBER) ?: return null
+        val rawPhone = getBasicPhoneNumberFromIntent() ?: return null
         return phoneNumberUtils.standardizeIntoE164(rawPhone)
     }
 
