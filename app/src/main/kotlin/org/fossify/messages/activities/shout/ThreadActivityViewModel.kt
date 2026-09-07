@@ -69,7 +69,7 @@ class ThreadActivityViewModel: ViewModel() {
     val incomingProgressBarStates = MutableStateFlow<List<IncomingBarState>?>(emptyList())
     val outgoingProgressBarState = MutableStateFlow<List<OutgoingBarState>?>(emptyList())
 
-    var address: String? = null
+    var phoneNumber: String? = null
 
     lateinit var name: String
 
@@ -86,7 +86,7 @@ class ThreadActivityViewModel: ViewModel() {
             partsDb = context.shoutMessageSegmentsDb
         }
 
-        address = phoneNumber
+        this@ThreadActivityViewModel.phoneNumber = phoneNumber
         nameOfChatPartner?.also {
             name = it
         }
@@ -113,10 +113,10 @@ class ThreadActivityViewModel: ViewModel() {
     }
 
     private suspend fun observeIncomingBuffers() {
-        require(address != null) { "Need phone number to observe incoming sequences" }
+        require(phoneNumber != null) { "Need phone number to observe incoming sequences" }
 
-        address?.also {
-            buffersDb.watchDataBuffers(address!!).collect { latestDataBuffers ->
+        phoneNumber?.also {
+            buffersDb.watchDataBuffers(phoneNumber!!).collect { latestDataBuffers ->
 
                 val incomingSmsUiStates = latestDataBuffers.map { buffer ->
 
@@ -132,9 +132,9 @@ class ThreadActivityViewModel: ViewModel() {
     }
 
     private suspend fun observeOutgoingJobs() {
-        require(address != null) { "Need phone number to observe incoming sequences" }
+        require(phoneNumber != null) { "Need phone number to observe incoming sequences" }
 
-        address?.also {
+        phoneNumber?.also {
             shoutSendingJobsDb.watchOutgoingJobs(it).collect { latestOutgoingJobs ->
 
                 val outgoingSmsUiState = latestOutgoingJobs.map { job ->

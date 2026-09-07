@@ -516,7 +516,8 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun getThreadTitleFromExtra(): String {
-        return intent.getStringExtra(THREAD_TITLE) ?: getSafePhoneNumberFromIntent()
+        val title = intent.getStringExtra(THREAD_TITLE) ?: getSafePhoneNumberFromIntent()
+        return title ?: "Unknown chat"
     }
 
     private fun getSecureAwareTitleFromBaseTitle(baseTitle: String, isSecure: Boolean): String? {
@@ -1965,11 +1966,16 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun getSafePhoneNumberFromIntent(): E164PhoneNumber {
-        val rawPhone = intent.getStringExtra(EXTRA_PHONE_NUMBER) ?: intent.getStringExtra(THREAD_NUMBER)
-
-        require(rawPhone != null) { "Could not find phone number for thread." }
-
-        return phoneNumberUtils.standardizeIntoE164(rawPhone)
+        val rawPhone = intent.getStringExtra(EXTRA_PHONE_NUMBER) ?: viewModel.phoneNumber
+        if (rawPhone == null) {
+            intent.getStringExtra(THREAD_NUMBER)?.also {
+                return phoneNumberUtils.standardizeIntoE164(it)
+            }
+        }
+        else {
+            return phoneNumberUtils.standardizeIntoE164(rawPhone)
+        }
+        throw Exception("Could not get phone number")
     }
 
     private fun getPhoneNumbersFromIntent(): ArrayList<String> {
@@ -2453,6 +2459,7 @@ class ThreadActivity : SimpleActivity() {
 
         val newIntent = Intent(this, NewHandshakeActivity::class.java).apply {
             putExtra(EXTRA_PHONE_NUMBER, phoneNumber)
+            putExtra(THREAD_NUMBER, phoneNumber)
             putExtra(EXTRA_SESSION_ID, sessionId)
             putExtra(THREAD_TITLE, name)
         }
