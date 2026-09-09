@@ -70,6 +70,13 @@ fun RatchetState.close() {
     this.remoteEphemeralPublicKey?.bytes?.fill(0)
 }
 
+/**
+ * Ratchets
+ *
+ * Wraps the Operator library, allowing the user to start and stop ratchets.
+ *
+ */
+
 class Ratchets(
     private val context: Context,
     private val address: String,

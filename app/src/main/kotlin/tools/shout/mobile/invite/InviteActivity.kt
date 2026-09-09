@@ -4,6 +4,9 @@ import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.os.Bundle
 import android.provider.Telephony.Threads
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.viewbinding.ViewBinding
 import org.fossify.commons.extensions.beVisibleIf
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.commons.helpers.NavigationIcon
@@ -28,6 +31,7 @@ class InviteActivity : SimpleActivity() {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
         setupToolbar(binding.inviteToolbar, NavigationIcon.Arrow)
+        temporaryFixForEdges(binding)
 
         updateMaterialActivityViews(
             mainCoordinatorLayout = binding.inviteCoordinator,
@@ -107,4 +111,18 @@ class InviteActivity : SimpleActivity() {
         }
         finish()
     }
+
+    private fun temporaryFixForEdges(binding: ViewBinding) {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(
+                systemBars.left,
+                systemBars.top,
+                systemBars.right,
+                systemBars.bottom
+            )
+            insets
+        }
+    }
+
 }

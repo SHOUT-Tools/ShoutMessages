@@ -102,6 +102,7 @@ import org.fossify.messages.interfaces.ShoutSendingJobsDao
 import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.handshake.ShoutKeystore
 import tools.shout.mobile.models.ThreadId
+import tools.shout.mobile.ratchets.RatchetsStatesDao
 import tools.shout.mobile.services.content.handlers.ChatMessageUtils
 import tools.shout.mobile.services.content.handlers.IncomingHandshakeMessagesUtils
 import tools.shout.mobile.services.encryption.SecureStorageUtils
@@ -153,6 +154,9 @@ val Context.messagesDB: MessagesDao
 
 val Context.shoutsDB: ShoutsDao
     get() = getMessagesDB().ShoutsDao()
+
+val Context.ratchetsDb: RatchetsStatesDao
+    get() = getMessagesDB().RatchetsStatesDao()
 
 val Context.shoutMessageSegmentsDb: ShoutMessageSegmentsDao
     get() = getMessagesDB().ShoutMessageSegmentsDao()
@@ -1035,6 +1039,7 @@ fun Context.deleteAnySecureChatData(conversation: Conversation) {
                     sessionsDb.getShoutSessionWithPhoneNumber(safePhoneNumber)?.also { session ->
                         sessionsDb.deleteShoutSessionWithPhoneNumber(safePhoneNumber)
                         shoutsDB.deleteShoutsFromPhoneNumber(safePhoneNumber)
+                        ratchetsDb.delete(safePhoneNumber)
                         ShoutKeystore.clear(dbContext, safePhoneNumber)
                     }
                 }

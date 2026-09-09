@@ -343,7 +343,6 @@ class NewHandshakeViewModel: ViewModel() {
                 observeSession(it)
             }
         }
-
     }
 
     fun updateSessionWithVerification() {
@@ -356,7 +355,6 @@ class NewHandshakeViewModel: ViewModel() {
                 }
             }
         }
-
     }
 
     fun updateSessionAsHasShout() {
