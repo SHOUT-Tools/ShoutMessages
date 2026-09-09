@@ -5,6 +5,7 @@ import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
+import android.provider.Telephony.Threads
 import android.view.Menu
 import android.view.View
 import android.widget.Toast
@@ -25,6 +26,7 @@ import kotlinx.coroutines.launch
 import org.fossify.commons.extensions.hideKeyboard
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.commons.helpers.NavigationIcon
+import org.fossify.commons.models.SimpleContact
 import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.activities.ThreadActivity
@@ -49,6 +51,7 @@ import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import tools.shout.mobile.Constants.EXTRA_IS_SECURE
+import tools.shout.mobile.invite.BottomSheetInvite
 import kotlin.getValue
 
 
@@ -342,6 +345,31 @@ class NewHandshakeActivity : SimpleActivity() {
     }
 
     fun back() {
+        finish()
+    }
+
+    private fun showInviteDialog(contact: SimpleContact) {
+        val bottomSheet = BottomSheetInvite()
+        bottomSheet.contactName = contact.name
+        bottomSheet.inviteHandler = { message ->
+            val phoneNumber = contact.phoneNumbers.firstOrNull()?.normalizedNumber
+            if (phoneNumber != null) {
+                launchThreadWithInvite(phoneNumber, contact.name, message)
+            }
+        }
+        bottomSheet.show(supportFragmentManager, "InviteBottomSheet")
+    }
+
+    private fun launchThreadWithInvite(phoneNumber: String, name: String, message: String) {
+        val threadId = Threads.getOrCreateThreadId(this, phoneNumber)
+        Intent(this, ThreadActivity::class.java).apply {
+            putExtra(THREAD_ID, threadId)
+            putExtra(THREAD_TITLE, name)
+            putExtra(THREAD_NUMBER, phoneNumber)
+            putExtra(EXTRA_PHONE_NUMBER, phoneNumber)
+            putExtra(THREAD_TEXT, message)
+            startActivity(this)
+        }
         finish()
     }
 

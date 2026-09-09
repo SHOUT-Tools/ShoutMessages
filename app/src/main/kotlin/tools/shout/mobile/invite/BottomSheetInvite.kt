@@ -44,4 +44,5 @@ class BottomSheetInvite : BottomSheetDialogFragment() {
         super.onDestroyView()
         _binding = null
     }
+
 }
