@@ -48,7 +48,6 @@ import kotlin.math.ceil
 
 typealias HandshakeButtonAction = (Context) -> Unit
 
-
 data class HandshakeUiState (
     var headline: String? = null,
     var blurb: String? = null,
@@ -56,7 +55,7 @@ data class HandshakeUiState (
     var primaryButtonIsVisible: Boolean = true,
     var secondaryButtonIsVisible: Boolean = false,
     var verificationCodeIsVisible: Boolean = false,
-    var primaryButtonAction:HandshakeButtonAction? = null,
+    var primaryButtonAction: HandshakeButtonAction? = null,
     var secondaryButtonAction: HandshakeButtonAction? = null,
     var primaryButtonLabel: String? = null,
     var secondaryButtonLabel: String? = null,
@@ -130,12 +129,24 @@ class NewHandshakeViewModel: ViewModel() {
         onClickMismatch()
     }
 
+    val buttonSendNewInviteAction: HandshakeButtonAction = { context: Context ->
+        resetSession()
+    }
+
+    val buttonGivingUpBecauseOfMismatchAction: HandshakeButtonAction = { context: Context ->
+        deleteSession {
+            (context as Activity).finish()
+        }
+    }
+
     val buttonShareLinkAction: HandshakeButtonAction = { context: Context ->
         showShareLink((context))
     }
 
     val buttonBackAction: HandshakeButtonAction = { context: Context ->
-        (context as Activity).finish()
+        deleteSession {
+            (context as Activity).finish()
+        }
     }
 
     private fun onClickTheyMatch(context: Context) {
@@ -325,6 +336,16 @@ class NewHandshakeViewModel: ViewModel() {
         outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent, isInvitingParty!!)
     }
 
+    fun resetSession() {
+        viewModelScope.launch(Dispatchers.IO) {
+            clearSessionObserverJob()
+            sessionUtils?.establishWithContact(true, phoneNumber!!)?.also {
+                observeSession(it)
+            }
+        }
+
+    }
+
     fun updateSessionWithVerification() {
         require(sessionId != null) { "Could not find session ID to update verification state"}
 
@@ -461,8 +482,8 @@ class NewHandshakeViewModel: ViewModel() {
             ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY_STALE -> buttonAcceptingAction
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY -> null
             ShoutSession.SessionState.NEEDS_VERIFICATION -> buttonVerifyingAction
+            ShoutSession.SessionState.FAILED_VERIFICATION -> buttonSendNewInviteAction
             ShoutSession.SessionState.VERIFIED -> null
-            ShoutSession.SessionState.FAILED_VERIFICATION -> null // Set for now in Activity because of the need to go back()
         }
     }
 
@@ -470,6 +491,7 @@ class NewHandshakeViewModel: ViewModel() {
         return when(state) {
             ShoutSession.SessionState.NEEDS_VERIFICATION -> buttonMismatchAction
             ShoutSession.SessionState.INVITER_NEEDS_TO_CONFIRM_INVITEE_HAS_SECURE_MESSAGING -> buttonShareLinkAction
+            ShoutSession.SessionState.FAILED_VERIFICATION -> buttonGivingUpBecauseOfMismatchAction
             else -> buttonBackAction
         }
     }
@@ -480,6 +502,7 @@ class NewHandshakeViewModel: ViewModel() {
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> "Send invitation"
             ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> "Accept invitation"
             ShoutSession.SessionState.NEEDS_VERIFICATION -> "They match"
+            ShoutSession.SessionState.FAILED_VERIFICATION -> "Send new invite"
             else -> null
         }
     }
@@ -488,6 +511,7 @@ class NewHandshakeViewModel: ViewModel() {
         return when(state) {
             ShoutSession.SessionState.INVITER_NEEDS_TO_CONFIRM_INVITEE_HAS_SECURE_MESSAGING -> "No, share link"
             ShoutSession.SessionState.NEEDS_VERIFICATION -> "They don't match"
+            ShoutSession.SessionState.FAILED_VERIFICATION -> "Delete session"
             else -> "Back"
         }
     }
@@ -529,6 +553,10 @@ class NewHandshakeViewModel: ViewModel() {
                 }
             }
         }
+    }
+
+    private fun clearSessionObserverJob() {
+        sessionObserverJob?.cancel()
     }
 
     private fun handleFailureOfMessageToSend(session: ShoutSession) {

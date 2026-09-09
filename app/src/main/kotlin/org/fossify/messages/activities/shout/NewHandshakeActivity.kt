@@ -215,27 +215,10 @@ class NewHandshakeActivity : SimpleActivity() {
                 }
 
                 if (hasFailedVerification) {
-                    setupFailedVerificationUI()
+                    primaryButton.visibility = View.VISIBLE
+                    secondaryButton.visibility = View.VISIBLE
                 }
 
-                secondaryButton.setOnClickListener {
-                    viewModel.deleteSession {
-                        back()
-                    }
-                }
-            }
-        }
-    }
-
-    private fun setupFailedVerificationUI() {
-        binding.apply {
-            newShoutSessionToolbar.visibility = View.INVISIBLE
-//            textViewMoneyWarning.visibility = View.INVISIBLE
-            primaryButton.text = "Okay"
-            primaryButton.setOnClickListener {
-                viewModel.deleteSession {
-                    back()
-                }
             }
         }
     }
