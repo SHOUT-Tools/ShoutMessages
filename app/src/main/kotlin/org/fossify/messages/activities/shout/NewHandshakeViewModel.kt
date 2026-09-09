@@ -11,8 +11,10 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -72,6 +74,9 @@ const val STALE_ACCEPTANCE_SECONDS = 15
 class NewHandshakeViewModel: ViewModel() {
     private var _uiState: MutableStateFlow<HandshakeUiState> = MutableStateFlow(getLoadingUIState())
     val uiState: StateFlow<HandshakeUiState> = _uiState.asStateFlow()
+
+    private val _closeScreenEvent = MutableSharedFlow<Unit>()
+    val closeScreenEvent = _closeScreenEvent.asSharedFlow()
 
     val ratchetHasInitialized: MutableLiveData<Boolean> = MutableLiveData(false)
 
@@ -135,7 +140,7 @@ class NewHandshakeViewModel: ViewModel() {
 
     val buttonGivingUpBecauseOfMismatchAction: HandshakeButtonAction = { context: Context ->
         deleteSession {
-            (context as Activity).finish()
+            emitCloseScreenEvent()
         }
     }
 
@@ -145,7 +150,7 @@ class NewHandshakeViewModel: ViewModel() {
 
     val buttonBackAction: HandshakeButtonAction = { context: Context ->
         deleteSession {
-            (context as Activity).finish()
+            emitCloseScreenEvent()
         }
     }
 
@@ -576,6 +581,12 @@ class NewHandshakeViewModel: ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             sessionUtils?.deleteSession(sessionId!!)
             callback.invoke()
+        }
+    }
+
+    private fun emitCloseScreenEvent() {
+        viewModelScope.launch {
+            _closeScreenEvent.emit(Unit)
         }
     }
 

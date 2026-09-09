@@ -93,6 +93,12 @@ class NewHandshakeActivity : SimpleActivity() {
             }
         })
 
+        lifecycleScope.launch {
+            viewModel.closeScreenEvent.collect {
+                finish()
+            }
+        }
+
         val verificationCodeObserver = Observer<String?> { newVerificationCode ->
             newVerificationCode?.also {
                 showVerificationCode(newVerificationCode)
