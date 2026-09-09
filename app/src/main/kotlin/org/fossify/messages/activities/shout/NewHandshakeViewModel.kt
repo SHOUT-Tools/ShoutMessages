@@ -141,8 +141,6 @@ class NewHandshakeViewModel: ViewModel() {
         context.startActivity(Intent(context, InviteActivity::class.java))
     }
 
-
-
     val appropriateTimeDelay: Long
         get() {
             val seconds = if (isInvitingParty!!) {

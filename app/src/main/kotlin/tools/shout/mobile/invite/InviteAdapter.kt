@@ -21,7 +21,11 @@ class InviteAdapter(
     recyclerView: MyRecyclerView,
     private val onShareLinkClick: () -> Unit,
     private val onContactClick: (SimpleContact) -> Unit
-) : MyRecyclerViewAdapter(activity, recyclerView, { }) {
+) : MyRecyclerViewAdapter(activity, recyclerView, { item ->
+    if (item is SimpleContact) {
+        onContactClick(item)
+    }
+}) {
 
     private val ITEM_SHARE_LINK = 1
     private val ITEM_CONTACT = 2
@@ -60,10 +64,9 @@ class InviteAdapter(
             holder.itemView.setOnClickListener { onShareLinkClick() }
         } else {
             val contact = contacts[position - 1]
-            holder.bindView(contact, allowSingleClick = true, allowLongClick = false) { _, _ ->
-                onContactClick(contact)
+            holder.bindView(contact, allowSingleClick = true, allowLongClick = false) { itemView, _ ->
+                setupContactView(itemView, contact)
             }
-            setupContactView(holder.itemView, contact)
         }
     }
 

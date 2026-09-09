@@ -1,8 +1,9 @@
 package tools.shout.mobile.invite
 
 import android.content.Intent
+import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.os.Bundle
-import androidx.core.net.toUri
+import android.provider.Telephony.Threads
 import org.fossify.commons.extensions.beVisibleIf
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.commons.helpers.NavigationIcon
@@ -10,14 +11,13 @@ import org.fossify.commons.helpers.PERMISSION_READ_CONTACTS
 import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.models.SimpleContact
 import org.fossify.messages.activities.SimpleActivity
+import org.fossify.messages.activities.ThreadActivity
 import org.fossify.messages.databinding.ActivityInviteBinding
+import org.fossify.messages.helpers.THREAD_ID
+import org.fossify.messages.helpers.THREAD_NUMBER
+import org.fossify.messages.helpers.THREAD_TEXT
+import org.fossify.messages.helpers.THREAD_TITLE
 import tools.shout.mobile.Constants
-
-// TODO: Add "share link" to the top.
-// TODO: Add share flow from options menu
-// TODO: Add share flow from "they don't have Shout" button
-// TODO: Copy and paste link
-// TODO: Universal sharing box.
 
 class InviteActivity : SimpleActivity() {
     private val binding by viewBinding(ActivityInviteBinding::inflate)
@@ -65,7 +65,7 @@ class InviteActivity : SimpleActivity() {
 
         val currAdapter = binding.contactsList.adapter
         if (currAdapter == null) {
-            InviteAdapter(this, contacts, binding.contactsList, ::shareLink) { contact ->
+            InviteAdapter(this, contacts, binding.contactsList, ::showShareLink) { contact ->
                 showInviteDialog(contact)
             }.apply {
                 binding.contactsList.adapter = this
@@ -75,30 +75,36 @@ class InviteActivity : SimpleActivity() {
         }
     }
 
-    private fun shareLink() {
+    private fun showShareLink() {
         val shareIntent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_TEXT, "Join me on Shout Messages! ${Constants.WEBSITE_URL}")
         }
-        startActivity(Intent.createChooser(shareIntent, "Share Shout via"))
+        startActivity(Intent.createChooser(shareIntent, "Share Shout Messages via"))
     }
 
     private fun showInviteDialog(contact: SimpleContact) {
         val bottomSheet = BottomSheetInvite()
-        bottomSheet.inviteHandler = {
+        bottomSheet.contactName = contact.name
+        bottomSheet.inviteHandler = { message ->
             val phoneNumber = contact.phoneNumbers.firstOrNull()?.normalizedNumber
             if (phoneNumber != null) {
-                sendInviteSms(phoneNumber)
+                launchThreadWithInvite(phoneNumber, contact.name, message)
             }
         }
         bottomSheet.show(supportFragmentManager, "InviteBottomSheet")
     }
 
-    private fun sendInviteSms(phoneNumber: String) {
-        val inviteIntent = Intent(Intent.ACTION_SENDTO).apply {
-            data = "smsto:$phoneNumber".toUri()
-            putExtra("sms_body", "Let's chat securely on Shout Messages. Download it here: ${Constants.WEBSITE_URL}")
+    private fun launchThreadWithInvite(phoneNumber: String, name: String, message: String) {
+        val threadId = Threads.getOrCreateThreadId(this, phoneNumber)
+        Intent(this, ThreadActivity::class.java).apply {
+            putExtra(THREAD_ID, threadId)
+            putExtra(THREAD_TITLE, name)
+            putExtra(THREAD_NUMBER, phoneNumber)
+            putExtra(EXTRA_PHONE_NUMBER, phoneNumber)
+            putExtra(THREAD_TEXT, message)
+            startActivity(this)
         }
-        startActivity(inviteIntent)
+        finish()
     }
 }

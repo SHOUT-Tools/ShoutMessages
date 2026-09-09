@@ -325,7 +325,6 @@ class NewConversationActivity : SimpleActivity() {
 
         val numbers = phoneNumber.split(";").toSet()
         val number = if (numbers.size == 1) phoneNumber else Gson().toJson(numbers)
-
         launchChatActivity(number, name, null)
 
     }

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/invite_bottom_sheet"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -14,26 +15,47 @@
         android:id="@+id/invite_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Invite Friend?"
+        android:layout_gravity="center"
+        android:text="Invite Friend"
         android:textColor="#1C1B1B"
-        android:textSize="20sp"
-        android:textStyle="bold" />
+        android:textSize="20sp" />
 
     <TextView
-        android:id="@+id/invite_description"
+        android:id="@+id/invite_subheadline"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
-        android:text="Send an invitation to chat securely on Shout Messages."
-        android:textColor="#1C1B1B" />
+        android:layout_marginTop="16dp"
+        android:gravity="start"
+        android:textColor="#1C1B1B"
+        android:textSize="16sp"
+        tools:text="Do you want to invite John Doe to join you on Shout Messages?" />
+
+    <org.fossify.commons.views.MyEditText
+        android:id="@+id/invite_message"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bubble_typing"
+        android:padding="12dp"
+        android:textColor="@color/text_color_black"
+        tools:text="Let's chat on Shout Messages. https://shout.tools" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/button_invite"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="32dp"
-        android:text="Send Invite"
+        android:text="Invite via Standard SMS"
         android:textColor="@color/white"
         app:backgroundTint="@color/ok_thanks_primary" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/button_cancel"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Not now"
+        android:textColor="@color/ok_thanks_primary" />
 
 </LinearLayout>
