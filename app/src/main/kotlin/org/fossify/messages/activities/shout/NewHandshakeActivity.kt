@@ -1,5 +1,6 @@
 package org.fossify.messages.activities.shout
 
+import android.content.Context
 import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.graphics.Color
@@ -50,6 +51,7 @@ import tools.shout.mobile.handshake.HandshakeEvent
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
+import tools.shout.mobile.Constants
 import tools.shout.mobile.Constants.EXTRA_IS_SECURE
 import tools.shout.mobile.invite.BottomSheetInvite
 import kotlin.getValue
@@ -96,6 +98,12 @@ class NewHandshakeActivity : SimpleActivity() {
         lifecycleScope.launch {
             viewModel.closeScreenEvent.collect {
                 finish()
+            }
+        }
+
+        lifecycleScope.launch {
+            viewModel.shareLinkEvent.collect {
+                showShareLink()
             }
         }
 
@@ -360,6 +368,14 @@ class NewHandshakeActivity : SimpleActivity() {
             startActivity(this)
         }
         finish()
+    }
+
+    private fun showShareLink() {
+        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, "Join me on Shout Messages! ${Constants.WEBSITE_URL}")
+        }
+        startActivity(Intent.createChooser(shareIntent, "Share Shout Messages via"))
     }
 
     private fun temporaryFixForEdges(binding: ViewBinding) {

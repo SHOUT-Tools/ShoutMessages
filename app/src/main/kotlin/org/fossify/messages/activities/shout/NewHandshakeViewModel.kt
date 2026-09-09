@@ -78,6 +78,10 @@ class NewHandshakeViewModel: ViewModel() {
     private val _closeScreenEvent = MutableSharedFlow<Unit>()
     val closeScreenEvent = _closeScreenEvent.asSharedFlow()
 
+    private val _shareLinkEvent = MutableSharedFlow<Unit>()
+    val shareLinkEvent = _closeScreenEvent.asSharedFlow()
+
+
     val ratchetHasInitialized: MutableLiveData<Boolean> = MutableLiveData(false)
 
     var verificationCode: MutableLiveData<String?> = MutableLiveData(null)
@@ -145,7 +149,7 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
     val buttonShareLinkAction: HandshakeButtonAction = { context: Context ->
-        showShareLink((context))
+        emitShareLinkEvent()
     }
 
     val buttonBackAction: HandshakeButtonAction = { context: Context ->
@@ -161,14 +165,6 @@ class NewHandshakeViewModel: ViewModel() {
 
     private fun onClickMismatch() {
         updateSessionAsHavingFailedVerification()
-    }
-
-    private fun showShareLink(context: Context) {
-        val shareIntent = Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(Intent.EXTRA_TEXT, "Join me on Shout Messages! ${Constants.WEBSITE_URL}")
-        }
-        context.startActivity(Intent.createChooser(shareIntent, "Share Shout Messages via"))
     }
 
     val appropriateTimeDelay: Long
@@ -587,6 +583,12 @@ class NewHandshakeViewModel: ViewModel() {
     private fun emitCloseScreenEvent() {
         viewModelScope.launch {
             _closeScreenEvent.emit(Unit)
+        }
+    }
+
+    private fun emitShareLinkEvent() {
+        viewModelScope.launch {
+            _shareLinkEvent.emit(Unit)
         }
     }
 
