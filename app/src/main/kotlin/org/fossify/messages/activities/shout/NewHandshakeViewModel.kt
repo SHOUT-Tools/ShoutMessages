@@ -1,13 +1,10 @@
 package org.fossify.messages.activities.shout
 
-import android.app.Activity
 import android.content.Context
-import android.content.Intent
-import android.content.Intent.EXTRA_PHONE_NUMBER
-import android.provider.Telephony.Threads
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.room.concurrent.AtomicBoolean
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -18,9 +15,6 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.fossify.commons.extensions.launchActivityIntent
-import org.fossify.commons.models.SimpleContact
-import org.fossify.messages.activities.ThreadActivity
 import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.loggingUtils
@@ -28,15 +22,8 @@ import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.setHandshakeSubId
 import org.fossify.messages.extensions.shoutSessionUtils
-import org.fossify.messages.helpers.THREAD_ID
-import org.fossify.messages.helpers.THREAD_NUMBER
-import org.fossify.messages.helpers.THREAD_TEXT
-import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.interfaces.ShoutSessionsDao
-import tools.shout.mobile.Constants
 import tools.shout.mobile.debugging.LoggingUtils
-import tools.shout.mobile.invite.BottomSheetInvite
-import tools.shout.mobile.invite.InviteActivity
 import tools.shout.mobile.models.ShoutSession
 import tools.shout.mobile.models.ShoutSessionId
 import tools.shout.mobile.ratchets.Ratchets
@@ -51,21 +38,21 @@ import kotlin.math.ceil
 typealias HandshakeButtonAction = (Context) -> Unit
 
 data class HandshakeUiState (
-    var headline: String? = null,
-    var blurb: String? = null,
-    var progress: Int = 0,
-    var primaryButtonIsVisible: Boolean = true,
-    var secondaryButtonIsVisible: Boolean = false,
-    var verificationCodeIsVisible: Boolean = false,
-    var primaryButtonAction: HandshakeButtonAction? = null,
-    var secondaryButtonAction: HandshakeButtonAction? = null,
-    var primaryButtonLabel: String? = null,
-    var secondaryButtonLabel: String? = null,
-    var isSending: Boolean = false,
-    var hasFinished: Boolean = false,
-    var isVerifying: Boolean = false,
-    var shouldShowProgress: Boolean = false,
-    var hasFailedVerification: Boolean = false
+    val headline: String? = null,
+    val blurb: String? = null,
+    val progress: Int = 0,
+    val primaryButtonIsVisible: Boolean = true,
+    val secondaryButtonIsVisible: Boolean = false,
+    val verificationCodeIsVisible: Boolean = false,
+    val primaryButtonAction: HandshakeButtonAction? = null,
+    val secondaryButtonAction: HandshakeButtonAction? = null,
+    val primaryButtonLabel: String? = null,
+    val secondaryButtonLabel: String? = null,
+    val isSending: Boolean = false,
+    val hasFinished: Boolean = false,
+    val isVerifying: Boolean = false,
+    val shouldShowProgress: Boolean = false,
+    val hasFailedVerification: Boolean = false
 )
 
 const val STALE_INVITE_SECONDS = 120
@@ -79,8 +66,7 @@ class NewHandshakeViewModel: ViewModel() {
     val closeScreenEvent = _closeScreenEvent.asSharedFlow()
 
     private val _shareLinkEvent = MutableSharedFlow<Unit>()
-    val shareLinkEvent = _closeScreenEvent.asSharedFlow()
-
+    val shareLinkEvent = _shareLinkEvent.asSharedFlow()
 
     val ratchetHasInitialized: MutableLiveData<Boolean> = MutableLiveData(false)
 
@@ -98,7 +84,7 @@ class NewHandshakeViewModel: ViewModel() {
 
     private var sessionObserverJob: Job? = null
 
-    var haveClickedBeginRatchet: Boolean = false
+    var haveClickedBeginRatchet: AtomicBoolean = AtomicBoolean(false)
 
     fun setSubscriptionId(context: Context, address: String, subId: Int) {
         context.setHandshakeSubId(address, subId)
@@ -107,6 +93,8 @@ class NewHandshakeViewModel: ViewModel() {
     fun getSubscriptionId(context: Context, address: String): Int {
         return context.getHandshakeSubId(address)
     }
+
+    // Button actions
 
     val buttonInvitationAction: HandshakeButtonAction = { context: Context ->
         if (phoneNumber == null) { throw Error("No phone number was available when trying to send a handshake invitation") }
@@ -126,7 +114,7 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-    val buttonVerifyingAction: HandshakeButtonAction = { context: Context ->
+    val buttonConfirmingCodesDoMatch: HandshakeButtonAction = { context: Context ->
         onClickTheyMatch(context)
     }
 
@@ -142,7 +130,7 @@ class NewHandshakeViewModel: ViewModel() {
         resetSession()
     }
 
-    val buttonGivingUpBecauseOfMismatchAction: HandshakeButtonAction = { context: Context ->
+    val buttonDeleteAfterMismatchAction: HandshakeButtonAction = { context: Context ->
         deleteSession {
             emitCloseScreenEvent()
         }
@@ -153,14 +141,15 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
     val buttonBackAction: HandshakeButtonAction = { context: Context ->
-        deleteSession {
-            emitCloseScreenEvent()
-        }
+        emitCloseScreenEvent()
     }
 
+
     private fun onClickTheyMatch(context: Context) {
-        updateSessionWithVerification()
-        startRatchet(context)
+        viewModelScope.launch(Dispatchers.IO) {
+            updateSessionWithVerification()
+            startRatchet(context)
+        }
     }
 
     private fun onClickMismatch() {
@@ -198,20 +187,16 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-    fun startRatchet(context: Context) {
+    suspend fun startRatchet(context: Context) {
         require(phoneNumber != null) { "No phone number when starting ratchet"}
 
-        if (haveClickedBeginRatchet) { return }
-        haveClickedBeginRatchet = true
+        if (haveClickedBeginRatchet.get()) { return }
+        haveClickedBeginRatchet.set(true)
 
-        viewModelScope.launch {
-            withContext(Dispatchers.IO) {
-                Ratchets(context, phoneNumber!!).start()
+        Ratchets(context, phoneNumber!!).start()
 
-                withContext(Dispatchers.Main) {
-                    ratchetHasInitialized.value = true
-                }
-            }
+        withContext(Dispatchers.Main) {
+            ratchetHasInitialized.value = true
         }
     }
 
@@ -346,15 +331,10 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-    fun updateSessionWithVerification() {
-        require(sessionId != null) { "Could not find session ID to update verification state"}
-
-        viewModelScope.launch {
-            withContext(Dispatchers.IO) {
-                sessionId?.also {
-                    sessionUtils!!.updateSessionAsVerified(it)
-                }
-            }
+    suspend fun updateSessionWithVerification() {
+        require(sessionId != null) { "Could not find session ID to update verification state" }
+        sessionId?.also {
+            sessionUtils!!.updateSessionAsVerified(it)
         }
     }
 
@@ -480,7 +460,7 @@ class NewHandshakeViewModel: ViewModel() {
             ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY -> null
             ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY_STALE -> buttonAcceptingAction
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY -> null
-            ShoutSession.SessionState.NEEDS_VERIFICATION -> buttonVerifyingAction
+            ShoutSession.SessionState.NEEDS_VERIFICATION -> buttonConfirmingCodesDoMatch
             ShoutSession.SessionState.FAILED_VERIFICATION -> buttonSendNewInviteAction
             ShoutSession.SessionState.VERIFIED -> null
         }
@@ -490,7 +470,7 @@ class NewHandshakeViewModel: ViewModel() {
         return when(state) {
             ShoutSession.SessionState.NEEDS_VERIFICATION -> buttonMismatchAction
             ShoutSession.SessionState.INVITER_NEEDS_TO_CONFIRM_INVITEE_HAS_SECURE_MESSAGING -> buttonShareLinkAction
-            ShoutSession.SessionState.FAILED_VERIFICATION -> buttonGivingUpBecauseOfMismatchAction
+            ShoutSession.SessionState.FAILED_VERIFICATION -> buttonDeleteAfterMismatchAction
             else -> buttonBackAction
         }
     }
