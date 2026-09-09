@@ -102,6 +102,7 @@ import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import tools.shout.mobile.Constants.EXTRA_IS_SECURE
+import tools.shout.mobile.invite.InviteActivity
 import java.io.IOException
 import java.io.OutputStream
 
@@ -707,27 +708,8 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun launchInviteFriend() {
-        val shareText = "Let's chat on Shout Messages."
-//        hideKeyboard()
-//            val sendIntent = Intent(ACTION_SEND)
-//                .setType("text/plain")
-//                .putExtra(Intent.EXTRA_TEXT, previewText)
-//            val shareIntent = Intent.createChooser(sendIntent, null)
-//            val customActions = arrayOf(
-//                ChooserAction.Builder(
-//                    Icon.createWithResource(context, R.drawable.ic_logo),
-//                    "Custom",
-//                    PendingIntent.getBroadcast(
-//                        context,
-//                        1,
-//                        Intent(Intent.ACTION_VIEW),
-//                        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_CANCEL_CURRENT
-//                    )
-//                ).build()
-//            )
-//            shareIntent.putExtra(Intent.EXTRA_CHOOSER_CUSTOM_ACTIONS, customActions)
-//            context.startActivity(shareIntent)
-//        }
+        hideKeyboard()
+        startActivity(Intent(applicationContext, InviteActivity::class.java))
     }
 
     private fun launchArchivedConversations() {

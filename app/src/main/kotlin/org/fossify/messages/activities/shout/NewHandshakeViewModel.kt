@@ -2,6 +2,7 @@ package org.fossify.messages.activities.shout
 
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.fossify.commons.extensions.launchActivityIntent
 import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.loggingUtils
@@ -22,6 +24,7 @@ import org.fossify.messages.extensions.setHandshakeSubId
 import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import tools.shout.mobile.debugging.LoggingUtils
+import tools.shout.mobile.invite.InviteActivity
 import tools.shout.mobile.models.ShoutSession
 import tools.shout.mobile.models.ShoutSessionId
 import tools.shout.mobile.ratchets.Ratchets
@@ -94,7 +97,6 @@ class NewHandshakeViewModel: ViewModel() {
             launchSessionGoneStaleChecker()
             sendInvitation()
         }
-
     }
 
     val buttonAcceptingAction: HandshakeButtonAction = { context: Context ->
@@ -119,7 +121,7 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
     val buttonShareLinkAction: HandshakeButtonAction = { context: Context ->
-        onClickShareLink()
+        onClickShareLink(context)
     }
 
     val buttonBackAction: HandshakeButtonAction = { context: Context ->
@@ -135,9 +137,10 @@ class NewHandshakeViewModel: ViewModel() {
         updateSessionAsHavingFailedVerification()
     }
 
-    private fun onClickShareLink() {
-        TODO("Share link")
+    private fun onClickShareLink(context: Context) {
+        context.startActivity(Intent(context, InviteActivity::class.java))
     }
+
 
 
     val appropriateTimeDelay: Long

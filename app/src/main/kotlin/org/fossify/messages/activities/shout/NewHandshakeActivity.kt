@@ -55,8 +55,6 @@ import kotlin.getValue
 class NewHandshakeActivity : SimpleActivity() {
 
     private val binding: ActivityHandshakeBinding by viewBinding(ActivityHandshakeBinding::inflate)
-    val isInvitingParty: Boolean
-        get() = viewModel.isInvitingParty == true
 
     val viewModel: NewHandshakeViewModel by viewModels()
 

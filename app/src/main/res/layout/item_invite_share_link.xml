@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/item_invite_share_link_holder"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="@dimen/activity_margin">
+
+    <ImageView
+        android:id="@+id/item_invite_share_link_icon"
+        android:layout_width="@dimen/normal_icon_size"
+        android:layout_height="@dimen/normal_icon_size"
+        android:background="@drawable/item_selected_contact_background"
+        android:padding="8dp"
+        android:src="@drawable/ic_share_vector"
+        app:tint="@color/white" />
+
+    <TextView
+        android:id="@+id/item_invite_share_link_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/activity_margin"
+        android:text="Share Link"
+        android:textColor="@color/text_color_black"
+        android:textSize="@dimen/bigger_text_size"
+        android:textStyle="bold" />
+
+</LinearLayout>

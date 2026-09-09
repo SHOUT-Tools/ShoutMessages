@@ -420,6 +420,12 @@
             android:label="Display secure Shout image"
             android:parentActivityName=".activities.ThreadActivity" />
 
+        <activity android:name="tools.shout.mobile.invite.InviteActivity"
+            android:configChanges="orientation"
+            android:exported="false"
+            android:label="Invite to Shout"
+            android:parentActivityName=".activities.MainActivity" />
+
         <service
             android:name=".services.HeadlessSmsSendService"
             android:exported="true"

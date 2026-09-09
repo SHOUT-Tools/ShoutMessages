@@ -426,6 +426,7 @@ class ThreadActivity : SimpleActivity() {
         val firstPhoneNumber = participants.firstOrNull()?.phoneNumbers?.firstOrNull()?.value
         val archiveAvailable = config.isArchiveAvailable
         binding.threadToolbar.menu.apply {
+            findItem(R.id.begin_secure_chat).isVisible = !isSecureChat
             findItem(R.id.delete).isVisible = threadItems.isNotEmpty()
 //            findItem(R.id.restore).isVisible = threadItems.isNotEmpty() && isRecycleBin
 //            findItem(R.id.archive).isVisible =
@@ -461,13 +462,9 @@ class ThreadActivity : SimpleActivity() {
                 R.id.begin_secure_chat -> launchSecureChat()
                 R.id.block_number -> tryBlocking()
                 R.id.delete -> askConfirmDelete()
-//                R.id.restore -> askConfirmRestoreAll()
-//                R.id.archive -> archiveConversation()
-//                R.id.unarchive -> unarchiveConversation()
                 R.id.rename_conversation -> renameConversation()
                 R.id.conversation_details -> launchConversationDetails(threadId)
                 R.id.add_number_to_contact -> addNumberToContact()
-//                R.id.dial_number -> dialNumber()
                 R.id.manage_people -> managePeople()
                 R.id.mark_as_unread -> markAsUnread()
                 else -> return@setOnMenuItemClickListener false
@@ -761,7 +758,6 @@ class ThreadActivity : SimpleActivity() {
 
         runOnUiThread {
             refreshMenuItems()
-            scrollToBottom()
             getOrCreateThreadAdapter().apply {
                 val layoutManager = binding.threadMessagesList.layoutManager as LinearLayoutManager
                 val lastPosition = itemCount - 1
@@ -770,6 +766,7 @@ class ThreadActivity : SimpleActivity() {
                     currentList.lastOrNull() != threadItems.lastOrNull() && lastPosition - lastVisiblePosition == 1
                 updateMessages(threadItems, if (shouldScrollToBottom) lastPosition else -1)
             }
+            scrollToBottom()
         }
 
         SimpleContactsHelper(this).getAvailableContacts(false) { contacts ->
@@ -810,9 +807,12 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun scrollToBottom() {
-        val position = getOrCreateThreadAdapter().currentList.lastIndex
-        if (position >= 0) {
-            binding.threadMessagesList.smoothScrollToPosition(position)
+        binding.threadMessagesList.post {
+            val adapter = getOrCreateThreadAdapter()
+            val position = adapter.itemCount - 1
+            if (position >= 0) {
+                binding.threadMessagesList.smoothScrollToPosition(position)
+            }
         }
     }
 
