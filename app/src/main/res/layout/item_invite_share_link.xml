@@ -15,9 +15,9 @@
         android:id="@+id/item_invite_share_link_icon"
         android:layout_width="@dimen/normal_icon_size"
         android:layout_height="@dimen/normal_icon_size"
-        android:background="@drawable/item_selected_contact_background"
+        android:background="@drawable/bg_black_round"
         android:padding="8dp"
-        android:src="@drawable/ic_share_vector"
+        android:src="@drawable/ic_share"
         app:tint="@color/white" />
 
     <TextView
