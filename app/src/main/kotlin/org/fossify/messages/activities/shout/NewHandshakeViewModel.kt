@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.room.concurrent.AtomicBoolean
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -190,8 +190,9 @@ class NewHandshakeViewModel: ViewModel() {
     suspend fun startRatchet(context: Context) {
         require(phoneNumber != null) { "No phone number when starting ratchet"}
 
-        if (haveClickedBeginRatchet.get()) { return }
-        haveClickedBeginRatchet.set(true)
+        if (haveClickedBeginRatchet.getAndSet(true)) {
+            return
+        }
 
         Ratchets(context, phoneNumber!!).start()
 
