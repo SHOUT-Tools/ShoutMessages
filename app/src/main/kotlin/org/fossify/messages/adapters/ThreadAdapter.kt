@@ -6,7 +6,6 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
-import android.os.Bundle
 import android.util.Log
 import android.util.Size
 import android.util.TypedValue
@@ -36,7 +35,6 @@ import kotlinx.coroutines.withContext
 import org.fossify.commons.adapters.MyRecyclerViewListAdapter
 import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.commons.extensions.*
-import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.views.MyRecyclerView
 import org.fossify.messages.R
@@ -58,6 +56,7 @@ import androidx.core.graphics.drawable.toDrawable
 import org.fossify.messages.adapters.ThreadItemDiffCallback.Payload
 import tools.shout.mobile.models.ShoutAttachment
 import tools.shout.mobile.utils.contacts.ShoutContactsHelper
+import android.text.format.Formatter.formatShortFileSize
 
 class ThreadAdapter(
     activity: SimpleActivity,
@@ -549,6 +548,7 @@ class ThreadAdapter(
         val shouldJustShowThumbnail = getShouldShowThumbnail(message)
         secureImageView.imagePreview.setImageResource(R.drawable.ic_image_vector)
 
+
         if (shouldJustShowThumbnail) {
             return@apply
         }
@@ -563,6 +563,8 @@ class ThreadAdapter(
 
                 CoroutineScope(Dispatchers.IO).launch {
                     fetchEncryptedAttachment(id)?.also { encryptedAttachment ->
+
+                        secureImageView.labelSize.text = formatShortFileSize(holder.itemView.context, encryptedAttachment.bytes.size.toLong())
 
                         withContext(Dispatchers.Main) {
                             val options = RequestOptions()
@@ -770,6 +772,7 @@ private class ThreadItemDiffCallback : DiffUtil.ItemCallback<ThreadItem>() {
         }
         return super.getChangePayload(oldItem, newItem)
     }
+
 
     sealed class Payload {
         data class IncomingProgressChanged(val numPartsReceived: Int): Payload()
