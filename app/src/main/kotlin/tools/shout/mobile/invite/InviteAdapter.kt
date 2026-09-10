@@ -16,6 +16,7 @@ import org.fossify.commons.views.MyRecyclerView
 import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.databinding.ItemInviteShareLinkBinding
+import tools.shout.mobile.utils.contacts.ShoutContactsHelper
 
 class InviteAdapter(
     activity: SimpleActivity,
@@ -80,18 +81,13 @@ class InviteAdapter(
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * 1.2f)
             }
 
-            view.context.apply {
-                val backgroundColor = resources.getColor(R.color.ok_thanks_contacts_background, theme)
-                itemContactImage.backgroundTintList = ColorStateList.valueOf(backgroundColor)
-            }
-
             itemContactNumber.apply {
                 text = TextUtils.join(", ", contact.phoneNumbers.map { it.normalizedNumber })
                 setTextColor(textColor)
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize)
             }
 
-            SimpleContactsHelper(activity).loadContactImage(contact.photoUri, itemContactImage, contact.name)
+            ShoutContactsHelper.loadContactImage(view.context, contact.photoUri, itemContactImage, contact.name)
         }
     }
 

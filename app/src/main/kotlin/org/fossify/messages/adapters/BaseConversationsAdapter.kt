@@ -24,6 +24,7 @@ import org.fossify.messages.databinding.ItemConversationBinding
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.getAllDrafts
 import org.fossify.messages.models.Conversation
+import tools.shout.mobile.utils.contacts.ShoutContactsHelper
 import tools.shout.mobile.utils.phone.E164PhoneNumber
 
 @Suppress("LeakingThis")
@@ -209,7 +210,8 @@ abstract class BaseConversationsAdapter(
                 null
             }
 
-            SimpleContactsHelper(activity).loadContactImage(
+            ShoutContactsHelper.loadContactImage(
+                view.context,
                 path = conversation.photoUri,
                 imageView = conversationImage,
                 placeholderName = conversation.title,
