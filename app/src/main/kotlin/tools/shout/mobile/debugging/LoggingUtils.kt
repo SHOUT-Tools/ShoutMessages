@@ -6,6 +6,7 @@ import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.fossify.messages.BuildConfig
+import org.fossify.messages.extensions.getSimCardInformation
 import java.io.BufferedReader
 import java.io.FileNotFoundException
 import java.io.InputStreamReader
@@ -65,8 +66,8 @@ class LoggingUtils(val context: Context) {
             val apiLevel = Build.VERSION.SDK_INT
             val device = Build.DEVICE
             val model = Build.MODEL
-
-            return "device $device, model $model, OS version: $osVersion, apiLevel $apiLevel"
+            val simCard = context.getSimCardInformation()?.joinToString()
+            return "device $device, model $model\nsimCard $simCard, OS version: $osVersion, apiLevel $apiLevel"
         }
 
     val shoutVersionInformation: String

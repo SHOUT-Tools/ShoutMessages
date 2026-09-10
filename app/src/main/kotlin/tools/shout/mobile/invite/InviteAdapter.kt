@@ -1,5 +1,6 @@
 package tools.shout.mobile.invite
 
+import android.content.res.ColorStateList
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Menu
@@ -12,6 +13,7 @@ import org.fossify.commons.extensions.getTextSize
 import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.models.SimpleContact
 import org.fossify.commons.views.MyRecyclerView
+import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.databinding.ItemInviteShareLinkBinding
 
@@ -76,6 +78,11 @@ class InviteAdapter(
                 text = contact.name
                 setTextColor(textColor)
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * 1.2f)
+            }
+
+            view.context.apply {
+                val backgroundColor = resources.getColor(R.color.ok_thanks_contacts_background, theme)
+                itemContactImage.backgroundTintList = ColorStateList.valueOf(backgroundColor)
             }
 
             itemContactNumber.apply {

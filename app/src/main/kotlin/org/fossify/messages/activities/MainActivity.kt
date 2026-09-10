@@ -26,6 +26,7 @@ import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.google.firebase.analytics.FirebaseAnalytics
 import org.fossify.commons.dialogs.PermissionRequiredDialog
 import org.fossify.commons.extensions.adjustAlpha
 import org.fossify.commons.extensions.appLaunched
@@ -144,6 +145,7 @@ class MainActivity : SimpleActivity() {
         temporaryFixForEdges(binding)
 
         appLaunched(BuildConfig.APPLICATION_ID)
+        FirebaseAnalytics.getInstance(this).logEvent(FirebaseAnalytics.Event.APP_OPEN, null)
 
         shoutSessionUtils = applicationContext.shoutSessionUtils
         eventUtils = applicationContext.eventUtils

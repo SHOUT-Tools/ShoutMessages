@@ -1,6 +1,7 @@
 package org.fossify.messages
 
 //import org.bouncycastle.jce.provider.BouncyCastleProvider
+import com.google.firebase.analytics.FirebaseAnalytics
 import org.bouncycastle.jce.provider.BouncyCastleProvider
 import org.fossify.commons.FossifyApp
 import java.security.Security
@@ -10,5 +11,6 @@ class App : FossifyApp() {
 
     override fun onCreate() {
         super.onCreate()
+        FirebaseAnalytics.getInstance(this)
     }
 }

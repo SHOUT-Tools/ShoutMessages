@@ -10,5 +10,8 @@
     <color name="ok_thanks_gray">#EBE7E7</color>
     <color name="ok_thanks_black">#000000</color>
     <color name="ok_thanks_chat_info_system_gray">#E5E2E1</color>
-    
+    <color name="ok_thanks_contacts_background">#DAC3A9</color>
+    <integer-array name="letter_background_colors">
+        <item>@color/ok_thanks_contacts_background</item>
+    </integer-array>
 </resources>
