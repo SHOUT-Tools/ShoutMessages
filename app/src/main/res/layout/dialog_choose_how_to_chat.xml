@@ -6,7 +6,8 @@
     android:orientation="vertical"
     android:paddingHorizontal="16dp"
     android:paddingTop="35dp"
-    android:paddingBottom="24dp">
+    android:paddingBottom="24dp"
+>
 
     <TextView
         android:id="@+id/choose_chat_title"
@@ -15,7 +16,7 @@
         android:layout_gravity="center_vertical"
         android:layout_marginStart="31dp"
         android:layout_marginBottom="18dp"
-        android:text="Choose How To Chat"
+        android:text="Choose how to chat"
         android:textColor="#1C1B1B"
         android:textStyle="bold"
         android:textSize="24sp" />
@@ -44,8 +45,7 @@
                 android:text="💙 Secure"
                 android:textColor="#1C1B1B"
                 android:lineSpacingExtra="5sp"
-                android:textSize="24sp"
-                />
+                android:textSize="24sp" />
 
             <TextView
                 android:layout_width="wrap_content"

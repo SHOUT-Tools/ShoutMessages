@@ -120,6 +120,10 @@ class NewConversationActivity : SimpleActivity() {
         binding.noContactsPlaceholder2.setTextColor(getProperPrimaryColor())
         binding.noContactsPlaceholder2.underlineText()
         setupDynamicTitle()
+        
+        if (hasPermission(PERMISSION_READ_CONTACTS)) {
+            fetchContacts()
+        }
     }
 
     private fun initContacts() {
@@ -226,14 +230,8 @@ class NewConversationActivity : SimpleActivity() {
         if (currAdapter == null) {
             ContactsAdapter(this, contacts, binding.contactsList, true) {
                 if (it is String && it == "new_contact") {
-                    binding.newConversationAddress.apply {
-                        if (visibility == View.GONE) {
-                            beVisible()
-                            binding.addContactDivider.beVisible()
-                            requestFocus()
-                            setupAdapter(contacts)
-                        }
-                    }
+                    val intent = Intent(this, SaveNewContactActivity::class.java)
+                    startActivity(intent)
                 } else {
                     hideKeyboard()
                     val contact = it as SimpleContact
