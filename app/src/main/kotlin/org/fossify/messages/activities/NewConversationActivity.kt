@@ -5,6 +5,7 @@ import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Telephony.Threads
+import android.view.View
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.core.view.ViewCompat
@@ -118,7 +119,6 @@ class NewConversationActivity : SimpleActivity() {
         setupToolbar(binding.newConversationToolbar, NavigationIcon.Arrow)
         binding.noContactsPlaceholder2.setTextColor(getProperPrimaryColor())
         binding.noContactsPlaceholder2.underlineText()
-        binding.suggestionsLabel.setTextColor(getProperPrimaryColor())
         setupDynamicTitle()
     }
 
@@ -205,17 +205,13 @@ class NewConversationActivity : SimpleActivity() {
     }
 
     private fun setupAdapter(contacts: ArrayList<SimpleContact>) {
-        val hasContacts = contacts.isNotEmpty()
-        binding.contactsList.beVisibleIf(hasContacts)
-        binding.noContactsPlaceholder.beVisibleIf(!hasContacts)
-        binding.noContactsPlaceholder2.beVisibleIf(
-            !hasContacts && !hasPermission(
-                PERMISSION_READ_CONTACTS
-            )
-        )
+        binding.contactsList.beVisible()
+        val noPermission = !hasPermission(PERMISSION_READ_CONTACTS)
+        binding.noContactsPlaceholder.beVisibleIf(contacts.isEmpty())
+        binding.noContactsPlaceholder2.beVisibleIf(contacts.isEmpty() && noPermission)
 
-        if (!hasContacts) {
-            val placeholderText = if (hasPermission(PERMISSION_READ_CONTACTS)) {
+        if (contacts.isEmpty()) {
+            val placeholderText = if (!noPermission) {
                 org.fossify.commons.R.string.no_contacts_found
             } else {
                 org.fossify.commons.R.string.no_access_to_contacts
@@ -227,10 +223,22 @@ class NewConversationActivity : SimpleActivity() {
         val currAdapter = binding.contactsList.adapter
         if (currAdapter == null) {
             ContactsAdapter(this, contacts, binding.contactsList, true) {
-                hideKeyboard()
                 if (it is String && it == "new_contact") {
-                    showChooseChatDialog(binding.newConversationAddress.value, binding.newConversationAddress.value)
+                    binding.newConversationAddress.apply {
+                        if (visibility == View.VISIBLE) {
+                            beGone()
+                            binding.newConversationConfirm.beGone()
+                            binding.addContactDivider.beGone()
+                            setText("")
+                            hideKeyboard()
+                        } else {
+                            beVisible()
+                            binding.addContactDivider.beVisible()
+                            requestFocus()
+                        }
+                    }
                 } else {
+                    hideKeyboard()
                     val contact = it as SimpleContact
                     val phoneNumbers = contact.phoneNumbers
                     if (phoneNumbers.size > 1) {
@@ -276,38 +284,7 @@ class NewConversationActivity : SimpleActivity() {
         val privateCursor = getMyContactsCursor(false, true)
         ensureBackgroundThread {
             privateContacts = MyContactsContentProvider.getSimpleContacts(this, privateCursor)
-            val suggestions = getSuggestedContacts(privateContacts)
             runOnUiThread {
-                binding.suggestionsHolder.removeAllViews()
-                if (suggestions.isEmpty()) {
-                    binding.suggestionsLabel.beGone()
-                    binding.suggestionsScrollview.beGone()
-                } else {
-                    binding.suggestionsLabel.beVisible()
-                    binding.suggestionsScrollview.beVisible()
-                    suggestions.forEach {
-                        val contact = it
-                        ItemSuggestedContactBinding.inflate(layoutInflater).apply {
-                            suggestedContactName.text = contact.name
-                            suggestedContactName.setTextColor(getProperTextColor())
-
-                            if (!isDestroyed) {
-                                SimpleContactsHelper(this@NewConversationActivity).loadContactImage(
-                                    contact.photoUri,
-                                    suggestedContactImage,
-                                    contact.name
-                                )
-                                binding.suggestionsHolder.addView(root)
-                                root.setOnClickListener {
-                                    launchThreadActivity(
-                                        contact.phoneNumbers.first().normalizedNumber,
-                                        contact.name
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
                 callback()
             }
         }
@@ -316,7 +293,11 @@ class NewConversationActivity : SimpleActivity() {
     private fun setupLetterFastscroller(contacts: ArrayList<SimpleContact>) {
         binding.contactsLetterFastscroller.setupWithRecyclerView(binding.contactsList, { position ->
             try {
-                val name = contacts[position].name
+                val contactPosition = position - 1
+                if (contactPosition < 0) {
+                    return@setupWithRecyclerView FastScrollItemIndicator.Text("")
+                }
+                val name = contacts[contactPosition].name
                 val character = if (name.isNotEmpty()) name.substring(0, 1) else ""
                 FastScrollItemIndicator.Text(
                     character.uppercase(Locale.getDefault()).normalizeString()

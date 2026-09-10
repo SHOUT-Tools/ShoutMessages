@@ -30,6 +30,7 @@
             android:gravity="center_vertical"
             android:hint="@string/add_contact_or_number"
             android:inputType="textCapWords"
+            android:visibility="gone"
             android:textSize="@dimen/big_text_size" />
 
         <ImageView
@@ -49,30 +50,14 @@
             android:layout_width="match_parent"
             android:layout_height="@dimen/divider_height"
             android:layout_below="@+id/new_conversation_address"
-            android:background="@color/divider_grey" />
-
-        <!-- Shout UI begin !-->
-
-        <LinearLayout
-            android:id="@+id/shout_toggle_view"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:paddingStart="@dimen/activity_margin"
-            android:paddingEnd="@dimen/activity_margin"
-            android:gravity="center_vertical"
-            android:layout_below="@+id/add_contact_divider"
-            >
-
-        </LinearLayout>
-
-        <!-- Shout UI ends !-->
+            android:background="@color/divider_grey"
+            android:visibility="gone" />
 
         <org.fossify.commons.views.MyTextView
             android:id="@+id/no_contacts_placeholder"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_below="@+id/shout_toggle_view"
+            android:layout_below="@+id/add_contact_divider"
             android:layout_centerHorizontal="true"
             android:layout_marginTop="@dimen/bigger_margin"
             android:alpha="0.8"
@@ -97,41 +82,11 @@
             android:textSize="@dimen/bigger_text_size"
             android:visibility="gone" />
 
-        <org.fossify.commons.views.MyTextView
-            android:id="@+id/suggestions_label"
-            style="@style/MaterialSectionLabelStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_below="@+id/shout_toggle_view"
-            android:layout_marginStart="@dimen/activity_margin"
-            android:layout_marginBottom="@dimen/medium_margin"
-            android:text="@string/suggestions"
-            android:textSize="@dimen/normal_text_size" />
-
-        <HorizontalScrollView
-            android:id="@+id/suggestions_scrollview"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_below="@+id/suggestions_label"
-            android:layout_marginBottom="@dimen/medium_margin"
-            android:overScrollMode="never"
-            android:scrollbars="none">
-
-            <LinearLayout
-                android:id="@+id/suggestions_holder"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:divider="@drawable/linear_layout_horizontal_divider"
-                android:orientation="horizontal"
-                android:showDividers="middle" />
-
-        </HorizontalScrollView>
-
         <org.fossify.commons.views.MyRecyclerView
             android:id="@+id/contacts_list"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_below="@+id/suggestions_scrollview"
+            android:layout_below="@id/add_contact_divider"
             android:clipToPadding="false"
             android:layoutAnimation="@anim/layout_animation"
             android:overScrollMode="ifContentScrolls"
@@ -157,4 +112,5 @@
             android:layout_toStartOf="@+id/contacts_letter_fastscroller" />
 
     </RelativeLayout>
+
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
