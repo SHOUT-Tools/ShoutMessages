@@ -4,7 +4,7 @@
     android:layout_height="wrap_content"
     android:background="@drawable/bg_bottom_sheet_rounded"
     android:orientation="vertical"
-    android:paddingHorizontal="28dp"
+    android:paddingHorizontal="16dp"
     android:paddingTop="35dp"
     android:paddingBottom="24dp">
 
@@ -12,22 +12,25 @@
         android:id="@+id/choose_chat_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:layout_marginBottom="32dp"
+        android:layout_gravity="center_vertical"
+        android:layout_marginStart="31dp"
+        android:layout_marginBottom="18dp"
         android:text="Choose How To Chat"
         android:textColor="#1C1B1B"
-        android:textSize="20sp" />
+        android:textStyle="bold"
+        android:textSize="24sp" />
 
-    <LinearLayout
+    <RelativeLayout
         android:id="@+id/choose_chat_secure_item"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?selectableItemBackground"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingVertical="12dp">
+        android:paddingTop="18dp"
+        android:paddingStart="16dp"
+        android:layout_marginBottom="4dp"
+        android:background="@drawable/bg_chat_item_top"
+        android:paddingVertical="16dp"
+        android:clipToOutline="true"
+    >
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -51,20 +54,20 @@
                 android:textColor="#707070"
                 android:textSize="16sp" />
         </LinearLayout>
-    </LinearLayout>
+    </RelativeLayout>
 
-    <LinearLayout
+
+    <RelativeLayout
         android:id="@+id/choose_chat_standard_item"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:background="?selectableItemBackground"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:lineSpacingExtra="2sp"
-        android:paddingVertical="12dp">
+        android:background="@drawable/bg_chat_item_bottom"
+        android:paddingVertical="16dp"
+        android:paddingTop="18dp"
+        android:paddingStart="16dp"
+        android:clipToOutline="true"
+        >
+
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -89,6 +92,8 @@
                 android:lineSpacingExtra="2sp"
                 android:textSize="16sp" />
         </LinearLayout>
-    </LinearLayout>
+
+    </RelativeLayout>
+
 
 </LinearLayout>
