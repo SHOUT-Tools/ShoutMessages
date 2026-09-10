@@ -207,8 +207,10 @@ class NewConversationActivity : SimpleActivity() {
     private fun setupAdapter(contacts: ArrayList<SimpleContact>) {
         binding.contactsList.beVisible()
         val noPermission = !hasPermission(PERMISSION_READ_CONTACTS)
-        binding.noContactsPlaceholder.beVisibleIf(contacts.isEmpty())
-        binding.noContactsPlaceholder2.beVisibleIf(contacts.isEmpty() && noPermission)
+        val isNewConversationAddressVisible = binding.newConversationAddress.visibility == View.VISIBLE
+        
+        binding.noContactsPlaceholder.beVisibleIf(contacts.isEmpty() && !isNewConversationAddressVisible)
+        binding.noContactsPlaceholder2.beVisibleIf(contacts.isEmpty() && noPermission && !isNewConversationAddressVisible)
 
         if (contacts.isEmpty()) {
             val placeholderText = if (!noPermission) {
@@ -225,16 +227,11 @@ class NewConversationActivity : SimpleActivity() {
             ContactsAdapter(this, contacts, binding.contactsList, true) {
                 if (it is String && it == "new_contact") {
                     binding.newConversationAddress.apply {
-                        if (visibility == View.VISIBLE) {
-                            beGone()
-                            binding.newConversationConfirm.beGone()
-                            binding.addContactDivider.beGone()
-                            setText("")
-                            hideKeyboard()
-                        } else {
+                        if (visibility == View.GONE) {
                             beVisible()
                             binding.addContactDivider.beVisible()
                             requestFocus()
+                            setupAdapter(contacts)
                         }
                     }
                 } else {
