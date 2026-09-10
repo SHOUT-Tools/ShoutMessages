@@ -898,7 +898,4 @@ class MainActivity : SimpleActivity() {
         }
     }
 
-    private fun firebaseCrash() {
-        throw RuntimeException("Test Crash") // Force a crash
-    }
 }

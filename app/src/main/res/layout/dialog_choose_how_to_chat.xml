@@ -29,12 +29,6 @@
         android:orientation="horizontal"
         android:paddingVertical="12dp">
 
-        <ImageView
-            android:id="@+id/choose_chat_secure_icon"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:src="@drawable/ic_heart_blue" />
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -44,17 +38,18 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Secure"
+                android:text="💙 Secure"
                 android:textColor="#1C1B1B"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:lineSpacingExtra="5sp"
+                android:textSize="24sp"
+                />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Messages are end to end encrypted"
                 android:textColor="#707070"
-                android:textSize="14sp" />
+                android:textSize="16sp" />
         </LinearLayout>
     </LinearLayout>
 
@@ -68,13 +63,8 @@
         android:focusable="true"
         android:gravity="center_vertical"
         android:orientation="horizontal"
+        android:lineSpacingExtra="2sp"
         android:paddingVertical="12dp">
-
-        <ImageView
-            android:id="@+id/choose_chat_standard_icon"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:src="@drawable/ic_chat_standard" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -85,17 +75,19 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Standard"
+                android:text="💬 Standard"
                 android:textColor="#1C1B1B"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:textSize="24sp"
+                android:lineSpacingExtra="5sp"
+                />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Zero end-to-end encryption"
                 android:textColor="#707070"
-                android:textSize="14sp" />
+                android:lineSpacingExtra="2sp"
+                android:textSize="16sp" />
         </LinearLayout>
     </LinearLayout>
 
