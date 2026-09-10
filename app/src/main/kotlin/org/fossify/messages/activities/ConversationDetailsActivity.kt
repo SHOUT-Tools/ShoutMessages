@@ -171,7 +171,7 @@ class ConversationDetailsActivity : SimpleActivity() {
     }
 
     private fun setupParticipants() {
-        val adapter = ContactsAdapter(this, participants, binding.participantsRecyclerview) {
+        val adapter = ContactsAdapter(this, participants, binding.participantsRecyclerview, false, {
             val contact = it as SimpleContact
             val address = contact.phoneNumbers.first().normalizedNumber
             getContactFromAddress(address) { simpleContact ->
@@ -179,7 +179,8 @@ class ConversationDetailsActivity : SimpleActivity() {
                     startContactDetailsIntent(simpleContact)
                 }
             }
-        }
+        })
         binding.participantsRecyclerview.adapter = adapter
     }
+
 }

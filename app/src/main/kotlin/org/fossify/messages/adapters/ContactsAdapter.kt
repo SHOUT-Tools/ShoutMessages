@@ -13,11 +13,15 @@ import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.models.SimpleContact
 import org.fossify.commons.views.MyRecyclerView
 import org.fossify.messages.activities.SimpleActivity
+import org.fossify.messages.databinding.ItemNewContactBinding
 import tools.shout.mobile.utils.contacts.ShoutContactsHelper
 
 class ContactsAdapter(
-    activity: SimpleActivity, var contacts: ArrayList<SimpleContact>, recyclerView: MyRecyclerView, itemClick: (Any) -> Unit
+    activity: SimpleActivity, var contacts: ArrayList<SimpleContact>, recyclerView: MyRecyclerView, val showNewContact: Boolean = false, itemClick: (Any) -> Unit
 ) : MyRecyclerViewAdapter(activity, recyclerView, itemClick) {
+
+    private val ITEM_NEW_CONTACT = 1
+    private val ITEM_CONTACT = 2
     private var fontSize = activity.getTextSize()
 
     override fun getActionMenuId() = 0
@@ -26,32 +30,49 @@ class ContactsAdapter(
 
     override fun actionItemPressed(id: Int) {}
 
-    override fun getSelectableItemCount() = contacts.size
+    override fun getSelectableItemCount() = contacts.size + if (showNewContact) 1 else 0
 
-    override fun getIsItemSelectable(position: Int) = true
+    override fun getIsItemSelectable(position: Int) = if (showNewContact) position > 0 else true
 
-    override fun getItemSelectionKey(position: Int) = contacts.getOrNull(position)?.rawId
+    override fun getItemSelectionKey(position: Int) = if (showNewContact) {
+        if (position == 0) null else contacts.getOrNull(position - 1)?.rawId
+    } else {
+        contacts.getOrNull(position)?.rawId
+    }
 
-    override fun getItemKeyPosition(key: Int) = contacts.indexOfFirst { it.rawId == key }
+    override fun getItemKeyPosition(key: Int) = contacts.indexOfFirst { it.rawId == key } + if (showNewContact) 1 else 0
 
     override fun onActionModeCreated() {}
 
     override fun onActionModeDestroyed() {}
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val binding = ItemContactWithNumberBinding.inflate(layoutInflater, parent, false)
-        return createViewHolder(binding.root)
+        return if (viewType == ITEM_NEW_CONTACT) {
+            val binding = ItemNewContactBinding.inflate(layoutInflater, parent, false)
+            createViewHolder(binding.root)
+        } else {
+            val binding = ItemContactWithNumberBinding.inflate(layoutInflater, parent, false)
+            createViewHolder(binding.root)
+        }
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        val contact = contacts[position]
-        holder.bindView(contact, allowSingleClick = true, allowLongClick = false) { itemView, _ ->
-            setupView(itemView, contact)
+        if (getItemViewType(position) == ITEM_NEW_CONTACT) {
+            holder.itemView.setOnClickListener { itemClick("new_contact") }
+        } else {
+            val contact = contacts[if (showNewContact) position - 1 else position]
+            holder.bindView(contact, allowSingleClick = true, allowLongClick = false) { itemView, _ ->
+                setupView(itemView, contact)
+            }
         }
         bindViewHolder(holder)
     }
 
-    override fun getItemCount() = contacts.size
+    override fun getItemCount() = contacts.size + if (showNewContact) 1 else 0
+
+    override fun getItemViewType(position: Int): Int {
+        return if (showNewContact && position == 0) ITEM_NEW_CONTACT else ITEM_CONTACT
+    }
 
     fun updateContacts(newContacts: ArrayList<SimpleContact>) {
         val oldHashCode = contacts.hashCode()

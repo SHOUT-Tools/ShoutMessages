@@ -44,12 +44,14 @@ import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.models.RadioItem
 import org.fossify.commons.models.SimpleContact
 import org.fossify.messages.R
+import org.fossify.messages.activities.shout.NewHandshakeActivity
 import org.fossify.messages.adapters.ContactsAdapter
 import org.fossify.messages.databinding.ActivityNewConversationBinding
 import org.fossify.messages.databinding.ItemSuggestedContactBinding
 import org.fossify.messages.extensions.getSuggestedContacts
 import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.sessionsDb
+import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.helpers.SmsIntentParser
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URI
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URIS
@@ -59,6 +61,7 @@ import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.messaging.isShortCodeWithLetters
 import tools.shout.mobile.Constants.EXTRA_SESSION_ID
 import tools.shout.mobile.debugging.LoggingUtils
+import tools.shout.mobile.dialogs.BottomSheetChooseChat
 import tools.shout.mobile.handshake.HandshakeEvent
 import tools.shout.mobile.models.ShoutSession
 import tools.shout.mobile.models.ShoutSessionId
@@ -150,7 +153,7 @@ class NewConversationActivity : SimpleActivity() {
                 toast(R.string.invalid_short_code, length = Toast.LENGTH_LONG)
                 return@setOnClickListener
             }
-            launchThreadActivity(number, number)
+            showChooseChatDialog(number, number)
         }
 
         binding.noContactsPlaceholder2.setOnClickListener {
@@ -223,33 +226,37 @@ class NewConversationActivity : SimpleActivity() {
 
         val currAdapter = binding.contactsList.adapter
         if (currAdapter == null) {
-            ContactsAdapter(this, contacts, binding.contactsList) {
+            ContactsAdapter(this, contacts, binding.contactsList, true) {
                 hideKeyboard()
-                val contact = it as SimpleContact
-                val phoneNumbers = contact.phoneNumbers
-                if (phoneNumbers.size > 1) {
-                    val primaryNumber = contact.phoneNumbers.find { it.isPrimary }
-                    if (primaryNumber != null) {
-                        launchThreadActivity(primaryNumber.value, contact.name)
-                    } else {
-                        val items = ArrayList<RadioItem>()
-                        phoneNumbers.forEachIndexed { index, phoneNumber ->
-                            val type = getPhoneNumberTypeText(phoneNumber.type, phoneNumber.label)
-                            items.add(
-                                RadioItem(
-                                    index,
-                                    "${phoneNumber.normalizedNumber} ($type)",
-                                    phoneNumber.normalizedNumber
-                                )
-                            )
-                        }
-
-                        RadioGroupDialog(this, items) {
-                            launchThreadActivity(it as String, contact.name)
-                        }
-                    }
+                if (it is String && it == "new_contact") {
+                    showChooseChatDialog(binding.newConversationAddress.value, binding.newConversationAddress.value)
                 } else {
-                    launchThreadActivity(phoneNumbers.first().normalizedNumber, contact.name)
+                    val contact = it as SimpleContact
+                    val phoneNumbers = contact.phoneNumbers
+                    if (phoneNumbers.size > 1) {
+                        val primaryNumber = contact.phoneNumbers.find { it.isPrimary }
+                        if (primaryNumber != null) {
+                            showChooseChatDialog(primaryNumber.value, contact.name)
+                        } else {
+                            val items = ArrayList<RadioItem>()
+                            phoneNumbers.forEachIndexed { index, phoneNumber ->
+                                val type = getPhoneNumberTypeText(phoneNumber.type, phoneNumber.label)
+                                items.add(
+                                    RadioItem(
+                                        index,
+                                        "${phoneNumber.normalizedNumber} ($type)",
+                                        phoneNumber.normalizedNumber
+                                    )
+                                )
+                            }
+
+                            RadioGroupDialog(this, items) {
+                                showChooseChatDialog(it as String, contact.name)
+                            }
+                        }
+                    } else {
+                        showChooseChatDialog(phoneNumbers.first().normalizedNumber, contact.name)
+                    }
                 }
             }.apply {
                 binding.contactsList.adapter = this
@@ -338,7 +345,7 @@ class NewConversationActivity : SimpleActivity() {
             putExtra(THREAD_NUMBER, phoneNumber)
             putExtra(EXTRA_PHONE_NUMBER, phoneNumber)
             session?.let { putExtra(EXTRA_SESSION_ID, it.id) }
-            putExtra(EXTRA_IS_SECURE, false)
+            putExtra(EXTRA_IS_SECURE, session != null)
 
             if (intent.action == Intent.ACTION_SEND && intent.extras?.containsKey(Intent.EXTRA_STREAM) == true) {
                 val uri = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
@@ -355,6 +362,70 @@ class NewConversationActivity : SimpleActivity() {
         startActivity(chatIntent)
         finish()
 
+    }
+
+    private fun showChooseChatDialog(phoneNumber: String, name: String) {
+        if (phoneNumber.isEmpty()) {
+            toast(R.string.empty_destination_address)
+            binding.newConversationAddress.requestFocus()
+            return
+        }
+
+        BottomSheetChooseChat().apply {
+            onSecureChat = {
+                launchSecureChat(phoneNumber, name)
+            }
+            onStandardChat = {
+                launchThreadActivity(phoneNumber, name)
+            }
+            show(supportFragmentManager, "BottomSheetChooseChat")
+        }
+    }
+
+    private fun launchSecureChat(phoneNumber: String, name: String) {
+        val safePhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
+
+        lifecycleScope.launch(Dispatchers.IO) {
+            val preexistingSession = sessionsDb.getShoutSessionWithPhoneNumber(safePhoneNumber)
+
+            if (preexistingSession != null) {
+                returnToPreexistingSession(preexistingSession)
+            } else {
+                val newSessionId = shoutSessionUtils.establishWithContact(true, safePhoneNumber)
+                if (newSessionId != null) {
+                    launchNewShoutSessionActivity(newSessionId, safePhoneNumber, name)
+                } else {
+                    runOnUiThread {
+                        toast("Could not establish secure session")
+                    }
+                }
+            }
+        }
+    }
+
+    private fun launchNewShoutSessionActivity(
+        sessionId: ShoutSessionId,
+        phoneNumber: String,
+        name: String? = null
+    ) {
+        val newIntent = Intent(this, NewHandshakeActivity::class.java).apply {
+            putExtra(EXTRA_PHONE_NUMBER, phoneNumber)
+            putExtra(THREAD_NUMBER, phoneNumber)
+            putExtra(EXTRA_SESSION_ID, sessionId)
+            putExtra(THREAD_TITLE, name)
+        }
+        startActivity(newIntent)
+        finish()
+    }
+
+    private fun returnToPreexistingSession(oldSession: ShoutSession) {
+        if (!oldSession.isVerified) {
+            launchNewShoutSessionActivity(oldSession.id!!, oldSession.phoneNumber)
+        } else {
+            runOnUiThread {
+                launchChatActivity(oldSession.phoneNumber, "", oldSession)
+            }
+        }
     }
 
     private fun setupDynamicTitle() {
