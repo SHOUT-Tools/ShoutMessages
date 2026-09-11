@@ -19,7 +19,7 @@
         android:text="Choose how to chat"
         android:textColor="#1C1B1B"
         android:textStyle="bold"
-        android:textSize="24sp" />
+        android:textSize="18sp" />
 
     <RelativeLayout
         android:id="@+id/choose_chat_secure_item"
@@ -45,14 +45,14 @@
                 android:text="💙 Secure"
                 android:textColor="#1C1B1B"
                 android:lineSpacingExtra="5sp"
-                android:textSize="24sp" />
+                android:textSize="18sp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Messages are end to end encrypted"
                 android:textColor="#707070"
-                android:textSize="16sp" />
+                android:textSize="12sp" />
         </LinearLayout>
     </RelativeLayout>
 
@@ -80,7 +80,7 @@
                 android:layout_height="wrap_content"
                 android:text="💬 Standard"
                 android:textColor="#1C1B1B"
-                android:textSize="24sp"
+                android:textSize="18sp"
                 android:lineSpacingExtra="5sp"
                 />
 
@@ -90,7 +90,7 @@
                 android:text="Zero end-to-end encryption"
                 android:textColor="#707070"
                 android:lineSpacingExtra="2sp"
-                android:textSize="16sp" />
+                android:textSize="12sp" />
         </LinearLayout>
 
     </RelativeLayout>

@@ -32,6 +32,9 @@ interface ShoutsDao {
     @Query("SELECT * FROM shouts WHERE thread_id = :threadId")
     fun getAllShoutsForThread(threadId: Long): List<Shout>
 
+    @Query("SELECT * FROM shouts WHERE thread_id = :threadId")
+    fun watchAllShoutsForThread(threadId: Long): Flow<List<Shout>>
+
     @Query("SELECT * FROM shouts WHERE sender_phone_number = :phoneNumber")
     fun watchAllShoutsForPhoneNumber(phoneNumber: String): Flow<List<Shout>>
 

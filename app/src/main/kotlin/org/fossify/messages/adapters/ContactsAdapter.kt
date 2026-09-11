@@ -96,7 +96,7 @@ class ContactsAdapter(
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize)
             }
 
-            ShoutContactsHelper.loadContactImage(view.context,contact.photoUri, itemContactImage, contact.name)
+            ShoutContactsHelper.loadContactImage(view.context, contact.photoUri, itemContactImage, contact.name)
         }
     }
 

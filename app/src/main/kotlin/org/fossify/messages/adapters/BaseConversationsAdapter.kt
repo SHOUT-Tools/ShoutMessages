@@ -1,12 +1,18 @@
 package org.fossify.messages.adapters
 
 import android.annotation.SuppressLint
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.Parcelable
 import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.qtalk.recyclerviewfastscroller.RecyclerViewFastScroller
@@ -25,7 +31,6 @@ import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.getAllDrafts
 import org.fossify.messages.models.Conversation
 import tools.shout.mobile.utils.contacts.ShoutContactsHelper
-import tools.shout.mobile.utils.phone.E164PhoneNumber
 
 @Suppress("LeakingThis")
 abstract class BaseConversationsAdapter(
@@ -52,6 +57,88 @@ abstract class BaseConversationsAdapter(
         setupDragListener(true)
         setHasStableIds(true)
         updateDrafts()
+
+        val itemTouchHelperCallback = object : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT) {
+            override fun onMove(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder, target: RecyclerView.ViewHolder): Boolean = false
+
+            override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
+                val position = viewHolder.bindingAdapterPosition
+                if (direction == ItemTouchHelper.LEFT) {
+                    onItemSwiped(position)
+                } else if (direction == ItemTouchHelper.RIGHT && isResendAvailable(position)) {
+                    onResendSwiped(position)
+                }
+                notifyItemChanged(position)
+            }
+
+            override fun onChildDraw(c: Canvas, recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder, dX: Float, dY: Float, actionState: Int, isCurrentlyActive: Boolean) {
+                if (actionState == ItemTouchHelper.ACTION_STATE_SWIPE) {
+                    val itemView = viewHolder.itemView
+                    val paint = Paint()
+                    val position = viewHolder.bindingAdapterPosition
+
+                    if (dX < 0) {
+                        // Swipe Left - Delete
+                        paint.color = Color.RED
+                        val background = RectF(itemView.right.toFloat() + dX, itemView.top.toFloat(), itemView.right.toFloat(), itemView.bottom.toFloat())
+                        c.drawRect(background, paint)
+
+                        val text = "Delete"
+                        paint.color = Color.WHITE
+                        paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 16f, activity.resources.displayMetrics)
+                        paint.isAntiAlias = true
+                        val textBounds = Rect()
+                        paint.getTextBounds(text, 0, text.length, textBounds)
+
+                        val textX = itemView.right.toFloat() - (paint.measureText(text) + TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 16f, activity.resources.displayMetrics))
+                        val textY = itemView.top.toFloat() + (itemView.height.toFloat() / 2) + (textBounds.height().toFloat() / 2)
+
+                        if (-dX > paint.measureText(text) + TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 32f, activity.resources.displayMetrics)) {
+                            c.drawText(text, textX, textY, paint)
+                        }
+
+                        // Draw Resend if available on the same side
+                        if (isResendAvailable(position)) {
+                            val resendText = "Resend"
+                            val buttonWidth = paint.measureText(resendText) + TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 32f, activity.resources.displayMetrics)
+                            
+                            // Adjust background for Resend (it will be to the left of Delete)
+                            // For simplicity, we'll draw Resend as a separate box if swiped far enough
+                            if (-dX > buttonWidth) {
+                                paint.color = Color.BLUE
+                                val resendBg = RectF(itemView.right.toFloat() + dX, itemView.top.toFloat(), itemView.right.toFloat() + dX + buttonWidth, itemView.bottom.toFloat())
+                                c.drawRect(resendBg, paint)
+                                
+                                paint.color = Color.WHITE
+                                val resendX = itemView.right.toFloat() + dX + TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 16f, activity.resources.displayMetrics)
+                                c.drawText(resendText, resendX, textY, paint)
+                            }
+                        }
+                    } else if (dX > 0 && isResendAvailable(position)) {
+                        // Swipe Right - Resend (Alternative trigger)
+                        paint.color = Color.BLUE
+                        val background = RectF(itemView.left.toFloat(), itemView.top.toFloat(), itemView.left.toFloat() + dX, itemView.bottom.toFloat())
+                        c.drawRect(background, paint)
+
+                        val text = "Resend"
+                        paint.color = Color.WHITE
+                        paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 16f, activity.resources.displayMetrics)
+                        paint.isAntiAlias = true
+                        val textBounds = Rect()
+                        paint.getTextBounds(text, 0, text.length, textBounds)
+
+                        val textX = itemView.left.toFloat() + TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 16f, activity.resources.displayMetrics)
+                        val textY = itemView.top.toFloat() + (itemView.height.toFloat() / 2) + (textBounds.height().toFloat() / 2)
+
+                        if (dX > paint.measureText(text) + TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 32f, activity.resources.displayMetrics)) {
+                            c.drawText(text, textX, textY, paint)
+                        }
+                    }
+                }
+                super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive)
+            }
+        }
+        ItemTouchHelper(itemTouchHelperCallback).attachToRecyclerView(recyclerView)
 
         registerAdapterDataObserver(object : RecyclerView.AdapterDataObserver() {
             override fun onChanged() = restoreRecyclerViewState()
@@ -107,6 +194,12 @@ abstract class BaseConversationsAdapter(
 
     override fun onActionModeDestroyed() {}
 
+    abstract fun onItemSwiped(position: Int)
+
+    abstract fun isResendAvailable(position: Int): Boolean
+
+    abstract fun onResendSwiped(position: Int)
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val binding = ItemConversationBinding.inflate(layoutInflater, parent, false)
         return createViewHolder(binding.root)
@@ -117,7 +210,7 @@ abstract class BaseConversationsAdapter(
         holder.bindView(
             conversation,
             allowSingleClick = true,
-            allowLongClick = true
+            allowLongClick = false
         ) { itemView, _ ->
             setupView(itemView, conversation)
         }

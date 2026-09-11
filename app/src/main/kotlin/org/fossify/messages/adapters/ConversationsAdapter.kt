@@ -5,6 +5,7 @@ import android.text.TextUtils
 import android.view.Menu
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.commons.dialogs.FeatureLockedDialog
 import org.fossify.commons.extensions.addBlockedNumber
@@ -40,6 +41,34 @@ class ConversationsAdapter(
     getShoutSnippetForConversation: (Conversation) -> String?
 ) : BaseConversationsAdapter(activity, recyclerView, onRefresh, itemClick, getShoutSnippetForConversation) {
     override fun getActionMenuId() = R.menu.cab_conversations
+
+    override fun onItemSwiped(position: Int) {
+        val conversation = currentList.getOrNull(position) ?: return
+        val itemsCnt = 1
+        val items = resources.getQuantityString(R.plurals.delete_conversations, itemsCnt, itemsCnt)
+
+        val baseString = org.fossify.commons.R.string.deletion_confirmation
+        val question = String.format(resources.getString(baseString), items)
+
+        ConfirmationDialog(activity, question) {
+
+            runBlocking {
+                activity.deleteConversation(conversation)
+                activity.notificationManager.cancel(conversation.threadId.hashCode())
+
+                val newList = currentList.toMutableList().apply { remove(conversation) }
+                activity.runOnUiThread {
+                    submitList(newList)
+                    refreshMessages()
+                }
+            }
+        }
+
+    }
+
+    override fun isResendAvailable(position: Int): Boolean = false
+
+    override fun onResendSwiped(position: Int) {}
 
     override fun prepareActionMode(menu: Menu) {
         val selectedItems = getSelectedItems()

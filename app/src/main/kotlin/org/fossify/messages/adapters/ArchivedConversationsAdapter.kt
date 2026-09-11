@@ -21,6 +21,32 @@ class ArchivedConversationsAdapter(
 ) : BaseConversationsAdapter(activity, recyclerView, onRefresh, itemClick) {
     override fun getActionMenuId() = R.menu.cab_archived_conversations
 
+    override fun onItemSwiped(position: Int) {
+        val conversation = currentList.getOrNull(position) ?: return
+        val itemsCnt = 1
+        val items = resources.getQuantityString(R.plurals.delete_conversations, itemsCnt, itemsCnt)
+
+        val baseString = org.fossify.commons.R.string.deletion_confirmation
+        val question = String.format(resources.getString(baseString), items)
+
+        ConfirmationDialog(activity, question) {
+            ensureBackgroundThread {
+                activity.deleteConversationByThreadId(conversation.threadId)
+                activity.notificationManager.cancel(conversation.threadId.hashCode())
+
+                val newList = currentList.toMutableList().apply { remove(conversation) }
+                activity.runOnUiThread {
+                    submitList(newList)
+                    refreshMessages()
+                }
+            }
+        }
+    }
+
+    override fun isResendAvailable(position: Int): Boolean = false
+
+    override fun onResendSwiped(position: Int) {}
+
     override fun prepareActionMode(menu: Menu) {}
 
     override fun actionItemPressed(id: Int) {

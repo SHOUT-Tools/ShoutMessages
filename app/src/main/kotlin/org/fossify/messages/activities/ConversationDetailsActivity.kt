@@ -8,7 +8,11 @@ import android.media.AudioManager
 import android.media.RingtoneManager
 import android.os.Bundle
 import android.provider.Settings
+import android.view.View
+import androidx.activity.viewModels
 import androidx.core.content.res.ResourcesCompat
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import org.fossify.commons.extensions.applyColorFilter
 import org.fossify.commons.extensions.beGone
 import org.fossify.commons.extensions.beVisible
@@ -22,25 +26,23 @@ import org.fossify.commons.helpers.NavigationIcon
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.models.SimpleContact
 import org.fossify.messages.adapters.ContactsAdapter
+import org.fossify.messages.adapters.ThumbnailsAdapter
 import org.fossify.messages.databinding.ActivityConversationDetailsBinding
 import org.fossify.messages.dialogs.RenameConversationDialog
-import org.fossify.messages.extensions.config
-import org.fossify.messages.extensions.conversationsDB
-import org.fossify.messages.extensions.getContactFromAddress
-import org.fossify.messages.extensions.getThreadParticipants
-import org.fossify.messages.extensions.messagesDB
-import org.fossify.messages.extensions.renameConversation
-import org.fossify.messages.extensions.startContactDetailsIntent
+import org.fossify.messages.extensions.*
 import org.fossify.messages.helpers.THREAD_ID
 import org.fossify.messages.models.Conversation
+import tools.shout.mobile.Constants.EXTRA_IS_SECURE
 
 class ConversationDetailsActivity : SimpleActivity() {
 
     private var threadId: Long = 0L
+    private var isSecure: Boolean = false
     private var conversation: Conversation? = null
     private lateinit var participants: ArrayList<SimpleContact>
 
     private val binding by viewBinding(ActivityConversationDetailsBinding::inflate)
+    private val viewModel: ConversationDetailsViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         isMaterialActivity = true
@@ -59,6 +61,12 @@ class ConversationDetailsActivity : SimpleActivity() {
         )
 
         threadId = intent.getLongExtra(THREAD_ID, 0L)
+        isSecure = intent.getBooleanExtra(EXTRA_IS_SECURE, false)
+
+        if (isSecure) {
+            viewModel.setup(this, threadId)
+        }
+
         ensureBackgroundThread {
             conversation = conversationsDB.getConversationWithThreadId(threadId)
             participants = if (conversation != null && conversation!!.isScheduled) {
@@ -67,10 +75,32 @@ class ConversationDetailsActivity : SimpleActivity() {
             } else {
                 getThreadParticipants(threadId, null)
             }
+
             runOnUiThread {
+                setupSecureOrStandardUI(isSecure)
                 setupTextViews()
                 setupParticipants()
                 setupCustomNotifications()
+            }
+        }
+
+        lifecycleScope.launch {
+            viewModel.mediaItems.collect { items ->
+                if (items.isNotEmpty()) {
+                    val thumbnailsAdapter = ThumbnailsAdapter(items) { id ->
+                        try {
+                            shoutAttachmentsDb.getAttachmentWithId(id)?.bytes?.size?.toLong()
+                        } catch (_: Exception) {
+                            null
+                        }
+                    }
+                    binding.thumbnailsRecyclerview.adapter = thumbnailsAdapter
+                    binding.mediaHeading.beVisible()
+                    binding.thumbnailsRecyclerview.beVisible()
+                } else {
+                    binding.mediaHeading.beGone()
+                    binding.thumbnailsRecyclerview.beGone()
+                }
             }
         }
     }
@@ -140,6 +170,17 @@ class ConversationDetailsActivity : SimpleActivity() {
         }
     }
 
+    private fun setupSecureOrStandardUI(isSecure: Boolean) = binding.apply {
+        if (isSecure) {
+            membersHeading.visibility = View.GONE
+            participantsRecyclerview.visibility = View.GONE
+        }
+        else {
+            mediaHeading.visibility = View.GONE
+            thumbnailsRecyclerview.visibility = View.GONE
+        }
+    }
+
     private fun removeNotificationChannel() {
         notificationManager.deleteNotificationChannel(threadId.toString())
     }
@@ -171,16 +212,18 @@ class ConversationDetailsActivity : SimpleActivity() {
     }
 
     private fun setupParticipants() {
-        val adapter = ContactsAdapter(this, participants, binding.participantsRecyclerview, false, {
-            val contact = it as SimpleContact
-            val address = contact.phoneNumbers.first().normalizedNumber
-            getContactFromAddress(address) { simpleContact ->
-                if (simpleContact != null) {
-                    startContactDetailsIntent(simpleContact)
+        if (!isSecure) {
+            val adapter = ContactsAdapter(this, participants, binding.participantsRecyclerview, false, {
+                val contact = it as SimpleContact
+                val address = contact.phoneNumbers.first().normalizedNumber
+                getContactFromAddress(address) { simpleContact ->
+                    if (simpleContact != null) {
+                        startContactDetailsIntent(simpleContact)
+                    }
                 }
-            }
-        })
-        binding.participantsRecyclerview.adapter = adapter
+            })
+            binding.participantsRecyclerview.adapter = adapter
+        }
     }
 
 }

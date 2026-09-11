@@ -37,7 +37,7 @@ class PrepareImageViewModel: ViewModel() {
     private val _uiState = MutableStateFlow(PrepareImageUiState())
     val uiState: StateFlow<PrepareImageUiState> = _uiState.asStateFlow()
 
-    val maxPixelWidthForSD = 1024
+    val maxPixelWidthForSD = 800
 
     lateinit var imageUtils: ImageUtils
     lateinit var transportEncodingUtils: TransportEncodingUtils

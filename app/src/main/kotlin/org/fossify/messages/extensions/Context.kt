@@ -1011,12 +1011,17 @@ fun Context.deleteConversationByThreadId(threadId: ThreadId, conversation: Conve
         return
     }
 
-    conversationsDB.deleteThreadId(threadId)
-    messagesDB.deleteThreadMessages(threadId)
+    runBlocking {
+        withContext(Dispatchers.IO) {
+            conversationsDB.deleteThreadId(threadId)
+            messagesDB.deleteThreadMessages(threadId)
 
-    conversation?.also {
-        deleteAnySecureChatData(it)
+            conversation?.also {
+                deleteAnySecureChatData(it)
+            }
+        }
     }
+
 
     if (config.customNotifications.contains(threadId.toString())) {
         config.removeCustomNotificationsByThreadId(threadId)

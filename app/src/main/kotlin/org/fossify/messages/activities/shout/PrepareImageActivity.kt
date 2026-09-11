@@ -20,7 +20,6 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.launch
-import org.fossify.commons.extensions.toInt
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
@@ -39,7 +38,6 @@ class PrepareImageActivity : SimpleActivity() {
 
     private val sliderSizeProgressFlow = MutableStateFlow(0.5f)
     private val sliderQualityProgressFlow = MutableStateFlow(50f)
-
 
     val imageIsSmallEnoughToSend: Boolean
         get() = viewModel.uiState.value.isImageAcceptable
