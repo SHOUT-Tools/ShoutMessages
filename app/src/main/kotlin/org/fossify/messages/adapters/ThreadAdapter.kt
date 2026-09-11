@@ -2,8 +2,10 @@ package org.fossify.messages.adapters
 
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.util.Log
@@ -68,8 +70,9 @@ class ThreadAdapter(
     val fetchEncryptedAttachment: (Long) -> ShoutAttachment?,
     val launchSecureImageActivity: (Long) -> Unit,
     val deleteMessages: (messages: List<Message>, toRecycleBin: Boolean, fromRecycleBin: Boolean) -> Unit,
-    val cancelSendingJob: (Long) -> Unit
-) : MyRecyclerViewListAdapter<ThreadItem>(activity, recyclerView, ThreadItemDiffCallback(), itemClick) {
+    val cancelSendingJob: (Long) -> Unit,
+    val mainChatPartnerName: String? = null
+    ) : MyRecyclerViewListAdapter<ThreadItem>(activity, recyclerView, ThreadItemDiffCallback(), itemClick) {
     private var fontSize = activity.getTextSize()
 
     @SuppressLint("MissingPermission")
@@ -397,22 +400,28 @@ class ThreadAdapter(
             }
 
             if (!activity.isFinishing && !activity.isDestroyed) {
-                val contactLetterIcon = ShoutContactsHelper.
 
-                getContactLetterIcon(message.senderName, activity)
-                val placeholder = contactLetterIcon.toDrawable(activity.resources)
+                var contactLetterIcon: Bitmap?
+                var placeholder: BitmapDrawable?
 
-                val options = RequestOptions()
-                    .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
-                    .error(placeholder)
-                    .centerCrop()
+                // TODO: Make sure we can do this for groups
+                mainChatPartnerName?.also {
+                    contactLetterIcon = ShoutContactsHelper.getContactLetterIcon(mainChatPartnerName, messageBinding.threadMessageSenderPhoto.context)
+                    placeholder = contactLetterIcon.toDrawable(activity.resources)
+                    placeholder?.also {
+                        val options = RequestOptions()
+                            .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
+                            .error(placeholder)
+                            .centerCrop()
 
-                Glide.with(activity)
-                    .load(message.senderPhotoUri)
-                    .placeholder(placeholder)
-                    .apply(options)
-                    .apply(RequestOptions.circleCropTransform())
-                    .into(threadMessageSenderPhoto)
+                        Glide.with(activity)
+                            .load(message.senderPhotoUri)
+                            .placeholder(placeholder)
+                            .apply(options)
+                            .apply(RequestOptions.circleCropTransform())
+                            .into(threadMessageSenderPhoto)
+                    }
+                }
             }
         }
     }

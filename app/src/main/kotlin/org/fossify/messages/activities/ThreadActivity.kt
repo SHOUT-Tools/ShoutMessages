@@ -211,6 +211,7 @@ import kotlin.getValue
 import tools.shout.mobile.Constants
 import tools.shout.mobile.Constants.EXTRA_IS_SECURE
 import tools.shout.mobile.Constants.EXTRA_ORIGINAL_IMAGE_URI
+import tools.shout.mobile.Constants.EXTRA_CHAT_PARTNER_NAME
 import tools.shout.mobile.Constants.EXTRA_SESSION_ID
 import tools.shout.mobile.Constants.EXTRA_SHOUT_ATTACHMENT_ID
 import tools.shout.mobile.handshake.HandshakeEvent
@@ -274,8 +275,11 @@ class ThreadActivity : SimpleActivity() {
     private val isSecureChat: Boolean
         get() = getIsSecureFromExtras()
 
-    private val nameOfChatPartner: String
+    private val threadTitle: String
         get() = getThreadTitleFromExtra()
+
+    private val partnerName: String?
+        get() = getPrimaryChatPartnerName()
 
     private val estimateTotalNumMessagesForShout: Int
         get() = (estimatedNumMessagesForShoutAttachment + estimateNumMessagesForShoutText)
@@ -322,7 +326,7 @@ class ThreadActivity : SimpleActivity() {
 
         viewModel.setup(
             rawAddress=getBasicPhoneNumberFromIntent(),
-            nameOfChatPartner=nameOfChatPartner,
+            nameOfChatPartner=threadTitle,
             isSecureChat = isSecureChat,
             context = applicationContext)
 
@@ -515,6 +519,10 @@ class ThreadActivity : SimpleActivity() {
         return title ?: "Unknown chat"
     }
 
+    private fun getPrimaryChatPartnerName(): String? {
+        return intent.getStringExtra(EXTRA_CHAT_PARTNER_NAME)
+    }
+
     private fun getSecureAwareTitleFromBaseTitle(baseTitle: String, isSecure: Boolean): String? {
         return if (isSecure) {
             "❤$baseTitle"
@@ -566,7 +574,7 @@ class ThreadActivity : SimpleActivity() {
                 PICK_VIDEO_INTENT -> addAttachment(data)
                 PICK_CONTACT_INTENT -> addContactAttachment(data)
                 PICK_SAVE_FILE_INTENT -> saveAttachment(resultData)
-                PICK_PHOTO_SHOUT_INTENT -> prepareImageForShoutSegments(data, nameOfChatPartner)
+                PICK_PHOTO_SHOUT_INTENT -> prepareImageForShoutSegments(data, threadTitle)
             }
         }
     }
@@ -737,7 +745,8 @@ class ThreadActivity : SimpleActivity() {
                 },
                 cancelSendingJob = { id ->
                     viewModel.cancelSendingJob(id)
-                }
+                },
+                mainChatPartnerName = getPrimaryChatPartnerName()
             )
 
             binding.threadMessagesList.adapter = currAdapter
@@ -2456,6 +2465,7 @@ class ThreadActivity : SimpleActivity() {
             putExtra(THREAD_NUMBER, phoneNumber)
             putExtra(EXTRA_SESSION_ID, sessionId)
             putExtra(THREAD_TITLE, name)
+            putExtra(EXTRA_CHAT_PARTNER_NAME, getPrimaryChatPartnerName())
         }
         startActivity(newIntent)
     }

@@ -19,7 +19,6 @@ import kotlinx.coroutines.launch
 import org.fossify.commons.dialogs.RadioGroupDialog
 import org.fossify.commons.extensions.applyColorFilter
 import org.fossify.commons.extensions.areSystemAnimationsEnabled
-import org.fossify.commons.extensions.beGone
 import org.fossify.commons.extensions.beVisible
 import org.fossify.commons.extensions.beVisibleIf
 import org.fossify.commons.extensions.getColorStateList
@@ -48,9 +47,6 @@ import org.fossify.messages.R
 import org.fossify.messages.activities.shout.NewHandshakeActivity
 import org.fossify.messages.adapters.ContactsAdapter
 import org.fossify.messages.databinding.ActivityNewConversationBinding
-import org.fossify.messages.databinding.ItemSuggestedContactBinding
-import org.fossify.messages.extensions.getSuggestedContacts
-import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.helpers.SmsIntentParser
@@ -69,6 +65,7 @@ import tools.shout.mobile.models.ShoutSessionId
 import tools.shout.mobile.utils.phone.StandardizedPhoneNumberUtils
 import org.greenrobot.eventbus.EventBus
 import tools.shout.mobile.Constants.EXTRA_IS_SECURE
+import tools.shout.mobile.Constants.EXTRA_CHAT_PARTNER_NAME
 import java.net.URLDecoder
 import java.util.Locale
 
@@ -180,7 +177,7 @@ class NewConversationActivity : SimpleActivity() {
         val result = SmsIntentParser.parse(intent)
         if (result != null) {
             val (body, recipients) = result
-            launchThreadActivity(
+            launchStandardChat(
                 phoneNumber = URLDecoder.decode(recipients.replace("+", "%2b").trim()),
                 name = "",
                 body = body
@@ -303,7 +300,7 @@ class NewConversationActivity : SimpleActivity() {
         })
     }
 
-    private fun launchThreadActivity(phoneNumber: String, name: String, body: String = "") {
+    private fun launchStandardChat(phoneNumber: String, name: String, body: String = "") {
         hideKeyboard()
 
         val numbers = phoneNumber.split(";").toSet()
@@ -320,6 +317,7 @@ class NewConversationActivity : SimpleActivity() {
             putExtra(THREAD_TITLE, name)
             putExtra(THREAD_NUMBER, phoneNumber)
             putExtra(EXTRA_PHONE_NUMBER, phoneNumber)
+            putExtra(EXTRA_CHAT_PARTNER_NAME, name)
             session?.let { putExtra(EXTRA_SESSION_ID, it.id) }
             putExtra(EXTRA_IS_SECURE, session != null)
 
@@ -352,7 +350,7 @@ class NewConversationActivity : SimpleActivity() {
                 launchSecureChat(phoneNumber, name)
             }
             onStandardChat = {
-                launchThreadActivity(phoneNumber, name)
+                launchStandardChat(phoneNumber, name)
             }
             show(supportFragmentManager, "BottomSheetChooseChat")
         }
@@ -389,6 +387,8 @@ class NewConversationActivity : SimpleActivity() {
             putExtra(THREAD_NUMBER, phoneNumber)
             putExtra(EXTRA_SESSION_ID, sessionId)
             putExtra(THREAD_TITLE, name)
+            putExtra(EXTRA_CHAT_PARTNER_NAME, name)
+
         }
         startActivity(newIntent)
         finish()

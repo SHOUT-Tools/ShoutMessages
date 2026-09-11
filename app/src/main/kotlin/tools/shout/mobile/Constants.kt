@@ -105,7 +105,7 @@ object Constants {
     const val EXTRA_ESTIMATED_NUM_SHOUTS = "extra_estimated_num_shouts"
 
     const val EXTRA_ADDRESS = "extra_address"
-    const val EXTRA_SENDER = "extra_sender"
+    const val EXTRA_CHAT_PARTNER_NAME = "extra_sender"
     const val EXTRA_INVITATION_HASH = "extra_invitation_hash"
 
     const val EXTRA_IS_INVITING_PARTY = "extra_is_inviting_party"
