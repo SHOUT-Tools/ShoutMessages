@@ -405,6 +405,7 @@ class ThreadAdapter(
                 var placeholder: BitmapDrawable?
 
                 // TODO: Make sure we can do this for groups
+
                 mainChatPartnerName?.also {
                     contactLetterIcon = ShoutContactsHelper.getContactLetterIcon(mainChatPartnerName, messageBinding.threadMessageSenderPhoto.context)
                     placeholder = contactLetterIcon.toDrawable(activity.resources)
@@ -557,16 +558,12 @@ class ThreadAdapter(
         val shouldJustShowThumbnail = getShouldShowThumbnail(message)
         secureImageView.imagePreview.setImageResource(R.drawable.ic_image_vector)
 
-
         if (shouldJustShowThumbnail) {
             return@apply
         }
         else {
             attachment.id?.also { id ->
-                secureImageView.imagePreview.setOnClickListener {
-                    launchSecureImageActivity(id)
-                }
-                secureImageView.labelTapHere.setOnClickListener {
+                secureImageView.incomingLayout.setOnClickListener {
                     launchSecureImageActivity(id)
                 }
 

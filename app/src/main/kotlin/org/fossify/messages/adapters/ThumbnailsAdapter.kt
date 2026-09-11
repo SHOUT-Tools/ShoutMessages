@@ -6,7 +6,6 @@ import androidx.recyclerview.widget.RecyclerView
 import android.text.format.Formatter.formatShortFileSize
 import org.fossify.messages.databinding.ItemSecureImageBinding
 import org.fossify.messages.models.Message
-import com.bumptech.glide.Glide
 import org.fossify.messages.R
 
 class ThumbnailsAdapter(

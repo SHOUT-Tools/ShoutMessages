@@ -279,7 +279,7 @@ class ThreadActivity : SimpleActivity() {
         get() = getThreadTitleFromExtra()
 
     private val partnerName: String?
-        get() = getPrimaryChatPartnerName()
+        get() = getPrimaryChatPartnerName() ?: threadTitle
 
     private val estimateTotalNumMessagesForShout: Int
         get() = (estimatedNumMessagesForShoutAttachment + estimateNumMessagesForShoutText)
@@ -496,23 +496,21 @@ class ThreadActivity : SimpleActivity() {
                 }
                 launch {
                     viewModel.incomingProgressBarStates.collect {
-                        val newList = gatherThreadItems()
-                        submitNewList()
+                        gatherThreadItems()
+                        scrollToBottom()
                     }
                 }
                 launch {
                     viewModel.outgoingProgressBarState.collect {
-                        val newList = gatherThreadItems()
-                        submitNewList()
+                        gatherThreadItems()
+                        scrollToBottom()
                     }
                 }
             }
         }
     }
 
-    private fun submitNewList() {
-        // TODO: Thread-safe table update.
-    }
+
 
     private fun getThreadTitleFromExtra(): String {
         val title = intent.getStringExtra(THREAD_TITLE) ?: getSafePhoneNumberFromIntent()
@@ -746,7 +744,7 @@ class ThreadActivity : SimpleActivity() {
                 cancelSendingJob = { id ->
                     viewModel.cancelSendingJob(id)
                 },
-                mainChatPartnerName = getPrimaryChatPartnerName()
+                mainChatPartnerName = partnerName
             )
 
             binding.threadMessagesList.adapter = currAdapter
