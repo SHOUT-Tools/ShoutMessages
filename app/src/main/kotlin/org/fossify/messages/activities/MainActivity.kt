@@ -102,6 +102,7 @@ import tools.shout.mobile.utils.phone.StandardizedPhoneNumberUtils
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
+import tools.shout.mobile.Constants.EXTRA_CHAT_PARTNER_NAME
 import tools.shout.mobile.Constants.EXTRA_IS_SECURE
 import tools.shout.mobile.invite.InviteActivity
 import java.io.IOException
@@ -560,6 +561,7 @@ class MainActivity : SimpleActivity() {
             putExtra(THREAD_TITLE, conversation.title)
             putExtra(EXTRA_PHONE_NUMBER, conversation.phoneNumber)
             putExtra(EXTRA_IS_SECURE, conversation.isSecureInstance)
+            putExtra(EXTRA_CHAT_PARTNER_NAME, conversation.title) // TODO: Get actual sender name
             startActivity(this)
         }
     }
