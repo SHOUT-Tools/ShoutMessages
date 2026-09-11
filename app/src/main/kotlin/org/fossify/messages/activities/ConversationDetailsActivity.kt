@@ -11,7 +11,10 @@ import android.provider.Settings
 import android.view.View
 import androidx.activity.viewModels
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
+import androidx.viewbinding.ViewBinding
 import kotlinx.coroutines.launch
 import org.fossify.commons.extensions.applyColorFilter
 import org.fossify.commons.extensions.beGone
@@ -48,6 +51,7 @@ class ConversationDetailsActivity : SimpleActivity() {
         isMaterialActivity = true
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
+        temporaryFixForEdges(binding)
 
         updateMaterialActivityViews(
             mainCoordinatorLayout = binding.conversationDetailsCoordinator,
@@ -196,7 +200,10 @@ class ConversationDetailsActivity : SimpleActivity() {
                 setCompoundDrawablesWithIntrinsicBounds(null, null, this, null)
             }
 
-            text = conversation?.title
+            var title = conversation?.title
+            if (isSecure) title = "\uD83D\uDC99$title"
+
+            text = title
             setOnClickListener {
                 RenameConversationDialog(
                     this@ConversationDetailsActivity,
@@ -226,4 +233,16 @@ class ConversationDetailsActivity : SimpleActivity() {
         }
     }
 
+    private fun temporaryFixForEdges(binding: ViewBinding) {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(
+                systemBars.left,
+                systemBars.top,
+                systemBars.right,
+                systemBars.bottom
+            )
+            insets
+        }
+    }
 }

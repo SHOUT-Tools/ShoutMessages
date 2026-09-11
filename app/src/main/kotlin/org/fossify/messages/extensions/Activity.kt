@@ -19,6 +19,7 @@ import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.models.SimpleContact
 import org.fossify.messages.activities.ConversationDetailsActivity
 import org.fossify.messages.helpers.THREAD_ID
+import tools.shout.mobile.Constants.EXTRA_IS_SECURE
 import java.util.Locale
 
 fun Activity.dialNumber(phoneNumber: String, callback: (() -> Unit)? = null) {
@@ -105,8 +106,11 @@ fun Activity.startContactDetailsIntent(contact: SimpleContact) {
     }
 }
 
-fun Activity.launchConversationDetails(threadId: Long) {
+fun Activity.launchConversationDetails(threadId: Long, isSecure: Boolean) {
     Intent(this, ConversationDetailsActivity::class.java).apply {
+        isSecure?.also {
+            putExtra(EXTRA_IS_SECURE, isSecure)
+        }
         putExtra(THREAD_ID, threadId)
         startActivity(this)
     }

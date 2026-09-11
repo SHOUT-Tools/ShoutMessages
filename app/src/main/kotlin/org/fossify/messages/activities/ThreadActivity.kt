@@ -467,7 +467,7 @@ class ThreadActivity : SimpleActivity() {
                 R.id.block_number -> tryBlocking()
                 R.id.delete -> askConfirmDelete()
                 R.id.rename_conversation -> renameConversation()
-                R.id.conversation_details -> launchConversationDetails(threadId)
+                R.id.conversation_details -> launchConversationDetails(threadId, isSecureChat)
                 R.id.add_number_to_contact -> addNumberToContact()
                 R.id.manage_people -> managePeople()
                 R.id.mark_as_unread -> markAsUnread()

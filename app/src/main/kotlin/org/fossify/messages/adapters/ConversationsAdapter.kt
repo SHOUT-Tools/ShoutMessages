@@ -110,9 +110,12 @@ class ConversationsAdapter(
             R.id.cab_delete -> askConfirmDelete()
             R.id.cab_archive -> askConfirmArchive()
             R.id.cab_rename_conversation -> renameConversation(getSelectedItems().first())
-            R.id.cab_conversation_details ->
-                activity.launchConversationDetails(getSelectedItems().first().threadId)
-
+            R.id.cab_conversation_details -> {
+                val item = getSelectedItems().first()
+                activity.launchConversationDetails(
+                    item.threadId, item.isSecureInstance
+                )
+            }
             R.id.cab_mark_as_read -> markAsRead()
             R.id.cab_mark_as_unread -> markAsUnread()
             R.id.cab_pin_conversation -> pinConversation(true)
