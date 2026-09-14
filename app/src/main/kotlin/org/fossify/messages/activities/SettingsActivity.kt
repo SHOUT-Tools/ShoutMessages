@@ -204,16 +204,16 @@ class SettingsActivity : SimpleActivity() {
     }
 
     private fun setupUseEnglish() = binding.apply {
-        settingsUseEnglishHolder.beVisibleIf(
-            (config.wasUseEnglishToggled || Locale.getDefault().language != "en")
-                    && !isTiramisuPlus()
-        )
-        settingsUseEnglish.isChecked = config.useEnglish
-        settingsUseEnglishHolder.setOnClickListener {
-            settingsUseEnglish.toggle()
-            config.useEnglish = settingsUseEnglish.isChecked
-            exitProcess(0)
-        }
+//        settingsUseEnglishHolder.beVisibleIf(
+//            (config.wasUseEnglishToggled || Locale.getDefault().language != "en")
+//                    && !isTiramisuPlus()
+//        )
+//        settingsUseEnglish.isChecked = config.useEnglish
+//        settingsUseEnglishHolder.setOnClickListener {
+//            settingsUseEnglish.toggle()
+//            config.useEnglish = settingsUseEnglish.isChecked
+//            exitProcess(0)
+//        }
     }
 
     private fun setupLanguage() = binding.apply {
