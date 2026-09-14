@@ -52,10 +52,10 @@ class PrepareImageActivity : SimpleActivity() {
             return
         }
 
-        viewModel.setup(applicationContext, originalUri, getName())
+        viewModel.setup(applicationContext, originalUri, getName(),
+            binding.sliderSize.value, binding.sliderQuality.value)
 
         setupBackground(originalUri)
-
         setupClickListeners()
         setupSliders()
         setupLabels()

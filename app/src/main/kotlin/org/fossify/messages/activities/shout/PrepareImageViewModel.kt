@@ -50,6 +50,10 @@ class PrepareImageViewModel: ViewModel() {
 
     private var imageProcessingJob: Job? = null
 
+    private var _initialSizeValue: Float? = null
+
+    private var _initialQualityValue: Float? = null
+
     data class PrepareImageUiState(
         var isEditing: Boolean = false,
         var isModified: Boolean = false,
@@ -64,11 +68,14 @@ class PrepareImageViewModel: ViewModel() {
         var previewBitmap: Bitmap? = null
     )
 
-    fun setup(context: Context, originalImage: Uri, name: String? = null) {
+    fun setup(context: Context, originalImage: Uri, name: String? = null, initialSizeValue: Float, initialQualityValue: Float) {
         imageUtils = context.imageUtils
         transportEncodingUtils = context.transportEncodingUtils
         sessionDb = context.sessionsDb
         title = name
+
+        _initialQualityValue = initialQualityValue
+        _initialSizeValue = initialSizeValue
 
         viewModelScope.launch(Dispatchers.IO) {
             val downsampledUri = downsampleIfHD(originalImage, context)
@@ -199,6 +206,8 @@ class PrepareImageViewModel: ViewModel() {
 
 
     fun updateSizeAndImage(newValue: Float) {
+        val hasBeenModified = newValue == _initialSizeValue
+
         _uiState.update {
             it.copy(
                 scaleFactor = newValue,
@@ -214,6 +223,8 @@ class PrepareImageViewModel: ViewModel() {
     }
 
     fun updateQualityAndImage(newValue: Float) {
+        val hasBeenModified = newValue == _initialQualityValue
+
         _uiState.update {
             it.copy(
                 quality = newValue.toInt(),

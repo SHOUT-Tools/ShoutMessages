@@ -14,10 +14,12 @@ import org.fossify.messages.extensions.reassemblyUtils
 import org.fossify.messages.extensions.resendUtils
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import org.fossify.messages.extensions.sessionsDb
+import org.fossify.messages.extensions.shoutsDB
 import org.fossify.messages.models.Message
 import tools.shout.mobile.models.ShoutOngoingStatus
 import tools.shout.mobile.models.ShoutTransportMeta
 import tools.shout.mobile.MESSAGE_DIRECTION_INCOMING
+import tools.shout.mobile.models.Shout
 import tools.shout.mobile.models.ShoutMessageBuffer
 import tools.shout.mobile.models.ShoutMessageCompletionStatus
 import tools.shout.mobile.models.ShoutMessageSegment
@@ -38,6 +40,7 @@ class TransportDecodingUtils(private val context: Context) {
     private val encryptionUtils = context.encryptionUtils
     private val decryptedMessageUtils = context.decryptedMessageUtils
     private val loggingUtils = context.loggingUtils
+    private val shoutUtils = context.shoutsDB
     private val missingSegmentsUtils = context.missingSegmentsUtils
 
     suspend fun handleShoutSMS(message: Message, phoneNumber: String) {
@@ -49,10 +52,19 @@ class TransportDecodingUtils(private val context: Context) {
             val payloadBytesBase64 = Base64.encodeToString(payloadBytes, NO_WRAP)
 
             val newSegment = createMessageSegment(transportMeta, payloadBytesBase64, phoneNumber)
+            if (newSegment.isLargeData) {
+                insertPlaceholderShoutForProgress(newSegment)
+            }
             handleNewSegment(newSegment, transportMeta, message)
         } catch (e: Exception) {
             val errText = e.message ?: "Something went wrong in decoding this message."
         }
+    }
+
+    private fun insertPlaceholderShoutForProgress(segment: ShoutMessageSegment) {
+        val messageId = segment.messageId
+        shoutUtils.getAllShoutsForThread()
+
     }
 
     private suspend fun handleNewSegment(newSegment: ShoutMessageSegment, transportMeta: ShoutTransportMeta, message: Message) {

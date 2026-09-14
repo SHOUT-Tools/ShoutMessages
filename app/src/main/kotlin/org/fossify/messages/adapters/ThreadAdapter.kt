@@ -2,7 +2,6 @@ package org.fossify.messages.adapters
 
 import android.annotation.SuppressLint
 import android.content.Intent
-import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.BitmapDrawable
@@ -71,7 +70,8 @@ class ThreadAdapter(
     val launchSecureImageActivity: (Long) -> Unit,
     val deleteMessages: (messages: List<Message>, toRecycleBin: Boolean, fromRecycleBin: Boolean) -> Unit,
     val cancelSendingJob: (Long) -> Unit,
-    val mainChatPartnerName: String? = null
+    val mainChatPartnerName: String? = null,
+    val mainChatPartnerPhotoUri: String? = null
     ) : MyRecyclerViewListAdapter<ThreadItem>(activity, recyclerView, ThreadItemDiffCallback(), itemClick) {
     private var fontSize = activity.getTextSize()
 
@@ -187,8 +187,8 @@ class ThreadAdapter(
                     is ThreadError -> setupThreadError(itemView)
                     is ThreadSent -> setupThreadSuccess(itemView, item.delivered)
                     is ThreadSending -> setupThreadSending(itemView)
-//                    is ThreadIncomingProgress -> setupThreadIncomingProgress(itemView, item.numPartsReceived, null)
-//                    is ThreadOutgoingProgress -> setupThreadOutgoingProgress(itemView, item.numPartsSent, item.numPartsTotal, item.isCanceled, item.id.toLong())
+                    is ThreadIncomingProgress -> setupThreadIncomingProgress(itemView, item.numPartsReceived, null)
+                    is ThreadOutgoingProgress -> setupThreadOutgoingProgress(itemView, item.numPartsSent, item.numPartsTotal, item.isCanceled, item.id.toLong())
                     is Message -> setupView(holder, itemView, item, isSecure)
                     is ThreadSecureHeader -> return@bindView
                 }
@@ -400,29 +400,12 @@ class ThreadAdapter(
             }
 
             if (!activity.isFinishing && !activity.isDestroyed) {
-
-                var contactLetterIcon: Bitmap?
-                var placeholder: BitmapDrawable?
-
-                // TODO: Make sure we can do this for groups
-
-                mainChatPartnerName?.also {
-                    contactLetterIcon = ShoutContactsHelper.getContactLetterIcon(mainChatPartnerName, messageBinding.threadMessageSenderPhoto.context)
-                    placeholder = contactLetterIcon.toDrawable(activity.resources)
-                    placeholder?.also {
-                        val options = RequestOptions()
-                            .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
-                            .error(placeholder)
-                            .centerCrop()
-
-                        Glide.with(activity)
-                            .load(message.senderPhotoUri)
-                            .placeholder(placeholder)
-                            .apply(options)
-                            .apply(RequestOptions.circleCropTransform())
-                            .into(threadMessageSenderPhoto)
-                    }
-                }
+                ShoutContactsHelper.loadContactImage(
+                    activity,
+                    path = message.senderPhotoUri,
+                    imageView = threadMessageSenderPhoto,
+                    placeholderName = message.senderName
+                )
             }
         }
     }
@@ -691,6 +674,14 @@ class ThreadAdapter(
                 labelReceivingImage.text = "Receiving image..."
                 labelPartsReceived.text = "$numPartsReceived parts"
             }
+
+            ShoutContactsHelper.loadContactImage(
+                view.context,
+                path = mainChatPartnerPhotoUri ?: "",
+                imageView = threadMessageSenderPhoto,
+                placeholderName = mainChatPartnerName ?: ""
+            )
+            threadMessageSenderPhoto.beVisible()
         }
     }
 
@@ -705,6 +696,14 @@ class ThreadAdapter(
             if (isCanceled) {
                 outgoingImageLayout.setBackgroundColor(resources.getColor(R.color.ok_thanks_gray))
             }
+
+            ShoutContactsHelper.loadContactImage(
+                view.context,
+                path = "",
+                imageView = threadMessageSenderPhoto,
+                placeholderName = "Me"
+            )
+            threadMessageSenderPhoto.beVisible()
         }
     }
 
@@ -718,6 +717,10 @@ class ThreadAdapter(
         if (!activity.isDestroyed && !activity.isFinishing) {
             val binding = (holder as ThreadViewHolder).binding
             if (binding is ItemMessageBinding) {
+                Glide.with(activity).clear(binding.threadMessageSenderPhoto)
+            } else if (binding is ItemThreadIncomingBinding) {
+                Glide.with(activity).clear(binding.threadMessageSenderPhoto)
+            } else if (binding is ItemThreadOutgoingBinding) {
                 Glide.with(activity).clear(binding.threadMessageSenderPhoto)
             }
         }

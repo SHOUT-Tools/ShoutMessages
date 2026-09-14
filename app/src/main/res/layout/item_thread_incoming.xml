@@ -1,66 +1,94 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/incoming_layout"
-    android:layout_width="295dp"
-    android:layout_height="64dp"
-    android:clipToOutline="true"
-    android:layout_marginVertical="9dp"
-    android:background="@drawable/bubble_incoming"
-    tools:theme="@style/Theme.Material3.DayNight"> <!-- Root theme placement -->
-
-    <TextView
-        android:id="@+id/label_receiving_image"
-        android:layout_width="200dp"
-        android:layout_height="20dp"
-        android:text="Receiving image..."
-        android:layout_marginTop="9.09dp"
-        android:layout_marginStart="9.09dp"
-        android:textAppearance="@style/receiving_i"
-        android:lineSpacingExtra="4sp"
-        android:translationY="-1.8sp"
-        android:gravity="center_vertical"
-        android:layout_toStartOf="@id/icon_layout"
-        android:layout_alignParentStart="true"
-    />
-
-    <TextView
-        android:id="@+id/label_parts_received"
-        android:layout_width="wrap_content"
-        android:layout_height="20dp"
-        android:layout_marginStart="9.09dp"
-        android:text="0 messages of several"
-        android:textAppearance="@style/messages_of"
-        android:lineSpacingExtra="4sp"
-        android:translationY="-1.8sp"
-        android:gravity="center_vertical"
-        android:layout_below="@id/label_receiving_image"
-        android:layout_toStartOf="@id/icon_layout"
-        android:layout_alignParentStart="true"
-    />
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/thread_message_holder"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="@dimen/activity_margin">
 
     <RelativeLayout
-        android:id="@+id/icon_layout"
-        android:layout_width="21.82dp"
-        android:layout_height="match_parent"
-        android:layout_alignParentEnd="true"
-        android:layout_marginStart="9.09dp"
-        android:layout_marginEnd="9.09dp"
-        android:layout_alignParentTop="true"
-        android:clipToOutline="true">
+        android:id="@+id/thread_message_wrapper"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintWidth_percent="0.8">
 
-        <com.google.android.material.progressindicator.CircularProgressIndicator
-            android:id="@+id/progress_wheel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            app:trackColor="#b9cbff"
-            android:indeterminate="true"
-            android:layout_centerInParent="true"
-            app:indicatorColor="#000000"
-            app:indicatorSize="18dp"
-            app:trackThickness="2dp" />
+        <ImageView
+            android:id="@+id/thread_message_sender_photo"
+            android:layout_width="@dimen/list_avatar_size"
+            android:layout_height="@dimen/list_avatar_size"
+            android:layout_alignBottom="@+id/incoming_layout"
+            android:layout_alignParentStart="true"
+            android:layout_marginEnd="@dimen/medium_margin"
+            android:src="@drawable/ic_person_vector"
+            android:visibility="gone"
+            tools:ignore="ContentDescription"
+            tools:visibility="visible" />
 
+        <RelativeLayout
+            android:id="@+id/incoming_layout"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:layout_marginVertical="9dp"
+            android:layout_toEndOf="@id/thread_message_sender_photo"
+            android:background="@drawable/bubble_incoming"
+            android:clipToOutline="true"
+            tools:theme="@style/Theme.Material3.DayNight">
+
+            <TextView
+                android:id="@+id/label_receiving_image"
+                android:layout_width="200dp"
+                android:layout_height="20dp"
+                android:layout_alignParentStart="true"
+                android:layout_marginStart="9.09dp"
+                android:layout_marginTop="9.09dp"
+                android:layout_toStartOf="@id/icon_layout"
+                android:gravity="center_vertical"
+                android:lineSpacingExtra="4sp"
+                android:text="Receiving image..."
+                android:textAppearance="@style/receiving_i"
+                android:translationY="-1.8sp" />
+
+            <TextView
+                android:id="@+id/label_parts_received"
+                android:layout_width="wrap_content"
+                android:layout_height="20dp"
+                android:layout_alignParentStart="true"
+                android:layout_below="@id/label_receiving_image"
+                android:layout_marginStart="9.09dp"
+                android:layout_toStartOf="@id/icon_layout"
+                android:gravity="center_vertical"
+                android:lineSpacingExtra="4sp"
+                android:text="0 messages of several"
+                android:textAppearance="@style/messages_of"
+                android:translationY="-1.8sp" />
+
+            <RelativeLayout
+                android:id="@+id/icon_layout"
+                android:layout_width="21.82dp"
+                android:layout_height="match_parent"
+                android:layout_alignParentEnd="true"
+                android:layout_alignParentTop="true"
+                android:layout_marginEnd="9.09dp"
+                android:layout_marginStart="9.09dp"
+                android:clipToOutline="true">
+
+                <com.google.android.material.progressindicator.CircularProgressIndicator
+                    android:id="@+id/progress_wheel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerInParent="true"
+                    android:indeterminate="true"
+                    app:indicatorColor="#000000"
+                    app:indicatorSize="18dp"
+                    app:trackColor="#b9cbff"
+                    app:trackThickness="2dp" />
+
+            </RelativeLayout>
+
+        </RelativeLayout>
     </RelativeLayout>
-
-</RelativeLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

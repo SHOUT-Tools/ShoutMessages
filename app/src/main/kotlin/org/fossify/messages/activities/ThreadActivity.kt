@@ -744,7 +744,8 @@ class ThreadActivity : SimpleActivity() {
                 cancelSendingJob = { id ->
                     viewModel.cancelSendingJob(id)
                 },
-                mainChatPartnerName = partnerName
+                mainChatPartnerName = partnerName,
+                mainChatPartnerPhotoUri = participants.firstOrNull()?.photoUri
             )
 
             binding.threadMessagesList.adapter = currAdapter

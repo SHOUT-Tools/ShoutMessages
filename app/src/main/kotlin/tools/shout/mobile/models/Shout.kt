@@ -34,6 +34,7 @@ data class Shout(
     @ColumnInfo(name = "sender_name")  var senderName: String,
     @ColumnInfo(name = "sender_photo_uri")  val senderPhotoUri: String,
     @ColumnInfo(name = "subscription_id")  var subscriptionId: Int,
+    @ColumnInfo(name = "is_still_in_progress") var isStillInProgress: Boolean,
     @ColumnInfo(name = "is_scheduled")  var isScheduled: Boolean = false
 
     ) {
@@ -77,6 +78,7 @@ data class Shout(
             photoUri: String? = null,
             attachment: MessageAttachment? = null,
             subId: Int?,
+            isStillInProgress: Boolean = false,
             context: Context): Shout {
 
             val type = if (isIncoming) Telephony.Sms.MESSAGE_TYPE_INBOX else Telephony.Sms.MESSAGE_TYPE_SENT
@@ -102,6 +104,7 @@ data class Shout(
                 senderName = senderNumber,
                 senderPhotoUri = photoUri ?: "#",
                 isScheduled = false,
+                isStillInProgress = isStillInProgress,
                 subscriptionId = subId ?: context.getHandshakeSubId(phoneNumber)
             )
             return newShout
