@@ -5,7 +5,6 @@ import android.text.TextUtils
 import android.view.Menu
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.commons.dialogs.FeatureLockedDialog
 import org.fossify.commons.extensions.addBlockedNumber
@@ -51,8 +50,7 @@ class ConversationsAdapter(
         val question = String.format(resources.getString(baseString), items)
 
         ConfirmationDialog(activity, question) {
-
-            runBlocking {
+            coroutineScope.launch {
                 activity.deleteConversation(conversation)
                 activity.notificationManager.cancel(conversation.threadId.hashCode())
 
@@ -62,7 +60,6 @@ class ConversationsAdapter(
                     refreshMessages()
                 }
             }
-
         }
 
     }
@@ -244,12 +241,6 @@ class ConversationsAdapter(
 
         val conversationsToRemove =
             currentList.filter { selectedKeys.contains(it.hashCode()) } as ArrayList<Conversation>
-        conversationsToRemove.forEach {
-            coroutineScope.launch(Dispatchers.IO) {
-                activity.deleteConversation(it)
-            }
-            activity.notificationManager.cancel(it.threadId.hashCode())
-        }
 
         val newList = try {
             currentList.toMutableList().apply { removeAll(conversationsToRemove) }
@@ -257,15 +248,22 @@ class ConversationsAdapter(
             currentList.toMutableList()
         }
 
-        activity.runOnUiThread {
-            if (newList.none { selectedKeys.contains(it.hashCode()) }) {
-                refreshMessages()
-                finishActMode()
-            } else {
-                submitList(newList)
-                refreshMessages()
-                if (newList.isEmpty()) {
+        coroutineScope.launch(Dispatchers.IO) {
+            conversationsToRemove.forEach {
+                activity.deleteConversation(it)
+                activity.notificationManager.cancel(it.threadId.hashCode())
+            }
+
+            activity.runOnUiThread {
+                if (newList.none { selectedKeys.contains(it.hashCode()) }) {
                     refreshMessages()
+                    finishActMode()
+                } else {
+                    submitList(newList)
+                    refreshMessages()
+                    if (newList.isEmpty()) {
+                        refreshMessages()
+                    }
                 }
             }
         }

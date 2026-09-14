@@ -9,7 +9,7 @@ import tools.shout.mobile.utils.misc.Timestamp
 @Entity(tableName = "shout_sending_jobs")
 data class ShoutSendingJob (
     @PrimaryKey(autoGenerate = true)  val id: Long,
-    @ColumnInfo("shout_id") val shoutId: Long,
+//    @ColumnInfo("shout_id") val shoutId: Long,
     @ColumnInfo("phone_number") val phoneNumber: String,
     @ColumnInfo("num_parts_sent") val partsSent: Int = 0,
     @ColumnInfo("num_parts_total") val total: Int,

@@ -1,106 +1,90 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+
+<androidx.constraintlayout.widget.ConstraintLayout
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/thread_message_holder"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:paddingHorizontal="@dimen/activity_margin">
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/outgoing_image_layout"
+    android:layout_width="196dp"
+    android:layout_height="58dp"
+    android:layout_alignParentEnd="true"
+    android:layout_marginVertical="9dp"
+    android:layout_marginEnd="9.09dp"
+    android:background="@drawable/bubble_sending"
+    tools:theme="@style/Theme.Material3.DayNight">
 
     <RelativeLayout
-        android:id="@+id/thread_message_wrapper"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
+        android:id="@+id/icon_layout"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintWidth_percent="0.8">
+        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_marginStart="9dp"
+        android:layout_marginEnd="9dp"
+       >
 
-        <ImageView
-            android:id="@+id/thread_message_sender_photo"
-            android:layout_width="@dimen/list_avatar_size"
-            android:layout_height="@dimen/list_avatar_size"
-            android:layout_alignParentEnd="true"
-            android:layout_alignBottom="@+id/outgoing_image_layout"
-            android:layout_marginStart="@dimen/medium_margin"
-            android:src="@drawable/ic_person_vector"
-            android:visibility="gone"
-            tools:ignore="ContentDescription"
-            tools:visibility="visible" />
-
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/outgoing_image_layout"
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/progress_wheel"
             android:layout_width="match_parent"
-            android:layout_height="58dp"
-            android:layout_marginVertical="9dp"
-            android:layout_toStartOf="@id/thread_message_sender_photo"
-            android:background="@drawable/bubble_sending"
-            tools:theme="@style/Theme.Material3.DayNight">
+            android:layout_height="match_parent"
+            android:layout_centerInParent="true"
+            android:indeterminate="false"
+            app:trackColor="#b9cbff"
+            app:indicatorColor="#ffffff"
+            app:indicatorSize="36dp"
+            app:trackThickness="2dp"
+            tools:progress="60"
+        />
 
-            <RelativeLayout
-                android:id="@+id/icon_layout"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:layout_marginStart="9dp"
-                android:layout_marginEnd="9dp"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent">
+        <ImageButton
+            android:id="@+id/button_cancel"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_centerInParent="true"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Cancel"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_cancel"
+            app:tint="@color/white"
+            tools:ignore="TouchTargetSizeCheck" />
 
-                <com.google.android.material.progressindicator.CircularProgressIndicator
-                    android:id="@+id/progress_wheel"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_centerInParent="true"
-                    android:indeterminate="false"
-                    app:indicatorColor="#ffffff"
-                    app:indicatorSize="36dp"
-                    app:trackColor="#b9cbff"
-                    app:trackThickness="2dp"
-                    tools:progress="60" />
+    </RelativeLayout> <!-- end icon layout !-->
 
-                <ImageButton
-                    android:id="@+id/button_cancel"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:layout_centerInParent="true"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Cancel"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/ic_cancel"
-                    app:tint="@color/white"
-                    tools:ignore="TouchTargetSizeCheck" />
+    <LinearLayout
+        android:id="@+id/layout_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintStart_toEndOf="@id/icon_layout"
+        app:layout_constraintTop_toTopOf="@id/icon_layout"
+        app:layout_constraintBottom_toBottomOf="@id/icon_layout"
+        android:layout_marginVertical="5dp"
 
-            </RelativeLayout> <!-- end icon layout !-->
+        android:orientation="vertical"
+    >
 
-            <LinearLayout
-                android:id="@+id/layout_text"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginVertical="5dp"
-                android:orientation="vertical"
-                app:layout_constraintBottom_toBottomOf="@id/icon_layout"
-                app:layout_constraintStart_toEndOf="@id/icon_layout"
-                app:layout_constraintTop_toTopOf="@id/icon_layout">
+    <TextView
+        android:id="@+id/tv_image_sending_label"
+        android:layout_width="108dp"
+        android:layout_height="22dp"
+        android:text="Sending image..."
+        android:textAppearance="@style/image_sending_label"
+        app:layout_constraintTop_toTopOf="@id/icon_layout"
+        app:layout_constraintStart_toEndOf="@id/icon_layout"
+        android:layout_toEndOf="@id/icon_layout"
+        android:layout_gravity="center_vertical" />
 
-                <TextView
-                    android:id="@+id/tv_image_sending_label"
-                    android:layout_width="108dp"
-                    android:layout_height="22dp"
-                    android:layout_gravity="center_vertical"
-                    android:text="Sending image..."
-                    android:textAppearance="@style/image_sending_label" />
+    <TextView
+        android:id="@+id/tv_image_sending_status"
+        android:layout_width="wrap_content"
+        android:layout_height="19dp"
+        android:layout_below="@id/tv_image_sending_label"
+        app:layout_constraintStart_toEndOf="@id/icon_layout"
+        app:layout_constraintTop_toBottomOf="@id/tv_image_sending_label"
+        android:layout_gravity="center_vertical"
+        android:text="0 of 0 messages"
+        android:textAppearance="@style/image_sending_status" />
 
-                <TextView
-                    android:id="@+id/tv_image_sending_status"
-                    android:layout_width="wrap_content"
-                    android:layout_height="19dp"
-                    android:layout_gravity="center_vertical"
-                    android:text="0 of 0 messages"
-                    android:textAppearance="@style/image_sending_status" />
+    </LinearLayout>
 
-            </LinearLayout>
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
-    </RelativeLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>
