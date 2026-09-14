@@ -52,6 +52,8 @@ data class HandshakeUiState (
     val hasFinished: Boolean = false,
     val isVerifying: Boolean = false,
     val shouldShowProgress: Boolean = false,
+    val elapsedTimeText: String? = null,
+    val shouldShowElapsedTime: Boolean = false,
     val hasFailedVerification: Boolean = false
 )
 
@@ -187,6 +189,10 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
+    private fun launchSessionExpiredChecker() {
+        // TODO: Implement
+    }
+
     suspend fun startRatchet(context: Context) {
         require(phoneNumber != null) { "No phone number when starting ratchet"}
 
@@ -221,9 +227,10 @@ class NewHandshakeViewModel: ViewModel() {
                 verificationCodeIsVisible = getVerificationCodeVisibilityForState(it),
                 isSending = false,
                 hasFinished = session.isVerified,
-                shouldShowProgress = getSpinnyWheelState(it),
+                shouldShowProgress = getProgressWheelState(it),
                 isVerifying = (session.isVerifying),
-                hasFailedVerification = (session.failedVerification)
+                hasFailedVerification = (session.failedVerification),
+                elapsedTimeText = session.getHumanReadableTimeLeft()
             )
         }
     }
@@ -496,8 +503,13 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-    private fun getSpinnyWheelState(state: ShoutSession.SessionState): Boolean {
-        return false
+    private fun getProgressWheelState(state: ShoutSession.SessionState): Boolean {
+        return when(state) {
+            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE,
+            ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY,
+            ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY -> true
+            else -> false
+        }
     }
 
     private fun getLoadingUIState(): HandshakeUiState {
@@ -560,6 +572,7 @@ class NewHandshakeViewModel: ViewModel() {
             callback.invoke()
         }
     }
+
 
     private fun emitCloseScreenEvent() {
         viewModelScope.launch {

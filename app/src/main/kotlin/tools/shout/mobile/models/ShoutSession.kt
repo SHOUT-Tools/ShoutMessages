@@ -3,6 +3,7 @@ package tools.shout.mobile.models
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import java.util.Locale
 import tools.shout.mobile.utils.misc.Timestamp
 
 /**
@@ -14,6 +15,7 @@ typealias ShoutSessionId = Long
 
 const val SESSION_SECONDS_FOR_THROTTLING = 5
 const val SESSION_SECONDS_BEFORE_CONSIDERED_STALE = 15
+const val HOURS_BEFORE_INVITE_EXPIRES = 24
 
 @Entity(tableName = "shout_sessions")
 data class ShoutSession (
@@ -188,6 +190,26 @@ data class ShoutSession (
 
     val weOwePublicKey: Boolean
     get() = getSessionState() == SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY
+
+    val secondsSinceLastUpdated: Int
+    get() = currentTime - stateLastUpdated
+
+    val hoursSinceLastUpdated: Int
+    get() = secondsSinceLastUpdated / 60
+
+    val totalDurationSeconds: Int
+    get() = (HOURS_BEFORE_INVITE_EXPIRES * 3600)
+
+    fun getHumanReadableTimeLeft(): String? {
+        val remainingSeconds = (totalDurationSeconds - secondsSinceLastUpdated).coerceAtLeast(0)
+        val minutes = remainingSeconds / 60
+        val seconds = remainingSeconds % 60
+        return String.format(Locale.US, "%02d:%02d", minutes, seconds)
+    }
+
+    fun inviteIsExpired(): Boolean {
+        return hoursSinceLastUpdated > HOURS_BEFORE_INVITE_EXPIRES
+    }
 
     private val currentTime: Int
     get() = Timestamp.inSeconds()

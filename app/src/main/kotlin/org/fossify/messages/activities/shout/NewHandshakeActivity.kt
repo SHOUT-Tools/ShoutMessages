@@ -223,10 +223,10 @@ class NewHandshakeActivity : SimpleActivity() {
                     secondaryButton.visibility = View.INVISIBLE
                 }
 
-                if (verificationCodeIsVisible) {
-                    textViewVerificationCode.visibility = View.VISIBLE
-                    imageViewStepIcon.visibility = View.GONE
-                }
+                progressIndicator.visibility = if (shouldShowProgress) View.VISIBLE else View.GONE
+                textViewVerificationCode.visibility = if (verificationCodeIsVisible) View.VISIBLE else View.GONE
+                imageViewMagicEnvelope.visibility = if (!shouldShowProgress && !verificationCodeIsVisible) View.VISIBLE else View.GONE
+                textViewCountdown.visibility = if (shouldShowElapsedTime) View.VISIBLE else View.GONE
 
                 if (hasFailedVerification) {
                     primaryButton.visibility = View.VISIBLE

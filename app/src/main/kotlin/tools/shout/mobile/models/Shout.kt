@@ -87,7 +87,7 @@ data class Shout(
             val threadId = context.getThreadId(phoneNumber)
 
             val newShout = Shout(
-                id = 0,
+                id = 0,     // Autoincrement
                 body = EncryptableString(plaintext),
                 sessionId = sessionId,
                 type = type,

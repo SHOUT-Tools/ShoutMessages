@@ -62,11 +62,22 @@
                 android:textSize="28sp" />
 
             <ImageView
-                android:id="@+id/image_view_step_icon"
+                android:id="@+id/image_view_magic_envelope"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:padding="24dp"
                 android:src="@drawable/shout_invite"
+            />
+
+            <com.google.android.material.progressindicator.CircularProgressIndicator
+                android:id="@+id/progress_indicator"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:padding="24dp"
+                android:indeterminate="true"
+                android:visibility="gone"
+                app:indicatorSize="64dp"
+                app:trackThickness="6dp"
             />
 
             <TextView
@@ -82,9 +93,16 @@
                 android:id="@+id/text_view_blurb"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Blurb"
+                tools:text="Blurb"
                 android:textColor="@android:color/black"
                 android:textSize="18sp" />
+
+            <TextView
+                android:id="@+id/text_view_countdown"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+            />
 
             <!-- Begin SIM chooser -->
             <LinearLayout
