@@ -32,8 +32,8 @@
             android:indeterminate="false"
             app:trackColor="#b9cbff"
             app:indicatorColor="#ffffff"
-            app:indicatorSize="36dp"
-            app:trackThickness="2dp"
+            app:indicatorSize="40dp"
+            app:trackThickness="4dp"
             tools:progress="60"
         />
 

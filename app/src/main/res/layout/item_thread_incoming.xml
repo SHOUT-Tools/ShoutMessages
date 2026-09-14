@@ -72,6 +72,7 @@
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:layout_alignParentTop="true"
+                android:layout_alignParentBottom="true"
                 android:layout_alignParentEnd="true"
                 android:layout_marginStart="9.09dp"
                 android:layout_marginEnd="9.09dp"
@@ -79,14 +80,14 @@
 
                 <com.google.android.material.progressindicator.CircularProgressIndicator
                     android:id="@+id/progress_wheel"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
                     android:layout_centerInParent="true"
                     android:indeterminate="true"
                     app:indicatorColor="#000000"
-                    app:indicatorSize="18dp"
+                    app:indicatorSize="40dp"
                     app:trackColor="#b9cbff"
-                    app:trackThickness="2dp" />
+                    app:trackThickness="4dp" />
 
             </RelativeLayout>
 
