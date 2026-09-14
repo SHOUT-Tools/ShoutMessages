@@ -44,7 +44,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_alignParentStart="true"
-                android:paddingStart="9dp"
+                android:paddingStart="12dp"
                 android:layout_toStartOf="@id/icon_layout"
                 android:layout_centerVertical="true"
                 android:orientation="vertical">
