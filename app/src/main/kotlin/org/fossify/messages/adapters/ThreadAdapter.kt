@@ -696,14 +696,6 @@ class ThreadAdapter(
             if (isCanceled) {
                 outgoingImageLayout.setBackgroundColor(resources.getColor(R.color.ok_thanks_gray))
             }
-
-            ShoutContactsHelper.loadContactImage(
-                view.context,
-                path = "",
-                imageView = threadMessageSenderPhoto,
-                placeholderName = "Me"
-            )
-            threadMessageSenderPhoto.beVisible()
         }
     }
 
