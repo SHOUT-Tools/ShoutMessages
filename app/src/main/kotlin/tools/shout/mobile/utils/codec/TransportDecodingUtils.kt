@@ -53,18 +53,12 @@ class TransportDecodingUtils(private val context: Context) {
 
             val newSegment = createMessageSegment(transportMeta, payloadBytesBase64, phoneNumber)
             if (newSegment.isLargeData) {
-                insertPlaceholderShoutForProgress(newSegment)
+//                insertPlaceholderShoutForProgress(newSegment) // TODO: Future structural improvement unifies thread types with Shout type
             }
             handleNewSegment(newSegment, transportMeta, message)
         } catch (e: Exception) {
             val errText = e.message ?: "Something went wrong in decoding this message."
         }
-    }
-
-    private fun insertPlaceholderShoutForProgress(segment: ShoutMessageSegment) {
-        val messageId = segment.messageId
-        shoutUtils.getAllShoutsForThread()
-
     }
 
     private suspend fun handleNewSegment(newSegment: ShoutMessageSegment, transportMeta: ShoutTransportMeta, message: Message) {
