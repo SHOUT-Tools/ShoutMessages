@@ -672,7 +672,7 @@ class ThreadAdapter(
         ItemThreadIncomingBinding.bind(view).apply {
             numPartsReceived?.also {
                 labelReceivingImage.text = "Receiving image..."
-                labelPartsReceived.text = "$numPartsReceived parts"
+                labelPartsReceived.text = "$numPartsReceived parts of several"
             }
 
             ShoutContactsHelper.loadContactImage(
@@ -711,8 +711,6 @@ class ThreadAdapter(
             if (binding is ItemMessageBinding) {
                 Glide.with(activity).clear(binding.threadMessageSenderPhoto)
             } else if (binding is ItemThreadIncomingBinding) {
-                Glide.with(activity).clear(binding.threadMessageSenderPhoto)
-            } else if (binding is ItemThreadOutgoingBinding) {
                 Glide.with(activity).clear(binding.threadMessageSenderPhoto)
             }
         }
