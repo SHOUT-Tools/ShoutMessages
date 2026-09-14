@@ -166,6 +166,10 @@ class ThreadAdapter(
                         if (item is ThreadOutgoingProgress) {
                             val binding = ItemThreadOutgoingBinding.bind(holder.itemView)
                             binding.tvImageSendingStatus.text = "${payload.numPartsSent} of ${item.numPartsTotal}"
+                            if (item.numPartsTotal > 0) {
+                                val progress = (payload.numPartsSent.toFloat() / item.numPartsTotal.toFloat() * 100).toInt()
+                                binding.progressWheel.setProgress(progress, true)
+                            }
 
                             if (item.isCanceled) {
                                 binding.tvImageSendingStatus.text = "Canceled"
@@ -688,6 +692,10 @@ class ThreadAdapter(
     private fun setupThreadOutgoingProgress(view: View, messagesSent: Int, total: Int, isCanceled: Boolean, id: Long) {
         ItemThreadOutgoingBinding.bind(view).apply {
             progressWheel.show()
+            if (total > 0) {
+                val progress = (messagesSent.toFloat() / total.toFloat() * 100).toInt()
+                progressWheel.setProgress(progress, true)
+            }
             tvImageSendingLabel.text = "Sending..."
             tvImageSendingStatus.text = "$messagesSent parts of $total"
             buttonCancel.setOnClickListener {
