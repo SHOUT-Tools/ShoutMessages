@@ -39,7 +39,7 @@
             android:layout_marginStart="9dp"
 
             android:textAppearance="@style/receiving_i"
-            android:textSize="20sp"
+            android:textSize="16dp"
         />
 
         <TextView
@@ -48,7 +48,6 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="9dp"
             android:text="Unknown size"
-            android:textSize="16sp"
             android:textAppearance="@style/messages_of"
             android:lineSpacingExtra="4sp"
             android:translationY="-1.8sp"
