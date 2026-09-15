@@ -206,12 +206,12 @@ class PrepareImageViewModel: ViewModel() {
 
 
     fun updateSizeAndImage(newValue: Float) {
-        val hasBeenModified = newValue == _initialSizeValue
+        val hasBeenModified = newValue != _initialSizeValue
 
         _uiState.update {
             it.copy(
                 scaleFactor = newValue,
-                isModified = true,
+                isModified = hasBeenModified,
                 numMessages = null
             )
         }
@@ -219,16 +219,15 @@ class PrepareImageViewModel: ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             updatePreview()
         }
-
     }
 
     fun updateQualityAndImage(newValue: Float) {
-        val hasBeenModified = newValue == _initialQualityValue
+        val hasBeenModified = newValue != _initialQualityValue
 
         _uiState.update {
             it.copy(
                 quality = newValue.toInt(),
-                isModified = true,
+                isModified = hasBeenModified,
                 numMessages = null
             )
         }
@@ -237,6 +236,8 @@ class PrepareImageViewModel: ViewModel() {
             updatePreview()
         }
     }
+
+
 
     fun getFilename(): String {
         imageFilename?.also {
