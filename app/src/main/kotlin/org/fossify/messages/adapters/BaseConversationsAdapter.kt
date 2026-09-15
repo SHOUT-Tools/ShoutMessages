@@ -257,7 +257,7 @@ abstract class BaseConversationsAdapter(
 
             conversationFrame.isSelected = selectedKeys.contains(conversation.hashCode())
 
-            conversationAddress.apply {
+            senderNameOrNumber.apply {
                 text = if (conversation.isSecureInstance) {
                     "❤${conversation.title}"
                 } else {
@@ -267,7 +267,7 @@ abstract class BaseConversationsAdapter(
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * 1.2f)
             }
 
-            conversationBodyShort.apply {
+            snippet.apply {
                 text = smsDraft ?: getAppropriateTextSnippet(conversation)
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * 0.9f)
             }
@@ -283,17 +283,17 @@ abstract class BaseConversationsAdapter(
             }
 
             val style = if (conversation.read) {
-                conversationBodyShort.alpha = 0.7f
+                snippet.alpha = 0.7f
                 if (conversation.isScheduled) Typeface.ITALIC else Typeface.NORMAL
             } else {
-                conversationBodyShort.alpha = 1f
+                snippet.alpha = 1f
                 if (conversation.isScheduled) Typeface.BOLD_ITALIC else Typeface.BOLD
 
             }
-            conversationAddress.setTypeface(null, style)
-            conversationBodyShort.setTypeface(null, style)
+            senderNameOrNumber.setTypeface(null, style)
+            snippet.setTypeface(null, style)
 
-            arrayListOf(conversationAddress, conversationBodyShort, conversationDate).forEach {
+            arrayListOf(senderNameOrNumber, snippet, conversationDate).forEach {
                 it.setTextColor(textColor)
             }
 
@@ -312,10 +312,14 @@ abstract class BaseConversationsAdapter(
                 placeholderImage = placeholder
             )
 
-            // TODO: Apply to whatever badge we make
-            val unreadCountValue = getUnreadMessagesCount?.invoke(conversation) ?: 0
-            unreadCount.beVisibleIf(unreadCountValue > 0)
-            unreadCount.text = unreadCountValue.toString()
+            unreadCount.apply {
+                var unreadCount: Int = 0
+                ensureBackgroundThread {
+                    unreadCount = getUnreadMessagesCount?.invoke(conversation) ?: 0
+                }
+                text = unreadCount.toString()
+                beVisibleIf(unreadCount > 0)
+            }
         }
     }
 

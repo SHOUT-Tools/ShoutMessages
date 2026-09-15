@@ -112,16 +112,6 @@ class MainActivityViewModel: ViewModel() {
         return sessions.value ?: emptyList()
     }
 
-    fun enterShoutMode() {
-        _isInShoutMode.value = true
-    }
-
-    fun enterVanillaSMSMode() {
-        _isInShoutMode.value = false
-    }
-
-    val shouldShowShouts: Boolean get() = _isInShoutMode.value == true
-
     fun getShoutSnippetForConversation(conversation: Conversation): String {
         if (getSessionForConversation(conversation) != null) {
             getSessionForConversation(conversation)?.also {
@@ -159,30 +149,13 @@ class MainActivityViewModel: ViewModel() {
         return allConversations
     }
 
-    // TODO: Does this instead need session ID for correct Shout count?
-    suspend fun getUnreadMessageCount(conversation: Conversation): Int? {
-        return withContext(Dispatchers.IO) {
-            if (conversation.isSecureInstance) {
-                shoutsDB.getUnreadMessageCount(conversation.threadId)
-            } else {
-                messagesDB.getUnreadMessageCount(conversation.threadId)
-            }
+    fun getUnreadMessageCount(conversation: Conversation): Int {
+        return if (conversation.isSecureInstance) {
+            shoutsDB.getUnreadMessageCount(conversation.threadId)
+
+        } else {
+            messagesDB.getUnreadMessageCount(conversation.threadId)
         }
     }
-
-    fun getUnreadMessageCountSync(conversation: Conversation): Int {
-        return try {
-            runBlocking(Dispatchers.IO) {
-                if (conversation.isSecureInstance) {
-                    shoutsDB.getUnreadMessageCount(conversation.threadId)
-                } else {
-                    messagesDB.getUnreadMessageCount(conversation.threadId)
-                }
-            }
-        } catch (e: Exception) {
-            0
-        }
-    }
-
 
 }

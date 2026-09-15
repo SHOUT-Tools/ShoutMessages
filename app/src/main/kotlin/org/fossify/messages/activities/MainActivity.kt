@@ -443,7 +443,7 @@ class MainActivity : SimpleActivity() {
                 onRefresh = { notifyDatasetChanged() },
                 itemClick = { handleConversationClick(it) },
                 getShoutSnippetForConversation = { conversation -> viewModel.getShoutSnippetForConversation(conversation) },
-                getUnreadMessagesCount = { conversation -> viewModel.getUnreadMessageCountSync(conversation) }
+                { conversation -> viewModel.getUnreadMessageCount(conversation) }
             )
 
             binding.conversationsList.adapter = currAdapter
