@@ -10,20 +10,15 @@ import android.os.Bundle
 import android.provider.Settings
 import android.view.View
 import androidx.activity.viewModels
-import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.viewbinding.ViewBinding
 import kotlinx.coroutines.launch
-import org.fossify.commons.extensions.applyColorFilter
 import org.fossify.commons.extensions.beGone
 import org.fossify.commons.extensions.beVisible
 import org.fossify.commons.extensions.beVisibleIf
-import org.fossify.commons.extensions.getProperPrimaryColor
-import org.fossify.commons.extensions.getProperTextColor
 import org.fossify.commons.extensions.notificationManager
-import org.fossify.commons.extensions.updateTextColors
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.commons.helpers.NavigationIcon
 import org.fossify.commons.helpers.ensureBackgroundThread
@@ -68,7 +63,7 @@ class ConversationDetailsActivity : SimpleActivity() {
         isSecure = intent.getBooleanExtra(EXTRA_IS_SECURE, false)
 
         if (isSecure) {
-            viewModel.setup(this, threadId)
+            viewModel.setup(this, threadId, isSecure)
         }
 
         ensureBackgroundThread {
@@ -89,7 +84,7 @@ class ConversationDetailsActivity : SimpleActivity() {
         }
 
         lifecycleScope.launch {
-            viewModel.mediaItems.collect { items ->
+            viewModel.shoutsWithAttachments.collect { items ->
                 if (items.isNotEmpty()) {
                     val thumbnailsAdapter = ThumbnailsAdapter(items) { id ->
                         try {
@@ -112,16 +107,6 @@ class ConversationDetailsActivity : SimpleActivity() {
     override fun onResume() {
         super.onResume()
         setupToolbar(binding.conversationDetailsToolbar, NavigationIcon.Arrow)
-        updateTextColors(binding.conversationDetailsHolder)
-
-        val primaryColor = getProperPrimaryColor()
-        arrayOf(
-            binding.notificationsHeading,
-            binding.conversationNameHeading,
-            binding.membersHeading
-        ).forEach {
-            it.setTextColor(primaryColor)
-        }
     }
 
     private fun setupCustomNotifications() {
@@ -196,17 +181,8 @@ class ConversationDetailsActivity : SimpleActivity() {
 
     private fun setupTextViews() {
         binding.conversationName.apply {
-            ResourcesCompat.getDrawable(
-                resources,
-                org.fossify.commons.R.drawable.ic_edit_vector,
-                theme
-            )?.apply {
-                applyColorFilter(getProperTextColor())
-                setCompoundDrawablesWithIntrinsicBounds(null, null, this, null)
-            }
-
             var title = conversation?.title
-            if (isSecure) title = "\uD83D\uDC99$title"
+            if (isSecure) title = "\uD83D\uDC99 $title"
 
             text = title
             setOnClickListener {

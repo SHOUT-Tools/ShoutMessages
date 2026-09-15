@@ -34,6 +34,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/notifications"
+                android:textColor="@color/ok_thanks_black"
                 android:visibility="gone"
                 tools:visibility="visible" />
 
@@ -70,6 +71,7 @@
             <TextView
                 android:id="@+id/conversation_name_heading"
                 style="@style/SettingsSectionLabelStyle"
+                android:textColor="@color/ok_thanks_black"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/conversation_name" />
@@ -96,6 +98,7 @@
             <TextView
                 android:id="@+id/members_heading"
                 style="@style/SettingsSectionLabelStyle"
+                android:textColor="@color/ok_thanks_black"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/members" />
