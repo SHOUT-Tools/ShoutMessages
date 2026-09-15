@@ -14,6 +14,9 @@ interface ShoutAttachmentsDao {
     @Query("SELECT * FROM shout_attachments WHERE id = :id")
     fun getAttachmentWithId(id: Long): ShoutAttachment?
 
+    @Query("SELECT LENGTH(bytes) FROM shout_attachments WHERE id = :id")
+    fun getAttachmentSize(id: Long): Long?
+
     @Query("DELETE FROM shout_attachments WHERE id = :id")
     fun deleteAttachment(id: Long)
 

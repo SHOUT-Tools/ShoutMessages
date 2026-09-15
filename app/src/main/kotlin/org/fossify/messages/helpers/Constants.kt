@@ -31,6 +31,7 @@ const val LAST_BLOCKED_KEYWORD_EXPORT_PATH = "last_blocked_keyword_export_path"
 // Shout prefs
 const val USE_EMOJI_VERIFICATION = "shout_use_emoji_verification"
 const val USE_FIVE_SECOND_DELAY_IN_SENDING_DATA = "shout_use_five_second_delay"
+const val SHOW_THUMBNAILS = "shout_show_thumbnails"
 
 const val EXPORT_SMS = "export_sms"
 const val EXPORT_MMS = "export_mms"

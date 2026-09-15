@@ -14,7 +14,9 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.viewbinding.ViewBinding
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.fossify.commons.extensions.beGone
 import org.fossify.commons.extensions.beVisible
 import org.fossify.commons.extensions.beVisibleIf
@@ -84,23 +86,52 @@ class ConversationDetailsActivity : SimpleActivity() {
         }
 
         lifecycleScope.launch {
-            viewModel.shoutsWithAttachments.collect { items ->
-                if (items.isNotEmpty()) {
-                    val thumbnailsAdapter = ThumbnailsAdapter(items) { id ->
-                        try {
-                            shoutAttachmentsDb.getAttachmentWithId(id)?.bytes?.size?.toLong()
-                        } catch (_: Exception) {
-                            null
-                        }
+            viewModel.showThumbnails.collect { show ->
+                binding.switchThumbnails.isChecked = show
+                updateThumbnailsAdapter()
+            }
+        }
+
+        binding.switchThumbnails.setOnCheckedChangeListener { _, isChecked ->
+            viewModel.setShowThumbnails(this, isChecked)
+        }
+
+        lifecycleScope.launch {
+            viewModel.attachmentSizes.collect {
+                updateThumbnailsAdapter()
+            }
+        }
+
+        lifecycleScope.launch {
+            viewModel.shoutsWithAttachments.collect {
+                updateThumbnailsAdapter()
+            }
+        }
+    }
+
+    private fun updateThumbnailsAdapter() {
+        val items = viewModel.shoutsWithAttachments.value
+        val showThumbnails = viewModel.showThumbnails.value
+        val sizes = viewModel.attachmentSizes.value
+
+        if (items.isNotEmpty()) {
+            val thumbnailsAdapter = ThumbnailsAdapter(items, showThumbnails, sizes) { id ->
+                try {
+                    runBlocking(Dispatchers.IO) {
+                        shoutAttachmentsDb.getAttachmentWithId(id)?.bytes
                     }
-                    binding.thumbnailsRecyclerview.adapter = thumbnailsAdapter
-                    binding.mediaHeading.beVisible()
-                    binding.thumbnailsRecyclerview.beVisible()
-                } else {
-                    binding.mediaHeading.beGone()
-                    binding.thumbnailsRecyclerview.beGone()
+                } catch (_: Exception) {
+                    null
                 }
             }
+            binding.thumbnailsRecyclerview.adapter = thumbnailsAdapter
+            binding.mediaHeading.beVisible()
+            binding.mediaSwitchHolder.beVisible()
+            binding.thumbnailsRecyclerview.beVisible()
+        } else {
+            binding.mediaHeading.beGone()
+            binding.mediaSwitchHolder.beGone()
+            binding.thumbnailsRecyclerview.beGone()
         }
     }
 

@@ -7,27 +7,64 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import org.fossify.commons.models.SimpleContact
+import org.fossify.messages.extensions.config
+import org.fossify.messages.extensions.conversationsDB
+import org.fossify.messages.extensions.getThreadParticipants
+import org.fossify.messages.extensions.messagesDB
+import org.fossify.messages.extensions.shoutAttachmentsDb
 import org.fossify.messages.extensions.shoutsDB
+import org.fossify.messages.interfaces.ConversationsDao
+import org.fossify.messages.interfaces.MessagesDao
+import org.fossify.messages.interfaces.ShoutAttachmentsDao
 import org.fossify.messages.interfaces.ShoutsDao
-import org.fossify.messages.models.Attachment
-import org.fossify.messages.models.Message
+import org.fossify.messages.models.Conversation
 import tools.shout.mobile.models.Shout
 
 class ConversationDetailsViewModel : ViewModel() {
     private var shoutsDb: ShoutsDao? = null
+    private var conversationsDb: ConversationsDao? = null
+    private var messagesDb: MessagesDao? = null
+    private var shoutAttachmentsDb: ShoutAttachmentsDao? = null
 
     private val _shoutsWithAttachments = MutableStateFlow<List<Shout>>(emptyList())
     val shoutsWithAttachments = _shoutsWithAttachments.asStateFlow()
 
+    private val _showThumbnails = MutableStateFlow(false)
+    val showThumbnails: StateFlow<Boolean> = _showThumbnails.asStateFlow()
+
+    private val _conversation = MutableStateFlow<Conversation?>(null)
+    val conversation: StateFlow<Conversation?> = _conversation.asStateFlow()
+
+    private val _participants = MutableStateFlow<ArrayList<SimpleContact>>(arrayListOf())
+    val participants: StateFlow<ArrayList<SimpleContact>> = _participants.asStateFlow()
+
+    private val _attachmentSizes = MutableStateFlow<Map<Long, Long>>(emptyMap())
+    val attachmentSizes: StateFlow<Map<Long, Long>> = _attachmentSizes.asStateFlow()
+
     fun setup(context: Context, threadId: Long, isSecure: Boolean) {
         shoutsDb = context.shoutsDB
+        conversationsDb = context.conversationsDB
+        messagesDb = context.messagesDB
+        shoutAttachmentsDb = context.shoutAttachmentsDb
+        _showThumbnails.value = context.config.showThumbnails
 
         if (isSecure) {
             watchShoutsForAttachments(threadId)
+        }
+
+        viewModelScope.launch(Dispatchers.IO) {
+            val conv = conversationsDb?.getConversationWithThreadId(threadId)
+            _conversation.value = conv
+
+            val members = if (conv != null && conv.isScheduled) {
+                val message = messagesDb?.getThreadMessages(conv.threadId)?.firstOrNull()
+                message?.participants ?: arrayListOf()
+            } else {
+                context.getThreadParticipants(threadId, null)
+            }
+            _participants.value = members
         }
     }
 
@@ -35,14 +72,28 @@ class ConversationDetailsViewModel : ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             val filtered = shoutsDb?.getAllShoutsForThread(threadId)?.filter {
                 it.attachment?.attachments?.isNotEmpty() == true
-            }
-            filtered?.also {
-                if (filtered.isNotEmpty()) {
-                    _shoutsWithAttachments.value = filtered
+            } ?: emptyList()
 
+            val sizes = mutableMapOf<Long, Long>()
+            filtered.forEach { shout ->
+                shout.attachment?.attachments?.firstOrNull()?.id?.also { id ->
+                    shoutAttachmentsDb?.getAttachmentSize(id)?.also { size ->
+                        sizes[id] = size
+                    }
                 }
             }
+
+            _attachmentSizes.value = sizes
+            _shoutsWithAttachments.value = filtered
         }
     }
-}
 
+    fun setShowThumbnails(context: Context, show: Boolean) {
+        context.config.showThumbnails = show
+        _showThumbnails.value = show
+    }
+
+    fun updateConversation(newConv: Conversation) {
+        _conversation.value = newConv
+    }
+}

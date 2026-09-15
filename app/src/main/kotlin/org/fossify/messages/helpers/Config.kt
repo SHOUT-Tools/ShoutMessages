@@ -152,7 +152,7 @@ class Config(context: Context) : BaseConfig(context) {
         set(shouldUseEmojiVerification) = prefs.edit()
             .putBoolean(USE_EMOJI_VERIFICATION, shouldUseEmojiVerification).apply()
 
-
-
-
+    var showThumbnails: Boolean
+        get() = prefs.getBoolean(SHOW_THUMBNAILS, true)
+        set(showThumbnails) = prefs.edit().putBoolean(SHOW_THUMBNAILS, showThumbnails).apply()
 }
