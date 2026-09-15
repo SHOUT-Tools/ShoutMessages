@@ -118,11 +118,12 @@
                 android:text="Media" />
 
             <LinearLayout
-                android:id="@+id/thumbnails_holder"
+                android:id="@+id/media_switch_holder"
                 android:layout_width="match_parent"
                 android:layout_height="32dp"
                 android:orientation="horizontal"
                 android:paddingHorizontal="16dp"
+                android:layout_marginVertical="4dp"
             >
 
                     <TextView

@@ -178,9 +178,14 @@ class ConversationDetailsActivity : SimpleActivity() {
         if (isSecure) {
             membersHeading.visibility = View.GONE
             participantsRecyclerview.visibility = View.GONE
+
+            mediaHeading.visibility = View.VISIBLE
+            mediaSwitchHolder.visibility = View.VISIBLE
+            thumbnailsRecyclerview.visibility = View.VISIBLE
         }
         else {
             mediaHeading.visibility = View.GONE
+            mediaSwitchHolder.visibility = View.GONE
             thumbnailsRecyclerview.visibility = View.GONE
         }
     }
