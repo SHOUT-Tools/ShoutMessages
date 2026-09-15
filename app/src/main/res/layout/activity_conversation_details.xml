@@ -118,24 +118,27 @@
                 android:text="Media" />
 
             <LinearLayout
+                android:id="@+id/thumbnails_holder"
                 android:layout_width="match_parent"
                 android:layout_height="32dp"
                 android:orientation="horizontal"
                 android:paddingHorizontal="16dp"
-                >
+            >
 
                     <TextView
                         android:text="Show thumbnails"
                         android:textSize="16dp"
-                        android:layout_width="match_parent"
+                        android:layout_weight="1"
+                        android:layout_width="0dp"
                         android:layout_height="match_parent"
                         android:labelFor="@id/switch_thumbnails"
                     />
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/switch_thumbnails"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_vertical"
                     />
 
             </LinearLayout>

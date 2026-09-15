@@ -42,3 +42,4 @@ class ConversationDetailsViewModel : ViewModel() {
             ?.launchIn(viewModelScope)
     }
 }
+
