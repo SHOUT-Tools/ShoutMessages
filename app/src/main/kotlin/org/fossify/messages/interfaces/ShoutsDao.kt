@@ -97,4 +97,7 @@ interface ShoutsDao {
 
     @Query("DELETE FROM shouts")
     fun deleteAll()
+
+    @Query("SELECT COUNT(*) FROM shouts WHERE read = 0 AND thread_id = :threadId")
+    fun getUnreadMessageCount(threadId: Long): Int
 }

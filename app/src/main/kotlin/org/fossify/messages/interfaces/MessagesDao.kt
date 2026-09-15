@@ -86,4 +86,7 @@ interface MessagesDao {
 
     @Query("DELETE FROM messages")
     fun deleteAll()
+
+    @Query("SELECT COUNT(*) FROM messages WHERE read = 0 AND thread_id = :threadId")
+    fun getUnreadMessageCount(threadId: Long): Int
 }

@@ -8,13 +8,19 @@ import androidx.lifecycle.switchMap
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import org.fossify.messages.extensions.loggingUtils
+import org.fossify.messages.extensions.messagesDB
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.reassemblyUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutSessionUtils
+import org.fossify.messages.extensions.shoutsDB
+import org.fossify.messages.interfaces.MessagesDao
 import org.fossify.messages.interfaces.ShoutSessionsDao
+import org.fossify.messages.interfaces.ShoutsDao
 import org.fossify.messages.models.Conversation
 import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.models.ShoutSession
@@ -31,6 +37,8 @@ class MainActivityViewModel: ViewModel() {
     lateinit var sessionUtils: ShoutSessionUtils
     lateinit var reassemblyUtils: ReassemblyUtils
     lateinit var standardizedPhoneNumberUtils: StandardizedPhoneNumberUtils
+    lateinit var shoutsDB: ShoutsDao
+    lateinit var messagesDB: MessagesDao
 
 
     private val isReady = MutableLiveData<Boolean>(false)
@@ -54,6 +62,8 @@ class MainActivityViewModel: ViewModel() {
         sessionUtils = context.shoutSessionUtils
         standardizedPhoneNumberUtils = context.phoneNumberUtils
         reassemblyUtils = context.reassemblyUtils
+        shoutsDB = context.shoutsDB
+        messagesDB = context.messagesDB
 
         isReady.value = true
 
@@ -147,6 +157,31 @@ class MainActivityViewModel: ViewModel() {
             }
         }
         return allConversations
+    }
+
+    // TODO: Does this instead need session ID for correct Shout count?
+    suspend fun getUnreadMessageCount(conversation: Conversation): Int? {
+        return withContext(Dispatchers.IO) {
+            if (conversation.isSecureInstance) {
+                shoutsDB.getUnreadMessageCount(conversation.threadId)
+            } else {
+                messagesDB.getUnreadMessageCount(conversation.threadId)
+            }
+        }
+    }
+
+    fun getUnreadMessageCountSync(conversation: Conversation): Int {
+        return try {
+            runBlocking(Dispatchers.IO) {
+                if (conversation.isSecureInstance) {
+                    shoutsDB.getUnreadMessageCount(conversation.threadId)
+                } else {
+                    messagesDB.getUnreadMessageCount(conversation.threadId)
+                }
+            }
+        } catch (e: Exception) {
+            0
+        }
     }
 
 

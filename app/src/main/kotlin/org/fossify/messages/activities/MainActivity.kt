@@ -442,7 +442,8 @@ class MainActivity : SimpleActivity() {
                 recyclerView = binding.conversationsList,
                 onRefresh = { notifyDatasetChanged() },
                 itemClick = { handleConversationClick(it) },
-                getShoutSnippetForConversation = { conversation -> viewModel.getShoutSnippetForConversation(conversation) }
+                getShoutSnippetForConversation = { conversation -> viewModel.getShoutSnippetForConversation(conversation) },
+                getUnreadMessagesCount = { conversation -> viewModel.getUnreadMessageCountSync(conversation) }
             )
 
             binding.conversationsList.adapter = currAdapter

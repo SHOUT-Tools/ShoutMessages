@@ -38,7 +38,8 @@ abstract class BaseConversationsAdapter(
     recyclerView: MyRecyclerView,
     onRefresh: () -> Unit,
     itemClick: (Conversation) -> Unit,
-    val getShoutSnippetForConversation: ((Conversation) -> String?)? = null
+    val getShoutSnippetForConversation: ((Conversation) -> String?)? = null,
+    val getUnreadMessagesCount: ((Conversation) -> Int?)? = null
 ) : MyRecyclerViewListAdapter<Conversation>(
     activity = activity,
     recyclerView = recyclerView,
@@ -310,6 +311,11 @@ abstract class BaseConversationsAdapter(
                 placeholderName = conversation.title,
                 placeholderImage = placeholder
             )
+
+            // TODO: Apply to whatever badge we make
+            val unreadCountValue = getUnreadMessagesCount?.invoke(conversation) ?: 0
+            unreadCount.beVisibleIf(unreadCountValue > 0)
+            unreadCount.text = unreadCountValue.toString()
         }
     }
 
