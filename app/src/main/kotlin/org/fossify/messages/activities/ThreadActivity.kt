@@ -8,6 +8,7 @@ import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.content.res.ColorStateList
 import android.graphics.BitmapFactory
 import android.graphics.Color
+import androidx.core.graphics.drawable.DrawableCompat
 import android.graphics.drawable.LayerDrawable
 import android.media.MediaMetadataRetriever
 import android.net.Uri
@@ -358,8 +359,9 @@ class ThreadActivity : SimpleActivity() {
         setupToolbar(
             toolbar = binding.threadToolbar,
             toolbarNavigationIcon = NavigationIcon.Arrow,
-            statusBarColor = getProperBackgroundColor()
+            statusBarColor = if (isSecureChat) resources.getColor(R.color.ok_thanks_secondary, applicationContext.theme) else getProperBackgroundColor()
         )
+        enableOrDisableShoutUIFeatures()
 
         isActivityVisible = true
 
@@ -2489,17 +2491,37 @@ class ThreadActivity : SimpleActivity() {
     // endregion
 
     private fun setupAppearanceForSecureMode(isSecure: Boolean) {
+        val backgroundColor = if (isSecure) {
+            resources.getColor(R.color.ok_thanks_secondary, applicationContext.theme)
+        } else {
+            getProperBackgroundColor()
+        }
+
+        binding.threadCoordinator.setBackgroundColor(backgroundColor)
+        binding.threadToolbar.setBackgroundColor(backgroundColor)
+        binding.threadDivider.beVisibleIf(!isSecure)
+
         if (isSecure) {
-            binding.threadCoordinator.setBackgroundColor(resources.getColor(R.color.ok_thanks_secondary, applicationContext.theme))
+            binding.threadToolbar.setTitleTextColor(Color.BLACK)
+
+            binding.threadToolbar.navigationIcon?.let { icon ->
+                val wrappedIcon = DrawableCompat.wrap(icon).mutate()
+                DrawableCompat.setTint(wrappedIcon, Color.BLACK)
+                binding.threadToolbar.navigationIcon = wrappedIcon
+            }
+
+            binding.threadToolbar.overflowIcon?.let { icon ->
+                val wrappedIcon = DrawableCompat.wrap(icon).mutate()
+                DrawableCompat.setTint(wrappedIcon, Color.BLACK)
+                binding.threadToolbar.overflowIcon = wrappedIcon
+            }
 
             binding.messageHolder.threadSendButton.apply {
                 icon = resources.getDrawable(R.drawable.shout_padlock_send, applicationContext.theme)
                 backgroundTintList = ColorStateList.valueOf(resources.getColor(R.color.ok_thanks_primary, applicationContext.theme))
             }
-        }
-        else {
-            binding.threadCoordinator.setBackgroundColor(resources.getColor(R.color.ok_thanks_background, applicationContext.theme))
-
+        } else {
+            binding.threadToolbar.setTitleTextColor(getProperTextColor())
             binding.messageHolder.threadSendButton.apply {
                 icon = resources.getDrawable(R.drawable.ic_send_vector, applicationContext.theme)
                 iconTint = ColorStateList.valueOf(Color.rgb(255, 255, 255))

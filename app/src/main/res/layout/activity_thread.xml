@@ -31,6 +31,7 @@
         app:layout_anchorGravity="center">
 
         <include
+            android:id="@+id/thread_divider"
             layout="@layout/divider"
             app:layout_constraintTop_toTopOf="parent" />
 
