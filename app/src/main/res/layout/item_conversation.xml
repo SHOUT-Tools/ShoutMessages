@@ -28,8 +28,6 @@
             android:layout_marginEnd="@dimen/normal_margin"
         />
 
-
-
         <RelativeLayout
             android:id="@+id/pin_indicator_l"
             android:layout_width="@dimen/normal_icon_size"
@@ -112,7 +110,7 @@
             android:layout_height="wrap_content"
             android:layout_below="@id/conversation_date"
             android:layout_alignParentEnd="true"
-            android:background="@drawable/bg_unread_count"
+            android:background="@drawable/bg_black_round"
             android:gravity="center"
             android:minWidth="16dp"
             android:minHeight="16dp"
