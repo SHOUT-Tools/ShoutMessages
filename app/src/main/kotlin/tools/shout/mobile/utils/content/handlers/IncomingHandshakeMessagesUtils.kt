@@ -71,7 +71,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
         }
 
         when (decoded) {
-            is ShoutEncodableHandshakeMessage.InvitationToShout ->  handleIncomingInvitation(decoded, phoneNumber)
+            is ShoutEncodableHandshakeMessage.InvitationToShout ->  handleIncomingInvitation(decoded, phoneNumber, shoutSession?.senderName ?: "Unknown sender")
             is ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionIdentifier -> handleIncomingPublicKey(decoded, shoutSession!!)
             null -> throw Exception("Could not categorize incoming encoded handshake step")
         }

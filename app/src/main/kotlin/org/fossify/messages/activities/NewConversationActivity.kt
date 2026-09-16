@@ -365,7 +365,7 @@ class NewConversationActivity : SimpleActivity() {
             if (preexistingSession != null) {
                 returnToPreexistingSession(preexistingSession)
             } else {
-                val newSessionId = shoutSessionUtils.establishWithContact(true, safePhoneNumber)
+                val newSessionId = shoutSessionUtils.establishWithContact(true, safePhoneNumber, name)
                 if (newSessionId != null) {
                     launchNewShoutSessionActivity(newSessionId, safePhoneNumber, name)
                 } else {

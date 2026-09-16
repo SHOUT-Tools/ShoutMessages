@@ -154,6 +154,7 @@ class OutgoingShoutUtils(val context: Context) {
         val newShout = Shout.createNewShout(
             plaintext = text,
             phoneNumber = standardizedPhoneNumber,
+            senderName = session.senderName,
             sessionId = session.id,
             isIncoming = false,
             photoUri = null,
