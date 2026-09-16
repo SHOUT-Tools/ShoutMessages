@@ -11,7 +11,7 @@ import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.conversationsDB
 import org.fossify.messages.extensions.deleteScheduledMessage
 import org.fossify.messages.extensions.getAddresses
-import org.fossify.messages.extensions.messagesDB
+import org.fossify.messages.extensions.messagesDb
 import org.fossify.messages.helpers.SCHEDULED_MESSAGE_ID
 import org.fossify.messages.helpers.THREAD_ID
 import org.fossify.messages.helpers.refreshMessages
@@ -34,7 +34,7 @@ class ScheduledMessageReceiver : BroadcastReceiver() {
         val threadId = intent.getLongExtra(THREAD_ID, 0L)
         val messageId = intent.getLongExtra(SCHEDULED_MESSAGE_ID, 0L)
         val message = try {
-            context.messagesDB.getScheduledMessageWithId(threadId, messageId)
+            context.messagesDb.getScheduledMessageWithId(threadId, messageId)
         } catch (e: Exception) {
             e.printStackTrace()
             return

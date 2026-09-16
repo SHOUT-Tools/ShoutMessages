@@ -408,7 +408,7 @@ class ThreadAdapter(
                     activity,
                     path = message.senderPhotoUri,
                     imageView = threadMessageSenderPhoto,
-                    placeholderName = message.senderName
+                    placeholderName = mainChatPartnerName ?: message.senderName
                 )
             }
         }

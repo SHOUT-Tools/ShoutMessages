@@ -71,7 +71,7 @@ class ConversationDetailsActivity : SimpleActivity() {
         ensureBackgroundThread {
             conversation = conversationsDB.getConversationWithThreadId(threadId)
             participants = if (conversation != null && conversation!!.isScheduled) {
-                val message = messagesDB.getThreadMessages(conversation!!.threadId).firstOrNull()
+                val message = messagesDb.getThreadMessages(conversation!!.threadId).firstOrNull()
                 message?.participants ?: arrayListOf()
             } else {
                 getThreadParticipants(threadId, null)

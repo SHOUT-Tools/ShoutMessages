@@ -16,7 +16,7 @@ import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutAttachmentsDb
 import org.fossify.messages.extensions.shoutBuffersDb
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
-import org.fossify.messages.extensions.shoutsDB
+import org.fossify.messages.extensions.shoutsDb
 import org.fossify.messages.extensions.transportEncodingUtils
 import org.fossify.messages.interfaces.ShoutAttachmentsDao
 import org.fossify.messages.interfaces.ShoutBuffersDao
@@ -75,7 +75,7 @@ class ThreadActivityViewModel: ViewModel() {
     var rawAddress: String? = null
     var e164address: String? = null
 
-    lateinit var name: String
+    var name: String? = null
 
     fun setup(rawAddress: String?, nameOfChatPartner: String?, isSecureChat: Boolean, context: Context) {
 
@@ -83,7 +83,7 @@ class ThreadActivityViewModel: ViewModel() {
 
         if (isSecureChat) {
             shoutSessionsDb = context.sessionsDb
-            shoutsDb = context.shoutsDB
+            shoutsDb = context.shoutsDb
             shoutSendingUtils = context.outgoingShoutUtils
             shoutAttachmentsDb = context.shoutAttachmentsDb
             shoutSendingJobsDb = context.outgoingShoutSendingJobsDb

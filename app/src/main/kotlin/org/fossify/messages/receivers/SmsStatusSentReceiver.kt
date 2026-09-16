@@ -48,7 +48,7 @@ class SmsStatusSentReceiver : SendStatusReceiver() {
                     Sms.MESSAGE_TYPE_FAILED
                 }
 
-                context.messagesDB.updateType(messageId, type)
+                context.messagesDb.updateType(messageId, type)
                 refreshMessages()
             }
         }

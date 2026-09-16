@@ -99,7 +99,7 @@ class NewHandshakeViewModel: ViewModel() {
     // Button actions
 
     val buttonInvitationAction: HandshakeButtonAction = { context: Context ->
-        if (phoneNumber == null) { throw Error("No phone number was available when trying to send a handshake invitation") }
+        if (phoneNumber == null) { throw Error("No phone number was available when trying to send an invitation") }
 
         viewModelScope.launch(Dispatchers.IO) {
             launchSessionGoneStaleChecker()
@@ -108,7 +108,7 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
     val buttonAcceptingAction: HandshakeButtonAction = { context: Context ->
-        if (phoneNumber == null) { throw Error("No phone number was available when trying to send a handshake invitation") }
+        if (phoneNumber == null) { throw Error("No phone number was available when trying to accept an invitation") }
 
         viewModelScope.launch(Dispatchers.IO) {
             launchSessionGoneStaleChecker()
@@ -236,7 +236,7 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
     // From extras
-    var name = "User"
+    var nameOfChatPartner = "User"
     var phoneNumber: String? = null
 
     val HEADLINE_INVITE = "Invite"
@@ -252,14 +252,14 @@ class NewHandshakeViewModel: ViewModel() {
     val BLURB_STALE_WAITING_FOR_ACCEPTANCE = "You invited them, but no response yet. You can retry or keep waiting."
     val BLURB_STALE_WAITING_FOR_PUBLIC_KEY = "You accepted, but nothing seemed to happen. You can retry or keep waiting."
 
-    val BLURB_CONFIRM_HAS_SHOUT get() = "Have you confirmed that $name has the Shout Messages app?"
-    val BLURB_INVITE get() = "Invite $name to a private chat."
+    val BLURB_CONFIRM_HAS_SHOUT get() = "Have you confirmed that $nameOfChatPartner has the Shout Messages app?"
+    val BLURB_INVITE get() = "Invite $nameOfChatPartner to a private chat."
     val BLURB_ACCEPT_INVITE = "Press the button to accept this invitation to a secure Shout chat."
-    val BLURB_INVITER_WAITING get() = "You've started a secure chat with $name. Waiting for them to accept the invite."
+    val BLURB_INVITER_WAITING get() = "You've started a secure chat with $nameOfChatPartner. Waiting for them to accept the invite."
 
-    val BLURB_PROCESSING_INVITER get() = "$name accepted your invite. This won't take long..."
-    val BLURB_PROCESSING_INVITEE get() = "You've accepted $name's invite. This won't take long..."
-    val BLURB_VERIFY get() = "Check to see if the code matches the code shown to $name."
+    val BLURB_PROCESSING_INVITER get() = "$nameOfChatPartner accepted your invite. This won't take long..."
+    val BLURB_PROCESSING_INVITEE get() = "You've accepted $nameOfChatPartner's invite. This won't take long..."
+    val BLURB_VERIFY get() = "Check to see if the code matches the code shown to $nameOfChatPartner."
 
     val BLURB_LOADING = ""
     val BLURB_FAILED_VERIFICATION = "The verification code didn't match for both of you, so we couldn't set up a private chat."
@@ -273,7 +273,7 @@ class NewHandshakeViewModel: ViewModel() {
         context: Context
     ) {
         name?.also {
-            this.name = it
+            this.nameOfChatPartner = it
         }
         this.sessionId = sessionId
         this.phoneNumber = phoneNumber
@@ -333,7 +333,7 @@ class NewHandshakeViewModel: ViewModel() {
     fun resetSession() {
         viewModelScope.launch(Dispatchers.IO) {
             clearSessionObserverJob()
-            sessionUtils?.establishWithContact(true, phoneNumber!!)?.also {
+            sessionUtils?.establishWithContact(true, phoneNumber!!, nameOfChatPartner)?.also {
                 observeSession(it)
             }
         }
@@ -585,6 +585,5 @@ class NewHandshakeViewModel: ViewModel() {
             _shareLinkEvent.emit(Unit)
         }
     }
-
 
 }

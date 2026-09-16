@@ -150,10 +150,10 @@ val Context.attachmentsDB: AttachmentsDao
 val Context.messageAttachmentsDB: MessageAttachmentsDao
     get() = getMessagesDB().MessageAttachmentsDao()
 
-val Context.messagesDB: MessagesDao
+val Context.messagesDb: MessagesDao
     get() = getMessagesDB().MessagesDao()
 
-val Context.shoutsDB: ShoutsDao
+val Context.shoutsDb: ShoutsDao
     get() = getMessagesDB().ShoutsDao()
 
 val Context.ratchetsDb: RatchetsStatesDao
@@ -352,7 +352,7 @@ fun Context.getMessages(
 
     if (includeScheduledMessages) {
         try {
-            val scheduledMessages = messagesDB.getScheduledThreadMessages(threadId)
+            val scheduledMessages = messagesDb.getScheduledThreadMessages(threadId)
             messages.addAll(scheduledMessages)
         } catch (e: Exception) {
             e.printStackTrace()
@@ -1011,7 +1011,7 @@ fun Context.deleteConversationByThreadId(threadId: ThreadId, conversation: Conve
 
             if (conv.isSecureInstance) {
                 conversationsDB.deleteThreadId(threadId)
-                messagesDB.deleteThreadMessages(threadId)
+                messagesDb.deleteThreadMessages(threadId)
             }
             else {
                 deleteAnySecureChatData(conv)
@@ -1036,7 +1036,7 @@ suspend fun Context.deleteAnySecureChatData(conversation: Conversation) {
 
         sessionsDb.getShoutSessionWithPhoneNumber(safePhoneNumber)?.also { session ->
             sessionsDb.deleteShoutSessionWithPhoneNumber(safePhoneNumber)
-            shoutsDB.deleteShoutsFromPhoneNumber(safePhoneNumber)
+            shoutsDb.deleteShoutsFromPhoneNumber(safePhoneNumber)
             ratchetsDb.delete(safePhoneNumber)
             ShoutKeystore.clear(dbContext, safePhoneNumber)
         }
@@ -1051,7 +1051,7 @@ fun Context.checkAndDeleteOldRecycleBinMessages(callback: (() -> Unit)? = null) 
         config.lastRecycleBinCheck = System.currentTimeMillis()
         ensureBackgroundThread {
             try {
-                messagesDB.getOldRecycleBinMessages(
+                messagesDb.getOldRecycleBinMessages(
                     timestamp = System.currentTimeMillis() - MONTH_SECONDS * 1000L
                 ).forEach { message ->
                     deleteMessage(message.id, message.isMMS)
@@ -1064,26 +1064,26 @@ fun Context.checkAndDeleteOldRecycleBinMessages(callback: (() -> Unit)? = null) 
 }
 
 fun Context.emptyMessagesRecycleBin() {
-    val messages = messagesDB.getAllRecycleBinMessages()
+    val messages = messagesDb.getAllRecycleBinMessages()
     for (message in messages) {
         deleteMessage(message.id, message.isMMS)
     }
 }
 
 fun Context.emptyMessagesRecycleBinForConversation(threadId: Long) {
-    val messages = messagesDB.getThreadMessagesFromRecycleBin(threadId)
+    val messages = messagesDb.getThreadMessagesFromRecycleBin(threadId)
     for (message in messages) {
         deleteMessage(message.id, message.isMMS)
     }
 }
 
 fun Context.restoreAllMessagesFromRecycleBinForConversation(threadId: Long) {
-    messagesDB.deleteThreadMessagesFromRecycleBin(threadId)
+    messagesDb.deleteThreadMessagesFromRecycleBin(threadId)
 }
 
 fun Context.moveMessageToRecycleBin(id: Long) {
     try {
-        messagesDB.insertRecycleBinEntry(RecycleBinMessage(id, System.currentTimeMillis()))
+        messagesDb.insertRecycleBinEntry(RecycleBinMessage(id, System.currentTimeMillis()))
     } catch (e: Exception) {
         showErrorToast(e)
     }
@@ -1091,7 +1091,7 @@ fun Context.moveMessageToRecycleBin(id: Long) {
 
 fun Context.restoreMessageFromRecycleBin(id: Long) {
     try {
-        messagesDB.deleteFromRecycleBin(id)
+        messagesDb.deleteFromRecycleBin(id)
     } catch (e: Exception) {
         showErrorToast(e)
     }
@@ -1133,7 +1133,7 @@ fun Context.deleteMessage(id: Long, isMMS: Boolean, isShout: Boolean = false) {
     val selectionArgs = arrayOf(id.toString())
     try {
         contentResolver.delete(uri, selection, selectionArgs)
-        messagesDB.delete(id)
+        messagesDb.delete(id)
     } catch (e: Exception) {
         showErrorToast(e)
     }
@@ -1141,13 +1141,13 @@ fun Context.deleteMessage(id: Long, isMMS: Boolean, isShout: Boolean = false) {
 
 fun Context.deleteShoutMessage(id: Long) {
     coroutineScope.launch(Dispatchers.IO) {
-        shoutsDB.delete(id)
+        shoutsDb.delete(id)
     }
 }
 
 fun Context.deleteScheduledMessage(messageId: Long) {
     try {
-        messagesDB.delete(messageId)
+        messagesDb.delete(messageId)
     } catch (e: Exception) {
         showErrorToast(e)
     }
@@ -1162,7 +1162,7 @@ fun Context.markMessageRead(id: Long, isMMS: Boolean) {
     val selection = "${Sms._ID} = ?"
     val selectionArgs = arrayOf(id.toString())
     contentResolver.update(uri, contentValues, selection, selectionArgs)
-    messagesDB.markRead(id)
+    messagesDb.markRead(id)
 }
 
 fun Context.markThreadMessagesRead(threadId: Long) {
@@ -1175,7 +1175,7 @@ fun Context.markThreadMessagesRead(threadId: Long) {
         val selectionArgs = arrayOf(threadId.toString())
         contentResolver.update(uri, contentValues, selection, selectionArgs)
     }
-    messagesDB.markThreadRead(threadId)
+    messagesDb.markThreadRead(threadId)
 }
 
 fun Context.markThreadMessagesUnread(threadId: Long) {
@@ -1421,7 +1421,7 @@ fun Context.getFileSizeFromUri(uri: Uri): Long {
 fun Context.clearAllMessagesIfNeeded(callback: () -> Unit) {
     if (!config.wasDbCleared) {
         ensureBackgroundThread {
-            messagesDB.deleteAll()
+            messagesDb.deleteAll()
             config.wasDbCleared = true
             Handler(Looper.getMainLooper()).post(callback)
         }
@@ -1502,16 +1502,16 @@ fun Context.createTemporaryThread(
 
 fun Context.updateScheduledMessagesThreadId(messages: List<Message>, newThreadId: Long) {
     val scheduledMessages = messages.map { it.copy(threadId = newThreadId) }.toTypedArray()
-    messagesDB.insertMessages(*scheduledMessages)
+    messagesDb.insertMessages(*scheduledMessages)
 }
 
 fun Context.clearExpiredScheduledMessages(threadId: Long, messagesToDelete: List<Message>? = null) {
-    val messages = messagesToDelete ?: messagesDB.getScheduledThreadMessages(threadId)
+    val messages = messagesToDelete ?: messagesDb.getScheduledThreadMessages(threadId)
     val now = System.currentTimeMillis() + 500L
 
     try {
         messages.filter { it.isScheduled && it.millis() < now }.forEach { msg ->
-            messagesDB.delete(msg.id)
+            messagesDb.delete(msg.id)
         }
         if (messages.filterNot { it.isScheduled && it.millis() < now }.isEmpty()) {
             // delete empty temporary thread

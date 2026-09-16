@@ -6,7 +6,7 @@ import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.sessionsDb
-import org.fossify.messages.extensions.shoutsDB
+import org.fossify.messages.extensions.shoutsDb
 import org.fossify.messages.helpers.refreshMessages
 import tools.shout.mobile.models.Shout
 
@@ -20,7 +20,7 @@ import tools.shout.mobile.models.Shout
 
 class ChatMessageUtils(val context: Context) {
     val conversationsDb = context.conversationsDB
-    val shoutsDb = context.shoutsDB
+    val shoutsDb = context.shoutsDb
     val sessionsDb = context.sessionsDb
     val loggingUtils = context.loggingUtils
 
@@ -30,7 +30,9 @@ class ChatMessageUtils(val context: Context) {
         val conversation = conversationsDb.getConversationWithThreadId(threadId)
             ?: throw Error("Couldn't find conversation for handling decrypted message in threadId ${threadId}")
 
-        val sessionId = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)?.id ?: throw Error("Couldn't find shout session for phone number")
+        val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
+        val sessionId = session?.id ?: throw Exception("Couldn't find shout session for phone number $phoneNumber")
+        val senderName = session.senderName
         val photoUri = conversation.photoUri
 
         val plaintext = if (isCompressed) {
@@ -42,9 +44,10 @@ class ChatMessageUtils(val context: Context) {
         val newShout = Shout.createNewShout(
             plaintext = plaintext,
             phoneNumber = phoneNumber,
+            senderName = senderName,
             sessionId = sessionId,
             isIncoming = true,
-            photoUri = "#",
+            photoUri = photoUri,
             attachment = null,
             subId = context.getHandshakeSubId(phoneNumber),
             context = context

@@ -1,6 +1,5 @@
 package org.fossify.messages.activities.shout
 
-import android.content.Context
 import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.graphics.Color
@@ -45,7 +44,6 @@ import org.fossify.messages.helpers.THREAD_NUMBER
 import org.fossify.messages.helpers.THREAD_TEXT
 import org.fossify.messages.helpers.THREAD_TITLE
 import tools.shout.mobile.Constants.EXTRA_IS_INVITING_PARTY
-import tools.shout.mobile.Constants.EXTRA_IS_SHOUT
 import tools.shout.mobile.Constants.EXTRA_SESSION_ID
 import tools.shout.mobile.handshake.HandshakeEvent
 import org.greenrobot.eventbus.EventBus

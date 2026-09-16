@@ -7,7 +7,7 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Telephony.Sms
 import org.fossify.commons.helpers.ensureBackgroundThread
-import org.fossify.messages.extensions.messagesDB
+import org.fossify.messages.extensions.messagesDb
 import org.fossify.messages.extensions.messagingUtils
 import org.fossify.messages.helpers.refreshMessages
 
@@ -90,7 +90,7 @@ class SmsStatusDeliveredReceiver : SendStatusReceiver() {
             val messageId = messageUri.lastPathSegment?.toLong() ?: 0L
             ensureBackgroundThread {
                 if (status != Sms.Sent.STATUS_NONE) {
-                    context.messagesDB.updateStatus(messageId, status)
+                    context.messagesDb.updateStatus(messageId, status)
                 }
                 refreshMessages()
             }

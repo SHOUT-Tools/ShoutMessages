@@ -42,11 +42,6 @@ data class Shout(
 
      fun millis() = date * 1000L
 
-    fun getSender(): SimpleContact? =
-        participants.firstOrNull { it.doesHavePhoneNumber(senderPhoneNumber) }
-            ?: participants.firstOrNull { it.name == senderName }
-            ?: participants.firstOrNull()
-
     fun toMessage(): Message {
         return Message(
             id = id,
@@ -72,6 +67,7 @@ data class Shout(
         fun createNewShout(
             plaintext: String,
             phoneNumber: String,
+            senderName: String,
             sessionId: ShoutSessionId,
             isIncoming: Boolean,
             photoUri: String? = null,
@@ -99,7 +95,7 @@ data class Shout(
                 isMMS = false,
                 attachment = attachment,
                 senderPhoneNumber = senderNumber,
-                senderName = senderNumber,
+                senderName = senderName,
                 senderPhotoUri = photoUri ?: "#",
                 isScheduled = false,
                 subscriptionId = subId ?: context.getHandshakeSubId(phoneNumber)

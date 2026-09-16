@@ -42,7 +42,7 @@ class DirectReplyReceiver : BroadcastReceiver() {
                     context.sendMessageCompat(body, listOf(address), subscriptionId, emptyList())
                     val message = context.getMessages(threadId, getImageResolutions = false, includeScheduledMessages = false, limit = 1).lastOrNull()
                     if (message != null) {
-                        context.messagesDB.insertOrUpdate(message)
+                        context.messagesDb.insertOrUpdate(message)
                         messageId = message.id
 
                         context.updateLastConversationMessage(threadId)

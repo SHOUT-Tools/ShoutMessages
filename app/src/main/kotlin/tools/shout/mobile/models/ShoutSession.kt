@@ -31,6 +31,7 @@ data class ShoutSession (
     @ColumnInfo(name="remote_session_nonce") var remoteSessionNonce: ByteArray?,
 
     @ColumnInfo(name="phone_number") var phoneNumber: String,
+    @ColumnInfo(name="sender_name") var senderName: String,
     @ColumnInfo(name="local_user_has_confirmed_partner_has_shout") var localUserHasConfirmedPartnerNeedsShout: Boolean = false,
     @ColumnInfo(name="local_user_sent_invitation") var localUserHasSentInvitation: Boolean = false,
     @ColumnInfo(name="local_user_sent_public_key") var localUserHasSentPublicKey: Boolean = false,

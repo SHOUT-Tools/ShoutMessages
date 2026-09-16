@@ -3,7 +3,6 @@ package org.fossify.messages.activities
 import android.annotation.SuppressLint
 import android.app.role.RoleManager
 import android.content.Intent
-import android.content.Intent.ACTION_SEND
 import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
@@ -12,8 +11,6 @@ import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
 import android.provider.Telephony
 import android.text.TextUtils
-import android.view.ViewGroup
-import android.widget.Button
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.content.res.AppCompatResources
@@ -83,7 +80,7 @@ import org.fossify.messages.extensions.getConversations
 import org.fossify.messages.extensions.getMessages
 import org.fossify.messages.extensions.insertOrUpdateConversation
 import org.fossify.messages.extensions.loggingUtils
-import org.fossify.messages.extensions.messagesDB
+import org.fossify.messages.extensions.messagesDb
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.extensions.updateUnreadCountBadge
@@ -93,7 +90,6 @@ import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.models.Conversation
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.SearchResult
-import tools.shout.mobile.Constants.EXTRA_IS_SHOUT
 import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.dialogs.BottomSheetSmsDefault
 import tools.shout.mobile.services.session.ShoutSessionUtils
@@ -390,9 +386,9 @@ class MainActivity : SimpleActivity() {
                     // delete the original temporary thread and move any scheduled messages
                     // to the new thread
                     conversationsDB.deleteThreadId(threadId)
-                    messagesDB.getScheduledThreadMessages(threadId)
+                    messagesDb.getScheduledThreadMessages(threadId)
                         .forEach { message ->
-                            messagesDB.insertOrUpdate(
+                            messagesDb.insertOrUpdate(
                                 message.copy(threadId = newConversation.threadId)
                             )
                         }
@@ -425,7 +421,7 @@ class MainActivity : SimpleActivity() {
                         includeScheduledMessages = false
                     )
                     messages.chunked(30).forEach { currentMessages ->
-                        messagesDB.insertMessages(*currentMessages.toTypedArray())
+                        messagesDb.insertMessages(*currentMessages.toTypedArray())
                     }
                 }
             }
@@ -623,7 +619,7 @@ class MainActivity : SimpleActivity() {
         if (text.length >= 2) {
             ensureBackgroundThread {
                 val searchQuery = "%$text%"
-                val messages = messagesDB.getMessagesWithText(searchQuery)
+                val messages = messagesDb.getMessagesWithText(searchQuery)
                 val conversations = conversationsDB.getConversationsWithText(searchQuery)
                 if (text == lastSearchedText) {
                     showSearchResults(messages, conversations, text)

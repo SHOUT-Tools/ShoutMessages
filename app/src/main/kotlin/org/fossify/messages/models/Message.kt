@@ -67,46 +67,6 @@ data class Message(
                 old.senderPhotoUri == new.senderPhotoUri &&
                 old.isScheduled == new.isScheduled
         }
-
-        fun forTestingFromSMSString(text: String, senderNumber: String): Message {
-
-            val phoneNumberObj = PhoneNumber(
-                senderNumber,
-                type = 0,
-                label = "Sender",
-                normalizedNumber = senderNumber,
-                isPrimary = true
-            )
-            
-            val contact = SimpleContact(
-                rawId = 0,
-                contactId = 0,
-                name = "Sender",
-                photoUri = "",
-                phoneNumbers = arrayListOf(phoneNumberObj),
-                birthdays = arrayListOf(""),
-                anniversaries = arrayListOf("")
-            )
-
-            val newMessage = Message(
-                id = 0,
-                body = text,
-                type = 0,
-                status = 0,
-                participants = arrayListOf(contact),
-                date = Timestamp.inSeconds(),
-                read = false,
-                threadId = 0,
-                isMMS = false,
-                attachment = null,
-                senderPhoneNumber = senderNumber,
-                senderName = "Sender",
-                senderPhotoUri = "",
-                subscriptionId = 0
-            )
-
-            return newMessage
-        }
         
     }
 }

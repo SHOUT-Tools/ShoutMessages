@@ -8,7 +8,7 @@ import tools.shout.mobile.models.Shout
 import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutAttachmentsDb
-import org.fossify.messages.extensions.shoutsDB
+import org.fossify.messages.extensions.shoutsDb
 import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.Attachment
 import org.fossify.messages.models.MessageAttachment
@@ -105,7 +105,7 @@ class DataMessageUtils(val context: Context): IDecryptedContentHandler {
     }
 
     suspend fun updateDbWithNewShout(newShout: Shout) {
-        context.shoutsDB.insertOrUpdate(newShout)
+        context.shoutsDb.insertOrUpdate(newShout)
         updateConversationSnippet(newShout)
         refreshMessages()
     }

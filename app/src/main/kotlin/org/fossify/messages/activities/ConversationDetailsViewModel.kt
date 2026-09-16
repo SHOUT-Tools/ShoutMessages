@@ -12,9 +12,9 @@ import org.fossify.commons.models.SimpleContact
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.conversationsDB
 import org.fossify.messages.extensions.getThreadParticipants
-import org.fossify.messages.extensions.messagesDB
+import org.fossify.messages.extensions.messagesDb
 import org.fossify.messages.extensions.shoutAttachmentsDb
-import org.fossify.messages.extensions.shoutsDB
+import org.fossify.messages.extensions.shoutsDb
 import org.fossify.messages.interfaces.ConversationsDao
 import org.fossify.messages.interfaces.MessagesDao
 import org.fossify.messages.interfaces.ShoutAttachmentsDao
@@ -44,9 +44,9 @@ class ConversationDetailsViewModel : ViewModel() {
     val attachmentSizes: StateFlow<Map<Long, Long>> = _attachmentSizes.asStateFlow()
 
     fun setup(context: Context, threadId: Long, isSecure: Boolean) {
-        shoutsDb = context.shoutsDB
+        shoutsDb = context.shoutsDb
         conversationsDb = context.conversationsDB
-        messagesDb = context.messagesDB
+        messagesDb = context.messagesDb
         shoutAttachmentsDb = context.shoutAttachmentsDb
         _showThumbnails.value = context.config.showThumbnails
 

@@ -39,7 +39,7 @@ import org.fossify.messages.databinding.ActivitySettingsBinding
 import org.fossify.messages.dialogs.ExportMessagesDialog
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.emptyMessagesRecycleBin
-import org.fossify.messages.extensions.messagesDB
+import org.fossify.messages.extensions.messagesDb
 import org.fossify.messages.helpers.FILE_SIZE_100_KB
 import org.fossify.messages.helpers.FILE_SIZE_1_MB
 import org.fossify.messages.helpers.FILE_SIZE_200_KB
@@ -53,7 +53,6 @@ import org.fossify.messages.helpers.LOCK_SCREEN_SENDER_MESSAGE
 import org.fossify.messages.helpers.MessagesImporter
 import org.fossify.messages.helpers.refreshMessages
 import java.util.Locale
-import kotlin.system.exitProcess
 
 class SettingsActivity : SimpleActivity() {
     private var blockedNumbersAtPause = -1
@@ -395,7 +394,7 @@ class SettingsActivity : SimpleActivity() {
 
     private fun setupEmptyRecycleBin() = binding.apply {
         ensureBackgroundThread {
-            recycleBinMessages = messagesDB.getArchivedCount()
+            recycleBinMessages = messagesDb.getArchivedCount()
             runOnUiThread {
                 settingsEmptyRecycleBinSize.text =
                     resources.getQuantityString(

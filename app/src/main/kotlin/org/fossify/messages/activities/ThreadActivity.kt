@@ -124,7 +124,7 @@ import org.fossify.messages.dialogs.ScheduleMessageDialog
 import org.fossify.messages.extensions.clearExpiredScheduledMessages
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.conversationsDB
-import org.fossify.messages.extensions.shoutsDB
+import org.fossify.messages.extensions.shoutsDb
 import org.fossify.messages.extensions.createTemporaryThread
 import org.fossify.messages.extensions.deleteConversationByThreadId
 import org.fossify.messages.extensions.deleteMessage
@@ -146,7 +146,7 @@ import org.fossify.messages.extensions.isImageMimeType
 import org.fossify.messages.extensions.launchConversationDetails
 import org.fossify.messages.extensions.markMessageRead
 import org.fossify.messages.extensions.markThreadMessagesUnread
-import org.fossify.messages.extensions.messagesDB
+import org.fossify.messages.extensions.messagesDb
 import org.fossify.messages.extensions.moveMessageToRecycleBin
 import org.fossify.messages.extensions.removeDiacriticsIfNeeded
 import org.fossify.messages.extensions.renameConversation
@@ -279,7 +279,7 @@ class ThreadActivity : SimpleActivity() {
     private val threadTitle: String
         get() = getThreadTitleFromExtra()
 
-    private val partnerName: String?
+    private val mainPartnerName: String
         get() = getPrimaryChatPartnerName() ?: threadTitle
 
     private val estimateTotalNumMessagesForShout: Int
@@ -434,19 +434,12 @@ class ThreadActivity : SimpleActivity() {
         binding.threadToolbar.menu.apply {
             findItem(R.id.begin_secure_chat).isVisible = !isSecureChat
             findItem(R.id.delete).isVisible = threadItems.isNotEmpty()
-//            findItem(R.id.restore).isVisible = threadItems.isNotEmpty() && isRecycleBin
-//            findItem(R.id.archive).isVisible =
-//                threadItems.isNotEmpty() && conversation?.isArchived == false && !isRecycleBin && archiveAvailable
-//            findItem(R.id.unarchive).isVisible =
-//                threadItems.isNotEmpty() && conversation?.isArchived == true && !isRecycleBin && archiveAvailable
             findItem(R.id.rename_conversation).isVisible =
                 participants.size > 1 && conversation != null && !isRecycleBin
             findItem(R.id.conversation_details).isVisible = conversation != null && !isRecycleBin
             findItem(R.id.block_number).title =
                 addLockedLabelIfNeeded(org.fossify.commons.R.string.block_number)
             findItem(R.id.block_number).isVisible = !isRecycleBin
-//            findItem(R.id.dial_number).isVisible =
-//                participants.size == 1 && !isSpecialNumber() && !isRecycleBin
             findItem(R.id.manage_people).isVisible = !isSpecialNumber() && !isRecycleBin
             findItem(R.id.mark_as_unread).isVisible = threadItems.isNotEmpty() && !isRecycleBin
 
@@ -512,15 +505,13 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-
-
     private fun getThreadTitleFromExtra(): String {
         val title = intent.getStringExtra(THREAD_TITLE) ?: getSafePhoneNumberFromIntent()
         return title ?: "Unknown chat"
     }
 
     private fun getPrimaryChatPartnerName(): String? {
-        return intent.getStringExtra(EXTRA_CHAT_PARTNER_NAME)
+        return viewModel.name ?: intent.getStringExtra(EXTRA_CHAT_PARTNER_NAME)
     }
 
     private fun getSecureAwareTitleFromBaseTitle(baseTitle: String, isSecure: Boolean): String? {
@@ -538,7 +529,6 @@ class ThreadActivity : SimpleActivity() {
 
     private fun shouldUserSendAsShout(): Boolean {
         return isSecureChat
-//            && binding.messageHolder.checkboxSendAsShout.isChecked
     }
     
     fun enableShout() {
@@ -552,8 +542,6 @@ class ThreadActivity : SimpleActivity() {
 
     fun showOrHideAdvancedMessageOptions(isChecked: Boolean) {
         binding.messageHolder.attachmentPicker.chooseVideo.beVisibleIf(!isChecked)
-//        binding.messageHolder.attachmentPicker.recordVideo.beVisibleIf(!isChecked)
-//        binding.messageHolder.scheduledMessageHolder.beVisibleIf(!isChecked)
         binding.messageHolder.attachmentPicker.scheduleMessage.beVisibleIf(!isChecked)
     }
 
@@ -579,20 +567,19 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-
     private fun setupCachedMessages(callback: () -> Unit) {
         ensureBackgroundThread {
             lifecycleScope
 
             messages = try {
                 if (isRecycleBin) {
-                    messagesDB.getThreadMessagesFromRecycleBin(threadId)
+                    messagesDb.getThreadMessagesFromRecycleBin(threadId)
                 } else {
                     if (config.useRecycleBin) {
                         // Note this is an alternative mode we don't support yet in Shout
-                        messagesDB.getNonRecycledThreadMessages(threadId)
+                        messagesDb.getNonRecycledThreadMessages(threadId)
                     } else {
-                        messagesDB.getThreadMessages(threadId)
+                        messagesDb.getThreadMessages(threadId)
                     }
                 }.toMutableList() as ArrayList<Message>
             } catch (e: Exception) {
@@ -643,7 +630,7 @@ class ThreadActivity : SimpleActivity() {
                 messages = getMessages(threadId, true)
                 if (config.useRecycleBin) {
                     val recycledMessages =
-                        messagesDB.getThreadMessagesFromRecycleBin(threadId).map { it.id }
+                        messagesDb.getThreadMessagesFromRecycleBin(threadId).map { it.id }
                     messages = messages.filter { !recycledMessages.contains(it.id) }
                         .toMutableList() as ArrayList<Message>
                 }
@@ -707,7 +694,7 @@ class ThreadActivity : SimpleActivity() {
 
             if (!isRecycleBin) {
                 messages.chunked(30).forEach { currentMessages ->
-                    messagesDB.insertMessages(*currentMessages.toTypedArray())
+                    messagesDb.insertMessages(*currentMessages.toTypedArray())
                 }
             }
 
@@ -746,7 +733,7 @@ class ThreadActivity : SimpleActivity() {
                 cancelSendingJob = { id ->
                     viewModel.cancelSendingJob(id)
                 },
-                mainChatPartnerName = partnerName,
+                mainChatPartnerName = mainPartnerName,
                 mainChatPartnerPhotoUri = participants.firstOrNull()?.photoUri
             )
 
@@ -1512,7 +1499,7 @@ class ThreadActivity : SimpleActivity() {
                         markMessageRead(message.id, message.isMMS)
                     }
                     else {
-                        shoutsDB.markRead(message.id)
+                        shoutsDb.markRead(message.id)
                     }
                     conversationsDB.markRead(threadId)
                 }
@@ -1908,7 +1895,7 @@ class ThreadActivity : SimpleActivity() {
                 refreshMessages()
             }
         }
-        messagesDB.insertOrUpdate(message)
+        messagesDb.insertOrUpdate(message)
         updateConversationArchivedStatus(message.threadId, false)
     }
 
@@ -2078,18 +2065,18 @@ class ThreadActivity : SimpleActivity() {
 
         ensureBackgroundThread {
             messages = newMessages.apply {
-                val scheduledMessages = messagesDB.getScheduledThreadMessages(threadId)
+                val scheduledMessages = messagesDb.getScheduledThreadMessages(threadId)
                     .filterNot { it.isScheduled && it.millis() < System.currentTimeMillis() }
                 addAll(scheduledMessages)
                 if (config.useRecycleBin) {
-                    val recycledMessages = messagesDB.getThreadMessagesFromRecycleBin(threadId).toSet()
+                    val recycledMessages = messagesDb.getThreadMessagesFromRecycleBin(threadId).toSet()
                     removeAll(recycledMessages)
                 }
             }
 
             messages.filter { !it.isScheduled && !it.isReceivedMessage() && it.id > lastMaxId }
                 .forEach { latestMessage ->
-                    messagesDB.insertOrIgnore(latestMessage)
+                    messagesDb.insertOrIgnore(latestMessage)
                 }
 
         }
@@ -2451,7 +2438,7 @@ class ThreadActivity : SimpleActivity() {
                 returnToPreexistingSession(preexistingSession)
             }
             else {
-                val newSessionId = shoutSessionUtils.establishWithContact(true, safePhoneNumber) ?: throw Error("Could not create new session ID for invitation")
+                val newSessionId = shoutSessionUtils.establishWithContact(true, safePhoneNumber, mainPartnerName) ?: throw Error("Could not create new session ID for invitation")
                 val title = viewModel.name
                 launchNewShoutSessionActivity(newSessionId, safePhoneNumber, title)
             }

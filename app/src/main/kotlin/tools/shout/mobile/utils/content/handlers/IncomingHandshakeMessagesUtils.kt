@@ -56,7 +56,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
     // Starting point for incoming handshake messages
 
-    suspend fun handleHandshakeSMS(message: Message, phoneNumber: String) {
+    suspend fun handleHandshakeSMS(message: Message, phoneNumber: String, senderName: String) {
         val bytes = Base64.decode(message.body, NO_WRAP)
         val decoded = ShoutEncodableHandshakeMessage.decodeIncomingHandshakePayload(bytes)
 
@@ -82,15 +82,14 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
     // Begin: Handlers for different kinds of handshake strings that have just come in
     ***********************************************************************************/
 
-    // They have sent us a hash of their public key that we will use later to authenticate the whole public key.
-    private suspend fun handleIncomingInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String) {
+    private suspend fun handleIncomingInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, senderName: String) {
         val invitationHash = message.invitationHash
         val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
         val existingSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
         if (existingSession != null) {
             shoutSessionUtils.clearOldSessionAndBeginNewOne(false, existingSession, invitationHash)
         }
-        val newSessionId = shoutSessionUtils.establishWithContact(false, standardizedPhoneNumber, invitationHash)
+        val newSessionId = shoutSessionUtils.establishWithContact(false, standardizedPhoneNumber, senderName, invitationHash)
         require(newSessionId != null) { "We tried to create a shout session with $phoneNumber but no session came back" }
 
 //        notifyUserOfInvitation(message, phoneNumber, newSessionId, name) // with notification action for entering handshake activity

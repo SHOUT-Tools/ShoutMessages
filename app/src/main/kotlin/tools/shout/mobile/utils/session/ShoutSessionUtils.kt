@@ -30,13 +30,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.outgoingHandshakeUtils
-import org.fossify.messages.extensions.shoutsDB
+import org.fossify.messages.extensions.shoutsDb
 import tools.shout.mobile.handshake.ShoutKeystore
 import tools.shout.mobile.utils.misc.Timestamp
 
 class ShoutSessionUtils(val context: Context) {
     val sessionsDb = context.sessionsDb
-    val shoutsDb = context.shoutsDB
+    val shoutsDb = context.shoutsDb
     val loggingUtils = context.loggingUtils
     val phoneNumberUtils = context.phoneNumberUtils
 
@@ -109,19 +109,14 @@ class ShoutSessionUtils(val context: Context) {
         }
     }
 
-    suspend fun establishWithContact(isInviter: Boolean, phoneNumber: String, invitationHash: ByteArray? = null): ShoutSessionId? {
-
-        val logText = when(isInviter) {
-            true -> "We are establishing a Shout Session while inviting $phoneNumber to chat."
-            false -> "We are establishing a Shout session while accepting an invitation from $phoneNumber to chat."
-        }
+    suspend fun establishWithContact(isInviter: Boolean, phoneNumber: String, senderName: String?, invitationHash: ByteArray? = null): ShoutSessionId? {
 
         val preexistingSession = getPreexistingSession(phoneNumber, context)
 
         if (preexistingSession != null) {
             preexistingSession.id?.also {
                 clearOldSession(preexistingSession)
-                establishWithContact(isInviter, phoneNumber, invitationHash)
+                establishWithContact(isInviter, phoneNumber, senderName, invitationHash)
                 invalidateEarlierSession(it)
             } ?: throw Exception("Tried to clear old session but couldn't find an ID for it to work with.")
         }
@@ -142,6 +137,7 @@ class ShoutSessionUtils(val context: Context) {
             invitationHash = invitationHash,
             localSessionNonce = localSessionNonce.bytes,
             remoteSessionNonce = null,                         // Sent later
+            senderName = senderName ?: "Unknown User",
             phoneNumber = phoneNumber
         )
 
@@ -186,7 +182,7 @@ class ShoutSessionUtils(val context: Context) {
         clearOldSession(oldSession)
         invalidateEarlierSession(oldSession.id!!)
 
-        establishWithContact(isInviter, oldSession.phoneNumber, invitationHash)
+        establishWithContact(isInviter, oldSession.phoneNumber, oldSession.senderName, invitationHash)
     }
 
     private fun generateLocalSessionIdentifier(): SessionIdentifier {

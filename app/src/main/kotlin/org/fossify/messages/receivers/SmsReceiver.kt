@@ -137,7 +137,7 @@ class SmsReceiver : BroadcastReceiver() {
                             photoUri,
                             subscriptionId
                         )
-                    context.messagesDB.insertOrUpdate(message)
+                    context.messagesDb.insertOrUpdate(message)
                     if (context.config.isArchiveAvailable) {
                         context.updateConversationArchivedStatus(threadId, false)
                     }
@@ -149,7 +149,7 @@ class SmsReceiver : BroadcastReceiver() {
                     }
 
                     if (message.seemsLikeShoutHandshake(context)) {
-                        handleShoutHandshake(message, phoneNumberString)
+                        handleShoutHandshake(message, phoneNumberString, senderName)
                         refreshMessages()
                         return@ensureBackgroundThread
                     }
@@ -181,10 +181,10 @@ class SmsReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun handleShoutHandshake(message: Message, phoneNumber: String) {
+    private fun handleShoutHandshake(message: Message, phoneNumber: String, senderName: String) {
 
         coroutineScope.launch {
-            incomingHandshakeMessagesUtils.handleHandshakeSMS(message, phoneNumber)
+            incomingHandshakeMessagesUtils.handleHandshakeSMS(message, phoneNumber, senderName)
         }
 
     }

@@ -14,12 +14,11 @@ import org.fossify.messages.extensions.reassemblyUtils
 import org.fossify.messages.extensions.resendUtils
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import org.fossify.messages.extensions.sessionsDb
-import org.fossify.messages.extensions.shoutsDB
+import org.fossify.messages.extensions.shoutsDb
 import org.fossify.messages.models.Message
 import tools.shout.mobile.models.ShoutOngoingStatus
 import tools.shout.mobile.models.ShoutTransportMeta
 import tools.shout.mobile.MESSAGE_DIRECTION_INCOMING
-import tools.shout.mobile.models.Shout
 import tools.shout.mobile.models.ShoutMessageBuffer
 import tools.shout.mobile.models.ShoutMessageCompletionStatus
 import tools.shout.mobile.models.ShoutMessageSegment
@@ -40,7 +39,7 @@ class TransportDecodingUtils(private val context: Context) {
     private val encryptionUtils = context.encryptionUtils
     private val decryptedMessageUtils = context.decryptedMessageUtils
     private val loggingUtils = context.loggingUtils
-    private val shoutUtils = context.shoutsDB
+    private val shoutUtils = context.shoutsDb
     private val missingSegmentsUtils = context.missingSegmentsUtils
 
     suspend fun handleShoutSMS(message: Message, phoneNumber: String) {
