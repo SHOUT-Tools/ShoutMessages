@@ -50,7 +50,6 @@ abstract class BaseConversationsAdapter(
     RecyclerViewFastScroller.OnPopupTextUpdate {
     private var fontSize = activity.getTextSize()
     private var drafts = HashMap<Long, String>()
-
     private var recyclerViewState: Parcelable? = null
 
 

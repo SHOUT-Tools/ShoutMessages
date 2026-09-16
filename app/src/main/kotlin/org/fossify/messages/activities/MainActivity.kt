@@ -326,7 +326,6 @@ class MainActivity : SimpleActivity() {
         }
 
         binding.conversationsFab.setOnClickListener {
-//            firebaseCrash()
             launchNewConversation()
         }
     }

@@ -1007,12 +1007,14 @@ fun Context.deleteConversationByThreadId(threadId: ThreadId, conversation: Conve
     runBlocking {
         withContext(Dispatchers.IO) {
             val conv = conversation ?: conversationsDB.getConversationWithThreadId(threadId)
-            
-            conversationsDB.deleteThreadId(threadId)
-            messagesDB.deleteThreadMessages(threadId)
+            if (conv == null) { return@withContext }
 
-            conv?.also {
-                deleteAnySecureChatData(it)
+            if (conv.isSecureInstance) {
+                conversationsDB.deleteThreadId(threadId)
+                messagesDB.deleteThreadMessages(threadId)
+            }
+            else {
+                deleteAnySecureChatData(conv)
             }
         }
     }

@@ -8,8 +8,6 @@ import androidx.lifecycle.switchMap
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withContext
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.messagesDB
 import org.fossify.messages.extensions.outgoingHandshakeUtils
@@ -136,10 +134,11 @@ class MainActivityViewModel: ViewModel() {
         } ?: emptyList()
     }
 
-    fun getFullConversationsListIncludingSecureChats(basicConversations: List<Conversation>): List<Conversation> {
+    fun getFullConversationsListIncludingSecureChats(standardConversations: List<Conversation>): List<Conversation> {
         val securePhoneNumbers = getSecurePhoneNumbers()
         val allConversations = mutableListOf<Conversation>()
-        basicConversations.forEach {
+
+        standardConversations.forEach {
             allConversations.add(it)
             if (securePhoneNumbers.contains(standardizedPhoneNumberUtils.standardizeIntoE164(it.phoneNumber))) {
                 val secureConversation = it.copy(isSecureInstance = true)
