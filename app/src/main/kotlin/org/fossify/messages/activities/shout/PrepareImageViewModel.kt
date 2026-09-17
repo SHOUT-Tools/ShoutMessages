@@ -31,8 +31,6 @@ import java.util.UUID
 import kotlin.also
 
 
-// TODO: Reset if we return to the initial values
-
 class PrepareImageViewModel: ViewModel() {
     private val _uiState = MutableStateFlow(PrepareImageUiState())
     val uiState: StateFlow<PrepareImageUiState> = _uiState.asStateFlow()

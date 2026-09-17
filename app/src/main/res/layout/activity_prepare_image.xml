@@ -42,6 +42,7 @@
         android:background="@drawable/bubble_send_button"
         android:backgroundTint="@color/selector_edit_color"
         android:contentDescription="Edit"
+        app:tint="@color/selector_edit_icon_color"
         app:srcCompat="@drawable/ic_edit" />
 
     <ImageView
@@ -106,7 +107,7 @@
                 app:centered="true"
                 android:valueFrom="0.1"
                 android:valueTo="1.0"
-                android:value="0.5"
+                android:value="1.0"
                 app:labelBehavior="gone"
                 android:layout_marginVertical="16dp"
                 android:layout_below="@id/label_size_status"
@@ -155,7 +156,7 @@
                 android:layout_below="@id/label_quality"
                 app:labelBehavior="gone"
                 android:valueFrom="1.0"
-                android:value="50"
+                android:value="100"
                 android:valueTo="100.0" />
 
         </RelativeLayout>

@@ -67,7 +67,9 @@ class ConversationsAdapter(
 
     override fun isResendAvailable(position: Int): Boolean = false
 
-    override fun onResendSwiped(position: Int) {}
+    override fun onResendSwiped(position: Int) {
+        // TODO: Implement.
+    }
 
     override fun prepareActionMode(menu: Menu) {
         val selectedItems = getSelectedItems()

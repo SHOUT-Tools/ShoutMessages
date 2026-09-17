@@ -148,9 +148,8 @@ class MainActivityViewModel: ViewModel() {
         return allConversations
     }
 
-    fun getUnreadMessageCount(conversation: Conversation): Int {
+    fun getUnreadMessageCount(conversation: Conversation): Int? {
         return if (conversation.isSecureInstance) {
-            shoutsDB.getUnreadMessageCount(conversation.threadId)
 
         } else {
             messagesDB.getUnreadMessageCount(conversation.threadId)

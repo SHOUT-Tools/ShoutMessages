@@ -437,9 +437,6 @@ class ThreadActivity : SimpleActivity() {
             findItem(R.id.rename_conversation).isVisible =
                 participants.size > 1 && conversation != null && !isRecycleBin
             findItem(R.id.conversation_details).isVisible = conversation != null && !isRecycleBin
-            findItem(R.id.block_number).title =
-                addLockedLabelIfNeeded(org.fossify.commons.R.string.block_number)
-            findItem(R.id.block_number).isVisible = !isRecycleBin
             findItem(R.id.manage_people).isVisible = !isSpecialNumber() && !isRecycleBin
             findItem(R.id.mark_as_unread).isVisible = threadItems.isNotEmpty() && !isRecycleBin
 
@@ -459,7 +456,6 @@ class ThreadActivity : SimpleActivity() {
 
             when (menuItem.itemId) {
                 R.id.begin_secure_chat -> launchSecureChat()
-                R.id.block_number -> tryBlocking()
                 R.id.delete -> askConfirmDelete()
                 R.id.rename_conversation -> renameConversation()
                 R.id.conversation_details -> launchConversationDetails(threadId, isSecureChat)
@@ -493,6 +489,7 @@ class ThreadActivity : SimpleActivity() {
                     viewModel.incomingProgressBarStates.collect {
                         gatherThreadItems()
                         scrollToBottom()
+
                     }
                 }
                 launch {
@@ -755,15 +752,19 @@ class ThreadActivity : SimpleActivity() {
 
         runOnUiThread {
             refreshMenuItems()
-            getOrCreateThreadAdapter().apply {
-                val layoutManager = binding.threadMessagesList.layoutManager as LinearLayoutManager
-                val lastPosition = itemCount - 1
-                val lastVisiblePosition = layoutManager.findLastVisibleItemPosition()
-                val shouldScrollToBottom =
-                    currentList.lastOrNull() != threadItems.lastOrNull() && lastPosition - lastVisiblePosition == 1
-                updateMessages(threadItems, if (shouldScrollToBottom) lastPosition else -1)
+            val adapter = getOrCreateThreadAdapter()
+
+            // Pass the updated items
+            adapter.updateMessages(threadItems, scrollPosition = -1)
+
+            // Force scroll on layout pass
+            binding.threadMessagesList.post {
+                val newLastIndex = adapter.itemCount - 1
+                if (newLastIndex >= 0) {
+                    (binding.threadMessagesList.layoutManager as? LinearLayoutManager)
+                        ?.scrollToPositionWithOffset(newLastIndex, 0)
+                }
             }
-            scrollToBottom()
         }
 
         SimpleContactsHelper(this).getAvailableContacts(false) { contacts ->
@@ -806,9 +807,10 @@ class ThreadActivity : SimpleActivity() {
     private fun scrollToBottom() {
         binding.threadMessagesList.post {
             val adapter = getOrCreateThreadAdapter()
-            val position = adapter.itemCount - 1
-            if (position >= 0) {
-                binding.threadMessagesList.smoothScrollToPosition(position)
+            val lastIndex = adapter.itemCount - 1
+            if (lastIndex >= 0) {
+                val layoutManager = binding.threadMessagesList.layoutManager as? LinearLayoutManager
+                layoutManager?.scrollToPositionWithOffset(lastIndex, 0)
             }
         }
     }
@@ -1499,7 +1501,7 @@ class ThreadActivity : SimpleActivity() {
                         markMessageRead(message.id, message.isMMS)
                     }
                     else {
-                        shoutsDb.markRead(message.id)
+                        shoutsDb.markRead(message.id) // TODO: Phone number instead?
                     }
                     conversationsDB.markRead(threadId)
                 }
@@ -1539,9 +1541,7 @@ class ThreadActivity : SimpleActivity() {
                         ThreadItem.ThreadOutgoingProgress(it.id, it.numPartsSent, it.numTotalParts, it.isCanceled)
                     )
                 }
-
             }
-
         }
 
         return items

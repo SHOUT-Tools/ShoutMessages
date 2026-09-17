@@ -53,7 +53,6 @@ import org.fossify.messages.models.Attachment
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.ThreadItem
 import org.fossify.messages.models.ThreadItem.*
-import androidx.core.graphics.drawable.toDrawable
 import org.fossify.messages.adapters.ThreadItemDiffCallback.Payload
 import tools.shout.mobile.models.ShoutAttachment
 import tools.shout.mobile.utils.contacts.ShoutContactsHelper
