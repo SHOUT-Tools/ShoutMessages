@@ -59,6 +59,10 @@ class SecureImageActivity : SimpleActivity() {
     }
 
     private fun setupButtons() {
+        binding.toolbar.setNavigationOnClickListener {
+            onBackPressedDispatcher.onBackPressed()
+        }
+
         binding.buttonShare.setOnClickListener {
             shareImage()
         }

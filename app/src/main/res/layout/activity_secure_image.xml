@@ -76,7 +76,7 @@
             <ImageView
                 android:layout_width="24dp"
                 android:layout_height="24dp"
-                app:srcCompat="@drawable/ic_save_vector"
+                app:srcCompat="@drawable/ic_download"
                 app:tint="@color/text_color_white" />
 
             <TextView

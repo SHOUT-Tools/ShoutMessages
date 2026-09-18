@@ -90,9 +90,9 @@
                     android:layout_height="match_parent"
                     android:layout_centerInParent="true"
                     android:indeterminate="true"
-                    app:indicatorColor="#000000"
+                    app:indicatorColor="@color/ok_thanks_primary"
                     app:indicatorSize="40dp"
-                    app:trackColor="#b9cbff"
+                    app:trackColor="@color/ok_thanks_secondary"
                     app:trackThickness="4dp" />
 
             </RelativeLayout>
