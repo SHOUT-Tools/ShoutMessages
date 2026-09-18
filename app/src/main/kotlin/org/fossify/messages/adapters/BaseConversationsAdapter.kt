@@ -24,7 +24,6 @@ import org.fossify.commons.extensions.getTextSize
 import org.fossify.commons.extensions.setupViewBackground
 import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.helpers.ensureBackgroundThread
-import org.fossify.commons.models.PhoneNumber
 import org.fossify.commons.views.MyRecyclerView
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.databinding.ItemConversationBinding
@@ -257,7 +256,7 @@ abstract class BaseConversationsAdapter(
 
             conversationFrame.isSelected = selectedKeys.contains(conversation.hashCode())
 
-            senderNameOrNumber.apply {
+            labelSenderNameOrNumber.apply {
                 text = if (conversation.isSecureInstance) {
                     "❤${conversation.title}"
                 } else {
@@ -267,12 +266,12 @@ abstract class BaseConversationsAdapter(
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * 1.2f)
             }
 
-            snippet.apply {
+            labelSnippet.apply {
                 text = smsDraft ?: getAppropriateTextSnippet(conversation)
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * 0.9f)
             }
 
-            conversationDate.apply {
+            labelConversationDate.apply {
                 text = (conversation.date * 1000L).formatDateOrTime(
                     context = context,
                     hideTimeOnOtherDays = true,
@@ -282,18 +281,26 @@ abstract class BaseConversationsAdapter(
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * 0.8f)
             }
 
-            val style = if (conversation.read) {
-                snippet.alpha = 0.7f
+            var numUnread = 0
+
+            ensureBackgroundThread {
+                numUnread = getUnreadMessagesCount?.invoke(conversation) ?: 0
+            }
+
+            val conversationIsRead = if (conversation.isSecureInstance) { numUnread == 0 } else { conversation.read }
+
+            val style = if (conversationIsRead) {
+                labelSnippet.alpha = 0.7f
                 if (conversation.isScheduled) Typeface.ITALIC else Typeface.NORMAL
             } else {
-                snippet.alpha = 1f
+                labelSnippet.alpha = 1f
                 if (conversation.isScheduled) Typeface.BOLD_ITALIC else Typeface.BOLD
 
             }
-            senderNameOrNumber.setTypeface(null, style)
-            snippet.setTypeface(null, style)
+            labelSenderNameOrNumber.setTypeface(null, style)
+            labelSnippet.setTypeface(null, style)
 
-            arrayListOf(senderNameOrNumber, snippet, conversationDate).forEach {
+            arrayListOf(labelSenderNameOrNumber, labelSnippet, labelConversationDate).forEach {
                 it.setTextColor(textColor)
             }
 
@@ -312,13 +319,9 @@ abstract class BaseConversationsAdapter(
                 placeholderImage = placeholder
             )
 
-            unreadCount.apply {
-                var unreadCount: Int = 0
-                ensureBackgroundThread {
-                    unreadCount = getUnreadMessagesCount?.invoke(conversation) ?: 0
-                }
-                text = unreadCount.toString()
-                beVisibleIf(unreadCount > 0)
+            labelUnreadCount.apply {
+                text = numUnread.toString()
+                beVisibleIf(numUnread > 0)
             }
         }
     }

@@ -21,8 +21,8 @@
             android:id="@+id/conversation_image"
             android:layout_width="@dimen/normal_icon_size"
             android:layout_height="@dimen/normal_icon_size"
-            android:layout_alignTop="@+id/sender_name_or_number"
-            android:layout_alignBottom="@+id/snippet"
+            android:layout_alignTop="@+id/label_sender_name_or_number"
+            android:layout_alignBottom="@+id/label_snippet"
             android:layout_centerVertical="true"
             android:layout_marginStart="@dimen/normal_margin"
             android:layout_marginEnd="@dimen/normal_margin"
@@ -32,8 +32,8 @@
             android:id="@+id/pin_indicator_l"
             android:layout_width="@dimen/normal_icon_size"
             android:layout_height="@dimen/normal_icon_size"
-            android:layout_alignTop="@+id/sender_name_or_number"
-            android:layout_alignBottom="@+id/conversation_date"
+            android:layout_alignTop="@+id/label_sender_name_or_number"
+            android:layout_alignBottom="@+id/label_conversation_date"
             android:layout_centerVertical="true"
             android:layout_marginStart="@dimen/normal_margin"
             android:layout_marginEnd="@dimen/normal_margin">
@@ -48,7 +48,7 @@
         </RelativeLayout>
 
         <TextView
-            android:id="@+id/sender_name_or_number"
+            android:id="@+id/label_sender_name_or_number"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_toEndOf="@+id/conversation_image"
@@ -65,7 +65,7 @@
             android:id="@+id/draft_indicator"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_below="@+id/sender_name_or_number"
+            android:layout_below="@+id/label_sender_name_or_number"
             android:layout_toEndOf="@+id/conversation_image"
             android:ellipsize="end"
             android:maxLines="1"
@@ -79,10 +79,10 @@
             android:textStyle="italic" />
 
         <TextView
-            android:id="@+id/snippet"
+            android:id="@+id/label_snippet"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_below="@+id/sender_name_or_number"
+            android:layout_below="@+id/label_sender_name_or_number"
             android:layout_toEndOf="@+id/draft_indicator"
             android:ellipsize="end"
             android:maxLines="2"
@@ -94,7 +94,7 @@
             tools:text="Decide yourself if radio's gonna stay" />
 
         <TextView
-            android:id="@+id/conversation_date"
+            android:id="@+id/label_conversation_date"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
@@ -105,10 +105,10 @@
             tools:text="13:30" />
 
         <TextView
-            android:id="@+id/unread_count"
+            android:id="@+id/label_unread_count"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_below="@id/conversation_date"
+            android:layout_below="@id/label_conversation_date"
             android:layout_alignParentEnd="true"
             android:background="@drawable/bg_black_round"
             android:gravity="center"
