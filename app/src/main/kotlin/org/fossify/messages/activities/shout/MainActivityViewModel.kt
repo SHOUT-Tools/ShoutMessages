@@ -8,6 +8,7 @@ import androidx.lifecycle.switchMap
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.messagesDb
 import org.fossify.messages.extensions.outgoingHandshakeUtils
@@ -146,24 +147,29 @@ class MainActivityViewModel: ViewModel() {
         } ?: emptyList()
     }
 
-    fun getFullConversationsListIncludingSecureChats(standardConversations: List<Conversation>): List<Conversation> {
+    fun setupFullConversationsListIncludingSecureChats(standardConversations: List<Conversation>): List<Conversation> {
         val securePhoneNumbers = getSecurePhoneNumbers()
         val allConversations = mutableListOf<Conversation>()
 
-        standardConversations.forEach {
-            allConversations.add(it.copy(
-                unreadCount = getUnreadMessageCount(it, false) ?: 0
-            ))
-            if (securePhoneNumbers.contains(standardizedPhoneNumberUtils.standardizeIntoE164(it.phoneNumber))) {
-                val secureConversation = getSecureConversation(it)
-                allConversations.add(secureConversation)
+        runBlocking(Dispatchers.IO) {
+            standardConversations.forEach {
+                allConversations.add(it.copy(
+                    unreadCount = getUnreadMessageCount(it, false) ?: 0
+                ))
+                if (securePhoneNumbers.contains(standardizedPhoneNumberUtils.standardizeIntoE164(it.phoneNumber))) {
+                    val secureConversation = getSecureConversation(it)
+                    allConversations.add(secureConversation)
+                }
             }
         }
         return allConversations
     }
 
     private fun getSecureConversation(standardConversation: Conversation): Conversation {
-        val unreadCount = getUnreadMessageCount(standardConversation, true) ?: 0
+        var unreadCount = 0
+        runBlocking(Dispatchers.IO) {
+            unreadCount = getUnreadMessageCount(standardConversation, true) ?: 0
+        }
         val isRead = unreadCount == 1
 
         return standardConversation.copy(
@@ -173,14 +179,15 @@ class MainActivityViewModel: ViewModel() {
         )
     }
 
-    fun getUnreadMessageCount(conversation: Conversation, isSecure: Boolean): Int? {
+    suspend fun getUnreadMessageCount(conversation: Conversation, isSecure: Boolean): Int? {
         return if (isSecure) {
-            unreadShouts.value?.filter {
+            unreadShouts.value?.count {
                 it.senderPhoneNumber == conversation.phoneNumber
-            }?.count()
+            }
         } else {
-            messagesDB.getUnreadMessageCount(conversation.threadId)
+            var unreadMessageCount = 0
+            unreadMessageCount = messagesDB.getUnreadMessageCount(conversation.threadId)
+            unreadMessageCount
         }
     }
-
 }

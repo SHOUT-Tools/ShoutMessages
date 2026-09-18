@@ -38,7 +38,7 @@ class ConversationsAdapter(
     onRefresh: () -> Unit,
     itemClick: (Conversation) -> Unit,
     getShoutSnippetForConversation: (Conversation) -> String?
-) : BaseConversationsAdapter(activity, recyclerView, onRefresh, itemClick, getShoutSnippetForConversation, getUnreadMessagesCount) {
+) : BaseConversationsAdapter(activity, recyclerView, onRefresh, itemClick, getShoutSnippetForConversation) {
     override fun getActionMenuId() = R.menu.cab_conversations
 
     override fun onItemSwiped(position: Int) {

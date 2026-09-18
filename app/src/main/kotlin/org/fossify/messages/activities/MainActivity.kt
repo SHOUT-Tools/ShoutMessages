@@ -448,7 +448,7 @@ class MainActivity : SimpleActivity() {
         conversations: ArrayList<Conversation>,
         cached: Boolean = false,
     ) {
-        val conversationsIncludingSecureChats = viewModel.getFullConversationsListIncludingSecureChats(conversations)
+        val conversationsIncludingSecureChats = viewModel.setupFullConversationsListIncludingSecureChats(conversations)
 
         val sortedConversations = conversationsIncludingSecureChats
             .sortedWith(
