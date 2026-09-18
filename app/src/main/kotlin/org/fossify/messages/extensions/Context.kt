@@ -997,7 +997,7 @@ suspend fun Context.deleteConversation(conversation: Conversation) {
 
 fun Context.deleteConversationByThreadId(threadId: ThreadId, conversation: Conversation? = null) {
     if (conversation?.isSecureInstance == true) {
-        coroutineScope.launch {
+        coroutineScope.launch(Dispatchers.IO) {
             deleteSecureConversation(conversation)
         }
     } else {

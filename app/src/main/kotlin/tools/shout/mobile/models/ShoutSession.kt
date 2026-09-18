@@ -129,7 +129,7 @@ data class ShoutSession (
 
     fun getSnippetMessage(name: String? = "User"): String {
         return if (!isVerified) {
-            "\uD83E\uDD1D${getHandshakeStatusMessage(name!!)}"
+            "\uD83E\uDD1D ${getHandshakeStatusMessage(name!!)}"
         } else {
             snippet ?: "Secure chat"
         }
