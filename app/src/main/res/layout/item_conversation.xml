@@ -22,8 +22,6 @@
             android:layout_width="@dimen/normal_icon_size"
             android:layout_height="@dimen/normal_icon_size"
             android:layout_alignTop="@+id/label_sender_name_or_number"
-            android:layout_alignBottom="@+id/label_snippet"
-            android:layout_centerVertical="true"
             android:layout_marginStart="@dimen/normal_margin"
             android:layout_marginEnd="@dimen/normal_margin"
         />
@@ -33,8 +31,6 @@
             android:layout_width="@dimen/normal_icon_size"
             android:layout_height="@dimen/normal_icon_size"
             android:layout_alignTop="@+id/label_sender_name_or_number"
-            android:layout_alignBottom="@+id/label_conversation_date"
-            android:layout_centerVertical="true"
             android:layout_marginStart="@dimen/normal_margin"
             android:layout_marginEnd="@dimen/normal_margin">
 
@@ -87,6 +83,7 @@
             android:layout_toEndOf="@+id/draft_indicator"
             android:ellipsize="end"
             android:maxLines="2"
+            android:paddingTop="4dp"
             android:paddingStart="0dp"
             android:paddingEnd="@dimen/activity_margin"
             android:textAlignment="viewStart"

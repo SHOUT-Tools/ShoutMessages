@@ -1009,7 +1009,7 @@ fun Context.deleteConversationByThreadId(threadId: ThreadId, conversation: Conve
             val conv = conversation ?: conversationsDB.getConversationWithThreadId(threadId)
             if (conv == null) { return@withContext }
 
-            if (conv.isSecureInstance) {
+            if (!conv.isSecureInstance) {
                 conversationsDB.deleteThreadId(threadId)
                 messagesDb.deleteThreadMessages(threadId)
             }

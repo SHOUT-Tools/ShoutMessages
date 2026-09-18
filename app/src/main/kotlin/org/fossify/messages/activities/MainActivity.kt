@@ -426,6 +426,8 @@ class MainActivity : SimpleActivity() {
         }
     }
 
+    // TODO: Handle shout snippet in advance in ViewModel, not here
+
     private fun getOrCreateConversationsAdapter(): ConversationsAdapter {
         var currAdapter = binding.conversationsList.adapter
         if (currAdapter == null) {
