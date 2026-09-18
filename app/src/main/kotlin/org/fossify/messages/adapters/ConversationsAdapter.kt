@@ -15,6 +15,7 @@ import org.fossify.commons.extensions.launchActivityIntent
 import org.fossify.commons.extensions.notificationManager
 import org.fossify.commons.helpers.KEY_PHONE
 import org.fossify.commons.helpers.ensureBackgroundThread
+import org.fossify.commons.models.PhoneNumber
 import org.fossify.commons.views.MyRecyclerView
 import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
@@ -39,7 +40,7 @@ class ConversationsAdapter(
     itemClick: (Conversation) -> Unit,
     getShoutSnippetForConversation: (Conversation) -> String?,
     getUnreadMessagesCount: ((Conversation) -> Int?)? = null
-) : BaseConversationsAdapter(activity, recyclerView, onRefresh, itemClick, getShoutSnippetForConversation) {
+) : BaseConversationsAdapter(activity, recyclerView, onRefresh, itemClick, getShoutSnippetForConversation, getUnreadMessagesCount) {
     override fun getActionMenuId() = R.menu.cab_conversations
 
     override fun onItemSwiped(position: Int) {

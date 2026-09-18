@@ -7,6 +7,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.switchMap
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.messagesDb
@@ -21,6 +26,7 @@ import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutsDao
 import org.fossify.messages.models.Conversation
 import tools.shout.mobile.debugging.LoggingUtils
+import tools.shout.mobile.models.Shout
 import tools.shout.mobile.models.ShoutSession
 import tools.shout.mobile.services.session.ShoutSessionUtils
 import tools.shout.mobile.utils.codec.ReassemblyUtils
@@ -39,7 +45,7 @@ class MainActivityViewModel: ViewModel() {
     lateinit var messagesDB: MessagesDao
 
 
-    private val isReady = MutableLiveData<Boolean>(false)
+    private val isReady = MutableLiveData(false)
 
     val sessions: LiveData<List<ShoutSession>> = isReady.switchMap { ready ->
         if (ready) {
@@ -49,9 +55,20 @@ class MainActivityViewModel: ViewModel() {
         }
     }
 
-    private val _isInShoutMode = MutableLiveData<Boolean>(true)
+    val unreadShouts: LiveData<List<Shout>> = isReady.switchMap { ready ->
+        if (ready) {
+            shoutsDB.getUnreadShouts()
+        }
+        else {
+            MutableLiveData(emptyList())
+        }
+    }
 
-    val isInShoutMode: LiveData<Boolean> = _isInShoutMode
+    fun getUnreadShoutsForPhoneNumber(phoneNumber: E164PhoneNumber): Int? {
+        return unreadShouts.value?.filter {
+            it.senderPhoneNumber == phoneNumber
+        }?.count()
+    }
 
     fun setup(context: Context) {
         sessionsDb = context.sessionsDb
@@ -150,7 +167,9 @@ class MainActivityViewModel: ViewModel() {
 
     fun getUnreadMessageCount(conversation: Conversation): Int? {
         return if (conversation.isSecureInstance) {
-
+            unreadShouts.value?.filter {
+                it.senderPhoneNumber == conversation.phoneNumber
+            }?.count()
         } else {
             messagesDB.getUnreadMessageCount(conversation.threadId)
         }

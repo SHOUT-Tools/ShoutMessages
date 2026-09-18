@@ -1,5 +1,6 @@
 package org.fossify.messages.interfaces
 
+import androidx.lifecycle.LiveData
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
@@ -61,7 +62,7 @@ interface ShoutsDao {
     fun markRead(id: Long)
 
     @Query("SELECT * FROM shouts WHERE read = 0")
-    fun getUnreadShouts(): Flow<List<Shout>>
+    fun getUnreadShouts(): LiveData<List<Shout>>
 
     @Query("UPDATE shouts SET read = 1 WHERE session_id = :sessionId")
     fun markShoutsReadForPhoneNumber(sessionId: ShoutSessionId)

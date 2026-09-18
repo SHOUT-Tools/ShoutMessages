@@ -133,11 +133,6 @@ class MainActivity : SimpleActivity() {
             initMessenger()
             notifyDatasetChanged()
         }
-        viewModel.isInShoutMode.observe(this) { isInShoutMode ->
-            initMessenger()
-            notifyDatasetChanged()
-        }
-
         setContentView(binding.root)
         temporaryFixForEdges(binding)
 
