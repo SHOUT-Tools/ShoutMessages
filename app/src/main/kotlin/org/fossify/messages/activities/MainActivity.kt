@@ -425,7 +425,7 @@ class MainActivity : SimpleActivity() {
             }
         }
     }
-    
+
     private fun getOrCreateConversationsAdapter(): ConversationsAdapter {
         var currAdapter = binding.conversationsList.adapter
         if (currAdapter == null) {

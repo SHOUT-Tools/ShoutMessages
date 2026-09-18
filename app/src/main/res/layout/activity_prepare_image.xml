@@ -104,15 +104,17 @@
             <com.google.android.material.slider.Slider
                 android:id="@+id/slider_size"
                 style="@style/Widget.Material3Expressive.Slider.Medium"
-                app:centered="true"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@id/label_size_status"
+                android:layout_marginVertical="16dp"
+                android:value="1.0"
                 android:valueFrom="0.1"
                 android:valueTo="1.0"
-                android:value="1.0"
                 app:labelBehavior="gone"
-                android:layout_marginVertical="16dp"
-                android:layout_below="@id/label_size_status"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                app:thumbColor="@color/ok_thanks_primary"
+                app:trackColorActive="@color/ok_thanks_primary"
+                app:trackColorInactive="@color/ok_thanks_secondary" />
 
         </RelativeLayout>
 
@@ -149,15 +151,17 @@
             <com.google.android.material.slider.Slider
                 android:id="@+id/slider_quality"
                 style="@style/Widget.Material3Expressive.Slider.Medium"
-                app:centered="true"
-                android:layout_marginVertical="16dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_below="@id/label_quality"
-                app:labelBehavior="gone"
-                android:valueFrom="1.0"
+                android:layout_marginVertical="16dp"
                 android:value="100"
-                android:valueTo="100.0" />
+                android:valueFrom="1.0"
+                android:valueTo="100.0"
+                app:labelBehavior="gone"
+                app:thumbColor="@color/ok_thanks_primary"
+                app:trackColorActive="@color/ok_thanks_primary"
+                app:trackColorInactive="@color/ok_thanks_secondary" />
 
         </RelativeLayout>
 
