@@ -11,10 +11,11 @@
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         android:background="@color/ok_thanks_black"
+        android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
         app:layout_constraintTop_toTopOf="parent"
         app:titleTextColor="@color/text_color_white"
-        app:navigationIconTint="@color/text_color_white"
-        app:title="Secure Image" />
+        app:navigationIcon="@drawable/ic_arrow_back"
+        app:navigationIconTint="@color/text_color_white" />
 
     <ImageView
         android:id="@+id/image"

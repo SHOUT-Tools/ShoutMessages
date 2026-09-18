@@ -2519,9 +2519,9 @@ class ThreadActivity : SimpleActivity() {
     private fun openSecureAttachment(encryptedAttachmentId: Long) {
         Intent(this, SecureImageActivity::class.java).apply {
             putExtra(EXTRA_SHOUT_ATTACHMENT_ID, encryptedAttachmentId)
+            putExtra(EXTRA_CHAT_PARTNER_NAME, mainPartnerName)
         }.also {
             startActivity(it)
         }
-
     }
 }

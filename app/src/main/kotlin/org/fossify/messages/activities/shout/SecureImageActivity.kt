@@ -24,6 +24,7 @@ import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.databinding.ActivitySecureImageBinding
 import org.fossify.messages.extensions.shoutAttachmentsDb
 import org.fossify.messages.interfaces.ShoutAttachmentsDao
+import tools.shout.mobile.Constants.EXTRA_CHAT_PARTNER_NAME
 import tools.shout.mobile.Constants.EXTRA_SHOUT_ATTACHMENT_ID
 import tools.shout.mobile.models.ShoutAttachment
 import java.io.File
@@ -42,23 +43,34 @@ class SecureImageActivity : SimpleActivity() {
         super.onCreate(savedInstanceState)
         shoutAttachmentsDb = applicationContext.shoutAttachmentsDb
         setContentView(binding.root)
-        setupToolbar(binding.toolbar, NavigationIcon.Arrow)
-        setupToolbarColors()
-        updateStatusbarColor(Color.BLACK)
         temporaryFixForEdges()
         setupImage()
         setupButtons()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        setupToolbar(binding.toolbar, NavigationIcon.Arrow)
+        setupToolbarColors()
+        updateStatusbarColor(Color.BLACK)
+
+        val senderName = intent.getStringExtra(EXTRA_CHAT_PARTNER_NAME) ?: "Secure Image"
+        binding.toolbar.title = senderName
+        binding.toolbar.setTitleTextColor(Color.WHITE)
     }
 
     private fun setupToolbarColors() {
         binding.toolbar.apply {
             setBackgroundColor(Color.BLACK)
             setTitleTextColor(Color.WHITE)
+            
+            setNavigationIcon(org.fossify.messages.R.drawable.ic_arrow_back)
             navigationIcon?.let { icon ->
                 val wrappedIcon = DrawableCompat.wrap(icon).mutate()
                 DrawableCompat.setTint(wrappedIcon, Color.WHITE)
-                navigationIcon = wrappedIcon
+                binding.toolbar.navigationIcon = wrappedIcon
             }
+
             overflowIcon?.let { icon ->
                 val wrappedIcon = DrawableCompat.wrap(icon).mutate()
                 DrawableCompat.setTint(wrappedIcon, Color.WHITE)
