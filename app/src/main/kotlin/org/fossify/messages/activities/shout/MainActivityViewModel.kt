@@ -8,7 +8,7 @@ import androidx.lifecycle.switchMap
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.messagesDb
 import org.fossify.messages.extensions.outgoingHandshakeUtils
@@ -49,21 +49,6 @@ class MainActivityViewModel: ViewModel() {
         } else {
             MutableLiveData(emptyList())
         }
-    }
-
-    val unreadShouts: LiveData<List<Shout>> = isReady.switchMap { ready ->
-        if (ready) {
-            shoutsDB.getUnreadShouts()
-        }
-        else {
-            MutableLiveData(emptyList())
-        }
-    }
-
-    fun getUnreadShoutsForPhoneNumber(phoneNumber: E164PhoneNumber): Int? {
-        return unreadShouts.value?.filter {
-            it.senderPhoneNumber == phoneNumber
-        }?.count()
     }
 
     fun setup(context: Context) {
@@ -147,47 +132,44 @@ class MainActivityViewModel: ViewModel() {
         } ?: emptyList()
     }
 
-    fun setupFullConversationsListIncludingSecureChats(standardConversations: List<Conversation>): List<Conversation> {
+    suspend fun setupFullConversationsListIncludingSecureChats(standardConversations: List<Conversation>): List<Conversation> {
         val securePhoneNumbers = getSecurePhoneNumbers()
         val allConversations = mutableListOf<Conversation>()
 
-        runBlocking(Dispatchers.IO) {
-            standardConversations.forEach {
-                allConversations.add(it.copy(
-                    unreadCount = getUnreadMessageCount(it, false) ?: 0
-                ))
-                if (securePhoneNumbers.contains(standardizedPhoneNumberUtils.standardizeIntoE164(it.phoneNumber))) {
-                    val secureConversation = getSecureConversation(it)
+        return withContext(Dispatchers.IO) {
+            for (conversation in standardConversations) {
+                val unreadCount = getUnreadMessageCount(conversation, false) ?: 0
+                val processedStandard = conversation.copy(
+                    unreadCount = unreadCount,
+                    isRead = if (unreadCount > 0) false else conversation.isRead
+                )
+                allConversations.add(processedStandard)
+
+                if (securePhoneNumbers.contains(standardizedPhoneNumberUtils.standardizeIntoE164(conversation.phoneNumber))) {
+                    val secureConversation = getSecureConversation(conversation)
                     allConversations.add(secureConversation)
                 }
             }
+            allConversations
         }
-        return allConversations
     }
 
-    private fun getSecureConversation(standardConversation: Conversation): Conversation {
-        var unreadCount = 0
-        runBlocking(Dispatchers.IO) {
-            unreadCount = getUnreadMessageCount(standardConversation, true) ?: 0
-        }
-        val isRead = unreadCount == 1
-
+    private suspend fun getSecureConversation(standardConversation: Conversation): Conversation {
+        val unreadCount = getUnreadMessageCount(standardConversation, true) ?: 0
         return standardConversation.copy(
             unreadCount = unreadCount,
-            isRead = isRead,
+            isRead = unreadCount == 0,
             isSecureInstance = true
         )
     }
 
     suspend fun getUnreadMessageCount(conversation: Conversation, isSecure: Boolean): Int? {
-        return if (isSecure) {
-            unreadShouts.value?.count {
-                it.senderPhoneNumber == conversation.phoneNumber
+        return withContext(Dispatchers.IO) {
+            if (isSecure) {
+                shoutsDB.getUnreadMessageCount(conversation.threadId)
+            } else {
+                messagesDB.getUnreadMessageCount(conversation.threadId)
             }
-        } else {
-            var unreadMessageCount = 0
-            unreadMessageCount = messagesDB.getUnreadMessageCount(conversation.threadId)
-            unreadMessageCount
         }
     }
 }

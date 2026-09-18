@@ -323,7 +323,7 @@ class MainActivity : SimpleActivity() {
 
     @Synchronized
     private fun getCachedConversations() {
-        ensureBackgroundThread {
+        lifecycleScope.launch(Dispatchers.IO) {
 
             val conversations = try {
                 conversationsDB.getNonArchived().toMutableList() as ArrayList<Conversation>
@@ -339,8 +339,10 @@ class MainActivity : SimpleActivity() {
 
             updateUnreadCountBadge(conversations)
 
-            runOnUiThread {
-                setupConversations(conversations, cached = true)
+            val fullList = viewModel.setupFullConversationsListIncludingSecureChats(conversations)
+
+            withContext(Dispatchers.Main) {
+                setupConversations(fullList as ArrayList<Conversation>, cached = true)
                 getNewConversations(
                     (conversations + archived).toMutableList() as ArrayList<Conversation>
                 )
@@ -353,9 +355,9 @@ class MainActivity : SimpleActivity() {
 
     private fun getNewConversations(cachedConversations: ArrayList<Conversation>) {
         val privateCursor = getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
-        ensureBackgroundThread {
+        lifecycleScope.launch(Dispatchers.IO) {
 
-            val privateContacts = MyContactsContentProvider.getSimpleContacts(this, privateCursor)
+            val privateContacts = MyContactsContentProvider.getSimpleContacts(this@MainActivity, privateCursor)
             val conversations = getConversations(privateContacts = privateContacts)
 
             conversations.forEach { clonedConversation ->
@@ -403,9 +405,10 @@ class MainActivity : SimpleActivity() {
             }
 
             val allConversations = conversationsDB.getNonArchived() as ArrayList<Conversation>
+            val fullList = viewModel.setupFullConversationsListIncludingSecureChats(allConversations)
 
-            runOnUiThread {
-                setupConversations(allConversations)
+            withContext(Dispatchers.Main) {
+                setupConversations(fullList as ArrayList<Conversation>)
             }
 
             if (config.appRunCount == 1) {
@@ -448,9 +451,7 @@ class MainActivity : SimpleActivity() {
         conversations: ArrayList<Conversation>,
         cached: Boolean = false,
     ) {
-        val conversationsIncludingSecureChats = viewModel.setupFullConversationsListIncludingSecureChats(conversations)
-
-        val sortedConversations = conversationsIncludingSecureChats
+        val sortedConversations = conversations
             .sortedWith(
                 compareByDescending<Conversation> {
                     config.pinnedConversations.contains(it.threadId.toString())
@@ -458,7 +459,7 @@ class MainActivity : SimpleActivity() {
             ).toMutableList() as ArrayList<Conversation>
 
         if (cached && config.appRunCount == 1) {
-            showOrHideProgress(conversationsIncludingSecureChats.isEmpty())
+            showOrHideProgress(conversations.isEmpty())
         } else {
             showOrHideProgress(false)
             showOrHidePlaceholder(conversations.isEmpty())

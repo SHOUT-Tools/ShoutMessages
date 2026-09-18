@@ -56,7 +56,7 @@ import tools.shout.mobile.utils.encryption.DataProtectionUtils
         ShoutKeystore::class,
         RatchetsStates::class,
     ],
-    version = 8
+    version = 9
 
 )
 @TypeConverters(Converters::class, DataProtectionUtils::class)
