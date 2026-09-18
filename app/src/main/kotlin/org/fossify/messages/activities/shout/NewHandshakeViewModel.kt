@@ -57,8 +57,8 @@ data class HandshakeUiState (
     val hasFailedVerification: Boolean = false
 )
 
-const val STALE_INVITE_SECONDS = 120
-const val STALE_ACCEPTANCE_SECONDS = 15
+const val STALE_INVITE_SECONDS = 300
+const val STALE_ACCEPTANCE_SECONDS = 120
 
 class NewHandshakeViewModel: ViewModel() {
     private var _uiState: MutableStateFlow<HandshakeUiState> = MutableStateFlow(getLoadingUIState())

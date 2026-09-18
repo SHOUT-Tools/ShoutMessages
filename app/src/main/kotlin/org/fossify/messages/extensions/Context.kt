@@ -996,14 +996,16 @@ suspend fun Context.deleteConversation(conversation: Conversation) {
 }
 
 fun Context.deleteConversationByThreadId(threadId: ThreadId, conversation: Conversation? = null) {
-    conversation?.also {
-        if (it.isSecureInstance) {
-            coroutineScope.launch {
-                deleteSecureConversation(conversation)
-                return@launch
-            }
+    if (conversation?.isSecureInstance == true) {
+        coroutineScope.launch {
+            deleteSecureConversation(conversation)
         }
+    } else {
+        deleteStandardConversation(threadId, conversation)
     }
+}
+
+fun Context.deleteStandardConversation(threadId: ThreadId, conversation: Conversation? = null) {
     val uri = ContentUris.withAppendedId(Threads.CONTENT_URI, threadId)
     try {
         contentResolver.delete(uri, null, null)
@@ -1020,16 +1022,17 @@ fun Context.deleteConversationByThreadId(threadId: ThreadId, conversation: Conve
         config.removeCustomNotificationsByThreadId(threadId)
         notificationManager.deleteNotificationChannel(threadId.toString())
     }
-    if(shortcutHelper.getShortcut(threadId) != null) {
+    if (shortcutHelper.getShortcut(threadId) != null) {
         shortcutHelper.removeShortcutForThread(threadId)
     }
 }
 
 
+
 suspend fun Context.deleteSecureConversation(conversation: Conversation) {
     val dbContext = this
     conversation.phoneNumber.also {
-        val safePhoneNumber = this@deleteSecureConversation.phoneNumberUtils.standardizeIntoE164(it)
+        val safePhoneNumber = phoneNumberUtils.standardizeIntoE164(it)
 
         sessionsDb.getShoutSessionWithPhoneNumber(safePhoneNumber)?.also { session ->
             sessionsDb.deleteShoutSessionWithPhoneNumber(safePhoneNumber)
