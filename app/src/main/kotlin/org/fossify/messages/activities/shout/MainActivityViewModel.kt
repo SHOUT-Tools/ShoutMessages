@@ -156,10 +156,12 @@ class MainActivityViewModel: ViewModel() {
 
     private suspend fun getSecureConversation(standardConversation: Conversation): Conversation {
         val unreadCount = getUnreadMessageCount(standardConversation, true) ?: 0
+        val secureSnippet = getShoutSnippetForConversation(standardConversation)
         return standardConversation.copy(
             unreadCount = unreadCount,
             isRead = unreadCount == 0,
-            isSecureInstance = true
+            isSecureInstance = true,
+            snippet = secureSnippet
         )
     }
 

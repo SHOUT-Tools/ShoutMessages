@@ -37,8 +37,7 @@ abstract class BaseConversationsAdapter(
     activity: SimpleActivity,
     recyclerView: MyRecyclerView,
     onRefresh: () -> Unit,
-    itemClick: (Conversation) -> Unit,
-    val getShoutSnippetForConversation: ((Conversation) -> String?)? = null
+    itemClick: (Conversation) -> Unit
 ) : MyRecyclerViewListAdapter<Conversation>(
     activity = activity,
     recyclerView = recyclerView,
@@ -266,7 +265,7 @@ abstract class BaseConversationsAdapter(
             }
 
             labelSnippet.apply {
-                text = smsDraft ?: getAppropriateTextSnippet(conversation)
+                text = smsDraft ?: conversation.snippet
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * 0.9f)
             }
 
@@ -319,13 +318,6 @@ abstract class BaseConversationsAdapter(
 
     override fun onChange(position: Int) = currentList.getOrNull(position)?.title ?: ""
 
-    private fun getAppropriateTextSnippet(conversation: Conversation): String {
-        if (conversation.isSecureInstance) {
-            val shoutSnippet = getShoutSnippetForConversation?.invoke(conversation)
-            return shoutSnippet ?: "Secure chat"
-        }
-        return conversation.snippet
-    }
 
 
     private fun saveRecyclerViewState() {
