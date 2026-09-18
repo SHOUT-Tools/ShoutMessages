@@ -996,6 +996,14 @@ suspend fun Context.deleteConversation(conversation: Conversation) {
 }
 
 fun Context.deleteConversationByThreadId(threadId: ThreadId, conversation: Conversation? = null) {
+    conversation?.also {
+        if (it.isSecureInstance) {
+            coroutineScope.launch {
+                deleteSecureConversation(conversation)
+                return@launch
+            }
+        }
+    }
     val uri = ContentUris.withAppendedId(Threads.CONTENT_URI, threadId)
     try {
         contentResolver.delete(uri, null, null)
@@ -1003,22 +1011,10 @@ fun Context.deleteConversationByThreadId(threadId: ThreadId, conversation: Conve
         showErrorToast(e)
         return
     }
-
-    runBlocking {
-        withContext(Dispatchers.IO) {
-            val conv = conversation ?: conversationsDB.getConversationWithThreadId(threadId)
-            if (conv == null) { return@withContext }
-
-            if (!conv.isSecureInstance) {
-                conversationsDB.deleteThreadId(threadId)
-                messagesDb.deleteThreadMessages(threadId)
-            }
-            else {
-                deleteAnySecureChatData(conv)
-            }
-        }
+    ensureBackgroundThread {
+        conversationsDB.deleteThreadId(threadId)
+        messagesDb.deleteThreadMessages(threadId)
     }
-
 
     if (config.customNotifications.contains(threadId.toString())) {
         config.removeCustomNotificationsByThreadId(threadId)
@@ -1029,10 +1025,11 @@ fun Context.deleteConversationByThreadId(threadId: ThreadId, conversation: Conve
     }
 }
 
-suspend fun Context.deleteAnySecureChatData(conversation: Conversation) {
+
+suspend fun Context.deleteSecureConversation(conversation: Conversation) {
     val dbContext = this
     conversation.phoneNumber.also {
-        val safePhoneNumber = this@deleteAnySecureChatData.phoneNumberUtils.standardizeIntoE164(it)
+        val safePhoneNumber = this@deleteSecureConversation.phoneNumberUtils.standardizeIntoE164(it)
 
         sessionsDb.getShoutSessionWithPhoneNumber(safePhoneNumber)?.also { session ->
             sessionsDb.deleteShoutSessionWithPhoneNumber(safePhoneNumber)
