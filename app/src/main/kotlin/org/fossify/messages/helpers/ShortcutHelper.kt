@@ -105,7 +105,7 @@ class ShortcutHelper(private val context: Context) {
                 threadId = threadId,
                 snippet = "",
                 date = 0,
-                read = false,
+                isRead = false,
                 title = threadId.toString(),
                 photoUri = "",
                 isGroupConversation = false,

@@ -38,8 +38,7 @@ abstract class BaseConversationsAdapter(
     recyclerView: MyRecyclerView,
     onRefresh: () -> Unit,
     itemClick: (Conversation) -> Unit,
-    val getShoutSnippetForConversation: ((Conversation) -> String?)? = null,
-    val getUnreadMessagesCount: ((Conversation) -> Int?)? = null
+    val getShoutSnippetForConversation: ((Conversation) -> String?)? = null
 ) : MyRecyclerViewListAdapter<Conversation>(
     activity = activity,
     recyclerView = recyclerView,
@@ -281,15 +280,7 @@ abstract class BaseConversationsAdapter(
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * 0.8f)
             }
 
-            var numUnread = 0
-
-            ensureBackgroundThread {
-                numUnread = getUnreadMessagesCount?.invoke(conversation) ?: 0
-            }
-
-            val conversationIsRead = if (conversation.isSecureInstance) { numUnread == 0 } else { conversation.read }
-
-            val style = if (conversationIsRead) {
+            val style = if (conversation.isRead) {
                 labelSnippet.alpha = 0.7f
                 if (conversation.isScheduled) Typeface.ITALIC else Typeface.NORMAL
             } else {
@@ -320,8 +311,8 @@ abstract class BaseConversationsAdapter(
             )
 
             labelUnreadCount.apply {
-                text = numUnread.toString()
-                beVisibleIf(numUnread > 0)
+                text = conversation.unreadCount.toString()
+                beVisibleIf(conversation.unreadCount > 0)
             }
         }
     }

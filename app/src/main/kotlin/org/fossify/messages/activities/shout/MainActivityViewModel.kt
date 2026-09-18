@@ -7,11 +7,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.switchMap
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.messagesDb
@@ -156,17 +151,30 @@ class MainActivityViewModel: ViewModel() {
         val allConversations = mutableListOf<Conversation>()
 
         standardConversations.forEach {
-            allConversations.add(it)
+            allConversations.add(it.copy(
+                unreadCount = getUnreadMessageCount(it, false) ?: 0
+            ))
             if (securePhoneNumbers.contains(standardizedPhoneNumberUtils.standardizeIntoE164(it.phoneNumber))) {
-                val secureConversation = it.copy(isSecureInstance = true)
+                val secureConversation = getSecureConversation(it)
                 allConversations.add(secureConversation)
             }
         }
         return allConversations
     }
 
-    fun getUnreadMessageCount(conversation: Conversation): Int? {
-        return if (conversation.isSecureInstance) {
+    private fun getSecureConversation(standardConversation: Conversation): Conversation {
+        val unreadCount = getUnreadMessageCount(standardConversation, true) ?: 0
+        val isRead = unreadCount == 1
+
+        return standardConversation.copy(
+            unreadCount = unreadCount,
+            isRead = isRead,
+            isSecureInstance = true
+        )
+    }
+
+    fun getUnreadMessageCount(conversation: Conversation, isSecure: Boolean): Int? {
+        return if (isSecure) {
             unreadShouts.value?.filter {
                 it.senderPhoneNumber == conversation.phoneNumber
             }?.count()

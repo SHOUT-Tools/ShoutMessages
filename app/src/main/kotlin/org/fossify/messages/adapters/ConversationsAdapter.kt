@@ -15,7 +15,6 @@ import org.fossify.commons.extensions.launchActivityIntent
 import org.fossify.commons.extensions.notificationManager
 import org.fossify.commons.helpers.KEY_PHONE
 import org.fossify.commons.helpers.ensureBackgroundThread
-import org.fossify.commons.models.PhoneNumber
 import org.fossify.commons.views.MyRecyclerView
 import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
@@ -38,8 +37,7 @@ class ConversationsAdapter(
     recyclerView: MyRecyclerView,
     onRefresh: () -> Unit,
     itemClick: (Conversation) -> Unit,
-    getShoutSnippetForConversation: (Conversation) -> String?,
-    getUnreadMessagesCount: ((Conversation) -> Int?)? = null
+    getShoutSnippetForConversation: (Conversation) -> String?
 ) : BaseConversationsAdapter(activity, recyclerView, onRefresh, itemClick, getShoutSnippetForConversation, getUnreadMessagesCount) {
     override fun getActionMenuId() = R.menu.cab_conversations
 
@@ -91,8 +89,8 @@ class ConversationsAdapter(
             findItem(R.id.cab_rename_conversation).isVisible =
                 isSingleSelection && isGroupConversation
             findItem(R.id.cab_conversation_details).isVisible = isSingleSelection
-            findItem(R.id.cab_mark_as_read).isVisible = selectedItems.any { !it.read }
-            findItem(R.id.cab_mark_as_unread).isVisible = selectedItems.any { it.read }
+            findItem(R.id.cab_mark_as_read).isVisible = selectedItems.any { !it.isRead }
+            findItem(R.id.cab_mark_as_unread).isVisible = selectedItems.any { it.isRead }
             findItem(R.id.cab_archive).isVisible = archiveAvailable
             checkPinBtnVisibility(this)
         }
@@ -296,7 +294,7 @@ class ConversationsAdapter(
         val conversationsMarkedAsRead =
             currentList.filter { selectedKeys.contains(it.hashCode()) } as ArrayList<Conversation>
         ensureBackgroundThread {
-            conversationsMarkedAsRead.filter { conversation -> !conversation.read }.forEach {
+            conversationsMarkedAsRead.filter { conversation -> !conversation.isRead }.forEach {
                 activity.markThreadMessagesRead(it.threadId)
             }
 
@@ -312,7 +310,7 @@ class ConversationsAdapter(
         val conversationsMarkedAsUnread =
             currentList.filter { selectedKeys.contains(it.hashCode()) } as ArrayList<Conversation>
         ensureBackgroundThread {
-            conversationsMarkedAsUnread.filter { conversation -> conversation.read }.forEach {
+            conversationsMarkedAsUnread.filter { conversation -> conversation.isRead }.forEach {
                 activity.markThreadMessagesUnread(it.threadId)
             }
 

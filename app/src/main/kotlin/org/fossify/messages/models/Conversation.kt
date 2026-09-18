@@ -11,7 +11,7 @@ data class Conversation(
     @PrimaryKey @ColumnInfo(name = "thread_id") var threadId: Long,
     @ColumnInfo(name = "snippet") var snippet: String,
     @ColumnInfo(name = "date") var date: Int,
-    @ColumnInfo(name = "read") var read: Boolean,
+    @ColumnInfo(name = "read") var isRead: Boolean,
     @ColumnInfo(name = "title") var title: String,
     @ColumnInfo(name = "photo_uri") var photoUri: String,
     @ColumnInfo(name = "is_group_conversation") var isGroupConversation: Boolean,
@@ -19,7 +19,9 @@ data class Conversation(
     @ColumnInfo(name = "is_scheduled") var isScheduled: Boolean = false,
     @ColumnInfo(name = "uses_custom_title") var usesCustomTitle: Boolean = false,
     @ColumnInfo(name = "archived") var isArchived: Boolean = false,
-    var isSecureInstance: Boolean = false
+    var isSecureInstance: Boolean = false,
+    var unreadCount: Int = 0
+
 ) {
 
     companion object {
@@ -30,7 +32,7 @@ data class Conversation(
         fun areContentsTheSame(old: Conversation, new: Conversation): Boolean {
             return old.snippet == new.snippet &&
                 old.date == new.date &&
-                old.read == new.read &&
+                old.isRead == new.isRead &&
                 old.title == new.title &&
                 old.photoUri == new.photoUri &&
                 old.isGroupConversation == new.isGroupConversation &&

@@ -565,7 +565,7 @@ fun Context.getConversations(
                 threadId = id,
                 snippet = snippet,
                 date = date.toInt(),
-                read = read,
+                isRead = read,
                 title = title,
                 photoUri = photoUri,
                 isGroupConversation = isGroupConversation,
@@ -1191,7 +1191,7 @@ fun Context.markThreadMessagesUnread(threadId: Long) {
 }
 
 fun Context.updateUnreadCountBadge(conversations: List<Conversation>) {
-    val unreadCount = conversations.count { !it.read }
+    val unreadCount = conversations.count { !it.isRead }
     if (unreadCount == 0) {
         ShortcutBadger.removeCount(this)
     } else {
@@ -1484,7 +1484,7 @@ fun Context.createTemporaryThread(
         threadId = threadId,
         snippet = message.body,
         date = message.date,
-        read = true,
+        isRead = true,
         title = title,
         photoUri = photoUri,
         isGroupConversation = addresses.size > 1,
