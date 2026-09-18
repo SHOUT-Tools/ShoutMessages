@@ -556,9 +556,9 @@ class ThreadAdapter(
                 CoroutineScope(Dispatchers.IO).launch {
                     fetchEncryptedAttachment(id)?.also { encryptedAttachment ->
 
-                        secureImageView.labelSize.text = formatShortFileSize(holder.itemView.context, encryptedAttachment.bytes.size.toLong())
-
                         withContext(Dispatchers.Main) {
+                            secureImageView.labelSize.text = formatShortFileSize(holder.itemView.context, encryptedAttachment.bytes.size.toLong())
+
                             val options = RequestOptions()
                                 .override(150, 150)
                                 .centerCrop()

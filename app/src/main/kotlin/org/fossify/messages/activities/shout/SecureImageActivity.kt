@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
+import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
@@ -53,8 +54,16 @@ class SecureImageActivity : SimpleActivity() {
         binding.toolbar.apply {
             setBackgroundColor(Color.BLACK)
             setTitleTextColor(Color.WHITE)
-            navigationIcon?.setTint(Color.WHITE)
-            overflowIcon?.setTint(Color.WHITE)
+            navigationIcon?.let { icon ->
+                val wrappedIcon = DrawableCompat.wrap(icon).mutate()
+                DrawableCompat.setTint(wrappedIcon, Color.WHITE)
+                navigationIcon = wrappedIcon
+            }
+            overflowIcon?.let { icon ->
+                val wrappedIcon = DrawableCompat.wrap(icon).mutate()
+                DrawableCompat.setTint(wrappedIcon, Color.WHITE)
+                overflowIcon = wrappedIcon
+            }
         }
     }
 
