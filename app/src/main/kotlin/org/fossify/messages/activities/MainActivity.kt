@@ -425,9 +425,7 @@ class MainActivity : SimpleActivity() {
             }
         }
     }
-
-    // TODO: Handle shout snippet in advance in ViewModel, not here
-
+    
     private fun getOrCreateConversationsAdapter(): ConversationsAdapter {
         var currAdapter = binding.conversationsList.adapter
         if (currAdapter == null) {
@@ -436,8 +434,7 @@ class MainActivity : SimpleActivity() {
                 activity = this,
                 recyclerView = binding.conversationsList,
                 onRefresh = { notifyDatasetChanged() },
-                itemClick = { handleConversationClick(it) },
-                getShoutSnippetForConversation = { conversation -> viewModel.getShoutSnippetForConversation(conversation) }
+                itemClick = { handleConversationClick(it) }
             )
 
             binding.conversationsList.adapter = currAdapter
