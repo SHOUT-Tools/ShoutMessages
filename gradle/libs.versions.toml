@@ -56,7 +56,7 @@ lib-phonenumber = "9.0.1"
 #hilt-version = "2.44"
 
 #Gradle
-gradlePlugins-agp = "9.4.0"
+gradlePlugins-agp = "9.4.1"
 #build
 
 app-build-compileSDKVersion = "36"
