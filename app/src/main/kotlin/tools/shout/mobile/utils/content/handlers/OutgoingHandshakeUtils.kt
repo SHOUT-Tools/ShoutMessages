@@ -33,6 +33,10 @@ class OutgoingHandshakeUtils(val context: Context) {
 
     suspend fun performHandshakeAction(action: ShoutHandshakeAction, isInviter: Boolean) {
         if (action is ShoutHandshakeAction.OutgoingHandshakeEvent) {
+            when(action.action) {
+                ShoutHandshakeCode.INVITE_TO_SHOUT -> loggingUtils.secureLog("Sending an invitation to Shout.")
+                ShoutHandshakeCode.OFFER_PUBLIC_KEY -> loggingUtils.secureLog("Sending our own public key.")
+            }
             updateShoutSessionToRememberOutgoingHandshakeEvent(action)
             sendHandshakeMessage(action)
         }
@@ -108,8 +112,10 @@ class OutgoingHandshakeUtils(val context: Context) {
         require(session.localSessionNonce != null) { "We couldn't find a local session nonce" }
 
         val publicKey = securePrefs.getLongtermLocalPublicKeyForConvo(session.id)
+        loggingUtils.secureLog("Our public key is $publicKey")
 
         val localSessionNonce = SessionIdentifier(session.localSessionNonce!!)
+        loggingUtils.secureLog("Our session nonce is $localSessionNonce")
 
         return ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionIdentifier(publicKey, localSessionNonce)
     }

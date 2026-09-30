@@ -57,6 +57,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
     // Starting point for incoming handshake messages
 
     suspend fun handleHandshakeSMS(message: Message, phoneNumber: String, senderName: String) {
+        loggingUtils.secureLog("Received incoming handshake SMS from $phoneNumber")
         val bytes = Base64.decode(message.body, NO_WRAP)
         val decoded = ShoutEncodableHandshakeMessage.decodeIncomingHandshakePayload(bytes)
 
@@ -83,10 +84,12 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
     ***********************************************************************************/
 
     private suspend fun handleIncomingInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, senderName: String) {
+        loggingUtils.secureLog("Handling incoming invitation.")
         val invitationHash = message.invitationHash
         val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
         val existingSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
         if (existingSession != null) {
+            loggingUtils.secureLog("There was an old invitation already.")
             shoutSessionUtils.clearOldSessionAndBeginNewOne(false, existingSession, invitationHash)
         }
         val newSessionId = shoutSessionUtils.establishWithContact(false, standardizedPhoneNumber, senderName, invitationHash)
@@ -101,6 +104,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
      */
     private suspend fun handleIncomingPublicKey(message: ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionIdentifier, shoutSession: ShoutSession) {
         val bytes = message.key.bytes.contentToString()
+        loggingUtils.secureLog("Incoming public key: $bytes")
 
         stashRemoteKey(message.key, shoutSession)
         val updatedSession = updateSessionWithPublicKeyCameIn(shoutSession, message.sessionIdentifier)
@@ -110,6 +114,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
                     onPublicKeyCameIn(updatedSession)
                 }
                 else {
+                    loggingUtils.secureLog("The public key failed to match the initial invitation hash.")
                     onVerificationFailure(updatedSession)
                 }
             }
@@ -133,6 +138,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
             return newHash.contentEquals(originalHash)
         }
         catch(e: Exception) {
+            loggingUtils.secureLog("Verification error: ${e.message}")
             throw e
         }
     }
@@ -168,6 +174,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
     }
 
     private fun onVerificationFailure(session: ShoutSession) {
+        loggingUtils.secureLog("The public key failed authentication")
         val newEvent = HandshakeEvent.PublicKeyFailedVerification(session.id!!)
         updateSessionForHandshakeMessageResult(newEvent)
     }
@@ -227,7 +234,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
     fun isShoutHandshake(rawSmsText: String): Boolean {
         try {
-            val potentialIdentifierBytes = Base64.decode(rawSmsText, Base64.NO_WRAP)
+            val potentialIdentifierBytes = Base64.decode(rawSmsText, NO_WRAP)
             if (potentialIdentifierBytes.first() != HANDSHAKE_DECLARATION_BYTE) {
                 return false
             }
