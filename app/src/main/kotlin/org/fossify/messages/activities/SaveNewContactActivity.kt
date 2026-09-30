@@ -1,8 +1,8 @@
 package org.fossify.messages.activities
 
-import android.Manifest
+import android.accounts.AccountManager
 import android.content.ContentProviderOperation
-import android.content.pm.PackageManager
+import android.content.Intent
 import android.os.Bundle
 import android.provider.ContactsContract
 import android.view.View
@@ -12,12 +12,11 @@ import android.widget.EditText
 import android.widget.Toast
 import androidx.appcompat.widget.Toolbar
 import androidx.coordinatorlayout.widget.CoordinatorLayout
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import org.fossify.commons.extensions.updateTextColors
 import org.fossify.commons.helpers.NavigationIcon
+import org.fossify.commons.helpers.PERMISSION_WRITE_CONTACTS
 import org.fossify.messages.R
 
 class SaveNewContactActivity : SimpleActivity() {
@@ -39,11 +38,12 @@ class SaveNewContactActivity : SimpleActivity() {
         )
 
         findViewById<Button>(R.id.btn_save_contact).setOnClickListener {
-            val permission = Manifest.permission.WRITE_CONTACTS
-            if (ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED) {
-                saveContact()
-            } else {
-                ActivityCompat.requestPermissions(this, arrayOf(permission), 101)
+            handlePermission(PERMISSION_WRITE_CONTACTS) { granted ->
+                if (granted) {
+                    saveContact()
+                } else {
+                    Toast.makeText(this, "Write Contacts permission is required to save contacts.", Toast.LENGTH_SHORT).show()
+                }
             }
         }
 
@@ -54,16 +54,6 @@ class SaveNewContactActivity : SimpleActivity() {
         super.onResume()
         val toolbar = findViewById<Toolbar>(R.id.save_new_contact_toolbar)
         setupToolbar(toolbar, NavigationIcon.Arrow)
-    }
-
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
-        @Suppress("DEPRECATION")
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == 101 && grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-            saveContact()
-        } else {
-            Toast.makeText(this, "Write Contacts permission is required to save contacts.", Toast.LENGTH_SHORT).show()
-        }
     }
 
     private fun saveContact() {
@@ -79,11 +69,20 @@ class SaveNewContactActivity : SimpleActivity() {
             return
         }
 
+        val accountManager = AccountManager.get(this)
+        val accounts = accountManager.accounts
+        val account = accounts.firstOrNull()
+
         val ops = ArrayList<ContentProviderOperation>()
-        ops.add(ContentProviderOperation.newInsert(ContactsContract.RawContacts.CONTENT_URI)
-            .withValue(ContactsContract.RawContacts.ACCOUNT_TYPE, null)
-            .withValue(ContactsContract.RawContacts.ACCOUNT_NAME, null)
-            .build())
+        val rawContactInsert = ContentProviderOperation.newInsert(ContactsContract.RawContacts.CONTENT_URI)
+        if (account != null) {
+            rawContactInsert.withValue(ContactsContract.RawContacts.ACCOUNT_NAME, account.name)
+                .withValue(ContactsContract.RawContacts.ACCOUNT_TYPE, account.type)
+        } else {
+            rawContactInsert.withValue(ContactsContract.RawContacts.ACCOUNT_NAME, null)
+                .withValue(ContactsContract.RawContacts.ACCOUNT_TYPE, null)
+        }
+        ops.add(rawContactInsert.build())
 
         ops.add(ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI)
             .withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, 0)
@@ -103,21 +102,32 @@ class SaveNewContactActivity : SimpleActivity() {
             Toast.makeText(this, "Contact saved successfully", Toast.LENGTH_SHORT).show()
             finish()
         } catch (e: Exception) {
-            Toast.makeText(this, "Failed to save contact: ${e.message}", Toast.LENGTH_SHORT).show()
+            // Fallback to system insert intent if content provider batch insert fails (e.g., local/SIM account restriction)
+            try {
+                val intent = Intent(Intent.ACTION_INSERT).apply {
+                    type = ContactsContract.RawContacts.CONTENT_TYPE
+                    putExtra(ContactsContract.Intents.Insert.NAME, name)
+                    putExtra(ContactsContract.Intents.Insert.PHONE, phone)
+                }
+                startActivity(intent)
+                finish()
+            } catch (_: Exception) {
+                Toast.makeText(this, "Failed to save contact: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
     private fun temporaryFixForEdges(rootView: View) {
         ViewCompat.setOnApplyWindowInsetsListener(rootView) { view, insets ->
-            val barsAndKeyboard = insets.getInsets(
+            val barsAndContact = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime()
             )
 
             view.setPadding(
-                barsAndKeyboard.left,
-                barsAndKeyboard.top,
-                barsAndKeyboard.right,
-                barsAndKeyboard.bottom
+                barsAndContact.left,
+                barsAndContact.top,
+                barsAndContact.right,
+                barsAndContact.bottom
             )
             insets
         }

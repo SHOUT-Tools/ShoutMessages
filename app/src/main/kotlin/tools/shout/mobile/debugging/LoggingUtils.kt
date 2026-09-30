@@ -8,6 +8,7 @@ import kotlinx.coroutines.withContext
 import org.fossify.messages.BuildConfig
 import org.fossify.messages.extensions.getSimCardInformation
 import java.io.BufferedReader
+import java.io.File
 import java.io.FileNotFoundException
 import java.io.InputStreamReader
 import java.time.LocalDateTime
@@ -17,41 +18,74 @@ import java.time.format.DateTimeFormatter
 const val TAG_SHOUT = "SHOUT"
 
 
-
 class LoggingUtils(val context: Context) {
 
     private val internalLogFilename = "log.txt"
-    val newLine = System.getProperty("line.separator") ?: "\n"
+    val newLine = System.lineSeparator() ?: "\n"
     private val timestampFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS")
+
+    private val logFile: File
+        get() = File(context.filesDir, internalLogFilename)
+
+    init {
+        ensureLogFileExists()
+    }
+
+    private fun ensureLogFileExists() {
+        try {
+            if (!logFile.exists()) {
+                logFile.createNewFile()
+            }
+        } catch (e: Exception) {
+            Log.e(TAG_SHOUT, "Error ensuring log file exists: ${e.message}")
+        }
+    }
 
     fun secureLog(text: String) {
         /**
-         * In release build this will be a no-op.
+         * TODO: In production build this will be a no-op, but right now we need it for field testing.
          */
 
         Log.d("SHOUT", text)
-        context.openFileOutput(internalLogFilename, Context.MODE_APPEND).use { output ->
-            val currentTimestamp = LocalDateTime.now().format(timestampFormatter)
-            val logEntry = "$currentTimestamp [${TAG_SHOUT}] $text$newLine"
-            output.write(logEntry.toByteArray())
+        try {
+            context.openFileOutput(internalLogFilename, Context.MODE_APPEND).use { output ->
+                val currentTimestamp = LocalDateTime.now().format(timestampFormatter)
+                val logEntry = "$currentTimestamp [${TAG_SHOUT}] $text$newLine"
+                output.write(logEntry.toByteArray())
+            }
+        } catch (e: Exception) {
+            Log.e(TAG_SHOUT, "Error writing secure log: ${e.message}")
         }
     }
 
     suspend fun getShoutLog(): String = withContext(Dispatchers.IO) {
         val log = StringBuilder()
 
+        // Always put version and phone information at the very top of the log export
+        log.append(shoutVersionInformation).append(newLine)
+        log.append(phoneInformation).append(newLine)
+        log.append("----------------------------------------").append(newLine)
+
         try {
-            context.openFileInput(internalLogFilename).use { input ->
-                BufferedReader(InputStreamReader(input)).use { reader ->
-                    var line: String?
-                    log.append(shoutVersionInformation)
-                    log.append(phoneInformation)
-                    while (reader.readLine().also { line = it } != null) {
-                        log.append(line).append(newLine)
+            ensureLogFileExists()
+            if (logFile.exists() && logFile.length() > 0) {
+                context.openFileInput(internalLogFilename).use { input ->
+                    BufferedReader(InputStreamReader(input)).use { reader ->
+                        var line: String?
+                        var hasLogs = false
+                        while (reader.readLine().also { line = it } != null) {
+                            hasLogs = true
+                            log.append(line).append(newLine)
+                        }
+                        if (!hasLogs) {
+                            log.append("No local logs found.").append(newLine)
+                        }
                     }
                 }
+            } else {
+                log.append("No local logs found.").append(newLine)
             }
-        } catch (e: FileNotFoundException) {
+        } catch (_: FileNotFoundException) {
             log.append("No local logs found.").append(newLine)
         } catch (e: Exception) {
             log.append("Error reading logs: ${e.message}").append(newLine)
