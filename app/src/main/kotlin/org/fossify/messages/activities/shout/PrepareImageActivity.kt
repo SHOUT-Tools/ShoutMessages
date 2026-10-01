@@ -187,7 +187,7 @@ class PrepareImageActivity : SimpleActivity() {
                 sliderSizeProgressFlow.value = newValue
 
                 val scaleFactor = (newValue * 100).toInt().toString()
-                binding.labelSizeStatus.text = "$scaleFactor% less than original"
+                binding.labelSizeStatus.text = "$scaleFactor% of original"
                 setNumMessagesToCalculating()
             }
         }
@@ -195,7 +195,7 @@ class PrepareImageActivity : SimpleActivity() {
         binding.sliderQuality.addOnChangeListener { _, newValue, fromUser ->
             if (fromUser) {
                 sliderQualityProgressFlow.value = newValue
-                binding.labelQualityStatus.text = "${newValue.toInt()}% less than original"
+                binding.labelQualityStatus.text = "${newValue.toInt()}% of original"
                 setNumMessagesToCalculating()
             }
         }
