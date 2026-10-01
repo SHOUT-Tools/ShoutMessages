@@ -14,7 +14,8 @@ import tools.shout.mobile.utils.misc.Timestamp
 typealias ShoutSessionId = Long
 
 const val SESSION_SECONDS_FOR_THROTTLING = 5
-const val SESSION_SECONDS_BEFORE_CONSIDERED_STALE = 15
+const val STALE_INVITE_SECONDS = 300
+const val STALE_ACCEPTANCE_SECONDS = 120
 const val HOURS_BEFORE_INVITE_EXPIRES = 24
 
 @Entity(tableName = "shout_sessions")
@@ -186,7 +187,8 @@ data class ShoutSession (
 
     fun shouldBeConsideredStale(): Boolean {
         val secondsElapsedSinceStateChanged = currentTime - stateLastUpdated
-        return secondsElapsedSinceStateChanged > SESSION_SECONDS_BEFORE_CONSIDERED_STALE
+        val threshold = if (isInviter) STALE_INVITE_SECONDS else STALE_ACCEPTANCE_SECONDS
+        return secondsElapsedSinceStateChanged > threshold
     }
 
     val weOwePublicKey: Boolean
