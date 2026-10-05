@@ -14,7 +14,7 @@ junitVersion = "4.13.2"
 kotlin = "2.2.20"
 kotlinxSerializationJson = "1.9.0"
 work="2.11.2"
-
+emojidict="2.1.0"
 #Firebase
 
 #KSP
@@ -89,6 +89,9 @@ androidx-runner = { module = "androidx.test:runner", version.ref = "androidx-run
 bcprov-jdk18on = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bcprovJdk18on" }
 operator-ecdh = { module = "com.github.OperatorFoundation:MADHAndroid", version.ref = "madhandroid" }
 mockito-core = { module = "org.mockito:mockito-core", version.ref = "mockito-core" }
+
+#Emoji
+emojidict = { module = "net.fellbaum:jemoji", version.ref = "emojidict" }
 
 
 #Room

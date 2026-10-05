@@ -5,6 +5,7 @@ import tools.shout.mobile.extensions.bytesToDecimal
 import tools.shout.mobile.extensions.hash256
 import tools.shout.mobile.extensions.secureCopy
 import org.operatorfoundation.madh.Curve25519PublicKey
+import net.fellbaum.jemoji.EmojiManager;
 
 object OOBImpl {
     fun getOobCalculation(
@@ -80,23 +81,44 @@ object OOBImpl {
         return byteToEmoji[b.toInt() and 0xFF]
     }
 
-    fun getVerificationCodeAsEmoji(hash : ByteArray, context: Context) : String {
+    private fun labelForEmoji(s: String): String? {
+        val emoji = EmojiManager.getEmoji(s)
+        if (emoji.isPresent) {
+            val e = emoji.get()
+            return e.description
+        }
+        return null
+    }
+
+    fun getVerificationCodeAsEmoji(hash : ByteArray, context: Context) : OOBVerificationCode {
         val input = context.secureCopy(hash, 3)
 
         return input.run {
             var emojis = ""
+            val labels = mutableListOf<String>()
             this.forEach { byte ->
-                emojis += emojiFromByte(byte)
+                val emoji = emojiFromByte(byte)
+                emojis += emoji
+                val label = labelForEmoji(emoji)
+                labels.add(label ?: "?")
             }
-            emojis
+            OOBVerificationCode(OOBEnum.EMOJI, emojis, labels)
         }
     }
 
-    fun getVerificationCodeAsDecimals(hash: ByteArray, context: Context): String {
+    fun getVerificationCodeAsDecimals(hash: ByteArray, context: Context): OOBVerificationCode {
         val decimals = context.bytesToDecimal(hash)
         val droppedSign = decimals.drop(1)
         val firstSixDigits = droppedSign.take(6)
-        return StringBuilder(firstSixDigits).insert(3, "-").toString()
+        val code = StringBuilder(firstSixDigits).insert(3, "-").toString()
+        return OOBVerificationCode(OOBEnum.DECIMAL, code, null)
     }
 
+}
+
+class OOBVerificationCode(val type: OOBEnum, val secretCode: String, val meta: List<String>? )
+
+enum class OOBEnum {
+    EMOJI,
+    DECIMAL
 }

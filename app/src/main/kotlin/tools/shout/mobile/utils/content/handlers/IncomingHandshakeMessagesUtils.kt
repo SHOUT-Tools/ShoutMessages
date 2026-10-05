@@ -24,6 +24,7 @@ import tools.shout.mobile.models.ShoutSessionId
 import tools.shout.mobile.utils.codec.models.ShoutEncodableHandshakeMessage
 import org.operatorfoundation.madh.Curve25519PublicKey
 import org.operatorfoundation.madh.SessionIdentifier
+import tools.shout.mobile.handshake.OOBVerificationCode
 
 
 enum class ShoutHandshakeCode(val byteValue: Byte) {
@@ -200,7 +201,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
     // Begin verification code
 
-    fun getVerificationCode(session: ShoutSession, isInviter: Boolean): String {
+    fun getVerificationCode(session: ShoutSession, isInviter: Boolean): OOBVerificationCode {
         require(session.id != null) { "We need a session ID to work with"}
         val localPublicKey = securePrefs.getLongtermLocalPublicKeyForConvo(session.id)
         val remotePublicKey = securePrefs.getLongtermRemotePublicKeyForConvo(session.id)

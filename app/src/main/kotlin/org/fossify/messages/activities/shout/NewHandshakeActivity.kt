@@ -51,6 +51,8 @@ import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import tools.shout.mobile.Constants
 import tools.shout.mobile.Constants.EXTRA_IS_SECURE
+import tools.shout.mobile.handshake.OOBEnum
+import tools.shout.mobile.handshake.OOBVerificationCode
 import tools.shout.mobile.invite.BottomSheetInvite
 import kotlin.getValue
 
@@ -105,7 +107,7 @@ class NewHandshakeActivity : SimpleActivity() {
             }
         }
 
-        val verificationCodeObserver = Observer<String?> { newVerificationCode ->
+        val verificationCodeObserver = Observer<OOBVerificationCode?> { newVerificationCode ->
             newVerificationCode?.also {
                 showVerificationCode(newVerificationCode)
             }
@@ -348,8 +350,19 @@ class NewHandshakeActivity : SimpleActivity() {
         }
     }
 
-    private fun showVerificationCode(code: String) {
-        binding.textViewVerificationCode.text = code
+    private fun showVerificationCode(code: OOBVerificationCode) {
+        when(code.type) {
+            OOBEnum.EMOJI -> showEmojiVerificationCode(code)
+            OOBEnum.DECIMAL -> showDecimalVerificationCode(code)
+        }
+    }
+
+    private fun showEmojiVerificationCode(code: OOBVerificationCode) {
+        // TODO: Show emoji and labels in a different kind of view.
+    }
+
+    private fun showDecimalVerificationCode(code: OOBVerificationCode) {
+        binding.textViewVerificationCode.text == code.secretCode
     }
 
     fun back() {

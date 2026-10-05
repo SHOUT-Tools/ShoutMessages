@@ -24,6 +24,7 @@ import org.fossify.messages.extensions.setHandshakeSubId
 import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import tools.shout.mobile.debugging.LoggingUtils
+import tools.shout.mobile.handshake.OOBVerificationCode
 import tools.shout.mobile.models.ShoutSession
 import tools.shout.mobile.models.ShoutSessionId
 import tools.shout.mobile.ratchets.Ratchets
@@ -73,7 +74,7 @@ class NewHandshakeViewModel: ViewModel() {
 
     val ratchetHasInitialized: MutableLiveData<Boolean> = MutableLiveData(false)
 
-    var verificationCode: MutableLiveData<String?> = MutableLiveData(null)
+    var verificationCode: MutableLiveData<OOBVerificationCode?> = MutableLiveData(null)
 
     var sessionId: ShoutSessionId? = null
 
