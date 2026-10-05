@@ -215,6 +215,12 @@ class NewHandshakeActivity : SimpleActivity() {
                     primaryButton.visibility = View.INVISIBLE
                 }
 
+                if (isRetryState) {
+                    primaryButton.backgroundTintList = ContextCompat.getColorStateList(this@NewHandshakeActivity, R.color.ok_thanks_secondary)
+                } else {
+                    primaryButton.backgroundTintList = ContextCompat.getColorStateList(this@NewHandshakeActivity, R.color.ok_thanks_primary)
+                }
+
                 if (secondaryButtonIsVisible) {
                     secondaryButton.visibility = View.VISIBLE
                 } else {

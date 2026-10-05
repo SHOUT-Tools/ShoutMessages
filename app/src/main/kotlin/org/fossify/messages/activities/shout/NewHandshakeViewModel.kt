@@ -54,7 +54,8 @@ data class HandshakeUiState (
     val shouldShowProgress: Boolean = false,
     val elapsedTimeText: String? = null,
     val shouldShowElapsedTime: Boolean = false,
-    val hasFailedVerification: Boolean = false
+    val hasFailedVerification: Boolean = false,
+    val isRetryState: Boolean = false
 )
 
 const val STALE_INVITE_SECONDS = 300
@@ -216,6 +217,11 @@ class NewHandshakeViewModel: ViewModel() {
                 calculateVerificationCode(session)
             }
 
+            val isRetry = it == ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE_STALE ||
+                          it == ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY_STALE ||
+                          it == ShoutSession.SessionState.FAILED_VERIFICATION ||
+                          session.isStale
+
             return HandshakeUiState(
                 headline = getHeadlineForState(it),
                 blurb = getBlurbForState(it),
@@ -232,7 +238,8 @@ class NewHandshakeViewModel: ViewModel() {
                 shouldShowProgress = getProgressWheelState(it),
                 isVerifying = (session.isVerifying),
                 hasFailedVerification = (session.failedVerification),
-                elapsedTimeText = session.getHumanReadableTimeLeft()
+                elapsedTimeText = session.getHumanReadableTimeLeft(),
+                isRetryState = isRetry
             )
         }
     }
