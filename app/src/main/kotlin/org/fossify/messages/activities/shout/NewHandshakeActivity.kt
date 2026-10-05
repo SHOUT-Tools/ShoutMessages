@@ -217,8 +217,10 @@ class NewHandshakeActivity : SimpleActivity() {
 
                 if (isRetryState) {
                     primaryButton.backgroundTintList = ContextCompat.getColorStateList(this@NewHandshakeActivity, R.color.ok_thanks_secondary)
+                    primaryButton.setTextColor(ContextCompat.getColor(this@NewHandshakeActivity, R.color.ok_thanks_retry_button_text))
                 } else {
                     primaryButton.backgroundTintList = ContextCompat.getColorStateList(this@NewHandshakeActivity, R.color.ok_thanks_primary)
+                    primaryButton.setTextColor(Color.WHITE)
                 }
 
                 if (secondaryButtonIsVisible) {

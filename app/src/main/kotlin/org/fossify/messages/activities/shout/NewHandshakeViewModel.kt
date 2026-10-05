@@ -103,7 +103,6 @@ class NewHandshakeViewModel: ViewModel() {
         if (phoneNumber == null) { throw Error("No phone number was available when trying to send an invitation") }
 
         viewModelScope.launch(Dispatchers.IO) {
-            launchSessionGoneStaleChecker()
             sendInvitation()
         }
     }
@@ -112,7 +111,6 @@ class NewHandshakeViewModel: ViewModel() {
         if (phoneNumber == null) { throw Error("No phone number was available when trying to accept an invitation") }
 
         viewModelScope.launch(Dispatchers.IO) {
-            launchSessionGoneStaleChecker()
             sendPublicKey()
         }
     }
@@ -169,9 +167,11 @@ class NewHandshakeViewModel: ViewModel() {
             return (seconds * 1000).toLong()
         }
 
-    private fun launchSessionGoneStaleChecker() {
+    private var staleCheckerJob: Job? = null
 
-        viewModelScope.launch(Dispatchers.IO) {
+    private fun launchSessionGoneStaleChecker() {
+        staleCheckerJob?.cancel()
+        staleCheckerJob = viewModelScope.launch(Dispatchers.IO) {
             while (true) {
                 delay(2000)
 
@@ -541,6 +541,9 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
     private fun observeSession(sessionId: ShoutSessionId) {
+        sessionObserverJob?.cancel()
+        staleCheckerJob?.cancel()
+
         sessionObserverJob = viewModelScope.launch {
             shoutSessionDb?.watchSession(sessionId)?.collect { updated ->
                 updated?.also {
@@ -554,10 +557,13 @@ class NewHandshakeViewModel: ViewModel() {
                 }
             }
         }
+
+        launchSessionGoneStaleChecker()
     }
 
     private fun clearSessionObserverJob() {
         sessionObserverJob?.cancel()
+        staleCheckerJob?.cancel()
     }
 
     private fun handleFailureOfMessageToSend(session: ShoutSession) {
