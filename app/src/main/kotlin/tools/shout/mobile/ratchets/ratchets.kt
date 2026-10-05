@@ -23,6 +23,9 @@ import org.operatorfoundation.ratchet.SharedKey
 import java.io.ByteArrayOutputStream
 
 // Prepare outgoing data for AES-GCM output.
+
+// TODO: Add message counter.
+
 fun Ciphertext.serialize() : ByteArray {
     // ciphertext = nonce (12 bytes), encrypted(variable), tag(16 bytes)
     return this.nonce.bytes + encrypted + tag

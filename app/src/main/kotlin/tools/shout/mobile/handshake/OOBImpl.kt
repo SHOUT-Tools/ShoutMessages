@@ -7,7 +7,6 @@ import tools.shout.mobile.extensions.secureCopy
 import org.operatorfoundation.madh.Curve25519PublicKey
 
 object OOBImpl {
-
     fun getOobCalculation(
         context: Context,
         isInviter: Boolean,

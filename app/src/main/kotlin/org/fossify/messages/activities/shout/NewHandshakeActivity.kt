@@ -231,6 +231,8 @@ class NewHandshakeActivity : SimpleActivity() {
                     secondaryButton.visibility = View.VISIBLE
                 }
 
+                setupSIMChooser()
+
             }
         }
     }
@@ -250,12 +252,14 @@ class NewHandshakeActivity : SimpleActivity() {
                 context = applicationContext,
             )
         }
+    }
 
-        if (org.fossify.messages.BuildConfig.DEBUG || isDualSim()) {
+    private fun setupSIMChooser() {
+        if (isDualSim()) {
             val phoneNumber = intent.getStringExtra(EXTRA_PHONE_NUMBER).toString()
             var subId = viewModel.getSubscriptionId(applicationContext, phoneNumber)
             if (subId == -1) {
-                subId = getDefaultSimSubscription()?.toInt() ?: throw Exception("Cannot find sms simcard")
+                subId = getDefaultSimSubscription()?.toInt() ?: throw Exception("Cannot find SMS-capable SIM card")
             }
 
             binding.simChooserLayout.visibility = View.VISIBLE
@@ -283,6 +287,7 @@ class NewHandshakeActivity : SimpleActivity() {
             binding.simChooserLayout.visibility = View.GONE
         }
     }
+
 
     fun launchChatActivity(phoneNumber: String, name: String, body: String = "") {
         hideKeyboard()

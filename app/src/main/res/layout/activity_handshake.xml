@@ -30,7 +30,7 @@
         <com.google.android.material.progressindicator.LinearProgressIndicator
             android:id="@+id/progress_bar"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="12dp"
             android:layout_alignParentTop="true"
             android:layout_marginVertical="20dp"
             android:max="100"
@@ -40,17 +40,28 @@
             app:trackThickness="8dp"
             tools:progress="60" />
 
+        <!-- End white updates box -->
+
         <LinearLayout
             android:id="@+id/updates_holder"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_above="@id/button_holder"
             android:layout_below="@id/progress_bar"
+            android:layout_marginTop="4dp"
             android:background="@drawable/bg_rounded_update_holder"
             android:clipToOutline="true"
-            android:gravity="center"
+            android:gravity="top|center_horizontal"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:paddingHorizontal="24dp"
+            android:paddingTop="16dp"
+            android:paddingBottom="24dp">
+
+            <ImageView
+                android:id="@+id/image_view_magic_envelope"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:padding="24dp"
+                android:src="@drawable/shout_invite" />
 
             <TextView
                 android:id="@+id/text_view_headline"
@@ -61,24 +72,15 @@
                 android:textColor="@android:color/black"
                 android:textSize="28sp" />
 
-            <ImageView
-                android:id="@+id/image_view_magic_envelope"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:padding="24dp"
-                android:src="@drawable/shout_invite"
-            />
-
             <com.google.android.material.progressindicator.CircularProgressIndicator
                 android:id="@+id/progress_indicator"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:padding="24dp"
                 android:indeterminate="true"
+                android:padding="24dp"
                 android:visibility="gone"
                 app:indicatorSize="64dp"
-                app:trackThickness="6dp"
-            />
+                app:trackThickness="6dp" />
 
             <TextView
                 android:id="@+id/text_view_verification_code"
@@ -86,23 +88,21 @@
                 android:layout_height="wrap_content"
                 android:padding="24dp"
                 android:textSize="24pt"
-                android:visibility="gone"
-            />
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/text_view_blurb"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                tools:text="Blurb"
                 android:textColor="@android:color/black"
-                android:textSize="18sp" />
+                android:textSize="18sp"
+                tools:text="Blurb" />
 
             <TextView
                 android:id="@+id/text_view_countdown"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:visibility="gone"
-            />
+                android:visibility="gone" />
 
             <!-- Begin SIM chooser -->
             <LinearLayout
@@ -111,13 +111,13 @@
                 android:layout_height="wrap_content"
                 android:gravity="center_horizontal"
                 android:orientation="vertical"
-                android:paddingVertical="12dp">
+                android:paddingTop="4dp">
 
                 <ImageButton
                     android:id="@+id/sim_chooser_icon"
                     android:layout_width="60dp"
                     android:layout_height="70dp"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="8dp"
                     android:backgroundTint="@color/background_color"
                     android:scaleType="fitCenter"
                     android:src="@drawable/outline_sim_card_24" />
@@ -135,13 +135,12 @@
 
         </LinearLayout>
 
-        <!-- End white updates box -->
-
         <LinearLayout
             android:id="@+id/button_holder"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_alignParentBottom="true"
+            android:paddingVertical="14dp"
             android:orientation="vertical">
 
             <com.google.android.material.button.MaterialButton
@@ -153,17 +152,20 @@
                 android:textColor="@color/white"
                 android:textSize="18sp"
                 app:backgroundTint="@android:color/holo_blue_dark"
+                tools:visibility="visible"
                 app:cornerRadius="12dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/secondary_button"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="2dp"
                 android:text="Reject Invitation"
-                android:textColor="@color/ok_thanks_primary"
                 android:textSize="18sp"
+                android:textColor="@color/ok_thanks_offblack"
                 android:visibility="invisible"
+                tools:visibility="visible"
+                app:backgroundTint="@android:color/white"
                 app:cornerRadius="12dp" />
 
         </LinearLayout>
