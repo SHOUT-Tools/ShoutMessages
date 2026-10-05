@@ -63,6 +63,14 @@ const val STALE_INVITE_SECONDS = 300
 const val STALE_ACCEPTANCE_SECONDS = 120
 
 class NewHandshakeViewModel: ViewModel() {
+    init {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                net.fellbaum.jemoji.EmojiManager.getEmoji("😀")
+            } catch (_: Exception) {}
+        }
+    }
+
     private var _uiState: MutableStateFlow<HandshakeUiState> = MutableStateFlow(getLoadingUIState())
     val uiState: StateFlow<HandshakeUiState> = _uiState.asStateFlow()
 
