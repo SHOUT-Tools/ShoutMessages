@@ -151,7 +151,7 @@
                 android:text="Send Invitation"
                 android:textColor="@color/white"
                 android:textSize="18sp"
-                app:backgroundTint="@android:color/holo_blue_dark"
+                app:backgroundTint="@color/ok_thanks_primary"
                 tools:visibility="visible"
                 app:cornerRadius="12dp" />
 
