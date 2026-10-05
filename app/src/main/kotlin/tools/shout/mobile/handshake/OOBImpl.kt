@@ -85,7 +85,7 @@ object OOBImpl {
         val emoji = EmojiManager.getEmoji(s)
         if (emoji.isPresent) {
             val e = emoji.get()
-            return e.description
+            return e.description.capitalize() // TODO: Localize
         }
         return null
     }

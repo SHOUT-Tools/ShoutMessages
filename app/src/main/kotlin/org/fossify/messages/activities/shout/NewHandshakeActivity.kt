@@ -109,7 +109,8 @@ class NewHandshakeActivity : SimpleActivity() {
 
         val verificationCodeObserver = Observer<OOBVerificationCode?> { newVerificationCode ->
             newVerificationCode?.also {
-                showVerificationCode(newVerificationCode)
+                showVerificationCode(it)
+                setupUI(viewModel.uiState.value)
             }
         }
         viewModel.verificationCode.observe(this, verificationCodeObserver)
@@ -231,9 +232,24 @@ class NewHandshakeActivity : SimpleActivity() {
                     secondaryButton.visibility = View.INVISIBLE
                 }
 
-                progressIndicator.visibility = if (shouldShowProgress) View.VISIBLE else View.GONE
-                textViewVerificationCode.visibility = if (verificationCodeIsVisible) View.VISIBLE else View.GONE
-                imageViewMagicEnvelope.visibility = if (!shouldShowProgress && !verificationCodeIsVisible) View.VISIBLE else View.GONE
+                val isVerificationLoading = verificationCodeIsVisible && viewModel.verificationCode.value == null
+                val showProgress = shouldShowProgress || isVerificationLoading
+
+                progressIndicator.visibility = if (showProgress) View.VISIBLE else View.GONE
+                
+                if (verificationCodeIsVisible) {
+                    if (viewModel.verificationCode.value != null) {
+                        showVerificationCode(viewModel.verificationCode.value!!)
+                    } else {
+                        textViewVerificationCode.visibility = View.GONE
+                        emojiVerificationLayout.visibility = View.GONE
+                    }
+                } else {
+                    textViewVerificationCode.visibility = View.GONE
+                    emojiVerificationLayout.visibility = View.GONE
+                }
+
+                imageViewMagicEnvelope.visibility = if (!showProgress && !verificationCodeIsVisible) View.VISIBLE else View.GONE
                 textViewCountdown.visibility = if (shouldShowElapsedTime) View.VISIBLE else View.GONE
 
                 if (hasFailedVerification) {
