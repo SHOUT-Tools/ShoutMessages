@@ -34,7 +34,7 @@ class ResendUtils(val context: Context) {
         if (!resendRequestIsValid(resendRequest, phoneNumber)) { return }
 
         val smsTextsForResending = resendRequest.missingIndices.mapNotNull {
-            segmentsDb.getIncomingMessageSegment(resendRequest.messageId, it, phoneNumber)?.content
+            segmentsDb.getOutgoingMessageSegment(resendRequest.messageId, it)?.content
         }
         outgoingSmsQueueUtils.queueTextsForSending(smsTextsForResending, phoneNumber)
     }
