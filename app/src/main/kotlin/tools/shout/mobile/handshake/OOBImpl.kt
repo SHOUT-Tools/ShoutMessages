@@ -95,14 +95,16 @@ object OOBImpl {
 
         return input.run {
             var emojis = ""
+            val emojiList = mutableListOf<String>()
             val labels = mutableListOf<String>()
             this.forEach { byte ->
                 val emoji = emojiFromByte(byte)
                 emojis += emoji
+                emojiList.add(emoji)
                 val label = labelForEmoji(emoji)
                 labels.add(label ?: "?")
             }
-            OOBVerificationCode(OOBEnum.EMOJI, emojis, labels)
+            OOBVerificationCode(OOBEnum.EMOJI, emojis, labels, emojiList)
         }
     }
 
@@ -111,12 +113,12 @@ object OOBImpl {
         val droppedSign = decimals.drop(1)
         val firstSixDigits = droppedSign.take(6)
         val code = StringBuilder(firstSixDigits).insert(3, "-").toString()
-        return OOBVerificationCode(OOBEnum.DECIMAL, code, null)
+        return OOBVerificationCode(OOBEnum.DECIMAL, code, null, null)
     }
 
 }
 
-class OOBVerificationCode(val type: OOBEnum, val secretCode: String, val meta: List<String>? )
+class OOBVerificationCode(val type: OOBEnum, val secretCode: String, val meta: List<String>?, val emojiList: List<String>? = null)
 
 enum class OOBEnum {
     EMOJI,

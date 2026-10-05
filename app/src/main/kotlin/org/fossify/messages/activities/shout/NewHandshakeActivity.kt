@@ -358,11 +358,30 @@ class NewHandshakeActivity : SimpleActivity() {
     }
 
     private fun showEmojiVerificationCode(code: OOBVerificationCode) {
-        // TODO: Show emoji and labels in a different kind of view.
+        binding.textViewVerificationCode.visibility = View.GONE
+        binding.emojiVerificationLayout.visibility = View.VISIBLE
+
+        code.emojiList?.also { emojis ->
+            if (emojis.size >= 3) {
+                binding.emoji1.text = emojis[0]
+                binding.emoji2.text = emojis[1]
+                binding.emoji3.text = emojis[2]
+            }
+        }
+
+        code.meta?.also { labels ->
+            if (labels.size >= 3) {
+                binding.label1.text = labels[0]
+                binding.label2.text = labels[1]
+                binding.label3.text = labels[2]
+            }
+        }
     }
 
     private fun showDecimalVerificationCode(code: OOBVerificationCode) {
-        binding.textViewVerificationCode.text == code.secretCode
+        binding.emojiVerificationLayout.visibility = View.GONE
+        binding.textViewVerificationCode.visibility = View.VISIBLE
+        binding.textViewVerificationCode.text = code.secretCode
     }
 
     fun back() {
