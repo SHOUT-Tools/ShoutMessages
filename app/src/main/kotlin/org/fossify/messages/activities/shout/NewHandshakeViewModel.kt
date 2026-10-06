@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import net.fellbaum.jemoji.EmojiManager
 import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.loggingUtils
@@ -66,7 +67,7 @@ class NewHandshakeViewModel: ViewModel() {
     init {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                net.fellbaum.jemoji.EmojiManager.getEmoji("😀")
+                preheatEmojiManager()
             } catch (_: Exception) {}
         }
     }
@@ -608,6 +609,10 @@ class NewHandshakeViewModel: ViewModel() {
         viewModelScope.launch {
             _shareLinkEvent.emit(Unit)
         }
+    }
+
+    private fun preheatEmojiManager() {
+        EmojiManager.getEmoji("😀")
     }
 
 }
