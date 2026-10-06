@@ -31,7 +31,7 @@
             android:layout_width="match_parent"
             android:layout_height="12dp"
             android:layout_alignParentTop="true"
-            android:layout_marginVertical="20dp"
+            android:layout_marginVertical="16dp"
             android:max="100"
             android:progress="60"
             app:indicatorColor="@android:color/holo_blue_dark"
@@ -39,7 +39,7 @@
             app:trackThickness="8dp"
             tools:progress="60" />
 
-        <!-- End white updates box -->
+        <!-- Begin white updates box -->
 
         <LinearLayout
             android:id="@+id/updates_holder"
@@ -57,9 +57,9 @@
 
             <ImageView
                 android:id="@+id/image_view_magic_envelope"
+                android:layout_marginTop="16dp"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:padding="24dp"
                 android:src="@drawable/shout_invite" />
 
             <com.google.android.material.progressindicator.CircularProgressIndicator
@@ -88,17 +88,18 @@
                 android:id="@+id/text_view_headline"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:paddingBottom="18dp"
+                android:layout_marginTop="37dp"
+                android:paddingBottom="12dp"
                 android:text="Headline"
                 android:textColor="@android:color/black"
-                android:textSize="28sp" />
+                android:textSize="22sp" />
 
             <TextView
                 android:id="@+id/text_view_blurb"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="@android:color/black"
-                android:textSize="18sp"
+                android:textSize="14sp"
                 tools:text="Blurb" />
 
             <TextView
