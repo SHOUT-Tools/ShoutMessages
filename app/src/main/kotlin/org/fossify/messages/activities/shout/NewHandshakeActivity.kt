@@ -242,11 +242,11 @@ class NewHandshakeActivity : SimpleActivity() {
                         showVerificationCode(viewModel.verificationCode.value!!)
                     } else {
                         textViewVerificationCode.visibility = View.GONE
-                        emojiVerificationLayout.visibility = View.GONE
+                        emojiVerificationLayout.root.visibility = View.GONE
                     }
                 } else {
                     textViewVerificationCode.visibility = View.GONE
-                    emojiVerificationLayout.visibility = View.GONE
+                    emojiVerificationLayout.root.visibility = View.GONE
                 }
 
                 imageViewMagicEnvelope.visibility = if (!showProgress && !verificationCodeIsVisible) View.VISIBLE else View.GONE
@@ -375,27 +375,27 @@ class NewHandshakeActivity : SimpleActivity() {
 
     private fun showEmojiVerificationCode(code: OOBVerificationCode) {
         binding.textViewVerificationCode.visibility = View.GONE
-        binding.emojiVerificationLayout.visibility = View.VISIBLE
+        binding.emojiVerificationLayout.root.visibility = View.VISIBLE
 
         code.emojiList?.also { emojis ->
             if (emojis.size >= 3) {
-                binding.emoji1.text = emojis[0]
-                binding.emoji2.text = emojis[1]
-                binding.emoji3.text = emojis[2]
+                binding.emojiVerificationLayout.emoji1.text = emojis[0]
+                binding.emojiVerificationLayout.emoji2.text = emojis[1]
+                binding.emojiVerificationLayout.emoji3.text = emojis[2]
             }
         }
 
         code.meta?.also { labels ->
             if (labels.size >= 3) {
-                binding.label1.text = labels[0]
-                binding.label2.text = labels[1]
-                binding.label3.text = labels[2]
+                binding.emojiVerificationLayout.label1.text = labels[0]
+                binding.emojiVerificationLayout.label2.text = labels[1]
+                binding.emojiVerificationLayout.label3.text = labels[2]
             }
         }
     }
 
     private fun showDecimalVerificationCode(code: OOBVerificationCode) {
-        binding.emojiVerificationLayout.visibility = View.GONE
+        binding.emojiVerificationLayout.root.visibility = View.GONE
         binding.textViewVerificationCode.visibility = View.VISIBLE
         binding.textViewVerificationCode.text = code.secretCode
     }
