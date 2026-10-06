@@ -69,7 +69,11 @@ class NewHandshakeActivity : SimpleActivity() {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
         temporaryFixForEdges(binding)
-        title = "Setting up private chat"
+        val contactName = intent.getStringExtra(Constants.EXTRA_CHAT_PARTNER_NAME)
+            ?: intent.getStringExtra(THREAD_TITLE)
+            ?: intent.getStringExtra(EXTRA_PHONE_NUMBER)
+            ?: "Private Chat"
+        title = contactName
 
         updateMaterialActivityViews(
             mainCoordinatorLayout = binding.newShoutRelationshipCoordinator,

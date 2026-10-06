@@ -174,6 +174,7 @@ class ShoutSessionUtils(val context: Context) {
             putExtra(THREAD_TITLE, conversation.title)
             putExtra(EXTRA_IS_INVITING_PARTY, session.localUserIsInviter)
             putExtra(EXTRA_SESSION_ID, session.id)
+            putExtra(tools.shout.mobile.Constants.EXTRA_CHAT_PARTNER_NAME, conversation.title)
         }
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK;
         context.startActivity(intent)

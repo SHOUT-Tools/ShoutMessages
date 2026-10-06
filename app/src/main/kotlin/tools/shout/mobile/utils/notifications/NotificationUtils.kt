@@ -78,6 +78,7 @@ class NotificationUtils(val context: Context) {
             putExtra(EXTRA_IS_INVITING_PARTY, false)
             putExtra(EXTRA_SESSION_ID, sessionId)
             putExtra(THREAD_TITLE, name)
+            putExtra(Constants.EXTRA_CHAT_PARTNER_NAME, name)
         }
 
         val pendingIntent = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)

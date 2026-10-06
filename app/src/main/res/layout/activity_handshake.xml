@@ -16,7 +16,6 @@
         app:backgroundTint="@android:color/transparent"
         app:elevation="0dp"
         app:materialThemeOverlay="@style/ThemeOverlay.Material3.Toolbar.Surface"
-        app:title="@string/new_shout_relationship"
         app:titleTextAppearance="@style/AppTheme.ActionBar.TitleTextStyle" />
 
     <RelativeLayout
