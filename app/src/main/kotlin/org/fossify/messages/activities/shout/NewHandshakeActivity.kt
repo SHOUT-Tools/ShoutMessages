@@ -146,6 +146,12 @@ class NewHandshakeActivity : SimpleActivity() {
         setupToolbar(binding.newShoutSessionToolbar, NavigationIcon.Arrow)
         setupToolbarColors()
 
+        val contactName = intent.getStringExtra(Constants.EXTRA_CHAT_PARTNER_NAME)
+            ?: intent.getStringExtra(THREAD_TITLE)
+            ?: intent.getStringExtra(EXTRA_PHONE_NUMBER)
+            ?: "Private Chat"
+        binding.newShoutSessionToolbar.title = contactName
+
         binding.newShoutSessionToolbar.setNavigationOnClickListener {
             onBackPressedDispatcher.onBackPressed()
         }
