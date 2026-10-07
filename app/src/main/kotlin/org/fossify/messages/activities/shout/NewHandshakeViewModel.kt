@@ -452,7 +452,7 @@ class NewHandshakeViewModel: ViewModel() {
         return when(state) {
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> true
             ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> true
-            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> false
+            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> true
             ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE_STALE -> true
             ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY -> false
             ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY_STALE -> true
@@ -519,8 +519,8 @@ class NewHandshakeViewModel: ViewModel() {
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> "Yes, they have Shout"
             ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> "Resend Invite"
             ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> "Accept"
-            ShoutSession.SessionState.NEEDS_VERIFICATION -> "${verificationCodeDescription.uppercase()} Match"
-            ShoutSession.SessionState.FAILED_VERIFICATION -> "${verificationCodeDescription.uppercase()} Don't Match"
+            ShoutSession.SessionState.NEEDS_VERIFICATION -> "${verificationCodeDescription.capitalize()} Match"
+            ShoutSession.SessionState.FAILED_VERIFICATION -> "${verificationCodeDescription.capitalize()} Don't Match"
             else -> null
         }
     }

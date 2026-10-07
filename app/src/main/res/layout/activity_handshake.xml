@@ -171,6 +171,8 @@
                 android:textColor="@color/ok_thanks_offblack"
                 android:visibility="invisible"
                 tools:visibility="visible"
+                app:strokeColor="@color/ok_thanks_button_stroke"
+                app:strokeWidth="2dp"
                 app:backgroundTint="@color/ok_thanks_handshake_background"
                 app:cornerRadius="12dp" />
 
