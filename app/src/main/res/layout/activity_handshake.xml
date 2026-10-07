@@ -171,7 +171,7 @@
                 android:textColor="@color/ok_thanks_offblack"
                 android:visibility="invisible"
                 tools:visibility="visible"
-                app:backgroundTint="@android:color/white"
+                app:backgroundTint="@color/ok_thanks_handshake_background"
                 app:cornerRadius="12dp" />
 
         </LinearLayout>

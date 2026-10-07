@@ -51,6 +51,7 @@ data class HandshakeUiState (
     val secondaryButtonAction: HandshakeButtonAction? = null,
     val primaryButtonLabel: String? = null,
     val secondaryButtonLabel: String? = null,
+    val hasLesserButtonEmphasis: Boolean = false,
     val isSending: Boolean = false,
     val hasFinished: Boolean = false,
     val isVerifying: Boolean = false,
@@ -138,11 +139,11 @@ class NewHandshakeViewModel: ViewModel() {
         onClickMismatch()
     }
 
-    val buttonSendNewInviteAction: HandshakeButtonAction = { context: Context ->
+    val buttonResendInviteAction: HandshakeButtonAction = { context: Context ->
         resetSession()
     }
 
-    val buttonDeleteAfterMismatchAction: HandshakeButtonAction = { context: Context ->
+    val buttonDeleteAction: HandshakeButtonAction = { context: Context ->
         deleteSession {
             emitCloseScreenEvent()
         }
@@ -155,7 +156,6 @@ class NewHandshakeViewModel: ViewModel() {
     val buttonBackAction: HandshakeButtonAction = { context: Context ->
         emitCloseScreenEvent()
     }
-
 
     private fun onClickTheyMatch(context: Context) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -244,6 +244,7 @@ class NewHandshakeViewModel: ViewModel() {
                 primaryButtonIsVisible = getPrimaryButtonVisibilityForState(it),
                 secondaryButtonIsVisible = getSecondaryButtonVisibilityForState(it),
                 verificationCodeIsVisible = getVerificationCodeVisibilityForState(it),
+                hasLesserButtonEmphasis = getHasLesserButtonEmphasisForState(it),
                 isSending = false,
                 hasFinished = session.isVerified,
                 shouldShowProgress = getProgressWheelState(it),
@@ -465,6 +466,7 @@ class NewHandshakeViewModel: ViewModel() {
     private fun getSecondaryButtonVisibilityForState(state: ShoutSession.SessionState): Boolean {
         return when(state) {
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> true
+            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> true
             ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> true
             ShoutSession.SessionState.NEEDS_VERIFICATION -> true
             else -> false
@@ -478,17 +480,25 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
+    private fun getHasLesserButtonEmphasisForState(state: ShoutSession.SessionState): Boolean {
+        return when(state) {
+            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> true
+            ShoutSession.SessionState.FAILED_VERIFICATION -> true
+            else -> false
+        }
+    }
+
     private fun getPrimaryButtonActionForState(state: ShoutSession.SessionState): HandshakeButtonAction? {
         return when(state) {
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> buttonInvitationAction
             ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> buttonAcceptingAction
-            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> null
+            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> buttonResendInviteAction
             ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE_STALE -> buttonInvitationAction
             ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY -> null
             ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY_STALE -> buttonAcceptingAction
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY -> null
             ShoutSession.SessionState.NEEDS_VERIFICATION -> buttonConfirmingCodesDoMatch
-            ShoutSession.SessionState.FAILED_VERIFICATION -> buttonSendNewInviteAction
+            ShoutSession.SessionState.FAILED_VERIFICATION -> buttonResendInviteAction
             ShoutSession.SessionState.VERIFIED -> null
         }
     }
@@ -497,8 +507,9 @@ class NewHandshakeViewModel: ViewModel() {
         return when(state) {
             ShoutSession.SessionState.NEEDS_VERIFICATION -> buttonMismatchAction
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> buttonShareLinkAction
-            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> buttonSendNewInviteAction
-            ShoutSession.SessionState.FAILED_VERIFICATION -> buttonDeleteAfterMismatchAction
+            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> buttonDeleteAction
+            ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> buttonDeleteAction
+            ShoutSession.SessionState.FAILED_VERIFICATION -> buttonDeleteAction
             else -> buttonBackAction
         }
     }
@@ -506,9 +517,10 @@ class NewHandshakeViewModel: ViewModel() {
     private fun getPrimaryButtonLabelForState(state: ShoutSession.SessionState): String? {
         return when(state) {
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> "Yes, they have Shout"
-            ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> "Accept invitation"
-            ShoutSession.SessionState.NEEDS_VERIFICATION -> "They match"
-            ShoutSession.SessionState.FAILED_VERIFICATION -> "Send new invite"
+            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> "Resend Invite"
+            ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> "Accept"
+            ShoutSession.SessionState.NEEDS_VERIFICATION -> "${verificationCodeDescription.uppercase()} Match"
+            ShoutSession.SessionState.FAILED_VERIFICATION -> "${verificationCodeDescription.uppercase()} Don't Match"
             else -> null
         }
     }
@@ -516,6 +528,7 @@ class NewHandshakeViewModel: ViewModel() {
     private fun getSecondaryButtonLabelForState(state: ShoutSession.SessionState): String? {
         return when(state) {
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> "No, share link"
+            ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> "Ignore"
             ShoutSession.SessionState.NEEDS_VERIFICATION -> "They don't match"
             ShoutSession.SessionState.FAILED_VERIFICATION -> "Delete session"
             else -> "Back"
