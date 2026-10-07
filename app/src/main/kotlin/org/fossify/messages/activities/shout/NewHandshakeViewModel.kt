@@ -497,6 +497,7 @@ class NewHandshakeViewModel: ViewModel() {
         return when(state) {
             ShoutSession.SessionState.NEEDS_VERIFICATION -> buttonMismatchAction
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> buttonShareLinkAction
+            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> buttonSendNewInviteAction
             ShoutSession.SessionState.FAILED_VERIFICATION -> buttonDeleteAfterMismatchAction
             else -> buttonBackAction
         }
@@ -567,7 +568,7 @@ class NewHandshakeViewModel: ViewModel() {
             }
         }
 
-        launchSessionGoneStaleChecker()
+//        launchSessionGoneStaleChecker()
     }
 
     private fun clearSessionObserverJob() {
