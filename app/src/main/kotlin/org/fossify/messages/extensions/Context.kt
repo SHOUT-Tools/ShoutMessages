@@ -40,8 +40,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withContext
 import me.leolin.shortcutbadger.ShortcutBadger
 import org.fossify.commons.extensions.areDigitsOnly
 import org.fossify.commons.extensions.getBlockedNumbers
@@ -83,6 +81,7 @@ import org.fossify.messages.interfaces.MessageAttachmentsDao
 import org.fossify.messages.interfaces.MessagesDao
 import org.fossify.messages.interfaces.ShoutAttachmentsDao
 import org.fossify.messages.interfaces.ShoutBuffersDao
+import org.fossify.messages.interfaces.ShoutLogsDao
 import org.fossify.messages.messaging.MessagingUtils
 import org.fossify.messages.messaging.MessagingUtils.Companion.ADDRESS_SEPARATOR
 import tools.shout.mobile.utils.codec.TransportDecodingUtils
@@ -174,6 +173,8 @@ val Context.draftsDB: DraftsDao
 val Context.outgoingShoutSendingJobsDb: ShoutSendingJobsDao
     get() = getMessagesDB().ShoutSendingJobsDao()
 
+val Context.shoutLogsDb: ShoutLogsDao
+    get() = getMessagesDB().ShoutLogsDao()
 
 val Context.notificationHelper
     get() = NotificationHelper(this)

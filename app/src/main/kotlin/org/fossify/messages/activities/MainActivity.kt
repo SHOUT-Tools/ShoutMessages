@@ -98,14 +98,12 @@ import tools.shout.mobile.utils.phone.StandardizedPhoneNumberUtils
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
-import org.joda.time.DateTimeUtils
 import tools.shout.mobile.Constants.EXTRA_CHAT_PARTNER_NAME
 import tools.shout.mobile.Constants.EXTRA_IS_SECURE
 import tools.shout.mobile.invite.InviteActivity
 import tools.shout.mobile.utils.misc.Timestamp
 import java.io.IOException
 import java.io.OutputStream
-import java.sql.Time
 
 
 class MainActivity : SimpleActivity() {
@@ -845,7 +843,7 @@ class MainActivity : SimpleActivity() {
                     lifecycleScope.launch(Dispatchers.IO) {
                         val outputStream: OutputStream = applicationContext.contentResolver.openOutputStream(it)!!
 
-                        val log = loggingUtils.getShoutLog().toByteArray()
+                        val log = loggingUtils.getShoutLogText().toByteArray()
 
                         outputStream.write(log)
                         outputStream.flush()

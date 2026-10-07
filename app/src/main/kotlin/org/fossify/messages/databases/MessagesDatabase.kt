@@ -14,6 +14,7 @@ import org.fossify.messages.interfaces.MessageAttachmentsDao
 import org.fossify.messages.interfaces.MessagesDao
 import org.fossify.messages.interfaces.ShoutAttachmentsDao
 import org.fossify.messages.interfaces.ShoutBuffersDao
+import org.fossify.messages.interfaces.ShoutLogsDao
 import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
 import org.fossify.messages.interfaces.ShoutSendingJobsDao
 import org.fossify.messages.interfaces.ShoutSessionsDao
@@ -30,6 +31,7 @@ import tools.shout.mobile.handshake.ShoutKeystore
 import tools.shout.mobile.handshake.ShoutKeystoreDAO
 import tools.shout.mobile.models.Secret
 import tools.shout.mobile.models.ShoutAttachment
+import tools.shout.mobile.models.ShoutLog
 import tools.shout.mobile.models.ShoutMessageSegment
 import tools.shout.mobile.models.ShoutMessageBuffer
 import tools.shout.mobile.models.ShoutSendingJob
@@ -54,6 +56,7 @@ import tools.shout.mobile.utils.encryption.DataProtectionUtils
         ShoutSession::class,
         Secret::class,
         ShoutKeystore::class,
+        ShoutLog::class,
         RatchetsStates::class,
     ],
     version = 10
@@ -88,6 +91,7 @@ abstract class MessagesDatabase : RoomDatabase() {
     abstract fun ShoutSendingJobsDao(): ShoutSendingJobsDao
     abstract fun ShoutKeystoreDAO(): ShoutKeystoreDAO
     abstract fun RatchetsStatesDao(): RatchetsStatesDao
+    abstract fun ShoutLogsDao(): ShoutLogsDao
 
     companion object {
         private var db: MessagesDatabase? = null
