@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.fellbaum.jemoji.EmojiManager
+import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.loggingUtils
@@ -255,12 +256,11 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
     // From extras
-    var nameOfChatPartner = "User"
+    var name = "User"
+    var verificationCodeDescription: String = "emojis"
     var phoneNumber: String? = null
-
-    val HEADLINE_CONFIRM_HAS_SHOUT get() = "Does $nameOfChatPartner have Shout Messages?"
-    val HEADLINE_INVITE = "Invite"
-    val HEADLINE_ACCEPT_INVITE = "Accept Invite"
+    val HEADLINE_INVITE get() = "Does $name have Shout Messages?"
+    val HEADLINE_ACCEPT_INVITE = "Invite Received"
     val HEADLINE_PROCESSING = "Processing..."
     val HEADLINE_VERIFY = "Verify"
     val HEADLINE_RETRY = "Retry"
@@ -272,16 +272,16 @@ class NewHandshakeViewModel: ViewModel() {
     val BLURB_STALE_WAITING_FOR_ACCEPTANCE = "You invited them, but no response yet. You can retry or keep waiting."
     val BLURB_STALE_WAITING_FOR_PUBLIC_KEY = "You accepted, but nothing seemed to happen. You can retry or keep waiting."
 
-    val BLURB_CONFIRM_HAS_SHOUT get() = "To be able to start a new chat with $nameOfChatPartner, make sure they have Shout Messages installed on their device."
-    val BLURB_ACCEPT_INVITE = "Press the button to accept this invitation to a secure Shout chat."
-    val BLURB_INVITER_WAITING get() = "You've started a secure chat with $nameOfChatPartner. Waiting for them to accept the invite."
+    val BLURB_CONFIRM_HAS_SHOUT get() = "To be able to start a new chat with $name, make sure they have Shout Messages installed on their device."
+    val BLURB_ACCEPT_INVITE get() = "$name has invited you to a secure chat.\nAccept the invite to get started."
+    val BLURB_INVITER_WAITING get() = "You've started a secure chat with $name. Waiting for $name to accept the invite."
 
-    val BLURB_PROCESSING_INVITER get() = "$nameOfChatPartner accepted your invite. This won't take long..."
-    val BLURB_PROCESSING_INVITEE get() = "You've accepted $nameOfChatPartner's invite. This won't take long..."
-    val BLURB_VERIFY get() = "Check to see if the code matches the code shown to $nameOfChatPartner. Ask in-person or in a separate channel so that you know you're connecting with the person you intend to talk to."
+    val BLURB_PROCESSING_INVITER get() = "$name accepted your invite. This won't take long..."
+    val BLURB_PROCESSING_INVITEE get() = "You've accepted $name's invite. This won't take long..."
+    val BLURB_VERIFY get() = "Check to see if the $verificationCodeDescription matches the code shown to $name. Ask in-person or in a separate channel so that you know you're connecting with the person you intend to talk to."
 
     val BLURB_LOADING = ""
-    val BLURB_FAILED_VERIFICATION = "The verification code didn't match for both of you, so we couldn't set up a private chat."
+    val BLURB_FAILED_VERIFICATION get() = "The person you want to connect with did not verify matching $verificationCodeDescription with you. If you believe this was done by mistake, send a new invite to start again."
 
 
     fun setupFromExtras(
@@ -292,7 +292,7 @@ class NewHandshakeViewModel: ViewModel() {
         context: Context
     ) {
         name?.also {
-            this.nameOfChatPartner = it
+            this.name = it
         }
         this.sessionId = sessionId
         this.phoneNumber = phoneNumber
@@ -303,6 +303,11 @@ class NewHandshakeViewModel: ViewModel() {
         this.isInvitingParty = isInvitingParty
         shoutSessionDb = context.sessionsDb
         sessionUtils = context.shoutSessionUtils
+
+        if (!context.config.useEmojiVerification) {
+            verificationCodeDescription = "numbers"
+        }
+
 
         observeSession(sessionId)
     }
@@ -352,7 +357,7 @@ class NewHandshakeViewModel: ViewModel() {
     fun resetSession() {
         viewModelScope.launch(Dispatchers.IO) {
             clearSessionObserverJob()
-            sessionUtils?.establishWithContact(true, phoneNumber!!, nameOfChatPartner)?.also {
+            sessionUtils?.establishWithContact(true, phoneNumber!!, name)?.also {
                 observeSession(it)
             }
         }
