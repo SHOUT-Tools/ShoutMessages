@@ -3,6 +3,8 @@ package tools.shout.mobile.debugging
 import android.content.Context
 import android.os.Build
 import android.util.Log
+import androidx.security.crypto.EncryptedFile
+import androidx.security.crypto.MasterKeys
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.fossify.messages.BuildConfig
@@ -10,6 +12,7 @@ import org.fossify.messages.extensions.getSimCardInformation
 import java.io.BufferedReader
 import java.io.File
 import java.io.FileNotFoundException
+import java.io.IOException
 import java.io.InputStreamReader
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -42,19 +45,25 @@ class LoggingUtils(val context: Context) {
     }
 
     fun secureLog(text: String) {
-        /**
-         * TODO: In production build this will be a no-op, but right now we need it for field testing.
-         */
-
-        Log.d("SHOUT", text)
         try {
-            context.openFileOutput(internalLogFilename, Context.MODE_APPEND).use { output ->
-                val currentTimestamp = LocalDateTime.now().format(timestampFormatter)
-                val logEntry = "$currentTimestamp [${TAG_SHOUT}] $text$newLine"
+            val masterKeyAlias = MasterKeys.getOrCreate(MasterKeys.AES256_GCM_SPEC)
+            val file = File(context.filesDir, internalLogFilename)
+
+            val encryptedFile = EncryptedFile.Builder(
+                file,
+                context,
+                masterKeyAlias,
+                EncryptedFile.FileEncryptionScheme.AES256_GCM_HKDF_4KB
+            ).build()
+
+            val currentTimestamp = LocalDateTime.now().format(timestampFormatter)
+            val logEntry = "$currentTimestamp [$TAG_SHOUT] $text$newLine"
+
+            encryptedFile.openFileOutput().use { output ->
                 output.write(logEntry.toByteArray())
             }
-        } catch (e: Exception) {
-            Log.e(TAG_SHOUT, "Error writing secure log: ${e.message}")
+        } catch (e: IOException) {
+            Log.e(TAG_SHOUT, "IO failure while writing log", e)
         }
     }
 

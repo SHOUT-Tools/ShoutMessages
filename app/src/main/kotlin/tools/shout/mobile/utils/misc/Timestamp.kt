@@ -11,7 +11,7 @@ import java.util.Locale
 object Timestamp {
 
     fun getHumanReadable(ms: Long): String {
-        val formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+        val formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")
         val instant = Instant.ofEpochMilli(ms)
         val date = LocalDateTime.ofInstant(instant, ZoneId.systemDefault())
         return formatter.format(date)
