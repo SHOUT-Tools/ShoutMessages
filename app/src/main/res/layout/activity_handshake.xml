@@ -5,7 +5,7 @@
     android:id="@+id/new_shout_relationship_coordinator"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/ok_thanks_background">
+    android:background="@color/ok_thanks_handshake_background">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/new_shout_session_toolbar"

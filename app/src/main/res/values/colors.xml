@@ -6,6 +6,7 @@
     <color name="ok_thanks_primary">#254EBC</color>
     <color name="ok_thanks_secondary">#B9CBFF</color>
     <color name="ok_thanks_background">#EEEEEE</color>
+    <color name="ok_thanks_handshake_background">#FCF8F8</color>
     <color name="ok_thanks_accent">#F4DCC1</color>
     <color name="ok_thanks_gray">#EBE7E7</color>
     <color name="ok_thanks_black">#000000</color>

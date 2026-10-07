@@ -46,7 +46,6 @@ data class ShoutSession (
     ) {
 
     enum class SessionState {
-        INVITER_NEEDS_TO_CONFIRM_INVITEE_HAS_SECURE_MESSAGING,
         INVITER_NEEDS_TO_SEND_INVITE,
         INVITEE_NEEDS_TO_ACCEPT_INVITE,
 
@@ -74,10 +73,6 @@ data class ShoutSession (
     }
 
     private fun getInviterSessionState(): SessionState {
-        if (!localUserHasConfirmedPartnerNeedsShout) {
-            return SessionState.INVITER_NEEDS_TO_CONFIRM_INVITEE_HAS_SECURE_MESSAGING
-        }
-
         if (!localUserHasSentInvitation) {
             return SessionState.INVITER_NEEDS_TO_SEND_INVITE
         }
