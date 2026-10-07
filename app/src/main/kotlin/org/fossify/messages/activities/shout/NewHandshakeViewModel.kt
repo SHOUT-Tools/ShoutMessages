@@ -278,7 +278,7 @@ class NewHandshakeViewModel: ViewModel() {
 
     val BLURB_PROCESSING_INVITER get() = "$nameOfChatPartner accepted your invite. This won't take long..."
     val BLURB_PROCESSING_INVITEE get() = "You've accepted $nameOfChatPartner's invite. This won't take long..."
-    val BLURB_VERIFY get() = "Check to see if the code matches the code shown to $nameOfChatPartner."
+    val BLURB_VERIFY get() = "Check to see if the code matches the code shown to $nameOfChatPartner. Ask in-person or in a separate channel so that you know you're connecting with the person you intend to talk to."
 
     val BLURB_LOADING = ""
     val BLURB_FAILED_VERIFICATION = "The verification code didn't match for both of you, so we couldn't set up a private chat."

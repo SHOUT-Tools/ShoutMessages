@@ -91,6 +91,7 @@ class SmsReceiver : BroadcastReceiver() {
         subscriptionId: Int,
         status: Int
     ) {
+        loggingUtils?.secureLog("Received SMS from $address")
         if (isMessageFilteredOut(context, body)) {
             return
         }

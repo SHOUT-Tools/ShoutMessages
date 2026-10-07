@@ -98,11 +98,14 @@ import tools.shout.mobile.utils.phone.StandardizedPhoneNumberUtils
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
+import org.joda.time.DateTimeUtils
 import tools.shout.mobile.Constants.EXTRA_CHAT_PARTNER_NAME
 import tools.shout.mobile.Constants.EXTRA_IS_SECURE
 import tools.shout.mobile.invite.InviteActivity
+import tools.shout.mobile.utils.misc.Timestamp
 import java.io.IOException
 import java.io.OutputStream
+import java.sql.Time
 
 
 class MainActivity : SimpleActivity() {
@@ -122,6 +125,7 @@ class MainActivity : SimpleActivity() {
     private var bottomSheetSettingSmsDefault: BottomSheetSmsDefault? = null
 
     val RESULT_CODE_SAVE_LOG = 1
+    private var logDumpFilename = ""
 
     @SuppressLint("InlinedApi")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -820,10 +824,11 @@ class MainActivity : SimpleActivity() {
     // Begin: Log dump
 
     private fun launchLogDump() {
+        logDumpFilename = Timestamp.asFilename()
         val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.type = "text/plain";
-        intent.putExtra(Intent.EXTRA_TITLE, "ShoutLog.txt");
+        intent.putExtra(Intent.EXTRA_TITLE, logDumpFilename);
         startActivityForResult(intent, RESULT_CODE_SAVE_LOG);
 
     }
@@ -846,7 +851,7 @@ class MainActivity : SimpleActivity() {
                         outputStream.flush()
                         outputStream.close()
 
-                        var fileName = "ShoutLog.txt"
+                        var fileName = logDumpFilename.ifEmpty { Timestamp.asFilename() }
                         applicationContext.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
                             val nameIndex = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
                             if (nameIndex != -1 && cursor.moveToFirst()) {
