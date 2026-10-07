@@ -3,11 +3,14 @@ package tools.shout.mobile.debugging
 import android.content.Context
 import android.os.Build
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.fossify.messages.BuildConfig
+import org.fossify.messages.extensions.coroutineScope
 import org.fossify.messages.extensions.getSimCardInformation
 import org.fossify.messages.extensions.shoutLogsDb
 import tools.shout.mobile.models.ShoutLog
+import tools.shout.mobile.utils.misc.Timestamp
 import java.io.BufferedReader
 import java.io.File
 import java.io.FileNotFoundException
@@ -30,8 +33,10 @@ class LoggingUtils(val context: Context) {
 
     fun secureLog(logText: String) {
         try {
-            val newLog = ShoutLog(text = logText)
-            context.shoutLogsDb.insertOrUpdate(newLog)
+            coroutineScope.launch(Dispatchers.IO) {
+                val newLog = ShoutLog(text = logText)
+                context.shoutLogsDb.insertOrUpdate(newLog)
+            }
         }
         catch(e: Exception) {
             throw e
@@ -48,7 +53,8 @@ class LoggingUtils(val context: Context) {
 
         try {
             context.shoutLogsDb.getAll().map {
-                outboundLogText.append("$it\n")
+                val ts = Timestamp.getHumanReadable(it.createdAt)
+                outboundLogText.append("$ts\t${it.text}\n")
             }
         } catch (_: FileNotFoundException) {
             outboundLogText.append("No local logs found.").append(newLine)

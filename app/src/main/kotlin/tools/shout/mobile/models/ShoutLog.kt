@@ -11,7 +11,7 @@ data class ShoutLog(
     val id: Long = 0,
 
     @ColumnInfo(name = "created_at")
-    val createdAt: Int = Timestamp.inSeconds(),
+    val createdAt: Long = Timestamp.inMs(),
 
     @ColumnInfo(name = "text")
     val text: String
