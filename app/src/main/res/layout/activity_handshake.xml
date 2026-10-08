@@ -70,6 +70,8 @@
                 android:padding="24dp"
                 android:visibility="gone"
                 app:indicatorSize="64dp"
+                app:indicatorColor="@color/ok_thanks_primary"
+                app:trackColor="@color/ok_thanks_secondary"
                 app:trackThickness="6dp" />
 
             <TextView

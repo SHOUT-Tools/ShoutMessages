@@ -50,9 +50,7 @@ data class ShoutSession (
         INVITEE_NEEDS_TO_ACCEPT_INVITE,
 
         INVITER_WAITING_FOR_ACCEPTANCE,
-        INVITER_WAITING_FOR_ACCEPTANCE_STALE,
         INVITEE_WAITING_FOR_PUBLIC_KEY,
-        INVITEE_WAITING_FOR_PUBLIC_KEY_STALE,
         INVITER_NEEDS_TO_SEND_PUBLIC_KEY,
 
         NEEDS_VERIFICATION,
@@ -77,11 +75,7 @@ data class ShoutSession (
             return SessionState.INVITER_NEEDS_TO_SEND_INVITE
         }
         if (!remoteUserHasSentPublicKey) {
-            return if (shouldBeConsideredStale()) {
-                SessionState.INVITER_WAITING_FOR_ACCEPTANCE_STALE
-            } else {
-                SessionState.INVITER_WAITING_FOR_ACCEPTANCE
-            }
+            return SessionState.INVITER_WAITING_FOR_ACCEPTANCE
         }
         if (!localUserHasSentPublicKey) {
             return SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY
@@ -94,11 +88,7 @@ data class ShoutSession (
             return SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE
         }
         if (!remoteUserHasSentPublicKey) {
-            return if (shouldBeConsideredStale()) {
-                SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY_STALE
-            } else {
-                SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY
-            }
+            SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY
         }
         return getVerificationState()
     }

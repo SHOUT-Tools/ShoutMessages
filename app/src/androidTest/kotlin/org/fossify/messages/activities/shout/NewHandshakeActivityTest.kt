@@ -14,6 +14,7 @@ import org.fossify.messages.helpers.THREAD_TITLE
 import android.content.Intent.EXTRA_PHONE_NUMBER
 import tools.shout.mobile.Constants.EXTRA_IS_INVITING_PARTY
 import tools.shout.mobile.Constants.EXTRA_SESSION_ID
+import org.hamcrest.Matchers.not
 import tools.shout.mobile.handshake.ShoutKeystore
 import tools.shout.mobile.models.ShoutSession
 import tools.shout.mobile.utils.encryption.EncryptableCurve25519PrivateKey
@@ -127,10 +128,7 @@ class NewHandshakeActivityTest {
         ActivityScenario.launch<NewHandshakeActivity>(intent).use {
             onView(withId(R.id.text_view_headline)).check(matches(withText("Processing...")))
             onView(withId(R.id.text_view_blurb)).check(matches(withText("You've started a secure chat with $contactName. Waiting for them to accept the invite.")))
-            onView(withId(R.id.primary_button)).check(matches(isDisplayed()))
-            onView(withId(R.id.primary_button)).check(matches(withText("Resend Invite")))
-            onView(withId(R.id.secondary_button)).check(matches(isDisplayed()))
-            onView(withId(R.id.secondary_button)).check(matches(withText("Delete session")))
+            onView(withId(R.id.primary_button)).check(matches(not(isDisplayed())))
         }
     }
 

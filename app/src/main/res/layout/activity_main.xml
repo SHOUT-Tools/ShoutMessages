@@ -88,6 +88,7 @@
                         android:id="@+id/conversations_fastscroller"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:overScrollMode="never"
                         >
 
                         <org.fossify.commons.views.MyRecyclerView
@@ -149,7 +150,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:clipToPadding="false"
-                android:overScrollMode="never"
                 android:scrollbars="vertical"
                 app:layoutManager="org.fossify.commons.views.MyLinearLayoutManager" />
 

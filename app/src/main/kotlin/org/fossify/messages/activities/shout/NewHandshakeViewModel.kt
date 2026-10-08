@@ -62,9 +62,6 @@ data class HandshakeUiState (
     val isRetryState: Boolean = false
 )
 
-const val STALE_INVITE_SECONDS = 300
-const val STALE_ACCEPTANCE_SECONDS = 120
-
 class NewHandshakeViewModel: ViewModel() {
     init {
         viewModelScope.launch(Dispatchers.IO) {
@@ -140,7 +137,9 @@ class NewHandshakeViewModel: ViewModel() {
     }
 
     val buttonResendInviteAction: HandshakeButtonAction = { context: Context ->
-        resetSession()
+        viewModelScope.launch(Dispatchers.IO) {
+            sendInvitation()
+        }
     }
 
     val buttonDeleteAction: HandshakeButtonAction = { context: Context ->
@@ -167,16 +166,6 @@ class NewHandshakeViewModel: ViewModel() {
     private fun onClickMismatch() {
         updateSessionAsHavingFailedVerification()
     }
-
-    val appropriateTimeDelay: Long
-        get() {
-            val seconds = if (isInvitingParty!!) {
-                STALE_INVITE_SECONDS
-            } else {
-                STALE_ACCEPTANCE_SECONDS
-            }
-            return (seconds * 1000).toLong()
-        }
 
     private var staleCheckerJob: Job? = null
 
@@ -228,10 +217,8 @@ class NewHandshakeViewModel: ViewModel() {
                 calculateVerificationCode(session)
             }
 
-            val isRetry = it == ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE_STALE ||
-                          it == ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY_STALE ||
-                          it == ShoutSession.SessionState.FAILED_VERIFICATION ||
-                          session.isStale
+            // TODO: Deprecate
+            val isRetry = it == ShoutSession.SessionState.FAILED_VERIFICATION
 
             return HandshakeUiState(
                 headline = getHeadlineForState(it),
@@ -270,16 +257,13 @@ class NewHandshakeViewModel: ViewModel() {
     val HEADLINE_STALE_WAITING_FOR_ACCEPTANCE = "Try again to invite?"
     val HEADLINE_STALE_WAITING_FOR_PUBLIC_KEY = "Try again to accept?"
 
-    val BLURB_STALE_WAITING_FOR_ACCEPTANCE = "You invited them, but no response yet. You can retry or keep waiting."
-    val BLURB_STALE_WAITING_FOR_PUBLIC_KEY = "You accepted, but nothing seemed to happen. You can retry or keep waiting."
-
     val BLURB_CONFIRM_HAS_SHOUT get() = "To be able to start a new chat with $name, make sure they have Shout Messages installed on their device."
     val BLURB_ACCEPT_INVITE get() = "$name has invited you to a secure chat.\nAccept the invite to get started."
     val BLURB_INVITER_WAITING get() = "You've started a secure chat with $name. Waiting for $name to accept the invite."
 
     val BLURB_PROCESSING_INVITER get() = "$name accepted your invite. This won't take long..."
     val BLURB_PROCESSING_INVITEE get() = "You've accepted $name's invite. This won't take long..."
-    val BLURB_VERIFY get() = "Check to see if the $verificationCodeDescription matches the code shown to $name. Ask in-person or in a separate channel so that you know you're connecting with the person you intend to talk to."
+    val BLURB_VERIFY get() = "Check to see if the $verificationCodeDescription match the code shown to $name. Ask in-person or in a separate channel so that you know you're connecting with the person you intend to talk to."
 
     val BLURB_LOADING = ""
     val BLURB_FAILED_VERIFICATION get() = "The person you want to connect with did not verify matching $verificationCodeDescription with you. If you believe this was done by mistake, send a new invite to start again."
@@ -404,8 +388,6 @@ class NewHandshakeViewModel: ViewModel() {
             ShoutSession.SessionState.NEEDS_VERIFICATION -> HEADLINE_VERIFY
             ShoutSession.SessionState.VERIFIED -> HEADLINE_VERIFY
             ShoutSession.SessionState.FAILED_VERIFICATION -> HEADLINE_FAILED_VERIFICATION
-            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE_STALE -> HEADLINE_STALE_WAITING_FOR_ACCEPTANCE
-            ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY_STALE -> HEADLINE_STALE_WAITING_FOR_PUBLIC_KEY
         }
     }
 
@@ -419,29 +401,25 @@ class NewHandshakeViewModel: ViewModel() {
             ShoutSession.SessionState.NEEDS_VERIFICATION -> BLURB_VERIFY
             ShoutSession.SessionState.VERIFIED -> BLURB_VERIFY
             ShoutSession.SessionState.FAILED_VERIFICATION -> BLURB_FAILED_VERIFICATION
-            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE_STALE -> BLURB_STALE_WAITING_FOR_ACCEPTANCE
-            ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY_STALE -> BLURB_STALE_WAITING_FOR_PUBLIC_KEY
         }
     }
 
     private fun getProgressForState(state: ShoutSession.SessionState): Int {
-        val numSteps:Int = when(state) {
+        val numStepsAchieved:Int = when(state) {
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> 0
             ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> 0
             ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> 1
-            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE_STALE -> 1
             ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY -> 1
-            ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY_STALE -> 1
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY -> 2
             ShoutSession.SessionState.NEEDS_VERIFICATION -> 3
             ShoutSession.SessionState.VERIFIED -> 4
             ShoutSession.SessionState.FAILED_VERIFICATION -> 0
         }
-        return getProgressPercentage(numSteps)
+        return getProgressPercentage(numStepsAchieved)
     }
 
     fun getProgressPercentage(numSteps: Int): Int {
-        val maxSteps = 4.0
+        val maxSteps = 5.0
         val steps = numSteps.toFloat()
         val fraction = steps / maxSteps
         val percentageNumber = fraction * 100
@@ -453,9 +431,7 @@ class NewHandshakeViewModel: ViewModel() {
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> true
             ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> true
             ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> true
-            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE_STALE -> true
             ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY -> false
-            ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY_STALE -> true
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY -> false
             ShoutSession.SessionState.NEEDS_VERIFICATION -> true
             ShoutSession.SessionState.VERIFIED -> false
@@ -493,9 +469,7 @@ class NewHandshakeViewModel: ViewModel() {
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> buttonInvitationAction
             ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> buttonAcceptingAction
             ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> buttonResendInviteAction
-            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE_STALE -> buttonInvitationAction
             ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY -> null
-            ShoutSession.SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY_STALE -> buttonAcceptingAction
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY -> null
             ShoutSession.SessionState.NEEDS_VERIFICATION -> buttonConfirmingCodesDoMatch
             ShoutSession.SessionState.FAILED_VERIFICATION -> buttonResendInviteAction
@@ -529,7 +503,7 @@ class NewHandshakeViewModel: ViewModel() {
         return when(state) {
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> "No, share link"
             ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> "Ignore"
-            ShoutSession.SessionState.NEEDS_VERIFICATION -> "They don't match"
+            ShoutSession.SessionState.NEEDS_VERIFICATION -> "${verificationCodeDescription.capitalize()} Don't Match"
             ShoutSession.SessionState.FAILED_VERIFICATION -> "Delete session"
             else -> "Back"
         }
