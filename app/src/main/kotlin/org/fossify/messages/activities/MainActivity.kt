@@ -56,7 +56,6 @@ import org.fossify.commons.helpers.LICENSE_INDICATOR_FAST_SCROLL
 import org.fossify.commons.helpers.LICENSE_SMS_MMS
 import org.fossify.commons.helpers.LOWER_ALPHA
 import org.fossify.commons.helpers.MyContactsContentProvider
-import org.fossify.commons.helpers.NavigationIcon
 import org.fossify.commons.helpers.PERMISSION_READ_CONTACTS
 import org.fossify.commons.helpers.PERMISSION_READ_SMS
 import org.fossify.commons.helpers.PERMISSION_SEND_SMS
@@ -173,12 +172,6 @@ class MainActivity : SimpleActivity() {
         refreshMenuItems()
 
         viewModel.catchUpOnPublicKeys()
-
-        setupToolbar(
-            toolbar = binding.toolbar,
-            toolbarNavigationIcon = NavigationIcon.Arrow,
-            statusBarColor = getProperBackgroundColor()
-        )
 
         initMessenger()
 
