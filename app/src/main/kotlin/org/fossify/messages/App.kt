@@ -1,6 +1,7 @@
 package org.fossify.messages
 
 //import org.bouncycastle.jce.provider.BouncyCastleProvider
+import androidx.appcompat.app.AppCompatDelegate
 import com.google.firebase.analytics.FirebaseAnalytics
 import org.bouncycastle.jce.provider.BouncyCastleProvider
 import org.fossify.commons.FossifyApp
@@ -12,6 +13,7 @@ class App : FossifyApp() {
 
     override fun onCreate() {
         super.onCreate()
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
         FirebaseAnalytics.getInstance(this)
         LoggingUtils(this).secureLog("Shout Messages starts up")
     }
