@@ -200,10 +200,8 @@ class MainActivity : SimpleActivity() {
         val properPrimaryColor = getProperPrimaryColor()
         binding.noConversationsPlaceholder2.setTextColor(properPrimaryColor)
         binding.noConversationsPlaceholder2.underlineText()
-        binding.conversationsFastscroller.updateColors(properPrimaryColor)
 
         binding.conversationsList.overScrollMode = View.OVER_SCROLL_NEVER
-        binding.conversationsFastscroller.overScrollMode = View.OVER_SCROLL_NEVER
 
         binding.conversationsProgressBar.setIndicatorColor(properPrimaryColor)
         binding.conversationsProgressBar.trackColor = properPrimaryColor.adjustAlpha(LOWER_ALPHA)
@@ -495,7 +493,7 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun showOrHidePlaceholder(show: Boolean) {
-        binding.conversationsFastscroller.beGoneIf(show)
+        binding.conversationsList.beGoneIf(show)
         binding.noConversationsPlaceholder.beVisibleIf(show)
         binding.noConversationsPlaceholder.text = getString(R.string.no_conversations_found)
         binding.noConversationsPlaceholder2.beVisibleIf(show)

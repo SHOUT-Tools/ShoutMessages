@@ -84,24 +84,15 @@
                         android:textSize="@dimen/bigger_text_size"
                         android:visibility="gone" />
 
-                    <com.qtalk.recyclerviewfastscroller.RecyclerViewFastScroller
-                        android:id="@+id/conversations_fastscroller"
+                    <org.fossify.commons.views.MyRecyclerView
+                        android:id="@+id/conversations_list"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:clipToPadding="false"
+                        android:layoutAnimation="@anim/layout_animation"
                         android:overScrollMode="never"
-                        >
-
-                        <org.fossify.commons.views.MyRecyclerView
-                            android:id="@+id/conversations_list"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:clipToPadding="false"
-                            android:layoutAnimation="@anim/layout_animation"
-                            android:overScrollMode="never"
-                            android:scrollbars="none"
-                            app:layoutManager="org.fossify.commons.views.MyLinearLayoutManager" />
-
-                    </com.qtalk.recyclerviewfastscroller.RecyclerViewFastScroller>
+                        android:scrollbars="none"
+                        app:layoutManager="org.fossify.commons.views.MyLinearLayoutManager" />
 
                 </LinearLayout>
 
