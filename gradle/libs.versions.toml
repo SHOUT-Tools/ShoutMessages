@@ -64,6 +64,7 @@ app-build-targetSDK = "36"
 app-build-minimumSDK = "28"
 app-build-javaVersion = "VERSION_17"
 app-build-kotlinJVMTarget = "17"
+
 #Helpers
 ez-vcard = "0.11.3"
 shortcut-badger = "1.1.22"

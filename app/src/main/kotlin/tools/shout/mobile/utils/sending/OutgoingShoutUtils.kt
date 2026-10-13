@@ -8,6 +8,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.fossify.messages.databases.MessagesDatabase
 import org.fossify.messages.extensions.chatMessageUtils
 import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.loggingUtils
@@ -19,6 +20,7 @@ import org.fossify.messages.messaging.sendMessageCompat
 import org.fossify.messages.models.Attachment
 import tools.shout.mobile.models.Shout
 import org.fossify.messages.extensions.phoneNumberUtils
+import org.fossify.messages.extensions.ratchetsDb
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutAttachmentsDb
 import org.fossify.messages.extensions.toArrayList
@@ -96,50 +98,56 @@ class OutgoingShoutUtils(val context: Context) {
         messageId: Long? = null,
         shoutSmsCategory: ShoutSMSCategory
     ) {
-        val phoneNumber = addresses.first()
-        val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
-            ?: throw Error("Could not get session for outgoing shout message with phone number ${phoneNumber}.")
+        try {
+            val phoneNumber = addresses.first()
+            val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
+                ?: throw Error("Could not get session for outgoing shout message with phone number ${phoneNumber}.")
 
-        require(session.id != null) { "Session was missing the ID we needed for sending an encrypted message" }
+            require(session.id != null) { "Session was missing the ID we needed for sending an encrypted message" }
 
-        if (text.isNotEmpty()) {
-            val outgoingMessageSequence = transportEncodingUtils.encodeAndEncryptText(
-                text,
-                shoutSmsCategory,
-                phoneNumber,
-            )
+            val ratchetState = context.ratchetsDb.fetch(session.phoneNumber)
+            require(ratchetState != null) { "Tried to send message but encryption system was not set up"}
 
-            for (smsText in outgoingMessageSequence.sendableTexts) {
-                messagingUtils.sendSmsMessage(
-                    text = smsText,
-                    addresses = setOf(phoneNumber),
-                    subId = settings.subscriptionId,
-                    requireDeliveryReport = settings.deliveryReports,
-                    messageId = messageId
+            if (text.isNotEmpty()) {
+                val outgoingMessageSequence = transportEncodingUtils.encodeAndEncryptText(
+                    text,
+                    shoutSmsCategory,
+                    phoneNumber,
+                )
+
+                for (smsText in outgoingMessageSequence.sendableTexts) {
+                    messagingUtils.sendSmsMessage(
+                        text = smsText,
+                        addresses = setOf(phoneNumber),
+                        subId = settings.subscriptionId,
+                        requireDeliveryReport = settings.deliveryReports,
+                        messageId = messageId
+                    )
+                }
+            }
+
+            if (attachments.isNotEmpty()) {
+                queueAttachmentsForSMSChunking(
+                    text,
+                    phoneNumber, attachments, messageId
                 )
             }
+
+            if (text.isNotEmpty()) {
+                insertNewShoutForSentChatMessage(
+                    text = text,
+                    standardizedPhoneNumber = phoneNumber,
+                    session = session,
+                    attachments = null
+                )
+            }
+
+            return
         }
-
-        if (attachments.isNotEmpty()) {
-            queueAttachmentsForSMSChunking(
-                text,
-                phoneNumber, attachments, messageId
-            )
+        catch(e: Exception) {
+            loggingUtils.secureLog(e.message ?: "Something went wrong in OutgoingShoutUtils.")
         }
-
-        if (text.isNotEmpty()) {
-            insertNewShoutForSentChatMessage(
-                text = text,
-                standardizedPhoneNumber = phoneNumber,
-                session = session,
-                attachments = null
-            )
-        }
-
-        return
-
     }
-
 
     suspend fun insertNewShoutForSentChatMessage(text: String, standardizedPhoneNumber: String, session: ShoutSession, attachments: List<Attachment>? = null) {
 

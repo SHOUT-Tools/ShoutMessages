@@ -7,6 +7,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromStream
 import kotlinx.serialization.json.encodeToStream
 import org.fossify.messages.databases.MessagesDatabase
+import org.fossify.messages.extensions.loggingUtils
 import tools.shout.mobile.handshake.ShoutKeystore
 import org.operatorfoundation.aes.Ciphertext
 import org.operatorfoundation.aes.Nonce
@@ -20,6 +21,7 @@ import org.operatorfoundation.ratchet.Ratchet
 import org.operatorfoundation.ratchet.RatchetState
 import org.operatorfoundation.ratchet.RootKey
 import org.operatorfoundation.ratchet.SharedKey
+import tools.shout.mobile.debugging.LoggingUtils
 import java.io.ByteArrayOutputStream
 
 // Prepare outgoing data for AES-GCM output.
@@ -84,6 +86,9 @@ class Ratchets(
     private val context: Context,
     private val address: String,
 ) {
+
+    private val loggingUtils = context.loggingUtils
+
     class ClosableRatchetState(private val data: RatchetState) : AutoCloseable {
 
         fun use(block: (RatchetState) -> Unit) {
@@ -172,6 +177,10 @@ class Ratchets(
     @OptIn(ExperimentalSerializationApi::class)
     private val state get(): ClosableRatchetState? {
         val state = MessagesDatabase.getInstance(context).RatchetsStatesDao().fetch(address)?.state ?: return null
+
+        val stateByteText = state.toString(Charsets.UTF_8)
+        loggingUtils.secureLog("Fetching the ratchet state from the DB we find it serialized as $stateByteText")
+
         var closableRatchetState: ClosableRatchetState? = null
         try {
             val closeableOperatorState = Json.decodeFromStream<CloseableOperatorState>(state.inputStream())
@@ -188,6 +197,7 @@ class Ratchets(
         val entity = MessagesDatabase.getInstance(context).ShoutKeystoreDAO().fetchWithPrivateKey(address)
             ?: throw Exception("No private key found")
         try {
+            loggingUtils.secureLog("Setting up fresh ratchet state")
             val state = Ratchet.newRatchetState(
                 Curve25519KeyPair(
                     publicKey = Curve25519PublicKey(entity.publicKey!!.copyOf()),
@@ -212,6 +222,7 @@ class Ratchets(
     }
 
     fun clear() {
+        loggingUtils.secureLog("Clearing both keystore and ratchet states")
         ShoutKeystore.clear(context, address)
         RatchetsStates.clear(context, address)
     }
@@ -242,7 +253,7 @@ class Ratchets(
     }
 
     fun forSending(msg: PlaintextMessage) : ByteArray? {
-        val closeableState = state ?: throw Exception("States not found for ratcheting")
+        val closeableState = state ?: throw IllegalStateException("States not found for ratcheting")
         var ciphertext: ByteArray? = null
         closeableState.use { state ->
             val result = Ratchet.ratchetForSend(state)
