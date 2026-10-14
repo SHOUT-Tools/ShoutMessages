@@ -201,7 +201,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
     // Begin verification code
 
-    fun getVerificationCode(session: ShoutSession, isInviter: Boolean): OOBVerificationCode {
+    suspend fun getVerificationCode(session: ShoutSession, isInviter: Boolean): OOBVerificationCode {
         require(session.id != null) { "We need a session ID to work with"}
         val localPublicKey = securePrefs.getLongtermLocalPublicKeyForConvo(session.id)
         val remotePublicKey = securePrefs.getLongtermRemotePublicKeyForConvo(session.id)
@@ -230,7 +230,6 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
         else {
             return OOBImpl.getVerificationCodeAsDecimals(oobCalculation, context)
         }
-
     }
 
     fun isShoutHandshake(rawSmsText: String): Boolean {

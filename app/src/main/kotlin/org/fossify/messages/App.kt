@@ -5,6 +5,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import com.google.firebase.analytics.FirebaseAnalytics
 import org.bouncycastle.jce.provider.BouncyCastleProvider
 import org.fossify.commons.FossifyApp
+import org.fossify.messages.extensions.emojiUtils
 import tools.shout.mobile.debugging.LoggingUtils
 import java.security.Security
 
@@ -15,6 +16,7 @@ class App : FossifyApp() {
         super.onCreate()
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
         FirebaseAnalytics.getInstance(this)
+        emojiUtils.ensureEmojisAreReady()
         LoggingUtils(this).secureLog("Shout Messages starts up")
     }
 }

@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import net.fellbaum.jemoji.EmojiManager
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
@@ -63,14 +62,6 @@ data class HandshakeUiState (
 )
 
 class NewHandshakeViewModel: ViewModel() {
-    init {
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                preheatEmojiManager()
-            } catch (_: Exception) {}
-        }
-    }
-
     private var _uiState: MutableStateFlow<HandshakeUiState> = MutableStateFlow(getLoadingUIState())
     val uiState: StateFlow<HandshakeUiState> = _uiState.asStateFlow()
 
@@ -598,8 +589,5 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-    private fun preheatEmojiManager() {
-        EmojiManager.getEmoji("😀")
-    }
 
 }

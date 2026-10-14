@@ -10,6 +10,7 @@ import org.fossify.messages.helpers.Converters
 import org.fossify.messages.interfaces.AttachmentsDao
 import org.fossify.messages.interfaces.ConversationsDao
 import org.fossify.messages.interfaces.DraftsDao
+import org.fossify.messages.interfaces.EmojiDao
 import org.fossify.messages.interfaces.MessageAttachmentsDao
 import org.fossify.messages.interfaces.MessagesDao
 import org.fossify.messages.interfaces.ShoutAttachmentsDao
@@ -29,6 +30,7 @@ import tools.shout.mobile.models.Shout
 import tools.shout.mobile.encryption.KeystoreHelpers.getDatabasePassword
 import tools.shout.mobile.handshake.ShoutKeystore
 import tools.shout.mobile.handshake.ShoutKeystoreDAO
+import tools.shout.mobile.models.Emoji
 import tools.shout.mobile.models.Secret
 import tools.shout.mobile.models.ShoutAttachment
 import tools.shout.mobile.models.ShoutLog
@@ -58,8 +60,9 @@ import tools.shout.mobile.utils.encryption.DataProtectionUtils
         ShoutKeystore::class,
         ShoutLog::class,
         RatchetsStates::class,
+        Emoji::class
     ],
-    version = 11
+    version = 12
 )
 @TypeConverters(Converters::class, DataProtectionUtils::class)
 
@@ -92,6 +95,7 @@ abstract class MessagesDatabase : RoomDatabase() {
     abstract fun ShoutKeystoreDAO(): ShoutKeystoreDAO
     abstract fun RatchetsStatesDao(): RatchetsStatesDao
     abstract fun ShoutLogsDao(): ShoutLogsDao
+    abstract fun EmojiDao(): EmojiDao
 
     companion object {
         private var db: MessagesDatabase? = null

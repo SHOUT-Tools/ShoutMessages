@@ -177,6 +177,7 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.androidx.core)
+    testImplementation(libs.mockkLib)
     androidTestCompileOnly(libs.mockito.core)
 
     androidTestImplementation(libs.androidx.runner)
@@ -207,7 +208,5 @@ dependencies {
     androidTestImplementation("androidx.test.espresso:espresso-intents:3.5.1")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.10.0")
 
-    // Emojis
-    implementation(libs.emojidict)
 }
 

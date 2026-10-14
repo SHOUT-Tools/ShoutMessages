@@ -2,6 +2,7 @@ package org.fossify.messages.extensions
 
 import android.Manifest
 import tools.shout.mobile.utils.encryption.KeyAgreementUtils
+import tools.shout.mobile.utils.emoji.EmojiUtils
 import android.annotation.SuppressLint
 import android.app.Application
 import android.content.ContentResolver
@@ -77,6 +78,7 @@ import org.fossify.messages.helpers.generateRandomId
 import org.fossify.messages.interfaces.AttachmentsDao
 import org.fossify.messages.interfaces.ConversationsDao
 import org.fossify.messages.interfaces.DraftsDao
+import org.fossify.messages.interfaces.EmojiDao
 import org.fossify.messages.interfaces.MessageAttachmentsDao
 import org.fossify.messages.interfaces.MessagesDao
 import org.fossify.messages.interfaces.ShoutAttachmentsDao
@@ -133,6 +135,9 @@ fun Context.getMessagesDB() = MessagesDatabase.getInstance(this)
 
 val Context.conversationsDB: ConversationsDao
     get() = getMessagesDB().ConversationsDao()
+
+val Context.emojiDB: EmojiDao
+    get() = getMessagesDB().EmojiDao()
 
 val Context.sessionsDb: ShoutSessionsDao
     get() = getMessagesDB().ShoutSessionsDao()
@@ -242,6 +247,9 @@ val Context.outgoingSmsQueueUtils
 
 val Context.keyAgreementUtils
     get() = KeyAgreementUtils(this)
+
+val Context.emojiUtils
+    get() = EmojiUtils(this)
 
 val Context.encryptionUtils
     get() = EncryptionUtils(this)

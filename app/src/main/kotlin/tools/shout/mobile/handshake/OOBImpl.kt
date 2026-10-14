@@ -1,11 +1,13 @@
 package tools.shout.mobile.handshake
 
 import android.content.Context
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.fossify.messages.extensions.emojiDB
 import tools.shout.mobile.extensions.bytesToDecimal
 import tools.shout.mobile.extensions.hash256
 import tools.shout.mobile.extensions.secureCopy
 import org.operatorfoundation.madh.Curve25519PublicKey
-import net.fellbaum.jemoji.EmojiManager;
 
 object OOBImpl {
     fun getOobCalculation(
@@ -81,16 +83,16 @@ object OOBImpl {
         return byteToEmoji[b.toInt() and 0xFF]
     }
 
-    private fun labelForEmoji(s: String): String? {
-        val emoji = EmojiManager.getEmoji(s)
-        if (emoji.isPresent) {
-            val e = emoji.get()
-            return e.description.capitalize() // TODO: Localize
+    private suspend fun getLabelForEmoji(emoji: String, context: Context): String? {
+        var label: String? = null
+
+        withContext(Dispatchers.IO) {
+            label = context.emojiDB.getLabel(emoji)
         }
-        return null
+        return label
     }
 
-    fun getVerificationCodeAsEmoji(hash : ByteArray, context: Context) : OOBVerificationCode {
+    suspend fun getVerificationCodeAsEmoji(hash : ByteArray, context: Context) : OOBVerificationCode {
         val input = context.secureCopy(hash, 3)
 
         return input.run {
@@ -101,7 +103,7 @@ object OOBImpl {
                 val emoji = emojiFromByte(byte)
                 emojis += emoji
                 emojiList.add(emoji)
-                val label = labelForEmoji(emoji)
+                val label = getLabelForEmoji(emoji, context)
                 labels.add(label ?: "?")
             }
             OOBVerificationCode(OOBEnum.EMOJI, emojis, labels, emojiList)

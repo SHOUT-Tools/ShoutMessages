@@ -90,6 +90,7 @@ androidx-runner = { module = "androidx.test:runner", version.ref = "androidx-run
 bcprov-jdk18on = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bcprovJdk18on" }
 operator-ecdh = { module = "com.github.OperatorFoundation:MADHAndroid", version.ref = "madhandroid" }
 mockito-core = { module = "org.mockito:mockito-core", version.ref = "mockito-core" }
+mockkLib = { module = "io.mockk:mockk", version.ref = "mockk" }
 
 #Emoji
 emojidict = { module = "net.fellbaum:jemoji", version.ref = "emojidict" }
