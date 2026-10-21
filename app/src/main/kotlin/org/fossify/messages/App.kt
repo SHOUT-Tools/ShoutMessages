@@ -16,7 +16,7 @@ class App : FossifyApp() {
         super.onCreate()
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
         FirebaseAnalytics.getInstance(this)
-        emojiUtils.ensureEmojisAreReady()
+        emojiUtils.load()
         LoggingUtils(this).secureLog("Shout Messages starts up")
     }
 }

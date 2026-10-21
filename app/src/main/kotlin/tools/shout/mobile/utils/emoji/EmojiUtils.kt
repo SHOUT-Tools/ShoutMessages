@@ -23,7 +23,7 @@ class EmojiUtils(private val context: Context) {
         val description: String? = null
     )
 
-    fun loadEmojis() {
+    fun load() {
         coroutineScope.launch {
             if (emojiDb.getRowCount() > 0) {
                 return@launch

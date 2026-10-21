@@ -83,13 +83,8 @@ object OOBImpl {
         return byteToEmoji[b.toInt() and 0xFF]
     }
 
-    private suspend fun getLabelForEmoji(emoji: String, context: Context): String? {
-        var label: String? = null
-
-        withContext(Dispatchers.IO) {
-            label = context.emojiDB.getLabel(emoji)
-        }
-        return label
+    private fun getLabelForEmoji(emoji: String, context: Context): String {
+        return context.emojiDB.getLabel(emoji)
     }
 
     suspend fun getVerificationCodeAsEmoji(hash : ByteArray, context: Context) : OOBVerificationCode {
