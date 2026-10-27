@@ -129,8 +129,6 @@ class NewHandshakeActivity : SimpleActivity() {
         }
     }
 
-
-
     override fun onStart() {
         super.onStart()
         EventBus.getDefault().register(this)
@@ -358,7 +356,14 @@ class NewHandshakeActivity : SimpleActivity() {
     private fun setupBackButton() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                finish()
+                if (viewModel.uiState.value.hasCommitedToHandshake) {
+                    finish()
+                }
+                else {
+                    viewModel.deleteSession {
+                        finish()
+                    }
+                }
             }
         })
     }
@@ -408,10 +413,6 @@ class NewHandshakeActivity : SimpleActivity() {
         binding.emojiVerificationLayout.root.visibility = View.GONE
         binding.textViewVerificationCode.visibility = View.VISIBLE
         binding.textViewVerificationCode.text = code.secretCode
-    }
-
-    fun back() {
-        finish()
     }
 
     private fun showInviteDialog(contact: SimpleContact) {

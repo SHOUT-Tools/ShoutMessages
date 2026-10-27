@@ -52,6 +52,7 @@ data class HandshakeUiState (
     val secondaryButtonLabel: String? = null,
     val hasLesserButtonEmphasis: Boolean = false,
     val isSending: Boolean = false,
+    val hasCommitedToHandshake: Boolean = false,
     val hasFinished: Boolean = false,
     val isVerifying: Boolean = false,
     val shouldShowProgress: Boolean = false,
@@ -118,7 +119,7 @@ class NewHandshakeViewModel: ViewModel() {
     val buttonConfirmingCodesDoMatch: HandshakeButtonAction = { context: Context ->
         onClickTheyMatch(context)
     }
-    
+
     val buttonMismatchAction: HandshakeButtonAction = { context: Context ->
         onClickMismatch()
     }
@@ -216,6 +217,7 @@ class NewHandshakeViewModel: ViewModel() {
                 verificationCodeIsVisible = getVerificationCodeVisibilityForState(it),
                 hasLesserButtonEmphasis = getHasLesserButtonEmphasisForState(it),
                 isSending = false,
+                hasCommitedToHandshake = getHasCommittedToHandshake(it),
                 hasFinished = session.isVerified,
                 shouldShowProgress = getProgressWheelState(it),
                 isVerifying = (session.isVerifying),
@@ -275,7 +277,6 @@ class NewHandshakeViewModel: ViewModel() {
         if (!context.config.useEmojiVerification) {
             verificationCodeDescription = "numbers"
         }
-
 
         observeSession(sessionId)
     }
@@ -434,6 +435,13 @@ class NewHandshakeViewModel: ViewModel() {
             ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> true
             ShoutSession.SessionState.FAILED_VERIFICATION -> true
             else -> false
+        }
+    }
+
+    private fun getHasCommittedToHandshake(state: ShoutSession.SessionState): Boolean {
+        return when(state) {
+            ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> false
+            else -> true
         }
     }
 
