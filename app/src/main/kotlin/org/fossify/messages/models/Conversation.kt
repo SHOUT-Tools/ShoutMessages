@@ -19,6 +19,7 @@ data class Conversation(
     @ColumnInfo(name = "phone_number") var phoneNumber: String,
     @ColumnInfo(name = "is_scheduled") var isScheduled: Boolean = false,
     @ColumnInfo(name = "uses_custom_title") var usesCustomTitle: Boolean = false,
+    @ColumnInfo("thumbnails_visible") var isShowingThumbnails: Boolean = true,
     @ColumnInfo(name = "archived") var isArchived: Boolean = false,
     var isSecureInstance: Boolean = false,
     var unreadCount: Int = 0

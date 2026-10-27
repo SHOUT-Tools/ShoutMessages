@@ -373,6 +373,7 @@ class ThreadActivity : SimpleActivity() {
                 conversation = newConv
                 runOnUiThread {
                     setupThreadTitle()
+                    binding.threadMessagesList.adapter?.notifyDataSetChanged()
                 }
             }
 
@@ -731,7 +732,8 @@ class ThreadActivity : SimpleActivity() {
                     viewModel.cancelSendingJob(id)
                 },
                 mainChatPartnerName = mainPartnerName,
-                mainChatPartnerPhotoUri = participants.firstOrNull()?.photoUri
+                mainChatPartnerPhotoUri = participants.firstOrNull()?.photoUri,
+                isShowingThumbnails = { conversation?.isShowingThumbnails ?: true }
             )
 
             binding.threadMessagesList.adapter = currAdapter

@@ -70,7 +70,8 @@ class ThreadAdapter(
     val deleteMessages: (messages: List<Message>, toRecycleBin: Boolean, fromRecycleBin: Boolean) -> Unit,
     val cancelSendingJob: (Long) -> Unit,
     val mainChatPartnerName: String? = null,
-    val mainChatPartnerPhotoUri: String? = null
+    val mainChatPartnerPhotoUri: String? = null,
+    val isShowingThumbnails: () -> Boolean = { true }
     ) : MyRecyclerViewListAdapter<ThreadItem>(activity, recyclerView, ThreadItemDiffCallback(), itemClick) {
     private var fontSize = activity.getTextSize()
 
@@ -582,7 +583,7 @@ class ThreadAdapter(
     }
 
     private fun getShouldShowThumbnail(message: Message): Boolean {
-        return false
+        return !isShowingThumbnails()
     }
 
     private fun setupVCardView(holder: ViewHolder, parent: LinearLayout, message: Message, attachment: Attachment) {

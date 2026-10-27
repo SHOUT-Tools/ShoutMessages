@@ -40,7 +40,7 @@ data class ShoutSession (
     @ColumnInfo("snippet") var snippet: String? = "Secure chat",
     @ColumnInfo("is_verified") var isVerified: Boolean = false,
     @ColumnInfo("failed_verification") var failedVerification: Boolean = false,
-    @ColumnInfo("is_stale") var isStale: Boolean = false
+    @ColumnInfo("is_stale") var isStale: Boolean = false,
 
     ) {
 

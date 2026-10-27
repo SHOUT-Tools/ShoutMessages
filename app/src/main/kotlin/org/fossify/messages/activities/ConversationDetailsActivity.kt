@@ -86,9 +86,10 @@ class ConversationDetailsActivity : SimpleActivity() {
         }
 
         lifecycleScope.launch {
-            viewModel.showThumbnails.collect { show ->
-                binding.switchThumbnails.isChecked = show
+            viewModel.showThumbnails.collect { shouldShow ->
+                binding.switchThumbnails.isChecked = shouldShow
                 updateThumbnailsAdapter()
+                updateThumbnailSettingInDB(shouldShow)
             }
         }
 
@@ -133,6 +134,10 @@ class ConversationDetailsActivity : SimpleActivity() {
             binding.mediaSwitchHolder.beGone()
             binding.thumbnailsRecyclerview.beGone()
         }
+    }
+
+    private fun updateThumbnailSettingInDB(isShowingThumbnails: Boolean) {
+        viewModel.updateThumbnailSettingForConversation(isShowingThumbnails)
     }
 
     override fun onResume() {

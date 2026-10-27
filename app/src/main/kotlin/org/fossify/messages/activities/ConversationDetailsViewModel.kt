@@ -48,7 +48,6 @@ class ConversationDetailsViewModel : ViewModel() {
         conversationsDb = context.conversationsDB
         messagesDb = context.messagesDb
         shoutAttachmentsDb = context.shoutAttachmentsDb
-        _showThumbnails.value = context.config.showThumbnails
 
         if (isSecure) {
             watchShoutsForAttachments(threadId)
@@ -57,6 +56,7 @@ class ConversationDetailsViewModel : ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             val conv = conversationsDb?.getConversationWithThreadId(threadId)
             _conversation.value = conv
+            _showThumbnails.value = conv?.isShowingThumbnails ?: context.config.showThumbnails
 
             val members = if (conv != null && conv.isScheduled) {
                 val message = messagesDb?.getThreadMessages(conv.threadId)?.firstOrNull()
@@ -93,7 +93,13 @@ class ConversationDetailsViewModel : ViewModel() {
         _showThumbnails.value = show
     }
 
-    fun updateConversation(newConv: Conversation) {
-        _conversation.value = newConv
+    fun updateThumbnailSettingForConversation(thumbnailsShouldShow: Boolean) {
+        viewModelScope.launch {
+            _conversation.value?.copy(
+                isShowingThumbnails = thumbnailsShouldShow
+            )?.also {
+                conversationsDb?.insertOrUpdate(it)
+            }
+        }
     }
 }
