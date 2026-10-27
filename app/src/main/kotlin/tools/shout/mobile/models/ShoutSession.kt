@@ -33,7 +33,6 @@ data class ShoutSession (
 
     @ColumnInfo(name="phone_number") var phoneNumber: String,
     @ColumnInfo(name="sender_name") var senderName: String,
-    @ColumnInfo(name="local_user_has_confirmed_partner_has_shout") var localUserHasConfirmedPartnerNeedsShout: Boolean = false,
     @ColumnInfo(name="local_user_sent_invitation") var localUserHasSentInvitation: Boolean = false,
     @ColumnInfo(name="local_user_sent_public_key") var localUserHasSentPublicKey: Boolean = false,
     @ColumnInfo(name="remote_user_sent_public_key") var remoteUserHasSentPublicKey: Boolean = false,
@@ -151,10 +150,10 @@ data class ShoutSession (
             return "The codes don't match."
         }
 
-        if (!localUserHasConfirmedPartnerNeedsShout) {
-            return "Waiting for you to confirm your partner has Shout Messages."
-        }
-
+//        if (!localUserHasConfirmedPartnerNeedsShout) {
+//            return "Waiting for you to confirm your partner has Shout Messages."
+//        }
+//
         if (!localUserHasSentInvitation) {
             return "Waiting for you to send an invitation to a secure chat."
         }

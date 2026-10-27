@@ -118,11 +118,7 @@ class NewHandshakeViewModel: ViewModel() {
     val buttonConfirmingCodesDoMatch: HandshakeButtonAction = { context: Context ->
         onClickTheyMatch(context)
     }
-
-    val buttonConfirmHasShout: HandshakeButtonAction = { context: Context ->
-        updateSessionAsHasShout()
-    }
-
+    
     val buttonMismatchAction: HandshakeButtonAction = { context: Context ->
         onClickMismatch()
     }
@@ -133,7 +129,7 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-    val buttonDeleteAction: HandshakeButtonAction = { context: Context ->
+    val buttonCancelAction: HandshakeButtonAction = { context: Context ->
         deleteSession {
             emitCloseScreenEvent()
         }
@@ -141,10 +137,6 @@ class NewHandshakeViewModel: ViewModel() {
 
     val buttonShareLinkAction: HandshakeButtonAction = { context: Context ->
         emitShareLinkEvent()
-    }
-
-    val buttonBackAction: HandshakeButtonAction = { context: Context ->
-        emitCloseScreenEvent()
     }
 
     private fun onClickTheyMatch(context: Context) {
@@ -346,16 +338,6 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-    fun updateSessionAsHasShout() {
-        viewModelScope.launch {
-            withContext(Dispatchers.IO) {
-                sessionId?.also {
-                    sessionUtils!!.updateSessionAsHasShout(it)
-                }
-            }
-        }
-    }
-
     // Begin: Verification
 
     fun calculateVerificationCode(session: ShoutSession) {
@@ -472,10 +454,10 @@ class NewHandshakeViewModel: ViewModel() {
         return when(state) {
             ShoutSession.SessionState.NEEDS_VERIFICATION -> buttonMismatchAction
             ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> buttonShareLinkAction
-            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> buttonDeleteAction
-            ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> buttonDeleteAction
-            ShoutSession.SessionState.FAILED_VERIFICATION -> buttonDeleteAction
-            else -> buttonBackAction
+            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> buttonCancelAction
+            ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> buttonCancelAction
+            ShoutSession.SessionState.FAILED_VERIFICATION -> buttonCancelAction
+            else -> buttonCancelAction
         }
     }
 
@@ -496,7 +478,7 @@ class NewHandshakeViewModel: ViewModel() {
             ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> "Ignore"
             ShoutSession.SessionState.NEEDS_VERIFICATION -> "${verificationCodeDescription.capitalize()} Don't Match"
             ShoutSession.SessionState.FAILED_VERIFICATION -> "Delete session"
-            else -> "Back"
+            else -> "Cancel"
         }
     }
 

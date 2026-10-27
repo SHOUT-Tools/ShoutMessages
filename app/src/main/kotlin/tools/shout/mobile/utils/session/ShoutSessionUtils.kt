@@ -77,13 +77,6 @@ class ShoutSessionUtils(val context: Context) {
         sessionsDb.update(latest)
     }
 
-    fun updateSessionAsHasShout(sessionId: ShoutSessionId) {
-        val latest = sessionsDb.getShoutSession(sessionId) ?: throw Error("Could not retrieve session to confirm")
-        sessionsDb.update(latest.copy(
-            localUserHasConfirmedPartnerNeedsShout = true
-        ))
-    }
-
     suspend fun updateSessionAsFailedVerification(sessionId: ShoutSessionId) {
         val latest = sessionsDb.getShoutSession(sessionId) ?: throw Error("Could not retrieve session to verify")
         latest.failedVerification = true
