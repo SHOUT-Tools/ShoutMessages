@@ -562,6 +562,7 @@ fun Context.getConversations(
 
             val names = getThreadContactNames(phoneNumbers, privateContacts)
             val title = TextUtils.join(", ", names.toTypedArray())
+            val contactName = title
             val photoUri =
                 if (phoneNumbers.size == 1) simpleContactHelper.getPhotoUriFromPhoneNumber(
                     phoneNumbers.first()
@@ -576,6 +577,7 @@ fun Context.getConversations(
                 date = date.toInt(),
                 isRead = read,
                 title = title,
+                contactName = contactName,
                 photoUri = photoUri,
                 isGroupConversation = isGroupConversation,
                 phoneNumber = phoneNumbers.first(),
@@ -1448,11 +1450,18 @@ fun Context.insertOrUpdateConversation(
     cachedConv: Conversation? = conversationsDB.getConversationWithThreadId(conversation.threadId),
 ) {
     var updatedConv = conversation
-    if (cachedConv != null && cachedConv.usesCustomTitle) {
-        updatedConv = updatedConv.copy(
-            title = cachedConv.title,
-            usesCustomTitle = true
-        )
+    if (cachedConv != null) {
+        if (cachedConv.usesCustomTitle) {
+            updatedConv = updatedConv.copy(
+                title = cachedConv.title,
+                usesCustomTitle = true
+            )
+        }
+        if (cachedConv.contactName.isNotEmpty()) {
+            updatedConv = updatedConv.copy(
+                contactName = cachedConv.contactName
+            )
+        }
     }
     conversationsDB.insertOrUpdate(updatedConv)
 }
@@ -1489,12 +1498,19 @@ fun Context.createTemporaryThread(
         message.participants.getThreadTitle()
     }
 
+    val contactName = if (cachedConv != null && cachedConv.contactName.isNotEmpty()) {
+        cachedConv.contactName
+    } else {
+        message.participants.getThreadTitle()
+    }
+
     val conversation = Conversation(
         threadId = threadId,
         snippet = message.body,
         date = message.date,
         isRead = true,
         title = title,
+        contactName = contactName,
         photoUri = photoUri,
         isGroupConversation = addresses.size > 1,
         phoneNumber = addresses.first(),

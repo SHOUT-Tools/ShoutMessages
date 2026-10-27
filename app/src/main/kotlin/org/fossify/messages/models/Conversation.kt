@@ -13,6 +13,7 @@ data class Conversation(
     @ColumnInfo(name = "date") var date: Int,
     @ColumnInfo(name = "read") var isRead: Boolean,
     @ColumnInfo(name = "title") var title: String,
+    @ColumnInfo(name = "contact_name") var contactName: String = "",
     @ColumnInfo(name = "photo_uri") var photoUri: String,
     @ColumnInfo(name = "is_group_conversation") var isGroupConversation: Boolean,
     @ColumnInfo(name = "phone_number") var phoneNumber: String,
@@ -34,6 +35,7 @@ data class Conversation(
                 old.date == new.date &&
                 old.isRead == new.isRead &&
                 old.title == new.title &&
+                old.contactName == new.contactName &&
                 old.photoUri == new.photoUri &&
                 old.isGroupConversation == new.isGroupConversation &&
                 old.phoneNumber == new.phoneNumber

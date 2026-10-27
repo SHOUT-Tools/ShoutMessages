@@ -305,7 +305,7 @@ abstract class BaseConversationsAdapter(
                 view.context,
                 path = conversation.photoUri,
                 imageView = conversationImage,
-                placeholderName = conversation.title,
+                placeholderName = conversation.contactName.ifEmpty { conversation.title },
                 placeholderImage = placeholder
             )
 

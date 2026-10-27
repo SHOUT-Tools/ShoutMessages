@@ -280,7 +280,7 @@ class ThreadActivity : SimpleActivity() {
         get() = getThreadTitleFromExtra()
 
     private val mainPartnerName: String
-        get() = getPrimaryChatPartnerName() ?: threadTitle
+        get() = conversation?.contactName?.takeIf { it.isNotEmpty() } ?: getPrimaryChatPartnerName() ?: threadTitle
 
     private val estimateTotalNumMessagesForShout: Int
         get() = (estimatedNumMessagesForShoutAttachment + estimateNumMessagesForShoutText)
