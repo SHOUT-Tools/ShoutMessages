@@ -1304,9 +1304,10 @@ fun Context.removeDiacriticsIfNeeded(text: String): String {
     return if (config.useSimpleCharacters) text.normalizeString() else text
 }
 
-fun Context.getSmsDraft(threadId: Long): String {
+fun Context.getSmsDraft(threadId: Long, isSecure: Boolean = false): String {
+    val actualThreadId = if (isSecure) -threadId else threadId
     val draft = try {
-        draftsDB.getDraftById(threadId)
+        draftsDB.getDraftById(actualThreadId)
     } catch (_: Exception) {
         null
     }
@@ -1329,9 +1330,10 @@ fun Context.getAllDrafts(): HashMap<Long, String> {
 
 
 
-fun Context.saveSmsDraft(body: String, threadId: Long) {
+fun Context.saveSmsDraft(body: String, threadId: Long, isSecure: Boolean = false) {
+    val actualThreadId = if (isSecure) -threadId else threadId
     val draft = Draft(
-        threadId = threadId,
+        threadId = actualThreadId,
         body = body,
         date = System.currentTimeMillis()
     )
@@ -1344,9 +1346,10 @@ fun Context.saveSmsDraft(body: String, threadId: Long) {
     }
 }
 
-fun Context.deleteSmsDraft(threadId: Long) {
+fun Context.deleteSmsDraft(threadId: Long, isSecure: Boolean = false) {
+    val actualThreadId = if (isSecure) -threadId else threadId
     try {
-        draftsDB.delete(threadId)
+        draftsDB.delete(actualThreadId)
     } catch (e: Exception) {
         e.printStackTrace()
         showErrorToast(e)

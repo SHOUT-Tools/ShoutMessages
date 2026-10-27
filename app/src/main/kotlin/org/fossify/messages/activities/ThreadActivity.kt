@@ -377,7 +377,7 @@ class ThreadActivity : SimpleActivity() {
                 }
             }
 
-            val smsDraft = getSmsDraft(threadId)
+            val smsDraft = getSmsDraft(threadId, isSecureChat)
             if (smsDraft.isNotEmpty()) {
                 runOnUiThread {
                     binding.messageHolder.threadTypeMessage.setText(smsDraft)
@@ -422,9 +422,9 @@ class ThreadActivity : SimpleActivity() {
         val draftMessage = binding.messageHolder.threadTypeMessage.value
         ensureBackgroundThread {
             if (draftMessage.isNotEmpty() && getAttachmentSelections().isEmpty()) {
-                saveSmsDraft(draftMessage, threadId)
+                saveSmsDraft(draftMessage, threadId, isSecureChat)
             } else {
-                deleteSmsDraft(threadId)
+                deleteSmsDraft(threadId, isSecureChat)
             }
         }
     }

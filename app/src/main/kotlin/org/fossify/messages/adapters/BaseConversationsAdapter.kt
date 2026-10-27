@@ -243,7 +243,8 @@ abstract class BaseConversationsAdapter(
     private fun setupView(view: View, conversation: Conversation) {
         ItemConversationBinding.bind(view).apply {
             root.setupViewBackground(activity)
-            val smsDraft = drafts[conversation.threadId]
+            val draftThreadId = if (conversation.isSecureInstance) -conversation.threadId else conversation.threadId
+            val smsDraft = drafts[draftThreadId]
             draftIndicator.beVisibleIf(!smsDraft.isNullOrEmpty())
             draftIndicator.setTextColor(properPrimaryColor)
 
