@@ -94,7 +94,7 @@ class ConversationDetailsViewModel : ViewModel() {
     }
 
     fun updateThumbnailSettingForConversation(thumbnailsShouldShow: Boolean) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             _conversation.value?.copy(
                 isShowingThumbnails = thumbnailsShouldShow
             )?.also {

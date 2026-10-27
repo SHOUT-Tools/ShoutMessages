@@ -38,7 +38,8 @@ object ShoutContactsHelper {
 
 
     fun getContactLetterIcon(name: String, context: Context): Bitmap {
-        val letter = name.getNameLetter()
+        val cleanName = name.replace("+", "")   // Remove country code +
+        val letter = cleanName.getNameLetter()
         val size = context.resources.getDimension(R.dimen.normal_icon_size).toInt()
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)

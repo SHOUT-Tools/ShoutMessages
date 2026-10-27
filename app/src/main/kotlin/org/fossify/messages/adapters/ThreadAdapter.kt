@@ -545,21 +545,18 @@ class ThreadAdapter(
         val shouldJustShowThumbnail = getShouldShowThumbnail(message)
         secureImageView.imagePreview.setImageResource(R.drawable.ic_image_vector)
 
-        if (shouldJustShowThumbnail) {
-            return@apply
-        }
-        else {
-            attachment.id?.also { id ->
-                secureImageView.incomingLayout.setOnClickListener {
-                    launchSecureImageActivity(id)
-                }
+        attachment.id?.also { id ->
+            secureImageView.incomingLayout.setOnClickListener {
+                launchSecureImageActivity(id)
+            }
 
-                CoroutineScope(Dispatchers.IO).launch {
-                    fetchEncryptedAttachment(id)?.also { encryptedAttachment ->
+            CoroutineScope(Dispatchers.IO).launch {
+                fetchEncryptedAttachment(id)?.also { encryptedAttachment ->
 
-                        withContext(Dispatchers.Main) {
-                            secureImageView.labelSize.text = formatShortFileSize(holder.itemView.context, encryptedAttachment.bytes.size.toLong())
+                    withContext(Dispatchers.Main) {
+                        secureImageView.labelSize.text = formatShortFileSize(holder.itemView.context, encryptedAttachment.bytes.size.toLong())
 
+                        if (!shouldJustShowThumbnail) {
                             val options = RequestOptions()
                                 .override(150, 150)
                                 .centerCrop()
@@ -575,8 +572,8 @@ class ThreadAdapter(
                                 e.printStackTrace()
                             }
                         }
-                        return@also
                     }
+                    return@also
                 }
             }
         }
