@@ -67,6 +67,12 @@ class PrepareImageActivity : SimpleActivity() {
                 viewModel.uiState.collect { uiState ->
                     setControlsVisibility(uiState.isEditing)
 
+                    if (uiState.isEditing) {
+                        binding.layout.setBackgroundColor(resources.getColor(R.color.background_color, theme))
+                    } else {
+                        binding.layout.setBackgroundColor(resources.getColor(R.color.ok_thanks_black, theme))
+                    }
+
                     if (uiState.isEditing && uiState.isModified) {
                         binding.imageOriginalBackground.visibility = View.INVISIBLE
                         binding.imageModified.visibility = View.VISIBLE
@@ -153,14 +159,6 @@ class PrepareImageActivity : SimpleActivity() {
             binding.buttonSend.isEnabled = false
             binding.buttonSend.background.setTint(resources.getColor(R.color.ok_thanks_gray, applicationContext.theme))
         }
-    }
-
-    private fun updateQualityLabel(newText: String) {
-        binding.labelQualityStatus.text = newText
-    }
-
-    private fun updateSizeLabel(newText: String) {
-        binding.labelSizeStatus.text = newText
     }
 
     private fun setupSliders() {
