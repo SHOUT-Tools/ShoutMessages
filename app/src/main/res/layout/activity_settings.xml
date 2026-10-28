@@ -282,58 +282,58 @@
 
             </RelativeLayout>
 
-<!--            <RelativeLayout-->
-<!--                android:id="@+id/settings_send_long_message_mms_holder"-->
-<!--                style="@style/SettingsHolderSwitchStyle"-->
-<!--                android:layout_width="match_parent"-->
-<!--                android:layout_height="wrap_content">-->
+            <RelativeLayout
+                android:id="@+id/settings_send_long_message_mms_holder"
+                style="@style/SettingsHolderSwitchStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
 
-<!--                <org.fossify.commons.views.MyMaterialSwitch-->
-<!--                    android:id="@+id/settings_send_long_message_mms"-->
-<!--                    style="@style/SettingsSwitchStyle"-->
-<!--                    android:layout_width="match_parent"-->
-<!--                    android:layout_height="wrap_content"-->
-<!--                    android:text="@string/send_long_message_mms" />-->
+                <org.fossify.commons.views.MyMaterialSwitch
+                    android:id="@+id/settings_send_long_message_mms"
+                    style="@style/SettingsSwitchStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/send_long_message_mms" />
 
-<!--            </RelativeLayout>-->
+            </RelativeLayout>
 
-<!--            <RelativeLayout-->
-<!--                android:id="@+id/settings_send_group_message_mms_holder"-->
-<!--                style="@style/SettingsHolderSwitchStyle"-->
-<!--                android:layout_width="match_parent"-->
-<!--                android:layout_height="wrap_content">-->
+            <RelativeLayout
+                android:id="@+id/settings_send_group_message_mms_holder"
+                style="@style/SettingsHolderSwitchStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
 
-<!--                <org.fossify.commons.views.MyMaterialSwitch-->
-<!--                    android:id="@+id/settings_send_group_message_mms"-->
-<!--                    style="@style/SettingsSwitchStyle"-->
-<!--                    android:layout_width="match_parent"-->
-<!--                    android:layout_height="wrap_content"-->
-<!--                    android:text="@string/group_message_mms" />-->
+                <org.fossify.commons.views.MyMaterialSwitch
+                    android:id="@+id/settings_send_group_message_mms"
+                    style="@style/SettingsSwitchStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/group_message_mms" />
 
-<!--            </RelativeLayout>-->
+            </RelativeLayout>
 
-<!--            <RelativeLayout-->
-<!--                android:id="@+id/settings_mms_file_size_limit_holder"-->
-<!--                style="@style/SettingsHolderTextViewStyle"-->
-<!--                android:layout_width="match_parent"-->
-<!--                android:layout_height="wrap_content">-->
+            <RelativeLayout
+                android:id="@+id/settings_mms_file_size_limit_holder"
+                style="@style/SettingsHolderTextViewStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
 
-<!--                <org.fossify.commons.views.MyTextView-->
-<!--                    android:id="@+id/settings_mms_file_size_limit_label"-->
-<!--                    style="@style/SettingsTextLabelStyle"-->
-<!--                    android:layout_width="wrap_content"-->
-<!--                    android:layout_height="wrap_content"-->
-<!--                    android:text="@string/mms_file_size_limit" />-->
+                <org.fossify.commons.views.MyTextView
+                    android:id="@+id/settings_mms_file_size_limit_label"
+                    style="@style/SettingsTextLabelStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/mms_file_size_limit" />
 
-<!--                <org.fossify.commons.views.MyTextView-->
-<!--                    android:id="@+id/settings_mms_file_size_limit"-->
-<!--                    style="@style/SettingsTextValueStyle"-->
-<!--                    android:layout_width="wrap_content"-->
-<!--                    android:layout_height="wrap_content"-->
-<!--                    android:layout_below="@+id/settings_mms_file_size_limit_label"-->
-<!--                    tools:text="@string/mms_file_size_limit_none" />-->
+                <org.fossify.commons.views.MyTextView
+                    android:id="@+id/settings_mms_file_size_limit"
+                    style="@style/SettingsTextValueStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@+id/settings_mms_file_size_limit_label"
+                    tools:text="@string/mms_file_size_limit_none" />
 
-<!--            </RelativeLayout>-->
+            </RelativeLayout>
 
             <include
                 android:id="@+id/settings_outgoing_messages_divider"

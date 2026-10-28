@@ -124,7 +124,7 @@ class SettingsActivity : SimpleActivity() {
         setupUseSimpleCharacters()
         setupSendOnEnter()
         setupEnableDeliveryReports()
-//        setupSendLongMessageAsMMS()
+        setupSendLongMessageAsMMS()
         setupGroupMessageAsMMS()
         setupLockScreenVisibility()
         setupMMSFileSizeLimit()
