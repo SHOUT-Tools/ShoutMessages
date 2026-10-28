@@ -88,7 +88,7 @@ class PrepareImageActivity : SimpleActivity() {
     private fun setupBackground(uri: Uri) {
         Glide.with(this)
             .load(uri)
-            .centerCrop()
+            .fitCenter()
             .into(binding.imageOriginalBackground)
     }
 
@@ -120,7 +120,7 @@ class PrepareImageActivity : SimpleActivity() {
 
         Glide.with(this)
             .load(newBitmap)
-            .centerCrop()
+            .fitCenter()
             .into(binding.imageModified)
     }
 

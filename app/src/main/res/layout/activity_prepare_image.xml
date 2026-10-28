@@ -11,7 +11,7 @@
         android:id="@+id/image_original_background"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:scaleType="centerCrop"
+        android:scaleType="fitCenter"
         tools:srcCompat="@drawable/fugazi"
         tools:visibility="invisible"
         android:contentDescription="Original Background" />
@@ -55,7 +55,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         android:contentDescription="Modified"
         android:layout_marginHorizontal="64dp"
-        android:scaleType="centerCrop"
+        android:scaleType="fitCenter"
         android:visibility="gone"
         tools:visibility="visible"
         tools:srcCompat="@drawable/fugazi" />

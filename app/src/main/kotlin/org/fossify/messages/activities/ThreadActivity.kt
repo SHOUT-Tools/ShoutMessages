@@ -488,15 +488,12 @@ class ThreadActivity : SimpleActivity() {
                 }
                 launch {
                     viewModel.incomingProgressBarStates.collect {
-                        gatherThreadItems()
-                        scrollToBottom()
-
+                        setupAdapterAndUpdateMessages()
                     }
                 }
                 launch {
                     viewModel.outgoingProgressBarState.collect {
-                        gatherThreadItems()
-                        scrollToBottom()
+                        setupAdapterAndUpdateMessages()
                     }
                 }
             }

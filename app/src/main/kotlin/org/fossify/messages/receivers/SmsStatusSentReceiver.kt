@@ -18,6 +18,8 @@ import org.fossify.messages.helpers.refreshMessages
 
 class SmsStatusSentReceiver : SendStatusReceiver() {
 
+    // TODO: Scroll!
+
     override fun updateAndroidDatabase(context: Context, intent: Intent, receiverResultCode: Int) {
         val messageUri: Uri? = intent.data
         val resultCode = resultCode

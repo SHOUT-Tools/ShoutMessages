@@ -125,6 +125,7 @@ import tools.shout.mobile.utils.phone.StandardizedPhoneNumberUtils
 import tools.shout.mobile.utils.retry.MissingSegmentsUtils
 import tools.shout.mobile.utils.retry.ResendUtils
 import tools.shout.mobile.utils.sending.OutgoingTimeReleaseSmsSendUtils
+import kotlin.math.abs
 
 val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
@@ -1039,16 +1040,17 @@ fun Context.deleteStandardConversation(threadId: ThreadId, conversation: Convers
 }
 
 
-
 suspend fun Context.deleteSecureConversation(conversation: Conversation) {
     val dbContext = this
     conversation.phoneNumber.also {
         val safePhoneNumber = phoneNumberUtils.standardizeIntoE164(it)
+        val adjustedThreadId = -(abs(conversation.threadId))
 
         sessionsDb.getShoutSessionWithPhoneNumber(safePhoneNumber)?.also { session ->
             sessionsDb.deleteShoutSessionWithPhoneNumber(safePhoneNumber)
             shoutsDb.deleteShoutsFromPhoneNumber(safePhoneNumber)
             ratchetsDb.delete(safePhoneNumber)
+            draftsDB.delete(adjustedThreadId)
             ShoutKeystore.clear(dbContext, safePhoneNumber)
         }
     }
