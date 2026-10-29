@@ -511,7 +511,7 @@ class ThreadActivity : SimpleActivity() {
 
     private fun getSecureAwareTitleFromBaseTitle(baseTitle: String, isSecure: Boolean): String? {
         return if (isSecure) {
-            "❤$baseTitle"
+            "\uD83D\uDC99$baseTitle"
         } else {
             "$baseTitle"
         }

@@ -257,7 +257,7 @@ abstract class BaseConversationsAdapter(
 
             labelSenderNameOrNumber.apply {
                 text = if (conversation.isSecureInstance) {
-                    "❤${conversation.title}"
+                    "\uD83D\uDC99${conversation.title}"
                 } else {
                     conversation.title
                 }
