@@ -124,10 +124,10 @@ class SettingsActivity : SimpleActivity() {
         setupUseSimpleCharacters()
         setupSendOnEnter()
         setupEnableDeliveryReports()
-        setupSendLongMessageAsMMS()
-        setupGroupMessageAsMMS()
+//        setupSendLongMessageAsMMS()
+//        setupGroupMessageAsMMS()
         setupLockScreenVisibility()
-        setupMMSFileSizeLimit()
+//        setupMMSFileSizeLimit()
         setupUseRecycleBin()
         setupEmptyRecycleBin()
         setupAppPasswordProtection()
@@ -321,21 +321,21 @@ class SettingsActivity : SimpleActivity() {
         }
     }
 
-    private fun setupSendLongMessageAsMMS() = binding.apply {
-        settingsSendLongMessageMms.isChecked = config.sendLongMessageMMS
-        settingsSendLongMessageMmsHolder.setOnClickListener {
-            settingsSendLongMessageMms.toggle()
-            config.sendLongMessageMMS = settingsSendLongMessageMms.isChecked
-        }
-    }
-
-    private fun setupGroupMessageAsMMS() = binding.apply {
-        settingsSendGroupMessageMms.isChecked = config.sendGroupMessageMMS
-        settingsSendGroupMessageMmsHolder.setOnClickListener {
-            settingsSendGroupMessageMms.toggle()
-            config.sendGroupMessageMMS = settingsSendGroupMessageMms.isChecked
-        }
-    }
+//    private fun setupSendLongMessageAsMMS() = binding.apply {
+//        settingsSendLongMessageMms.isChecked = config.sendLongMessageMMS
+//        settingsSendLongMessageMmsHolder.setOnClickListener {
+//            settingsSendLongMessageMms.toggle()
+//            config.sendLongMessageMMS = settingsSendLongMessageMms.isChecked
+//        }
+//    }
+//
+//    private fun setupGroupMessageAsMMS() = binding.apply {
+//        settingsSendGroupMessageMms.isChecked = config.sendGroupMessageMMS
+//        settingsSendGroupMessageMmsHolder.setOnClickListener {
+//            settingsSendGroupMessageMms.toggle()
+//            config.sendGroupMessageMMS = settingsSendGroupMessageMms.isChecked
+//        }
+//    }
 
     private fun setupLockScreenVisibility() = binding.apply {
         settingsLockScreenVisibility.text = getLockScreenVisibilityText()
@@ -361,26 +361,26 @@ class SettingsActivity : SimpleActivity() {
         }
     )
 
-    private fun setupMMSFileSizeLimit() = binding.apply {
-        settingsMmsFileSizeLimit.text = getMMSFileLimitText()
-        settingsMmsFileSizeLimitHolder.setOnClickListener {
-            val items = arrayListOf(
-                RadioItem(7, getString(R.string.mms_file_size_limit_none), FILE_SIZE_NONE),
-                RadioItem(6, getString(R.string.mms_file_size_limit_2mb), FILE_SIZE_2_MB),
-                RadioItem(5, getString(R.string.mms_file_size_limit_1mb), FILE_SIZE_1_MB),
-                RadioItem(4, getString(R.string.mms_file_size_limit_600kb), FILE_SIZE_600_KB),
-                RadioItem(3, getString(R.string.mms_file_size_limit_300kb), FILE_SIZE_300_KB),
-                RadioItem(2, getString(R.string.mms_file_size_limit_200kb), FILE_SIZE_200_KB),
-                RadioItem(1, getString(R.string.mms_file_size_limit_100kb), FILE_SIZE_100_KB),
-            )
-
-            val checkedItemId = items.find { it.value == config.mmsFileSizeLimit }?.id ?: 7
-            RadioGroupDialog(this@SettingsActivity, items, checkedItemId) {
-                config.mmsFileSizeLimit = it as Long
-                settingsMmsFileSizeLimit.text = getMMSFileLimitText()
-            }
-        }
-    }
+//    private fun setupMMSFileSizeLimit() = binding.apply {
+//        settingsMmsFileSizeLimit.text = getMMSFileLimitText()
+//        settingsMmsFileSizeLimitHolder.setOnClickListener {
+//            val items = arrayListOf(
+//                RadioItem(7, getString(R.string.mms_file_size_limit_none), FILE_SIZE_NONE),
+//                RadioItem(6, getString(R.string.mms_file_size_limit_2mb), FILE_SIZE_2_MB),
+//                RadioItem(5, getString(R.string.mms_file_size_limit_1mb), FILE_SIZE_1_MB),
+//                RadioItem(4, getString(R.string.mms_file_size_limit_600kb), FILE_SIZE_600_KB),
+//                RadioItem(3, getString(R.string.mms_file_size_limit_300kb), FILE_SIZE_300_KB),
+//                RadioItem(2, getString(R.string.mms_file_size_limit_200kb), FILE_SIZE_200_KB),
+//                RadioItem(1, getString(R.string.mms_file_size_limit_100kb), FILE_SIZE_100_KB),
+//            )
+//
+//            val checkedItemId = items.find { it.value == config.mmsFileSizeLimit }?.id ?: 7
+//            RadioGroupDialog(this@SettingsActivity, items, checkedItemId) {
+//                config.mmsFileSizeLimit = it as Long
+//                settingsMmsFileSizeLimit.text = getMMSFileLimitText()
+//            }
+//        }
+//    }
 
     private fun setupUseRecycleBin() = binding.apply {
         updateRecycleBinButtons()
