@@ -62,7 +62,6 @@ import org.fossify.commons.dialogs.FeatureLockedDialog
 import org.fossify.commons.dialogs.PermissionRequiredDialog
 import org.fossify.commons.dialogs.RadioGroupDialog
 import org.fossify.commons.extensions.addBlockedNumber
-import org.fossify.commons.extensions.addLockedLabelIfNeeded
 import org.fossify.commons.extensions.applyColorFilter
 import org.fossify.commons.extensions.beGone
 import org.fossify.commons.extensions.beVisible
@@ -1837,7 +1836,7 @@ class ThreadActivity : SimpleActivity() {
                 refreshedSinceSent = false
 
                 withContext(Dispatchers.IO) {
-                    outgoingShoutUtils.sendMessageNormallyOrViaShout(
+                    outgoingShoutUtils.sendMessageNormallyOrSecurely(
                         text, addresses.toSet(), subscriptionId, attachments, messageToResend, shouldUserSendAsShout()
                     )
                     withContext(Dispatchers.Main) {

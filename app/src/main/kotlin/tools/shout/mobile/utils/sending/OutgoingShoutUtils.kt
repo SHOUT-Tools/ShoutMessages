@@ -8,7 +8,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import org.fossify.messages.databases.MessagesDatabase
 import org.fossify.messages.extensions.chatMessageUtils
 import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.loggingUtils
@@ -31,6 +30,7 @@ import tools.shout.mobile.models.ShoutSession
 import tools.shout.mobile.utils.codec.Ciphertext
 import tools.shout.mobile.utils.content.handlers.ShoutSMSCategory
 import tools.shout.mobile.utils.misc.Timestamp
+import kotlin.random.Random
 import kotlin.time.Duration.Companion.seconds
 
 
@@ -40,6 +40,8 @@ import kotlin.time.Duration.Companion.seconds
  */
 
 typealias ShoutAttachmentId = Long
+
+val SIMULATE_DROPPED_SEGMENTS = true
 
 class OutgoingShoutUtils(val context: Context) {
 
@@ -61,17 +63,17 @@ class OutgoingShoutUtils(val context: Context) {
     val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
 
-    suspend fun sendMessageNormallyOrViaShout(
+    suspend fun sendMessageNormallyOrSecurely(
         text: String,
         addresses: Set<String>,
         subscriptionId: Int,
         attachments: List<Attachment>,
         messageId: Long? = null,
-        isShout: Boolean
+        isSecure: Boolean
     ) {
 
-        if (isShout) {
-            sendChatMessageAsShout(
+        if (isSecure) {
+            sendSecureChatMessage(
                 text,
                 addresses,
                 subscriptionId,
@@ -90,7 +92,7 @@ class OutgoingShoutUtils(val context: Context) {
         }
     }
 
-    private suspend fun sendChatMessageAsShout(
+    private suspend fun sendSecureChatMessage(
         text: String,
         addresses: Set<String>,
         subId: Int,
@@ -207,14 +209,32 @@ class OutgoingShoutUtils(val context: Context) {
                     val sendingJobId = shoutSendingJobsDb.insertOrUpdate(newSendingJob)
                     require(sendingJobId != null) { "Could not get ID for sending job" }
 
+
                     sequence.sendableTexts.forEach { text ->
-                        messagingUtils.sendSmsMessage(
-                            text = text,
-                            addresses = setOf(phoneNumber),
-                            subId = settings.subscriptionId,
-                            requireDeliveryReport = settings.deliveryReports,
-                            messageId = messageId
-                        )
+
+                        var simulateDroppedMessage = false
+                        if (SIMULATE_DROPPED_SEGMENTS) {
+                            val random = Math.random()
+                            val threshold = 0.20
+                            if (random < threshold) {
+                                simulateDroppedMessage = true
+                            }
+                        }
+
+                        else {
+                            if (!simulateDroppedMessage) {
+                                messagingUtils.sendSmsMessage(
+                                    text = text,
+                                    addresses = setOf(phoneNumber),
+                                    subId = settings.subscriptionId,
+                                    requireDeliveryReport = settings.deliveryReports,
+                                    messageId = messageId
+                                )
+                            }
+                            else {
+                                loggingUtils.secureLog("Simulate dropped message")
+                            }
+                        }
                         numPartsSent += 1
 
                         shoutSendingJobsDb.updateProgress(sendingJobId, numPartsSent)

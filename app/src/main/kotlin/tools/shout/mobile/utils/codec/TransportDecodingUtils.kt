@@ -84,6 +84,7 @@ class TransportDecodingUtils(private val context: Context) {
                 decodeCompletedMessageUsingTransportMeta(transportMeta, newSegment.phoneNumber, session?.id, buffer?.id)
             }
             is ShoutMessageCompletionStatus.IncompleteFinishedWithMissingParts -> {
+                loggingUtils.secureLog("Finished with missing parts.")
                 handleIncompleteMessage(newSegment, completionState.missingPartsIndices)
             }
             is ShoutMessageCompletionStatus.IncompleteStillAwaitingFinishMarkerStatus -> return // Still waiting for remaining parts

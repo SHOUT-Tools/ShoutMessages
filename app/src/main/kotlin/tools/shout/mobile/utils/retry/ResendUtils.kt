@@ -17,10 +17,14 @@ class ResendUtils(val context: Context) {
     var outgoingSmsQueueUtils: OutgoingTimeReleaseSmsSendUtils = context.outgoingSmsQueueUtils
 
     suspend fun handleRequestForResend(smsText: String, phoneNumber: String) {
+        loggingUtils.secureLog("Received request for resend from $phoneNumber")
         val requestForDroppedParts = ResendRequest.fromSMSString(smsText)
 
         if (requestForDroppedParts != null) {
+            loggingUtils.secureLog("Successfully parsed resend request for message ID ${requestForDroppedParts.messageId}, missing indices: ${requestForDroppedParts.missingIndices} from $phoneNumber")
             resendDroppedPartsIfAppropriate(requestForDroppedParts, phoneNumber)
+        } else {
+            loggingUtils.secureLog("Failed to parse or invalid resend request from $phoneNumber")
         }
     }
 
@@ -31,18 +35,26 @@ class ResendUtils(val context: Context) {
 
 
     suspend fun resendDroppedPartsIfAppropriate(resendRequest: ResendRequest, phoneNumber: String) {
-        if (!resendRequestIsValid(resendRequest, phoneNumber)) { return }
+        if (!resendRequestIsValid(resendRequest, phoneNumber)) {
+            loggingUtils.secureLog("Resend request for message ID ${resendRequest.messageId} from $phoneNumber rejected: handled too recently")
+            return
+        }
 
         val smsTextsForResending = resendRequest.missingIndices.mapNotNull {
             segmentsDb.getOutgoingMessageSegment(resendRequest.messageId, it)?.content
         }
+        loggingUtils.secureLog("Queueing ${smsTextsForResending.size} missing segment(s) for message ID ${resendRequest.messageId} to $phoneNumber (missing indices: ${resendRequest.missingIndices})")
         outgoingSmsQueueUtils.queueTextsForSending(smsTextsForResending, phoneNumber)
     }
 
     private suspend fun resendRequestIsValid(resendRequest: ResendRequest, phoneNumber: String): Boolean {
         val buffer = buffersDb.getBufferByMessageId(resendRequest.messageId, phoneNumber)
+        if (buffer == null) {
+            loggingUtils.secureLog("No message buffer found for message ID ${resendRequest.messageId} and $phoneNumber")
+        }
         buffer?.also {
             if (it.handledResendRequestTooRecently) {
+                loggingUtils.secureLog("Buffer for message ID ${resendRequest.messageId} and $phoneNumber indicates resend request handled too recently")
                 return false
             }
         }
