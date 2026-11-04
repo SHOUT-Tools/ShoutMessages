@@ -84,7 +84,18 @@
         <item quantity="other">%d messages required</item>
     </plurals>
 
+    <string name="delete_headline_chat">Delete Chat?</string>
+    <string name="delete_headline_secure">Delete Secure Chat?</string>
+    <string name="delete_headline_parent">Delete Standard Chat?</string>
+
+    <string name="delete_blurb_chat">Do you want to delete this chat?</string>
+    <string name="delete_blurb_you_have_both_chats_so_which_one_or_both">You have a standard and a secure chat with this contact. Do you want to delete both?</string>
+    <string name="delete_blurb_button_label_delete_this_chat_only">Delete this chat only</string>
+    <string name="delete_blurb_button_label_delete_both">Delete both</string>
+
     <!-- Are you sure you want to delete 5 conversations? -->
+
+
     <plurals name="delete_conversations">
         <item quantity="one">%d conversation</item>
         <item quantity="other">%d conversations</item>
