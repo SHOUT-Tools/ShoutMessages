@@ -4,6 +4,8 @@ import android.content.Intent
 import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.Menu
+import android.view.View
+import androidx.core.view.isVisible
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -51,6 +53,8 @@ class ConversationsAdapter(
     override fun getActionMenuId() = R.menu.cab_conversations
 
 
+    // TODO: DRY
+    // TODO: Handle non-delete actions from the design
     override fun onItemSwiped(position: Int) {
         val conversation = currentList.getOrNull(position) ?: return
         var deleteDialogType = DeleteDialogType.STANDARD
@@ -68,6 +72,37 @@ class ConversationsAdapter(
             .setView(binding.root)
             .create()
 
+        binding.cancelButton.setOnClickListener {
+            dialog.hide()
+        }
+        binding.deleteButtonPrimary.setOnClickListener {
+            when(deleteDialogType) {
+                DeleteDialogType.STANDARD_PARENT_RESPONSIBLE_FOR_SECURE -> {
+                    // "Delete this chat only," wherein we hide and clear messages, rather than actually delete the Conversation thread
+                    deleteChatButPreserveSecureChild(conversation)
+                }
+                else -> {
+                    deleteNormally(conversation)
+                }
+            }
+
+        }
+        binding.deleteButtonSecondary.setOnClickListener {
+            deleteNormally(conversation)
+        }
+
+        when(deleteDialogType) {
+            DeleteDialogType.STANDARD -> {
+                binding.deleteButtonSecondary.visibility = View.GONE
+            }
+            DeleteDialogType.SECURE -> {
+                binding.deleteButtonSecondary.visibility = View.GONE
+            }
+            DeleteDialogType.STANDARD_PARENT_RESPONSIBLE_FOR_SECURE -> {
+                binding.deleteButtonSecondary.visibility = View.VISIBLE
+            }
+        }
+
         // TODO: Set up text and actions
 
         dialog.show()
@@ -84,6 +119,29 @@ class ConversationsAdapter(
 //                }
 //            }
 //        }
+    }
+
+    private fun deleteNormally(conversation: Conversation) {
+        activity.deleteConversation(conversation)
+        activity.notificationManager.cancel(conversation.threadId.hashCode())
+        val newList = currentList.toMutableList().apply { remove(conversation) }
+        activity.runOnUiThread {
+            submitList(newList)
+            refreshMessages()
+        }
+    }
+
+    private fun deleteChatButPreserveSecureChild(conversation: Conversation) {
+        activity.notificationManager.cancel(conversation.threadId.hashCode())
+
+        coroutineScope.launch(Dispatchers.IO) {
+            conversation.isHidden = true
+            val newList = currentList.toMutableList().apply { remove(conversation) }
+            activity.runOnUiThread {
+                submitList(newList)
+                refreshMessages()
+            }
+        }
     }
 
     override fun isResendAvailable(position: Int): Boolean = false

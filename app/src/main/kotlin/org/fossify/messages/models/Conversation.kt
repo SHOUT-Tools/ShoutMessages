@@ -23,6 +23,7 @@ data class Conversation(
     @ColumnInfo(name = "archived") var isArchived: Boolean = false,
     var isSecureInstance: Boolean = false,
     var isParentOfSecureInstance: Boolean = false,
+    var isHidden: Boolean = false,
     var unreadCount: Int = 0
 
 ) {

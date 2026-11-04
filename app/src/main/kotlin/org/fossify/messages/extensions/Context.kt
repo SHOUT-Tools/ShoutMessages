@@ -1002,7 +1002,7 @@ fun Context.removeAllArchivedConversations(callback: (() -> Unit)? = null) {
     }
 }
 
-suspend fun Context.deleteConversation(conversation: Conversation) {
+fun Context.deleteConversation(conversation: Conversation) {
     deleteConversationByThreadId(conversation.threadId, conversation)
 }
 
