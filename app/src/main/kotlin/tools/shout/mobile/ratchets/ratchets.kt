@@ -179,7 +179,6 @@ class Ratchets(
         val state = MessagesDatabase.getInstance(context).RatchetsStatesDao().fetch(address)?.state ?: return null
 
         val stateByteText = state.toString(Charsets.UTF_8)
-        loggingUtils.secureLog("Fetching the ratchet state from the DB we find it serialized as $stateByteText")
 
         var closableRatchetState: ClosableRatchetState? = null
         try {

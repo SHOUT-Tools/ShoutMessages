@@ -112,11 +112,7 @@ class OutgoingHandshakeUtils(val context: Context) {
         require(session.localSessionNonce != null) { "We couldn't find a local session nonce" }
 
         val publicKey = securePrefs.getLongtermLocalPublicKeyForConvo(session.id)
-        loggingUtils.secureLog("Our public key is $publicKey")
-
         val localSessionNonce = SessionIdentifier(session.localSessionNonce!!)
-        loggingUtils.secureLog("Our session nonce is $localSessionNonce")
-
         return ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionIdentifier(publicKey, localSessionNonce)
     }
 

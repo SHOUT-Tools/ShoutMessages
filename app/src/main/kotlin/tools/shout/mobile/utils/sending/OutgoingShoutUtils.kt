@@ -213,9 +213,10 @@ class OutgoingShoutUtils(val context: Context) {
                     sequence.sendableTexts.forEach { text ->
 
                         var simulateDroppedMessage = false
+
                         if (SIMULATE_DROPPED_SEGMENTS) {
                             val random = Math.random()
-                            val threshold = 0.20
+                            val threshold = 0.10
                             if (random < threshold) {
                                 simulateDroppedMessage = true
                             }
