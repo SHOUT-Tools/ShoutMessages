@@ -149,7 +149,6 @@ class MainActivityViewModel: ViewModel() {
                 if (!conversationWithAdditionalData.isHidden) {
                     allConversations.add(conversationWithAdditionalData)
                 }
-
                 if (securePhoneNumbers.contains(standardizedPhoneNumberUtils.standardizeIntoE164(conversation.phoneNumber))) {
                     val secureConversation = getSecureConversation(conversation)
                     allConversations.add(secureConversation)
