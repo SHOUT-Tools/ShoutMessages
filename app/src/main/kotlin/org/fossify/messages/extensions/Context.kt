@@ -1205,10 +1205,14 @@ fun Context.markThreadMessagesUnread(threadId: Long) {
 
 fun Context.updateUnreadCountBadge(conversations: List<Conversation>) {
     val unreadCount = conversations.count { !it.isRead }
-    if (unreadCount == 0) {
-        ShortcutBadger.removeCount(this)
-    } else {
-        ShortcutBadger.applyCount(this, unreadCount)
+    try {
+        if (unreadCount == 0) {
+            ShortcutBadger.removeCount(this)
+        } else {
+            ShortcutBadger.applyCount(this, unreadCount)
+        }
+    } catch (_: Throwable) {
+
     }
 }
 

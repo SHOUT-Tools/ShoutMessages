@@ -22,6 +22,7 @@ data class Conversation(
     @ColumnInfo("thumbnails_visible") var isShowingThumbnails: Boolean = true,
     @ColumnInfo(name = "archived") var isArchived: Boolean = false,
     var isSecureInstance: Boolean = false,
+    var isParentOfSecureInstance: Boolean = false,
     var unreadCount: Int = 0
 
 ) {
