@@ -58,7 +58,7 @@ class ConversationsAdapter(
             .create()
 
         binding.apply {
-            val type = Conversation.getDeleteDialogType(conversation)
+            val type = Conversation.getConversationType(conversation)
             cancelButton.setOnClickListener {
                 dialog.hide()
             }

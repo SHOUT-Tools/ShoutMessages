@@ -1014,11 +1014,16 @@ fun Context.deleteConversationByThreadId(threadId: ThreadId, conversation: Conve
                 return@launch
             }
         }
-        if (isParentOfSecureInstance) {
+        else if (isParentOfSecureInstance) {
             deleteMessagesWhilePreservingThreadForSecureChat(conversation)
         }
+        else if (conversation == null) {
+            deleteStandardConversation(threadId)
+        }
+        else {
+            throw Exception("Invalid conversation state for deletion purposes")
+        }
     }
-    deleteStandardConversation(threadId, conversation)
 }
 
 fun Context.deleteMessagesWhilePreservingThreadForSecureChat(conversation: Conversation) {
@@ -1029,11 +1034,7 @@ fun Context.deleteMessagesWhilePreservingThreadForSecureChat(conversation: Conve
     }
 }
 
-fun Context.deleteStandardConversation(threadId: ThreadId, conversation: Conversation? = null) {
-    if (conversation != null && conversation.isParentOfSecureInstance) {
-        return
-    }
-
+fun Context.deleteStandardConversation(threadId: ThreadId) {
     val uri = ContentUris.withAppendedId(Threads.CONTENT_URI, threadId)
     try {
         contentResolver.delete(uri, null, null)
@@ -1184,7 +1185,7 @@ fun Context.deleteScheduledMessage(messageId: Long) {
 
 fun Context.clearConversationToKeepAsEncryptedParent(conversation: Conversation) {
     coroutineScope.launch(Dispatchers.IO) {
-        conversation.isHidden = true
+        conversation.isCleared = true
         messagesDb.deleteThreadMessages(conversation.threadId)
         conversationsDB.insertOrUpdate(conversation)
     }

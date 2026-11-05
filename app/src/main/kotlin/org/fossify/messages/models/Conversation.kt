@@ -23,9 +23,11 @@ data class Conversation(
     @ColumnInfo(name = "uses_custom_title") var usesCustomTitle: Boolean = false,
     @ColumnInfo("thumbnails_visible") var isShowingThumbnails: Boolean = true,
     @ColumnInfo(name = "archived") var isArchived: Boolean = false,
+    @ColumnInfo(name="is_cleared") var isCleared: Boolean = false,  // Special situation for deleted SMS threads supporting encrypted threads
+
+    // For UI state, determined in the view model
     var isSecureInstance: Boolean = false,
     var isParentOfSecureInstance: Boolean = false,
-    var isHidden: Boolean = false,
     var unreadCount: Int = 0
 
 ) {
@@ -52,7 +54,7 @@ data class Conversation(
                 SECURE_CHAT
         }
 
-        fun getDeleteDialogType(conversation: Conversation): DialogType {
+        fun getConversationType(conversation: Conversation): DialogType {
             var type = DialogType.STANDARD_SMS_WITH_NO_SECURE_CHAT
 
             if (conversation.isSecureInstance) {

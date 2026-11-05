@@ -146,7 +146,7 @@ class MainActivityViewModel: ViewModel() {
                     isRead = unreadCount <= 0 && conversation.isRead,
                     isParentOfSecureInstance = hasSecureChild
                 )
-                if (!conversationWithAdditionalData.isHidden) {
+                if (!conversationWithAdditionalData.isCleared) {
                     allConversations.add(conversationWithAdditionalData)
                 }
                 if (securePhoneNumbers.contains(standardizedPhoneNumberUtils.standardizeIntoE164(conversation.phoneNumber))) {
@@ -164,9 +164,9 @@ class MainActivityViewModel: ViewModel() {
         return standardConversation.copy(
             unreadCount = unreadCount,
             isRead = unreadCount == 0,
-            isSecureInstance = true,
             snippet = secureSnippet,
-            isParentOfSecureInstance = false
+            isParentOfSecureInstance = false,
+            isSecureInstance = true
         )
     }
 
