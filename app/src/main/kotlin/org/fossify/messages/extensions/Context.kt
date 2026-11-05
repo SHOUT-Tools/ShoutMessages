@@ -1182,10 +1182,10 @@ fun Context.deleteScheduledMessage(messageId: Long) {
     }
 }
 
-fun Context.clearConversionToKeepAsEncryptedParent(conversation: Conversation) {
+fun Context.clearConversationToKeepAsEncryptedParent(conversation: Conversation) {
     coroutineScope.launch(Dispatchers.IO) {
-
         conversation.isHidden = true
+        messagesDb.deleteThreadMessages(conversation.threadId)
         conversationsDB.insertOrUpdate(conversation)
     }
 }
