@@ -16,6 +16,7 @@ import com.google.gson.Gson
 import com.reddit.indicatorfastscroll.FastScrollItemIndicator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.fossify.commons.dialogs.RadioGroupDialog
 import org.fossify.commons.extensions.applyColorFilter
 import org.fossify.commons.extensions.areSystemAnimationsEnabled
@@ -47,6 +48,8 @@ import org.fossify.messages.R
 import org.fossify.messages.activities.shout.NewHandshakeActivity
 import org.fossify.messages.adapters.ContactsAdapter
 import org.fossify.messages.databinding.ActivityNewConversationBinding
+import org.fossify.messages.extensions.conversationsDB
+import org.fossify.messages.extensions.coroutineScope
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.helpers.SmsIntentParser
@@ -305,37 +308,48 @@ class NewConversationActivity : SimpleActivity() {
 
         val numbers = phoneNumber.split(";").toSet()
         val number = if (numbers.size == 1) phoneNumber else Gson().toJson(numbers)
-        launchChatActivity(number, name, null)
 
+        launchChatActivity(number, name, null)
     }
 
     private fun launchChatActivity(phoneNumber: String, name: String, session: ShoutSession?) {
         val threadId = Threads.getOrCreateThreadId(applicationContext, phoneNumber)
+        val currentIntent = intent
 
-        val chatIntent = Intent(this, ThreadActivity::class.java).apply {
-            putExtra(THREAD_ID, threadId)
-            putExtra(THREAD_TITLE, name)
-            putExtra(THREAD_NUMBER, phoneNumber)
-            putExtra(EXTRA_PHONE_NUMBER, phoneNumber)
-            putExtra(EXTRA_CHAT_PARTNER_NAME, name)
-            session?.let { putExtra(EXTRA_SESSION_ID, it.id) }
-            putExtra(EXTRA_IS_SECURE, session != null)
+        coroutineScope.launch(Dispatchers.IO) {
+            conversationsDB.getConversationWithThreadId(threadId)?.also {
+                if (it.isCleared) {
+                    it.isCleared = false
+                    conversationsDB.insertOrUpdate(it)
+                }
+            }
 
-            if (intent.action == Intent.ACTION_SEND && intent.extras?.containsKey(Intent.EXTRA_STREAM) == true) {
-                val uri = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
-                putExtra(THREAD_ATTACHMENT_URI, uri?.toString())
-            } else if (intent.action == Intent.ACTION_SEND_MULTIPLE && intent.extras?.containsKey(
-                    Intent.EXTRA_STREAM
-                ) == true
-            ) {
-                val uris = intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)
-                putExtra(THREAD_ATTACHMENT_URIS, uris)
+            withContext(Dispatchers.Main) {
+                val chatIntent = Intent(this@NewConversationActivity, ThreadActivity::class.java).apply {
+                    putExtra(THREAD_ID, threadId)
+                    putExtra(THREAD_TITLE, name)
+                    putExtra(THREAD_NUMBER, phoneNumber)
+                    putExtra(EXTRA_PHONE_NUMBER, phoneNumber)
+                    putExtra(EXTRA_CHAT_PARTNER_NAME, name)
+                    session?.let { putExtra(EXTRA_SESSION_ID, it.id) }
+                    putExtra(EXTRA_IS_SECURE, session != null)
+
+                    if (currentIntent.action == Intent.ACTION_SEND && currentIntent.extras?.containsKey(Intent.EXTRA_STREAM) == true) {
+                        val uri = currentIntent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
+                        putExtra(THREAD_ATTACHMENT_URI, uri?.toString())
+                    } else if (currentIntent.action == Intent.ACTION_SEND_MULTIPLE && currentIntent.extras?.containsKey(
+                            Intent.EXTRA_STREAM
+                        ) == true
+                    ) {
+                        val uris = currentIntent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)
+                        putExtra(THREAD_ATTACHMENT_URIS, uris)
+                    }
+                }
+
+                startActivity(chatIntent)
+                finish()
             }
         }
-
-        startActivity(chatIntent)
-        finish()
-
     }
 
     private fun showChooseChatDialog(phoneNumber: String, name: String) {

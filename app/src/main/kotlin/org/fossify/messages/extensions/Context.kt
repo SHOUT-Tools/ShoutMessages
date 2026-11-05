@@ -1017,11 +1017,8 @@ fun Context.deleteConversationByThreadId(threadId: ThreadId, conversation: Conve
         else if (isParentOfSecureInstance) {
             deleteMessagesWhilePreservingThreadForSecureChat(conversation)
         }
-        else if (conversation == null) {
-            deleteStandardConversation(threadId)
-        }
         else {
-            throw Exception("Invalid conversation state for deletion purposes")
+            deleteStandardConversation(threadId)
         }
     }
 }
