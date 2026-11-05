@@ -99,7 +99,7 @@ data class Conversation(
 
         fun getSecondaryButtonIsVisible(type: DialogType): Boolean {
             return when(type) {
-                DialogType.SECURE_CHAT -> true
+                DialogType.STANDARD_SMS_PARENT_OF_SECURE_CHAT -> true
                 else -> false
             }
         }
