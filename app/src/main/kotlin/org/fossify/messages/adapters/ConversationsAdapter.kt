@@ -5,7 +5,6 @@ import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.View
-import androidx.core.view.isVisible
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -23,6 +22,7 @@ import org.fossify.commons.views.MyRecyclerView
 import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.databinding.DialogDeleteConversationBinding
+import org.fossify.messages.dialogs.DeleteConfirmationDialog.Companion.DeleteDialogType
 import org.fossify.messages.dialogs.RenameConversationDialog
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.coroutineScope
@@ -38,11 +38,7 @@ import org.fossify.messages.messaging.isShortCodeWithLetters
 import org.fossify.messages.models.Conversation
 
 
-enum class DeleteDialogType {
-    STANDARD,
-    SECURE,
-    STANDARD_PARENT_RESPONSIBLE_FOR_SECURE
-}
+
 
 class ConversationsAdapter(
     activity: SimpleActivity,
@@ -53,19 +49,9 @@ class ConversationsAdapter(
     override fun getActionMenuId() = R.menu.cab_conversations
 
 
-    // TODO: DRY
     // TODO: Handle non-delete actions from the design
     override fun onItemSwiped(position: Int) {
         val conversation = currentList.getOrNull(position) ?: return
-        var deleteDialogType = DeleteDialogType.STANDARD
-
-        if (conversation.isSecureInstance) {
-            deleteDialogType = DeleteDialogType.SECURE
-        }
-        if (conversation.isParentOfSecureInstance) {
-            deleteDialogType = DeleteDialogType.STANDARD_PARENT_RESPONSIBLE_FOR_SECURE
-        }
-
         val context = activity.applicationContext
         val binding = DialogDeleteConversationBinding.inflate(LayoutInflater.from(context))
         val dialog = MaterialAlertDialogBuilder(context)
@@ -76,7 +62,7 @@ class ConversationsAdapter(
             dialog.hide()
         }
         binding.deleteButtonPrimary.setOnClickListener {
-            when(deleteDialogType) {
+            when(type) {
                 DeleteDialogType.STANDARD_PARENT_RESPONSIBLE_FOR_SECURE -> {
                     // "Delete this chat only," wherein we hide and clear messages, rather than actually delete the Conversation thread
                     deleteChatButPreserveSecureChild(conversation)
@@ -91,7 +77,7 @@ class ConversationsAdapter(
             deleteNormally(conversation)
         }
 
-        when(deleteDialogType) {
+        when(type) {
             DeleteDialogType.STANDARD -> {
                 binding.deleteButtonSecondary.visibility = View.GONE
             }
