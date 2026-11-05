@@ -6,8 +6,6 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import org.fossify.messages.R
-import org.fossify.messages.extensions.deleteConversation
-import org.fossify.messages.extensions.deleteStandardConversation
 
 
 @Entity(tableName = "conversations", indices = [(Index(value = ["thread_id"], unique = true))])
@@ -48,66 +46,64 @@ data class Conversation(
                 old.phoneNumber == new.phoneNumber
         }
 
-        class DeleteDialogLogic {
-            enum class DialogType {
+        enum class DialogType {
                 STANDARD_SMS_WITH_NO_SECURE_CHAT,
                 STANDARD_SMS_PARENT_OF_SECURE_CHAT,
                 SECURE_CHAT
+        }
+
+        fun getDeleteDialogType(conversation: Conversation): DialogType {
+            var type = DialogType.STANDARD_SMS_WITH_NO_SECURE_CHAT
+
+            if (conversation.isSecureInstance) {
+                type = DialogType.SECURE_CHAT
             }
+            if (conversation.isParentOfSecureInstance) {
+                type = DialogType.STANDARD_SMS_PARENT_OF_SECURE_CHAT
+            }
+            return type
+        }
 
-            fun getType(conversation: Conversation): DeleteDialogLogic.DialogType {
-                var type = DialogType.STANDARD_SMS_WITH_NO_SECURE_CHAT
-
-                if (conversation.isSecureInstance) {
-                    type = DialogType.SECURE_CHAT
+        fun getHeadline(type: DialogType, context: Context): String {
+            return context.getString(
+                when(type) {
+                    DialogType.STANDARD_SMS_WITH_NO_SECURE_CHAT -> R.string.delete_headline_chat
+                    DialogType.STANDARD_SMS_PARENT_OF_SECURE_CHAT -> R.string.delete_headline_parent
+                    DialogType.SECURE_CHAT -> R.string.delete_headline_secure
                 }
-                if (conversation.isParentOfSecureInstance) {
-                    type = DialogType.STANDARD_SMS_PARENT_OF_SECURE_CHAT
+            )
+        }
+
+        fun getBlurb(type: DialogType, context: Context): String {
+            return context.getString(
+                when(type) {
+                    DialogType.STANDARD_SMS_WITH_NO_SECURE_CHAT -> R.string.delete_blurb_chat
+                    DialogType.STANDARD_SMS_PARENT_OF_SECURE_CHAT -> R.string.delete_blurb_you_have_both_chats_so_which_one_or_both
+                    DialogType.SECURE_CHAT -> R.string.delete_blurb_chat
                 }
-                return type
-            }
+            )
+        }
 
-            fun getHeadline(type: DialogType, context: Context): String {
-                return context.getString(
-                    when(type) {
-                        DialogType.STANDARD_SMS_WITH_NO_SECURE_CHAT -> R.string.delete_headline_chat
-                        DialogType.STANDARD_SMS_PARENT_OF_SECURE_CHAT -> R.string.delete_headline_parent
-                        DialogType.SECURE_CHAT -> R.string.delete_headline_secure
-                    }
-                )
-            }
-
-            fun getBlurb(type: DialogType, context: Context): String {
-                return context.getString(
-                    when(type) {
-                        DialogType.STANDARD_SMS_WITH_NO_SECURE_CHAT -> R.string.delete_blurb_chat
-                        DialogType.STANDARD_SMS_PARENT_OF_SECURE_CHAT -> R.string.delete_blurb_you_have_both_chats_so_which_one_or_both
-                        DialogType.SECURE_CHAT -> R.string.delete_blurb_chat
-                    }
-                )
-            }
-
-            fun getPrimaryButtonLabel(type: DialogType, context: Context): String {
-                return context.getString(
-                    when(type) {
-                        DialogType.STANDARD_SMS_PARENT_OF_SECURE_CHAT -> R.string.delete_blurb_button_label_delete_this_chat_only
-                        else -> R.string.delete
-                    }
-                )
-            }
-
-            fun getSecondaryButtonLabel(type: DialogType, context: Context): String {
-                return context.getString(R.string.delete_blurb_button_label_delete_both)
-            }
-
-            fun getSecondaryButtonIsVisible(type: DialogType): Boolean {
-                return when(type) {
-                    DialogType.SECURE_CHAT -> true
-                    else -> false
+        fun getPrimaryButtonLabel(type: DialogType, context: Context): String {
+            return context.getString(
+                when(type) {
+                    DialogType.STANDARD_SMS_PARENT_OF_SECURE_CHAT -> R.string.delete_blurb_button_label_delete_this_chat_only
+                    else -> R.string.delete
                 }
-            }
+            )
+        }
 
+        fun getSecondaryButtonLabel(type: DialogType, context: Context): String {
+            return context.getString(R.string.delete_blurb_button_label_delete_both)
+        }
+
+        fun getSecondaryButtonIsVisible(type: DialogType): Boolean {
+            return when(type) {
+                DialogType.SECURE_CHAT -> true
+                else -> false
+            }
         }
 
     }
+
 }

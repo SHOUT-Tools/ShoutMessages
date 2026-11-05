@@ -22,7 +22,6 @@ import org.fossify.commons.views.MyRecyclerView
 import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.databinding.DialogDeleteConversationBinding
-import org.fossify.messages.dialogs.DeleteConfirmationDialog.Companion.DeleteDialogType
 import org.fossify.messages.dialogs.RenameConversationDialog
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.coroutineScope
@@ -36,8 +35,6 @@ import org.fossify.messages.extensions.updateConversationArchivedStatus
 import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.messaging.isShortCodeWithLetters
 import org.fossify.messages.models.Conversation
-
-
 
 
 class ConversationsAdapter(
@@ -58,53 +55,38 @@ class ConversationsAdapter(
             .setView(binding.root)
             .create()
 
-        binding.cancelButton.setOnClickListener {
-            dialog.hide()
-        }
-        binding.deleteButtonPrimary.setOnClickListener {
-            when(type) {
-                DeleteDialogType.STANDARD_PARENT_RESPONSIBLE_FOR_SECURE -> {
-                    // "Delete this chat only," wherein we hide and clear messages, rather than actually delete the Conversation thread
-                    deleteChatButPreserveSecureChild(conversation)
+        binding.apply {
+            val type = Conversation.getDeleteDialogType(conversation)
+            cancelButton.setOnClickListener {
+                dialog.hide()
+            }
+            dialogHeadline.text = Conversation.getHeadline(type, context)
+            dialogBlurb.text = Conversation.getBlurb(type, context)
+            deleteButtonPrimary.text = Conversation.getPrimaryButtonLabel(type, context)
+            deleteButtonSecondary.text = Conversation.getSecondaryButtonLabel(type, context)
+
+            if (Conversation.getSecondaryButtonIsVisible(type)) {
+                deleteButtonSecondary.visibility = View.GONE
+            } else {
+                deleteButtonSecondary.visibility = View.VISIBLE
+            }
+
+            deleteButtonPrimary.setOnClickListener {
+                when (type) {
+                    Conversation.Companion.DialogType.STANDARD_SMS_PARENT_OF_SECURE_CHAT -> {
+                        deleteChatButPreserveSecureChild(conversation)
+                    }
+
+                    else -> deleteNormally(conversation)
                 }
-                else -> {
-                    deleteNormally(conversation)
-                }
             }
 
-        }
-        binding.deleteButtonSecondary.setOnClickListener {
-            deleteNormally(conversation)
-        }
-
-        when(type) {
-            DeleteDialogType.STANDARD -> {
-                binding.deleteButtonSecondary.visibility = View.GONE
-            }
-            DeleteDialogType.SECURE -> {
-                binding.deleteButtonSecondary.visibility = View.GONE
-            }
-            DeleteDialogType.STANDARD_PARENT_RESPONSIBLE_FOR_SECURE -> {
-                binding.deleteButtonSecondary.visibility = View.VISIBLE
+            deleteButtonSecondary.setOnClickListener {
+                deleteNormally(conversation)
             }
         }
-
-        // TODO: Set up text and actions
 
         dialog.show()
-
-//        ConfirmationDialog(activity, question) {
-//            coroutineScope.launch {
-//                activity.deleteConversation(conversation)
-//                activity.notificationManager.cancel(conversation.threadId.hashCode())
-//
-//                val newList = currentList.toMutableList().apply { remove(conversation) }
-//                activity.runOnUiThread {
-//                    submitList(newList)
-//                    refreshMessages()
-//                }
-//            }
-//        }
     }
 
     private fun deleteNormally(conversation: Conversation) {
