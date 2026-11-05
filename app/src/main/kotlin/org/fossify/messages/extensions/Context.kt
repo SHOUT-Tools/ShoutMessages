@@ -1182,6 +1182,14 @@ fun Context.deleteScheduledMessage(messageId: Long) {
     }
 }
 
+fun Context.clearConversionToKeepAsEncryptedParent(conversation: Conversation) {
+    coroutineScope.launch(Dispatchers.IO) {
+
+        conversation.isHidden = true
+        conversationsDB.insertOrUpdate(conversation)
+    }
+}
+
 fun Context.markMessageRead(id: Long, isMMS: Boolean) {
     val uri = if (isMMS) Mms.CONTENT_URI else Sms.CONTENT_URI
     val contentValues = ContentValues().apply {

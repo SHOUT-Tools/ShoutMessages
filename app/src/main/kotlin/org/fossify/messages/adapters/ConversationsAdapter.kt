@@ -1,5 +1,6 @@
 package org.fossify.messages.adapters
 
+import android.content.Context
 import android.content.Intent
 import android.text.TextUtils
 import android.view.LayoutInflater
@@ -23,6 +24,7 @@ import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.databinding.DialogDeleteConversationBinding
 import org.fossify.messages.dialogs.RenameConversationDialog
+import org.fossify.messages.extensions.clearConversionToKeepAsEncryptedParent
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.coroutineScope
 import org.fossify.messages.extensions.deleteConversation
@@ -74,7 +76,7 @@ class ConversationsAdapter(
             deleteButtonPrimary.setOnClickListener {
                 when (type) {
                     Conversation.Companion.DialogType.STANDARD_SMS_PARENT_OF_SECURE_CHAT -> {
-                        deleteChatButPreserveSecureChild(conversation)
+                        deleteChatButPreserveSecureChild(conversation, context)
                     }
 
                     else -> deleteNormally(conversation)
@@ -99,16 +101,11 @@ class ConversationsAdapter(
         }
     }
 
-    private fun deleteChatButPreserveSecureChild(conversation: Conversation) {
+    private fun deleteChatButPreserveSecureChild(conversation: Conversation, context: Context) {
         activity.notificationManager.cancel(conversation.threadId.hashCode())
 
         coroutineScope.launch(Dispatchers.IO) {
-            conversation.isHidden = true
-            val newList = currentList.toMutableList().apply { remove(conversation) }
-            activity.runOnUiThread {
-                submitList(newList)
-                refreshMessages()
-            }
+            context.clearConversionToKeepAsEncryptedParent(conversation)
         }
     }
 

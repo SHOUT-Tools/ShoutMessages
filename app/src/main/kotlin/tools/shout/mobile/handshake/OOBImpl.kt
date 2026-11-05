@@ -99,7 +99,7 @@ object OOBImpl {
                 emojis += emoji
                 emojiList.add(emoji)
                 val label = getLabelForEmoji(emoji, context)
-                labels.add(label ?: "?")
+                labels.add(label.ifBlank { emoji })
             }
             OOBVerificationCode(OOBEnum.EMOJI, emojis, labels, emojiList)
         }
