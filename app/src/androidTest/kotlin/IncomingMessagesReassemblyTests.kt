@@ -8,7 +8,7 @@ import kotlinx.coroutines.test.runTest
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
 import tools.shout.mobile.MESSAGE_DIRECTION_INCOMING
-import tools.shout.mobile.models.ShoutMessageSegment
+import tools.shout.mobile.models.SecureMessageSegment
 import tools.shout.mobile.utils.codec.ReassemblyUtils
 import tools.shout.mobile.utils.misc.Timestamp
 import org.junit.After
@@ -75,10 +75,10 @@ class IncomingMessagesReassemblyTests {
         Assert.assertEquals(reassembledText, largeDataString)
     }
 
-    private fun processChunksIntoMessageSegments(chunks: List<String>): List<ShoutMessageSegment> {
+    private fun processChunksIntoMessageSegments(chunks: List<String>): List<SecureMessageSegment> {
 
         return chunks.mapIndexed { i, chunk ->
-            ShoutMessageSegment(
+            SecureMessageSegment(
                 messageId = TEST_MESSAGE_IDENTIFIER,
                 index = i,
                 concludesMessage = (i == chunks.lastIndex),

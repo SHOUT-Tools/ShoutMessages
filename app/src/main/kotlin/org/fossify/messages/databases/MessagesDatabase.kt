@@ -34,8 +34,8 @@ import tools.shout.mobile.models.Emoji
 import tools.shout.mobile.models.Secret
 import tools.shout.mobile.models.ShoutAttachment
 import tools.shout.mobile.models.ShoutLog
-import tools.shout.mobile.models.ShoutMessageSegment
-import tools.shout.mobile.models.ShoutMessageBuffer
+import tools.shout.mobile.models.SecureMessageSegment
+import tools.shout.mobile.models.SecureMessageBuffer
 import tools.shout.mobile.models.ShoutSendingJob
 import tools.shout.mobile.models.ShoutSession
 import tools.shout.mobile.ratchets.RatchetsStates
@@ -51,8 +51,8 @@ import tools.shout.mobile.utils.encryption.DataProtectionUtils
         RecycleBinMessage::class,
         Draft::class,
         ShoutAttachment::class,
-        ShoutMessageSegment::class,
-        ShoutMessageBuffer::class,
+        SecureMessageSegment::class,
+        SecureMessageBuffer::class,
         ShoutSendingJob::class,
         Shout::class,
         ShoutSession::class,
@@ -62,7 +62,7 @@ import tools.shout.mobile.utils.encryption.DataProtectionUtils
         RatchetsStates::class,
         Emoji::class
     ],
-    version = 15
+    version = 16
 )
 @TypeConverters(Converters::class, DataProtectionUtils::class)
 

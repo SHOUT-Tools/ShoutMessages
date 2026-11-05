@@ -17,8 +17,8 @@ const val UPDATED_TOO_MANY_SECONDS_AGO = 120
 const val HANDLED_RESEND_TOO_RECENTLY = 60
 
 
-@Entity(tableName = "shout_buffers")
-data class ShoutMessageBuffer(
+@Entity(tableName = "secure_buffers")
+data class SecureMessageBuffer(
     @PrimaryKey(autoGenerate = true) val id: BufferId = 0,
     @ColumnInfo("message_id") var messageId: MessageId,
     @ColumnInfo("phone_number") var phoneNumber: String,

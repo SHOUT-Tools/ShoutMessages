@@ -10,7 +10,7 @@ import org.fossify.messages.extensions.transportEncodingUtils
 import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
 import tools.shout.mobile.Constants.MAX_CONTENT_BYTES_PER_PART
 import tools.shout.mobile.MESSAGE_DIRECTION_OUTGOING
-import tools.shout.mobile.models.ShoutMessageSegment
+import tools.shout.mobile.models.SecureMessageSegment
 import tools.shout.mobile.utils.codec.TransportDecodingUtils
 import tools.shout.mobile.utils.codec.TransportEncodingUtils
 import tools.shout.mobile.utils.misc.Timestamp
@@ -77,7 +77,7 @@ class IncompleteMessageTests {
         bufferId = newSequence.id
     }
 
-    private fun getSMSTextsDeliveringImage(): List<ShoutMessageSegment> {
+    private fun getSMSTextsDeliveringImage(): List<SecureMessageSegment> {
         val imageBytes = context.resources.openRawResource(R.raw.globe).use {
             it.readBytes()
         }
@@ -87,7 +87,7 @@ class IncompleteMessageTests {
             .chunked(MAX_CONTENT_BYTES_PER_PART)
 
         val segments = chunks.mapIndexed { index, chunk ->
-            ShoutMessageSegment(
+            SecureMessageSegment(
                 id = 0,
                 messageId = ALICE_MESSAGE_IDENTIFIER_ID,
                 index = index,

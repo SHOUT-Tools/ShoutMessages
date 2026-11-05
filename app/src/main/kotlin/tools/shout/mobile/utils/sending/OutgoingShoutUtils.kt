@@ -209,32 +209,21 @@ class OutgoingShoutUtils(val context: Context) {
                     val sendingJobId = shoutSendingJobsDb.insertOrUpdate(newSendingJob)
                     require(sendingJobId != null) { "Could not get ID for sending job" }
 
+                    sequence.sendableTexts.forEachIndexed { index, smsText ->
+                        val segmentIndex = index + 1
+                        val simulateDroppedMessage = SIMULATE_DROPPED_SEGMENTS && (Math.random() < 0.10)
 
-                    sequence.sendableTexts.forEach { text ->
-
-                        var simulateDroppedMessage = false
-
-                        if (SIMULATE_DROPPED_SEGMENTS) {
-                            val random = Math.random()
-                            val threshold = 0.10
-                            if (random < threshold) {
-                                simulateDroppedMessage = true
-                            }
-                        }
-
-                        else {
-                            if (!simulateDroppedMessage) {
-                                messagingUtils.sendSmsMessage(
-                                    text = text,
-                                    addresses = setOf(phoneNumber),
-                                    subId = settings.subscriptionId,
-                                    requireDeliveryReport = settings.deliveryReports,
-                                    messageId = messageId
-                                )
-                            }
-                            else {
-                                loggingUtils.secureLog("Simulate dropped message")
-                            }
+                        if (!simulateDroppedMessage) {
+                            messagingUtils.sendSmsMessage(
+                                text = smsText,
+                                addresses = setOf(phoneNumber),
+                                subId = settings.subscriptionId,
+                                requireDeliveryReport = settings.deliveryReports,
+                                messageId = messageId
+                            )
+                            loggingUtils.secureLog("Sent attachment segment $segmentIndex of ${sequence.total} to $phoneNumber")
+                        } else {
+                            loggingUtils.secureLog("Simulated dropping attachment segment $segmentIndex of ${sequence.total} to $phoneNumber")
                         }
                         numPartsSent += 1
 
@@ -246,6 +235,7 @@ class OutgoingShoutUtils(val context: Context) {
                             val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber) ?: throw Exception("Could not retrieve session")
                             insertNewShoutForSentChatMessage("Image", phoneNumber, session, attachments)
                             shoutSendingJobsDb.delete(sendingJobId)
+                            loggingUtils.secureLog("Completed sending all ${sequence.total} segments for attachment to $phoneNumber")
                         }
 
                         delay(5.seconds)
@@ -255,6 +245,7 @@ class OutgoingShoutUtils(val context: Context) {
 
             }
         } catch (e: Exception) {
+            loggingUtils.secureLog("Error in queueAttachmentsForSMSChunking: ${e.message}")
             throw e
         }
     }

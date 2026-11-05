@@ -14,7 +14,7 @@ import java.text.MessageFormat
     (tableName = "message_segments",
         foreignKeys = [
             ForeignKey(
-                entity = ShoutMessageBuffer::class,
+                entity = SecureMessageBuffer::class,
                 parentColumns = arrayOf("id"),
                 childColumns = arrayOf("buffer_id"),
                 onUpdate = ForeignKey.NO_ACTION,
@@ -24,7 +24,7 @@ import java.text.MessageFormat
 
     )
 
-class ShoutMessageSegment(
+class SecureMessageSegment(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
 
@@ -79,8 +79,8 @@ class ShoutMessageSegment(
             return index > 0
         }
 
-    fun toBuffer(): ShoutMessageBuffer {
-        return ShoutMessageBuffer(
+    fun toBuffer(): SecureMessageBuffer {
+        return SecureMessageBuffer(
             id = 0,
             messageId = this.messageId,
             createdAtMs = timestampArrivedMs,

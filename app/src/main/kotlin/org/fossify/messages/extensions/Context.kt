@@ -124,7 +124,7 @@ import tools.shout.mobile.utils.notifications.NotificationUtils
 import tools.shout.mobile.utils.phone.StandardizedPhoneNumberUtils
 import tools.shout.mobile.utils.retry.MissingSegmentsUtils
 import tools.shout.mobile.utils.retry.ResendUtils
-import tools.shout.mobile.utils.sending.OutgoingTimeReleaseSmsSendUtils
+import tools.shout.mobile.utils.sending.OutgoingSendQueueUtils
 import kotlin.math.abs
 
 val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
@@ -244,7 +244,7 @@ val Context.outgoingShoutUtils
 
 
 val Context.outgoingSmsQueueUtils
-    get() = OutgoingTimeReleaseSmsSendUtils(this)
+    get() = OutgoingSendQueueUtils(this)
 
 val Context.keyAgreementUtils
     get() = KeyAgreementUtils(this)

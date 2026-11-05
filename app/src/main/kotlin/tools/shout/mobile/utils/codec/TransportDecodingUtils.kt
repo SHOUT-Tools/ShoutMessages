@@ -19,9 +19,9 @@ import org.fossify.messages.models.Message
 import tools.shout.mobile.models.ShoutOngoingStatus
 import tools.shout.mobile.models.ShoutTransportMeta
 import tools.shout.mobile.MESSAGE_DIRECTION_INCOMING
-import tools.shout.mobile.models.ShoutMessageBuffer
+import tools.shout.mobile.models.SecureMessageBuffer
 import tools.shout.mobile.models.ShoutMessageCompletionStatus
-import tools.shout.mobile.models.ShoutMessageSegment
+import tools.shout.mobile.models.SecureMessageSegment
 import tools.shout.mobile.models.ShoutSessionId
 import tools.shout.mobile.utils.misc.Timestamp
 
@@ -60,13 +60,13 @@ class TransportDecodingUtils(private val context: Context) {
         }
     }
 
-    private suspend fun handleNewSegment(newSegment: ShoutMessageSegment, transportMeta: ShoutTransportMeta, message: Message) {
+    private suspend fun handleNewSegment(newSegment: SecureMessageSegment, transportMeta: ShoutTransportMeta, message: Message) {
         if (isDuplicate(newSegment)) { return }
 
         newSegment.bufferId = assignBuffer(newSegment)
         messageSegmentsDb.insertOrUpdate(newSegment)
 
-        var buffer: ShoutMessageBuffer? = null
+        var buffer: SecureMessageBuffer? = null
         newSegment.bufferId?.also {
             buffer = buffersDb.getBufferById(it)
         }
@@ -91,7 +91,7 @@ class TransportDecodingUtils(private val context: Context) {
          }
     }
 
-    private suspend fun assignBuffer(newSegment: ShoutMessageSegment): BufferId? {
+    private suspend fun assignBuffer(newSegment: SecureMessageSegment): BufferId? {
         if (newSegment.isOneAndDone) { return null }
 
         buffersDb.getBufferByMessageId(newSegment.messageId, newSegment.phoneNumber)?.also {
@@ -104,7 +104,7 @@ class TransportDecodingUtils(private val context: Context) {
     }
 
 
-    private suspend fun handleIncompleteMessage(segment: ShoutMessageSegment, missingIndices: List<Int>) {
+    private suspend fun handleIncompleteMessage(segment: SecureMessageSegment, missingIndices: List<Int>) {
         segment.bufferId?.also {
             missingSegmentsUtils.requestMissingSegments(it, missingIndices)
         }
@@ -138,12 +138,12 @@ class TransportDecodingUtils(private val context: Context) {
         return decryptedBytes.bytes
     }
 
-    private suspend fun createAndInsertNewBuffer(messageSegment: ShoutMessageSegment): BufferId? {
+    private suspend fun createAndInsertNewBuffer(messageSegment: SecureMessageSegment): BufferId? {
         val newBuffer = messageSegment.toBuffer()
         return buffersDb.insertOrUpdate(newBuffer)
     }
 
-    private suspend fun updateBufferForNewSegment(newSegment: ShoutMessageSegment) {
+    private suspend fun updateBufferForNewSegment(newSegment: SecureMessageSegment) {
         require(newSegment.bufferId != null) { "Needed buffer ID to update reassembly progress, couldn't find it" }
 
         buffersDb.getBufferById(newSegment.bufferId!!).also { buffer ->
@@ -158,13 +158,13 @@ class TransportDecodingUtils(private val context: Context) {
         messageSegmentsDb.deleteIncomingMessageSegments(parentId, phoneNumber)
     }
 
-    fun createMessageSegment(transportMeta: ShoutTransportMeta, payloadText: String, phoneNumber: String): ShoutMessageSegment {
+    fun createMessageSegment(transportMeta: ShoutTransportMeta, payloadText: String, phoneNumber: String): SecureMessageSegment {
         val messageId = transportMeta.messageId
         val index = transportMeta.segmentIndex
         val concludesMessage = transportMeta.ongoingStatus == ShoutOngoingStatus.MESSAGE_CONCLUDES
         val isData = transportMeta.isData
 
-        val newSegment = ShoutMessageSegment(
+        val newSegment = SecureMessageSegment(
             messageId = messageId,
             index = index,
             concludesMessage = concludesMessage,
@@ -181,7 +181,7 @@ class TransportDecodingUtils(private val context: Context) {
         context.deleteMessage(message.id, false)
     }
 
-    suspend fun isDuplicate(newSegment: ShoutMessageSegment): Boolean {
+    suspend fun isDuplicate(newSegment: SecureMessageSegment): Boolean {
         val existingSegmentAtThisIndex = messageSegmentsDb.getIncomingMessageSegment(newSegment.messageId, newSegment.index, newSegment.phoneNumber)
         existingSegmentAtThisIndex?.also {
             return true

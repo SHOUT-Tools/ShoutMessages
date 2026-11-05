@@ -2,19 +2,17 @@ package tools.shout.mobile.utils.retry
 
 import android.content.Context
 import android.util.Base64
-import org.fossify.messages.extensions.buffersDb
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.outgoingSmsQueueUtils
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import tools.shout.mobile.utils.codec.MessageId
-import tools.shout.mobile.utils.sending.OutgoingTimeReleaseSmsSendUtils
+import tools.shout.mobile.utils.sending.OutgoingSendQueueUtils
 
 class ResendUtils(val context: Context) {
 
     var segmentsDb = context.shoutMessageSegmentsDb
     var loggingUtils = context.loggingUtils
-    var buffersDb = context.buffersDb
-    var outgoingSmsQueueUtils: OutgoingTimeReleaseSmsSendUtils = context.outgoingSmsQueueUtils
+    var outgoingSmsQueueUtils: OutgoingSendQueueUtils = context.outgoingSmsQueueUtils
 
     suspend fun handleRequestForResend(smsText: String, phoneNumber: String) {
         loggingUtils.secureLog("Received request for resend from $phoneNumber")
@@ -35,31 +33,14 @@ class ResendUtils(val context: Context) {
 
 
     suspend fun resendDroppedPartsIfAppropriate(resendRequest: ResendRequest, phoneNumber: String) {
-        if (!resendRequestIsValid(resendRequest, phoneNumber)) {
-            loggingUtils.secureLog("Resend request for message ID ${resendRequest.messageId} from $phoneNumber rejected: handled too recently")
-            return
-        }
-
-        val smsTextsForResending = resendRequest.missingIndices.mapNotNull {
-            segmentsDb.getOutgoingMessageSegment(resendRequest.messageId, it)?.content
-        }
+        val requestedSegments = segmentsDb.getRequestedMessageSegments(resendRequest.messageId, resendRequest.missingIndices, phoneNumber)
+        val smsTextsForResending = requestedSegments.map { it.content }
         loggingUtils.secureLog("Queueing ${smsTextsForResending.size} missing segment(s) for message ID ${resendRequest.messageId} to $phoneNumber (missing indices: ${resendRequest.missingIndices})")
+
         outgoingSmsQueueUtils.queueTextsForSending(smsTextsForResending, phoneNumber)
     }
 
-    private suspend fun resendRequestIsValid(resendRequest: ResendRequest, phoneNumber: String): Boolean {
-        val buffer = buffersDb.getBufferByMessageId(resendRequest.messageId, phoneNumber)
-        if (buffer == null) {
-            loggingUtils.secureLog("No message buffer found for message ID ${resendRequest.messageId} and $phoneNumber")
-        }
-        buffer?.also {
-            if (it.handledResendRequestTooRecently) {
-                loggingUtils.secureLog("Buffer for message ID ${resendRequest.messageId} and $phoneNumber indicates resend request handled too recently")
-                return false
-            }
-        }
-        return true
-    }
+
 }
 
 val resendByte = "R".toByteArray(Charsets.US_ASCII).first()

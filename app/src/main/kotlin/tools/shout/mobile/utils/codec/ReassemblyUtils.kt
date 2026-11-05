@@ -14,9 +14,9 @@ import org.fossify.messages.extensions.shoutBuffersDb
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
 import tools.shout.mobile.Constants
-import tools.shout.mobile.models.ShoutMessageBuffer
+import tools.shout.mobile.models.SecureMessageBuffer
 import tools.shout.mobile.models.ShoutMessageCompletionStatus
-import tools.shout.mobile.models.ShoutMessageSegment
+import tools.shout.mobile.models.SecureMessageSegment
 import tools.shout.mobile.utils.misc.Timestamp
 import java.util.concurrent.TimeUnit
 
@@ -29,7 +29,7 @@ import java.util.concurrent.TimeUnit
 class ReassemblyUtils(val context: Context) {
     private val messageSegmentsDb: ShoutMessageSegmentsDao = context.shoutMessageSegmentsDb
 
-    fun checkForCompletion(segments: List<ShoutMessageSegment>): ShoutMessageCompletionStatus {
+    fun checkForCompletion(segments: List<SecureMessageSegment>): ShoutMessageCompletionStatus {
         val sortedChronologically = segments.sortedBy { it.timestampArrivedMs }
         val tsMostRecentSegment = sortedChronologically.last().timestampArrivedMs
 
@@ -47,7 +47,7 @@ class ReassemblyUtils(val context: Context) {
         )
     }
 
-    private fun hasConclusion(segments: List<ShoutMessageSegment>): Boolean {
+    private fun hasConclusion(segments: List<SecureMessageSegment>): Boolean {
         segments.forEach {
             if (it.concludesMessage) {
                 return true
@@ -56,7 +56,7 @@ class ReassemblyUtils(val context: Context) {
         return false
     }
 
-    private fun getMissingSegmentIndices(recentSegments: List<ShoutMessageSegment>): List<Int>? {
+    private fun getMissingSegmentIndices(recentSegments: List<SecureMessageSegment>): List<Int>? {
         if (recentSegments.isEmpty()) return null
 
         val presentIndices = recentSegments.map { it.index }.toSet()
@@ -121,7 +121,7 @@ class ReassemblyUtils(val context: Context) {
             }
         }
 
-        private suspend fun deleteExpiredPartialMessageData(buffer: ShoutMessageBuffer) {
+        private suspend fun deleteExpiredPartialMessageData(buffer: SecureMessageBuffer) {
             if (buffer.startedTooLongAgo && buffer.hasntUpdatedInTooLong) {
                 appContext.shoutBuffersDb.deleteShoutMessageBuffer(buffer.id)
             }
@@ -129,7 +129,7 @@ class ReassemblyUtils(val context: Context) {
 
     }
 
-    suspend fun queryRecentSegmentsOfIncomingMessage(messageIdentifierId: MessageId, phoneNumber: String): List<ShoutMessageSegment> {
+    suspend fun queryRecentSegmentsOfIncomingMessage(messageIdentifierId: MessageId, phoneNumber: String): List<SecureMessageSegment> {
         val segments = messageSegmentsDb.getIncomingMessageSegments(messageIdentifierId, phoneNumber)
 
         val cutoffTime = getCutoffTimeMilliseconds()

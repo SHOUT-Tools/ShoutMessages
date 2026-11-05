@@ -10,7 +10,7 @@ import tools.shout.mobile.models.ShoutOngoingStatus
 import tools.shout.mobile.models.ShoutTransportMeta
 import tools.shout.mobile.Constants.MAX_CONTENT_BYTES_PER_PART
 import tools.shout.mobile.MESSAGE_DIRECTION_OUTGOING
-import tools.shout.mobile.models.ShoutMessageSegment
+import tools.shout.mobile.models.SecureMessageSegment
 import tools.shout.mobile.utils.codec.models.ContentMeta
 import tools.shout.mobile.utils.content.handlers.ShoutSMSCategory
 import org.operatorfoundation.ratchet.PlaintextMessage
@@ -48,7 +48,6 @@ class TransportEncodingUtils(val context: Context) {
             ShoutSMSCategory.CONTENT_UNCOMPRESSED -> false
             else -> throw Exception("Invalid category")
         }
-
         val plainBytes = if (shouldCompress) {
             compress(untouchedPlaintext)
         } else {
@@ -56,7 +55,6 @@ class TransportEncodingUtils(val context: Context) {
         }
         return encodeAndEncryptData(plainBytes, category, address, false)
     }
-
 
     suspend fun encodeAndEncryptData(
         plainBytes: ByteArray,
@@ -143,12 +141,11 @@ class TransportEncodingUtils(val context: Context) {
     }
 
     private suspend fun savePartsToDBForPotentialResending(smsTexts: List<String>, phoneNumber: String, parentId: MessageId, isData: Boolean) {
-        for (indexedText in smsTexts.withIndex()) {
-            val i = indexedText.index
+        for ((i, value) in smsTexts.withIndex()) {
             val isConcludingSegment: Boolean = (i == smsTexts.count())
 
-            val newMessagePart = ShoutMessageSegment(
-                content = indexedText.value,
+            val newMessagePart = SecureMessageSegment(
+                content = value,
                 messageId = parentId,
                 index = i,
                 direction = MESSAGE_DIRECTION_OUTGOING,
