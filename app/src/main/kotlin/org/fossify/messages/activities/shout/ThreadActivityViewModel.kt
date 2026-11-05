@@ -19,7 +19,7 @@ import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import org.fossify.messages.extensions.shoutsDb
 import org.fossify.messages.extensions.transportEncodingUtils
 import org.fossify.messages.interfaces.ShoutAttachmentsDao
-import org.fossify.messages.interfaces.ShoutBuffersDao
+import org.fossify.messages.interfaces.SecureBuffersDao
 import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
 import org.fossify.messages.interfaces.ShoutSendingJobsDao
 import org.fossify.messages.interfaces.ShoutSessionsDao
@@ -40,7 +40,7 @@ class ThreadActivityViewModel: ViewModel() {
 
 
     lateinit var shoutsDb: ShoutsDao
-    lateinit var buffersDb: ShoutBuffersDao
+    lateinit var buffersDb: SecureBuffersDao
     lateinit var shoutSessionsDb: ShoutSessionsDao
     lateinit var partsDb: ShoutMessageSegmentsDao
     lateinit var transportEncodingUtils: TransportEncodingUtils

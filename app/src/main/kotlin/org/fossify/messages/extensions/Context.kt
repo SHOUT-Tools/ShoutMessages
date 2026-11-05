@@ -82,7 +82,7 @@ import org.fossify.messages.interfaces.EmojiDao
 import org.fossify.messages.interfaces.MessageAttachmentsDao
 import org.fossify.messages.interfaces.MessagesDao
 import org.fossify.messages.interfaces.ShoutAttachmentsDao
-import org.fossify.messages.interfaces.ShoutBuffersDao
+import org.fossify.messages.interfaces.SecureBuffersDao
 import org.fossify.messages.interfaces.ShoutLogsDao
 import org.fossify.messages.messaging.MessagingUtils
 import org.fossify.messages.messaging.MessagingUtils.Companion.ADDRESS_SEPARATOR
@@ -143,7 +143,7 @@ val Context.emojiDB: EmojiDao
 val Context.sessionsDb: ShoutSessionsDao
     get() = getMessagesDB().ShoutSessionsDao()
 
-val Context.buffersDb: ShoutBuffersDao
+val Context.buffersDb: SecureBuffersDao
     get() = getMessagesDB().ShoutBuffersDao()
 
 val Context.shoutSessionUtils: ShoutSessionUtils
@@ -167,7 +167,7 @@ val Context.ratchetsDb: RatchetsStatesDao
 val Context.shoutMessageSegmentsDb: ShoutMessageSegmentsDao
     get() = getMessagesDB().ShoutMessageSegmentsDao()
 
-val Context.shoutBuffersDb: ShoutBuffersDao
+val Context.shoutBuffersDb: SecureBuffersDao
     get() = getMessagesDB().ShoutBuffersDao()
 
 val Context.shoutAttachmentsDb: ShoutAttachmentsDao

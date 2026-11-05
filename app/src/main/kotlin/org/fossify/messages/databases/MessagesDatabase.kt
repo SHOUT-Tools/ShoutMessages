@@ -14,7 +14,7 @@ import org.fossify.messages.interfaces.EmojiDao
 import org.fossify.messages.interfaces.MessageAttachmentsDao
 import org.fossify.messages.interfaces.MessagesDao
 import org.fossify.messages.interfaces.ShoutAttachmentsDao
-import org.fossify.messages.interfaces.ShoutBuffersDao
+import org.fossify.messages.interfaces.SecureBuffersDao
 import org.fossify.messages.interfaces.ShoutLogsDao
 import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
 import org.fossify.messages.interfaces.ShoutSendingJobsDao
@@ -78,7 +78,7 @@ abstract class MessagesDatabase : RoomDatabase() {
 
     abstract fun ShoutMessageSegmentsDao(): ShoutMessageSegmentsDao
 
-    abstract fun ShoutBuffersDao(): ShoutBuffersDao
+    abstract fun ShoutBuffersDao(): SecureBuffersDao
 
     abstract fun AttachmentsDao(): AttachmentsDao
 

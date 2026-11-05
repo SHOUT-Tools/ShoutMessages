@@ -24,7 +24,7 @@ import org.fossify.messages.R
 import org.fossify.messages.extensions.reassemblyUtils
 import org.fossify.messages.extensions.resendUtils
 import org.fossify.messages.extensions.shoutBuffersDb
-import org.fossify.messages.interfaces.ShoutBuffersDao
+import org.fossify.messages.interfaces.SecureBuffersDao
 import tools.shout.mobile.models.ShoutMessageCompletionStatus
 import tools.shout.mobile.utils.codec.MessageId
 import tools.shout.mobile.utils.codec.ReassemblyUtils
@@ -39,7 +39,7 @@ class IncompleteMessageTests {
     lateinit var resendUtils: ResendUtils
     lateinit var reassemblyUtils: ReassemblyUtils
     lateinit var segmentsDb: ShoutMessageSegmentsDao
-    lateinit var buffersDb: ShoutBuffersDao
+    lateinit var buffersDb: SecureBuffersDao
     lateinit var missingSegmentsUtils: MissingSegmentsUtils
     lateinit var transportDecodingUtils: TransportDecodingUtils
     lateinit var transportEncodingUtils: TransportEncodingUtils

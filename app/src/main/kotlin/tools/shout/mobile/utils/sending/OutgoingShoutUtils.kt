@@ -41,7 +41,7 @@ import kotlin.time.Duration.Companion.seconds
 
 typealias ShoutAttachmentId = Long
 
-val SIMULATE_DROPPED_SEGMENTS = true
+val SIMULATE_DROPPED_SEGMENTS = false
 
 class OutgoingShoutUtils(val context: Context) {
 

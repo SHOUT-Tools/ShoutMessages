@@ -12,38 +12,38 @@ import tools.shout.mobile.utils.codec.BufferId
 import tools.shout.mobile.utils.codec.MessageId
 
 @Dao
-interface ShoutBuffersDao {
+interface SecureBuffersDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertOrUpdate(newBuffer: SecureMessageBuffer): BufferId?
 
     @Update
     suspend fun updateBuffer(buffer: SecureMessageBuffer)
 
-    @Query("SELECT * FROM shout_buffers WHERE id=:id")
+    @Query("SELECT * FROM secure_buffers WHERE id=:id")
     suspend fun getBufferById(id: BufferId): SecureMessageBuffer
 
-    @Query("SELECT * FROM shout_buffers WHERE message_id=:messageId AND phone_number = :phoneNumber")
+    @Query("SELECT * FROM secure_buffers WHERE message_id=:messageId AND phone_number = :phoneNumber")
     suspend fun getBufferByMessageId(messageId: MessageId, phoneNumber: String): SecureMessageBuffer?
 
-    @Query("SELECT * FROM shout_buffers WHERE phone_number = :sessionId")
+    @Query("SELECT * FROM secure_buffers WHERE phone_number = :sessionId")
     fun getSequencesBySessionId(sessionId: ShoutSessionId): List<SecureMessageBuffer>
 
-    @Query("SELECT * FROM shout_buffers")
+    @Query("SELECT * FROM secure_buffers")
     suspend fun getAll(): List<SecureMessageBuffer>
 
-    @Query("DELETE FROM shout_buffers WHERE id = :id")
+    @Query("DELETE FROM secure_buffers WHERE id = :id")
     suspend fun deleteShoutMessageBuffer(id: BufferId)
 
-    @Query("DELETE FROM shout_buffers")
+    @Query("DELETE FROM secure_buffers")
     suspend fun clear()
 
-    @Query("SELECT * FROM shout_buffers WHERE phone_number = :phoneNumber AND is_data = 1 ORDER BY time_created_ms ASC")
+    @Query("SELECT * FROM secure_buffers WHERE phone_number = :phoneNumber AND is_data = 1 ORDER BY time_created_ms ASC")
     fun watchDataBuffers(phoneNumber: String): Flow<List<SecureMessageBuffer>>
 
-    @Query("SELECT * FROM shout_buffers WHERE phone_number = :phoneNumber")
+    @Query("SELECT * FROM secure_buffers WHERE phone_number = :phoneNumber")
     fun getBuffers(phoneNumber: String): List<SecureMessageBuffer>
 
-    @Query("UPDATE shout_buffers SET num_parts_received = num_parts_received + 1, time_we_last_received_part_ms = :timestamp WHERE id = :id")
+    @Query("UPDATE secure_buffers SET num_parts_received = num_parts_received + 1, time_we_last_received_part_ms = :timestamp WHERE id = :id")
     suspend fun incrementPartsReceived(id: BufferId, timestamp: Long)
 
 }
