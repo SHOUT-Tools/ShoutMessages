@@ -165,7 +165,8 @@ class MainActivityViewModel: ViewModel() {
             unreadCount = unreadCount,
             isRead = unreadCount == 0,
             isSecureInstance = true,
-            snippet = secureSnippet
+            snippet = secureSnippet,
+            isParentOfSecureInstance = false
         )
     }
 
