@@ -49,7 +49,7 @@ class ConversationsAdapter(
     // TODO: Handle non-delete actions from the design
     override fun onItemSwiped(position: Int) {
         val conversation = currentList.getOrNull(position) ?: return
-        val context = activity.applicationContext
+        val context = activity
         val binding = DialogDeleteConversationBinding.inflate(LayoutInflater.from(context))
         val dialog = MaterialAlertDialogBuilder(context)
             .setView(binding.root)
@@ -66,9 +66,9 @@ class ConversationsAdapter(
             deleteButtonSecondary.text = Conversation.getSecondaryButtonLabel(type, context)
 
             if (Conversation.getSecondaryButtonIsVisible(type)) {
-                deleteButtonSecondary.visibility = View.GONE
-            } else {
                 deleteButtonSecondary.visibility = View.VISIBLE
+            } else {
+                deleteButtonSecondary.visibility = View.GONE
             }
 
             deleteButtonPrimary.setOnClickListener {
