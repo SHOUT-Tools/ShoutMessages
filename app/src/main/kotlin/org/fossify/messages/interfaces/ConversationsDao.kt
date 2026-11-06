@@ -36,6 +36,9 @@ interface ConversationsDao {
     @Query("SELECT * FROM conversations WHERE thread_id = :threadId")
     fun getConversationWithThreadId(threadId: Long): Conversation?
 
+    @Query("SELECT * FROM conversations WHERE phone_number = :phoneNumber")
+    fun getConversationWithPhoneNumber(phoneNumber: String): Conversation?
+
     @Query("SELECT * FROM conversations WHERE read = 0")
     fun getUnreadConversations(): List<Conversation>
 

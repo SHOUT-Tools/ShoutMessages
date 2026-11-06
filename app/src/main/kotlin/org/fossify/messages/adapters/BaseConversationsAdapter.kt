@@ -72,12 +72,14 @@ abstract class BaseConversationsAdapter(
 
             override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
                 val position = viewHolder.bindingAdapterPosition
+                if (position == RecyclerView.NO_POSITION) return
+
                 if (direction == ItemTouchHelper.LEFT) {
                     onItemSwiped(position)
                 } else if (direction == ItemTouchHelper.RIGHT && isResendAvailable(position)) {
                     onResendSwiped(position)
+                    notifyItemChanged(position)
                 }
-                notifyItemChanged(position)
             }
 
             override fun onChildDraw(c: Canvas, recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder, dX: Float, dY: Float, actionState: Int, isCurrentlyActive: Boolean) {

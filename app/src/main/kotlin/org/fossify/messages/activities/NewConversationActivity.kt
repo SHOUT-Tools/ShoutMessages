@@ -306,10 +306,15 @@ class NewConversationActivity : SimpleActivity() {
     private fun launchStandardChat(phoneNumber: String, name: String, body: String = "") {
         hideKeyboard()
 
-        val numbers = phoneNumber.split(";").toSet()
-        val number = if (numbers.size == 1) phoneNumber else Gson().toJson(numbers)
+        coroutineScope.launch(Dispatchers.IO) {
+            val numbers = phoneNumber.split(";").toSet()
+            val number = if (numbers.size == 1) phoneNumber else Gson().toJson(numbers)
+            unclearConversation(number)
 
-        launchChatActivity(number, name, null)
+            withContext(Dispatchers.Main) {
+                launchChatActivity(number, name, null)
+            }
+        }
     }
 
     private fun launchChatActivity(phoneNumber: String, name: String, session: ShoutSession?) {
@@ -374,6 +379,7 @@ class NewConversationActivity : SimpleActivity() {
         val safePhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
 
         lifecycleScope.launch(Dispatchers.IO) {
+            unclearConversation(phoneNumber)
             val preexistingSession = sessionsDb.getShoutSessionWithPhoneNumber(safePhoneNumber)
 
             if (preexistingSession != null) {
@@ -416,6 +422,14 @@ class NewConversationActivity : SimpleActivity() {
                 launchChatActivity(oldSession.phoneNumber, "", oldSession)
             }
         }
+    }
+
+    private fun unclearConversation(phoneNumber: String) {
+        conversationsDB.getConversationWithPhoneNumber(phoneNumber)?.also {
+            it.isCleared = false
+            conversationsDB.insertOrUpdate(it)
+        }
+
     }
 
     private fun setupDynamicTitle() {

@@ -27,7 +27,9 @@ import org.fossify.messages.dialogs.RenameConversationDialog
 import org.fossify.messages.extensions.clearConversationToKeepAsEncryptedParent
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.coroutineScope
+import org.fossify.messages.extensions.deleteBothConversations
 import org.fossify.messages.extensions.deleteConversation
+import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.dialNumber
 import org.fossify.messages.extensions.launchConversationDetails
 import org.fossify.messages.extensions.markThreadMessagesRead
@@ -48,19 +50,33 @@ class ConversationsAdapter(
     override fun getActionMenuId() = R.menu.cab_conversations
 
 
-    // TODO: Handle non-delete actions from the design
     override fun onItemSwiped(position: Int) {
         val conversation = currentList.getOrNull(position) ?: return
         val context = activity
         val binding = DialogDeleteConversationBinding.inflate(LayoutInflater.from(context))
+        var isDeleted = false
+        var isHandled = false
+
         val dialog = MaterialAlertDialogBuilder(context)
             .setView(binding.root)
+            .setOnCancelListener {
+                if (!isDeleted && !isHandled) {
+                    isHandled = true
+                    notifyItemChanged(position)
+                }
+            }
+            .setOnDismissListener {
+                if (!isDeleted && !isHandled) {
+                    isHandled = true
+                    notifyItemChanged(position)
+                }
+            }
             .create()
 
         binding.apply {
             val type = Conversation.getConversationType(conversation)
             cancelButton.setOnClickListener {
-                dialog.hide()
+                dialog.dismiss()
             }
             dialogHeadline.text = Conversation.getHeadline(type, context)
             dialogBlurb.text = Conversation.getBlurb(type, context)
@@ -74,22 +90,30 @@ class ConversationsAdapter(
             }
 
             deleteButtonPrimary.setOnClickListener {
+                isDeleted = true
+                dialog.dismiss()
                 when (type) {
                     Conversation.Companion.DialogType.STANDARD_SMS_PARENT_OF_SECURE_CHAT -> {
                         deleteChatButPreserveSecureChild(conversation, context)
-                        dialog.hide()
                     }
 
                     else -> {
                         deleteNormally(conversation)
-                        dialog.hide()
                     }
                 }
             }
 
             deleteButtonSecondary.setOnClickListener {
-                deleteNormally(conversation)
-                dialog.hide()
+                isDeleted = true
+                dialog.dismiss()
+                when (type) {
+                    Conversation.Companion.DialogType.STANDARD_SMS_PARENT_OF_SECURE_CHAT -> {
+                        deleteBothConversations(conversation, context)
+                    }
+                    else -> {
+                        deleteNormally(conversation)
+                    }
+                }
             }
         }
 
@@ -111,6 +135,28 @@ class ConversationsAdapter(
 
         coroutineScope.launch(Dispatchers.IO) {
             context.clearConversationToKeepAsEncryptedParent(conversation)
+            val newList = currentList.toMutableList().apply { remove(conversation) }
+            activity.runOnUiThread {
+                submitList(newList)
+                refreshMessages()
+            }
+        }
+    }
+
+    private fun deleteBothConversations(conversation: Conversation, context: Context) {
+        activity.notificationManager.cancel(conversation.threadId.hashCode())
+
+        coroutineScope.launch(Dispatchers.IO) {
+            context.deleteBothConversations(conversation)
+            val safePhoneNumber = context.phoneNumberUtils.standardizeIntoE164(conversation.phoneNumber)
+            val newList = currentList.toMutableList().filter {
+                it.threadId != conversation.threadId &&
+                context.phoneNumberUtils.standardizeIntoE164(it.phoneNumber) != safePhoneNumber
+            }
+            activity.runOnUiThread {
+                submitList(newList)
+                refreshMessages()
+            }
         }
     }
 

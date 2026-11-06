@@ -1015,7 +1015,9 @@ fun Context.deleteConversationByThreadId(threadId: ThreadId, conversation: Conve
             }
         }
         else if (isParentOfSecureInstance) {
-            deleteMessagesWhilePreservingThreadForSecureChat(conversation)
+            coroutineScope.launch(Dispatchers.IO) {
+                deleteBothConversations(conversation)
+            }
         }
         else {
             deleteStandardConversation(threadId)
@@ -1023,13 +1025,12 @@ fun Context.deleteConversationByThreadId(threadId: ThreadId, conversation: Conve
     }
 }
 
-fun Context.deleteMessagesWhilePreservingThreadForSecureChat(conversation: Conversation) {
-    coroutineScope.launch(Dispatchers.IO) {
-        messagesDb.getThreadMessages(conversation.threadId).forEach {
-            deleteMessage(it.id, false)
-        }
-    }
+suspend fun Context.deleteBothConversations(conversation: Conversation) {
+    deleteStandardConversation(conversation.threadId)
+    deleteSecureConversation(conversation)
 }
+
+
 
 fun Context.deleteStandardConversation(threadId: ThreadId) {
     val uri = ContentUris.withAppendedId(Threads.CONTENT_URI, threadId)
@@ -1477,6 +1478,11 @@ fun Context.insertOrUpdateConversation(
         if (cachedConv.contactName.isNotEmpty()) {
             updatedConv = updatedConv.copy(
                 contactName = cachedConv.contactName
+            )
+        }
+        if (cachedConv.isCleared) {
+            updatedConv = updatedConv.copy(
+                isCleared = true
             )
         }
     }
