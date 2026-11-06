@@ -511,7 +511,7 @@ class ThreadActivity : SimpleActivity() {
 
     private fun getSecureAwareTitleFromBaseTitle(baseTitle: String, isSecure: Boolean): String? {
         return if (isSecure) {
-            "❤$baseTitle"
+            "\uD83D\uDC99 $baseTitle"
         } else {
             "$baseTitle"
         }
@@ -1182,12 +1182,8 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun setupThreadTitle() {
-        val title = conversation?.title
-        binding.threadToolbar.title = if (!title.isNullOrEmpty()) {
-            title
-        } else {
-            participants.getThreadTitle()
-        }
+        val title = conversation?.title ?: participants.getThreadTitle()
+        binding.threadToolbar.title = getSecureAwareTitleFromBaseTitle(title, isSecureChat)
     }
 
     @SuppressLint("MissingPermission")

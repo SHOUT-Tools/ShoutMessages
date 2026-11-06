@@ -73,7 +73,7 @@ class NewHandshakeActivity : SimpleActivity() {
             ?: intent.getStringExtra(THREAD_TITLE)
             ?: intent.getStringExtra(EXTRA_PHONE_NUMBER)
             ?: "Private Chat"
-        title = contactName
+        title = "\uD83D\uDC99 $contactName"
 
         updateMaterialActivityViews(
             mainCoordinatorLayout = binding.newShoutRelationshipCoordinator,
@@ -148,7 +148,7 @@ class NewHandshakeActivity : SimpleActivity() {
             ?: intent.getStringExtra(THREAD_TITLE)
             ?: intent.getStringExtra(EXTRA_PHONE_NUMBER)
             ?: "Private Chat"
-        binding.newShoutSessionToolbar.title = contactName
+        binding.newShoutSessionToolbar.title = "\uD83D\uDC99 $contactName"
 
         binding.newShoutSessionToolbar.setNavigationOnClickListener {
             onBackPressedDispatcher.onBackPressed()
