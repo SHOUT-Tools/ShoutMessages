@@ -1,9 +1,11 @@
 package org.fossify.messages.models
 
+import android.content.Context
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import org.fossify.messages.R
 
 
 @Entity(tableName = "conversations", indices = [(Index(value = ["thread_id"], unique = true))])
@@ -21,7 +23,11 @@ data class Conversation(
     @ColumnInfo(name = "uses_custom_title") var usesCustomTitle: Boolean = false,
     @ColumnInfo("thumbnails_visible") var isShowingThumbnails: Boolean = true,
     @ColumnInfo(name = "archived") var isArchived: Boolean = false,
+    @ColumnInfo(name="is_cleared") var isCleared: Boolean = false,  // Special situation for deleted SMS threads supporting encrypted threads
+
+    // For UI state, determined in the view model
     var isSecureInstance: Boolean = false,
+    var isParentOfSecureInstance: Boolean = false,
     var unreadCount: Int = 0
 
 ) {
@@ -42,5 +48,64 @@ data class Conversation(
                 old.phoneNumber == new.phoneNumber
         }
 
+        enum class DialogType {
+                STANDARD_SMS_WITH_NO_SECURE_CHAT,
+                STANDARD_SMS_PARENT_OF_SECURE_CHAT,
+                SECURE_CHAT
+        }
+
+        fun getConversationType(conversation: Conversation): DialogType {
+            var type = DialogType.STANDARD_SMS_WITH_NO_SECURE_CHAT
+
+            if (conversation.isSecureInstance) {
+                type = DialogType.SECURE_CHAT
+            }
+            if (conversation.isParentOfSecureInstance) {
+                type = DialogType.STANDARD_SMS_PARENT_OF_SECURE_CHAT
+            }
+            return type
+        }
+
+        fun getHeadline(type: DialogType, context: Context): String {
+            return context.getString(
+                when(type) {
+                    DialogType.STANDARD_SMS_WITH_NO_SECURE_CHAT -> R.string.delete_headline_chat
+                    DialogType.STANDARD_SMS_PARENT_OF_SECURE_CHAT -> R.string.delete_headline_parent
+                    DialogType.SECURE_CHAT -> R.string.delete_headline_secure
+                }
+            )
+        }
+
+        fun getBlurb(type: DialogType, context: Context): String {
+            return context.getString(
+                when(type) {
+                    DialogType.STANDARD_SMS_WITH_NO_SECURE_CHAT -> R.string.delete_blurb_chat
+                    DialogType.STANDARD_SMS_PARENT_OF_SECURE_CHAT -> R.string.delete_blurb_you_have_both_chats_so_which_one_or_both
+                    DialogType.SECURE_CHAT -> R.string.delete_blurb_chat
+                }
+            )
+        }
+
+        fun getPrimaryButtonLabel(type: DialogType, context: Context): String {
+            return context.getString(
+                when(type) {
+                    DialogType.STANDARD_SMS_PARENT_OF_SECURE_CHAT -> R.string.delete_blurb_button_label_delete_this_chat_only
+                    else -> R.string.delete
+                }
+            )
+        }
+
+        fun getSecondaryButtonLabel(type: DialogType, context: Context): String {
+            return context.getString(R.string.delete_blurb_button_label_delete_both)
+        }
+
+        fun getSecondaryButtonIsVisible(type: DialogType): Boolean {
+            return when(type) {
+                DialogType.STANDARD_SMS_PARENT_OF_SECURE_CHAT -> true
+                else -> false
+            }
+        }
+
     }
+
 }

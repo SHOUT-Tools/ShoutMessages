@@ -1002,22 +1002,37 @@ fun Context.removeAllArchivedConversations(callback: (() -> Unit)? = null) {
     }
 }
 
-
-suspend fun Context.deleteConversation(conversation: Conversation) {
+fun Context.deleteConversation(conversation: Conversation) {
     deleteConversationByThreadId(conversation.threadId, conversation)
 }
 
 fun Context.deleteConversationByThreadId(threadId: ThreadId, conversation: Conversation? = null) {
-    if (conversation?.isSecureInstance == true) {
-        coroutineScope.launch(Dispatchers.IO) {
-            deleteSecureConversation(conversation)
+    conversation?.apply {
+        if (isSecureInstance) {
+            coroutineScope.launch(Dispatchers.IO) {
+                deleteSecureConversation(conversation)
+                return@launch
+            }
         }
-    } else {
-        deleteStandardConversation(threadId, conversation)
+        else if (isParentOfSecureInstance) {
+            coroutineScope.launch(Dispatchers.IO) {
+                deleteBothConversations(conversation)
+            }
+        }
+        else {
+            deleteStandardConversation(threadId)
+        }
     }
 }
 
-fun Context.deleteStandardConversation(threadId: ThreadId, conversation: Conversation? = null) {
+suspend fun Context.deleteBothConversations(conversation: Conversation) {
+    deleteStandardConversation(conversation.threadId)
+    deleteSecureConversation(conversation)
+}
+
+
+
+fun Context.deleteStandardConversation(threadId: ThreadId) {
     val uri = ContentUris.withAppendedId(Threads.CONTENT_URI, threadId)
     try {
         contentResolver.delete(uri, null, null)
@@ -1137,9 +1152,9 @@ fun Context.updateConversationArchivedStatus(threadId: Long, archived: Boolean) 
     }
 }
 
-fun Context.deleteMessage(id: Long, isMMS: Boolean, isShout: Boolean = false) {
-    if (isShout) {
-        deleteShoutMessage(id)
+fun Context.deleteMessage(id: Long, isMMS: Boolean, isSecureMessage: Boolean = false) {
+    if (isSecureMessage) {
+        deleteSecureMessage(id)
     }
     val uri = if (isMMS) Mms.CONTENT_URI else Sms.CONTENT_URI
     val selection = "${Sms._ID} = ?"
@@ -1152,7 +1167,7 @@ fun Context.deleteMessage(id: Long, isMMS: Boolean, isShout: Boolean = false) {
     }
 }
 
-fun Context.deleteShoutMessage(id: Long) {
+fun Context.deleteSecureMessage(id: Long) {
     coroutineScope.launch(Dispatchers.IO) {
         shoutsDb.delete(id)
     }
@@ -1163,6 +1178,14 @@ fun Context.deleteScheduledMessage(messageId: Long) {
         messagesDb.delete(messageId)
     } catch (e: Exception) {
         showErrorToast(e)
+    }
+}
+
+fun Context.clearConversationToKeepAsEncryptedParent(conversation: Conversation) {
+    coroutineScope.launch(Dispatchers.IO) {
+        conversation.isCleared = true
+        messagesDb.deleteThreadMessages(conversation.threadId)
+        conversationsDB.insertOrUpdate(conversation)
     }
 }
 
@@ -1205,10 +1228,14 @@ fun Context.markThreadMessagesUnread(threadId: Long) {
 
 fun Context.updateUnreadCountBadge(conversations: List<Conversation>) {
     val unreadCount = conversations.count { !it.isRead }
-    if (unreadCount == 0) {
-        ShortcutBadger.removeCount(this)
-    } else {
-        ShortcutBadger.applyCount(this, unreadCount)
+    try {
+        if (unreadCount == 0) {
+            ShortcutBadger.removeCount(this)
+        } else {
+            ShortcutBadger.applyCount(this, unreadCount)
+        }
+    } catch (_: Throwable) {
+
     }
 }
 
@@ -1431,20 +1458,6 @@ fun Context.getFileSizeFromUri(uri: Uri): Long {
     }
 }
 
-// fix a glitch at enabling Release version minifying from 5.12.3
-// reset messages in 5.14.3 again, as PhoneNumber is no longer minified
-// reset messages in 5.19.1 again, as SimpleContact is no longer minified
-fun Context.clearAllMessagesIfNeeded(callback: () -> Unit) {
-    if (!config.wasDbCleared) {
-        ensureBackgroundThread {
-            messagesDb.deleteAll()
-            config.wasDbCleared = true
-            Handler(Looper.getMainLooper()).post(callback)
-        }
-    } else {
-        callback()
-    }
-}
 
 fun Context.subscriptionManagerCompat(): SubscriptionManager {
     return getSystemService(SubscriptionManager::class.java)
@@ -1465,6 +1478,11 @@ fun Context.insertOrUpdateConversation(
         if (cachedConv.contactName.isNotEmpty()) {
             updatedConv = updatedConv.copy(
                 contactName = cachedConv.contactName
+            )
+        }
+        if (cachedConv.isCleared) {
+            updatedConv = updatedConv.copy(
+                isCleared = true
             )
         }
     }

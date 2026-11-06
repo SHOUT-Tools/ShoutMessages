@@ -25,10 +25,13 @@ class EmojiUtils(private val context: Context) {
 
     fun load() {
         coroutineScope.launch {
+            val startTime = System.currentTimeMillis()
             if (emojiDb.getRowCount() > 0) {
+                loggingUtils.secureLog("Emoji database already populated (${System.currentTimeMillis() - startTime}ms)")
                 return@launch
             }
 
+            val parseStartTime = System.currentTimeMillis()
             val listType = object : TypeToken<List<EmojiJSONItem>>() {}.type
 
             val emojiMap: Map<String, String> = context.resources.openRawResource(R.raw.emojis).use { inputStream ->
@@ -41,14 +44,24 @@ class EmojiUtils(private val context: Context) {
                     }.toMap()
                 }
             }
+            val parseDuration = System.currentTimeMillis() - parseStartTime
 
+            val dbStartTime = System.currentTimeMillis()
             val emojiObjects = OOBImpl.baseEmojis.map { emojiStr ->
-                Emoji(content = emojiStr, label = emojiMap[emojiStr] ?: "")
+                val desc = emojiMap[emojiStr]
+                    ?: emojiMap[emojiStr.removeSuffix("\uFE0F")]
+                    ?: emojiMap[emojiStr + "\uFE0F"]
+                    ?: emojiStr
+                Emoji(content = emojiStr, label = desc)
             }
 
             emojiObjects.forEach { emojiObj ->
                 emojiDb.insertOrUpdate(emojiObj)
             }
+            val dbDuration = System.currentTimeMillis() - dbStartTime
+            val totalDuration = System.currentTimeMillis() - startTime
+
+            loggingUtils.secureLog("Emoji load completed in ${totalDuration}ms (JSON parse: ${parseDuration}ms, DB insert: ${dbDuration}ms)")
         }
     }
 

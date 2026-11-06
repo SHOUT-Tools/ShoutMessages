@@ -2,6 +2,7 @@ package org.fossify.messages.adapters
 
 import android.view.Menu
 import org.fossify.commons.dialogs.ConfirmationDialog
+import org.fossify.commons.extensions.getAlertDialogBuilder
 import org.fossify.commons.extensions.notificationManager
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.views.MyRecyclerView
@@ -26,18 +27,40 @@ class RecycleBinConversationsAdapter(
         val baseString = org.fossify.commons.R.string.deletion_confirmation
         val question = String.format(resources.getString(baseString), items)
 
-        ConfirmationDialog(activity, question) {
-            ensureBackgroundThread {
-                activity.deleteConversationByThreadId(conversation.threadId)
-                activity.notificationManager.cancel(conversation.threadId.hashCode())
+        var isDeleted = false
+        var isHandled = false
 
-                val newList = currentList.toMutableList().apply { remove(conversation) }
-                activity.runOnUiThread {
-                    submitList(newList)
-                    refreshMessages()
+        val dialog = activity.getAlertDialogBuilder()
+            .setMessage(question)
+            .setPositiveButton(org.fossify.commons.R.string.yes) { _, _ ->
+                isDeleted = true
+                ensureBackgroundThread {
+                    activity.deleteConversationByThreadId(conversation.threadId)
+                    activity.notificationManager.cancel(conversation.threadId.hashCode())
+
+                    val newList = currentList.toMutableList().apply { remove(conversation) }
+                    activity.runOnUiThread {
+                        submitList(newList)
+                        refreshMessages()
+                    }
                 }
             }
-        }
+            .setNegativeButton(org.fossify.commons.R.string.no, null)
+            .setOnCancelListener {
+                if (!isDeleted && !isHandled) {
+                    isHandled = true
+                    notifyItemChanged(position)
+                }
+            }
+            .setOnDismissListener {
+                if (!isDeleted && !isHandled) {
+                    isHandled = true
+                    notifyItemChanged(position)
+                }
+            }
+            .create()
+
+        dialog.show()
     }
 
     override fun isResendAvailable(position: Int): Boolean = false

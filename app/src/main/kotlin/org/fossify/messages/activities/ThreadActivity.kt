@@ -437,7 +437,7 @@ class ThreadActivity : SimpleActivity() {
             findItem(R.id.rename_conversation).isVisible =
                 participants.size > 1 && conversation != null && !isRecycleBin
             findItem(R.id.conversation_details).isVisible = conversation != null && !isRecycleBin
-            findItem(R.id.manage_people).isVisible = !isSpecialNumber() && !isRecycleBin
+            findItem(R.id.manage_people).isVisible = !isSpecialNumber() && !isRecycleBin && !isSecureChat
             findItem(R.id.mark_as_unread).isVisible = threadItems.isNotEmpty() && !isRecycleBin
 
             // allow saving number in cases when we don't have it stored yet, and it is a casual readable number
@@ -510,7 +510,7 @@ class ThreadActivity : SimpleActivity() {
 
     private fun getSecureAwareTitleFromBaseTitle(baseTitle: String, isSecure: Boolean): String? {
         return if (isSecure) {
-            "❤$baseTitle"
+            "\uD83D\uDC99 $baseTitle"
         } else {
             "$baseTitle"
         }
@@ -1181,12 +1181,8 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun setupThreadTitle() {
-        val title = conversation?.title
-        binding.threadToolbar.title = if (!title.isNullOrEmpty()) {
-            title
-        } else {
-            participants.getThreadTitle()
-        }
+        val title = conversation?.title ?: participants.getThreadTitle()
+        binding.threadToolbar.title = getSecureAwareTitleFromBaseTitle(title, isSecureChat)
     }
 
     @SuppressLint("MissingPermission")

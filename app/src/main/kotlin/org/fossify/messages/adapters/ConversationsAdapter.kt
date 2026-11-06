@@ -1,8 +1,12 @@
 package org.fossify.messages.adapters
 
+import android.content.Context
 import android.content.Intent
 import android.text.TextUtils
+import android.view.LayoutInflater
 import android.view.Menu
+import android.view.View
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.fossify.commons.dialogs.ConfirmationDialog
@@ -18,10 +22,14 @@ import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.views.MyRecyclerView
 import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
+import org.fossify.messages.databinding.DialogDeleteConversationBinding
 import org.fossify.messages.dialogs.RenameConversationDialog
+import org.fossify.messages.extensions.clearConversationToKeepAsEncryptedParent
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.coroutineScope
+import org.fossify.messages.extensions.deleteBothConversations
 import org.fossify.messages.extensions.deleteConversation
+import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.dialNumber
 import org.fossify.messages.extensions.launchConversationDetails
 import org.fossify.messages.extensions.markThreadMessagesRead
@@ -32,6 +40,7 @@ import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.messaging.isShortCodeWithLetters
 import org.fossify.messages.models.Conversation
 
+
 class ConversationsAdapter(
     activity: SimpleActivity,
     recyclerView: MyRecyclerView,
@@ -40,27 +49,115 @@ class ConversationsAdapter(
 ) : BaseConversationsAdapter(activity, recyclerView, onRefresh, itemClick) {
     override fun getActionMenuId() = R.menu.cab_conversations
 
+
     override fun onItemSwiped(position: Int) {
         val conversation = currentList.getOrNull(position) ?: return
-        val itemsCnt = 1
-        val items = resources.getQuantityString(R.plurals.delete_conversations, itemsCnt, itemsCnt)
+        val context = activity
+        val binding = DialogDeleteConversationBinding.inflate(LayoutInflater.from(context))
+        var isDeleted = false
+        var isHandled = false
 
-        val baseString = org.fossify.commons.R.string.deletion_confirmation
-        val question = String.format(resources.getString(baseString), items)
+        val dialog = MaterialAlertDialogBuilder(context)
+            .setView(binding.root)
+            .setOnCancelListener {
+                if (!isDeleted && !isHandled) {
+                    isHandled = true
+                    notifyItemChanged(position)
+                }
+            }
+            .setOnDismissListener {
+                if (!isDeleted && !isHandled) {
+                    isHandled = true
+                    notifyItemChanged(position)
+                }
+            }
+            .create()
 
-        ConfirmationDialog(activity, question) {
-            coroutineScope.launch {
-                activity.deleteConversation(conversation)
-                activity.notificationManager.cancel(conversation.threadId.hashCode())
+        binding.apply {
+            val type = Conversation.getConversationType(conversation)
+            cancelButton.setOnClickListener {
+                dialog.dismiss()
+            }
+            dialogHeadline.text = Conversation.getHeadline(type, context)
+            dialogBlurb.text = Conversation.getBlurb(type, context)
+            deleteButtonPrimary.text = Conversation.getPrimaryButtonLabel(type, context)
+            deleteButtonSecondary.text = Conversation.getSecondaryButtonLabel(type, context)
 
-                val newList = currentList.toMutableList().apply { remove(conversation) }
-                activity.runOnUiThread {
-                    submitList(newList)
-                    refreshMessages()
+            if (Conversation.getSecondaryButtonIsVisible(type)) {
+                deleteButtonSecondary.visibility = View.VISIBLE
+            } else {
+                deleteButtonSecondary.visibility = View.GONE
+            }
+
+            deleteButtonPrimary.setOnClickListener {
+                isDeleted = true
+                dialog.dismiss()
+                when (type) {
+                    Conversation.Companion.DialogType.STANDARD_SMS_PARENT_OF_SECURE_CHAT -> {
+                        deleteChatButPreserveSecureChild(conversation, context)
+                    }
+
+                    else -> {
+                        deleteNormally(conversation)
+                    }
+                }
+            }
+
+            deleteButtonSecondary.setOnClickListener {
+                isDeleted = true
+                dialog.dismiss()
+                when (type) {
+                    Conversation.Companion.DialogType.STANDARD_SMS_PARENT_OF_SECURE_CHAT -> {
+                        deleteBothConversations(conversation, context)
+                    }
+                    else -> {
+                        deleteNormally(conversation)
+                    }
                 }
             }
         }
 
+        dialog.show()
+    }
+
+    private fun deleteNormally(conversation: Conversation) {
+        activity.deleteConversation(conversation)
+        activity.notificationManager.cancel(conversation.threadId.hashCode())
+        val newList = currentList.toMutableList().apply { remove(conversation) }
+        activity.runOnUiThread {
+            submitList(newList)
+            refreshMessages()
+        }
+    }
+
+    private fun deleteChatButPreserveSecureChild(conversation: Conversation, context: Context) {
+        activity.notificationManager.cancel(conversation.threadId.hashCode())
+
+        coroutineScope.launch(Dispatchers.IO) {
+            context.clearConversationToKeepAsEncryptedParent(conversation)
+            val newList = currentList.toMutableList().apply { remove(conversation) }
+            activity.runOnUiThread {
+                submitList(newList)
+                refreshMessages()
+            }
+        }
+    }
+
+    private fun deleteBothConversations(conversation: Conversation, context: Context) {
+        activity.notificationManager.cancel(conversation.threadId.hashCode())
+
+        coroutineScope.launch(Dispatchers.IO) {
+            context.deleteBothConversations(conversation)
+            val safePhoneNumber = context.phoneNumberUtils.standardizeIntoE164(conversation.phoneNumber)
+            val newList = currentList.toMutableList().filter {
+                it.threadId != conversation.threadId &&
+                context.phoneNumberUtils.standardizeIntoE164(it.phoneNumber) != safePhoneNumber
+            }
+            activity.runOnUiThread {
+                submitList(newList)
+                refreshMessages()
+            }
+        }
     }
 
     override fun isResendAvailable(position: Int): Boolean = false

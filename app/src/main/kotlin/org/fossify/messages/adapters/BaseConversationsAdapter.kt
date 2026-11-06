@@ -9,28 +9,39 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.Parcelable
 import android.util.TypedValue
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.qtalk.recyclerviewfastscroller.RecyclerViewFastScroller
+import kotlinx.coroutines.launch
 import org.fossify.commons.adapters.MyRecyclerViewListAdapter
+import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.commons.extensions.applyColorFilter
 import org.fossify.commons.extensions.beVisibleIf
 import org.fossify.commons.extensions.formatDateOrTime
 import org.fossify.commons.extensions.getTextSize
+import org.fossify.commons.extensions.notificationManager
 import org.fossify.commons.extensions.setupViewBackground
 import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.views.MyRecyclerView
+import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
+import org.fossify.messages.databinding.DialogDeleteConversationBinding
 import org.fossify.messages.databinding.ItemConversationBinding
 import org.fossify.messages.extensions.config
+import org.fossify.messages.extensions.coroutineScope
+import org.fossify.messages.extensions.deleteConversation
 import org.fossify.messages.extensions.getAllDrafts
+import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.Conversation
 import tools.shout.mobile.utils.contacts.ShoutContactsHelper
+
 
 @Suppress("LeakingThis")
 abstract class BaseConversationsAdapter(
@@ -56,17 +67,16 @@ abstract class BaseConversationsAdapter(
         setHasStableIds(true)
         updateDrafts()
 
-        val itemTouchHelperCallback = object : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT) {
+        val itemTouchHelperCallback = object : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
             override fun onMove(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder, target: RecyclerView.ViewHolder): Boolean = false
 
             override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
                 val position = viewHolder.bindingAdapterPosition
+                if (position == RecyclerView.NO_POSITION) return
+
                 if (direction == ItemTouchHelper.LEFT) {
                     onItemSwiped(position)
-                } else if (direction == ItemTouchHelper.RIGHT && isResendAvailable(position)) {
-                    onResendSwiped(position)
                 }
-                notifyItemChanged(position)
             }
 
             override fun onChildDraw(c: Canvas, recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder, dX: Float, dY: Float, actionState: Int, isCurrentlyActive: Boolean) {
@@ -111,25 +121,6 @@ abstract class BaseConversationsAdapter(
                                 val resendX = itemView.right.toFloat() + dX + TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 16f, activity.resources.displayMetrics)
                                 c.drawText(resendText, resendX, textY, paint)
                             }
-                        }
-                    } else if (dX > 0 && isResendAvailable(position)) {
-                        // Swipe Right - Resend (Alternative trigger)
-                        paint.color = Color.BLUE
-                        val background = RectF(itemView.left.toFloat(), itemView.top.toFloat(), itemView.left.toFloat() + dX, itemView.bottom.toFloat())
-                        c.drawRect(background, paint)
-
-                        val text = "Resend"
-                        paint.color = Color.WHITE
-                        paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 16f, activity.resources.displayMetrics)
-                        paint.isAntiAlias = true
-                        val textBounds = Rect()
-                        paint.getTextBounds(text, 0, text.length, textBounds)
-
-                        val textX = itemView.left.toFloat() + TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 16f, activity.resources.displayMetrics)
-                        val textY = itemView.top.toFloat() + (itemView.height.toFloat() / 2) + (textBounds.height().toFloat() / 2)
-
-                        if (dX > paint.measureText(text) + TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 32f, activity.resources.displayMetrics)) {
-                            c.drawText(text, textX, textY, paint)
                         }
                     }
                 }

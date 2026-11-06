@@ -22,7 +22,6 @@ import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutsDao
 import org.fossify.messages.models.Conversation
 import tools.shout.mobile.debugging.LoggingUtils
-import tools.shout.mobile.models.Shout
 import tools.shout.mobile.models.ShoutSession
 import tools.shout.mobile.services.session.ShoutSessionUtils
 import tools.shout.mobile.utils.codec.ReassemblyUtils
@@ -139,12 +138,17 @@ class MainActivityViewModel: ViewModel() {
         return withContext(Dispatchers.IO) {
             for (conversation in standardConversations) {
                 val unreadCount = getUnreadMessageCount(conversation, false) ?: 0
-                val processedStandard = conversation.copy(
-                    unreadCount = unreadCount,
-                    isRead = if (unreadCount > 0) false else conversation.isRead
-                )
-                allConversations.add(processedStandard)
+                val safePhoneNumber = standardizedPhoneNumberUtils.standardizeIntoE164(conversation.phoneNumber)
+                val hasSecureChild = securePhoneNumbers.contains(safePhoneNumber)
 
+                val conversationWithAdditionalData = conversation.copy(
+                    unreadCount = unreadCount,
+                    isRead = unreadCount <= 0 && conversation.isRead,
+                    isParentOfSecureInstance = hasSecureChild
+                )
+                if (!conversationWithAdditionalData.isCleared) {
+                    allConversations.add(conversationWithAdditionalData)
+                }
                 if (securePhoneNumbers.contains(standardizedPhoneNumberUtils.standardizeIntoE164(conversation.phoneNumber))) {
                     val secureConversation = getSecureConversation(conversation)
                     allConversations.add(secureConversation)
@@ -160,8 +164,9 @@ class MainActivityViewModel: ViewModel() {
         return standardConversation.copy(
             unreadCount = unreadCount,
             isRead = unreadCount == 0,
-            isSecureInstance = true,
-            snippet = secureSnippet
+            snippet = secureSnippet,
+            isParentOfSecureInstance = false,
+            isSecureInstance = true
         )
     }
 
