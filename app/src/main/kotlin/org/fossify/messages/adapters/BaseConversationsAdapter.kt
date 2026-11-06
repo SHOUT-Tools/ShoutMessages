@@ -67,7 +67,7 @@ abstract class BaseConversationsAdapter(
         setHasStableIds(true)
         updateDrafts()
 
-        val itemTouchHelperCallback = object : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT) {
+        val itemTouchHelperCallback = object : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
             override fun onMove(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder, target: RecyclerView.ViewHolder): Boolean = false
 
             override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
@@ -76,9 +76,6 @@ abstract class BaseConversationsAdapter(
 
                 if (direction == ItemTouchHelper.LEFT) {
                     onItemSwiped(position)
-                } else if (direction == ItemTouchHelper.RIGHT && isResendAvailable(position)) {
-                    onResendSwiped(position)
-                    notifyItemChanged(position)
                 }
             }
 
@@ -124,25 +121,6 @@ abstract class BaseConversationsAdapter(
                                 val resendX = itemView.right.toFloat() + dX + TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 16f, activity.resources.displayMetrics)
                                 c.drawText(resendText, resendX, textY, paint)
                             }
-                        }
-                    } else if (dX > 0 && isResendAvailable(position)) {
-                        // Swipe Right - Resend (Alternative trigger)
-                        paint.color = Color.BLUE
-                        val background = RectF(itemView.left.toFloat(), itemView.top.toFloat(), itemView.left.toFloat() + dX, itemView.bottom.toFloat())
-                        c.drawRect(background, paint)
-
-                        val text = "Resend"
-                        paint.color = Color.WHITE
-                        paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 16f, activity.resources.displayMetrics)
-                        paint.isAntiAlias = true
-                        val textBounds = Rect()
-                        paint.getTextBounds(text, 0, text.length, textBounds)
-
-                        val textX = itemView.left.toFloat() + TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 16f, activity.resources.displayMetrics)
-                        val textY = itemView.top.toFloat() + (itemView.height.toFloat() / 2) + (textBounds.height().toFloat() / 2)
-
-                        if (dX > paint.measureText(text) + TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 32f, activity.resources.displayMetrics)) {
-                            c.drawText(text, textX, textY, paint)
                         }
                     }
                 }
