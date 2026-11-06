@@ -141,6 +141,7 @@ class ThreadAdapter(
             THREAD_INCOMING_SEQUENCE -> ItemThreadIncomingBinding.inflate(layoutInflater, parent, false)
             THREAD_OUTGOING_SEQUENCE -> ItemThreadOutgoingBinding.inflate(layoutInflater, parent, false)
             THREAD_SECURE_HEADER -> ItemSecureHeaderBinding.inflate(layoutInflater, parent, false)
+            THREAD_INSECURE_HEADER -> ItemInsecureHeaderBinding.inflate(layoutInflater, parent, false)
             else -> ItemMessageBinding.inflate(layoutInflater, parent, false)
         }
 
@@ -195,6 +196,7 @@ class ThreadAdapter(
                     is ThreadOutgoingProgress -> setupThreadOutgoingProgress(itemView, item.numPartsSent, item.numPartsTotal, item.isCanceled, item.id.toLong())
                     is Message -> setupView(holder, itemView, item, isSecure)
                     is ThreadSecureHeader -> return@bindView
+                    is ThreadInsecureHeader -> return@bindView
                 }
             }
             bindViewHolder(holder)
@@ -218,6 +220,7 @@ class ThreadAdapter(
             is ThreadIncomingProgress -> THREAD_INCOMING_SEQUENCE
             is ThreadOutgoingProgress -> THREAD_OUTGOING_SEQUENCE
             is ThreadSecureHeader -> THREAD_SECURE_HEADER
+            is ThreadInsecureHeader -> THREAD_INSECURE_HEADER
             is Message -> if (item.isReceivedMessage()) THREAD_RECEIVED_MESSAGE else THREAD_SENT_MESSAGE
         }
     }
@@ -738,6 +741,7 @@ private class ThreadItemDiffCallback : DiffUtil.ItemCallback<ThreadItem>() {
             is ThreadIncomingProgress -> oldItem.id == (newItem as ThreadIncomingProgress).id
             is ThreadOutgoingProgress -> oldItem.id == (newItem as ThreadOutgoingProgress).id
             is ThreadSecureHeader -> oldItem.id == (newItem as ThreadSecureHeader).id
+            is ThreadInsecureHeader -> oldItem.id == (newItem as ThreadInsecureHeader).id
         }
     }
 
@@ -760,6 +764,7 @@ private class ThreadItemDiffCallback : DiffUtil.ItemCallback<ThreadItem>() {
                     oldItem.numPartsTotal == newProgress.numPartsTotal && oldItem.isCanceled == newProgress.isCanceled
             }
             is ThreadSecureHeader -> oldItem.id == (newItem as ThreadSecureHeader).id
+            is ThreadInsecureHeader -> oldItem.id == (newItem as ThreadInsecureHeader).id
         }
     }
 

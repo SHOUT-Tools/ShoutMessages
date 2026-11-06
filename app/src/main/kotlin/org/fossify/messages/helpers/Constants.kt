@@ -69,6 +69,7 @@ const val THREAD_LOADING = 7
 const val THREAD_INCOMING_SEQUENCE = 8
 const val THREAD_OUTGOING_SEQUENCE = 9
 const val THREAD_SECURE_HEADER = 10
+const val THREAD_INSECURE_HEADER = 11
 
 // view types for attachment list
 const val ATTACHMENT_DOCUMENT = 7

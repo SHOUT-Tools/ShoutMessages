@@ -159,6 +159,7 @@
     <string name="send_many_messages_confirmation">You are about to send a private message broken up into many parts. Depending on your phone plan, this could be expensive. Are you sure?"</string>
     <string name="you_will_be_charged_for_this_sms">* You will be charged for this SMS</string>
     <string name="this_chat_is_e2ee">This chat is end-to-end encrypted. Messages are only visible to the people in this conversation.</string>
+    <string name="this_chat_is_not_e2ee">This chat is <b>not</b> end-to-end encrypted. You can encrypt messages by moving into a secure chat.</string>
     <string name="about_message_delivery_headline">Image Transmission</string>
     <string name="about_message_delivery">Shout will split an image over 50-200 SMS messages, then reassemble it once the pieces all arrive. You have full control over the amount of messages and quality of your image.</string>
     <string name="ok">OK</string>

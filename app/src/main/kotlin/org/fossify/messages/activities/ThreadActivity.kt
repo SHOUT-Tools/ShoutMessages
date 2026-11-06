@@ -1442,6 +1442,9 @@ class ThreadActivity : SimpleActivity() {
         if (isSecureChat) {
             items.add(ThreadItem.ThreadSecureHeader(generateRandomId()))
         }
+        else {
+            items.add(ThreadItem.ThreadInsecureHeader(generateRandomId()))
+        }
 
         if (isFinishing) {
             return items
