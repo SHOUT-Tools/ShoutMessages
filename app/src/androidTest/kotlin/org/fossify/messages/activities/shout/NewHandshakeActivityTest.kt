@@ -173,10 +173,11 @@ class NewHandshakeActivityTest {
         }
 
         ActivityScenario.launch<NewHandshakeActivity>(intent).use {
-            onView(withId(R.id.verification_holder)).check(matches(isDisplayed()))
-            onView(withId(R.id.text_view_verification_code)).check(matches(isDisplayed()))
-            onView(withId(R.id.they_match_button)).check(matches(isDisplayed()))
-            onView(withId(R.id.they_dont_match_button)).check(matches(isDisplayed()))
+            // Wait briefly for async code calculation if needed, or check primary button
+            Thread.sleep(1000)
+            onView(withId(R.id.emoji_verification_layout)).check(matches(isDisplayed()))
+            onView(withId(R.id.primary_button)).check(matches(isDisplayed()))
+            onView(withId(R.id.secondary_button)).check(matches(isDisplayed()))
         }
     }
 

@@ -208,9 +208,13 @@ class NewHandshakeActivity : SimpleActivity() {
                     secondaryButton.text = it
                 }
 
+                val isVerificationLoading = verificationCodeIsVisible && viewModel.verificationCode.value == null
+
                 primaryButtonAction?.also { buttonAction ->
                     primaryButton.setOnClickListener {
-                        buttonAction(applicationContext)
+                        if (!isVerificationLoading) {
+                            buttonAction(applicationContext)
+                        }
                     }
                 }
 
@@ -240,7 +244,6 @@ class NewHandshakeActivity : SimpleActivity() {
                     secondaryButton.visibility = View.INVISIBLE
                 }
 
-                val isVerificationLoading = verificationCodeIsVisible && viewModel.verificationCode.value == null
                 val showProgress = shouldShowProgress || isVerificationLoading
 
                 progressIndicator.visibility = if (showProgress) View.VISIBLE else View.GONE
@@ -259,6 +262,8 @@ class NewHandshakeActivity : SimpleActivity() {
 
                 imageViewMagicEnvelope.visibility = if (!showProgress && !verificationCodeIsVisible) View.VISIBLE else View.GONE
                 textViewCountdown.visibility = if (shouldShowElapsedTime) View.VISIBLE else View.GONE
+
+                primaryButton.isEnabled = !isVerificationLoading
 
                 if (hasFailedVerification) {
                     primaryButton.visibility = View.VISIBLE
