@@ -2306,11 +2306,12 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-    private fun setupStreamlinedUIForSecureChat() = binding.messageHolder.apply {
-        threadAddAttachment.setImageResource(R.drawable.ic_image_vector)
-        threadAddAttachment.setOnClickListener {
+    private fun setupStreamlinedUIForSecureChat() = binding.messageHolder.threadAddAttachment.apply {
+        setImageResource(R.drawable.ic_image_vector)
+        setOnClickListener {
             onChoosePhoto()
         }
+        // Other types of file may be sendable in future versions, but for now it's strictly images
     }
 
     private fun showAttachmentPicker() {
