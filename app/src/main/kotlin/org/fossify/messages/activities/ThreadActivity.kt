@@ -2204,43 +2204,53 @@ class ThreadActivity : SimpleActivity() {
         .toArrayList()
 
     private fun setupAttachmentPickerView() = binding.messageHolder.attachmentPicker.apply {
-        val buttonColors = arrayOf(
-            org.fossify.commons.R.color.md_red_500,
-            org.fossify.commons.R.color.md_brown_500,
-            org.fossify.commons.R.color.md_pink_500,
-            org.fossify.commons.R.color.md_purple_500,
-            org.fossify.commons.R.color.md_teal_500,
-            org.fossify.commons.R.color.md_green_500,
-            org.fossify.commons.R.color.md_indigo_500,
-            org.fossify.commons.R.color.md_blue_500
-        ).map { ResourcesCompat.getColor(resources, it, theme) }
-        arrayOf(
-            choosePhotoIcon,
-            chooseVideoIcon,
-            takePhotoIcon,
-            recordVideoIcon,
-            recordAudioIcon,
-            pickFileIcon,
-            pickContactIcon,
-            scheduleMessageIcon
-        ).forEachIndexed { index, icon ->
-            val iconColor = buttonColors[index]
-            icon.background.applyColorFilter(iconColor)
-            icon.applyColorFilter(iconColor.getContrastColor())
+        setupAttachmentPickerColors()
+        setupAttachmentPickerClickHandlers()
+        if (isSecureChat) {
+            setupAttachmentPickerForSecureChat()
         }
+    }
 
-        val textColor = getProperTextColor()
-        arrayOf(
-            choosePhotoText,
-            chooseVideoText,
-            takePhotoText,
-            recordVideoText,
-            recordAudioText,
-            pickFileText,
-            pickContactText,
-            scheduleMessageText
-        ).forEach { it.setTextColor(textColor) }
+    private fun setupAttachmentPickerColors() = binding.messageHolder.attachmentPicker.apply {
+            val buttonColors = arrayOf(
+                org.fossify.commons.R.color.md_red_500,
+                org.fossify.commons.R.color.md_brown_500,
+                org.fossify.commons.R.color.md_pink_500,
+                org.fossify.commons.R.color.md_purple_500,
+                org.fossify.commons.R.color.md_teal_500,
+                org.fossify.commons.R.color.md_green_500,
+                org.fossify.commons.R.color.md_indigo_500,
+                org.fossify.commons.R.color.md_blue_500
+            ).map { ResourcesCompat.getColor(resources, it, theme) }
+            arrayOf(
+                choosePhotoIcon,
+                chooseVideoIcon,
+                takePhotoIcon,
+                recordVideoIcon,
+                recordAudioIcon,
+                pickFileIcon,
+                pickContactIcon,
+                scheduleMessageIcon
+            ).forEachIndexed { index, icon ->
+                val iconColor = buttonColors[index]
+                icon.background.applyColorFilter(iconColor)
+                icon.applyColorFilter(iconColor.getContrastColor())
+            }
 
+            val textColor = getProperTextColor()
+            arrayOf(
+                choosePhotoText,
+                chooseVideoText,
+                takePhotoText,
+                recordVideoText,
+                recordAudioText,
+                pickFileText,
+                pickContactText,
+                scheduleMessageText
+            ).forEach { it.setTextColor(textColor) }
+    }
+
+    private fun setupAttachmentPickerClickHandlers() = binding.messageHolder.attachmentPicker.apply {
         choosePhoto.setOnClickListener {
             val requestCode = if (isSendShoutMode()) PICK_PHOTO_SHOUT_INTENT else PICK_PHOTO_DEFAULT_INTENT
             launchGetContentIntent(arrayOf("image/*"), requestCode)
@@ -2270,7 +2280,14 @@ class ThreadActivity : SimpleActivity() {
                 launchScheduleSendDialog()
             }
         }
+    }
 
+    private fun setupAttachmentPickerForSecureChat() {
+        setupSecurePrepareImageActivityResult()
+        setupStreamlinedButtonsForSecureChat()
+    }
+
+    private fun setupSecurePrepareImageActivityResult() {
         shoutPrepareActivityResultLaunch = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == RESULT_OK) {
                 val data = result.data ?: return@registerForActivityResult
@@ -2278,13 +2295,18 @@ class ThreadActivity : SimpleActivity() {
                 val estimatedNumShouts = data.getIntExtra(Constants.EXTRA_ESTIMATED_NUM_SHOUTS, 0)
 
                 imageUri?.let {
-                    prepareShoutAttachment(imageUri)
+                    prepareSecureAttachment(imageUri)
                     estimatedNumMessagesForShoutAttachment = estimatedNumShouts
                 }
-
             }
         }
+    }
 
+    private fun setupStreamlinedButtonsForSecureChat() = binding.messageHolder.attachmentPicker.apply {
+        
+        // TODO: Replace anchor icon with image icon.
+        // TODO: Click handler should go straight to "pick an image"
+        // TODO: Hide items that we are not presently able to use in Shout.
     }
 
     private fun showAttachmentPicker() {
@@ -2390,7 +2412,7 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-    private fun prepareShoutAttachment(newUri: Uri) {
+    private fun prepareSecureAttachment(newUri: Uri) {
         try {
             addAttachment(newUri)
         }
