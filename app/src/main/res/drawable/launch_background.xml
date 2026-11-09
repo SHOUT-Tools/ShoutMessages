@@ -1,13 +1,13 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
-        <color android:color="#FF5260D9" />
+        <color android:color="@color/ok_thanks_primary" />
     </item>
     <item
-        android:drawable="@drawable/app_icon"
+        android:drawable="@drawable/app_icon_splash"
         android:gravity="center"
-        android:top="28dp"
-        android:bottom="28dp"
-        android:left="28dp"
-        android:right="28dp"
+        android:top="32dp"
+        android:bottom="32dp"
+        android:left="32dp"
+        android:right="32dp"
     />
 </layer-list>

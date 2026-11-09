@@ -198,6 +198,7 @@ dependencies {
     implementation(libs.androidx.sqlite)
     implementation(libs.androidx.security.crypto)
     implementation(libs.bcprov.jdk18on)
+    implementation(libs.androidx.splash)
 
     androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")
     androidTestImplementation("androidx.test:runner:1.7.0")
