@@ -2252,8 +2252,7 @@ class ThreadActivity : SimpleActivity() {
 
     private fun setupAttachmentPickerClickHandlers() = binding.messageHolder.attachmentPicker.apply {
         choosePhoto.setOnClickListener {
-            val requestCode = if (isSendShoutMode()) PICK_PHOTO_SHOUT_INTENT else PICK_PHOTO_DEFAULT_INTENT
-            launchGetContentIntent(arrayOf("image/*"), requestCode)
+            onChoosePhoto()
         }
         chooseVideo.setOnClickListener {
             launchGetContentIntent(arrayOf("video/*"), PICK_VIDEO_INTENT)
@@ -2282,9 +2281,14 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
+    private fun onChoosePhoto() {
+        val requestCode = if (isSendShoutMode()) PICK_PHOTO_SHOUT_INTENT else PICK_PHOTO_DEFAULT_INTENT
+        launchGetContentIntent(arrayOf("image/*"), requestCode)
+    }
+
     private fun setupAttachmentPickerForSecureChat() {
         setupSecurePrepareImageActivityResult()
-        setupStreamlinedButtonsForSecureChat()
+        setupStreamlinedUIForSecureChat()
     }
 
     private fun setupSecurePrepareImageActivityResult() {
@@ -2302,11 +2306,11 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-    private fun setupStreamlinedButtonsForSecureChat() = binding.messageHolder.attachmentPicker.apply {
-        
-        // TODO: Replace anchor icon with image icon.
-        // TODO: Click handler should go straight to "pick an image"
-        // TODO: Hide items that we are not presently able to use in Shout.
+    private fun setupStreamlinedUIForSecureChat() = binding.messageHolder.apply {
+        threadAddAttachment.setImageResource(R.drawable.ic_image_vector)
+        threadAddAttachment.setOnClickListener {
+            onChoosePhoto()
+        }
     }
 
     private fun showAttachmentPicker() {
