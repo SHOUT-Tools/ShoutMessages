@@ -16,7 +16,6 @@ import org.fossify.commons.helpers.isQPlus
 import org.fossify.messages.databinding.BottomSheetDefaultSmsBinding
 
 class BottomSheetSmsDefault(): BottomSheetDialogFragment() {
-
     private var _binding: BottomSheetDefaultSmsBinding? = null
     private val binding get() = _binding!!
 
