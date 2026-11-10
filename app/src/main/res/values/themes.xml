@@ -2,7 +2,13 @@
     <style name="Base.AppTheme" parent="Theme.Material3Expressive.DayNight.NoActionBar">
     </style>
 
-    <style name="Theme.App.Starting" parent="AppTheme">
-        <item name="android:windowBackground">@drawable/launch_background</item>
-    </style>
+        <!-- Extend Theme.SplashScreen instead of Base.AppTheme -->
+        <style name="Theme.App.Starting" parent="Theme.SplashScreen">
+            <item name="windowSplashScreenBackground">@color/ok_thanks_primary</item>
+            <item name="windowSplashScreenIconBackgroundColor">@android:color/transparent</item>
+            <item name="windowSplashScreenAnimatedIcon">@drawable/app_icon_splash_wrapper</item>
+
+            <!-- Specify the app theme to transition to after splash completes -->
+            <item name="postSplashScreenTheme">@style/AppTheme</item>
+        </style>
 </resources>

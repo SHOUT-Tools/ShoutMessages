@@ -13,6 +13,7 @@ import android.provider.Telephony
 import android.text.TextUtils
 import android.view.View
 import android.widget.Toast
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.activity.viewModels
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.coordinatorlayout.widget.CoordinatorLayout
@@ -127,6 +128,7 @@ class MainActivity : SimpleActivity() {
 
     @SuppressLint("InlinedApi")
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         isMaterialActivity = true
         super.onCreate(savedInstanceState)
 
