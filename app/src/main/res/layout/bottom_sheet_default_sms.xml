@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/bottom_sheet"
+<LinearLayout android:id="@+id/bottom_sheet"
     android:background="@drawable/bg_bottom_sheet_rounded"
     android:backgroundTint="#F6F3F2"
     android:layout_width="match_parent"
@@ -11,14 +9,16 @@
     android:paddingTop="35dp"
     android:paddingHorizontal="28dp"
     android:elevation="@dimen/design_appbar_elevation"
-    android:fitsSystemWindows="true"
+    android:fitsSystemWindows="false"
     app:behavior_hideable="true"
-    android:clipToOutline="true">
+    android:clipToOutline="true"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <TextView
         android:id="@+id/tv_set_as_default"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_width="210dp"
+        android:layout_height="24dp"
         android:text="@string/default_sms_headline"
         android:textStyle="bold"
         android:textColor="#1C1B1B"
@@ -36,15 +36,16 @@
         android:letterSpacing="0.03"
         android:lineSpacingExtra="5sp"
     />
-
+    
     <com.google.android.material.button.MaterialButton
         android:id="@+id/button_set_sms"
         android:text="Set as Default"
         android:textColor="@color/white"
-        app:backgroundTint="@color/ok_thanks_primary"
+        app:backgroundTint="@color/ok_thanks_default_button_fill"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="18dp"
+        android:layout_marginTop="37dp"
+        android:layout_marginBottom="37dp"
         app:cornerRadius="12dp"
     />
 
