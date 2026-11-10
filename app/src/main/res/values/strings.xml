@@ -163,6 +163,13 @@
     <string name="about_message_delivery_headline">Image Transmission</string>
     <string name="about_message_delivery">Shout will split an image over 50-200 SMS messages, then reassemble it once the pieces all arrive. You have full control over the amount of messages and quality of your image.</string>
     <string name="ok">OK</string>
+    <string name="default_sms_headline">Set as Default</string>
+    <string name="default_sms_bottom_sheet_description"> <![CDATA[
+        <ul>
+            <li>&nbsp;Shout SMS must be set as your default SMS app in order to work. Enabling it as your default gives the app permission to send and receive messages.</li>
+            <li>&nbsp;Easily switch back. You can always switch back to your previous SMS app without losing anything.</li>
+        </ul>
+    ]]></string>
 
     <string-array name="qualityOptions">
         <item>Very Low</item>

@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<LinearLayout android:id="@+id/bottom_sheet"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/bottom_sheet"
     android:background="@drawable/bg_bottom_sheet_rounded"
+    android:backgroundTint="#F6F3F2"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -10,63 +13,38 @@
     android:elevation="@dimen/design_appbar_elevation"
     android:fitsSystemWindows="true"
     app:behavior_hideable="true"
-    android:clipToOutline="true"
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+    android:clipToOutline="true">
 
     <TextView
         android:id="@+id/tv_set_as_default"
         android:layout_width="210dp"
         android:layout_height="24dp"
-        android:text="Set as default"
+        android:text="@string/default_sms_headline"
         android:textStyle="bold"
         android:textColor="#1C1B1B"
         android:textSize="16sp"
     />
 
-    <LinearLayout
-        android:id="@+id/explanation"
+    <TextView
+        android:id="@+id/tv_explanation1"
+        android:layout_marginTop="14dp"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-    >
-
-        <TextView
-            android:id="@+id/tv_explanation1"
-            android:layout_marginTop="14dp"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="• Shout SMS must be set as your default\n\tSMS app in order to work. Enabling it\n\tas your default gives the app\n\tpermission to send and receive\n\tmessages."
-            android:textColor="#1C1B1B"
-            android:textSize="16sp"
-            android:letterSpacing="0.03"
-            android:lineSpacingExtra="5sp"
-            />
-
-        <TextView
-            android:id="@+id/tv_explanation2"
-            android:layout_marginTop="8dp"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="• Easily switch back. You can always\n\tswitch back to your previous SMS app\n\twithout losing your standard messages."
-            android:textColor="#1C1B1B"
-            android:textSize="16sp"
-            android:letterSpacing="0.03"
-            android:lineSpacingExtra="5sp"
-
-            />
-
-    </LinearLayout>
+        android:text="@string/default_sms_bottom_sheet_description"
+        android:textColor="#1C1B1B"
+        android:textSize="16sp"
+        android:letterSpacing="0.03"
+        android:lineSpacingExtra="5sp"
+    />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/button_set_sms"
         android:text="Set as Default"
         android:textColor="@color/white"
-        app:backgroundTint="@color/ok_thanks_default_button_fill"
+        app:backgroundTint="@color/ok_thanks_primary"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="37dp"
-        android:layout_marginBottom="37dp"
+        android:layout_marginBottom="18dp"
         app:cornerRadius="12dp"
     />
 

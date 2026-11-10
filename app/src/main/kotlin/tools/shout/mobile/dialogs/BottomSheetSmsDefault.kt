@@ -10,6 +10,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.text.HtmlCompat
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import org.fossify.commons.helpers.isQPlus
@@ -51,6 +52,11 @@ class BottomSheetSmsDefault(): BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        binding.tvExplanation1.text = HtmlCompat.fromHtml(
+            getString(org.fossify.messages.R.string.default_sms_bottom_sheet_description),
+            HtmlCompat.FROM_HTML_MODE_LEGACY
+        )
 
         binding.buttonSetSms.setOnClickListener {
             val intent = if (isQPlus()) {
