@@ -4,7 +4,7 @@
     android:background="@drawable/bg_bottom_sheet_rounded"
     android:backgroundTint="#F6F3F2"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
+    android:layout_height="wrap_content"
     android:orientation="vertical"
     android:paddingTop="35dp"
     android:paddingHorizontal="28dp"
@@ -36,15 +36,15 @@
         android:letterSpacing="0.03"
         android:lineSpacingExtra="5sp"
     />
-    
+
     <com.google.android.material.button.MaterialButton
         android:id="@+id/button_set_sms"
-        android:text="Set as Default"
+        android:text="Set as default"
         android:textColor="@color/white"
         app:backgroundTint="@color/ok_thanks_default_button_fill"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="37dp"
+        android:layout_marginTop="18.5dp"
         android:layout_marginBottom="37dp"
         app:cornerRadius="12dp"
     />
