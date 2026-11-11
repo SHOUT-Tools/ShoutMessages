@@ -115,8 +115,6 @@ android {
         )
     }
 
-//    namespace = project.property("APP_ID").toString()
-
     lint {
         checkReleaseBuilds = false
         abortOnError = true
