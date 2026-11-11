@@ -474,6 +474,8 @@ class ThreadActivity : SimpleActivity() {
                 R.id.add_number_to_contact -> addNumberToContact()
                 R.id.manage_people -> managePeople()
                 R.id.mark_as_unread -> markAsUnread()
+                R.id.archive -> archiveConversation()
+                R.id.unarchive -> unarchiveConversation()
                 else -> return@setOnMenuItemClickListener false
             }
             return@setOnMenuItemClickListener true
