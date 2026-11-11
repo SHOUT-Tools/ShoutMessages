@@ -23,16 +23,23 @@ import org.fossify.messages.models.Events
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
+import androidx.activity.viewModels
+import org.fossify.messages.activities.shout.MainActivityViewModel
+import android.content.Intent.EXTRA_PHONE_NUMBER
+import tools.shout.mobile.Constants.EXTRA_CHAT_PARTNER_NAME
+import tools.shout.mobile.Constants.EXTRA_IS_SECURE
 
 class ArchivedConversationsActivity : SimpleActivity() {
     private var bus: EventBus? = null
     private val binding by viewBinding(ActivityArchivedConversationsBinding::inflate)
+    private val viewModel: MainActivityViewModel by viewModels()
 
     @SuppressLint("InlinedApi")
     override fun onCreate(savedInstanceState: Bundle?) {
         isMaterialActivity = true
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
+        viewModel.setup(application)
         temporaryFixForEdges(binding)
         setupOptionsMenu()
 
@@ -87,6 +94,13 @@ class ArchivedConversationsActivity : SimpleActivity() {
                 conversationsDB.getAllArchived().toMutableList() as ArrayList<Conversation>
             } catch (e: Exception) {
                 ArrayList()
+            }
+
+            conversations.forEach { conv ->
+                if (conv.isSecureInstance) {
+                    val secureSnippet = viewModel.getShoutSnippetForConversation(conv)
+                    conv.snippet = secureSnippet
+                }
             }
 
             runOnUiThread {
@@ -164,10 +178,13 @@ class ArchivedConversationsActivity : SimpleActivity() {
     }
 
     private fun handleConversationClick(any: Any) {
+        val conversation = any as Conversation
         Intent(this, ThreadActivity::class.java).apply {
-            val conversation = any as Conversation
             putExtra(THREAD_ID, conversation.threadId)
             putExtra(THREAD_TITLE, conversation.title)
+            putExtra(EXTRA_PHONE_NUMBER, conversation.phoneNumber)
+            putExtra(EXTRA_IS_SECURE, conversation.isSecureInstance)
+            putExtra(EXTRA_CHAT_PARTNER_NAME, conversation.title)
             startActivity(this)
         }
     }

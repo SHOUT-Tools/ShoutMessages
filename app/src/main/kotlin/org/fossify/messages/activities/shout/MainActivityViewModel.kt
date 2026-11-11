@@ -151,7 +151,9 @@ class MainActivityViewModel: ViewModel() {
                 }
                 if (securePhoneNumbers.contains(standardizedPhoneNumberUtils.standardizeIntoE164(conversation.phoneNumber))) {
                     val secureConversation = getSecureConversation(conversation)
-                    allConversations.add(secureConversation)
+                    if (!secureConversation.isSecureArchived) {
+                        allConversations.add(secureConversation)
+                    }
                 }
             }
             allConversations
@@ -166,7 +168,8 @@ class MainActivityViewModel: ViewModel() {
             isRead = unreadCount == 0,
             snippet = secureSnippet,
             isParentOfSecureInstance = false,
-            isSecureInstance = true
+            isSecureInstance = true,
+            isArchived = standardConversation.isSecureArchived
         )
     }
 

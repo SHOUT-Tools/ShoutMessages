@@ -120,7 +120,7 @@ class ArchivedConversationsAdapter(
         ensureBackgroundThread {
             val conversationsToUnarchive = currentList.filter { selectedKeys.contains(it.hashCode()) } as ArrayList<Conversation>
             conversationsToUnarchive.forEach {
-                activity.updateConversationArchivedStatus(it.threadId, false)
+                activity.updateConversationArchivedStatus(it.threadId, false, it.isSecureInstance)
             }
 
             removeConversationsFromList(conversationsToUnarchive)

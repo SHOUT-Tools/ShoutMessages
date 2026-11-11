@@ -19,11 +19,21 @@ interface ConversationsDao {
         return getNonArchivedWithLatestSnippet().map { it.toConversation() }
     }
 
-    @Query("SELECT (SELECT body FROM messages LEFT OUTER JOIN recycle_bin_messages ON messages.id = recycle_bin_messages.id WHERE recycle_bin_messages.id IS NULL AND messages.thread_id = conversations.thread_id ORDER BY messages.date DESC LIMIT 1) as new_snippet, * FROM conversations WHERE archived = 1")
+    @Query("SELECT (SELECT body FROM messages LEFT OUTER JOIN recycle_bin_messages ON messages.id = recycle_bin_messages.id WHERE recycle_bin_messages.id IS NULL AND messages.thread_id = conversations.thread_id ORDER BY messages.date DESC LIMIT 1) as new_snippet, * FROM conversations WHERE archived = 1 OR secure_archived = 1")
     fun getAllArchivedWithLatestSnippet(): List<ConversationWithSnippetOverride>
 
     fun getAllArchived(): List<Conversation> {
-        return getAllArchivedWithLatestSnippet().map { it.toConversation() }
+        val conversations = mutableListOf<Conversation>()
+        getAllArchivedWithLatestSnippet().forEach { override ->
+            val conv = override.toConversation()
+            if (conv.isArchived) {
+                conversations.add(conv.copy(isSecureInstance = false))
+            }
+            if (conv.isSecureArchived) {
+                conversations.add(conv.copy(isSecureInstance = true, isArchived = true))
+            }
+        }
+        return conversations
     }
 
     @Query("SELECT (SELECT body FROM messages LEFT OUTER JOIN recycle_bin_messages ON messages.id = recycle_bin_messages.id WHERE recycle_bin_messages.id IS NOT NULL AND messages.thread_id = conversations.thread_id ORDER BY messages.date DESC LIMIT 1) as new_snippet, * FROM conversations WHERE (SELECT COUNT(*) FROM messages LEFT OUTER JOIN recycle_bin_messages ON messages.id = recycle_bin_messages.id WHERE recycle_bin_messages.id IS NOT NULL AND messages.thread_id = conversations.thread_id) > 0")
@@ -56,6 +66,12 @@ interface ConversationsDao {
 
     @Query("UPDATE conversations SET archived = 0 WHERE thread_id = :threadId")
     fun unarchive(threadId: Long)
+
+    @Query("UPDATE conversations SET secure_archived = 1 WHERE thread_id = :threadId")
+    fun moveSecureToArchive(threadId: Long)
+
+    @Query("UPDATE conversations SET secure_archived = 0 WHERE thread_id = :threadId")
+    fun unarchiveSecure(threadId: Long)
 
     @Query("DELETE FROM conversations WHERE thread_id = :threadId")
     fun deleteThreadId(threadId: Long)

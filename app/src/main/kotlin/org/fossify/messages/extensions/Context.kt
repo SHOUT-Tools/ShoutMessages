@@ -523,6 +523,11 @@ fun Context.getConversations(
     val conversations = ArrayList<Conversation>()
     val simpleContactHelper = SimpleContactsHelper(this)
     val blockedNumbers = getBlockedNumbers()
+    val existingConversations = try {
+        conversationsDB.getNonArchived() + conversationsDB.getAllArchived()
+    } catch (_: Exception) {
+        emptyList()
+    }.associateBy { it.threadId }
     try {
         queryCursorUnsafe(
             uri,
@@ -570,8 +575,9 @@ fun Context.getConversations(
                 ) else ""
             val isGroupConversation = phoneNumbers.size > 1
             val read = cursor.getIntValue(Threads.READ) == 1
-            val archived =
-                if (archiveAvailable) cursor.getIntValue(Threads.ARCHIVED) == 1 else false
+            val existingConv = existingConversations[id]
+            val archived = existingConv?.isArchived ?: (if (archiveAvailable) cursor.getIntValue(Threads.ARCHIVED) == 1 else false)
+            val secureArchived = existingConv?.isSecureArchived ?: false
             val conversation = Conversation(
                 threadId = id,
                 snippet = snippet,
@@ -582,7 +588,8 @@ fun Context.getConversations(
                 photoUri = photoUri,
                 isGroupConversation = isGroupConversation,
                 phoneNumber = phoneNumbers.first(),
-                isArchived = archived
+                isArchived = archived,
+                isSecureArchived = secureArchived
             )
             conversations.add(conversation)
         }
@@ -1125,7 +1132,7 @@ fun Context.restoreMessageFromRecycleBin(id: Long) {
     }
 }
 
-fun Context.updateConversationArchivedStatus(threadId: Long, archived: Boolean) {
+fun Context.updateConversationArchivedStatus(threadId: Long, archived: Boolean, isSecure: Boolean = false) {
     val uri = Threads.CONTENT_URI
     val values = ContentValues().apply {
         put(Threads.ARCHIVED, archived)
@@ -1145,10 +1152,18 @@ fun Context.updateConversationArchivedStatus(threadId: Long, archived: Boolean) 
             throw sqliteException
         }
     }
-    if (archived) {
-        conversationsDB.moveToArchive(threadId)
+    if (isSecure) {
+        if (archived) {
+            conversationsDB.moveSecureToArchive(threadId)
+        } else {
+            conversationsDB.unarchiveSecure(threadId)
+        }
     } else {
-        conversationsDB.unarchive(threadId)
+        if (archived) {
+            conversationsDB.moveToArchive(threadId)
+        } else {
+            conversationsDB.unarchive(threadId)
+        }
     }
 }
 
@@ -1483,6 +1498,16 @@ fun Context.insertOrUpdateConversation(
         if (cachedConv.isCleared) {
             updatedConv = updatedConv.copy(
                 isCleared = true
+            )
+        }
+        if (cachedConv.isArchived) {
+            updatedConv = updatedConv.copy(
+                isArchived = true
+            )
+        }
+        if (cachedConv.isSecureArchived) {
+            updatedConv = updatedConv.copy(
+                isSecureArchived = true
             )
         }
     }
