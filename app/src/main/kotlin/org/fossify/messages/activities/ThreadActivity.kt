@@ -430,7 +430,9 @@ class ThreadActivity : SimpleActivity() {
 
     private fun refreshMenuItems() {
         val firstPhoneNumber = participants.firstOrNull()?.phoneNumbers?.firstOrNull()?.value
-        val archiveAvailable = config.isArchiveAvailable
+        val archiveFeatureIsEnabled = config.isArchiveAvailable
+        val conversationIsArchived = conversation?.isArchived != null && conversation!!.isArchived
+
         binding.threadToolbar.menu.apply {
             findItem(R.id.begin_secure_chat).isVisible = !isSecureChat
             findItem(R.id.delete).isVisible = threadItems.isNotEmpty()
@@ -439,6 +441,9 @@ class ThreadActivity : SimpleActivity() {
             findItem(R.id.conversation_details).isVisible = conversation != null && !isRecycleBin
             findItem(R.id.manage_people).isVisible = !isSpecialNumber() && !isRecycleBin && !isSecureChat
             findItem(R.id.mark_as_unread).isVisible = threadItems.isNotEmpty() && !isRecycleBin
+            findItem(R.id.archive).isVisible = archiveFeatureIsEnabled && !conversationIsArchived
+            findItem(R.id.unarchive).isVisible = archiveFeatureIsEnabled && conversation?.isArchived != null && conversationIsArchived
+
 
             // allow saving number in cases when we don't have it stored yet, and it is a casual readable number
             findItem(R.id.add_number_to_contact).isVisible =
