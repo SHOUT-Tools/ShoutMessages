@@ -89,11 +89,12 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
         val invitationHash = message.invitationHash
         val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
         val existingSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
-        if (existingSession != null) {
+        val newSessionId = if (existingSession != null) {
             loggingUtils.secureLog("There was an old invitation already.")
             shoutSessionUtils.clearOldSessionAndBeginNewOne(false, existingSession, invitationHash)
+        } else {
+            shoutSessionUtils.establishWithContact(false, standardizedPhoneNumber, senderName, invitationHash)
         }
-        val newSessionId = shoutSessionUtils.establishWithContact(false, standardizedPhoneNumber, senderName, invitationHash)
         require(newSessionId != null) { "We tried to create a shout session with $phoneNumber but no session came back" }
 
 //        notifyUserOfInvitation(message, phoneNumber, newSessionId, name) // with notification action for entering handshake activity

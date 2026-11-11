@@ -206,7 +206,7 @@ class NewHandshakeActivityTest {
         ActivityScenario.launch<NewHandshakeActivity>(intent).use {
             onView(withId(R.id.text_view_headline)).check(matches(withText("Codes don't match")))
             onView(withId(R.id.text_view_blurb)).check(matches(withText("The verification code didn't match for both of you, so we couldn't set up a private chat.")))
-            onView(withId(R.id.primary_button)).check(matches(withText("Okay")))
+            onView(withId(R.id.primary_button)).check(matches(withText("Send New Invite")))
             onView(withId(R.id.primary_button)).check(matches(isDisplayed()))
         }
     }

@@ -475,7 +475,7 @@ class NewHandshakeViewModel: ViewModel() {
             ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> "Resend Invite"
             ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> "Accept"
             ShoutSession.SessionState.NEEDS_VERIFICATION -> "${verificationCodeDescription.capitalize()} Match"
-            ShoutSession.SessionState.FAILED_VERIFICATION -> "${verificationCodeDescription.capitalize()} Don't Match"
+            ShoutSession.SessionState.FAILED_VERIFICATION -> "Send New Invite"
             else -> null
         }
     }

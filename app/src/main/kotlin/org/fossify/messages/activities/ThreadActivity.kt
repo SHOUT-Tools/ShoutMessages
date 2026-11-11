@@ -442,8 +442,14 @@ class ThreadActivity : SimpleActivity() {
             findItem(R.id.mark_as_unread).isVisible = threadItems.isNotEmpty() && !isRecycleBin
 
             conversation?.isArchived?.also { isArchived ->
-                findItem(R.id.archive).isVisible = archiveFeatureIsEnabled && !isArchived
-                findItem(R.id.unarchive).isVisible = archiveFeatureIsEnabled && conversation?.isArchived != null && isArchived
+                if (archiveFeatureIsEnabled) {
+                    findItem(R.id.archive).isVisible = archiveFeatureIsEnabled && !isArchived
+                    findItem(R.id.unarchive).isVisible = archiveFeatureIsEnabled && conversation?.isArchived != null && isArchived
+                }
+                else {
+                    findItem(R.id.archive).isVisible = false
+                    findItem(R.id.unarchive).isVisible = false
+                }
             }
 
             // allow saving number in cases when we don't have it stored yet, and it is a casual readable number
