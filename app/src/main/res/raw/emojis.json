@@ -22233,5 +22233,13 @@
     {
         "emoji": "\uD83E\uDEA1",
         "description": "sewing needle"
+    },
+    {
+        "emoji": "\uD83E\uDE84",
+        "description": "magic wand"
+    },
+    {
+        "emoji": "\uD83E\uDE97",
+        "description": "accordion"
     }
 ]

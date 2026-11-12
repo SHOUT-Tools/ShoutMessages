@@ -40,7 +40,7 @@ class EmojiUtils(private val context: Context) {
                     emojiList.associateNotNull { item ->
                         val normalizedKey = item.emoji?.normalizeEmojiKey() ?: return@associateNotNull null
                         val desc = item.description?.takeIf { it.isNotBlank() }
-                            ?: throw IllegalStateException("Missing description in R.raw.emojis for '$normalizedKey'")
+                            ?: normalizedKey
                         normalizedKey to desc
                     }
                 }
