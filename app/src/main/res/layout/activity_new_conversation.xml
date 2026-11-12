@@ -53,11 +53,22 @@
             android:background="@color/divider_grey"
             android:visibility="gone" />
 
+        <org.fossify.commons.views.MyRecyclerView
+            android:id="@+id/contacts_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_below="@id/add_contact_divider"
+            android:clipToPadding="false"
+            android:layoutAnimation="@anim/layout_animation"
+            android:overScrollMode="ifContentScrolls"
+            android:scrollbars="none"
+            app:layoutManager="org.fossify.commons.views.MyLinearLayoutManager" />
+
         <org.fossify.commons.views.MyTextView
             android:id="@+id/no_contacts_placeholder"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_below="@+id/add_contact_divider"
+            android:layout_below="@+id/contacts_list"
             android:layout_centerHorizontal="true"
             android:layout_marginTop="@dimen/bigger_margin"
             android:alpha="0.8"
@@ -81,17 +92,6 @@
             android:text="@string/request_the_required_permissions"
             android:textSize="@dimen/bigger_text_size"
             android:visibility="gone" />
-
-        <org.fossify.commons.views.MyRecyclerView
-            android:id="@+id/contacts_list"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_below="@id/add_contact_divider"
-            android:clipToPadding="false"
-            android:layoutAnimation="@anim/layout_animation"
-            android:overScrollMode="ifContentScrolls"
-            android:scrollbars="none"
-            app:layoutManager="org.fossify.commons.views.MyLinearLayoutManager" />
 
         <com.reddit.indicatorfastscroll.FastScrollerView
             android:id="@+id/contacts_letter_fastscroller"

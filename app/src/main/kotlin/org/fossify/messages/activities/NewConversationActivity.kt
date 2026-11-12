@@ -5,6 +5,7 @@ import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Telephony.Threads
+import android.view.Menu
 import android.view.View
 import android.view.WindowManager
 import android.widget.Toast
@@ -126,6 +127,7 @@ class NewConversationActivity : SimpleActivity() {
         }
     }
 
+
     private fun initContacts() {
         if (isThirdPartyIntent()) {
             return
@@ -176,6 +178,11 @@ class NewConversationActivity : SimpleActivity() {
         binding.contactsLetterFastscrollerThumb.thumbColor = properPrimaryColor.getColorStateList()
     }
 
+    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
+        menuInflater.inflate(R.menu.menu_new_conversation, menu)
+        return true
+    }
+
     private fun isThirdPartyIntent(): Boolean {
         val result = SmsIntentParser.parse(intent)
         if (result != null) {
@@ -210,6 +217,15 @@ class NewConversationActivity : SimpleActivity() {
 
     private fun setupAdapter(contacts: ArrayList<SimpleContact>) {
         binding.contactsList.beVisible()
+        val hasContacts = contacts.isNotEmpty()
+        val layoutParams = binding.contactsList.layoutParams as android.widget.RelativeLayout.LayoutParams
+        layoutParams.height = if (hasContacts) {
+            android.widget.RelativeLayout.LayoutParams.MATCH_PARENT
+        } else {
+            android.widget.RelativeLayout.LayoutParams.WRAP_CONTENT
+        }
+        binding.contactsList.layoutParams = layoutParams
+
         val noPermission = !hasPermission(PERMISSION_READ_CONTACTS)
         val isNewConversationAddressVisible = binding.newConversationAddress.visibility == View.VISIBLE
         
