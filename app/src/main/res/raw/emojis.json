@@ -22213,5 +22213,25 @@
     {
         "emoji": "\uD83E\uDED4",
         "description": "tamale"
+    },
+    {
+        "emoji": "\uD83E\uDED6",
+        "description": "teapot"
+    },
+    {
+        "emoji": "\uD83E\uDE85",
+        "description": "piñata"
+    },
+    {
+        "emoji": "\uD83E\uDE96",
+        "description": "helmet"
+    },
+    {
+        "emoji": "\uD83E\uDE74",
+        "description": "flip-flop"
+    },
+    {
+        "emoji": "\uD83E\uDEA1",
+        "description": "sewing needle"
     }
 ]
