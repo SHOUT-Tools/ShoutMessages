@@ -22190,5 +22190,28 @@
     ]
 , "unicode_version": "11.0"
 , "ios_version": "12.1"
-}
+}, {
+    "emoji": "\uD83E\uDEB2",
+    "description": "beetle"
+    },
+    {
+    "emoji": "\uD83E\uDED0",
+    "description": "berries"
+    },
+    {
+    "emoji": "\uD83E\uDED1",
+    "description": "pepper"
+    },
+    {
+    "emoji": "\uD83E\uDED2",
+    "description": "olive"
+    },
+    {
+        "emoji": "\uD83E\uDED3",
+        "description": "flatbread"
+    },
+    {
+        "emoji": "\uD83E\uDED4",
+        "description": "tamale"
+    }
 ]

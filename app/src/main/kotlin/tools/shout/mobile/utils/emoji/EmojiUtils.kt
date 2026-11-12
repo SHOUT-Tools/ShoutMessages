@@ -24,7 +24,7 @@ class EmojiUtils(private val context: Context) {
     )
 
     fun load() {
-        coroutineScope.launch {
+        coroutineScope.launch(Dispatchers.IO) {
             val startTime = System.currentTimeMillis()
             if (emojiDb.getRowCount() > 0) {
                 loggingUtils.secureLog("Emoji database already populated (${System.currentTimeMillis() - startTime}ms)")
@@ -37,21 +37,23 @@ class EmojiUtils(private val context: Context) {
             val emojiMap: Map<String, String> = context.resources.openRawResource(R.raw.emojis).use { inputStream ->
                 inputStream.bufferedReader().use { reader ->
                     val emojiList: List<EmojiJSONItem> = Gson().fromJson(reader, listType) ?: emptyList()
-                    emojiList.mapNotNull { item ->
-                        val char = item.emoji ?: return@mapNotNull null
-                        val desc = item.description ?: ""
-                        char to desc
-                    }.toMap()
+                    emojiList.associateNotNull { item ->
+                        val normalizedKey = item.emoji?.normalizeEmojiKey() ?: return@associateNotNull null
+                        val desc = item.description?.takeIf { it.isNotBlank() }
+                            ?: throw IllegalStateException("Missing description in R.raw.emojis for '$normalizedKey'")
+                        normalizedKey to desc
+                    }
                 }
             }
             val parseDuration = System.currentTimeMillis() - parseStartTime
 
             val dbStartTime = System.currentTimeMillis()
             val emojiObjects = OOBImpl.baseEmojis.map { emojiStr ->
-                val desc = emojiMap[emojiStr]
-                    ?: emojiMap[emojiStr.removeSuffix("\uFE0F")]
-                    ?: emojiMap[emojiStr + "\uFE0F"]
-                    ?: emojiStr
+                val normalizedKey = emojiStr.normalizeEmojiKey()
+                val desc = emojiMap[normalizedKey]
+                    ?: throw IllegalStateException(
+                        "Trouble getting emoji description for '$emojiStr' (${emojiStr.toCodePointsString()})"
+                    )
                 Emoji(content = emojiStr, label = desc)
             }
 
@@ -61,9 +63,28 @@ class EmojiUtils(private val context: Context) {
             val dbDuration = System.currentTimeMillis() - dbStartTime
             val totalDuration = System.currentTimeMillis() - startTime
 
-            loggingUtils.secureLog("Emoji load completed in ${totalDuration}ms (JSON parse: ${parseDuration}ms, DB insert: ${dbDuration}ms)")
+            loggingUtils.secureLog(
+                "Emoji load completed in ${totalDuration}ms (JSON parse: ${parseDuration}ms, DB insert: ${dbDuration}ms)"
+            )
         }
     }
+
+
+    private inline fun <T, K, V> Iterable<T>.associateNotNull(transform: (T) -> Pair<K, V>?): Map<K, V> {
+        val destination = LinkedHashMap<K, V>()
+        for (element in this) {
+            val pair = transform(element) ?: continue
+            destination[pair.first] = pair.second
+        }
+        return destination
+    }
+
+    private fun String.toCodePointsString(): String =
+        codePoints().toArray().joinToString(" ") { "U+%04X".format(it) }
+
+
+    private fun String.normalizeEmojiKey(): String =
+        replace("\uFE0E", "").replace("\uFE0F", "")
 
 }
 

@@ -143,6 +143,7 @@ import org.fossify.messages.extensions.indexOfFirstOrNull
 import org.fossify.messages.extensions.isGifMimeType
 import org.fossify.messages.extensions.isImageMimeType
 import org.fossify.messages.extensions.launchConversationDetails
+import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.markMessageRead
 import org.fossify.messages.extensions.markThreadMessagesUnread
 import org.fossify.messages.extensions.messagesDb
@@ -355,6 +356,7 @@ class ThreadActivity : SimpleActivity() {
 
     override fun onResume() {
         super.onResume()
+        loggingUtils.secureLog("Entered a chat. Secure: $isSecureChat")
         setupToolbar(
             toolbar = binding.threadToolbar,
             toolbarNavigationIcon = NavigationIcon.Arrow,
