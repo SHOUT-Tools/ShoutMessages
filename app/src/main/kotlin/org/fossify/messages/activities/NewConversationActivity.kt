@@ -5,10 +5,12 @@ import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Telephony.Threads
-import android.view.Menu
+import android.view.MenuItem
 import android.view.View
 import android.view.WindowManager
 import android.widget.Toast
+import androidx.appcompat.widget.SearchView
+import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
@@ -83,6 +85,8 @@ class NewConversationActivity : SimpleActivity() {
 
     private val binding by viewBinding(ActivityNewConversationBinding::inflate)
 
+    private var currentSearchQuery = ""
+
     override fun onCreate(savedInstanceState: Bundle?) {
         phoneNumberUtils = StandardizedPhoneNumberUtils(applicationContext)
         loggingUtils = LoggingUtils(applicationContext)
@@ -92,6 +96,7 @@ class NewConversationActivity : SimpleActivity() {
         setContentView(binding.root)
         temporaryFixForEdges(binding)
         setupDynamicTitle()
+        setupOptionsMenu()
 
         updateTextColors(binding.newConversationHolder)
 
@@ -135,19 +140,7 @@ class NewConversationActivity : SimpleActivity() {
 
         fetchContacts()
         binding.newConversationAddress.onTextChangeListener { searchString ->
-            val filteredContacts = ArrayList<SimpleContact>()
-            allContacts.forEach { contact ->
-                if (contact.phoneNumbers.any { it.normalizedNumber.contains(searchString, true) } ||
-                    contact.name.contains(searchString, true) ||
-                    contact.name.contains(searchString.normalizeString(), true) ||
-                    contact.name.normalizeString().contains(searchString, true)) {
-                    filteredContacts.add(contact)
-                }
-            }
-
-            filteredContacts.sortWith(compareBy { !it.name.startsWith(searchString, true) })
-            setupAdapter(filteredContacts)
-
+            filterContacts(searchString)
             binding.newConversationConfirm.beVisibleIf(searchString.length > 2)
         }
 
@@ -178,9 +171,43 @@ class NewConversationActivity : SimpleActivity() {
         binding.contactsLetterFastscrollerThumb.thumbColor = properPrimaryColor.getColorStateList()
     }
 
-    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
-        menuInflater.inflate(R.menu.menu_new_conversation, menu)
-        return true
+    private fun setupOptionsMenu() {
+        binding.newConversationToolbar.inflateMenu(R.menu.menu_new_conversation_options)
+        val searchItem = binding.newConversationToolbar.menu.findItem(R.id.search)
+
+        searchItem?.icon?.let { icon ->
+            val wrapped = DrawableCompat.wrap(icon)
+            DrawableCompat.setTint(wrapped, getProperTextColor())
+            searchItem.icon = wrapped
+        }
+
+        val searchView = searchItem?.actionView as? SearchView
+        searchView?.apply {
+            queryHint = getString(org.fossify.commons.R.string.search)
+            setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+                override fun onQueryTextSubmit(query: String?): Boolean {
+                    hideKeyboard()
+                    return true
+                }
+
+                override fun onQueryTextChange(newText: String?): Boolean {
+                    filterContacts(newText.orEmpty())
+                    return true
+                }
+            })
+        }
+
+        searchItem?.setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
+            override fun onMenuItemActionExpand(item: MenuItem): Boolean {
+                binding.newConversationAddress.setText("")
+                return true
+            }
+
+            override fun onMenuItemActionCollapse(item: MenuItem): Boolean {
+                filterContacts(binding.newConversationAddress.value)
+                return true
+            }
+        })
     }
 
     private fun isThirdPartyIntent(): Boolean {
@@ -209,7 +236,7 @@ class NewConversationActivity : SimpleActivity() {
                 }
 
                 runOnUiThread {
-                    setupAdapter(allContacts)
+                    filterContacts(currentSearchQuery)
                 }
             }
         }
@@ -228,8 +255,10 @@ class NewConversationActivity : SimpleActivity() {
 
         val noPermission = !hasPermission(PERMISSION_READ_CONTACTS)
         val isNewConversationAddressVisible = binding.newConversationAddress.visibility == View.VISIBLE
-        
-        binding.noContactsPlaceholder.beVisibleIf(contacts.isEmpty() && !isNewConversationAddressVisible)
+
+        binding.noContactsPlaceholder.beVisibleIf(
+            contacts.isEmpty() && (!isNewConversationAddressVisible || currentSearchQuery.isNotEmpty())
+        )
         binding.noContactsPlaceholder2.beVisibleIf(contacts.isEmpty() && noPermission && !isNewConversationAddressVisible)
 
         if (contacts.isEmpty()) {
@@ -485,6 +514,31 @@ class NewConversationActivity : SimpleActivity() {
             )
             insets
         }
+    }
+
+    private fun filterContacts(searchString: String) {
+        currentSearchQuery = searchString
+
+        if (searchString.isEmpty()) {
+            setupAdapter(allContacts)
+            return
+        }
+
+        val normalizedQuery = searchString.normalizeString()
+        val filteredContacts = ArrayList<SimpleContact>()
+
+        allContacts.forEach { contact ->
+            if (contact.phoneNumbers.any { it.normalizedNumber.contains(searchString, true) } ||
+                contact.name.contains(searchString, true) ||
+                contact.name.contains(normalizedQuery, true) ||
+                contact.name.normalizeString().contains(searchString, true)
+            ) {
+                filteredContacts.add(contact)
+            }
+        }
+
+        filteredContacts.sortWith(compareBy { !it.name.startsWith(searchString, true) })
+        setupAdapter(filteredContacts)
     }
 
 }
