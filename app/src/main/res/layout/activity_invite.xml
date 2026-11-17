@@ -20,6 +20,19 @@
         android:layout_height="match_parent"
         android:layout_marginTop="?attr/actionBarSize">
 
+        <org.fossify.commons.views.MyEditText
+            android:id="@+id/new_conversation_address"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/normal_icon_size"
+            android:layout_marginStart="@dimen/activity_margin"
+            android:layout_marginEnd="@dimen/activity_margin"
+            android:background="@android:color/transparent"
+            android:gravity="center_vertical"
+            android:hint="@string/add_contact_or_number"
+            android:inputType="textCapWords"
+            android:visibility="gone"
+            android:textSize="@dimen/big_text_size" />
+
         <org.fossify.commons.views.MyTextView
             android:id="@+id/no_contacts_placeholder"
             android:layout_width="match_parent"

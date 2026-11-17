@@ -516,6 +516,7 @@ class NewConversationActivity : SimpleActivity() {
         }
     }
 
+    // TODO: DRY
     private fun filterContacts(searchString: String) {
         currentSearchQuery = searchString
 

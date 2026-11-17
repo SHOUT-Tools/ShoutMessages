@@ -4,15 +4,24 @@ import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.os.Bundle
 import android.provider.Telephony.Threads
+import android.view.MenuItem
+import androidx.appcompat.widget.SearchView
+import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.viewbinding.ViewBinding
 import org.fossify.commons.extensions.beVisibleIf
+import org.fossify.commons.extensions.getProperTextColor
+import org.fossify.commons.extensions.hideKeyboard
+import org.fossify.commons.extensions.normalizeString
+import org.fossify.commons.extensions.onTextChangeListener
+import org.fossify.commons.extensions.value
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.commons.helpers.NavigationIcon
 import org.fossify.commons.helpers.PERMISSION_READ_CONTACTS
 import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.models.SimpleContact
+import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.activities.ThreadActivity
 import org.fossify.messages.databinding.ActivityInviteBinding
@@ -26,12 +35,15 @@ class InviteActivity : SimpleActivity() {
     private val binding by viewBinding(ActivityInviteBinding::inflate)
     private var allContacts = ArrayList<SimpleContact>()
 
+    private var currentSearchQuery = ""
+
     override fun onCreate(savedInstanceState: Bundle?) {
         isMaterialActivity = true
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
         setupToolbar(binding.inviteToolbar, NavigationIcon.Arrow)
         temporaryFixForEdges(binding)
+        setupOptionsMenu()
 
         updateMaterialActivityViews(
             mainCoordinatorLayout = binding.inviteCoordinator,
@@ -51,6 +63,48 @@ class InviteActivity : SimpleActivity() {
 
     private fun initContacts() {
         fetchContacts()
+        binding.newConversationAddress.onTextChangeListener { searchString ->
+            filterContacts(searchString)
+        }
+    }
+
+    private fun setupOptionsMenu() {
+        binding.inviteToolbar.inflateMenu(R.menu.menu_new_conversation_options)
+        val searchItem = binding.inviteToolbar.menu.findItem(R.id.search)
+
+        searchItem?.icon?.let { icon ->
+            val wrapped = DrawableCompat.wrap(icon)
+            DrawableCompat.setTint(wrapped, getProperTextColor())
+            searchItem.icon = wrapped
+        }
+
+        val searchView = searchItem?.actionView as? SearchView
+        searchView?.apply {
+            queryHint = getString(org.fossify.commons.R.string.search)
+            setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+                override fun onQueryTextSubmit(query: String?): Boolean {
+                    hideKeyboard()
+                    return true
+                }
+
+                override fun onQueryTextChange(newText: String?): Boolean {
+                    filterContacts(newText.orEmpty())
+                    return true
+                }
+            })
+        }
+
+        searchItem?.setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
+            override fun onMenuItemActionExpand(item: MenuItem): Boolean {
+                binding.newConversationAddress.setText("")
+                return true
+            }
+
+            override fun onMenuItemActionCollapse(item: MenuItem): Boolean {
+                filterContacts(binding.newConversationAddress.value)
+                return true
+            }
+        })
     }
 
     private fun fetchContacts() {
@@ -123,6 +177,31 @@ class InviteActivity : SimpleActivity() {
             )
             insets
         }
+    }
+
+    private fun filterContacts(searchString: String) {
+        currentSearchQuery = searchString
+
+        if (searchString.isEmpty()) {
+            setupAdapter(allContacts)
+            return
+        }
+
+        val normalizedQuery = searchString.normalizeString()
+        val filteredContacts = ArrayList<SimpleContact>()
+
+        allContacts.forEach { contact ->
+            if (contact.phoneNumbers.any { it.normalizedNumber.contains(searchString, true) } ||
+                contact.name.contains(searchString, true) ||
+                contact.name.contains(normalizedQuery, true) ||
+                contact.name.normalizeString().contains(searchString, true)
+            ) {
+                filteredContacts.add(contact)
+            }
+        }
+
+        filteredContacts.sortWith(compareBy { !it.name.startsWith(searchString, true) })
+        setupAdapter(filteredContacts)
     }
 
 }
