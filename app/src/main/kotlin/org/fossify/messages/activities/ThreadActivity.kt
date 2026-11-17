@@ -128,6 +128,7 @@ import org.fossify.messages.extensions.createTemporaryThread
 import org.fossify.messages.extensions.deleteConversationByThreadId
 import org.fossify.messages.extensions.deleteMessage
 import org.fossify.messages.extensions.deleteScheduledMessage
+import org.fossify.messages.extensions.deleteSecureConversation
 import org.fossify.messages.extensions.deleteSmsDraft
 import org.fossify.messages.extensions.dialNumber
 import org.fossify.messages.extensions.emptyMessagesRecycleBinForConversation
@@ -1317,7 +1318,14 @@ class ThreadActivity : SimpleActivity() {
                     emptyMessagesRecycleBinForConversation(threadId)
                 } else {
                     lifecycleScope.launch(Dispatchers.IO) {
-                        deleteConversationByThreadId(threadId)
+                        // TODO: Check that we can obtain convo
+                        if (isSecureChat) {
+                            require(conversation != null)
+                            applicationContext.deleteSecureConversation(conversation!!)
+                        }
+                        else {
+                            deleteConversationByThreadId(threadId, conversation)
+                        }
                     }
                 }
                 runOnUiThread {

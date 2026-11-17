@@ -1014,7 +1014,12 @@ fun Context.deleteConversation(conversation: Conversation) {
 }
 
 fun Context.deleteConversationByThreadId(threadId: ThreadId, conversation: Conversation? = null) {
-    conversation?.apply {
+    if (conversation == null) {
+        deleteStandardConversation(threadId)
+        return
+    }
+
+    conversation.apply {
         if (isSecureInstance) {
             coroutineScope.launch(Dispatchers.IO) {
                 deleteSecureConversation(conversation)
