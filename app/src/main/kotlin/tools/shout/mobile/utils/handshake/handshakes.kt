@@ -66,6 +66,7 @@ class HandshakeInvitation(val sessionId: SessionIdentifier, val longtermPublicKe
 
 
 // TODO: Be thinking about where in the code we set up a secure ephemeral key
+// TODO: Can this all be DRY with each initiated with an array of codes and fields
 
 class HandshakeAcceptance(val sessionId: SessionIdentifier, val publicKey: Curve25519PublicKey, val encryptedEphemeralKey: ByteArray): HandshakeMessage() {
     override val code = HandshakeCode.ACCEPTANCE
@@ -83,10 +84,10 @@ class HandshakeAcceptance(val sessionId: SessionIdentifier, val publicKey: Curve
             .put(publicKey.bytes)
             .put(encryptedEphemeralKey)
         return buffer.array()
-
     }
 
     companion object {
+
         fun fromBytes(bytes: ByteArray): HandshakeMessage {
             val expectedLength = LENGTH_HANDSHAKE_PREFIX + LENGTH_SESSION_ID + LENGTH_PUBLIC_KEY + LENGTH_ENCRYPTED_KEY
             require(bytes.size != expectedLength) { throw SecurityException("Did not receive expected byte array length") }
@@ -108,16 +109,31 @@ class HandshakeAcceptance(val sessionId: SessionIdentifier, val publicKey: Curve
 
 }
 
-class HandshakeCompletion(val ephemeralPublicKey: Curve25519PublicKey): HandshakeMessage() {
+class HandshakeCompletion(val encryptedEphemeralKey: ByteArray): HandshakeMessage() {
     override val code = HandshakeCode.COMPLETION
 
     override fun toBytes(): ByteArray {
-        TODO("Not yet implemented")
+        val buffer = ByteBuffer.allocate(
+            LENGTH_HANDSHAKE_PREFIX +
+                encryptedEphemeralKey.size
+        )
+        buffer
+            .put(getHandshakePrefix(code))
+            .put(encryptedEphemeralKey)
+        return buffer.array()
     }
 
     companion object {
         fun fromBytes(bytes: ByteArray): HandshakeMessage {
-            TODO("Not yet implemented")
+            val expectedLength = LENGTH_HANDSHAKE_PREFIX + LENGTH_ENCRYPTED_KEY
+            require(bytes.size != expectedLength) { throw SecurityException("Did not receive expected byte array length") }
+
+            val payload = bytes.drop(LENGTH_HANDSHAKE_PREFIX)
+            val encryptedEphemeralKey = payload.take(LENGTH_ENCRYPTED_KEY).toByteArray()
+
+            return HandshakeCompletion(
+                encryptedEphemeralKey
+            )
         }
     }
 }
