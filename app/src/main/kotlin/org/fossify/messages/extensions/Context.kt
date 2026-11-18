@@ -239,7 +239,7 @@ val Context.missingSegmentsUtils
 val Context.resendUtils
     get() = ResendUtils(this)
 
-val Context.outgoingShoutUtils
+val Context.outgoingSecureMessageUtils
     get() = OutgoingShoutUtils(this)
 
 

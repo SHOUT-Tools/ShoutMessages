@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.outgoingShoutSendingJobsDb
-import org.fossify.messages.extensions.outgoingShoutUtils
+import org.fossify.messages.extensions.outgoingSecureMessageUtils
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutAttachmentsDb
@@ -84,7 +84,7 @@ class ThreadActivityViewModel: ViewModel() {
         if (isSecureChat) {
             shoutSessionsDb = context.sessionsDb
             shoutsDb = context.shoutsDb
-            shoutSendingUtils = context.outgoingShoutUtils
+            shoutSendingUtils = context.outgoingSecureMessageUtils
             shoutAttachmentsDb = context.shoutAttachmentsDb
             shoutSendingJobsDb = context.outgoingShoutSendingJobsDb
             buffersDb = context.shoutBuffersDb

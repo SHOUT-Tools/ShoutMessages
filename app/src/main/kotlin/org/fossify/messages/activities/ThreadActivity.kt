@@ -153,7 +153,7 @@ import org.fossify.messages.extensions.renameConversation
 import org.fossify.messages.extensions.restoreAllMessagesFromRecycleBinForConversation
 import org.fossify.messages.extensions.restoreMessageFromRecycleBin
 import org.fossify.messages.extensions.saveSmsDraft
-import org.fossify.messages.extensions.outgoingShoutUtils
+import org.fossify.messages.extensions.outgoingSecureMessageUtils
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutSessionUtils
@@ -1837,7 +1837,7 @@ class ThreadActivity : SimpleActivity() {
                 refreshedSinceSent = false
 
                 withContext(Dispatchers.IO) {
-                    outgoingShoutUtils.sendMessageNormallyOrViaShout(
+                    outgoingSecureMessageUtils.sendMessageNormallyOrViaShout(
                         text, addresses.toSet(), subscriptionId, attachments, messageToResend, shouldUserSendAsShout()
                     )
                     withContext(Dispatchers.Main) {

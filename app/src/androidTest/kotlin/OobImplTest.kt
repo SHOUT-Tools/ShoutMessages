@@ -60,8 +60,8 @@ class OobImplTest {
         val output = OOBImpl.getOobCalculation(
             context = context,
             isInviter = true,
-            aliceSessionNonce = aliceSessionNonce,
-            bobSessionNonce = bobSessionNonce,
+            aliceSessionId = aliceSessionNonce,
+            bobSessionId = bobSessionNonce,
             longTermIdentificationPublicKey = Curve25519PublicKey(longTermIdentificationPublicKey),
             incomingLongTermIdentificationPublicKey = Curve25519PublicKey(incomingLongTermIdentificationPublicKey),
         )

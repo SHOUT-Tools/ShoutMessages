@@ -27,15 +27,13 @@ import org.operatorfoundation.madh.SessionIdentifier
 import tools.shout.mobile.handshake.OOBVerificationCode
 
 
-enum class ShoutHandshakeCode(val byteValue: Byte) {
-    INVITE_TO_SHOUT(0x49),                          // "I"
-    OFFER_PUBLIC_KEY(0x50)                          // "P"
+enum class HandshakeCode(val byteValue: Byte) {
+    INVITE(0x05),                          // "ENQ"
+    ACCEPTANCE(0x06),                      // "ACK"
+    COMPLETION(0x07)
 }
 
-const val HANDSHAKE_DECLARATION_BYTE: Byte = 0x48              // "H"
-
-
-const val SHOULD_VERIFY_INVITATION_HASH = true
+const val HANDSHAKE_DECLARATION_BYTE: Byte = 0x48      // "H"
 
 
 class IncomingHandshakeMessagesUtils(val context: Context) {
@@ -109,39 +107,12 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
         stashRemoteKey(message.key, shoutSession)
         val updatedSession = updateSessionWithPublicKeyCameIn(shoutSession, message.sessionIdentifier)
-        if (shoutSession.isInvitee) {
-            if (SHOULD_VERIFY_INVITATION_HASH) {
-                if (verifyInvitersPublicKeyMatchesInvitation(shoutSession.invitationHash, message.key)) {
-                    onPublicKeyCameIn(updatedSession)
-                }
-                else {
-                    loggingUtils.secureLog("The public key failed to match the initial invitation hash.")
-                    onVerificationFailure(updatedSession)
-                }
-            }
-            else {
-                onPublicKeyCameIn(updatedSession)
-            }
-
-        }
+        onPublicKeyCameIn(updatedSession)
 
         if (shoutSession.isInviter) {
             onPublicKeyCameIn(updatedSession)
         }
 
-    }
-
-    private fun verifyInvitersPublicKeyMatchesInvitation(originalHash: ByteArray?, key: Curve25519PublicKey): Boolean {
-        try {
-            require(originalHash != null) { "We didn't have an invitation hash to verify against the public key"}
-
-            val newHash = keyAgreementUtils.hashPublicKeyForVerification(key)
-            return newHash.contentEquals(originalHash)
-        }
-        catch(e: Exception) {
-            loggingUtils.secureLog("Verification error: ${e.message}")
-            throw e
-        }
     }
 
     private fun updateSessionWithPublicKeyCameIn(shoutSession: ShoutSession, remoteSessionNonce: SessionIdentifier): ShoutSession {
@@ -218,8 +189,8 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
         val oobCalculation = OOBImpl.getOobCalculation(
             context = context,
             isInviter = isInviter,
-            aliceSessionNonce = aliceSessionNonce,
-            bobSessionNonce = bobSessionNonce,
+            aliceSessionId = aliceSessionNonce,
+            bobSessionId = bobSessionNonce,
             longTermIdentificationPublicKey = localPublicKey,
             incomingLongTermIdentificationPublicKey = remotePublicKey
         )
@@ -239,7 +210,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
                 return false
             }
             val potentialHandshakeCategoryByte = potentialIdentifierBytes.get(1)
-            val correctlyHasHandshakeCategoryByte = potentialHandshakeCategoryByte == ShoutHandshakeCode.INVITE_TO_SHOUT.byteValue || potentialHandshakeCategoryByte == ShoutHandshakeCode.OFFER_PUBLIC_KEY.byteValue
+            val correctlyHasHandshakeCategoryByte = potentialHandshakeCategoryByte == HandshakeCode.INVITE.byteValue || potentialHandshakeCategoryByte == HandshakeCode.ACKNOWLEDGE.byteValue
             return correctlyHasHandshakeCategoryByte
         }
         catch(e: Exception) {

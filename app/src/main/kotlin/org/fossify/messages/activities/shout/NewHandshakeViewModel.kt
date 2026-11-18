@@ -30,7 +30,7 @@ import tools.shout.mobile.models.ShoutSession
 import tools.shout.mobile.models.ShoutSessionId
 import tools.shout.mobile.ratchets.Ratchets
 import tools.shout.mobile.services.content.handlers.IncomingHandshakeMessagesUtils
-import tools.shout.mobile.services.content.handlers.ShoutHandshakeCode
+import tools.shout.mobile.services.content.handlers.HandshakeCode
 import tools.shout.mobile.services.session.ShoutSessionUtils
 import tools.shout.mobile.utils.content.handlers.OutgoingHandshakeUtils
 import tools.shout.mobile.utils.content.handlers.ShoutHandshakeAction
@@ -287,7 +287,7 @@ class NewHandshakeViewModel: ViewModel() {
         latest!!.localUserHasSentInvitation = true
         shoutSessionDb?.update(latest)
 
-        val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.INVITE_TO_SHOUT, sessionId!!, phoneNumber!!)
+        val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(HandshakeCode.INVITE, sessionId!!, phoneNumber!!)
         outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent, isInvitingParty!!)
     }
 
@@ -319,7 +319,7 @@ class NewHandshakeViewModel: ViewModel() {
             shoutSessionDb?.update(session)
         }
 
-        val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.OFFER_PUBLIC_KEY, session.id!!, phoneNumber!!)
+        val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(HandshakeCode.ACKNOWLEDGE, session.id!!, phoneNumber!!)
         outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent, isInvitingParty!!)
     }
 

@@ -1,8 +1,6 @@
 package tools.shout.mobile.handshake
 
 import android.content.Context
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import org.fossify.messages.extensions.emojiDB
 import tools.shout.mobile.extensions.bytesToDecimal
 import tools.shout.mobile.extensions.hash256
@@ -13,13 +11,13 @@ object OOBImpl {
     fun getOobCalculation(
         context: Context,
         isInviter: Boolean,
-        aliceSessionNonce: ByteArray,
-        bobSessionNonce: ByteArray,
+        aliceSessionId: ByteArray,
+        bobSessionId: ByteArray,
         longTermIdentificationPublicKey: Curve25519PublicKey,
         incomingLongTermIdentificationPublicKey: Curve25519PublicKey
     ) : ByteArray {
-        val hashIda = context.hash256(aliceSessionNonce)
-        val hashIdb = context.hash256(bobSessionNonce)
+        val hashIda = context.hash256(aliceSessionId)
+        val hashIdb = context.hash256(bobSessionId)
 
         val longTIPK1 = if (isInviter) {
             longTermIdentificationPublicKey

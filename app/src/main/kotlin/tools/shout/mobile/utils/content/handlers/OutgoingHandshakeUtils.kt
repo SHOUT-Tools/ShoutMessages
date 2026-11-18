@@ -4,28 +4,32 @@ import android.content.Context
 import android.util.Base64
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.loggingUtils
-import org.fossify.messages.extensions.outgoingShoutUtils
+import org.fossify.messages.extensions.outgoingSecureMessageUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.sessionsDb
 import tools.shout.mobile.models.ShoutSession
 import tools.shout.mobile.models.ShoutSessionId
-import tools.shout.mobile.services.content.handlers.ShoutHandshakeCode
+import tools.shout.mobile.services.content.handlers.HandshakeCode
 import tools.shout.mobile.utils.codec.models.ShoutEncodableHandshakeMessage
 import org.operatorfoundation.madh.SessionIdentifier
+
 
 
 interface EncodableShoutMessage {
     fun toBytesForSending(): ByteArray
 }
 
+
+
 sealed class ShoutHandshakeAction {
-    class OutgoingHandshakeEvent(val action: ShoutHandshakeCode, val sessionId: ShoutSessionId, val phoneNumber: String) : ShoutHandshakeAction()
+    class OutgoingHandshakeEvent(val action: HandshakeCode, val sessionId: ShoutSessionId, val phoneNumber: String) : ShoutHandshakeAction()
 }
+
 
 
 class OutgoingHandshakeUtils(val context: Context) {
     private val keyAgreementUtils = context.keyAgreementUtils
-    private val outgoingShoutUtils = context.outgoingShoutUtils
+    private val outgoingSecureMessageUtils = context.outgoingSecureMessageUtils
     private val securePrefs = context.securePrefs
     private val sessionsDb = context.sessionsDb
     private val loggingUtils = context.loggingUtils
@@ -34,8 +38,8 @@ class OutgoingHandshakeUtils(val context: Context) {
     suspend fun performHandshakeAction(action: ShoutHandshakeAction, isInviter: Boolean) {
         if (action is ShoutHandshakeAction.OutgoingHandshakeEvent) {
             when(action.action) {
-                ShoutHandshakeCode.INVITE_TO_SHOUT -> loggingUtils.secureLog("Sending an invitation to Shout.")
-                ShoutHandshakeCode.OFFER_PUBLIC_KEY -> loggingUtils.secureLog("Sending our own public key.")
+                HandshakeCode.INVITE -> loggingUtils.secureLog("Sending an invitation to Shout.")
+                HandshakeCode.ACKNOWLEDGE -> loggingUtils.secureLog("Sending our own public key.")
             }
             updateShoutSessionToRememberOutgoingHandshakeEvent(action)
             sendHandshakeMessage(action)
@@ -50,12 +54,12 @@ class OutgoingHandshakeUtils(val context: Context) {
         val oldSession = sessionsDb.getShoutSession(event.sessionId) ?: throw Error("Could not retrieve session for updating")
 
         val updatedSession = when(event.action) {
-            ShoutHandshakeCode.INVITE_TO_SHOUT -> {
+            HandshakeCode.INVITE -> {
                 oldSession.copy(
                     localUserHasSentInvitation = true
                 )
             }
-            ShoutHandshakeCode.OFFER_PUBLIC_KEY -> {
+            HandshakeCode.ACKNOWLEDGE -> {
                 oldSession.copy(
                     localUserHasSentPublicKey = true
                 )
@@ -74,20 +78,20 @@ class OutgoingHandshakeUtils(val context: Context) {
         require(session != null) { "Need valid session to send handshake message" }
 
         val handshakeMessage = when(action) {
-            ShoutHandshakeCode.INVITE_TO_SHOUT -> buildInvitationMessage(event.sessionId)
-            ShoutHandshakeCode.OFFER_PUBLIC_KEY -> buildPublicKeyMessage(session)
+            HandshakeCode.INVITE -> buildInvitationMessage(event.sessionId)
+            HandshakeCode.ACKNOWLEDGE -> buildPublicKeyMessage(session)
         }
 
         val encodedHandshakeMessage = handshakeMessage.toBytesForSending()
         val readyToSend = Base64.encodeToString(encodedHandshakeMessage, Base64.NO_WRAP)
 
-        outgoingShoutUtils.sendHandshakeMessage(
+        outgoingSecureMessageUtils.sendHandshakeMessage(
             readyToSend,
             address = event.phoneNumber
         )
 
         when(action) {
-            ShoutHandshakeCode.OFFER_PUBLIC_KEY -> {
+            HandshakeCode.ACKNOWLEDGE -> {
                 val latest = sessionsDb.getShoutSession(event.sessionId)
                 latest!!.localUserHasSentPublicKey = true
                 sessionsDb.update(latest)
@@ -121,14 +125,14 @@ class OutgoingHandshakeUtils(val context: Context) {
     }
 
     suspend fun resend(text: String, address: String) {
-        outgoingShoutUtils.sendHandshakeMessage(text, address)
+        outgoingSecureMessageUtils.sendHandshakeMessage(text, address)
     }
 
 
     suspend fun sendPublicKey(session: ShoutSession) {
         require(session.id != null) { "Session ID was null "}
 
-        val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(ShoutHandshakeCode.OFFER_PUBLIC_KEY, session.id, session.phoneNumber)
+        val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(HandshakeCode.ACKNOWLEDGE, session.id, session.phoneNumber)
         performHandshakeAction(handshakeEvent, true)
     }
 
