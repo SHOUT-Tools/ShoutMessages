@@ -1318,7 +1318,6 @@ class ThreadActivity : SimpleActivity() {
                     emptyMessagesRecycleBinForConversation(threadId)
                 } else {
                     lifecycleScope.launch(Dispatchers.IO) {
-                        // TODO: Check that we can obtain convo
                         if (isSecureChat) {
                             require(conversation != null)
                             applicationContext.deleteSecureConversation(conversation!!)
