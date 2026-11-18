@@ -22,7 +22,6 @@ import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutsDao
 import org.fossify.messages.models.Conversation
 import tools.shout.mobile.debugging.LoggingUtils
-import tools.shout.mobile.models.Shout
 import tools.shout.mobile.models.ShoutSession
 import tools.shout.mobile.services.session.ShoutSessionUtils
 import tools.shout.mobile.utils.codec.ReassemblyUtils
@@ -94,7 +93,7 @@ class MainActivityViewModel: ViewModel() {
 
     suspend fun replyToMissedHandshakes(session: ShoutSession) {
         if (session.weOwePublicKey) {
-            outgoingHandshakeUtils.sendPublicKey(session)
+            outgoingHandshakeUtils.sendCompletionMessage(session)
         }
     }
 

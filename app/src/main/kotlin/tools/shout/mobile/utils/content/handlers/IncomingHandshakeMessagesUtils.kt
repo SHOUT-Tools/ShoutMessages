@@ -27,7 +27,7 @@ import org.operatorfoundation.madh.SessionIdentifier
 import tools.shout.mobile.handshake.OOBVerificationCode
 
 
-enum class HandshakeCode(val byteValue: Byte) {
+enum class HandshakeStep(val byteValue: Byte) {
     INVITE(0x05),                          // "ENQ"
     ACCEPTANCE(0x06),                      // "ACK"
     COMPLETION(0x07)
@@ -118,7 +118,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
     private fun updateSessionWithPublicKeyCameIn(shoutSession: ShoutSession, remoteSessionNonce: SessionIdentifier): ShoutSession {
         val session = shoutSessionsDb.getShoutSession(shoutSession.id!!) ?: shoutSession
 
-        session.remoteUserHasSentPublicKey = true
+        session.remoteUserHasAccepted = true
         session.remoteSessionNonce = remoteSessionNonce.bytes
 
         shoutSessionsDb.update(session)
@@ -177,7 +177,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
         val localPublicKey = securePrefs.getLongtermLocalPublicKeyForConvo(session.id)
         val remotePublicKey = securePrefs.getLongtermRemotePublicKeyForConvo(session.id)
 
-        val localSessionNonce = session.localSessionNonce
+        val localSessionNonce = session.localSessionId
         val remoteSessionNonce = session.remoteSessionNonce
 
         val aliceSessionNonce = if (isInviter) { localSessionNonce } else { remoteSessionNonce }
@@ -210,7 +210,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
                 return false
             }
             val potentialHandshakeCategoryByte = potentialIdentifierBytes.get(1)
-            val correctlyHasHandshakeCategoryByte = potentialHandshakeCategoryByte == HandshakeCode.INVITE.byteValue || potentialHandshakeCategoryByte == HandshakeCode.ACKNOWLEDGE.byteValue
+            val correctlyHasHandshakeCategoryByte = potentialHandshakeCategoryByte == HandshakeStep.INVITE.byteValue || potentialHandshakeCategoryByte == HandshakeStep.ACKNOWLEDGE.byteValue
             return correctlyHasHandshakeCategoryByte
         }
         catch(e: Exception) {

@@ -51,7 +51,7 @@ class NewHandshakeActivityTest {
             localUserIsInviter = true,
             phoneNumber = phoneNumber,
             invitationHash = null,
-            localSessionNonce = null,
+            localSessionId = null,
             remoteSessionNonce = null,
             stateLastUpdated = (System.currentTimeMillis() / 1000).toInt()
         )
@@ -80,7 +80,7 @@ class NewHandshakeActivityTest {
             localUserIsInviter = false,
             phoneNumber = phoneNumber,
             invitationHash = null,
-            localSessionNonce = null,
+            localSessionId = null,
             remoteSessionNonce = null,
             stateLastUpdated = (System.currentTimeMillis() / 1000).toInt()
         )
@@ -110,10 +110,10 @@ class NewHandshakeActivityTest {
             localUserIsInviter = true,
             phoneNumber = phoneNumber,
             invitationHash = null,
-            localSessionNonce = null,
+            localSessionId = null,
             remoteSessionNonce = null,
             localUserHasSentInvitation = true,
-            remoteUserHasSentPublicKey = false,
+            remoteUserHasAccepted = false,
             stateLastUpdated = (System.currentTimeMillis() / 1000).toInt()
         )
         context.sessionsDb.insertOrUpdate(session)
@@ -145,11 +145,11 @@ class NewHandshakeActivityTest {
             localUserIsInviter = true,
             phoneNumber = phoneNumber,
             invitationHash = null,
-            localSessionNonce = localNonce,
+            localSessionId = localNonce,
             remoteSessionNonce = remoteNonce,
             localUserHasSentInvitation = true,
-            localUserHasSentPublicKey = true,
-            remoteUserHasSentPublicKey = true,
+            localUserHasSentCompletion = true,
+            remoteUserHasAccepted = true,
             isVerified = false,
             stateLastUpdated = (System.currentTimeMillis() / 1000).toInt()
         )
@@ -188,7 +188,7 @@ class NewHandshakeActivityTest {
             localUserIsInviter = true,
             phoneNumber = phoneNumber,
             invitationHash = null,
-            localSessionNonce = null,
+            localSessionId = null,
             remoteSessionNonce = null,
             failedVerification = true,
             stateLastUpdated = (System.currentTimeMillis() / 1000).toInt()

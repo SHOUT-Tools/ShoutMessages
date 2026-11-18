@@ -3,18 +3,16 @@ package tools.shout.mobile.utils.handshake
 import org.operatorfoundation.madh.Curve25519PublicKey
 import org.operatorfoundation.madh.SessionIdentifier
 import tools.shout.mobile.services.content.handlers.HANDSHAKE_DECLARATION_BYTE
-import tools.shout.mobile.services.content.handlers.HandshakeCode
+import tools.shout.mobile.services.content.handlers.HandshakeStep
 import java.nio.ByteBuffer
 
 /**
  * Revised handshake
  */
 
-// TODO: Remember that the ephemeral key will be encrypted and not in the open
-// so it is probably just a bytearray.
 
 sealed interface HandshakeEncodableAsSMS {
-    val code: HandshakeCode
+    val code: HandshakeStep
     fun toBytes(): ByteArray
     // TODO: And handler for what to do after we receive it, e.g. create ephemeral keys? Or is that encompassed?
 }
@@ -31,7 +29,7 @@ val LENGTH_ENCRYPTED_KEY = 32 // TODO: Right?
 // TODO: The incoming handshake util checks for identifier byte, categorizes handshake, throws error if invalid
 
 class HandshakeInvitation(val sessionId: SessionIdentifier, val longtermPublicKey: Curve25519PublicKey): HandshakeMessage() {
-    override val code = HandshakeCode.INVITE
+    override val code = HandshakeStep.INVITE
 
     override fun toBytes(): ByteArray {
         val buffer = ByteBuffer.allocate(
@@ -69,7 +67,7 @@ class HandshakeInvitation(val sessionId: SessionIdentifier, val longtermPublicKe
 // TODO: Can this all be DRY with each initiated with an array of codes and fields
 
 class HandshakeAcceptance(val sessionId: SessionIdentifier, val publicKey: Curve25519PublicKey, val encryptedEphemeralKey: ByteArray): HandshakeMessage() {
-    override val code = HandshakeCode.ACCEPTANCE
+    override val code = HandshakeStep.ACCEPTANCE
 
     override fun toBytes(): ByteArray {
         val buffer = ByteBuffer.allocate(
@@ -110,7 +108,7 @@ class HandshakeAcceptance(val sessionId: SessionIdentifier, val publicKey: Curve
 }
 
 class HandshakeCompletion(val encryptedEphemeralKey: ByteArray): HandshakeMessage() {
-    override val code = HandshakeCode.COMPLETION
+    override val code = HandshakeStep.COMPLETION
 
     override fun toBytes(): ByteArray {
         val buffer = ByteBuffer.allocate(
@@ -138,7 +136,7 @@ class HandshakeCompletion(val encryptedEphemeralKey: ByteArray): HandshakeMessag
     }
 }
 
-fun getHandshakePrefix(code: HandshakeCode): ByteArray {
+fun getHandshakePrefix(code: HandshakeStep): ByteArray {
     return arrayOf(
         HANDSHAKE_DECLARATION_BYTE,
         code.byteValue

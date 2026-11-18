@@ -3,7 +3,7 @@ package tools.shout.mobile.utils.codec.models
 import tools.shout.mobile.Constants.IDENTIFIER_BYTE_LENGTH
 import tools.shout.mobile.Constants.PUBLIC_KEY_BYTE_LENGTH
 import tools.shout.mobile.services.content.handlers.HANDSHAKE_DECLARATION_BYTE
-import tools.shout.mobile.services.content.handlers.HandshakeCode
+import tools.shout.mobile.services.content.handlers.HandshakeStep
 import tools.shout.mobile.utils.content.handlers.EncodableShoutMessage
 import org.operatorfoundation.madh.Curve25519PublicKey
 import org.operatorfoundation.madh.SessionIdentifier
@@ -21,18 +21,18 @@ sealed class ShoutEncodableHandshakeMessage(): EncodableShoutMessage {
             val categoryByte = byteArray[HANDSHAKE_TYPE_POS]
 
             // Reverse lookup
-            val category = HandshakeCode.entries.firstOrNull {
+            val category = HandshakeStep.entries.firstOrNull {
                 it.byteValue == categoryByte
             }
 
             val payload = byteArray.drop(2).toByteArray()
 
             return when(category) {
-                HandshakeCode.INVITE -> {
+                HandshakeStep.INVITE -> {
                     InvitationToShout.decode(payload)
                 }
 
-                HandshakeCode.ACKNOWLEDGE -> {
+                HandshakeStep.ACKNOWLEDGE -> {
                     OfferPublicKeyAndSessionIdentifier.decode(payload)
                 }
 
@@ -44,7 +44,7 @@ sealed class ShoutEncodableHandshakeMessage(): EncodableShoutMessage {
     class InvitationToShout(val invitationHash: ByteArray): EncodableShoutMessage, ShoutEncodableHandshakeMessage() {
         val metaBytes = byteArrayOf(
             HANDSHAKE_DECLARATION_BYTE,
-            HandshakeCode.INVITE.byteValue
+            HandshakeStep.INVITE.byteValue
         )
 
         override fun toBytesForSending(): ByteArray {
@@ -65,7 +65,7 @@ sealed class ShoutEncodableHandshakeMessage(): EncodableShoutMessage {
     class OfferPublicKeyAndSessionIdentifier(val key: Curve25519PublicKey, val sessionIdentifier: SessionIdentifier): EncodableShoutMessage, ShoutEncodableHandshakeMessage() {
         val metaBytes = byteArrayOf(
             HANDSHAKE_DECLARATION_BYTE,
-            HandshakeCode.ACKNOWLEDGE.byteValue
+            HandshakeStep.ACKNOWLEDGE.byteValue
         )
 
         override fun toBytesForSending(): ByteArray {

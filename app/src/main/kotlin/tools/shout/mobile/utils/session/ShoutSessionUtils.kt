@@ -85,8 +85,8 @@ class ShoutSessionUtils(val context: Context) {
 
     private suspend fun markPublicKeyReceived(sessionId: ShoutSessionId) {
         sessionsDb.getShoutSession(sessionId)?.also {
-            if (!it.remoteUserHasSentPublicKey) {
-                it.remoteUserHasSentPublicKey = true
+            if (!it.remoteUserHasAccepted) {
+                it.remoteUserHasAccepted = true
                 sessionsDb.update(it)
             }
         }
@@ -140,7 +140,7 @@ class ShoutSessionUtils(val context: Context) {
             stateLastUpdated = Timestamp.inSeconds(),
             localUserIsInviter = isInviter,
             invitationHash = invitationHash,
-            localSessionNonce = localSessionNonce.bytes,
+            localSessionId = localSessionNonce.bytes,
             remoteSessionNonce = null,                         // Sent later
             senderName = senderName ?: "Unknown User",
             phoneNumber = phoneNumber
@@ -249,7 +249,7 @@ class ShoutSessionUtils(val context: Context) {
             if (session.weOwePublicKey) {
                 val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
                 coroutineScope.launch {
-                    appContext.outgoingHandshakeUtils.sendPublicKey(session)
+                    appContext.outgoingHandshakeUtils.sendCompletionMessage(session)
                 }
             }
         }
