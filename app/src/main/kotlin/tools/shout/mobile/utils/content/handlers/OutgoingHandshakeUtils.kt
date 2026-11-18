@@ -21,11 +21,6 @@ interface EncodableShoutMessage {
 
 
 
-sealed class ShoutHandshakeAction {
-    class OutgoingHandshakeEvent(val action: HandshakeStep, val sessionId: ShoutSessionId, val phoneNumber: String) : ShoutHandshakeAction()
-}
-
-
 
 class OutgoingHandshakeUtils(val context: Context) {
     private val keyAgreementUtils = context.keyAgreementUtils
@@ -37,38 +32,30 @@ class OutgoingHandshakeUtils(val context: Context) {
 
     // TODO: Simplify this action enum!!! Just use the gosh darned handshake step.
 
-    suspend fun performHandshakeAction(step: ShoutHandshakeAction, isInviter: Boolean) {
-        if (step is ShoutHandshakeAction.OutgoingHandshakeEvent) {
-            when(step.action) {
-                HandshakeStep.INVITE -> loggingUtils.secureLog("Sending an invitation to Shout.")
-                HandshakeStep.ACCEPTANCE -> loggingUtils.secureLog("Accepting an invitation to Shout.")
-                HandshakeStep.COMPLETION -> loggingUtils.secureLog("Completing a Shout handshake.")
-            }
-            updateShoutSessionToRememberOutgoingHandshakeEvent(step)
-            sendHandshakeMessage(step)
+    suspend fun performHandshakeAction(step: HandshakeStep, session: ShoutSession) {
+        when(step) {
+            HandshakeStep.INVITE -> loggingUtils.secureLog("Sending an invitation to Shout.")
+            HandshakeStep.ACCEPTANCE -> loggingUtils.secureLog("Accepting an invitation to Shout.")
+            HandshakeStep.COMPLETION -> loggingUtils.secureLog("Completing a Shout handshake.")
         }
-        else {
-            // Incoming handshake event, handled elsewhere
-            return
-        }
+        updateShoutSessionToRememberOutgoingHandshakeEvent(step, session)
+        sendHandshakeMessage(step, session)
     }
 
-    fun updateShoutSessionToRememberOutgoingHandshakeEvent(event: ShoutHandshakeAction.OutgoingHandshakeEvent) {
-        val oldSession = sessionsDb.getShoutSession(event.sessionId) ?: throw Error("Could not retrieve session for updating")
-
-        val updatedSession = when(event.action) {
+    fun updateShoutSessionToRememberOutgoingHandshakeEvent(step: HandshakeStep, session: ShoutSession) {
+        val updatedSession = when(step) {
             HandshakeStep.INVITE -> {
-                oldSession.copy(
+                session.copy(
                     localUserHasSentInvitation = true
                 )
             }
-            HandshakeStep.COMPLETION -> {
-                oldSession.copy(
+            HandshakeStep.ACCEPTANCE -> {
+                session.copy(
                     localUserHasAccepted = true
                 )
             }
             HandshakeStep.COMPLETION -> {
-                oldSession.copy(
+                session.copy(
                     localUserHasSentCompletion = true
                 )
             }
@@ -79,17 +66,13 @@ class OutgoingHandshakeUtils(val context: Context) {
 
     // Setting up and dispatching typesafe encoded handshake messages.
 
-    private suspend fun sendHandshakeMessage(event: ShoutHandshakeAction.OutgoingHandshakeEvent) {
-        val action = event.action
-        val session = sessionsDb.getShoutSession(event.sessionId)
+    private suspend fun sendHandshakeMessage(step: HandshakeStep, session: ShoutSession) {
+        TODO("Housekeeping around any storage of keys and creation of encrypted keypair")
 
-        require(session != null) { "Need valid session to send handshake message" }
-
-        TODO("Housekeeping around storage of keys and creation of encrypted keypair")
-
-        val handshakeMessage = when(action) {
+        val handshakeMessage = when(step) {
             HandshakeStep.INVITE -> buildInvitationMessage(event.sessionId)
-            HandshakeStep.ACKNOWLEDGE -> buildPublicKeyMessage(session)
+            HandshakeStep.ACCEPTANCE -> buildAcceptanceMessage(session)
+            HandshakeStep.COMPLETION -> buildCompletionMessage(session)
         }
 
         val encodedHandshakeMessage = handshakeMessage.toBytesForSending()
@@ -100,7 +83,7 @@ class OutgoingHandshakeUtils(val context: Context) {
             address = event.phoneNumber
         )
 
-        when(action) {
+        when(step) {
             HandshakeStep.ACKNOWLEDGE -> {
                 val latest = sessionsDb.getShoutSession(event.sessionId)
                 latest!!.localUserHasSentCompletion = true
@@ -108,10 +91,9 @@ class OutgoingHandshakeUtils(val context: Context) {
 
             }
             else -> {
-
+                // nothing needed...??
             }
         }
-
     }
 
     fun buildInvitationMessage(sessionId: ShoutSessionId): HandshakeMessage {
@@ -124,8 +106,6 @@ class OutgoingHandshakeUtils(val context: Context) {
         require(session.localSessionId != null) { "We couldn't find a local session identifier" }
 
         val publicKey = securePrefs.getLongtermLocalPublicKeyForConvo(session.id)
-
-
     }
 
     fun buildCompletionMessage(session: ShoutSession): HandshakeMessage {

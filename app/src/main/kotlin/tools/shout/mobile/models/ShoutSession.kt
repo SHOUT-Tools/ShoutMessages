@@ -27,9 +27,8 @@ data class ShoutSession (
     @ColumnInfo(name="updated_at") var stateLastUpdated: Int,
     @ColumnInfo(name="local_user_is_inviter") val localUserIsInviter: Boolean,
 
-    @ColumnInfo(name="remote_invitation_hash") var invitationHash: ByteArray?,
-    @ColumnInfo(name="local_session_nonce") var localSessionId: ByteArray?,
-    @ColumnInfo(name="remote_session_nonce") var remoteSessionNonce: ByteArray?,
+    @ColumnInfo(name="local_session_id") var localSessionId: ByteArray?,
+    @ColumnInfo(name="remote_session_id") var remoteSessionId: ByteArray?,
 
     @ColumnInfo(name="phone_number") var phoneNumber: String,
     @ColumnInfo(name="sender_name") var senderName: String,

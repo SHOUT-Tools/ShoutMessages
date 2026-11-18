@@ -52,7 +52,7 @@ class NewHandshakeActivityTest {
             phoneNumber = phoneNumber,
             invitationHash = null,
             localSessionId = null,
-            remoteSessionNonce = null,
+            remoteSessionId = null,
             stateLastUpdated = (System.currentTimeMillis() / 1000).toInt()
         )
         context.sessionsDb.insertOrUpdate(session)
@@ -81,7 +81,7 @@ class NewHandshakeActivityTest {
             phoneNumber = phoneNumber,
             invitationHash = null,
             localSessionId = null,
-            remoteSessionNonce = null,
+            remoteSessionId = null,
             stateLastUpdated = (System.currentTimeMillis() / 1000).toInt()
         )
         context.sessionsDb.insertOrUpdate(session)
@@ -111,7 +111,7 @@ class NewHandshakeActivityTest {
             phoneNumber = phoneNumber,
             invitationHash = null,
             localSessionId = null,
-            remoteSessionNonce = null,
+            remoteSessionId = null,
             localUserHasSentInvitation = true,
             remoteUserHasAccepted = false,
             stateLastUpdated = (System.currentTimeMillis() / 1000).toInt()
@@ -146,7 +146,7 @@ class NewHandshakeActivityTest {
             phoneNumber = phoneNumber,
             invitationHash = null,
             localSessionId = localNonce,
-            remoteSessionNonce = remoteNonce,
+            remoteSessionId = remoteNonce,
             localUserHasSentInvitation = true,
             localUserHasSentCompletion = true,
             remoteUserHasAccepted = true,
@@ -189,7 +189,7 @@ class NewHandshakeActivityTest {
             phoneNumber = phoneNumber,
             invitationHash = null,
             localSessionId = null,
-            remoteSessionNonce = null,
+            remoteSessionId = null,
             failedVerification = true,
             stateLastUpdated = (System.currentTimeMillis() / 1000).toInt()
         )

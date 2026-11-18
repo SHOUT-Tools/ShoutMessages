@@ -141,7 +141,7 @@ class ShoutSessionUtils(val context: Context) {
             localUserIsInviter = isInviter,
             invitationHash = invitationHash,
             localSessionId = localSessionNonce.bytes,
-            remoteSessionNonce = null,                         // Sent later
+            remoteSessionId = null,                         // Sent later
             senderName = senderName ?: "Unknown User",
             phoneNumber = phoneNumber
         )

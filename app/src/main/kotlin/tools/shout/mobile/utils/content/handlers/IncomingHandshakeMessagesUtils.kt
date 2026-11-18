@@ -25,6 +25,7 @@ import tools.shout.mobile.utils.codec.models.ShoutEncodableHandshakeMessage
 import org.operatorfoundation.madh.Curve25519PublicKey
 import org.operatorfoundation.madh.SessionIdentifier
 import tools.shout.mobile.handshake.OOBVerificationCode
+import tools.shout.mobile.utils.handshake.HANDSHAKE_DECLARATION_BYTE
 
 
 enum class HandshakeStep(val byteValue: Byte) {
@@ -32,9 +33,6 @@ enum class HandshakeStep(val byteValue: Byte) {
     ACCEPTANCE(0x06),                      // "ACK"
     COMPLETION(0x07)
 }
-
-const val HANDSHAKE_DECLARATION_BYTE: Byte = 0x48      // "H"
-
 
 class IncomingHandshakeMessagesUtils(val context: Context) {
 
@@ -119,7 +117,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
         val session = shoutSessionsDb.getShoutSession(shoutSession.id!!) ?: shoutSession
 
         session.remoteUserHasAccepted = true
-        session.remoteSessionNonce = remoteSessionNonce.bytes
+        session.remoteSessionId = remoteSessionNonce.bytes
 
         shoutSessionsDb.update(session)
         return session
@@ -178,19 +176,19 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
         val remotePublicKey = securePrefs.getLongtermRemotePublicKeyForConvo(session.id)
 
         val localSessionNonce = session.localSessionId
-        val remoteSessionNonce = session.remoteSessionNonce
+        val remoteSessionNonce = session.remoteSessionId
 
-        val aliceSessionNonce = if (isInviter) { localSessionNonce } else { remoteSessionNonce }
-        val bobSessionNonce = if (isInviter) { remoteSessionNonce } else { localSessionNonce }
+        val aliceSessionId = if (isInviter) { localSessionNonce } else { remoteSessionNonce }
+        val bobSessionId = if (isInviter) { remoteSessionNonce } else { localSessionNonce }
 
-        require(aliceSessionNonce != null) { "Alice's session nonce could not be found for OOB calculation"}
-        require(bobSessionNonce != null) { "Bob's session nonce could not be found for OOB calculation"}
+        require(aliceSessionId != null) { "Alice's session nonce could not be found for OOB calculation"}
+        require(bobSessionId != null) { "Bob's session nonce could not be found for OOB calculation"}
 
         val oobCalculation = OOBImpl.getOobCalculation(
             context = context,
             isInviter = isInviter,
-            aliceSessionId = aliceSessionNonce,
-            bobSessionId = bobSessionNonce,
+            aliceSessionId = aliceSessionId,
+            bobSessionId = bobSessionId,
             longTermIdentificationPublicKey = localPublicKey,
             incomingLongTermIdentificationPublicKey = remotePublicKey
         )
@@ -210,7 +208,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
                 return false
             }
             val potentialHandshakeCategoryByte = potentialIdentifierBytes.get(1)
-            val correctlyHasHandshakeCategoryByte = potentialHandshakeCategoryByte == HandshakeStep.INVITE.byteValue || potentialHandshakeCategoryByte == HandshakeStep.ACKNOWLEDGE.byteValue
+            val correctlyHasHandshakeCategoryByte = potentialHandshakeCategoryByte == HandshakeStep.INVITE.byteValue || potentialHandshakeCategoryByte == HandshakeStep.ACCEPTANCE.byteValue || potentialHandshakeCategoryByte == HandshakeStep.COMPLETION.byteValue
             return correctlyHasHandshakeCategoryByte
         }
         catch(e: Exception) {
