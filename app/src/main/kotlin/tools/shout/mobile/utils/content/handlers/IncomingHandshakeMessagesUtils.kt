@@ -113,16 +113,16 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
     /**
      * Handle the event in which a public key comes in, along with session identifier.
      */
-    private suspend fun handleIncomingAcceptance(acceptance: HandshakeAcceptance, session: Session) {
+    private fun handleIncomingAcceptance(acceptance: HandshakeAcceptance, session: Session) {
         loggingUtils.secureLog("Incoming acceptance: $acceptance")
-        stashRemoteKey(acceptance.publicKey, session)
+        reachSecretAgreement(acceptance.publicKey, session)
         decryptAndStashIncomingEphemeralKey(acceptance.publicKey, acceptance.encryptedEphemeralKey, session)
 
         // TODO: Cleaner format for session updates.
 
         val updatedSession = updateSessionWithAcceptance(session, acceptance.sessionIdentifier)
 
-        onAcceptanceCameIn(updatedSession)
+        afterAcceptanceArrived(updatedSession)
     }
 
     private suspend fun handleIncomingCompletion(completion: HandshakeCompletion, session: Session) {
@@ -137,7 +137,9 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
     }
 
     private fun updateSessionWithCompletion(session: Session): Session {
-
+        session.remoteUserHasSentCompletion = true
+        secureSessionsDb.update(session)
+        return session
     }
 
     private fun notifyUserOfInvitation(message: HandshakeInvitation, phoneNumber: String, sessionId: ShoutSessionId, name: String) {
@@ -152,9 +154,10 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
     // Begin: Inform UI of updates
 
-    private fun onAcceptanceCameIn(session: Session) {
-        val newEvent = HandshakeEvent.PublicKeyCameIn(session)
-        updateSessionForHandshakeMessageResult(newEvent)
+    // TODO: Make sure there were not session updates that needed to wait until now
+    // were handled in updateSessionForHandshakeMessageResult
+
+    private fun afterAcceptanceArrived(session: Session) {
         coroutineScope.launch(Dispatchers.IO) {
             outgoingHandshakeUtils.replyWithCompletionOfHandshake(session)
         }
@@ -162,26 +165,18 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
     private fun onVerificationFailure(session: Session) {
         loggingUtils.secureLog("The public key failed authentication")
-        val newEvent = HandshakeEvent.PublicKeyFailedVerification(session.id!!)
-        updateSessionForHandshakeMessageResult(newEvent)
+        // TODO: Do this more directly
+        updateSessionForVerificationFailure()
     }
-
-    private fun updateSessionForHandshakeMessageResult(event: HandshakeEvent) {
-        coroutineScope.launch(Dispatchers.IO) {
-            shoutSessionUtils.updateDbForHandshakeThatCameIn(event)
-        }
-
-    }
-
-    // Begin: Notifications
 
     // Begin: Bookkeeping of keys
 
-    private fun stashRemoteKey(key: Curve25519PublicKey, session: Session) {
+    private fun reachSecretAgreement(key: Curve25519PublicKey, session: Session) {
         val sessionId = session.id
         require(sessionId != null) { "Missing session ID while trying to stash remote key"}
 
-        securePrefs.putLongtermRemotePublicKeyForConvo(key, sessionId)
+        val secret = TODO("Reach secret agreement")
+        securePrefs.putSecret(secret, sessionId)
     }
 
     private fun decryptAndStashIncomingEphemeralKey(remoteLongtermPublicKey: Curve25519PublicKey, encryptedKey: ByteArray?, session: Session) {

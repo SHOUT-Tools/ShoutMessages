@@ -1,9 +1,8 @@
-package tools.shout.mobile.services.encryption
+package tools.shout.mobile.utils.encryption
 
 import android.content.Context
 import tools.shout.mobile.handshake.ShoutKeystore
 import tools.shout.mobile.models.ShoutSessionId
-import tools.shout.mobile.utils.encryption.EncryptableCurve25519PrivateKey
 import org.operatorfoundation.madh.Curve25519KeyPair
 import org.operatorfoundation.madh.Curve25519PrivateKey
 import org.operatorfoundation.madh.Curve25519PublicKey
@@ -63,6 +62,18 @@ class SecureStorageUtils(val context: Context) {
         ShoutKeystore.get(context, sessionId)?.let {
             it.ephemeralPrivateKey = key.bytes
         }
+    }
+
+    fun putSecret(bytes: ByteArray, sessionId: ShoutSessionId) {
+        ShoutKeystore.get(context, sessionId)?.let {
+            it.secret = bytes
+        }
+    }
+
+    fun getSecret(sessionId: ShoutSessionId): ByteArray {
+        return ShoutKeystore.get(context, sessionId)?.run {
+            this.secret
+        } ?: throw Exception("Cannot find keystore for session id: $sessionId")
     }
 
 }

@@ -21,6 +21,7 @@ data class ShoutKeystore(
     var privateKey: EncryptableCurve25519PrivateKey? = null,
     var encryptedEphemeralLocalPublicKey: ByteArray? = null,
     var ephemeralPrivateKey: ByteArray? = null,
+    var secret: ByteArray? = null,
     var remotePublicKey: ByteArray? = null
 ) {
 

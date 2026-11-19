@@ -36,4 +36,11 @@ class EncryptionUtils(val context: Context) {
         return encryptedPreview.plus(dummyAuthTag)
     }
 
+    fun encryptEphemeralKey(keyToEncrypt: ByteArray, handshakeKey: ByteArray): ByteArray {
+        TODO("")
+    }
+
+    fun decryptEphemeralKey(key: ByteArray, handshakeKey: ByteArray): ByteArray {
+        TODO("")
+    }
 }

@@ -2,7 +2,7 @@ package tools.shout.mobile.utils.content.handlers
 
 import android.content.Context
 import android.util.Base64
-import org.fossify.messages.extensions.keyAgreementUtils
+import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.outgoingSecureMessageUtils
 import org.fossify.messages.extensions.securePrefs
@@ -15,14 +15,10 @@ import tools.shout.mobile.utils.handshake.HandshakeAcceptance
 import tools.shout.mobile.utils.handshake.HandshakeCompletion
 import tools.shout.mobile.utils.handshake.HandshakeInvitation
 
-
-interface EncodableShoutMessage {
-    fun toBytesForSending(): ByteArray
-}
-
+// TODO: Add some zeroizing and stuff
 
 class OutgoingHandshakeUtils(val context: Context) {
-    private val keyAgreementUtils = context.keyAgreementUtils
+    private val encryptionUtils = context.encryptionUtils
     private val outgoingSecureMessageUtils = context.outgoingSecureMessageUtils
     private val securePrefs = context.securePrefs
     private val sessionsDb = context.sessionsDb
@@ -30,7 +26,7 @@ class OutgoingHandshakeUtils(val context: Context) {
 
 
 
-    suspend fun performHandshakeStep(step: HandshakeStep, session: Session) {
+    fun performHandshakeStep(step: HandshakeStep, session: Session) {
         updateHandshakeForStepUndertaken(step, session)
         setupAndSendOutgoingHandshakeMessage(step, session)
     }
@@ -55,10 +51,6 @@ class OutgoingHandshakeUtils(val context: Context) {
             }
         }
         sessionsDb.update(updatedSession)
-    }
-
-    private fun establishSharedKeyForExchangingEphemeralKeys() {
-
     }
 
 
@@ -108,12 +100,25 @@ class OutgoingHandshakeUtils(val context: Context) {
         return securePrefs.getEncryptedEphemeralLocalPublicKey(session.id)
     }
 
+    private fun getSecret(session: Session): ByteArray {
+        require(session.id != null) { "No session Id" }
+        return securePrefs.getSecret(session.id)
+    }
+
+    private fun deriveHandshakeKey(session: Session) {
+        require(session.id != null) { "No session Id" }
+        TODO("Derive a deterministic AES key here")
+    }
+
+    private fun stashEncryptedEphemeralKey(bytes: ByteArray) {
+        // TODO: Stash the encrypted ephemeral key in keystore
+    }
+
     private fun setupEncryptedKeyExchange(session: Session) {
-        // TODO: Try to agree on secret S from the two public keys.
-        // TODO: Extract this into a deterministic AES key.
-        // TODO: Encrypt local ephemeral public key (making it available for secure prefs retrieval)
-        // TODO: Create and store local ephemeral keypair.
-        // TODO: Decrypt logic should be elsewhere, in Incoming. Our outgoing step has set this up.
+        val secret = getSecret(session) // TODO: secret has already been created at time of stashing.
+        val handshakeKey = deriveHandshakeKey(session)
+        val encryptedEphemeralKey = encryptionUtils.encryptEphemeralKey(handshakeKey)
+        stashEncryptedEphemeralKey(encryptedEphemeralKey)
     }
 
 }
