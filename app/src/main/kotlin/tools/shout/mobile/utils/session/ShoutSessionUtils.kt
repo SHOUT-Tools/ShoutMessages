@@ -19,7 +19,7 @@ import org.fossify.messages.models.Conversation
 import tools.shout.mobile.Constants.EXTRA_IS_INVITING_PARTY
 import tools.shout.mobile.Constants.EXTRA_SESSION_ID
 import tools.shout.mobile.handshake.HandshakeEvent
-import tools.shout.mobile.models.ShoutSession
+import tools.shout.mobile.models.SecureSession
 import tools.shout.mobile.models.ShoutSessionId
 import org.greenrobot.eventbus.EventBus
 import org.operatorfoundation.madh.SessionIdentifier
@@ -94,8 +94,8 @@ class ShoutSessionUtils(val context: Context) {
 
     private suspend fun markInvitationSent(sessionId: ShoutSessionId) {
         sessionsDb.getShoutSession(sessionId)?.also {
-            if (!it.localUserHasSentInvitation) {
-                it.localUserHasSentInvitation = true
+            if (!it.localUserHasJoinedHandshake) {
+                it.localUserHasJoinedHandshake = true
                 sessionsDb.update(it)
             }
         }
@@ -134,7 +134,7 @@ class ShoutSessionUtils(val context: Context) {
 //            require(invitationHash != null) { "Needed invitation hash to set up session" }
 //        }
 
-        val newSession = ShoutSession(
+        val newSession = SecureSession(
             id = null,
             createdAt = Timestamp.inSeconds(),
             stateLastUpdated = Timestamp.inSeconds(),
@@ -155,12 +155,12 @@ class ShoutSessionUtils(val context: Context) {
         return newSessionId
     }
 
-    private fun getPreexistingSession(standardizedPhoneNumber: String, context: Context): ShoutSession? {
+    private fun getPreexistingSession(standardizedPhoneNumber: String, context: Context): SecureSession? {
         val existingSession = context.sessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
         return existingSession
     }
 
-    fun startOrResumeHandshakeActivity(conversation: Conversation, session: ShoutSession)
+    fun startOrResumeHandshakeActivity(conversation: Conversation, session: SecureSession)
     {
         val intent = Intent(context, NewHandshakeActivity::class.java).apply {
             putExtra(EXTRA_PHONE_NUMBER, conversation.phoneNumber)
@@ -173,7 +173,7 @@ class ShoutSessionUtils(val context: Context) {
         context.startActivity(intent)
     }
 
-    suspend fun clearOldSession(oldSession: ShoutSession) {
+    suspend fun clearOldSession(oldSession: SecureSession) {
         loggingUtils.secureLog("Clearing old session.")
         sessionsDb.deleteShoutSession(oldSession.id!!)
         ShoutKeystore.clear(context, oldSession.phoneNumber)
@@ -185,7 +185,7 @@ class ShoutSessionUtils(val context: Context) {
         EventBus.getDefault().post(HandshakeEvent.InvalidateSession(sessionId))
     }
 
-    suspend fun clearOldSessionAndBeginNewOne(isInviter: Boolean, oldSession: ShoutSession, invitationHash: ByteArray) {
+    suspend fun clearOldSessionAndBeginNewOne(isInviter: Boolean, oldSession: SecureSession, invitationHash: ByteArray) {
         loggingUtils.secureLog("Clearing old session and beginning a new one.")
         clearOldSession(oldSession)
         invalidateEarlierSession(oldSession.id!!)
@@ -236,7 +236,7 @@ class ShoutSessionUtils(val context: Context) {
             }
         }
 
-        private fun checkIfSessionIsStuck(session: ShoutSession) {
+        private fun checkIfSessionIsStuck(session: SecureSession) {
             if (session.isInviter) {
                 checkIfInviterSessionIsStuck(session)
             }
@@ -245,7 +245,7 @@ class ShoutSessionUtils(val context: Context) {
             }
         }
 
-        private fun checkIfInviterSessionIsStuck(session: ShoutSession) {
+        private fun checkIfInviterSessionIsStuck(session: SecureSession) {
             if (session.weOwePublicKey) {
                 val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
                 coroutineScope.launch {
@@ -254,7 +254,7 @@ class ShoutSessionUtils(val context: Context) {
             }
         }
 
-        private fun checkIfInviteeSessionIsStuck(session: ShoutSession) {
+        private fun checkIfInviteeSessionIsStuck(session: SecureSession) {
             //
         }
 

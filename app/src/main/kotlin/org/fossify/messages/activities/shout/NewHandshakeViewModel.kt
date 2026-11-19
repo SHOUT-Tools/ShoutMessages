@@ -26,7 +26,7 @@ import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.handshake.OOBVerificationCode
-import tools.shout.mobile.models.ShoutSession
+import tools.shout.mobile.models.SecureSession
 import tools.shout.mobile.models.ShoutSessionId
 import tools.shout.mobile.ratchets.Ratchets
 import tools.shout.mobile.services.content.handlers.IncomingHandshakeMessagesUtils
@@ -194,7 +194,7 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-    private fun getNewUIState(session: ShoutSession): HandshakeUiState {
+    private fun getNewUIState(session: SecureSession): HandshakeUiState {
         session.getSessionState().also {
 
             if (session.isVerifying) {
@@ -202,7 +202,7 @@ class NewHandshakeViewModel: ViewModel() {
             }
 
             // TODO: Deprecate
-            val isRetry = it == ShoutSession.SessionState.FAILED_VERIFICATION
+            val isRetry = it == SecureSession.SessionState.FAILED_VERIFICATION
 
             return HandshakeUiState(
                 headline = getHeadlineForState(it),
@@ -284,11 +284,11 @@ class NewHandshakeViewModel: ViewModel() {
     // Button actions
     suspend fun sendInvitation() {
         val latest = shoutSessionDb?.getShoutSession(sessionId!!)
-        latest!!.localUserHasSentInvitation = true
+        latest!!.localUserHasJoinedHandshake = true
         shoutSessionDb?.update(latest)
 
         val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(HandshakeStep.INVITE, sessionId!!, phoneNumber!!)
-        outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent, isInvitingParty!!)
+        outgoingHandshakeUtils!!.performHandshakeStep(handshakeEvent, isInvitingParty!!)
     }
 
     // TODO: Clarify logic here, this is no longer just send public key
@@ -321,7 +321,7 @@ class NewHandshakeViewModel: ViewModel() {
         }
 
         val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(HandshakeStep.ACCEPTANCE, session.id!!, phoneNumber!!)
-        outgoingHandshakeUtils!!.performHandshakeAction(handshakeEvent, isInvitingParty!!)
+        outgoingHandshakeUtils!!.performHandshakeStep(handshakeEvent, isInvitingParty!!)
     }
 
     fun resetSession() {
@@ -342,7 +342,7 @@ class NewHandshakeViewModel: ViewModel() {
 
     // Begin: Verification
 
-    fun calculateVerificationCode(session: ShoutSession) {
+    fun calculateVerificationCode(session: SecureSession) {
         if (verificationCode.value != null) { return }
 
         viewModelScope.launch(Dispatchers.IO) {
@@ -353,42 +353,42 @@ class NewHandshakeViewModel: ViewModel() {
         }
     }
 
-    private fun getHeadlineForState(state: ShoutSession.SessionState): String {
+    private fun getHeadlineForState(state: SecureSession.SessionState): String {
         return when(state) {
-            ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> HEADLINE_INVITE
-            ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> HEADLINE_ACCEPT_INVITE
-            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> HEADLINE_PROCESSING
-            ShoutSession.SessionState.INVITEE_WAITING_FOR_COMPLETION -> HEADLINE_PROCESSING
-            ShoutSession.SessionState.INVITER_NEEDS_TO_COMPLETE_HANDSHAKE -> HEADLINE_PROCESSING
-            ShoutSession.SessionState.NEEDS_VERIFICATION -> HEADLINE_VERIFY
-            ShoutSession.SessionState.VERIFIED -> HEADLINE_VERIFY
-            ShoutSession.SessionState.FAILED_VERIFICATION -> HEADLINE_FAILED_VERIFICATION
+            SecureSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> HEADLINE_INVITE
+            SecureSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> HEADLINE_ACCEPT_INVITE
+            SecureSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> HEADLINE_PROCESSING
+            SecureSession.SessionState.INVITEE_WAITING_FOR_COMPLETION -> HEADLINE_PROCESSING
+            SecureSession.SessionState.INVITER_NEEDS_TO_COMPLETE_HANDSHAKE -> HEADLINE_PROCESSING
+            SecureSession.SessionState.NEEDS_VERIFICATION -> HEADLINE_VERIFY
+            SecureSession.SessionState.VERIFIED -> HEADLINE_VERIFY
+            SecureSession.SessionState.FAILED_VERIFICATION -> HEADLINE_FAILED_VERIFICATION
         }
     }
 
-    private fun getBlurbForState(state: ShoutSession.SessionState): String {
+    private fun getBlurbForState(state: SecureSession.SessionState): String {
         return when(state) {
-            ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> BLURB_CONFIRM_HAS_SHOUT
-            ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> BLURB_ACCEPT_INVITE
-            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> BLURB_INVITER_WAITING
-            ShoutSession.SessionState.INVITEE_WAITING_FOR_COMPLETION -> BLURB_PROCESSING_INVITEE
-            ShoutSession.SessionState.INVITER_NEEDS_TO_COMPLETE_HANDSHAKE -> BLURB_PROCESSING_INVITER
-            ShoutSession.SessionState.NEEDS_VERIFICATION -> BLURB_VERIFY
-            ShoutSession.SessionState.VERIFIED -> BLURB_VERIFY
-            ShoutSession.SessionState.FAILED_VERIFICATION -> BLURB_FAILED_VERIFICATION
+            SecureSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> BLURB_CONFIRM_HAS_SHOUT
+            SecureSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> BLURB_ACCEPT_INVITE
+            SecureSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> BLURB_INVITER_WAITING
+            SecureSession.SessionState.INVITEE_WAITING_FOR_COMPLETION -> BLURB_PROCESSING_INVITEE
+            SecureSession.SessionState.INVITER_NEEDS_TO_COMPLETE_HANDSHAKE -> BLURB_PROCESSING_INVITER
+            SecureSession.SessionState.NEEDS_VERIFICATION -> BLURB_VERIFY
+            SecureSession.SessionState.VERIFIED -> BLURB_VERIFY
+            SecureSession.SessionState.FAILED_VERIFICATION -> BLURB_FAILED_VERIFICATION
         }
     }
 
-    private fun getProgressForState(state: ShoutSession.SessionState): Int {
+    private fun getProgressForState(state: SecureSession.SessionState): Int {
         val numStepsAchieved:Int = when(state) {
-            ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> 0
-            ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> 0
-            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> 1
-            ShoutSession.SessionState.INVITEE_WAITING_FOR_COMPLETION -> 1
-            ShoutSession.SessionState.INVITER_NEEDS_TO_COMPLETE_HANDSHAKE -> 2
-            ShoutSession.SessionState.NEEDS_VERIFICATION -> 3
-            ShoutSession.SessionState.VERIFIED -> 4
-            ShoutSession.SessionState.FAILED_VERIFICATION -> 0
+            SecureSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> 0
+            SecureSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> 0
+            SecureSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> 1
+            SecureSession.SessionState.INVITEE_WAITING_FOR_COMPLETION -> 1
+            SecureSession.SessionState.INVITER_NEEDS_TO_COMPLETE_HANDSHAKE -> 2
+            SecureSession.SessionState.NEEDS_VERIFICATION -> 3
+            SecureSession.SessionState.VERIFIED -> 4
+            SecureSession.SessionState.FAILED_VERIFICATION -> 0
         }
         return getProgressPercentage(numStepsAchieved)
     }
@@ -401,101 +401,101 @@ class NewHandshakeViewModel: ViewModel() {
         return ceil(percentageNumber).toInt()
     }
 
-    private fun getPrimaryButtonVisibilityForState(state: ShoutSession.SessionState): Boolean {
+    private fun getPrimaryButtonVisibilityForState(state: SecureSession.SessionState): Boolean {
         return when(state) {
-            ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> true
-            ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> true
-            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> true
-            ShoutSession.SessionState.INVITEE_WAITING_FOR_COMPLETION -> false
-            ShoutSession.SessionState.INVITER_NEEDS_TO_COMPLETE_HANDSHAKE -> false
-            ShoutSession.SessionState.NEEDS_VERIFICATION -> true
-            ShoutSession.SessionState.VERIFIED -> false
-            ShoutSession.SessionState.FAILED_VERIFICATION -> true
+            SecureSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> true
+            SecureSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> true
+            SecureSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> true
+            SecureSession.SessionState.INVITEE_WAITING_FOR_COMPLETION -> false
+            SecureSession.SessionState.INVITER_NEEDS_TO_COMPLETE_HANDSHAKE -> false
+            SecureSession.SessionState.NEEDS_VERIFICATION -> true
+            SecureSession.SessionState.VERIFIED -> false
+            SecureSession.SessionState.FAILED_VERIFICATION -> true
         }
     }
 
-    private fun getSecondaryButtonVisibilityForState(state: ShoutSession.SessionState): Boolean {
+    private fun getSecondaryButtonVisibilityForState(state: SecureSession.SessionState): Boolean {
         return when(state) {
-            ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> true
-            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> true
-            ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> true
-            ShoutSession.SessionState.NEEDS_VERIFICATION -> true
+            SecureSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> true
+            SecureSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> true
+            SecureSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> true
+            SecureSession.SessionState.NEEDS_VERIFICATION -> true
             else -> false
         }
     }
 
-    private fun getVerificationCodeVisibilityForState(state: ShoutSession.SessionState): Boolean {
+    private fun getVerificationCodeVisibilityForState(state: SecureSession.SessionState): Boolean {
         return when(state) {
-            ShoutSession.SessionState.NEEDS_VERIFICATION -> true
+            SecureSession.SessionState.NEEDS_VERIFICATION -> true
             else -> false
         }
     }
 
-    private fun getHasLesserButtonEmphasisForState(state: ShoutSession.SessionState): Boolean {
+    private fun getHasLesserButtonEmphasisForState(state: SecureSession.SessionState): Boolean {
         return when(state) {
-            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> true
-            ShoutSession.SessionState.FAILED_VERIFICATION -> true
+            SecureSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> true
+            SecureSession.SessionState.FAILED_VERIFICATION -> true
             else -> false
         }
     }
 
-    private fun getHasCommittedToHandshake(state: ShoutSession.SessionState): Boolean {
+    private fun getHasCommittedToHandshake(state: SecureSession.SessionState): Boolean {
         return when(state) {
-            ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> false
+            SecureSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> false
             else -> true
         }
     }
 
-    private fun getPrimaryButtonActionForState(state: ShoutSession.SessionState): HandshakeButtonAction? {
+    private fun getPrimaryButtonActionForState(state: SecureSession.SessionState): HandshakeButtonAction? {
         return when(state) {
-            ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> buttonInvitationAction
-            ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> buttonAcceptingAction
-            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> buttonResendInviteAction
-            ShoutSession.SessionState.INVITEE_WAITING_FOR_COMPLETION -> null
-            ShoutSession.SessionState.INVITER_NEEDS_TO_COMPLETE_HANDSHAKE -> null
-            ShoutSession.SessionState.NEEDS_VERIFICATION -> buttonConfirmingCodesDoMatch
-            ShoutSession.SessionState.FAILED_VERIFICATION -> buttonResendInviteAction
-            ShoutSession.SessionState.VERIFIED -> null
+            SecureSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> buttonInvitationAction
+            SecureSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> buttonAcceptingAction
+            SecureSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> buttonResendInviteAction
+            SecureSession.SessionState.INVITEE_WAITING_FOR_COMPLETION -> null
+            SecureSession.SessionState.INVITER_NEEDS_TO_COMPLETE_HANDSHAKE -> null
+            SecureSession.SessionState.NEEDS_VERIFICATION -> buttonConfirmingCodesDoMatch
+            SecureSession.SessionState.FAILED_VERIFICATION -> buttonResendInviteAction
+            SecureSession.SessionState.VERIFIED -> null
         }
     }
 
-    private fun getSecondaryButtonActionForState(state: ShoutSession.SessionState): HandshakeButtonAction? {
+    private fun getSecondaryButtonActionForState(state: SecureSession.SessionState): HandshakeButtonAction? {
         return when(state) {
-            ShoutSession.SessionState.NEEDS_VERIFICATION -> buttonMismatchAction
-            ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> buttonShareLinkAction
-            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> buttonCancelAction
-            ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> buttonCancelAction
-            ShoutSession.SessionState.FAILED_VERIFICATION -> buttonCancelAction
+            SecureSession.SessionState.NEEDS_VERIFICATION -> buttonMismatchAction
+            SecureSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> buttonShareLinkAction
+            SecureSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> buttonCancelAction
+            SecureSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> buttonCancelAction
+            SecureSession.SessionState.FAILED_VERIFICATION -> buttonCancelAction
             else -> buttonCancelAction
         }
     }
 
-    private fun getPrimaryButtonLabelForState(state: ShoutSession.SessionState): String? {
+    private fun getPrimaryButtonLabelForState(state: SecureSession.SessionState): String? {
         return when(state) {
-            ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> "Yes, they have Shout"
-            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> "Resend Invite"
-            ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> "Accept"
-            ShoutSession.SessionState.NEEDS_VERIFICATION -> "${verificationCodeDescription.capitalize()} Match"
-            ShoutSession.SessionState.FAILED_VERIFICATION -> "${verificationCodeDescription.capitalize()} Don't Match"
+            SecureSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> "Yes, they have Shout"
+            SecureSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE -> "Resend Invite"
+            SecureSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> "Accept"
+            SecureSession.SessionState.NEEDS_VERIFICATION -> "${verificationCodeDescription.capitalize()} Match"
+            SecureSession.SessionState.FAILED_VERIFICATION -> "${verificationCodeDescription.capitalize()} Don't Match"
             else -> null
         }
     }
 
-    private fun getSecondaryButtonLabelForState(state: ShoutSession.SessionState): String? {
+    private fun getSecondaryButtonLabelForState(state: SecureSession.SessionState): String? {
         return when(state) {
-            ShoutSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> "No, share link"
-            ShoutSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> "Ignore"
-            ShoutSession.SessionState.NEEDS_VERIFICATION -> "${verificationCodeDescription.capitalize()} Don't Match"
-            ShoutSession.SessionState.FAILED_VERIFICATION -> "Delete session"
+            SecureSession.SessionState.INVITER_NEEDS_TO_SEND_INVITE -> "No, share link"
+            SecureSession.SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE -> "Ignore"
+            SecureSession.SessionState.NEEDS_VERIFICATION -> "${verificationCodeDescription.capitalize()} Don't Match"
+            SecureSession.SessionState.FAILED_VERIFICATION -> "Delete session"
             else -> "Cancel"
         }
     }
 
-    private fun getProgressWheelState(state: ShoutSession.SessionState): Boolean {
+    private fun getProgressWheelState(state: SecureSession.SessionState): Boolean {
         return when(state) {
-            ShoutSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE,
-            ShoutSession.SessionState.INVITEE_WAITING_FOR_COMPLETION,
-            ShoutSession.SessionState.INVITER_NEEDS_TO_COMPLETE_HANDSHAKE -> true
+            SecureSession.SessionState.INVITER_WAITING_FOR_ACCEPTANCE,
+            SecureSession.SessionState.INVITEE_WAITING_FOR_COMPLETION,
+            SecureSession.SessionState.INVITER_NEEDS_TO_COMPLETE_HANDSHAKE -> true
             else -> false
         }
     }
@@ -545,7 +545,7 @@ class NewHandshakeViewModel: ViewModel() {
         staleCheckerJob?.cancel()
     }
 
-    private fun handleFailureOfMessageToSend(session: ShoutSession) {
+    private fun handleFailureOfMessageToSend(session: SecureSession) {
         // New state from prefs.
         // val lastHandshakeTypeSent = getLastHandshakeTypeSent()
 

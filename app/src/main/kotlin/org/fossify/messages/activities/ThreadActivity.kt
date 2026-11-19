@@ -62,7 +62,6 @@ import org.fossify.commons.dialogs.FeatureLockedDialog
 import org.fossify.commons.dialogs.PermissionRequiredDialog
 import org.fossify.commons.dialogs.RadioGroupDialog
 import org.fossify.commons.extensions.addBlockedNumber
-import org.fossify.commons.extensions.addLockedLabelIfNeeded
 import org.fossify.commons.extensions.applyColorFilter
 import org.fossify.commons.extensions.beGone
 import org.fossify.commons.extensions.beVisible
@@ -216,7 +215,7 @@ import tools.shout.mobile.Constants.EXTRA_CHAT_PARTNER_NAME
 import tools.shout.mobile.Constants.EXTRA_SESSION_ID
 import tools.shout.mobile.Constants.EXTRA_SHOUT_ATTACHMENT_ID
 import tools.shout.mobile.handshake.HandshakeEvent
-import tools.shout.mobile.models.ShoutSession
+import tools.shout.mobile.models.SecureSession
 import tools.shout.mobile.models.ShoutSessionId
 import tools.shout.mobile.utils.phone.E164PhoneNumber
 
@@ -2457,7 +2456,7 @@ class ThreadActivity : SimpleActivity() {
         startActivity(newIntent)
     }
 
-    private fun returnToPreexistingSession(oldSession: ShoutSession) {
+    private fun returnToPreexistingSession(oldSession: SecureSession) {
         if (!oldSession.isVerified) {
             launchNewShoutSessionActivity(oldSession.id!!, oldSession.phoneNumber)
         }

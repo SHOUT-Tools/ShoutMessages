@@ -19,7 +19,7 @@ import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.models.Message
 import tools.shout.mobile.handshake.HandshakeEvent
 import tools.shout.mobile.handshake.OOBImpl
-import tools.shout.mobile.models.ShoutSession
+import tools.shout.mobile.models.SecureSession
 import tools.shout.mobile.models.ShoutSessionId
 import tools.shout.mobile.utils.codec.models.ShoutEncodableHandshakeMessage
 import org.operatorfoundation.madh.Curve25519PublicKey
@@ -99,22 +99,22 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
     /**
      * Handle the event in which a public key comes in, along with session identifier.
      */
-    private suspend fun handleIncomingPublicKey(message: ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionIdentifier, shoutSession: ShoutSession) {
+    private suspend fun handleIncomingPublicKey(message: ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionIdentifier, secureSession: SecureSession) {
         val bytes = message.key.bytes.contentToString()
         loggingUtils.secureLog("Incoming public key: $bytes")
 
-        stashRemoteKey(message.key, shoutSession)
-        val updatedSession = updateSessionWithPublicKeyCameIn(shoutSession, message.sessionIdentifier)
+        stashRemoteKey(message.key, secureSession)
+        val updatedSession = updateSessionWithPublicKeyCameIn(secureSession, message.sessionIdentifier)
         onPublicKeyCameIn(updatedSession)
 
-        if (shoutSession.isInviter) {
+        if (secureSession.isInviter) {
             onPublicKeyCameIn(updatedSession)
         }
 
     }
 
-    private fun updateSessionWithPublicKeyCameIn(shoutSession: ShoutSession, remoteSessionNonce: SessionIdentifier): ShoutSession {
-        val session = shoutSessionsDb.getShoutSession(shoutSession.id!!) ?: shoutSession
+    private fun updateSessionWithPublicKeyCameIn(secureSession: SecureSession, remoteSessionNonce: SessionIdentifier): SecureSession {
+        val session = shoutSessionsDb.getShoutSession(secureSession.id!!) ?: secureSession
 
         session.remoteUserHasAccepted = true
         session.remoteSessionId = remoteSessionNonce.bytes
@@ -135,7 +135,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
     // Begin: Inform UI of updates
 
-    private fun onPublicKeyCameIn(session: ShoutSession) {
+    private fun onPublicKeyCameIn(session: SecureSession) {
         val newEvent = HandshakeEvent.PublicKeyCameIn(session)
         updateSessionForHandshakeMessageResult(newEvent)
         coroutineScope.launch(Dispatchers.IO) {
@@ -143,7 +143,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
         }
     }
 
-    private fun onVerificationFailure(session: ShoutSession) {
+    private fun onVerificationFailure(session: SecureSession) {
         loggingUtils.secureLog("The public key failed authentication")
         val newEvent = HandshakeEvent.PublicKeyFailedVerification(session.id!!)
         updateSessionForHandshakeMessageResult(newEvent)
@@ -160,8 +160,8 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
     // Begin: Bookkeeping of keys
 
-    private fun stashRemoteKey(key: Curve25519PublicKey, shoutSession: ShoutSession) {
-        val sessionId = shoutSession.id
+    private fun stashRemoteKey(key: Curve25519PublicKey, secureSession: SecureSession) {
+        val sessionId = secureSession.id
         require(sessionId != null) { "Missing session ID while trying to stash remote key"}
 
         securePrefs.putLongtermRemotePublicKeyForConvo(key, sessionId)
@@ -170,7 +170,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
     // Begin verification code
 
-    suspend fun getVerificationCode(session: ShoutSession, isInviter: Boolean): OOBVerificationCode {
+    suspend fun getVerificationCode(session: SecureSession, isInviter: Boolean): OOBVerificationCode {
         require(session.id != null) { "We need a session ID to work with"}
         val localPublicKey = securePrefs.getLongtermLocalPublicKeyForConvo(session.id)
         val remotePublicKey = securePrefs.getLongtermRemotePublicKeyForConvo(session.id)

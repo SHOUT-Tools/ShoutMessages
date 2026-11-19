@@ -19,7 +19,7 @@ const val STALE_ACCEPTANCE_SECONDS = 120
 const val HOURS_BEFORE_INVITE_EXPIRES = 24
 
 @Entity(tableName = "shout_sessions")
-data class ShoutSession (
+data class SecureSession (
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo("id") val id: ShoutSessionId?,
     @ColumnInfo(name="thread_id") var threadId: ThreadId? = null,
@@ -33,8 +33,7 @@ data class ShoutSession (
     @ColumnInfo(name="phone_number") var phoneNumber: String,
     @ColumnInfo(name="sender_name") var senderName: String,
 
-    @ColumnInfo(name="local_user_has_invited") var localUserHasSentInvitation: Boolean = false,
-    @ColumnInfo("local_user_has_accepted") var localUserHasAccepted: Boolean = false,
+    @ColumnInfo(name="local_user_has_joined") var localUserHasJoinedHandshake: Boolean = false,
     @ColumnInfo(name="remote_user_has_accepted") var remoteUserHasAccepted: Boolean = false,
     @ColumnInfo(name="local_user_has_sent_completion") var localUserHasSentCompletion: Boolean = false,
     @ColumnInfo("remote_user_has_sent_completion") var remoteUserHasSentCompletion: Boolean = false,
@@ -73,7 +72,7 @@ data class ShoutSession (
     }
 
     private fun getInviterSessionState(): SessionState {
-        if (!localUserHasSentInvitation) {
+        if (!localUserHasJoinedHandshake) {
             return SessionState.INVITER_NEEDS_TO_SEND_INVITE
         }
         if (!remoteUserHasAccepted) {
@@ -154,7 +153,7 @@ data class ShoutSession (
 //            return "Waiting for you to confirm your partner has Shout Messages."
 //        }
 //
-        if (!localUserHasSentInvitation) {
+        if (!localUserHasJoinedHandshake) {
             return "Waiting for you to send an invitation to a secure chat."
         }
         if (!remoteUserHasAccepted) {

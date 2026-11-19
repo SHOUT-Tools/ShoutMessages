@@ -2,6 +2,7 @@ package tools.shout.mobile.utils.handshake
 
 import org.operatorfoundation.madh.Curve25519PublicKey
 import org.operatorfoundation.madh.SessionIdentifier
+import tools.shout.mobile.models.SecureSession
 import tools.shout.mobile.services.content.handlers.HandshakeStep
 import java.nio.ByteBuffer
 
@@ -31,6 +32,8 @@ class HandshakeInvitation(val sessionId: SessionIdentifier, val longtermPublicKe
     override val code = HandshakeStep.INVITE
 
     override fun toBytes(): ByteArray {
+        val sessionId = sessionId
+
         val buffer = ByteBuffer.allocate(
             LENGTH_HANDSHAKE_PREFIX +
             sessionId.bytes.size +
@@ -65,19 +68,22 @@ class HandshakeInvitation(val sessionId: SessionIdentifier, val longtermPublicKe
 // TODO: Be thinking about where in the code we set up a secure ephemeral key
 // TODO: Can this all be DRY with each initiated with an array of codes and fields
 
-class HandshakeAcceptance(val sessionId: SessionIdentifier, val publicKey: Curve25519PublicKey, val encryptedEphemeralKey: ByteArray): HandshakeMessage() {
+class HandshakeAcceptance(val sessionIdentifier: SessionIdentifier, val publicKey: Curve25519PublicKey, val encryptedEphemeralKey: ByteArray?): HandshakeMessage() {
     override val code = HandshakeStep.ACCEPTANCE
 
     override fun toBytes(): ByteArray {
+        require(encryptedEphemeralKey != null) { "No ephemeral key found" }
+        val sessionId = sessionIdentifier.bytes
+
         val buffer = ByteBuffer.allocate(
             LENGTH_HANDSHAKE_PREFIX +
-            sessionId.bytes.size +
+            sessionId.size +
             publicKey.bytes.size +
             encryptedEphemeralKey.size
         )
         buffer
             .put(getHandshakePrefix(code))
-            .put(sessionId.bytes)
+            .put(sessionIdentifier.bytes)
             .put(publicKey.bytes)
             .put(encryptedEphemeralKey)
         return buffer.array()
@@ -106,10 +112,11 @@ class HandshakeAcceptance(val sessionId: SessionIdentifier, val publicKey: Curve
 
 }
 
-class HandshakeCompletion(val encryptedEphemeralKey: ByteArray): HandshakeMessage() {
+class HandshakeCompletion(val encryptedEphemeralKey: ByteArray?): HandshakeMessage() {
     override val code = HandshakeStep.COMPLETION
 
     override fun toBytes(): ByteArray {
+        require(encryptedEphemeralKey != null) { "No ephemeral key found" }
         val buffer = ByteBuffer.allocate(
             LENGTH_HANDSHAKE_PREFIX +
                 encryptedEphemeralKey.size

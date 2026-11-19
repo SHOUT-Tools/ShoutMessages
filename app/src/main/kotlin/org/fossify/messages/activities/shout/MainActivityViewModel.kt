@@ -22,7 +22,7 @@ import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutsDao
 import org.fossify.messages.models.Conversation
 import tools.shout.mobile.debugging.LoggingUtils
-import tools.shout.mobile.models.ShoutSession
+import tools.shout.mobile.models.SecureSession
 import tools.shout.mobile.services.session.ShoutSessionUtils
 import tools.shout.mobile.utils.codec.ReassemblyUtils
 import tools.shout.mobile.utils.content.handlers.OutgoingHandshakeUtils
@@ -42,7 +42,7 @@ class MainActivityViewModel: ViewModel() {
 
     private val isReady = MutableLiveData(false)
 
-    val sessions: LiveData<List<ShoutSession>> = isReady.switchMap { ready ->
+    val sessions: LiveData<List<SecureSession>> = isReady.switchMap { ready ->
         if (ready) {
             sessionsDb.getLiveSessions()
         } else {
@@ -91,19 +91,19 @@ class MainActivityViewModel: ViewModel() {
         }
     }
 
-    suspend fun replyToMissedHandshakes(session: ShoutSession) {
+    suspend fun replyToMissedHandshakes(session: SecureSession) {
         if (session.weOwePublicKey) {
             outgoingHandshakeUtils.sendCompletionMessage(session)
         }
     }
 
-    fun getShoutSessionForPhoneNumber(phoneNumber: String): ShoutSession? {
+    fun getShoutSessionForPhoneNumber(phoneNumber: String): SecureSession? {
         val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeIntoE164(phoneNumber)
         val foundSession = sessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
         return foundSession
     }
 
-    fun getSessions(): List<ShoutSession> {
+    fun getSessions(): List<SecureSession> {
         return sessions.value ?: emptyList()
     }
 
@@ -116,7 +116,7 @@ class MainActivityViewModel: ViewModel() {
         return conversation.snippet
     }
 
-    private fun getSessionForConversation(conversation: Conversation): ShoutSession? {
+    private fun getSessionForConversation(conversation: Conversation): SecureSession? {
         getSessions().also {
             val matches = it.filter { session ->
                 session.phoneNumber == conversation.phoneNumber

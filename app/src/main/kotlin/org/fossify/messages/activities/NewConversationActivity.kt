@@ -60,7 +60,7 @@ import tools.shout.mobile.Constants.EXTRA_SESSION_ID
 import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.dialogs.BottomSheetChooseChat
 import tools.shout.mobile.handshake.HandshakeEvent
-import tools.shout.mobile.models.ShoutSession
+import tools.shout.mobile.models.SecureSession
 import tools.shout.mobile.models.ShoutSessionId
 import tools.shout.mobile.utils.phone.StandardizedPhoneNumberUtils
 import org.greenrobot.eventbus.EventBus
@@ -309,7 +309,7 @@ class NewConversationActivity : SimpleActivity() {
 
     }
 
-    private fun launchChatActivity(phoneNumber: String, name: String, session: ShoutSession?) {
+    private fun launchChatActivity(phoneNumber: String, name: String, session: SecureSession?) {
         val threadId = Threads.getOrCreateThreadId(applicationContext, phoneNumber)
 
         val chatIntent = Intent(this, ThreadActivity::class.java).apply {
@@ -394,7 +394,7 @@ class NewConversationActivity : SimpleActivity() {
         finish()
     }
 
-    private fun returnToPreexistingSession(oldSession: ShoutSession) {
+    private fun returnToPreexistingSession(oldSession: SecureSession) {
         if (!oldSession.isVerified) {
             launchNewShoutSessionActivity(oldSession.id!!, oldSession.phoneNumber)
         } else {
