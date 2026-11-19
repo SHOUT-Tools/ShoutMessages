@@ -360,7 +360,7 @@ class NewConversationActivity : SimpleActivity() {
         val safePhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
 
         lifecycleScope.launch(Dispatchers.IO) {
-            val preexistingSession = sessionsDb.getShoutSessionWithPhoneNumber(safePhoneNumber)
+            val preexistingSession = sessionsDb.getSecureSessionWithPhoneNumber(safePhoneNumber)
 
             if (preexistingSession != null) {
                 returnToPreexistingSession(preexistingSession)

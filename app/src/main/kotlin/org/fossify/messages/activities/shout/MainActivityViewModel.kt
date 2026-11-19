@@ -99,7 +99,7 @@ class MainActivityViewModel: ViewModel() {
 
     fun getShoutSessionForPhoneNumber(phoneNumber: String): SecureSession? {
         val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeIntoE164(phoneNumber)
-        val foundSession = sessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
+        val foundSession = sessionsDb.getSecureSessionWithPhoneNumber(standardizedPhoneNumber)
         return foundSession
     }
 

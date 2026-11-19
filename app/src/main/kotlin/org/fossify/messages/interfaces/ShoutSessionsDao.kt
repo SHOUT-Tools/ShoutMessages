@@ -28,7 +28,7 @@ interface ShoutSessionsDao {
     fun getLiveSessions(): LiveData<List<SecureSession>>
 
     @Query("SELECT * FROM shout_sessions WHERE phone_number=:phoneNumber")
-    fun getShoutSessionWithPhoneNumber(phoneNumber: String): SecureSession?
+    fun getSecureSessionWithPhoneNumber(phoneNumber: String): SecureSession?
 
     @Query(value = "SELECT * FROM shout_sessions WHERE id=:id")
     fun getShoutSession(id: ShoutSessionId): SecureSession?

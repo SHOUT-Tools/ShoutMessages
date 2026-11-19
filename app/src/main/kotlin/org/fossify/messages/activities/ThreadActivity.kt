@@ -2430,7 +2430,7 @@ class ThreadActivity : SimpleActivity() {
         val safePhoneNumber = getSafePhoneNumberFromIntent() ?: throw Exception("Could not get phone number for starting a secure chat")
 
         lifecycleScope.launch(Dispatchers.IO) {
-            val preexistingSession = sessionsDb.getShoutSessionWithPhoneNumber(safePhoneNumber)
+            val preexistingSession = sessionsDb.getSecureSessionWithPhoneNumber(safePhoneNumber)
 
             if (preexistingSession != null) {
                 returnToPreexistingSession(preexistingSession)

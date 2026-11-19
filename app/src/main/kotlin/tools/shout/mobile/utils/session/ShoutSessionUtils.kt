@@ -156,7 +156,7 @@ class ShoutSessionUtils(val context: Context) {
     }
 
     private fun getPreexistingSession(standardizedPhoneNumber: String, context: Context): SecureSession? {
-        val existingSession = context.sessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
+        val existingSession = context.sessionsDb.getSecureSessionWithPhoneNumber(standardizedPhoneNumber)
         return existingSession
     }
 

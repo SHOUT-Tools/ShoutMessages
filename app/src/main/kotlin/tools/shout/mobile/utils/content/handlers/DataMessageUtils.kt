@@ -56,7 +56,7 @@ class DataMessageUtils(val context: Context): IDecryptedContentHandler {
             )
 
 
-            val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber) ?: throw Exception("No session found for Shout")
+            val session = sessionsDb.getSecureSessionWithPhoneNumber(phoneNumber) ?: throw Exception("No session found for Shout")
             val subId = context.getHandshakeSubId(phoneNumber)
             require (session.id != null) { "No session ID found for Shout "}
 

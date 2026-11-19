@@ -21,23 +21,26 @@ import tools.shout.mobile.handshake.HandshakeEvent
 import tools.shout.mobile.handshake.OOBImpl
 import tools.shout.mobile.models.SecureSession
 import tools.shout.mobile.models.ShoutSessionId
-import tools.shout.mobile.utils.codec.models.ShoutEncodableHandshakeMessage
 import org.operatorfoundation.madh.Curve25519PublicKey
 import org.operatorfoundation.madh.SessionIdentifier
 import tools.shout.mobile.handshake.OOBVerificationCode
 import tools.shout.mobile.utils.handshake.HANDSHAKE_DECLARATION_BYTE
+import tools.shout.mobile.utils.handshake.HandshakeAcceptance
+import tools.shout.mobile.utils.handshake.HandshakeCompletion
+import tools.shout.mobile.utils.handshake.HandshakeInvitation
+import tools.shout.mobile.utils.handshake.HandshakeMessage
 
 
 enum class HandshakeStep(val byteValue: Byte) {
-    INVITE(0x05),                          // "ENQ"
-    ACCEPTANCE(0x06),                      // "ACK"
+    INVITE(0x05),                          // ENQ
+    ACCEPTANCE(0x06),                      // ACK
     COMPLETION(0x07)
 }
 
 class IncomingHandshakeMessagesUtils(val context: Context) {
 
     val notificationUtils = context.notificationUtils
-    val shoutSessionsDb = context.sessionsDb
+    val secureSessionsDb = context.sessionsDb
     val securePrefs = context.securePrefs
     val phoneNumberUtils = context.phoneNumberUtils
     val shoutSessionUtils = context.shoutSessionUtils
@@ -56,22 +59,31 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
     suspend fun handleHandshakeSMS(message: Message, phoneNumber: String, senderName: String) {
         loggingUtils.secureLog("Received incoming handshake SMS from $phoneNumber")
         val bytes = Base64.decode(message.body, NO_WRAP)
-        val decoded = ShoutEncodableHandshakeMessage.decodeIncomingHandshakePayload(bytes)
+        val category = HandshakeMessage.categorize(bytes) ?: throw Exception("Couldn't categorize handshake message")
 
-        deleteEncryptedSMSHandshakeMessage(message)
+        deleteEncryptedSMSHandshakeMessage(message) // TODO: Enable gibberish cleanup
 
-        val shoutSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
+        var session: SecureSession? = null
+        var sessionIdentifier: SessionIdentifier? = null
 
-        if (decoded !is ShoutEncodableHandshakeMessage.InvitationToShout) {
-            require(shoutSession?.id != null) {
-                throw Error("Couldn't find the session ID needed to handle a handshake message")
-            }
+        session = secureSessionsDb.getSecureSessionWithPhoneNumber(phoneNumber)
+        session?.localSessionId?.also {
+            sessionIdentifier = SessionIdentifier(it)
         }
 
-        when (decoded) {
-            is ShoutEncodableHandshakeMessage.InvitationToShout ->  handleIncomingInvitation(decoded, phoneNumber, shoutSession?.senderName ?: "Unknown sender")
-            is ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionIdentifier -> handleIncomingPublicKey(decoded, shoutSession!!)
-            null -> throw Exception("Could not categorize incoming encoded handshake step")
+        when (category) {
+            HandshakeStep.INVITE -> {
+                val invitation = HandshakeInvitation.fromBytes(bytes)
+                handleIncomingInvitation(invitation)
+            }
+            HandshakeStep.ACCEPTANCE -> {
+                val acceptance = HandshakeAcceptance.fromBytes(bytes)
+                handleIncomingInvitation(acceptance)
+            }
+            HandshakeStep.COMPLETION -> {
+                val completion = HandshakeCompletion.fromBytes(bytes)
+                handleIncomingCompletion(completion)
+            }
         }
     }
 
@@ -80,14 +92,13 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
     // Begin: Handlers for different kinds of handshake strings that have just come in
     ***********************************************************************************/
 
-    private suspend fun handleIncomingInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, senderName: String) {
+    private suspend fun handleIncomingInvitation(invitation: HandshakeInvitation, phoneNumber: String, senderName: String) {
         loggingUtils.secureLog("Handling incoming invitation.")
-        val invitationHash = message.invitationHash
         val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
-        val existingSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
+        val existingSession = secureSessionsDb.getSecureSessionWithPhoneNumber(standardizedPhoneNumber)
         if (existingSession != null) {
             loggingUtils.secureLog("There was an old invitation already.")
-            shoutSessionUtils.clearOldSessionAndBeginNewOne(false, existingSession, invitationHash)
+            shoutSessionUtils.clearOldSessionAndBeginNewOne(false, existingSession)
         }
         val newSessionId = shoutSessionUtils.establishWithContact(false, standardizedPhoneNumber, senderName, invitationHash)
         require(newSessionId != null) { "We tried to create a shout session with $phoneNumber but no session came back" }
@@ -99,7 +110,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
     /**
      * Handle the event in which a public key comes in, along with session identifier.
      */
-    private suspend fun handleIncomingPublicKey(message: ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionIdentifier, secureSession: SecureSession) {
+    private suspend fun handleIncomingPublicKey(acceptance: HandshakeAcceptance, secureSession: SecureSession) {
         val bytes = message.key.bytes.contentToString()
         loggingUtils.secureLog("Incoming public key: $bytes")
 
@@ -110,20 +121,23 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
         if (secureSession.isInviter) {
             onPublicKeyCameIn(updatedSession)
         }
+    }
 
+    private suspend fun handleIncomingCompletion(completion: HandshakeCompletion, secureSession: SecureSession) {
+        TODO("Implement completion...")
     }
 
     private fun updateSessionWithPublicKeyCameIn(secureSession: SecureSession, remoteSessionNonce: SessionIdentifier): SecureSession {
-        val session = shoutSessionsDb.getShoutSession(secureSession.id!!) ?: secureSession
+        val session = secureSessionsDb.getShoutSession(secureSession.id!!) ?: secureSession
 
         session.remoteUserHasAccepted = true
         session.remoteSessionId = remoteSessionNonce.bytes
 
-        shoutSessionsDb.update(session)
+        secureSessionsDb.update(session)
         return session
     }
 
-    private fun notifyUserOfInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, sessionId: ShoutSessionId, name: String) {
+    private fun notifyUserOfInvitation(message: HandshakeInvitation, phoneNumber: String, sessionId: ShoutSessionId, name: String) {
         notificationUtils.notifyUserOfInvitationToShout(
             message,
             phoneNumber,

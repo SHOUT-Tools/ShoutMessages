@@ -1046,7 +1046,7 @@ suspend fun Context.deleteSecureConversation(conversation: Conversation) {
         val safePhoneNumber = phoneNumberUtils.standardizeIntoE164(it)
         val adjustedThreadId = -(abs(conversation.threadId))
 
-        sessionsDb.getShoutSessionWithPhoneNumber(safePhoneNumber)?.also { session ->
+        sessionsDb.getSecureSessionWithPhoneNumber(safePhoneNumber)?.also { session ->
             sessionsDb.deleteShoutSessionWithPhoneNumber(safePhoneNumber)
             shoutsDb.deleteShoutsFromPhoneNumber(safePhoneNumber)
             ratchetsDb.delete(safePhoneNumber)

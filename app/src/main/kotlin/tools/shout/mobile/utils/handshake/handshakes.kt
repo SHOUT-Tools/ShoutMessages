@@ -2,7 +2,6 @@ package tools.shout.mobile.utils.handshake
 
 import org.operatorfoundation.madh.Curve25519PublicKey
 import org.operatorfoundation.madh.SessionIdentifier
-import tools.shout.mobile.models.SecureSession
 import tools.shout.mobile.services.content.handlers.HandshakeStep
 import java.nio.ByteBuffer
 
@@ -14,12 +13,21 @@ import java.nio.ByteBuffer
 sealed interface HandshakeEncodableAsSMS {
     val code: HandshakeStep
     fun toBytes(): ByteArray
-    // TODO: And handler for what to do after we receive it, e.g. create ephemeral keys? Or is that encompassed?
 }
 
 const val HANDSHAKE_DECLARATION_BYTE: Byte = 0x48      // "H"
+const val HANDSHAKE_TYPE_POS = 1
 
-sealed class HandshakeMessage(): HandshakeEncodableAsSMS
+sealed class HandshakeMessage(): HandshakeEncodableAsSMS {
+
+    companion object {
+        fun categorize(smsMessage: ByteArray): HandshakeStep? {
+            return HandshakeStep.entries.firstOrNull {
+                it.byteValue == smsMessage[HANDSHAKE_TYPE_POS]
+            }
+        }
+    }
+}
 
 val LENGTH_HANDSHAKE_PREFIX = 2
 val LENGTH_SESSION_ID = 16
