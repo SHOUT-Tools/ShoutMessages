@@ -8,6 +8,7 @@ import org.operatorfoundation.madh.Curve25519KeyPair
 import org.operatorfoundation.madh.Curve25519PublicKey
 
 
+// TODO: Add length checks.
 class SecureStorageUtils(val context: Context) {
 
     fun putLongtermKeypairForConvo(keyPair: Curve25519KeyPair, sessionId: ShoutSessionId, address: String): ShoutKeystore{

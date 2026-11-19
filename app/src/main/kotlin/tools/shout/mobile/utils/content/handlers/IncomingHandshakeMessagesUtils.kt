@@ -73,16 +73,19 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
         when (category) {
             HandshakeStep.INVITE -> {
-                val invitation = HandshakeInvitation.fromBytes(bytes)
-                handleIncomingInvitation(invitation)
+                val invitation = HandshakeInvitation.fromBytes(bytes) as HandshakeInvitation
+                // No session yet.
+                handleIncomingInvitation(invitation, phoneNumber, senderName)
             }
             HandshakeStep.ACCEPTANCE -> {
-                val acceptance = HandshakeAcceptance.fromBytes(bytes)
-                handleIncomingInvitation(acceptance)
+                val acceptance = HandshakeAcceptance.fromBytes(bytes) as HandshakeAcceptance
+                require(session != null) { "No session found for processing acceptance" }
+                handleIncomingAcceptance(acceptance, session)
             }
             HandshakeStep.COMPLETION -> {
-                val completion = HandshakeCompletion.fromBytes(bytes)
-                handleIncomingCompletion(completion)
+                val completion = HandshakeCompletion.fromBytes(bytes) as HandshakeCompletion
+                require(session != null) { "No session found for processing completion" }
+                handleIncomingCompletion(completion, session)
             }
         }
     }
@@ -92,7 +95,9 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
     // Begin: Handlers for different kinds of handshake strings that have just come in
     ***********************************************************************************/
 
+
     private suspend fun handleIncomingInvitation(invitation: HandshakeInvitation, phoneNumber: String, senderName: String) {
+
         loggingUtils.secureLog("Handling incoming invitation.")
         val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
         val existingSession = secureSessionsDb.getSecureSessionWithPhoneNumber(standardizedPhoneNumber)
@@ -100,9 +105,8 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
             loggingUtils.secureLog("There was an old invitation already.")
             shoutSessionUtils.clearOldSessionAndBeginNewOne(false, existingSession)
         }
-        val newSessionId = shoutSessionUtils.establishWithContact(false, standardizedPhoneNumber, senderName, invitationHash)
+        val newSessionId = shoutSessionUtils.establishWithContact(false, standardizedPhoneNumber, senderName)
         require(newSessionId != null) { "We tried to create a shout session with $phoneNumber but no session came back" }
-
 //        notifyUserOfInvitation(message, phoneNumber, newSessionId, name) // with notification action for entering handshake activity
 
     }
@@ -110,24 +114,23 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
     /**
      * Handle the event in which a public key comes in, along with session identifier.
      */
-    private suspend fun handleIncomingPublicKey(acceptance: HandshakeAcceptance, secureSession: SecureSession) {
-        val bytes = message.key.bytes.contentToString()
-        loggingUtils.secureLog("Incoming public key: $bytes")
+    private suspend fun handleIncomingAcceptance(acceptance: HandshakeAcceptance, session: SecureSession) {
+        loggingUtils.secureLog("Incoming acceptance: $acceptance")
+        stashRemoteKey(acceptance.publicKey, session)
+        // TODO: Also stash and decrypt incoming ephemeral key.
 
-        stashRemoteKey(message.key, secureSession)
-        val updatedSession = updateSessionWithPublicKeyCameIn(secureSession, message.sessionIdentifier)
-        onPublicKeyCameIn(updatedSession)
+        // TODO: Cleaner format for session updates.
 
-        if (secureSession.isInviter) {
-            onPublicKeyCameIn(updatedSession)
-        }
+        val updatedSession = updateSessionWithAcceptance(session, acceptance.sessionIdentifier)
+
+        onAcceptanceCameIn(updatedSession)
     }
 
     private suspend fun handleIncomingCompletion(completion: HandshakeCompletion, secureSession: SecureSession) {
-        TODO("Implement completion...")
+        TODO("Implement completion...vaguely based on the above")
     }
 
-    private fun updateSessionWithPublicKeyCameIn(secureSession: SecureSession, remoteSessionNonce: SessionIdentifier): SecureSession {
+    private fun updateSessionWithAcceptance(secureSession: SecureSession, remoteSessionNonce: SessionIdentifier): SecureSession {
         val session = secureSessionsDb.getShoutSession(secureSession.id!!) ?: secureSession
 
         session.remoteUserHasAccepted = true
@@ -135,6 +138,10 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
         secureSessionsDb.update(session)
         return session
+    }
+
+    private fun updateSessionWithCompletion(secureSession: SecureSession): SecureSession {
+
     }
 
     private fun notifyUserOfInvitation(message: HandshakeInvitation, phoneNumber: String, sessionId: ShoutSessionId, name: String) {
@@ -149,11 +156,11 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
     // Begin: Inform UI of updates
 
-    private fun onPublicKeyCameIn(session: SecureSession) {
+    private fun onAcceptanceCameIn(session: SecureSession) {
         val newEvent = HandshakeEvent.PublicKeyCameIn(session)
         updateSessionForHandshakeMessageResult(newEvent)
         coroutineScope.launch(Dispatchers.IO) {
-            outgoingHandshakeUtils.replyIfNeeded(session)
+            outgoingHandshakeUtils.replyWithCompletionOfHandshake(session)
         }
     }
 
@@ -165,7 +172,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
     private fun updateSessionForHandshakeMessageResult(event: HandshakeEvent) {
         coroutineScope.launch(Dispatchers.IO) {
-            shoutSessionUtils.updateSessionForEvent(event)
+            shoutSessionUtils.updateDbForHandshakeThatCameIn(event)
         }
 
     }
@@ -174,11 +181,15 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
     // Begin: Bookkeeping of keys
 
-    private fun stashRemoteKey(key: Curve25519PublicKey, secureSession: SecureSession) {
-        val sessionId = secureSession.id
+    private fun stashRemoteKey(key: Curve25519PublicKey, session: SecureSession) {
+        val sessionId = session.id
         require(sessionId != null) { "Missing session ID while trying to stash remote key"}
 
         securePrefs.putLongtermRemotePublicKeyForConvo(key, sessionId)
+    }
+
+    private fun stashRemoteEncryptedEphemeral(bytes: ByteArray, session: SecureSession) {
+        // TODO: Use shared secret S to decrypt this before storing it securely.
     }
 
 

@@ -31,11 +31,11 @@ class OutgoingHandshakeUtils(val context: Context) {
 
 
     suspend fun performHandshakeStep(step: HandshakeStep, session: SecureSession) {
-        updateHandshakeStateInDb(step, session)
+        updateHandshakeForStepUndertaken(step, session)
         setupAndSendOutgoingHandshakeMessage(step, session)
     }
 
-    fun updateHandshakeStateInDb(step: HandshakeStep, session: SecureSession) {
+    fun updateHandshakeForStepUndertaken(step: HandshakeStep, session: SecureSession) {
         when(step) {
             HandshakeStep.INVITE -> loggingUtils.secureLog("Sending an invitation to Shout.")
             HandshakeStep.ACCEPTANCE -> loggingUtils.secureLog("Accepting an invitation to Shout.")
@@ -57,22 +57,30 @@ class OutgoingHandshakeUtils(val context: Context) {
         sessionsDb.update(updatedSession)
     }
 
+    private fun establishSharedKeyForExchangingEphemeralKeys() {
+
+    }
+
 
     // Setting up and dispatching typesafe encoded handshake messages.
 
-    private suspend fun setupAndSendOutgoingHandshakeMessage(step: HandshakeStep, session: SecureSession) {
+    private fun setupAndSendOutgoingHandshakeMessage(step: HandshakeStep, session: SecureSession) {
         val sessionIdentifier = getSessionIdentifier(session)
         val longtermPublicKey = getLongtermPublicKey()
-        val encryptedEphemeralPublicKey = getEncryptedEphemeralPublicKey()
+
+        var localEncryptedEphemeralPublicKey: ByteArray? = null
 
         if (step != HandshakeStep.INVITE) {
-            require(encryptedEphemeralPublicKey != null) { "Couldn't find an encrypted ephemeral key for the handshake"}
+            require(localEncryptedEphemeralPublicKey != null) { "Couldn't find an encrypted ephemeral key for the handshake"}
+
+            setupEncryptedKeyExchange(session)
+            localEncryptedEphemeralPublicKey = getLocalEncryptedEphemeralPublicKey()
         }
 
         val handshakeMessage = when(step) {
             HandshakeStep.INVITE -> HandshakeInvitation(sessionIdentifier, longtermPublicKey)
-            HandshakeStep.ACCEPTANCE -> HandshakeAcceptance(sessionIdentifier, longtermPublicKey, encryptedEphemeralPublicKey)
-            HandshakeStep.COMPLETION -> HandshakeCompletion(encryptedEphemeralPublicKey)
+            HandshakeStep.ACCEPTANCE -> HandshakeAcceptance(sessionIdentifier, longtermPublicKey, localEncryptedEphemeralPublicKey)
+            HandshakeStep.COMPLETION -> HandshakeCompletion(localEncryptedEphemeralPublicKey)
         }
         val serialized = handshakeMessage.toBytes()
         val readyToSend = Base64.encodeToString(serialized, Base64.NO_WRAP)
@@ -84,10 +92,8 @@ class OutgoingHandshakeUtils(val context: Context) {
     }
 
 
-    suspend fun replyIfNeeded(session: SecureSession) {
-        if (session.isInviter && !session.localUserHasSentCompletion) {
-            performHandshakeStep(HandshakeStep.COMPLETION, session)
-        }
+    suspend fun replyWithCompletionOfHandshake(session: SecureSession) {
+        performHandshakeStep(HandshakeStep.COMPLETION, session)
     }
 
     private fun getSessionIdentifier(session: SecureSession): SessionIdentifier {
@@ -101,6 +107,14 @@ class OutgoingHandshakeUtils(val context: Context) {
 
     private fun getEncryptedEphemeralPublicKey(): ByteArray? {
         return
+    }
+
+    private fun setupEncryptedKeyExchange() {
+        // TODO: Try to agree on secret S from the two public keys.
+        // TODO: Extract this into a deterministic AES key.
+        // TODO: Create and store local ephemeral keypair.
+        // TODO: Encrypt local ephemeral public key so that it becomes available.
+        // TODO: Decrypt logic should be elsewhere, in Incoming. Our outgoing step has set this up.
     }
 
 }
