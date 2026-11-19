@@ -28,7 +28,7 @@ import org.fossify.messages.models.MessageAttachment
 import org.fossify.messages.models.RecycleBinMessage
 import tools.shout.mobile.models.Shout
 import tools.shout.mobile.encryption.KeystoreHelpers.getDatabasePassword
-import tools.shout.mobile.handshake.ShoutKeystore
+import tools.shout.mobile.handshake.SecureKeystore
 import tools.shout.mobile.handshake.ShoutKeystoreDAO
 import tools.shout.mobile.models.Emoji
 import tools.shout.mobile.models.Secret
@@ -57,7 +57,7 @@ import tools.shout.mobile.utils.encryption.DataProtectionUtils
         Shout::class,
         Session::class,
         Secret::class,
-        ShoutKeystore::class,
+        SecureKeystore::class,
         ShoutLog::class,
         RatchetsStates::class,
         Emoji::class

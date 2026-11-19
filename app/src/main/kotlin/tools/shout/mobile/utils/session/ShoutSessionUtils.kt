@@ -31,7 +31,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.shoutsDb
-import tools.shout.mobile.handshake.ShoutKeystore
+import tools.shout.mobile.handshake.SecureKeystore
 import tools.shout.mobile.services.content.handlers.HandshakeStep
 import tools.shout.mobile.utils.misc.Timestamp
 
@@ -70,7 +70,7 @@ class ShoutSessionUtils(val context: Context) {
 
     suspend fun updateSessionAsFailedVerification(sessionId: ShoutSessionId) {
         val latest = sessionsDb.getShoutSession(sessionId) ?: throw Error("Could not retrieve session to verify")
-        latest.failedVerification = true
+        latest.hasFailedVerification = true
         sessionsDb.update(latest)
     }
 
@@ -147,7 +147,7 @@ class ShoutSessionUtils(val context: Context) {
 
         withContext(Dispatchers.IO) {
             newSessionId = context.sessionsDb.insertOrUpdate(newSession)
-            context.keyAgreementUtils.issueAndStashKeys(newSessionId, phoneNumber)
+            context.keyAgreementUtils.issueAndStashLongtermKeys(newSessionId, phoneNumber)
             return@withContext (newSessionId)
         }
 
@@ -175,7 +175,7 @@ class ShoutSessionUtils(val context: Context) {
     suspend fun clearOldSession(oldSession: Session) {
         loggingUtils.secureLog("Clearing old session.")
         sessionsDb.deleteShoutSession(oldSession.id!!)
-        ShoutKeystore.clear(context, oldSession.phoneNumber)
+        SecureKeystore.clear(context, oldSession.phoneNumber)
 
     }
 

@@ -12,17 +12,16 @@ import org.operatorfoundation.madh.Curve25519PublicKey
 
 
 @Entity
-data class ShoutKeystore(
+class SecureKeystore(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
     val sessionId: Long,
     val address: String,
-    val publicKey: ByteArray? = null,
-    var privateKey: EncryptableCurve25519PrivateKey? = null,
-    var encryptedEphemeralLocalPublicKey: ByteArray? = null,
-    var ephemeralPrivateKey: ByteArray? = null,
+    val longtermPublicKey: ByteArray? = null,
+    var longtermPrivateKey: EncryptableCurve25519PrivateKey? = null,
+    var ephemeralPublicKey: ByteArray? = null,    // TODO: Store encrypted? Let's try no
+    var ephemeralPrivateKey: EncryptableCurve25519PrivateKey? = null,
     var secret: ByteArray? = null,
-    var remotePublicKey: ByteArray? = null
 ) {
 
     fun update(context: Context) {
@@ -61,11 +60,11 @@ data class ShoutKeystore(
             return sharedSecret
         }
 
-          fun get(context: Context, sessionId: ShoutSessionId): ShoutKeystore? {
+          fun get(context: Context, sessionId: ShoutSessionId): SecureKeystore? {
             return MessagesDatabase.getInstance(context).ShoutKeystoreDAO()
                 .fetchWithoutPrivateKey(sessionId)
         }
-        fun get(context: Context, address: String): ShoutKeystore? {
+        fun get(context: Context, address: String): SecureKeystore? {
             return MessagesDatabase.getInstance(context).ShoutKeystoreDAO()
                 .fetchEverythingExceptPrivateKey(address)
         }
@@ -95,30 +94,4 @@ data class ShoutKeystore(
         }
     }
 
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (javaClass != other?.javaClass) return false
-
-        other as ShoutKeystore
-
-        if (sessionId != other.sessionId) return false
-        if (address != other.address) return false
-        if (!publicKey.contentEquals(other.publicKey)) return false
-        if (!remotePublicKey.contentEquals(other.remotePublicKey)) return false
-
-        return true
-    }
-
-    override fun hashCode(): Int {
-        var result = id.hashCode()
-        result = 31 * result + sessionId.hashCode()
-        result = 31 * result + address.hashCode()
-        result = 31 * result + (publicKey?.contentHashCode() ?: 0)
-        result = 31 * result + (privateKey?.getKeyBytes().contentHashCode() ?: 0)
-        result = 31 * result + (remotePublicKey?.contentHashCode() ?: 0)
-        return result
-    }
-
-
 }
-

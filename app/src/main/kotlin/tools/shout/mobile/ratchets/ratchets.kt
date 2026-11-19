@@ -8,7 +8,7 @@ import kotlinx.serialization.json.decodeFromStream
 import kotlinx.serialization.json.encodeToStream
 import org.fossify.messages.databases.MessagesDatabase
 import org.fossify.messages.extensions.loggingUtils
-import tools.shout.mobile.handshake.ShoutKeystore
+import tools.shout.mobile.handshake.SecureKeystore
 import org.operatorfoundation.aes.Ciphertext
 import org.operatorfoundation.aes.Nonce
 import org.operatorfoundation.madh.Curve25519KeyPair
@@ -21,7 +21,6 @@ import org.operatorfoundation.ratchet.Ratchet
 import org.operatorfoundation.ratchet.RatchetState
 import org.operatorfoundation.ratchet.RootKey
 import org.operatorfoundation.ratchet.SharedKey
-import tools.shout.mobile.debugging.LoggingUtils
 import java.io.ByteArrayOutputStream
 
 // Prepare outgoing data for AES-GCM output.
@@ -200,15 +199,15 @@ class Ratchets(
             loggingUtils.secureLog("Setting up fresh ratchet state")
             val state = Ratchet.newRatchetState(
                 Curve25519KeyPair(
-                    publicKey = Curve25519PublicKey(entity.publicKey!!.copyOf()),
-                    privateKey = Curve25519PrivateKey(entity.privateKey!!.getKeyBytes().copyOf())
+                    publicKey = Curve25519PublicKey(entity.longtermPublicKey!!.copyOf()),
+                    privateKey = Curve25519PrivateKey(entity.longtermPrivateKey!!.getKeyBytes().copyOf())
                 ),
                 Curve25519PublicKey(entity.remotePublicKey!!.copyOf())
             )
             return ClosableRatchetState(state)
         } finally {
-            entity.privateKey?.fill(0)
-            entity.publicKey?.fill(0)
+            entity.longtermPrivateKey?.fill(0)
+            entity.longtermPublicKey?.fill(0)
             entity.remotePublicKey?.fill(0)
         }
     }
@@ -218,12 +217,12 @@ class Ratchets(
         stateInit.use { state ->
             saveStates(context, state)
         }
-        ShoutKeystore.clear(context, address)
+        SecureKeystore.clear(context, address)
     }
 
     fun clear() {
         loggingUtils.secureLog("Clearing both keystore and ratchet states")
-        ShoutKeystore.clear(context, address)
+        SecureKeystore.clear(context, address)
         RatchetsStates.clear(context, address)
     }
 

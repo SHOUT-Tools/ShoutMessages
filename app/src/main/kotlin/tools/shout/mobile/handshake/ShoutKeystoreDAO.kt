@@ -10,31 +10,31 @@ import androidx.room.Transaction
 @Dao
 interface ShoutKeystoreDAO {
     @Transaction
-    fun update(keystore: ShoutKeystore) {
+    fun update(keystore: SecureKeystore) {
         fetchWithPrivateKey(keystore.address)?.let {
-            keystore.privateKey = it.privateKey
+            keystore.longtermPrivateKey = it.longtermPrivateKey
             insertOrUpdate(keystore)
         }
     }
 
     @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
-    fun insertOrUpdate(keystore: ShoutKeystore)
+    fun insertOrUpdate(keystore: SecureKeystore)
 
-    @Query("Select id, publicKey, remotePublicKey, sessionId, address from ShoutKeystore where sessionId = :sessionId")
-    fun fetchWithoutPrivateKey(sessionId: Long): ShoutKeystore?
+    @Query("Select id, longtermPublicKey, remotePublicKey, sessionId, address from SecureKeystore where sessionId = :sessionId")
+    fun fetchWithoutPrivateKey(sessionId: Long): SecureKeystore?
 
-    @Query("Select id, publicKey, remotePublicKey, sessionId, address from ShoutKeystore where address = :address")
-    fun fetchEverythingExceptPrivateKey(address: String): ShoutKeystore?
+    @Query("Select id, longtermPublicKey, remotePublicKey, sessionId, address from SecureKeystore where address = :address")
+    fun fetchEverythingExceptPrivateKey(address: String): SecureKeystore?
 
-    @Query("Select * from ShoutKeystore where sessionId = :sessionId")
-    fun fetchWithPrivateKey(sessionId: Long): ShoutKeystore?
+    @Query("Select * from SecureKeystore where sessionId = :sessionId")
+    fun fetchWithPrivateKey(sessionId: Long): SecureKeystore?
 
-    @Query("Select * from ShoutKeystore where address = :address")
-    fun fetchWithPrivateKey(address: String): ShoutKeystore?
+    @Query("Select * from SecureKeystore where address = :address")
+    fun fetchWithPrivateKey(address: String): SecureKeystore?
 
-    @Query("Delete from ShoutKeystore")
+    @Query("Delete from SecureKeystore")
     fun clear()
 
-    @Query("Delete from ShoutKeystore where address = :address")
+    @Query("Delete from SecureKeystore where address = :address")
     fun delete(address: String)
 }

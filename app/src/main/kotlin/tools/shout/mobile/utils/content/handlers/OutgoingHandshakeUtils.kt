@@ -97,7 +97,7 @@ class OutgoingHandshakeUtils(val context: Context) {
 
     private fun getLocalEphemeralEncryptedPublicKey(session: Session): ByteArray {
         require(session.id != null) { "No session Id" }
-        return securePrefs.getEncryptedEphemeralLocalPublicKey(session.id)
+        return securePrefs.getEphemeralLocalPublicKey(session.id)
     }
 
     private fun getSecret(session: Session): ByteArray {

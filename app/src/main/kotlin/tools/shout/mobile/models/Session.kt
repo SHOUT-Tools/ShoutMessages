@@ -41,7 +41,7 @@ data class Session (
     @ColumnInfo(name="error_state") var messageFailedToSend: Boolean = false,
     @ColumnInfo("snippet") var snippet: String? = "Secure chat",
     @ColumnInfo("is_verified") var isVerified: Boolean = false,
-    @ColumnInfo("failed_verification") var failedVerification: Boolean = false,
+    @ColumnInfo("failed_verification") var hasFailedVerification: Boolean = false,
     @ColumnInfo("is_stale") var isStale: Boolean = false,
 
     ) {
@@ -60,7 +60,7 @@ data class Session (
     }
 
     fun getSessionState(): SessionState {
-        if (failedVerification) {
+        if (hasFailedVerification) {
             return SessionState.FAILED_VERIFICATION
         }
 
@@ -128,7 +128,7 @@ data class Session (
     }
 
     private fun getHandshakeStatusMessageInvitee(name: String): String {
-        if (failedVerification) {
+        if (hasFailedVerification) {
             return "The codes don't match."
         }
 
@@ -145,7 +145,7 @@ data class Session (
     }
 
     private fun getHandshakeStatusMessageInviter(name: String): String {
-        if (failedVerification) {
+        if (hasFailedVerification) {
             return "The codes don't match."
         }
 

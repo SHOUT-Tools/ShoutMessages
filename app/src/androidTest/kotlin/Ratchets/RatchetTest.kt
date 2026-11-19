@@ -2,7 +2,7 @@ package Ratchets
 
 import android.content.Context
 import androidx.test.platform.app.InstrumentationRegistry
-import tools.shout.mobile.handshake.ShoutKeystore
+import tools.shout.mobile.handshake.SecureKeystore
 import tools.shout.mobile.ratchets.Ratchets
 import tools.shout.mobile.ratchets.serialize
 import tools.shout.mobile.ratchets.toOperatorCiphertext
@@ -33,26 +33,26 @@ class RatchetTest {
     @Before
     fun setup() {
         context = InstrumentationRegistry.getInstrumentation().targetContext
-        ShoutKeystore(
+        SecureKeystore(
             sessionId = aliceSessionId,
             address = bobAddress,
-            publicKey = aliceKeypair.publicKey.bytes,
-            privateKey = EncryptableCurve25519PrivateKey(aliceKeypair.privateKey.bytes),
+            longtermPublicKey = aliceKeypair.publicKey.bytes,
+            longtermPrivateKey = EncryptableCurve25519PrivateKey(aliceKeypair.privateKey.bytes),
             remotePublicKey = bobKeypair.publicKey.bytes
         ).save(context)
 
-        ShoutKeystore(
+        SecureKeystore(
             sessionId = bobSessionId,
             address = aliceAddress,
-            publicKey = bobKeypair.publicKey.bytes,
-            privateKey = EncryptableCurve25519PrivateKey(bobKeypair.privateKey.bytes),
+            longtermPublicKey = bobKeypair.publicKey.bytes,
+            longtermPrivateKey = EncryptableCurve25519PrivateKey(bobKeypair.privateKey.bytes),
             remotePublicKey = aliceKeypair.publicKey.bytes
         ).save(context)
     }
 
     @After
     fun reset() {
-        ShoutKeystore.clearAll(context)
+        SecureKeystore.clearAll(context)
     }
 
     @Test

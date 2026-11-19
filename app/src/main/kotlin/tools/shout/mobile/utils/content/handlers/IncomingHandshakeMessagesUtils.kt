@@ -17,7 +17,6 @@ import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.models.Message
-import tools.shout.mobile.handshake.HandshakeEvent
 import tools.shout.mobile.handshake.OOBImpl
 import tools.shout.mobile.models.Session
 import tools.shout.mobile.models.ShoutSessionId
@@ -113,7 +112,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
     /**
      * Handle the event in which a public key comes in, along with session identifier.
      */
-    private fun handleIncomingAcceptance(acceptance: HandshakeAcceptance, session: Session) {
+    private suspend fun handleIncomingAcceptance(acceptance: HandshakeAcceptance, session: Session) {
         loggingUtils.secureLog("Incoming acceptance: $acceptance")
         reachSecretAgreement(acceptance.publicKey, session)
         decryptAndStashIncomingEphemeralKey(acceptance.publicKey, acceptance.encryptedEphemeralKey, session)
@@ -129,27 +128,17 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
         TODO("Implement completion...vaguely based on the above")
     }
 
-    private fun updateSessionWithAcceptance(session: Session, remoteSessionIdentifier: SessionIdentifier): Session {
+    private suspend fun updateSessionWithAcceptance(session: Session, remoteSessionIdentifier: SessionIdentifier): Session {
         session.remoteUserHasAccepted = true
         session.remoteSessionIdentifier = remoteSessionIdentifier.bytes
-        secureSessionsDb.update(session)
+        updateSession(session)
         return session
     }
 
     private fun updateSessionWithCompletion(session: Session): Session {
         session.remoteUserHasSentCompletion = true
-        secureSessionsDb.update(session)
+        updateSession(session)
         return session
-    }
-
-    private fun notifyUserOfInvitation(message: HandshakeInvitation, phoneNumber: String, sessionId: ShoutSessionId, name: String) {
-        notificationUtils.notifyUserOfInvitationToShout(
-            message,
-            phoneNumber,
-            name,
-            sessionId
-        )
-
     }
 
     // Begin: Inform UI of updates
@@ -165,8 +154,10 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
     private fun onVerificationFailure(session: Session) {
         loggingUtils.secureLog("The public key failed authentication")
-        // TODO: Do this more directly
-        updateSessionForVerificationFailure()
+        val updatedSession = session.copy(
+            hasFailedVerification = true
+        )
+        updateSession(updatedSession)
     }
 
     // Begin: Bookkeeping of keys
@@ -181,9 +172,10 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
     private fun decryptAndStashIncomingEphemeralKey(remoteLongtermPublicKey: Curve25519PublicKey, encryptedKey: ByteArray?, session: Session) {
         require(encryptedKey != null) { "Encrypted key we expected was null" }
-
-        // TODO: Do we pre-cache the shared secret that is then later used for OOB? It's ready to use, right?
-
+        // get secret key()
+        // TODO: Make sure this is running _after_ we reached secret agreement.
+        // TODO: Decrypt
+        // TODO: Stash decrypted remote ephemeral key to use in start of handshake
     }
 
     // Begin verification code
@@ -238,4 +230,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 //        context.deleteMessage(message.id, false)
     }
 
+    private fun updateSession(updated: Session) {
+        secureSessionsDb.update(updated)
+    }
 }

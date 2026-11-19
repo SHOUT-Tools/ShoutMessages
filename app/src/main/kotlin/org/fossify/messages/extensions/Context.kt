@@ -102,7 +102,7 @@ import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
 import org.fossify.messages.interfaces.ShoutSendingJobsDao
 import tools.shout.mobile.debugging.LoggingUtils
-import tools.shout.mobile.handshake.ShoutKeystore
+import tools.shout.mobile.handshake.SecureKeystore
 import tools.shout.mobile.models.ThreadId
 import tools.shout.mobile.ratchets.RatchetsStatesDao
 import tools.shout.mobile.services.content.handlers.ChatMessageUtils
@@ -1051,7 +1051,7 @@ suspend fun Context.deleteSecureConversation(conversation: Conversation) {
             shoutsDb.deleteShoutsFromPhoneNumber(safePhoneNumber)
             ratchetsDb.delete(safePhoneNumber)
             draftsDB.delete(adjustedThreadId)
-            ShoutKeystore.clear(dbContext, safePhoneNumber)
+            SecureKeystore.clear(dbContext, safePhoneNumber)
         }
     }
 }

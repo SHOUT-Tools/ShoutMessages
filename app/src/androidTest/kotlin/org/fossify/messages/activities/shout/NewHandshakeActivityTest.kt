@@ -15,7 +15,7 @@ import android.content.Intent.EXTRA_PHONE_NUMBER
 import tools.shout.mobile.Constants.EXTRA_IS_INVITING_PARTY
 import tools.shout.mobile.Constants.EXTRA_SESSION_ID
 import org.hamcrest.Matchers.not
-import tools.shout.mobile.handshake.ShoutKeystore
+import tools.shout.mobile.handshake.SecureKeystore
 import tools.shout.mobile.models.Session
 import tools.shout.mobile.utils.encryption.EncryptableCurve25519PrivateKey
 import org.junit.After
@@ -156,11 +156,11 @@ class NewHandshakeActivityTest {
         context.sessionsDb.insertOrUpdate(session)
 
         // Setup Keystore for OOB calculation
-        val keystore = ShoutKeystore(
+        val keystore = SecureKeystore(
             sessionId = sessionId,
             address = phoneNumber,
-            publicKey = aliceKeyPair.publicKey.bytes,
-            privateKey = EncryptableCurve25519PrivateKey(aliceKeyPair.privateKey.bytes),
+            longtermPublicKey = aliceKeyPair.publicKey.bytes,
+            longtermPrivateKey = EncryptableCurve25519PrivateKey(aliceKeyPair.privateKey.bytes),
             remotePublicKey = bobKeyPair.publicKey.bytes
         )
         keystore.save(context)
@@ -190,7 +190,7 @@ class NewHandshakeActivityTest {
             invitationHash = null,
             localSessionIdentifier = null,
             remoteSessionIdentifier = null,
-            failedVerification = true,
+            hasFailedVerification = true,
             stateLastUpdated = (System.currentTimeMillis() / 1000).toInt()
         )
         context.sessionsDb.insertOrUpdate(session)

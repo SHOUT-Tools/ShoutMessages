@@ -221,7 +221,7 @@ class NewHandshakeViewModel: ViewModel() {
                 hasFinished = session.isVerified,
                 shouldShowProgress = getProgressWheelState(it),
                 isVerifying = (session.isVerifying),
-                hasFailedVerification = (session.failedVerification),
+                hasFailedVerification = (session.hasFailedVerification),
                 elapsedTimeText = session.getHumanReadableTimeLeft(),
                 isRetryState = isRetry
             )

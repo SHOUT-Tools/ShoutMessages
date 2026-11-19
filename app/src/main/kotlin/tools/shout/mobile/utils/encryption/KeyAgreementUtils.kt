@@ -3,7 +3,7 @@ package tools.shout.mobile.utils.encryption
 import android.content.Context
 //import org.bouncycastle.jce.provider.BouncyCastleProvider
 import org.fossify.messages.extensions.securePrefs
-import tools.shout.mobile.handshake.ShoutKeystore
+import tools.shout.mobile.handshake.SecureKeystore
 import tools.shout.mobile.models.ShoutSessionId
 import org.operatorfoundation.madh.Curve25519PublicKey
 import org.operatorfoundation.madh.MADH
@@ -15,8 +15,12 @@ class KeyAgreementUtils(val context: Context) {
 
     val securePrefs = context.securePrefs
 
-    fun issueAndStashKeys(sessionId: ShoutSessionId, address: String): ShoutKeystore {
-        return securePrefs.putLongtermKeypairForConvo(MADH.generateKeypair(), sessionId, address)
+    fun issueAndStashLongtermKeys(sessionId: ShoutSessionId, phoneNumber: String): SecureKeystore {
+        return securePrefs.putLongtermKeypair(MADH.generateKeypair(), sessionId, phoneNumber)
+    }
+
+    fun issueAndStashEphemeralKeys(sessionId: ShoutSessionId, phoneNumber: String): SecureKeystore {
+        return securePrefs.putEphemeralKeypairForConvo(MADH.generateKeypair(), sessionId, phoneNumber)
     }
 
     fun hashPublicKeyForVerification(publicKey: Curve25519PublicKey): ByteArray {
@@ -24,7 +28,6 @@ class KeyAgreementUtils(val context: Context) {
         val md = MessageDigest.getInstance(MESSAGE_DIGEST_ALGORITHM)
         return md.digest(publicKeyBytes)
     }
-
 
 
 }

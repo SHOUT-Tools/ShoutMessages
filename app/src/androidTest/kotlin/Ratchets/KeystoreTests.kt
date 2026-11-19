@@ -3,7 +3,7 @@ package Ratchets
 import android.content.Context
 import androidx.test.platform.app.InstrumentationRegistry
 import junit.framework.TestCase
-import tools.shout.mobile.handshake.ShoutKeystore
+import tools.shout.mobile.handshake.SecureKeystore
 import tools.shout.mobile.utils.encryption.EncryptableCurve25519PrivateKey
 import org.junit.Before
 import org.junit.Test
@@ -26,17 +26,17 @@ class KeystoreTests {
         val sessionId = 0L
 
         val address = "+123456789"
-        val expectedKeystore = ShoutKeystore(
+        val expectedKeystore = SecureKeystore(
             sessionId = sessionId,
             address = address,
-            publicKey = aliceKeypair.publicKey.bytes,
-            privateKey = EncryptableCurve25519PrivateKey(aliceKeypair.privateKey.bytes),
+            longtermPublicKey = aliceKeypair.publicKey.bytes,
+            longtermPrivateKey = EncryptableCurve25519PrivateKey(aliceKeypair.privateKey.bytes),
             remotePublicKey = bobKeypair.publicKey.bytes
         )
 
         expectedKeystore.save(context)
 
-        val outputKeystore = ShoutKeystore.Companion.get(context, address)
+        val outputKeystore = SecureKeystore.Companion.get(context, address)
 
         TestCase.assertEquals(expectedKeystore, outputKeystore)
 
