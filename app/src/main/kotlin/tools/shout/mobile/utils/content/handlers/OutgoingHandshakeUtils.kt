@@ -9,7 +9,7 @@ import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.sessionsDb
 import org.operatorfoundation.madh.Curve25519PublicKey
 import org.operatorfoundation.madh.SessionIdentifier
-import tools.shout.mobile.models.SecureSession
+import tools.shout.mobile.models.Session
 import tools.shout.mobile.services.content.handlers.HandshakeStep
 import tools.shout.mobile.utils.handshake.HandshakeAcceptance
 import tools.shout.mobile.utils.handshake.HandshakeCompletion
@@ -30,12 +30,12 @@ class OutgoingHandshakeUtils(val context: Context) {
 
 
 
-    suspend fun performHandshakeStep(step: HandshakeStep, session: SecureSession) {
+    suspend fun performHandshakeStep(step: HandshakeStep, session: Session) {
         updateHandshakeForStepUndertaken(step, session)
         setupAndSendOutgoingHandshakeMessage(step, session)
     }
 
-    fun updateHandshakeForStepUndertaken(step: HandshakeStep, session: SecureSession) {
+    fun updateHandshakeForStepUndertaken(step: HandshakeStep, session: Session) {
         when(step) {
             HandshakeStep.INVITE -> loggingUtils.secureLog("Sending an invitation to Shout.")
             HandshakeStep.ACCEPTANCE -> loggingUtils.secureLog("Accepting an invitation to Shout.")
@@ -64,17 +64,15 @@ class OutgoingHandshakeUtils(val context: Context) {
 
     // Setting up and dispatching typesafe encoded handshake messages.
 
-    private fun setupAndSendOutgoingHandshakeMessage(step: HandshakeStep, session: SecureSession) {
+    private fun setupAndSendOutgoingHandshakeMessage(step: HandshakeStep, session: Session) {
         val sessionIdentifier = getSessionIdentifier(session)
-        val longtermPublicKey = getLongtermPublicKey()
+        val longtermPublicKey = getLongtermPublicKey(session)
 
         var localEncryptedEphemeralPublicKey: ByteArray? = null
 
         if (step != HandshakeStep.INVITE) {
-            require(localEncryptedEphemeralPublicKey != null) { "Couldn't find an encrypted ephemeral key for the handshake"}
-
             setupEncryptedKeyExchange(session)
-            localEncryptedEphemeralPublicKey = getLocalEncryptedEphemeralPublicKey()
+            localEncryptedEphemeralPublicKey = getLocalEphemeralEncryptedPublicKey(session)
         }
 
         val handshakeMessage = when(step) {
@@ -91,29 +89,30 @@ class OutgoingHandshakeUtils(val context: Context) {
         )
     }
 
-
-    suspend fun replyWithCompletionOfHandshake(session: SecureSession) {
+    suspend fun replyWithCompletionOfHandshake(session: Session) {
         performHandshakeStep(HandshakeStep.COMPLETION, session)
     }
 
-    private fun getSessionIdentifier(session: SecureSession): SessionIdentifier {
-        val bytes = session.localSessionId ?: throw Exception("Could not get local session ID for handshake")
+    private fun getSessionIdentifier(session: Session): SessionIdentifier {
+        val bytes = session.localSessionIdentifier ?: throw Exception("Could not get local session ID for handshake")
         return SessionIdentifier(bytes)
     }
 
-    private fun getLongtermPublicKey(): Curve25519PublicKey {
-        return
+    private fun getLongtermPublicKey(session: Session): Curve25519PublicKey {
+        require(session.id != null) { "No session Id" }
+        return securePrefs.getLongtermLocalPublicKey(session.id)
     }
 
-    private fun getEncryptedEphemeralPublicKey(): ByteArray? {
-        return
+    private fun getLocalEphemeralEncryptedPublicKey(session: Session): ByteArray {
+        require(session.id != null) { "No session Id" }
+        return securePrefs.getEncryptedEphemeralLocalPublicKey(session.id)
     }
 
-    private fun setupEncryptedKeyExchange() {
+    private fun setupEncryptedKeyExchange(session: Session) {
         // TODO: Try to agree on secret S from the two public keys.
         // TODO: Extract this into a deterministic AES key.
+        // TODO: Encrypt local ephemeral public key (making it available for secure prefs retrieval)
         // TODO: Create and store local ephemeral keypair.
-        // TODO: Encrypt local ephemeral public key so that it becomes available.
         // TODO: Decrypt logic should be elsewhere, in Incoming. Our outgoing step has set this up.
     }
 

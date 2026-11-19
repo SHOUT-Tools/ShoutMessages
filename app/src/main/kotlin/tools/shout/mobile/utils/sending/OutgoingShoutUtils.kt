@@ -26,7 +26,7 @@ import org.fossify.messages.extensions.toArrayList
 import org.fossify.messages.models.MessageAttachment
 import tools.shout.mobile.models.ShoutAttachment
 import tools.shout.mobile.models.ShoutSendingJob
-import tools.shout.mobile.models.SecureSession
+import tools.shout.mobile.models.Session
 import tools.shout.mobile.utils.codec.Ciphertext
 import tools.shout.mobile.utils.content.handlers.ShoutSMSCategory
 import tools.shout.mobile.utils.misc.Timestamp
@@ -148,7 +148,7 @@ class OutgoingShoutUtils(val context: Context) {
         }
     }
 
-    suspend fun insertNewShoutForSentChatMessage(text: String, standardizedPhoneNumber: String, session: SecureSession, attachments: List<Attachment>? = null) {
+    suspend fun insertNewShoutForSentChatMessage(text: String, standardizedPhoneNumber: String, session: Session, attachments: List<Attachment>? = null) {
 
         val messageAttachment = if (attachments.isNullOrEmpty()) {
             null

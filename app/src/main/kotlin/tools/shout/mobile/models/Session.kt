@@ -19,7 +19,7 @@ const val STALE_ACCEPTANCE_SECONDS = 120
 const val HOURS_BEFORE_INVITE_EXPIRES = 24
 
 @Entity(tableName = "shout_sessions")
-data class SecureSession (
+data class Session (
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo("id") val id: ShoutSessionId?,
     @ColumnInfo(name="thread_id") var threadId: ThreadId? = null,
@@ -27,8 +27,8 @@ data class SecureSession (
     @ColumnInfo(name="updated_at") var stateLastUpdated: Int,
     @ColumnInfo(name="local_user_is_inviter") val localUserIsInviter: Boolean,
 
-    @ColumnInfo(name="local_session_id") var localSessionId: ByteArray?,
-    @ColumnInfo(name="remote_session_id") var remoteSessionId: ByteArray?,
+    @ColumnInfo(name="local_session_id") var localSessionIdentifier: ByteArray?,
+    @ColumnInfo(name="remote_session_id") var remoteSessionIdentifier: ByteArray?,
 
     @ColumnInfo(name="phone_number") var phoneNumber: String,
     @ColumnInfo(name="sender_name") var senderName: String,

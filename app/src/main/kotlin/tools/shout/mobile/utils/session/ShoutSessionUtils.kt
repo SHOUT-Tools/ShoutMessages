@@ -19,7 +19,7 @@ import org.fossify.messages.models.Conversation
 import tools.shout.mobile.Constants.EXTRA_IS_INVITING_PARTY
 import tools.shout.mobile.Constants.EXTRA_SESSION_ID
 import tools.shout.mobile.handshake.HandshakeEvent
-import tools.shout.mobile.models.SecureSession
+import tools.shout.mobile.models.Session
 import tools.shout.mobile.models.ShoutSessionId
 import org.greenrobot.eventbus.EventBus
 import org.operatorfoundation.madh.SessionIdentifier
@@ -44,7 +44,7 @@ class ShoutSessionUtils(val context: Context) {
     // Begin: All events that modify the Session in DB.
 
     // Main function for handling changes to Session
-    suspend fun updateDbForHandshakeThatCameIn(step: HandshakeStep, session: SecureSession) {
+    suspend fun updateDbForHandshakeThatCameIn(step: HandshakeStep, session: Session) {
         loggingUtils.secureLog("Handshake step received: $step")
         when(step) {
             HandshakeStep.INVITE -> {
@@ -134,13 +134,13 @@ class ShoutSessionUtils(val context: Context) {
 //            require(invitationHash != null) { "Needed invitation hash to set up session" }
 //        }
 
-        val newSession = SecureSession(
+        val newSession = Session(
             id = null,
             createdAt = Timestamp.inSeconds(),
             stateLastUpdated = Timestamp.inSeconds(),
             localUserIsInviter = isInviter,
-            localSessionId = localSessionNonce.bytes,
-            remoteSessionId = null,                         // Sent later
+            localSessionIdentifier = localSessionNonce.bytes,
+            remoteSessionIdentifier = null,                         // Sent later
             senderName = senderName ?: "Unknown User",
             phoneNumber = phoneNumber
         )
@@ -154,12 +154,12 @@ class ShoutSessionUtils(val context: Context) {
         return newSessionId
     }
 
-    private fun getPreexistingSession(standardizedPhoneNumber: String, context: Context): SecureSession? {
+    private fun getPreexistingSession(standardizedPhoneNumber: String, context: Context): Session? {
         val existingSession = context.sessionsDb.getSecureSessionWithPhoneNumber(standardizedPhoneNumber)
         return existingSession
     }
 
-    fun startOrResumeHandshakeActivity(conversation: Conversation, session: SecureSession)
+    fun startOrResumeHandshakeActivity(conversation: Conversation, session: Session)
     {
         val intent = Intent(context, NewHandshakeActivity::class.java).apply {
             putExtra(EXTRA_PHONE_NUMBER, conversation.phoneNumber)
@@ -172,7 +172,7 @@ class ShoutSessionUtils(val context: Context) {
         context.startActivity(intent)
     }
 
-    suspend fun clearOldSession(oldSession: SecureSession) {
+    suspend fun clearOldSession(oldSession: Session) {
         loggingUtils.secureLog("Clearing old session.")
         sessionsDb.deleteShoutSession(oldSession.id!!)
         ShoutKeystore.clear(context, oldSession.phoneNumber)
@@ -184,7 +184,7 @@ class ShoutSessionUtils(val context: Context) {
         EventBus.getDefault().post(HandshakeEvent.InvalidateSession(sessionId))
     }
 
-    suspend fun clearOldSessionAndBeginNewOne(isInviter: Boolean, oldSession: SecureSession) {
+    suspend fun clearOldSessionAndBeginNewOne(isInviter: Boolean, oldSession: Session) {
         loggingUtils.secureLog("Clearing old session and beginning a new one.")
         clearOldSession(oldSession)
         invalidateEarlierSession(oldSession.id!!)
@@ -235,7 +235,7 @@ class ShoutSessionUtils(val context: Context) {
             }
         }
 
-        private fun checkIfSessionIsStuck(session: SecureSession) {
+        private fun checkIfSessionIsStuck(session: Session) {
             if (session.isInviter) {
                 checkIfInviterSessionIsStuck(session)
             }
@@ -244,7 +244,7 @@ class ShoutSessionUtils(val context: Context) {
             }
         }
 
-        private fun checkIfInviterSessionIsStuck(session: SecureSession) {
+        private fun checkIfInviterSessionIsStuck(session: Session) {
             if (session.weOwePublicKey) {
                 val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
                 coroutineScope.launch {
@@ -253,7 +253,7 @@ class ShoutSessionUtils(val context: Context) {
             }
         }
 
-        private fun checkIfInviteeSessionIsStuck(session: SecureSession) {
+        private fun checkIfInviteeSessionIsStuck(session: Session) {
             //
         }
 

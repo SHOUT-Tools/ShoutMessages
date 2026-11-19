@@ -215,7 +215,7 @@ import tools.shout.mobile.Constants.EXTRA_CHAT_PARTNER_NAME
 import tools.shout.mobile.Constants.EXTRA_SESSION_ID
 import tools.shout.mobile.Constants.EXTRA_SHOUT_ATTACHMENT_ID
 import tools.shout.mobile.handshake.HandshakeEvent
-import tools.shout.mobile.models.SecureSession
+import tools.shout.mobile.models.Session
 import tools.shout.mobile.models.ShoutSessionId
 import tools.shout.mobile.utils.phone.E164PhoneNumber
 
@@ -2456,7 +2456,7 @@ class ThreadActivity : SimpleActivity() {
         startActivity(newIntent)
     }
 
-    private fun returnToPreexistingSession(oldSession: SecureSession) {
+    private fun returnToPreexistingSession(oldSession: Session) {
         if (!oldSession.isVerified) {
             launchNewShoutSessionActivity(oldSession.id!!, oldSession.phoneNumber)
         }

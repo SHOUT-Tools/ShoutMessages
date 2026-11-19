@@ -19,6 +19,8 @@ data class ShoutKeystore(
     val address: String,
     val publicKey: ByteArray? = null,
     var privateKey: EncryptableCurve25519PrivateKey? = null,
+    var encryptedEphemeralLocalPublicKey: ByteArray? = null,
+    var ephemeralPrivateKey: ByteArray? = null,
     var remotePublicKey: ByteArray? = null
 ) {
 
@@ -33,6 +35,7 @@ data class ShoutKeystore(
     }
 
     companion object {
+
         private fun ecdh(privateKey: Curve25519PrivateKey, publicKey: Curve25519PublicKey): ByteArray
         {
             // BouncyCastle X25519 key agreement

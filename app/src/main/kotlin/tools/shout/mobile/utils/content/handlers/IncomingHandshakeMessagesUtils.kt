@@ -19,7 +19,7 @@ import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.models.Message
 import tools.shout.mobile.handshake.HandshakeEvent
 import tools.shout.mobile.handshake.OOBImpl
-import tools.shout.mobile.models.SecureSession
+import tools.shout.mobile.models.Session
 import tools.shout.mobile.models.ShoutSessionId
 import org.operatorfoundation.madh.Curve25519PublicKey
 import org.operatorfoundation.madh.SessionIdentifier
@@ -63,11 +63,11 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
         deleteEncryptedSMSHandshakeMessage(message) // TODO: Enable gibberish cleanup
 
-        var session: SecureSession? = null
+        var session: Session? = null
         var sessionIdentifier: SessionIdentifier? = null
 
         session = secureSessionsDb.getSecureSessionWithPhoneNumber(phoneNumber)
-        session?.localSessionId?.also {
+        session?.localSessionIdentifier?.also {
             sessionIdentifier = SessionIdentifier(it)
         }
 
@@ -95,7 +95,6 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
     // Begin: Handlers for different kinds of handshake strings that have just come in
     ***********************************************************************************/
 
-
     private suspend fun handleIncomingInvitation(invitation: HandshakeInvitation, phoneNumber: String, senderName: String) {
 
         loggingUtils.secureLog("Handling incoming invitation.")
@@ -114,10 +113,10 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
     /**
      * Handle the event in which a public key comes in, along with session identifier.
      */
-    private suspend fun handleIncomingAcceptance(acceptance: HandshakeAcceptance, session: SecureSession) {
+    private suspend fun handleIncomingAcceptance(acceptance: HandshakeAcceptance, session: Session) {
         loggingUtils.secureLog("Incoming acceptance: $acceptance")
         stashRemoteKey(acceptance.publicKey, session)
-        // TODO: Also stash and decrypt incoming ephemeral key.
+        decryptAndStashIncomingEphemeralKey(acceptance.publicKey, acceptance.encryptedEphemeralKey, session)
 
         // TODO: Cleaner format for session updates.
 
@@ -126,21 +125,18 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
         onAcceptanceCameIn(updatedSession)
     }
 
-    private suspend fun handleIncomingCompletion(completion: HandshakeCompletion, secureSession: SecureSession) {
+    private suspend fun handleIncomingCompletion(completion: HandshakeCompletion, session: Session) {
         TODO("Implement completion...vaguely based on the above")
     }
 
-    private fun updateSessionWithAcceptance(secureSession: SecureSession, remoteSessionNonce: SessionIdentifier): SecureSession {
-        val session = secureSessionsDb.getShoutSession(secureSession.id!!) ?: secureSession
-
+    private fun updateSessionWithAcceptance(session: Session, remoteSessionIdentifier: SessionIdentifier): Session {
         session.remoteUserHasAccepted = true
-        session.remoteSessionId = remoteSessionNonce.bytes
-
+        session.remoteSessionIdentifier = remoteSessionIdentifier.bytes
         secureSessionsDb.update(session)
         return session
     }
 
-    private fun updateSessionWithCompletion(secureSession: SecureSession): SecureSession {
+    private fun updateSessionWithCompletion(session: Session): Session {
 
     }
 
@@ -156,7 +152,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
     // Begin: Inform UI of updates
 
-    private fun onAcceptanceCameIn(session: SecureSession) {
+    private fun onAcceptanceCameIn(session: Session) {
         val newEvent = HandshakeEvent.PublicKeyCameIn(session)
         updateSessionForHandshakeMessageResult(newEvent)
         coroutineScope.launch(Dispatchers.IO) {
@@ -164,7 +160,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
         }
     }
 
-    private fun onVerificationFailure(session: SecureSession) {
+    private fun onVerificationFailure(session: Session) {
         loggingUtils.secureLog("The public key failed authentication")
         val newEvent = HandshakeEvent.PublicKeyFailedVerification(session.id!!)
         updateSessionForHandshakeMessageResult(newEvent)
@@ -181,27 +177,29 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
     // Begin: Bookkeeping of keys
 
-    private fun stashRemoteKey(key: Curve25519PublicKey, session: SecureSession) {
+    private fun stashRemoteKey(key: Curve25519PublicKey, session: Session) {
         val sessionId = session.id
         require(sessionId != null) { "Missing session ID while trying to stash remote key"}
 
         securePrefs.putLongtermRemotePublicKeyForConvo(key, sessionId)
     }
 
-    private fun stashRemoteEncryptedEphemeral(bytes: ByteArray, session: SecureSession) {
-        // TODO: Use shared secret S to decrypt this before storing it securely.
-    }
+    private fun decryptAndStashIncomingEphemeralKey(remoteLongtermPublicKey: Curve25519PublicKey, encryptedKey: ByteArray?, session: Session) {
+        require(encryptedKey != null) { "Encrypted key we expected was null" }
 
+        // TODO: Do we pre-cache the shared secret that is then later used for OOB? It's ready to use, right?
+
+    }
 
     // Begin verification code
 
-    suspend fun getVerificationCode(session: SecureSession, isInviter: Boolean): OOBVerificationCode {
+    suspend fun getVerificationCode(session: Session, isInviter: Boolean): OOBVerificationCode {
         require(session.id != null) { "We need a session ID to work with"}
-        val localPublicKey = securePrefs.getLongtermLocalPublicKeyForConvo(session.id)
+        val localPublicKey = securePrefs.getLongtermLocalPublicKey(session.id)
         val remotePublicKey = securePrefs.getLongtermRemotePublicKeyForConvo(session.id)
 
-        val localSessionNonce = session.localSessionId
-        val remoteSessionNonce = session.remoteSessionId
+        val localSessionNonce = session.localSessionIdentifier
+        val remoteSessionNonce = session.remoteSessionIdentifier
 
         val aliceSessionId = if (isInviter) { localSessionNonce } else { remoteSessionNonce }
         val bobSessionId = if (isInviter) { remoteSessionNonce } else { localSessionNonce }

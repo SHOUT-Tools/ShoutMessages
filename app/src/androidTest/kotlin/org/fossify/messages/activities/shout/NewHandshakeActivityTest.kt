@@ -16,7 +16,7 @@ import tools.shout.mobile.Constants.EXTRA_IS_INVITING_PARTY
 import tools.shout.mobile.Constants.EXTRA_SESSION_ID
 import org.hamcrest.Matchers.not
 import tools.shout.mobile.handshake.ShoutKeystore
-import tools.shout.mobile.models.SecureSession
+import tools.shout.mobile.models.Session
 import tools.shout.mobile.utils.encryption.EncryptableCurve25519PrivateKey
 import org.junit.After
 import org.junit.Before
@@ -45,14 +45,14 @@ class NewHandshakeActivityTest {
 
     @Test
     fun testInviterInitialState() {
-        val session = SecureSession(
+        val session = Session(
             id = sessionId,
             createdAt = (System.currentTimeMillis() / 1000).toInt(),
             localUserIsInviter = true,
             phoneNumber = phoneNumber,
             invitationHash = null,
-            localSessionId = null,
-            remoteSessionId = null,
+            localSessionIdentifier = null,
+            remoteSessionIdentifier = null,
             stateLastUpdated = (System.currentTimeMillis() / 1000).toInt()
         )
         context.sessionsDb.insertOrUpdate(session)
@@ -74,14 +74,14 @@ class NewHandshakeActivityTest {
 
     @Test
     fun testInviteeInitialState() {
-        val session = SecureSession(
+        val session = Session(
             id = sessionId,
             createdAt = (System.currentTimeMillis() / 1000).toInt(),
             localUserIsInviter = false,
             phoneNumber = phoneNumber,
             invitationHash = null,
-            localSessionId = null,
-            remoteSessionId = null,
+            localSessionIdentifier = null,
+            remoteSessionIdentifier = null,
             stateLastUpdated = (System.currentTimeMillis() / 1000).toInt()
         )
         context.sessionsDb.insertOrUpdate(session)
@@ -104,14 +104,14 @@ class NewHandshakeActivityTest {
 
     @Test
     fun testInviterWaitingState() {
-        val session = SecureSession(
+        val session = Session(
             id = sessionId,
             createdAt = (System.currentTimeMillis() / 1000).toInt(),
             localUserIsInviter = true,
             phoneNumber = phoneNumber,
             invitationHash = null,
-            localSessionId = null,
-            remoteSessionId = null,
+            localSessionIdentifier = null,
+            remoteSessionIdentifier = null,
             localUserHasJoinedHandshake = true,
             remoteUserHasAccepted = false,
             stateLastUpdated = (System.currentTimeMillis() / 1000).toInt()
@@ -139,14 +139,14 @@ class NewHandshakeActivityTest {
         val localNonce = ByteArray(32) { 0 }
         val remoteNonce = ByteArray(32) { 1 }
 
-        val session = SecureSession(
+        val session = Session(
             id = sessionId,
             createdAt = (System.currentTimeMillis() / 1000).toInt(),
             localUserIsInviter = true,
             phoneNumber = phoneNumber,
             invitationHash = null,
-            localSessionId = localNonce,
-            remoteSessionId = remoteNonce,
+            localSessionIdentifier = localNonce,
+            remoteSessionIdentifier = remoteNonce,
             localUserHasJoinedHandshake = true,
             localUserHasSentCompletion = true,
             remoteUserHasAccepted = true,
@@ -182,14 +182,14 @@ class NewHandshakeActivityTest {
 
     @Test
     fun testFailedVerificationState() {
-        val session = SecureSession(
+        val session = Session(
             id = sessionId,
             createdAt = (System.currentTimeMillis() / 1000).toInt(),
             localUserIsInviter = true,
             phoneNumber = phoneNumber,
             invitationHash = null,
-            localSessionId = null,
-            remoteSessionId = null,
+            localSessionIdentifier = null,
+            remoteSessionIdentifier = null,
             failedVerification = true,
             stateLastUpdated = (System.currentTimeMillis() / 1000).toInt()
         )

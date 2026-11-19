@@ -5,6 +5,7 @@ import tools.shout.mobile.handshake.ShoutKeystore
 import tools.shout.mobile.models.ShoutSessionId
 import tools.shout.mobile.utils.encryption.EncryptableCurve25519PrivateKey
 import org.operatorfoundation.madh.Curve25519KeyPair
+import org.operatorfoundation.madh.Curve25519PrivateKey
 import org.operatorfoundation.madh.Curve25519PublicKey
 
 
@@ -27,9 +28,15 @@ class SecureStorageUtils(val context: Context) {
         }
     }
 
-    fun getLongtermLocalPublicKeyForConvo(sessionId: ShoutSessionId): Curve25519PublicKey {
+    fun getLongtermLocalPublicKey(sessionId: ShoutSessionId): Curve25519PublicKey {
         return ShoutKeystore.get(context, sessionId)?.run {
             Curve25519PublicKey(this.publicKey!!)
+        } ?: throw Exception("Cannot find keystore for session id: $sessionId")
+    }
+
+    fun getEncryptedEphemeralLocalPublicKey(sessionId: ShoutSessionId): ByteArray {
+        return ShoutKeystore.get(context, sessionId)?.run {
+            this.encryptedEphemeralLocalPublicKey
         } ?: throw Exception("Cannot find keystore for session id: $sessionId")
     }
 
@@ -44,6 +51,18 @@ class SecureStorageUtils(val context: Context) {
             it.remotePublicKey = publicKey.bytes
             it.update(context)
         } ?: throw Exception("Cannot find keystore for session id: $sessionId")
+    }
+
+    fun putLocalEphemeralPublicKey(bytes: ByteArray, sessionId: ShoutSessionId) {
+        ShoutKeystore.get(context, sessionId)?.let {
+            it.encryptedEphemeralLocalPublicKey = bytes
+        }
+    }
+
+    fun putLocalEphemeralPrivateKey(key: Curve25519PrivateKey, sessionId: ShoutSessionId) {
+        ShoutKeystore.get(context, sessionId)?.let {
+            it.ephemeralPrivateKey = key.bytes
+        }
     }
 
 }

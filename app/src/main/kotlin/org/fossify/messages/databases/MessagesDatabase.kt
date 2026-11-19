@@ -37,7 +37,7 @@ import tools.shout.mobile.models.ShoutLog
 import tools.shout.mobile.models.ShoutMessageSegment
 import tools.shout.mobile.models.ShoutMessageBuffer
 import tools.shout.mobile.models.ShoutSendingJob
-import tools.shout.mobile.models.SecureSession
+import tools.shout.mobile.models.Session
 import tools.shout.mobile.ratchets.RatchetsStates
 import tools.shout.mobile.ratchets.RatchetsStatesDao
 import tools.shout.mobile.utils.encryption.DataProtectionUtils
@@ -55,7 +55,7 @@ import tools.shout.mobile.utils.encryption.DataProtectionUtils
         ShoutMessageBuffer::class,
         ShoutSendingJob::class,
         Shout::class,
-        SecureSession::class,
+        Session::class,
         Secret::class,
         ShoutKeystore::class,
         ShoutLog::class,
