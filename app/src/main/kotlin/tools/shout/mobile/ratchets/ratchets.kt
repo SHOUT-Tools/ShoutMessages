@@ -200,7 +200,7 @@ class Ratchets(
             val state = Ratchet.newRatchetState(
                 Curve25519KeyPair(
                     publicKey = Curve25519PublicKey(entity.longtermPublicKey!!.copyOf()),
-                    privateKey = Curve25519PrivateKey(entity.longtermPrivateKey!!.getKeyBytes().copyOf())
+                    privateKey = Curve25519PrivateKey(entity.longtermPrivateKey!!.bytes().copyOf())
                 ),
                 Curve25519PublicKey(entity.remotePublicKey!!.copyOf())
             )

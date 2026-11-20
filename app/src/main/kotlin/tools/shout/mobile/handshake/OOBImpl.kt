@@ -7,6 +7,12 @@ import tools.shout.mobile.extensions.hash256
 import tools.shout.mobile.extensions.secureCopy
 import org.operatorfoundation.madh.Curve25519PublicKey
 
+
+enum class OOBTypeEnum {
+    EMOJI,
+    DECIMAL
+}
+
 object OOBImpl {
     fun getOobCalculation(
         context: Context,
@@ -99,7 +105,7 @@ object OOBImpl {
                 val label = getLabelForEmoji(emoji, context)
                 labels.add(label ?: "?")
             }
-            OOBVerificationCode(OOBEnum.EMOJI, emojis, labels, emojiList)
+            OOBVerificationCode(OOBTypeEnum.EMOJI, emojis, labels, emojiList)
         }
     }
 
@@ -108,14 +114,9 @@ object OOBImpl {
         val droppedSign = decimals.drop(1)
         val firstSixDigits = droppedSign.take(6)
         val code = StringBuilder(firstSixDigits).insert(3, "-").toString()
-        return OOBVerificationCode(OOBEnum.DECIMAL, code, null, null)
+        return OOBVerificationCode(OOBTypeEnum.DECIMAL, code, null, null)
     }
 
 }
 
-class OOBVerificationCode(val type: OOBEnum, val secretCode: String, val meta: List<String>?, val emojiList: List<String>? = null)
-
-enum class OOBEnum {
-    EMOJI,
-    DECIMAL
-}
+class OOBVerificationCode(val type: OOBTypeEnum, val secretCode: String, val meta: List<String>?, val emojiList: List<String>? = null)

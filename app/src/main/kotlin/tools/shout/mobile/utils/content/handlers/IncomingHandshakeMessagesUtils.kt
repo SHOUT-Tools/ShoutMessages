@@ -10,19 +10,19 @@ import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.loggingUtils
-import org.fossify.messages.extensions.notificationUtils
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.models.Message
+import org.operatorfoundation.madh.Curve25519PrivateKey
 import tools.shout.mobile.handshake.OOBImpl
 import tools.shout.mobile.models.Session
-import tools.shout.mobile.models.ShoutSessionId
 import org.operatorfoundation.madh.Curve25519PublicKey
 import org.operatorfoundation.madh.SessionIdentifier
 import tools.shout.mobile.handshake.OOBVerificationCode
+import tools.shout.mobile.utils.encryption.EncryptableCurve25519PrivateKey
 import tools.shout.mobile.utils.handshake.HANDSHAKE_DECLARATION_BYTE
 import tools.shout.mobile.utils.handshake.HandshakeAcceptance
 import tools.shout.mobile.utils.handshake.HandshakeCompletion
@@ -38,7 +38,6 @@ enum class HandshakeStep(val byteValue: Byte) {
 
 class IncomingHandshakeMessagesUtils(val context: Context) {
 
-    val notificationUtils = context.notificationUtils
     val secureSessionsDb = context.sessionsDb
     val securePrefs = context.securePrefs
     val phoneNumberUtils = context.phoneNumberUtils
@@ -114,7 +113,8 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
      */
     private suspend fun handleIncomingAcceptance(acceptance: HandshakeAcceptance, session: Session) {
         loggingUtils.secureLog("Incoming acceptance: $acceptance")
-        reachSecretAgreement(acceptance.publicKey, session)
+        val privateKey = securePrefs.getLongtermLocalPrivateKey()
+        reachSecretAgreement(acceptance.publicKey, privateKey, session)
         decryptAndStashIncomingEphemeralKey(acceptance.publicKey, acceptance.encryptedEphemeralKey, session)
 
         // TODO: Cleaner format for session updates.
@@ -162,11 +162,11 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
     // Begin: Bookkeeping of keys
 
-    private fun reachSecretAgreement(key: Curve25519PublicKey, session: Session) {
+    private fun reachSecretAgreement(remotePublicKey: Curve25519PublicKey, privateKey: EncryptableCurve25519PrivateKey, session: Session) {
         val sessionId = session.id
         require(sessionId != null) { "Missing session ID while trying to stash remote key"}
 
-        val secret = TODO("Reach secret agreement")
+        val secret = keyAgreementUtils.performECDH(Curve25519PrivateKey(privateKey.bytes()), remotePublicKey)
         securePrefs.putSecret(secret, sessionId)
     }
 
@@ -183,7 +183,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
     suspend fun getVerificationCode(session: Session, isInviter: Boolean): OOBVerificationCode {
         require(session.id != null) { "We need a session ID to work with"}
         val localPublicKey = securePrefs.getLongtermLocalPublicKey(session.id)
-        val remotePublicKey = securePrefs.getLongtermRemotePublicKeyForConvo(session.id)
+        val remotePublicKey = securePrefs.getLongtermLocalPublicKey(session.id)
 
         val localSessionNonce = session.localSessionIdentifier
         val remoteSessionNonce = session.remoteSessionIdentifier

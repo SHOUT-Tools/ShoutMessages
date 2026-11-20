@@ -248,7 +248,7 @@ class ShoutSessionUtils(val context: Context) {
             if (session.weOwePublicKey) {
                 val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
                 coroutineScope.launch {
-                    appContext.outgoingHandshakeUtils.sendCompletionMessage(session)
+                    appContext.outgoingHandshakeUtils.setupAndSendOutgoingHandshakeMessage(HandshakeStep.COMPLETION, session)
                 }
             }
         }

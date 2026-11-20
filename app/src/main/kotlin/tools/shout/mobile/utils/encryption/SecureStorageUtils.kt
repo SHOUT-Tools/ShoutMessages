@@ -45,7 +45,7 @@ class SecureStorageUtils(val context: Context) {
             Curve25519PublicKey(this.longtermPublicKey!!)
         } ?: throw Exception("Cannot find keystore for session id: $sessionId")
     }
-    
+
     fun putSecret(bytes: ByteArray, sessionId: ShoutSessionId) {
         SecureKeystore.get(context, sessionId)?.let {
             it.secret = bytes

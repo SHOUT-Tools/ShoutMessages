@@ -10,7 +10,7 @@ private const val KEY_ALIAS_USER_DATA = "UserDataKey"
 @JvmInline
 value class EncryptableCurve25519PrivateKey(private val keyBytes: ByteArray) {
 
-    fun getKeyBytes(): ByteArray {
+    fun bytes(): ByteArray {
         return keyBytes
     }
 
@@ -54,7 +54,7 @@ class DataProtectionUtils(private val context: Context) {
     @TypeConverter
     fun encryptKey(plainbytesKey: EncryptableCurve25519PrivateKey?): ByteArray? {
         if (plainbytesKey == null) return null
-        return KeystoreHelpers.encryptWithKeyStore(context, plainbytesKey.getKeyBytes(), KEY_ALIAS_USER_DATA)
+        return KeystoreHelpers.encryptWithKeyStore(context, plainbytesKey.bytes(), KEY_ALIAS_USER_DATA)
     }
 
     @TypeConverter

@@ -56,7 +56,7 @@ class OutgoingHandshakeUtils(val context: Context) {
 
     // Setting up and dispatching typesafe encoded handshake messages.
 
-    private fun setupAndSendOutgoingHandshakeMessage(step: HandshakeStep, session: Session) {
+    fun setupAndSendOutgoingHandshakeMessage(step: HandshakeStep, session: Session) {
         val sessionIdentifier = getSessionIdentifier(session)
         val longtermPublicKey = getLongtermPublicKey(session)
 
