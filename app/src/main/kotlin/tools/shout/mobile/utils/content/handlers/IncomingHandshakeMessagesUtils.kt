@@ -57,24 +57,21 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
     suspend fun handleHandshakeSMS(message: Message, phoneNumber: String, senderName: String) {
         loggingUtils.secureLog("Received incoming handshake SMS from $phoneNumber")
+        val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
+
         val bytes = Base64.decode(message.body, NO_WRAP)
         val category = HandshakeMessage.categorize(bytes) ?: throw Exception("Couldn't categorize handshake message")
 
-        deleteEncryptedSMSHandshakeMessage(message) // TODO: Enable gibberish cleanup
+//        deleteEncryptedSMSHandshakeMessage(message) // TODO: Enable gibberish cleanup
 
         var session: Session? = null
-        var sessionIdentifier: SessionIdentifier? = null
-
-        session = secureSessionsDb.getSecureSessionWithPhoneNumber(phoneNumber)
-        session?.localSessionIdentifier?.also {
-            sessionIdentifier = SessionIdentifier(it)
-        }
+        session = secureSessionsDb.getSecureSessionWithPhoneNumber(standardizedPhoneNumber)
 
         when (category) {
             HandshakeStep.INVITE -> {
                 val invitation = HandshakeInvitation.fromBytes(bytes) as HandshakeInvitation
                 // No session yet.
-                handleIncomingInvitation(invitation, phoneNumber, senderName)
+                handleIncomingInvitation(invitation, standardizedPhoneNumber, senderName)
             }
             HandshakeStep.ACCEPTANCE -> {
                 val acceptance = HandshakeAcceptance.fromBytes(bytes) as HandshakeAcceptance
@@ -100,10 +97,9 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
         try {
             loggingUtils.secureLog("Handling incoming invitation.")
-            val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
 
             // Check for pre-existing session
-            val session = secureSessionsDb.getSecureSessionWithPhoneNumber(standardizedPhoneNumber)
+            val session = secureSessionsDb.getSecureSessionWithPhoneNumber(phoneNumber)
             if (session != null) {
                 loggingUtils.secureLog("There was an old invitation already. Clearing it")
                 shoutSessionUtils.clearOldSession(session)  // Simpler logic than before. TODO: Check for issues with this
@@ -129,6 +125,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
     private suspend fun handleIncomingAcceptance(acceptance: HandshakeAcceptance, session: Session) {
         var copyOfPrivateKey: ByteArray? = null
         var secret: ByteArray? = null
+        var secretKey: ByteArray? = null
 
         try {
             require(session.id != null) { "Session ID was null"}
@@ -136,30 +133,52 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
             val copyOfPrivateKey = Curve25519PrivateKey(securePrefs.getLongtermLocalPrivateKey(session.id).bytes.copyOf())
 
             secret = keyAgreementUtils.reachECKeyAgreement(copyOfPrivateKey, acceptance.publicKey)
-            // TODO: Derive key!
+            secretKey = keyDerivationUtils.deriveKeyFromSecret(secret)
 
-            decryptAndStashIncomingEphemeralKey(acceptance.publicKey, acceptance.encryptedKey, session)
-            // TODO: Make sure Alice does this ^ during completion.
+            val decryptedKey = decryptEphemeralKey(acceptance.encryptedKey, secretKey)
+            securePrefs.putRemoteEphemeralKey(decryptedKey)
 
+            // TODO: Cleaner session update API
             val updatedSession = updateSessionWithAcceptance(session, acceptance.sessionIdentifier)
-            afterAcceptanceArrived(updatedSession)
+
+            afterAcceptanceArrived(updatedSession)  // TODO: Encrypt and send new ephemeral key.
+
+            TODO("Stash decrypted ephemeral key")
         }
         catch(e: Exception) {
-
+            throw e
         }
         finally {
             copyOfPrivateKey?.fill(0)
             secret?.fill(0)
+            // TODO: Clear secret key from storage that we don't need anymore!
         }
     }
 
     private suspend fun handleIncomingCompletion(completion: HandshakeCompletion, session: Session) {
-        require(session.id != null) { "Session ID was null" }
+        try {
+            require(session.id != null) { "Session ID was null" }
 
-        loggingUtils.secureLog("Incoming completion: $completion")
-        val copyOfPrivateKey = Curve25519PrivateKey(securePrefs.getLongtermLocalPrivateKey(session.id).bytes.copyOf())
-        decryptAndStashIncomingEphemeralKey( completion.encryptedKey, session)
-    }
+            loggingUtils.secureLog("Incoming completion: $completion")
+            val copyOfPrivateKey = Curve25519PrivateKey(securePrefs.getLongtermLocalPrivateKey(session.id).bytes.copyOf())
+
+            // TODO: Remember we already achieved a secret after receiving the invitation. We also already achieved a secret key
+            // that we used the first time around and it should be stored.
+
+            val secretKey = TODO("We should be able to retrieve our secret key ")
+            val decryptedKey = decryptEphemeralKey(completion.encryptedKey, secretKey)
+
+            TODO("Stash decrypted ephemeral key")
+
+            // TODO: Take the next step towards OOB
+
+        }
+        catch(e: Exception) {
+            throw e
+        }
+        finally {
+            // TODO: Clear secret key from storage that we don't need anymore!
+        }
 
     private suspend fun updateSessionWithAcceptance(session: Session, remoteSessionIdentifier: SessionIdentifier): Session {
         session.remoteUserHasAccepted = true
