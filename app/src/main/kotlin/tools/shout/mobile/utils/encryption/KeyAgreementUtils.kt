@@ -9,7 +9,6 @@ import org.operatorfoundation.madh.Curve25519PrivateKey
 import org.operatorfoundation.madh.Curve25519PublicKey
 import tools.shout.mobile.models.ShoutSessionId
 import org.operatorfoundation.madh.MADH
-import tools.shout.mobile.handshake.SecureKeystore
 
 // TODO: Consider Ristretto
 
@@ -25,7 +24,7 @@ class KeyAgreementUtils(val context: Context) {
         securePrefs.putEphemeralKeypair(MADH.generateKeypair(), sessionId)
     }
 
-    fun performECDH(privateKey: Curve25519PrivateKey, publicKey: Curve25519PublicKey): ByteArray
+    fun reachECKeyAgreement(privateKey: Curve25519PrivateKey, publicKey: Curve25519PublicKey): ByteArray
     {
         // BouncyCastle X25519 key agreement
         val privateKeyBytes = privateKey.bytes

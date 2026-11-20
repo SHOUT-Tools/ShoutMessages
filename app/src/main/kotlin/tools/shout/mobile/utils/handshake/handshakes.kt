@@ -76,24 +76,24 @@ class HandshakeInvitation(val sessionId: SessionIdentifier, val publicKey: Curve
 // TODO: Be thinking about where in the code we set up a secure ephemeral key
 // TODO: Can this all be DRY with each initiated with an array of codes and fields
 
-class HandshakeAcceptance(val sessionIdentifier: SessionIdentifier, val publicKey: Curve25519PublicKey, val encryptedEphemeralKey: ByteArray?): HandshakeMessage() {
+class HandshakeAcceptance(val sessionIdentifier: SessionIdentifier, val publicKey: Curve25519PublicKey, val encryptedKey: ByteArray?): HandshakeMessage() {
     override val code = HandshakeStep.ACCEPTANCE
 
     override fun toBytes(): ByteArray {
-        require(encryptedEphemeralKey != null) { "No ephemeral key found" }
+        require(encryptedKey != null) { "No ephemeral key found" }
         val sessionId = sessionIdentifier.bytes
 
         val buffer = ByteBuffer.allocate(
             LENGTH_HANDSHAKE_PREFIX +
             sessionId.size +
             publicKey.bytes.size +
-            encryptedEphemeralKey.size
+            encryptedKey.size
         )
         buffer
             .put(getHandshakePrefix(code))
             .put(sessionIdentifier.bytes)
             .put(publicKey.bytes)
-            .put(encryptedEphemeralKey)
+            .put(encryptedKey)
         return buffer.array()
     }
 
@@ -120,18 +120,18 @@ class HandshakeAcceptance(val sessionIdentifier: SessionIdentifier, val publicKe
 
 }
 
-class HandshakeCompletion(val encryptedEphemeralKey: ByteArray?): HandshakeMessage() {
+class HandshakeCompletion(val encryptedKey: ByteArray?): HandshakeMessage() {
     override val code = HandshakeStep.COMPLETION
 
     override fun toBytes(): ByteArray {
-        require(encryptedEphemeralKey != null) { "No ephemeral key found" }
+        require(encryptedKey != null) { "No ephemeral key found" }
         val buffer = ByteBuffer.allocate(
             LENGTH_HANDSHAKE_PREFIX +
-                encryptedEphemeralKey.size
+                encryptedKey.size
         )
         buffer
             .put(getHandshakePrefix(code))
-            .put(encryptedEphemeralKey)
+            .put(encryptedKey)
         return buffer.array()
     }
 

@@ -54,7 +54,7 @@ class SecureStorageUtils(val context: Context) {
 
     fun putSecret(bytes: ByteArray, sessionId: ShoutSessionId) {
         SecureKeystore.get(context, sessionId)?.let {
-            it.secret = bytes
+            it.secret = bytes.copyOf()
         }
     }
 
