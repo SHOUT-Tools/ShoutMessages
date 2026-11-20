@@ -118,6 +118,7 @@ import tools.shout.mobile.utils.encryption.KeyHelpers
 import tools.shout.mobile.utils.content.handlers.DataMessageUtils
 import tools.shout.mobile.utils.content.handlers.ErrorMessageUtils
 import tools.shout.mobile.utils.content.handlers.OutgoingHandshakeUtils
+import tools.shout.mobile.utils.encryption.KeyDerivationUtils
 import tools.shout.mobile.utils.events.EventUtils
 import tools.shout.mobile.utils.images.ImageUtils
 import tools.shout.mobile.utils.notifications.NotificationUtils
@@ -248,6 +249,9 @@ val Context.outgoingSmsQueueUtils
 
 val Context.keyAgreementUtils
     get() = KeyAgreementUtils(this)
+
+val Context.keyDerivationUtils
+    get() = KeyDerivationUtils(this)
 
 val Context.emojiUtils
     get() = EmojiUtils(this)

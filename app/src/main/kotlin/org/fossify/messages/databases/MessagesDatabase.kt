@@ -56,7 +56,6 @@ import tools.shout.mobile.utils.encryption.DataProtectionUtils
         ShoutSendingJob::class,
         Shout::class,
         Session::class,
-        Secret::class,
         SecureKeystore::class,
         ShoutLog::class,
         RatchetsStates::class,

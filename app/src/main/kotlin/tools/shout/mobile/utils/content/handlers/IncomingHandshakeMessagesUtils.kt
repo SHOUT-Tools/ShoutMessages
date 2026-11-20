@@ -9,6 +9,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.keyAgreementUtils
+import org.fossify.messages.extensions.keyDerivationUtils
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.phoneNumberUtils
@@ -36,6 +37,7 @@ enum class HandshakeStep(val byteValue: Byte) {
 }
 
 // TODO: More zeroization and cleanup
+// TODO: Instead of calculating the secret key when we send, calculate it ASAP and then clear it upon use.
 
 class IncomingHandshakeMessagesUtils(val context: Context) {
 
@@ -44,6 +46,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
     val phoneNumberUtils = context.phoneNumberUtils
     val shoutSessionUtils = context.shoutSessionUtils
     val keyAgreementUtils = context.keyAgreementUtils
+    val keyDerivationUtils = context.keyDerivationUtils
     val outgoingHandshakeUtils = context.outgoingHandshakeUtils
     val loggingUtils = context.loggingUtils
 
@@ -104,7 +107,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
                 loggingUtils.secureLog("There was an old invitation already. Clearing it")
                 shoutSessionUtils.clearOldSession(session)  // Simpler logic than before. TODO: Check for issues with this
             }
-            val newSessionId = shoutSessionUtils.establishWithContact(false, standardizedPhoneNumber, senderName)
+            val newSessionId = shoutSessionUtils.establishWithContact(false, phoneNumber, senderName)
             require(newSessionId != null) { "We tried to create a shout session with $phoneNumber but no session came back" }
 
             copyOfPrivateKey = securePrefs.getLongtermLocalPrivateKey(newSessionId).bytes.copyOf()
@@ -130,7 +133,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
         try {
             require(session.id != null) { "Session ID was null"}
             loggingUtils.secureLog("Incoming acceptance: $acceptance")
-            val copyOfPrivateKey = Curve25519PrivateKey(securePrefs.getLongtermLocalPrivateKey(session.id).bytes.copyOf())
+            copyOfPrivateKey = Curve25519PrivateKey(securePrefs.getLongtermLocalPrivateKey(session.id).bytes.copyOf())
 
             secret = keyAgreementUtils.reachECKeyAgreement(copyOfPrivateKey, acceptance.publicKey)
             secretKey = keyDerivationUtils.deriveKeyFromSecret(secret)
