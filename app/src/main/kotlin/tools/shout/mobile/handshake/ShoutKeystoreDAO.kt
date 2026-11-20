@@ -21,7 +21,7 @@ interface ShoutKeystoreDAO {
     fun insertOrUpdate(keystore: SecureKeystore)
 
     @Query("Select id, longtermPublicKey, remotePublicKey, sessionId, address from SecureKeystore where sessionId = :sessionId")
-    fun fetchWithoutPrivateKey(sessionId: Long): SecureKeystore?
+    fun fetchWhileLeavingOutPrivateKey(sessionId: Long): SecureKeystore?
 
     @Query("Select id, longtermPublicKey, remotePublicKey, sessionId, address from SecureKeystore where address = :address")
     fun fetchEverythingExceptPrivateKey(address: String): SecureKeystore?

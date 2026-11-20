@@ -36,7 +36,7 @@ val LENGTH_ENCRYPTED_KEY = 32 // TODO: Right?
 
 // TODO: The incoming handshake util checks for identifier byte, categorizes handshake, throws error if invalid
 
-class HandshakeInvitation(val sessionId: SessionIdentifier, val longtermPublicKey: Curve25519PublicKey): HandshakeMessage() {
+class HandshakeInvitation(val sessionId: SessionIdentifier, val publicKey: Curve25519PublicKey): HandshakeMessage() {
     override val code = HandshakeStep.INVITE
 
     override fun toBytes(): ByteArray {
@@ -45,11 +45,11 @@ class HandshakeInvitation(val sessionId: SessionIdentifier, val longtermPublicKe
         val buffer = ByteBuffer.allocate(
             LENGTH_HANDSHAKE_PREFIX +
             sessionId.bytes.size +
-            longtermPublicKey.bytes.size
+            publicKey.bytes.size
         )
         buffer.put(getHandshakePrefix(code))
             .put(sessionId.bytes)
-            .put(longtermPublicKey.bytes)
+            .put(publicKey.bytes)
         return buffer.array()
 
     }

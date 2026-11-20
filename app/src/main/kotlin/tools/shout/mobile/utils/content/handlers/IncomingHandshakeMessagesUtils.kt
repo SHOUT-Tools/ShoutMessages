@@ -22,7 +22,6 @@ import tools.shout.mobile.models.Session
 import org.operatorfoundation.madh.Curve25519PublicKey
 import org.operatorfoundation.madh.SessionIdentifier
 import tools.shout.mobile.handshake.OOBVerificationCode
-import tools.shout.mobile.utils.encryption.EncryptableCurve25519PrivateKey
 import tools.shout.mobile.utils.handshake.HANDSHAKE_DECLARATION_BYTE
 import tools.shout.mobile.utils.handshake.HandshakeAcceptance
 import tools.shout.mobile.utils.handshake.HandshakeCompletion
@@ -94,38 +93,58 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
     ***********************************************************************************/
 
     private suspend fun handleIncomingInvitation(invitation: HandshakeInvitation, phoneNumber: String, senderName: String) {
+        var copyOfPrivateKey: ByteArray? = null
 
-        loggingUtils.secureLog("Handling incoming invitation.")
-        val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
-        val existingSession = secureSessionsDb.getSecureSessionWithPhoneNumber(standardizedPhoneNumber)
-        if (existingSession != null) {
-            loggingUtils.secureLog("There was an old invitation already.")
-            shoutSessionUtils.clearOldSessionAndBeginNewOne(false, existingSession)
-        }
-        val newSessionId = shoutSessionUtils.establishWithContact(false, standardizedPhoneNumber, senderName)
-        require(newSessionId != null) { "We tried to create a shout session with $phoneNumber but no session came back" }
+        try {
+            loggingUtils.secureLog("Handling incoming invitation.")
+            val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
+
+            // Check for pre-existing session
+            var session = secureSessionsDb.getSecureSessionWithPhoneNumber(standardizedPhoneNumber)
+            if (session != null) {
+                loggingUtils.secureLog("There was an old invitation already. Clearing it")
+                shoutSessionUtils.clearOldSession(session)  // Simpler logic than before. TODO: Check for issues with this
+            }
+            val newSessionId = shoutSessionUtils.establishWithContact(false, standardizedPhoneNumber, senderName)
+            require(newSessionId != null) { "We tried to create a shout session with $phoneNumber but no session came back" }
+
+            copyOfPrivateKey = securePrefs.getLongtermLocalPrivateKey(newSessionId).bytes.copyOf()
+            reachSecretAgreement(invitation.publicKey, Curve25519PrivateKey(copyOfPrivateKey), newSessionId)
+
 //        notifyUserOfInvitation(message, phoneNumber, newSessionId, name) // with notification action for entering handshake activity
+        } catch (e: Exception) {
 
+        }
+        finally {
+            copyOfPrivateKey.fill(0)
+        }
     }
 
     /**
      * Handle the event in which a public key comes in, along with session identifier.
      */
     private suspend fun handleIncomingAcceptance(acceptance: HandshakeAcceptance, session: Session) {
+        require(session.id != null) { "Session ID was null"}
+
         loggingUtils.secureLog("Incoming acceptance: $acceptance")
-        val privateKey = securePrefs.getLongtermLocalPrivateKey()
-        reachSecretAgreement(acceptance.publicKey, privateKey, session)
+        val copyOfPrivateKey = Curve25519PrivateKey(securePrefs.getLongtermLocalPrivateKey(session.id).bytes.copyOf())
+        reachSecretAgreement(acceptance.publicKey, copyOfPrivateKey, session)
         decryptAndStashIncomingEphemeralKey(acceptance.publicKey, acceptance.encryptedEphemeralKey, session)
 
         // TODO: Cleaner format for session updates.
 
         val updatedSession = updateSessionWithAcceptance(session, acceptance.sessionIdentifier)
-
         afterAcceptanceArrived(updatedSession)
     }
 
     private suspend fun handleIncomingCompletion(completion: HandshakeCompletion, session: Session) {
-        TODO("Implement completion...vaguely based on the above")
+        require(session.id != null) { "Session ID was null" }
+
+        loggingUtils.secureLog("Incoming completion: $completion")
+        val copyOfPrivateKey = Curve25519PrivateKey(securePrefs.getLongtermLocalPrivateKey(session.id).bytes.copyOf())
+        reachSecretAgreement(completion.publicKey, copyOfPrivateKey, session)
+        decryptAndStashIncomingEphemeralKey(acceptance.publicKey, acceptance.encryptedEphemeralKey, session)
+
     }
 
     private suspend fun updateSessionWithAcceptance(session: Session, remoteSessionIdentifier: SessionIdentifier): Session {
@@ -162,11 +181,8 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
     // Begin: Bookkeeping of keys
 
-    private fun reachSecretAgreement(remotePublicKey: Curve25519PublicKey, privateKey: EncryptableCurve25519PrivateKey, session: Session) {
-        val sessionId = session.id
-        require(sessionId != null) { "Missing session ID while trying to stash remote key"}
-
-        val secret = keyAgreementUtils.performECDH(Curve25519PrivateKey(privateKey.bytes()), remotePublicKey)
+    private fun reachSecretAgreement(remotePublicKey: Curve25519PublicKey, privateKey: Curve25519PrivateKey, sessionId: Long) {
+        val secret = keyAgreementUtils.performECDH(Curve25519PrivateKey(privateKey.bytes), remotePublicKey)
         securePrefs.putSecret(secret, sessionId)
     }
 

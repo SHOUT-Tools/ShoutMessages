@@ -40,6 +40,12 @@ class SecureStorageUtils(val context: Context) {
         } ?: throw Exception("Cannot find keystore for session id: $sessionId")
     }
 
+    fun getLongtermLocalPrivateKey(sessionId: ShoutSessionId): Curve25519PrivateKey {
+        return SecureKeystore.get(context, sessionId)?.run {
+            Curve25519PrivateKey(this.longtermPrivateKey!!.bytes())
+        } ?: throw Exception("Cannot retrieve private key for session id: $sessionId")
+    }
+
     fun getEphemeralLocalPublicKey(sessionId: ShoutSessionId): Curve25519PublicKey {
         return SecureKeystore.get(context, sessionId)?.run {
             Curve25519PublicKey(this.longtermPublicKey!!)

@@ -6,9 +6,6 @@ import androidx.room.PrimaryKey
 import org.fossify.messages.databases.MessagesDatabase
 import tools.shout.mobile.models.ShoutSessionId
 import tools.shout.mobile.utils.encryption.EncryptableCurve25519PrivateKey
-import org.operatorfoundation.madh.Curve25519KeyPair
-import org.operatorfoundation.madh.Curve25519PrivateKey
-import org.operatorfoundation.madh.Curve25519PublicKey
 
 
 @Entity
@@ -34,5 +31,14 @@ class SecureKeystore(
             .insertOrUpdate(this)
     }
 
-
+    companion object {
+        fun get(context: Context, sessionId: ShoutSessionId): SecureKeystore? {
+            return MessagesDatabase.getInstance(context).ShoutKeystoreDAO()
+                .fetchWhileLeavingOutPrivateKey(sessionId)
+        }
+        fun get(context: Context, address: String): SecureKeystore? {
+            return MessagesDatabase.getInstance(context).ShoutKeystoreDAO()
+                .fetchEverythingExceptPrivateKey(address)
+        }
+    }
 }

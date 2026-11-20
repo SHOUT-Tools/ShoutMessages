@@ -10,7 +10,6 @@ import org.operatorfoundation.madh.Curve25519PublicKey
 import tools.shout.mobile.models.ShoutSessionId
 import org.operatorfoundation.madh.MADH
 import tools.shout.mobile.handshake.SecureKeystore
-import java.security.Security
 
 // TODO: Consider Ristretto
 
@@ -50,15 +49,6 @@ class KeyAgreementUtils(val context: Context) {
             throw SecurityException("Bad RFC7748 key agreement. Redo handshake.")
         }
         return sharedSecret
-    }
-
-    fun get(context: Context, sessionId: ShoutSessionId): SecureKeystore? {
-        return MessagesDatabase.getInstance(context).ShoutKeystoreDAO()
-            .fetchWithoutPrivateKey(sessionId)
-    }
-    fun get(context: Context, address: String): SecureKeystore? {
-        return MessagesDatabase.getInstance(context).ShoutKeystoreDAO()
-            .fetchEverythingExceptPrivateKey(address)
     }
 
     class ClosableCurve25519KeyPair(private val data: Curve25519KeyPair) : AutoCloseable {
