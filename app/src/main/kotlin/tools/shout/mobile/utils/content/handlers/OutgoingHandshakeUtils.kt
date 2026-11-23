@@ -14,6 +14,7 @@ import tools.shout.mobile.services.content.handlers.HandshakeStep
 import tools.shout.mobile.utils.handshake.HandshakeAcceptance
 import tools.shout.mobile.utils.handshake.HandshakeCompletion
 import tools.shout.mobile.utils.handshake.HandshakeInvitation
+import javax.crypto.spec.SecretKeySpec
 
 // TODO: Add some zeroizing and stuff
 
@@ -125,7 +126,8 @@ class OutgoingHandshakeUtils(val context: Context) {
     }
 
     private fun encryptEphemeralKey(plainbytes: Curve25519PublicKey, key: ByteArray): ByteArray {
-       encryptionUtils.encryptEphemeralKey(plainbytes, key)
+        val aesKey = SecretKeySpec(key, "AES")
+       encryptionUtils.encryptEphemeralKey(plainbytes, aesKey)
     }
 
 }
