@@ -44,6 +44,7 @@ fun ByteArray.toOperatorCiphertext() : Pair<Curve25519PublicKey, Ciphertext> {
 
 fun RatchetState.serialize(): Ratchets.CloseableOperatorState {
     return Ratchets.CloseableOperatorState(
+        sessionIdentifier = this.sessionId.bytes,
         rootKey = this.rootKey.bytes,
         messageNumber = this.messageNumber,
         chainKey = this.chainKey?.bytes,

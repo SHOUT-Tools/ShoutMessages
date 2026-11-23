@@ -129,7 +129,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
     }
 
     private suspend fun handleIncomingAcceptance(acceptance: HandshakeAcceptance, session: Session) {
-        var copyOfPrivateKey: ByteArray? = null
+        var copyOfPrivateKey: Curve25519PrivateKey? = null
         var secret: ByteArray? = null
         var secretKey: ByteArray? = null
 
@@ -141,17 +141,19 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
             secret = keyAgreementUtils.reachSecretAgreement(copyOfPrivateKey, acceptance.publicKey)
             secretKey = keyDerivationUtils.deriveFromSecret(secret)
 
-            val decryptedKey = decryptEphemeralKey(acceptance.encryptedKey, secretKey)
-            securePrefs.putRemoteEphemeralKey(decryptedKey)
+            require(acceptance.encryptedKey != null) { "Could not find an encrypted ephemeral key in the acceptance that came in"}
 
+            val decryptedKey = decryptEphemeralKey(acceptance.encryptedKey, secretKey)
+            securePrefs.putRemoteEphemeralKey(decryptedKey, session.id)
             val updatedSession = updateSessionWithAcceptance(session, acceptance.sessionIdentifier)
             afterAcceptanceArrived(updatedSession)  // TODO: Encrypt and send new ephemeral key.
         } catch (e: Exception) {
             throw e
         } finally {
-            copyOfPrivateKey?.fill(0)
+            copyOfPrivateKey?.bytes?.fill(0)
             secret?.fill(0)
             securePrefs.clearSecretHandshakeKey()
+            // TODO: And how long do we need to hang on to the longterm keys before clearing?
         }
     }
 
@@ -165,12 +167,15 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
             loggingUtils.secureLog("Incoming completion: $completion")
             copyOfPrivateKey = Curve25519PrivateKey(securePrefs.getLongtermLocalPrivateKey(session.id).bytes.copyOf())
 
+            require(completion.encryptedKey != null) { "Couldn't find an encrypted remote ephemeral key in the completion that came in."}
+
             val secretKey = securePrefs.getSecretHandshakeKey(session.id)
             val decryptedKey = decryptEphemeralKey(completion.encryptedKey, secretKey)
-            securePrefs.putRemoteEphemeralKey(decryptedKey)
+            securePrefs.putRemoteEphemeralKey(decryptedKey, session.id)
         } catch (e: Exception) {
             throw e
         } finally {
+            copyOfPrivateKey?.bytes?.fill(0)
             secretKey?.fill(0)
             securePrefs.clearSecretHandshakeKey()
         }
@@ -285,5 +290,10 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
             shoutSessionUtils.clearOldSession(session)  // Simpler logic than before. TODO: Check for issues with this
         }
     }
+
+    private fun decryptEphemeralKey(encrypted: ByteArray, handshakeKey: ByteArray): ByteArray {
+        TODO("Perform password-based decryption")
+    }
+
 }
 

@@ -33,7 +33,6 @@ import tools.shout.mobile.services.content.handlers.IncomingHandshakeMessagesUti
 import tools.shout.mobile.services.content.handlers.HandshakeStep
 import tools.shout.mobile.services.session.ShoutSessionUtils
 import tools.shout.mobile.utils.content.handlers.OutgoingHandshakeUtils
-import tools.shout.mobile.utils.content.handlers.ShoutHandshakeAction
 import kotlin.math.ceil
 
 

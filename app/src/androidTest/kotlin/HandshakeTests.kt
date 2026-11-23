@@ -1,6 +1,5 @@
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import junit.framework.TestCase.assertEquals
-import org.fossify.messages.extensions.securePrefs
 import org.junit.Assert.assertArrayEquals
 import org.junit.Test
 import org.operatorfoundation.madh.MADH

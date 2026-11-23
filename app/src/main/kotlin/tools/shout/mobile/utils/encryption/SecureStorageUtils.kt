@@ -76,6 +76,18 @@ class SecureStorageUtils(val context: Context) {
         } ?: throw Exception("Cannot find keystore for session id: $sessionId")
     }
 
+    fun putRemoteEphemeralKey(bytes: ByteArray, sessionId: ShoutSessionId) {
+        SecureKeystore.get(context, sessionId)?.let {
+            it.remoteEphemeralPublicKey = bytes
+        }
+    }
+
+    fun getRemoteEphemeralKey(sessionId: ShoutSessionId): ByteArray {
+        return SecureKeystore.get(context, sessionId)?.run {
+            this.remoteEphemeralPublicKey
+        } ?: throw Exception("Couldn't find remote ephemeral key for session id: $sessionId")
+    }
+
 
 
 }

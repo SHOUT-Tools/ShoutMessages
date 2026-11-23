@@ -18,8 +18,10 @@ class SecureKeystore(
     var longtermPrivateKey: EncryptableCurve25519PrivateKey? = null,
     var ephemeralPublicKey: ByteArray? = null,    // TODO: Store encrypted? Let's try no
     var ephemeralPrivateKey: EncryptableCurve25519PrivateKey? = null,
+    var remoteEphemeralPublicKey: ByteArray? = null,
     var sharedSecret: ByteArray? = null,
     var secretHandshakeKey: ByteArray? = null
+
 ) {
 
     fun update(context: Context) {
