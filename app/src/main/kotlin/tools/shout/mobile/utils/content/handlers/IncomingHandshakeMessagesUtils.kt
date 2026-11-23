@@ -39,6 +39,7 @@ enum class HandshakeStep(val byteValue: Byte) {
 // TODO: More zeroization and cleanup
 // TODO: Instead of calculating the secret key when we send, calculate it ASAP and then clear it upon use.
 
+
 class IncomingHandshakeMessagesUtils(val context: Context) {
 
     val secureSessionsDb = context.sessionsDb
@@ -76,11 +77,13 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
                 // No session yet.
                 handleIncomingInvitation(invitation, standardizedPhoneNumber, senderName)
             }
+
             HandshakeStep.ACCEPTANCE -> {
                 val acceptance = HandshakeAcceptance.fromBytes(bytes) as HandshakeAcceptance
                 require(session != null) { "No session found for processing acceptance" }
                 handleIncomingAcceptance(acceptance, session)
             }
+
             HandshakeStep.COMPLETION -> {
                 val completion = HandshakeCompletion.fromBytes(bytes) as HandshakeCompletion
                 require(session != null) { "No session found for processing completion" }
@@ -92,96 +95,86 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
     /**********************************************************************************
     // Begin: Handlers for different kinds of handshake strings that have just come in
-    ***********************************************************************************/
+     ***********************************************************************************/
 
     private suspend fun handleIncomingInvitation(invitation: HandshakeInvitation, phoneNumber: String, senderName: String) {
         var copyOfPrivateKey: ByteArray? = null
         var secret: ByteArray? = null
+        var secretKey: ByteArray? = null
 
         try {
             loggingUtils.secureLog("Handling incoming invitation.")
 
             // Check for pre-existing session
             val session = secureSessionsDb.getSecureSessionWithPhoneNumber(phoneNumber)
-            if (session != null) {
-                loggingUtils.secureLog("There was an old invitation already. Clearing it")
-                shoutSessionUtils.clearOldSession(session)  // Simpler logic than before. TODO: Check for issues with this
-            }
-            val newSessionId = shoutSessionUtils.establishWithContact(false, phoneNumber, senderName)
-            require(newSessionId != null) { "We tried to create a shout session with $phoneNumber but no session came back" }
+            resetSessionIfExistsAlready(session)
 
-            copyOfPrivateKey = securePrefs.getLongtermLocalPrivateKey(newSessionId).bytes.copyOf()
-            secret = keyAgreementUtils.reachECKeyAgreement(Curve25519PrivateKey(copyOfPrivateKey), invitation.publicKey)
-            securePrefs.putSecret(secret, newSessionId)
+            val sessionId = shoutSessionUtils.establishWithContact(false, phoneNumber, senderName)
+            require(sessionId != null) { "We tried to create a shout session with $phoneNumber but no session came back" }
+
+            copyOfPrivateKey = securePrefs.getLongtermLocalPrivateKey(sessionId).bytes.copyOf()
+            secret = keyAgreementUtils.reachSecretAgreement(Curve25519PrivateKey(copyOfPrivateKey), invitation.publicKey)
+            securePrefs.putSecret(secret, sessionId)
+            // We keep the secret available for later OOB step.
+
+            secretKey = keyDerivationUtils.deriveFromSecret(secret)
+            securePrefs.putSecretHandshakeKey(secretKey, sessionId)
         } catch (e: Exception) {
             throw e
-        }
-        finally {
+        } finally {
             copyOfPrivateKey?.fill(0)
             secret?.fill(0)
+            secretKey?.fill(0)
         }
     }
 
-    /**
-     * Handle the event in which a public key comes in, along with session identifier.
-     */
     private suspend fun handleIncomingAcceptance(acceptance: HandshakeAcceptance, session: Session) {
         var copyOfPrivateKey: ByteArray? = null
         var secret: ByteArray? = null
         var secretKey: ByteArray? = null
 
         try {
-            require(session.id != null) { "Session ID was null"}
+            require(session.id != null) { "Session ID was null" }
             loggingUtils.secureLog("Incoming acceptance: $acceptance")
             copyOfPrivateKey = Curve25519PrivateKey(securePrefs.getLongtermLocalPrivateKey(session.id).bytes.copyOf())
 
-            secret = keyAgreementUtils.reachECKeyAgreement(copyOfPrivateKey, acceptance.publicKey)
-            secretKey = keyDerivationUtils.deriveKeyFromSecret(secret)
+            secret = keyAgreementUtils.reachSecretAgreement(copyOfPrivateKey, acceptance.publicKey)
+            secretKey = keyDerivationUtils.deriveFromSecret(secret)
 
             val decryptedKey = decryptEphemeralKey(acceptance.encryptedKey, secretKey)
             securePrefs.putRemoteEphemeralKey(decryptedKey)
 
-            // TODO: Cleaner session update API
             val updatedSession = updateSessionWithAcceptance(session, acceptance.sessionIdentifier)
-
             afterAcceptanceArrived(updatedSession)  // TODO: Encrypt and send new ephemeral key.
-
-            TODO("Stash decrypted ephemeral key")
-        }
-        catch(e: Exception) {
+        } catch (e: Exception) {
             throw e
-        }
-        finally {
+        } finally {
             copyOfPrivateKey?.fill(0)
             secret?.fill(0)
-            // TODO: Clear secret key from storage that we don't need anymore!
+            securePrefs.clearSecretHandshakeKey()
         }
     }
 
     private suspend fun handleIncomingCompletion(completion: HandshakeCompletion, session: Session) {
+        var copyOfPrivateKey: Curve25519PrivateKey? = null
+        var secretKey: ByteArray? = null
+
         try {
             require(session.id != null) { "Session ID was null" }
 
             loggingUtils.secureLog("Incoming completion: $completion")
-            val copyOfPrivateKey = Curve25519PrivateKey(securePrefs.getLongtermLocalPrivateKey(session.id).bytes.copyOf())
+            copyOfPrivateKey = Curve25519PrivateKey(securePrefs.getLongtermLocalPrivateKey(session.id).bytes.copyOf())
 
-            // TODO: Remember we already achieved a secret after receiving the invitation. We also already achieved a secret key
-            // that we used the first time around and it should be stored.
-
-            val secretKey = TODO("We should be able to retrieve our secret key ")
+            val secretKey = securePrefs.getSecretHandshakeKey(session.id)
             val decryptedKey = decryptEphemeralKey(completion.encryptedKey, secretKey)
-
-            TODO("Stash decrypted ephemeral key")
-
-            // TODO: Take the next step towards OOB
-
-        }
-        catch(e: Exception) {
+            securePrefs.putRemoteEphemeralKey(decryptedKey)
+        } catch (e: Exception) {
             throw e
+        } finally {
+            secretKey?.fill(0)
+            securePrefs.clearSecretHandshakeKey()
         }
-        finally {
-            // TODO: Clear secret key from storage that we don't need anymore!
-        }
+    }
 
     private suspend fun updateSessionWithAcceptance(session: Session, remoteSessionIdentifier: SessionIdentifier): Session {
         session.remoteUserHasAccepted = true
@@ -229,18 +222,26 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
     // Begin verification code
 
     suspend fun getVerificationCode(session: Session, isInviter: Boolean): OOBVerificationCode {
-        require(session.id != null) { "We need a session ID to work with"}
+        require(session.id != null) { "We need a session ID to work with" }
         val localPublicKey = securePrefs.getLongtermLocalPublicKey(session.id)
         val remotePublicKey = securePrefs.getLongtermLocalPublicKey(session.id)
 
         val localSessionNonce = session.localSessionIdentifier
         val remoteSessionNonce = session.remoteSessionIdentifier
 
-        val aliceSessionId = if (isInviter) { localSessionNonce } else { remoteSessionNonce }
-        val bobSessionId = if (isInviter) { remoteSessionNonce } else { localSessionNonce }
+        val aliceSessionId = if (isInviter) {
+            localSessionNonce
+        } else {
+            remoteSessionNonce
+        }
+        val bobSessionId = if (isInviter) {
+            remoteSessionNonce
+        } else {
+            localSessionNonce
+        }
 
-        require(aliceSessionId != null) { "Alice's session nonce could not be found for OOB calculation"}
-        require(bobSessionId != null) { "Bob's session nonce could not be found for OOB calculation"}
+        require(aliceSessionId != null) { "Alice's session nonce could not be found for OOB calculation" }
+        require(bobSessionId != null) { "Bob's session nonce could not be found for OOB calculation" }
 
         val oobCalculation = OOBImpl.getOobCalculation(
             context = context,
@@ -253,8 +254,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
         if (shouldUseEmojis) {
             return OOBImpl.getVerificationCodeAsEmoji(oobCalculation, context)
-        }
-        else {
+        } else {
             return OOBImpl.getVerificationCodeAsDecimals(oobCalculation, context)
         }
     }
@@ -266,19 +266,24 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
                 return false
             }
             val potentialHandshakeCategoryByte = potentialIdentifierBytes.get(1)
-            val correctlyHasHandshakeCategoryByte = potentialHandshakeCategoryByte == HandshakeStep.INVITE.byteValue || potentialHandshakeCategoryByte == HandshakeStep.ACCEPTANCE.byteValue || potentialHandshakeCategoryByte == HandshakeStep.COMPLETION.byteValue
+            val correctlyHasHandshakeCategoryByte =
+                potentialHandshakeCategoryByte == HandshakeStep.INVITE.byteValue || potentialHandshakeCategoryByte == HandshakeStep.ACCEPTANCE.byteValue || potentialHandshakeCategoryByte == HandshakeStep.COMPLETION.byteValue
             return correctlyHasHandshakeCategoryByte
-        }
-        catch(e: Exception) {
+        } catch (e: Exception) {
             return false
         }
     }
 
-    suspend fun deleteEncryptedSMSHandshakeMessage(message: Message) {
-//        context.deleteMessage(message.id, false)
-    }
 
     private fun updateSession(updated: Session) {
         secureSessionsDb.update(updated)
     }
+
+    private suspend fun resetSessionIfExistsAlready(session: Session?) {
+        if (session != null) {
+            loggingUtils.secureLog("There was an old invitation already. Clearing it")
+            shoutSessionUtils.clearOldSession(session)  // Simpler logic than before. TODO: Check for issues with this
+        }
+    }
 }
+

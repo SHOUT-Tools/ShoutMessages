@@ -4,16 +4,12 @@ import android.content.Context
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 
-// TODO: Salt?
-
 class KeyDerivationUtils(context: Context) {
-
-    val SALT = "Shout-v1-Salt-SharedKey".toByteArray(Charsets.UTF_8)
+    val salt = "Shout-v1-Salt-SharedKey".toByteArray(Charsets.UTF_8)
     val info = "SHOUT-HANDSHAKE".toByteArray(Charsets.UTF_8)
 
-    fun deriveKeyFromSecret(secret: ByteArray): ByteArray? {
-        val secureKeyMaterial = fromSharedKeyMaterial(secret)
-        // TODO: Make an AES key from it and return it. Right?
+    fun deriveFromSecret(secret: ByteArray, keySize: Int = 256): ByteArray {
+        return fromSharedKeyMaterial(secret)
     }
 
     private fun fromSharedKeyMaterial(sharedSecret: ByteArray): ByteArray {
@@ -21,7 +17,7 @@ class KeyDerivationUtils(context: Context) {
         var prk: ByteArray? = null
 
         try {
-            prk = HMAC.perform(SALT, sharedSecret)
+            prk = HMAC.perform(salt, sharedSecret)
             newOutput = HMAC.perform(prk, info + byteArrayOf(0x01))
             return newOutput?.copyOf() ?: throw Exception("Something went wrong")
         } catch (e: Exception) {
@@ -32,9 +28,6 @@ class KeyDerivationUtils(context: Context) {
         }
     }
 
-    private fun getInfo(): ByteArray {
-        TODO("SHOUT-HANDSHAKE whatever to bytes")
-    }
 }
 
 object HMAC {

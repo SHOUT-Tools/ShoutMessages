@@ -24,7 +24,7 @@ class KeyAgreementUtils(val context: Context) {
         securePrefs.putEphemeralKeypair(MADH.generateKeypair(), sessionId)
     }
 
-    fun reachECKeyAgreement(privateKey: Curve25519PrivateKey, publicKey: Curve25519PublicKey): ByteArray
+    fun reachSecretAgreement(privateKey: Curve25519PrivateKey, publicKey: Curve25519PublicKey): ByteArray
     {
         // BouncyCastle X25519 key agreement
         val privateKeyBytes = privateKey.bytes

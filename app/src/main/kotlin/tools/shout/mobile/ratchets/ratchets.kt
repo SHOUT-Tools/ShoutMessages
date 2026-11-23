@@ -23,9 +23,6 @@ import org.operatorfoundation.ratchet.RootKey
 import org.operatorfoundation.ratchet.SharedKey
 import java.io.ByteArrayOutputStream
 
-// Prepare outgoing data for AES-GCM output.
-
-// TODO: Add message counter.
 
 fun Ciphertext.serialize() : ByteArray {
     // ciphertext = nonce (12 bytes), encrypted(variable), tag(16 bytes)
@@ -47,9 +44,6 @@ fun ByteArray.toOperatorCiphertext() : Pair<Curve25519PublicKey, Ciphertext> {
 
 fun RatchetState.serialize(): Ratchets.CloseableOperatorState {
     return Ratchets.CloseableOperatorState(
-        localLongtermPublicKey = this.localLongtermKeypair.publicKey.bytes,
-        localLongtermPrivateKey = this.localLongtermKeypair.privateKey.bytes,
-        remoteLongtermPublicKey = this.remoteLongtermPublicKey.bytes,
         rootKey = this.rootKey.bytes,
         messageNumber = this.messageNumber,
         chainKey = this.chainKey?.bytes,
@@ -62,9 +56,6 @@ fun RatchetState.serialize(): Ratchets.CloseableOperatorState {
 }
 
 fun RatchetState.close() {
-    this.localLongtermKeypair.publicKey.bytes.fill(0)
-    this.localLongtermKeypair.privateKey.bytes.fill(0)
-    this.remoteLongtermPublicKey.bytes.fill(0)
     this.rootKey.bytes.fill(0)
     this.chainKey?.bytes?.fill(0)
     this.sharedKey?.bytes?.fill(0)
@@ -98,10 +89,6 @@ class Ratchets(
         private var isClosed = false
         override fun close() {
             if(isClosed) return
-            data.localLongtermKeypair.privateKey.bytes.fill(0)
-            data.localLongtermKeypair.publicKey.bytes.fill(0)
-
-            data.remoteLongtermPublicKey.bytes.fill(0)
             data.rootKey.bytes.fill(0)
             data.chainKey?.bytes?.fill(0)
             data.sharedKey?.bytes?.fill(0)
@@ -116,25 +103,20 @@ class Ratchets(
 
     @Serializable
     data class CloseableOperatorState(
-        val localLongtermPublicKey: ByteArray,
-        val localLongtermPrivateKey: ByteArray,
-        val remoteLongtermPublicKey: ByteArray,
-        val rootKey: ByteArray,
-        val messageNumber: Int,
-        val chainKey: ByteArray?,
-        val sharedKey: ByteArray?,
-        val messageKey: ByteArray?,
-        val localEphemeralPublicKey: ByteArray?,
-        val localEphemeralPrivateKey: ByteArray?,
-        val remoteEphemeralPublicKey : ByteArray?
+        val sessionIdentifier: ByteArray,
+        val rootKey: RootKey,
+        val messageNumber: Int = 0,
+        val chainKey: ChainKey?,
+        val sharedKey: SharedKey?,
+        val messageKey: MessageKey?
+        val localEphemeralKeypair: EphemeralKeypair,
+        val remoteEphemeralPublicKey: EphemeralPublicKey,
+        val skippedKeys: Map<Int, ByteArray>? = null,
+        val counterIn: Int = 0,
+        val counterOut: Int = 0
     ): AutoCloseable {
         fun deserialize(): ClosableRatchetState {
             val state = RatchetState(
-                localLongtermKeypair = Curve25519KeyPair(
-                    Curve25519PublicKey(localLongtermPublicKey),
-                    Curve25519PrivateKey(localLongtermPrivateKey)
-                ),
-                remoteLongtermPublicKey = Curve25519PublicKey(remoteLongtermPublicKey),
                 rootKey = RootKey(rootKey),
                 messageNumber = messageNumber,
                 chainKey = if(chainKey != null) ChainKey(chainKey) else null,
@@ -154,9 +136,6 @@ class Ratchets(
         private var isClosed = false
         override fun close() {
             if(isClosed) return
-            localLongtermPublicKey.fill(0)
-            localLongtermPrivateKey.fill(0)
-            remoteLongtermPublicKey.fill(0)
             rootKey.fill(0)
             chainKey?.fill(0)
             sharedKey?.fill(0)
@@ -198,17 +177,15 @@ class Ratchets(
         try {
             loggingUtils.secureLog("Setting up fresh ratchet state")
             val state = Ratchet.newRatchetState(
-                Curve25519KeyPair(
-                    publicKey = Curve25519PublicKey(entity.longtermPublicKey!!.copyOf()),
-                    privateKey = Curve25519PrivateKey(entity.longtermPrivateKey!!.bytes().copyOf())
-                ),
-                Curve25519PublicKey(entity.remotePublicKey!!.copyOf())
+            // TODO: Is this where we stick in the local and remote ephemerals? Check other module
+
+                // TODO: Pass in ephemerals and bare minimum of whatever is needed here
             )
             return ClosableRatchetState(state)
         } finally {
-            entity.longtermPrivateKey?.fill(0)
-            entity.longtermPublicKey?.fill(0)
-            entity.remotePublicKey?.fill(0)
+            entity.ephemeralPublicKey?.fill(0)
+            entity.ephemeralPrivateKey?.fill(0)
+            entity.remoteEphemeralPublicKey?.fill(0)
         }
     }
 

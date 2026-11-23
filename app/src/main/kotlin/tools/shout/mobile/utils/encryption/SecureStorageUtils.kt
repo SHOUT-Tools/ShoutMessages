@@ -54,14 +54,28 @@ class SecureStorageUtils(val context: Context) {
 
     fun putSecret(bytes: ByteArray, sessionId: ShoutSessionId) {
         SecureKeystore.get(context, sessionId)?.let {
-            it.secret = bytes.copyOf()
+            it.sharedSecret = bytes.copyOf()
         }
     }
 
     fun getSecret(sessionId: ShoutSessionId): ByteArray {
         return SecureKeystore.get(context, sessionId)?.run {
-            this.secret
+            this.sharedSecret
         } ?: throw Exception("Cannot find keystore for session id: $sessionId")
     }
+
+    fun putSecretHandshakeKey(bytes: ByteArray, sessionId: ShoutSessionId) {
+        SecureKeystore.get(context, sessionId)?.let {
+            it.secretHandshakeKey = bytes.copyOf()
+        }
+    }
+
+    fun getSecretHandshakeKey(sessionId: ShoutSessionId): ByteArray {
+        return SecureKeystore.get(context, sessionId)?.run {
+            this.secretHandshakeKey
+        } ?: throw Exception("Cannot find keystore for session id: $sessionId")
+    }
+
+
 
 }
