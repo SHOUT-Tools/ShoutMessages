@@ -63,12 +63,13 @@ class OutgoingHandshakeUtils(val context: Context) {
         var handshakeKey: ByteArray? = null
 
         try {
+            require(session.id != null) { "Session ID was null "}
+
             val sessionIdentifier = getSessionIdentifier(session)
-            val longtermPublicKey = getLongtermPublicKey(session)
+            val longtermPublicKey = securePrefs.getLongtermLocalPublicKey(session.id)
 
             if (step != HandshakeStep.INVITE) {
                 // In the invite, we haven't set up a shared handshake key yet so we wait until the next step
-                require(session.id != null) { "Session ID was null "}
                 localEphemeralPublicKey = securePrefs.getEphemeralLocalPublicKey(session.id)
                 handshakeKey = securePrefs.getSharedHandshakeKey(session.id)
                 encryptedKey = encryptEphemeralKey(localEphemeralPublicKey, handshakeKey)             // We can't share this until an exchange has set up a shared secret key
@@ -105,29 +106,10 @@ class OutgoingHandshakeUtils(val context: Context) {
         return SessionIdentifier(bytes)
     }
 
-    private fun getLongtermPublicKey(session: Session): Curve25519PublicKey {
-        require(session.id != null) { "No session Id" }
-        return securePrefs.getLongtermLocalPublicKey(session.id)
-    }
-
-    private fun getLocalEphemeralPublicKey(session: Session): Curve25519PublicKey {
-        require(session.id != null) { "No session Id" }
-        return securePrefs.getEphemeralLocalPublicKey(session.id)
-    }
-
-    private fun getSecret(session: Session): ByteArray {
-        require(session.id != null) { "No session Id" }
-        return securePrefs.getSecret(session.id)
-    }
-
-    private fun deriveHandshakeKey(session: Session) {
-        require(session.id != null) { "No session Id" }
-        TODO("Derive a deterministic AES key here")
-    }
 
     private fun encryptEphemeralKey(plainbytes: Curve25519PublicKey, key: ByteArray): ByteArray {
         val aesKey = SecretKeySpec(key, "AES")
-       encryptionUtils.encryptEphemeralKey(plainbytes, aesKey)
+        return encryptionUtils.encryptEphemeralKey(plainbytes, aesKey)
     }
 
 }

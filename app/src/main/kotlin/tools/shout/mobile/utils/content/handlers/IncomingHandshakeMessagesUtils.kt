@@ -148,7 +148,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
             require(acceptance.encryptedKey != null) { "Could not find an encrypted ephemeral key in the acceptance that came in"}
 
             val decryptedKey = decryptEphemeralKey(acceptance.encryptedKey, secretKey)
-            securePrefs.putRemoteEphemeralKey(decryptedKey, session.id)
+            securePrefs.putRemoteEphemeralKey(decryptedKey.bytes, session.id)
             val updatedSession = updateSessionWithAcceptance(session, acceptance.sessionIdentifier)
             afterAcceptanceArrived(updatedSession)  // TODO: Encrypt and send new ephemeral key.
         } catch (e: Exception) {
@@ -163,7 +163,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
     private suspend fun handleIncomingCompletion(completion: HandshakeCompletion, session: Session) {
         var copyOfPrivateKey: Curve25519PrivateKey? = null
-        var secretKey: ByteArray? = null
+        val secretKey: ByteArray? = null
 
         try {
             require(session.id != null) { "Session ID was null" }
@@ -175,7 +175,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
             val secretKey = securePrefs.getSharedHandshakeKey(session.id)
             val decryptedKey = decryptEphemeralKey(completion.encryptedKey, secretKey)
-            securePrefs.putRemoteEphemeralKey(decryptedKey, session.id)
+            securePrefs.putRemoteEphemeralKey(decryptedKey.bytes, session.id)
         } catch (e: Exception) {
             throw e
         } finally {
