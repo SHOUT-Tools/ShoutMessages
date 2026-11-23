@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.config
+import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.keyDerivationUtils
 import org.fossify.messages.extensions.loggingUtils
@@ -28,6 +29,8 @@ import tools.shout.mobile.utils.handshake.HandshakeAcceptance
 import tools.shout.mobile.utils.handshake.HandshakeCompletion
 import tools.shout.mobile.utils.handshake.HandshakeInvitation
 import tools.shout.mobile.utils.handshake.HandshakeMessage
+import javax.crypto.SecretKey
+import javax.crypto.spec.SecretKeySpec
 
 
 enum class HandshakeStep(val byteValue: Byte) {
@@ -49,6 +52,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
     val keyAgreementUtils = context.keyAgreementUtils
     val keyDerivationUtils = context.keyDerivationUtils
     val outgoingHandshakeUtils = context.outgoingHandshakeUtils
+    val encryptionUtils = context.encryptionUtils
     val loggingUtils = context.loggingUtils
 
     val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
@@ -201,7 +205,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
     private fun afterAcceptanceArrived(session: Session) {
         coroutineScope.launch(Dispatchers.IO) {
-            outgoingHandshakeUtils.replyWithCompletionOfHandshake(session)
+            outgoingHandshakeUtils.replyByCompletingHandshake(session)
         }
     }
 
@@ -211,17 +215,6 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
             hasFailedVerification = true
         )
         updateSession(updatedSession)
-    }
-
-    // Begin: Bookkeeping of keys
-
-
-    private fun decryptAndStashIncomingEphemeralKey(remoteLongtermPublicKey: Curve25519PublicKey, encryptedKey: ByteArray?, session: Session) {
-        require(encryptedKey != null) { "Encrypted key we expected was null" }
-        // get secret key()
-        // TODO: Make sure this is running _after_ we reached secret agreement.
-        // TODO: Decrypt
-        // TODO: Stash decrypted remote ephemeral key to use in start of handshake
     }
 
     // Begin verification code
@@ -291,8 +284,9 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
         }
     }
 
-    private fun decryptEphemeralKey(encrypted: ByteArray, handshakeKey: ByteArray): ByteArray {
-        TODO("Perform password-based decryption")
+    private fun decryptEphemeralKey(encrypted: ByteArray, key: ByteArray): Curve25519PublicKey {
+        val aesKey = SecretKeySpec(key, "AES")
+        return encryptionUtils.decryptEphemeralKey(encrypted, aesKey)
     }
 
 }

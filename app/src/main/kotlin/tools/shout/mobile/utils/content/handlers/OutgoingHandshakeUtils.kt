@@ -18,10 +18,10 @@ import tools.shout.mobile.utils.handshake.HandshakeInvitation
 // TODO: Add some zeroizing and stuff
 
 class OutgoingHandshakeUtils(val context: Context) {
-    private val encryptionUtils = context.encryptionUtils
     private val outgoingSecureMessageUtils = context.outgoingSecureMessageUtils
     private val securePrefs = context.securePrefs
     private val sessionsDb = context.sessionsDb
+    private val encryptionUtils = context.encryptionUtils
     private val loggingUtils = context.loggingUtils
 
 
@@ -95,7 +95,7 @@ class OutgoingHandshakeUtils(val context: Context) {
         }
     }
 
-    suspend fun replyWithCompletionOfHandshake(session: Session) {
+    suspend fun replyByCompletingHandshake(session: Session) {
         performHandshakeStep(HandshakeStep.COMPLETION, session)
     }
 
@@ -124,15 +124,8 @@ class OutgoingHandshakeUtils(val context: Context) {
         TODO("Derive a deterministic AES key here")
     }
 
-    private fun encryptEphemeralKey(rawKey: Curve25519PublicKey, encryptionKey: ByteArray): ByteArray {
-        TODO("")
+    private fun encryptEphemeralKey(plainbytes: Curve25519PublicKey, key: ByteArray): ByteArray {
+       encryptionUtils.encryptEphemeralKey(plainbytes, key)
     }
-
-//    private fun setupEncryptedKeyExchange(session: Session) {
-//        val secret = getSecret(session) // TODO: secret has already been created at time of stashing.
-//        val handshakeKey = deriveHandshakeKey(session)
-//        val encryptedEphemeralKey = encryptionUtils.encryptEphemeralKey(handshakeKey)
-//        stashEncryptedEphemeralKey(encryptedEphemeralKey)
-//    }
 
 }

@@ -118,7 +118,7 @@ ez-vcard = { module = "com.googlecode.ez-vcard:ez-vcard", version.ref = "ez-vcar
 junit = { module = "junit:junit", version.ref = "junitVersion" }
 #ratchetandroid = { module = "com.github.OperatorFoundation:RatchetAndroid", version.ref = "ratchetandroid" }
 
-ratchetandroid = { module = "com.github.johngoren:RatchetAndroid", version.ref = "ratchetandroid" }
+ratchetandroid = { module = "com.github.johngoren:ratchetandroid", version.ref = "ratchetandroid" }
 shortcut-badger = { module = "me.leolin:ShortcutBadger", version.ref = "shortcut-badger" }
 #Kotlin
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
