@@ -57,28 +57,42 @@ class OutgoingHandshakeUtils(val context: Context) {
     // Setting up and dispatching typesafe encoded handshake messages.
 
     fun setupAndSendOutgoingHandshakeMessage(step: HandshakeStep, session: Session) {
-        val sessionIdentifier = getSessionIdentifier(session)
-        val longtermPublicKey = getLongtermPublicKey(session)
+        var localEphemeralPublicKey: Curve25519PublicKey? = null
+        var encryptedKey: ByteArray? = null
+        var handshakeKey: ByteArray? = null
 
-        var localEncryptedEphemeralPublicKey: ByteArray? = null
+        try {
+            val sessionIdentifier = getSessionIdentifier(session)
+            val longtermPublicKey = getLongtermPublicKey(session)
 
-        if (step != HandshakeStep.INVITE) {
-            setupEncryptedKeyExchange(session)
-            localEncryptedEphemeralPublicKey = getLocalEphemeralEncryptedPublicKey(session)
+            if (step != HandshakeStep.INVITE) {
+                // In the invite, we haven't set up a shared handshake key yet so we wait until the next step
+                require(session.id != null) { "Session ID was null "}
+                localEphemeralPublicKey = securePrefs.getEphemeralLocalPublicKey(session.id)
+                handshakeKey = securePrefs.getSharedHandshakeKey(session.id)
+                encryptedKey = encryptEphemeralKey(localEphemeralPublicKey, handshakeKey)             // We can't share this until an exchange has set up a shared secret key
+            }
+
+            val handshakeMessage = when (step) {
+                HandshakeStep.INVITE -> HandshakeInvitation(sessionIdentifier, longtermPublicKey)
+                HandshakeStep.ACCEPTANCE -> HandshakeAcceptance(sessionIdentifier, longtermPublicKey, encryptedKey)
+                HandshakeStep.COMPLETION -> HandshakeCompletion(encryptedKey)
+            }
+            val serialized = handshakeMessage.toBytes()
+            val encodedHandshakeMessage = Base64.encodeToString(serialized, Base64.NO_WRAP)
+
+            outgoingSecureMessageUtils.sendHandshakeMessage(
+                encodedHandshakeMessage,
+                address = session.phoneNumber
+            )
         }
-
-        val handshakeMessage = when(step) {
-            HandshakeStep.INVITE -> HandshakeInvitation(sessionIdentifier, longtermPublicKey)
-            HandshakeStep.ACCEPTANCE -> HandshakeAcceptance(sessionIdentifier, longtermPublicKey, localEncryptedEphemeralPublicKey)
-            HandshakeStep.COMPLETION -> HandshakeCompletion(localEncryptedEphemeralPublicKey)
+        catch(e: Exception) {
+            throw e
         }
-        val serialized = handshakeMessage.toBytes()
-        val readyToSend = Base64.encodeToString(serialized, Base64.NO_WRAP)
-
-        outgoingSecureMessageUtils.sendHandshakeMessage(
-            readyToSend,
-            address = session.phoneNumber
-        )
+        finally {
+            localEphemeralPublicKey?.bytes?.fill(0)
+            // TODO: And clear from storage
+        }
     }
 
     suspend fun replyWithCompletionOfHandshake(session: Session) {
@@ -95,7 +109,7 @@ class OutgoingHandshakeUtils(val context: Context) {
         return securePrefs.getLongtermLocalPublicKey(session.id)
     }
 
-    private fun getLocalEphemeralEncryptedPublicKey(session: Session): ByteArray {
+    private fun getLocalEphemeralPublicKey(session: Session): Curve25519PublicKey {
         require(session.id != null) { "No session Id" }
         return securePrefs.getEphemeralLocalPublicKey(session.id)
     }
@@ -110,15 +124,15 @@ class OutgoingHandshakeUtils(val context: Context) {
         TODO("Derive a deterministic AES key here")
     }
 
-    private fun stashEncryptedEphemeralKey(bytes: ByteArray) {
-        // TODO: Stash the encrypted ephemeral key in keystore
+    private fun encryptEphemeralKey(rawKey: Curve25519PublicKey, encryptionKey: ByteArray): ByteArray {
+        TODO("")
     }
 
-    private fun setupEncryptedKeyExchange(session: Session) {
-        val secret = getSecret(session) // TODO: secret has already been created at time of stashing.
-        val handshakeKey = deriveHandshakeKey(session)
-        val encryptedEphemeralKey = encryptionUtils.encryptEphemeralKey(handshakeKey)
-        stashEncryptedEphemeralKey(encryptedEphemeralKey)
-    }
+//    private fun setupEncryptedKeyExchange(session: Session) {
+//        val secret = getSecret(session) // TODO: secret has already been created at time of stashing.
+//        val handshakeKey = deriveHandshakeKey(session)
+//        val encryptedEphemeralKey = encryptionUtils.encryptEphemeralKey(handshakeKey)
+//        stashEncryptedEphemeralKey(encryptedEphemeralKey)
+//    }
 
 }

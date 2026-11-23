@@ -72,10 +72,6 @@ class HandshakeInvitation(val sessionId: SessionIdentifier, val publicKey: Curve
     }
 }
 
-
-// TODO: Be thinking about where in the code we set up a secure ephemeral key
-// TODO: Can this all be DRY with each initiated with an array of codes and fields
-
 class HandshakeAcceptance(val sessionIdentifier: SessionIdentifier, val publicKey: Curve25519PublicKey, val encryptedKey: ByteArray?): HandshakeMessage() {
     override val code = HandshakeStep.ACCEPTANCE
 

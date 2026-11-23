@@ -152,7 +152,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
         } finally {
             copyOfPrivateKey?.bytes?.fill(0)
             secret?.fill(0)
-            securePrefs.clearSecretHandshakeKey()
+            // TODO: Clear secret handshake key
             // TODO: And how long do we need to hang on to the longterm keys before clearing?
         }
     }
@@ -169,7 +169,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
             require(completion.encryptedKey != null) { "Couldn't find an encrypted remote ephemeral key in the completion that came in."}
 
-            val secretKey = securePrefs.getSecretHandshakeKey(session.id)
+            val secretKey = securePrefs.getSharedHandshakeKey(session.id)
             val decryptedKey = decryptEphemeralKey(completion.encryptedKey, secretKey)
             securePrefs.putRemoteEphemeralKey(decryptedKey, session.id)
         } catch (e: Exception) {
@@ -177,7 +177,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
         } finally {
             copyOfPrivateKey?.bytes?.fill(0)
             secretKey?.fill(0)
-            securePrefs.clearSecretHandshakeKey()
+            // TODO: Clear secret handshake key
         }
     }
 
@@ -296,4 +296,3 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
     }
 
 }
-
