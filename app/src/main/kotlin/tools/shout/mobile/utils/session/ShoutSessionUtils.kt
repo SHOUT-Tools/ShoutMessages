@@ -20,7 +20,7 @@ import tools.shout.mobile.Constants.EXTRA_IS_INVITING_PARTY
 import tools.shout.mobile.Constants.EXTRA_SESSION_ID
 import tools.shout.mobile.handshake.HandshakeEvent
 import tools.shout.mobile.models.Session
-import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.models.SecureSessionId
 import org.greenrobot.eventbus.EventBus
 import org.operatorfoundation.madh.SessionIdentifier
 import java.security.SecureRandom
@@ -62,20 +62,20 @@ class ShoutSessionUtils(val context: Context) {
         }
     }
 
-    fun updateSessionAsVerified(sessionId: ShoutSessionId) {
-        val latest = sessionsDb.getShoutSession(sessionId) ?: throw Error("Could not retrieve session to verify")
+    fun updateSessionAsVerified(sessionId: SecureSessionId) {
+        val latest = sessionsDb.getSecureSession(sessionId) ?: throw Error("Could not retrieve session to verify")
         latest.isVerified = true
         sessionsDb.update(latest)
     }
 
-    suspend fun updateSessionAsFailedVerification(sessionId: ShoutSessionId) {
-        val latest = sessionsDb.getShoutSession(sessionId) ?: throw Error("Could not retrieve session to verify")
+    suspend fun updateSessionAsFailedVerification(sessionId: SecureSessionId) {
+        val latest = sessionsDb.getSecureSession(sessionId) ?: throw Error("Could not retrieve session to verify")
         latest.hasFailedVerification = true
         sessionsDb.update(latest)
     }
 
-    private fun markAcceptanceCameIn(sessionId: ShoutSessionId) {
-        sessionsDb.getShoutSession(sessionId)?.also {
+    private fun markAcceptanceCameIn(sessionId: SecureSessionId) {
+        sessionsDb.getSecureSession(sessionId)?.also {
             if (!it.remoteUserHasAccepted) {
                 it.remoteUserHasAccepted = true
                 sessionsDb.update(it)
@@ -83,8 +83,8 @@ class ShoutSessionUtils(val context: Context) {
         }
     }
 
-    private fun markCompletionCameIn(sessionId: ShoutSessionId) {
-        sessionsDb.getShoutSession(sessionId)?.also {
+    private fun markCompletionCameIn(sessionId: SecureSessionId) {
+        sessionsDb.getSecureSession(sessionId)?.also {
             if (!it.remoteUserHasSentCompletion) {
                 it.remoteUserHasSentCompletion = true
                 sessionsDb.update(it)
@@ -92,8 +92,8 @@ class ShoutSessionUtils(val context: Context) {
         }
     }
 
-    private suspend fun markInvitationSent(sessionId: ShoutSessionId) {
-        sessionsDb.getShoutSession(sessionId)?.also {
+    private suspend fun markInvitationSent(sessionId: SecureSessionId) {
+        sessionsDb.getSecureSession(sessionId)?.also {
             if (!it.localUserHasJoinedHandshake) {
                 it.localUserHasJoinedHandshake = true
                 sessionsDb.update(it)
@@ -101,13 +101,13 @@ class ShoutSessionUtils(val context: Context) {
         }
     }
 
-    private suspend fun markInvitationCameIn(sessionId: ShoutSessionId) {
-        sessionsDb.getShoutSession(sessionId)?.also {
+    private suspend fun markInvitationCameIn(sessionId: SecureSessionId) {
+        sessionsDb.getSecureSession(sessionId)?.also {
             sessionsDb.update(it)       // No-op
         }
     }
 
-    suspend fun establishWithContact(isInviter: Boolean, phoneNumber: String, senderName: String?): ShoutSessionId? {
+    suspend fun establishWithContact(isInviter: Boolean, phoneNumber: String, senderName: String?): SecureSessionId? {
 
         val logText = when (isInviter) {
             true -> "We are establishing a Shout Session while inviting $phoneNumber to chat."
@@ -126,7 +126,7 @@ class ShoutSessionUtils(val context: Context) {
             } ?: throw Exception("Tried to clear old session but couldn't find an ID for it to work with.")
         }
 
-        var newSessionId: ShoutSessionId? = null
+        var newSessionId: SecureSessionId? = null
 
         val localSessionNonce = generateLocalSessionIdentifier()
 
@@ -179,7 +179,7 @@ class ShoutSessionUtils(val context: Context) {
 
     }
 
-    private fun invalidateEarlierSession(sessionId: ShoutSessionId) {
+    private fun invalidateEarlierSession(sessionId: SecureSessionId) {
         loggingUtils.secureLog("Invalidating earlier session")
         EventBus.getDefault().post(HandshakeEvent.InvalidateSession(sessionId))
     }
@@ -200,9 +200,9 @@ class ShoutSessionUtils(val context: Context) {
         return SessionIdentifier(secretBytes)
     }
 
-    suspend fun deleteSession(sessionId: ShoutSessionId) {
+    suspend fun deleteSession(sessionId: SecureSessionId) {
         withContext(Dispatchers.IO) {
-            val sessionToDelete = sessionsDb.getShoutSession(sessionId) ?: return@withContext
+            val sessionToDelete = sessionsDb.getSecureSession(sessionId) ?: return@withContext
             shoutsDb.deleteShoutsFromPhoneNumber(sessionToDelete.phoneNumber)
             sessionsDb.deleteShoutSession(sessionId)
         }

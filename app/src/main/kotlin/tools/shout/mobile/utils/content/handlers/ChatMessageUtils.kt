@@ -62,7 +62,7 @@ class ChatMessageUtils(val context: Context) {
     }
 
     suspend fun updateConversationSnippet(newShout: Shout) {
-        val session = sessionsDb.getShoutSession(newShout.sessionId) ?: throw Error("No session found for Shout")
+        val session = sessionsDb.getSecureSession(newShout.sessionId) ?: throw Error("No session found for Shout")
         session.snippet = newShout.body.toString()
         sessionsDb.insertOrUpdate(session)
     }

@@ -61,7 +61,7 @@ import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.dialogs.BottomSheetChooseChat
 import tools.shout.mobile.handshake.HandshakeEvent
 import tools.shout.mobile.models.Session
-import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.models.SecureSessionId
 import tools.shout.mobile.utils.phone.StandardizedPhoneNumberUtils
 import org.greenrobot.eventbus.EventBus
 import tools.shout.mobile.Constants.EXTRA_IS_SECURE
@@ -378,7 +378,7 @@ class NewConversationActivity : SimpleActivity() {
     }
 
     private fun launchNewShoutSessionActivity(
-        sessionId: ShoutSessionId,
+        sessionId: SecureSessionId,
         phoneNumber: String,
         name: String? = null
     ) {
@@ -411,18 +411,18 @@ class NewConversationActivity : SimpleActivity() {
     }
 
 
-    private fun proceedWithRestart(sessionId: ShoutSessionId) {
+    private fun proceedWithRestart(sessionId: SecureSessionId) {
         lifecycleScope.launch(Dispatchers.IO) {
             deletePreexistingSession(sessionId)
             postResetEvent(sessionId)
         }
     }
 
-    private suspend fun deletePreexistingSession(sessionId: ShoutSessionId) {
+    private suspend fun deletePreexistingSession(sessionId: SecureSessionId) {
         sessionsDb.deleteShoutSession(sessionId)
     }
 
-    private fun postResetEvent(sessionId: ShoutSessionId) {
+    private fun postResetEvent(sessionId: SecureSessionId) {
         val newEvent = HandshakeEvent.InvalidateSession(sessionId)
         EventBus.getDefault().post(newEvent)
     }

@@ -112,7 +112,7 @@ class DataMessageUtils(val context: Context): IDecryptedContentHandler {
 
     suspend fun updateConversationSnippet(newShout: Shout) {
         try {
-            val session = sessionsDb.getShoutSession(newShout.sessionId) ?: throw Error("No session found for Shout")
+            val session = sessionsDb.getSecureSession(newShout.sessionId) ?: throw Error("No session found for Shout")
             session.snippet = "Image"
             sessionsDb.insertOrUpdate(session)
         }

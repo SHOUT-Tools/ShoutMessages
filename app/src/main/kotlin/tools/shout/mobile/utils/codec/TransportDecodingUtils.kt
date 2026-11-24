@@ -22,7 +22,7 @@ import tools.shout.mobile.MESSAGE_DIRECTION_INCOMING
 import tools.shout.mobile.models.ShoutMessageBuffer
 import tools.shout.mobile.models.ShoutMessageCompletionStatus
 import tools.shout.mobile.models.ShoutMessageSegment
-import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.models.SecureSessionId
 import tools.shout.mobile.utils.misc.Timestamp
 
 typealias BufferId = Long
@@ -115,7 +115,7 @@ class TransportDecodingUtils(private val context: Context) {
     }
 
 
-    private suspend fun decodeCompletedMessageUsingTransportMeta(meta: ShoutTransportMeta, phoneNumber: String, sessionId: ShoutSessionId?, bufferId: BufferId?) {
+    private suspend fun decodeCompletedMessageUsingTransportMeta(meta: ShoutTransportMeta, phoneNumber: String, sessionId: SecureSessionId?, bufferId: BufferId?) {
         try {
             val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.messageId, phoneNumber) ?: throw Error("Could not reassemble string")
 

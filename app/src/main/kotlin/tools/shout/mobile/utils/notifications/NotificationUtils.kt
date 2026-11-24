@@ -28,7 +28,7 @@ import tools.shout.mobile.Constants
 import tools.shout.mobile.Constants.EXTRA_INVITATION_HASH
 import tools.shout.mobile.Constants.EXTRA_IS_INVITING_PARTY
 import tools.shout.mobile.Constants.EXTRA_SESSION_ID
-import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.models.SecureSessionId
 import tools.shout.mobile.utils.codec.models.ShoutEncodableHandshakeMessage
 
 
@@ -63,7 +63,7 @@ class NotificationUtils(val context: Context) {
             message: ShoutEncodableHandshakeMessage.InvitationToShout,
             phoneNumber: String,
             name: String,
-            sessionId: ShoutSessionId?
+            sessionId: SecureSessionId?
         ) {
 
         val sender = phoneNumber

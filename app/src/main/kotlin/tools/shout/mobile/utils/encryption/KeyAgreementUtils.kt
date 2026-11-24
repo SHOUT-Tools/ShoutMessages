@@ -7,7 +7,7 @@ import org.fossify.messages.extensions.securePrefs
 import org.operatorfoundation.madh.Curve25519KeyPair
 import org.operatorfoundation.madh.Curve25519PrivateKey
 import org.operatorfoundation.madh.Curve25519PublicKey
-import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.models.SecureSessionId
 import org.operatorfoundation.madh.MADH
 
 // TODO: Consider Ristretto
@@ -16,11 +16,11 @@ class KeyAgreementUtils(val context: Context) {
 
     val securePrefs = context.securePrefs
 
-    fun issueAndStashLongtermKeys(sessionId: ShoutSessionId, phoneNumber: String) {
+    fun issueAndStashLongtermKeys(sessionId: SecureSessionId, phoneNumber: String) {
         securePrefs.putLongtermKeypair(MADH.generateKeypair(), sessionId, phoneNumber)
     }
 
-    fun issueAndStashEphemeralKeys(sessionId: ShoutSessionId, phoneNumber: String) {
+    fun issueAndStashEphemeralKeys(sessionId: SecureSessionId, phoneNumber: String) {
         securePrefs.putEphemeralKeypair(MADH.generateKeypair(), sessionId)
     }
 

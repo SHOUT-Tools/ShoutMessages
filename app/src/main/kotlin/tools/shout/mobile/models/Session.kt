@@ -11,7 +11,7 @@ import tools.shout.mobile.utils.misc.Timestamp
  *
  */
 
-typealias ShoutSessionId = Long
+typealias SecureSessionId = Long
 
 const val SESSION_SECONDS_FOR_THROTTLING = 5
 const val STALE_INVITE_SECONDS = 300
@@ -21,7 +21,7 @@ const val HOURS_BEFORE_INVITE_EXPIRES = 24
 @Entity(tableName = "shout_sessions")
 data class Session (
     @PrimaryKey(autoGenerate = true)
-    @ColumnInfo("id") val id: ShoutSessionId?,
+    @ColumnInfo("id") val id: SecureSessionId?,
     @ColumnInfo(name="thread_id") var threadId: ThreadId? = null,
     @ColumnInfo(name="created_at") val createdAt: Int,
     @ColumnInfo(name="updated_at") var stateLastUpdated: Int,

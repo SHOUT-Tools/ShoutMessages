@@ -27,7 +27,7 @@ import org.fossify.messages.interfaces.ShoutSessionsDao
 import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.handshake.OOBVerificationCode
 import tools.shout.mobile.models.Session
-import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.models.SecureSessionId
 import tools.shout.mobile.ratchets.Ratchets
 import tools.shout.mobile.services.content.handlers.IncomingHandshakeMessagesUtils
 import tools.shout.mobile.services.content.handlers.HandshakeStep
@@ -75,7 +75,7 @@ class NewHandshakeViewModel: ViewModel() {
 
     var verificationCode: MutableLiveData<OOBVerificationCode?> = MutableLiveData(null)
 
-    var sessionId: ShoutSessionId? = null
+    var sessionId: SecureSessionId? = null
 
     var shoutSessionDb: ShoutSessionsDao? = null
     var sessionUtils: ShoutSessionUtils? = null
@@ -158,7 +158,7 @@ class NewHandshakeViewModel: ViewModel() {
             while (true) {
                 delay(2000)
 
-                val currentSession = sessionId?.let { shoutSessionDb?.getShoutSession(it) }
+                val currentSession = sessionId?.let { shoutSessionDb?.getSecureSession(it) }
                 currentSession?.also {
                     if (it.isStale != it.shouldBeConsideredStale()) {
                         it.isStale = it.shouldBeConsideredStale()
@@ -256,7 +256,7 @@ class NewHandshakeViewModel: ViewModel() {
     fun setupFromExtras(
         name: String?,
         phoneNumber: String,
-        sessionId: ShoutSessionId,
+        sessionId: SecureSessionId,
         isInvitingParty: Boolean,
         context: Context
     ) {
@@ -282,17 +282,19 @@ class NewHandshakeViewModel: ViewModel() {
 
     // Button actions
     suspend fun sendInvitation() {
-        require(sessionId != null && phoneNumber != null) { "Missing session or phone number when sending public key "}
-
-        outgoingHandshakeUtils?.performHandshakeStep(HandshakeStep.INVITE, sessionId)
+        performHandshakeStep(HandshakeStep.INVITE, sessionId)
     }
 
 
     // This is for invitee. The inviter will do this automatically from the incoming util.
-    private suspend fun acceptInviteFromButton() {
-        require(sessionId != null && phoneNumber != null) { "Missing session or phone number when sending public key "}
-        val session = shoutSessionDb?.getShoutSession(sessionId!!)
-        outgoingHandshakeUtils!!.performHandshakeStep(HandshakeStep.ACCEPTANCE, sessionId)
+    private fun acceptInviteFromButton() {
+        performHandshakeStep(HandshakeStep.ACCEPTANCE, sessionId)
+    }
+
+    private fun performHandshakeStep(step: HandshakeStep, sessionId: SecureSessionId?) {
+        require(sessionId != null && phoneNumber != null) { "Missing session or phone number when undertaking handshake step"}
+        val session = shoutSessionDb?.getSecureSession(sessionId) ?: throw Exception("Could not retrieve secure session")
+        outgoingHandshakeUtils!!.performHandshakeStep(HandshakeStep.ACCEPTANCE, session)
     }
 
     fun resetSession() {
@@ -486,11 +488,11 @@ class NewHandshakeViewModel: ViewModel() {
         )
     }
 
-    fun resetWithNewSessionId(newSessionId: ShoutSessionId) {
+    fun resetWithNewSessionId(newSessionId: SecureSessionId) {
         observeSession(newSessionId)
     }
 
-    private fun observeSession(sessionId: ShoutSessionId) {
+    private fun observeSession(sessionId: SecureSessionId) {
         sessionObserverJob?.cancel()
         staleCheckerJob?.cancel()
 

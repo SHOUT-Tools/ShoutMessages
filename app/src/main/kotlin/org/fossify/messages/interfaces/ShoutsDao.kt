@@ -9,7 +9,7 @@ import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 import org.fossify.messages.models.RecycleBinMessage
 import tools.shout.mobile.models.Shout
-import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.models.SecureSessionId
 
 @Dao
 interface ShoutsDao {
@@ -65,7 +65,7 @@ interface ShoutsDao {
     fun getUnreadShouts(): LiveData<List<Shout>>
 
     @Query("UPDATE shouts SET read = 1 WHERE session_id = :sessionId")
-    fun markShoutsReadForPhoneNumber(sessionId: ShoutSessionId)
+    fun markShoutsReadForPhoneNumber(sessionId: SecureSessionId)
 
     @Query("UPDATE shouts SET type = :type WHERE id = :id")
     fun updateType(id: Long, type: Int): Int

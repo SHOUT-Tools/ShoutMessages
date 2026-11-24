@@ -8,12 +8,12 @@ import androidx.room.Query
 import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 import tools.shout.mobile.models.Session
-import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.models.SecureSessionId
 
 @Dao
 interface ShoutSessionsDao {
     @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
-    fun insertOrUpdate(session: Session): ShoutSessionId
+    fun insertOrUpdate(session: Session): SecureSessionId
 
     @Transaction
     fun update(session: Session) {
@@ -31,10 +31,10 @@ interface ShoutSessionsDao {
     fun getSecureSessionWithPhoneNumber(phoneNumber: String): Session?
 
     @Query(value = "SELECT * FROM shout_sessions WHERE id=:id")
-    fun getShoutSession(id: ShoutSessionId): Session?
+    fun getSecureSession(id: SecureSessionId): Session?
 
     @Query("DELETE FROM shout_sessions WHERE id=:id")
-    fun deleteShoutSession(id: ShoutSessionId)
+    fun deleteShoutSession(id: SecureSessionId)
 
     @Query("DELETE FROM shout_sessions WHERE phone_number=:phoneNumber")
     fun deleteShoutSessionWithPhoneNumber(phoneNumber: String)

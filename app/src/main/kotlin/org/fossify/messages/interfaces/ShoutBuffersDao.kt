@@ -7,10 +7,9 @@ import androidx.room.Query
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 import tools.shout.mobile.models.ShoutMessageBuffer
-import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.models.SecureSessionId
 import tools.shout.mobile.utils.codec.BufferId
 import tools.shout.mobile.utils.codec.MessageId
-import java.sql.Timestamp
 
 @Dao
 interface ShoutBuffersDao {
@@ -27,7 +26,7 @@ interface ShoutBuffersDao {
     suspend fun getBufferByMessageId(messageId: MessageId, phoneNumber: String): ShoutMessageBuffer?
 
     @Query("SELECT * FROM shout_buffers WHERE phone_number = :sessionId")
-    fun getSequencesBySessionId(sessionId: ShoutSessionId): List<ShoutMessageBuffer>
+    fun getSequencesBySessionId(sessionId: SecureSessionId): List<ShoutMessageBuffer>
 
     @Query("SELECT * FROM shout_buffers")
     suspend fun getAll(): List<ShoutMessageBuffer>

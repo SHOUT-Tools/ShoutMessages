@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import org.fossify.messages.databases.MessagesDatabase
-import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.models.SecureSessionId
 import tools.shout.mobile.utils.encryption.EncryptableCurve25519PrivateKey
 
 
@@ -35,7 +35,7 @@ class SecureKeystore(
     }
 
     companion object {
-        fun get(context: Context, sessionId: ShoutSessionId): SecureKeystore? {
+        fun get(context: Context, sessionId: SecureSessionId): SecureKeystore? {
             return MessagesDatabase.getInstance(context).ShoutKeystoreDAO()
                 .fetchWhileLeavingOutPrivateKey(sessionId)
         }

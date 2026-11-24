@@ -28,7 +28,7 @@ import org.fossify.messages.models.Message
 import org.fossify.messages.models.ThreadItem
 import tools.shout.mobile.models.Shout
 import tools.shout.mobile.models.ShoutAttachment
-import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.models.SecureSessionId
 import tools.shout.mobile.utils.sending.OutgoingShoutUtils
 import tools.shout.mobile.utils.codec.TransportEncodingUtils
 import tools.shout.mobile.utils.phone.StandardizedPhoneNumberUtils
@@ -36,7 +36,7 @@ import tools.shout.mobile.utils.sending.ShoutAttachmentId
 
 class ThreadActivityViewModel: ViewModel() {
 
-    var sessionId: ShoutSessionId? = null
+    var sessionId: SecureSessionId? = null
 
 
     lateinit var shoutsDb: ShoutsDao
@@ -171,7 +171,7 @@ class ThreadActivityViewModel: ViewModel() {
         }
     }
 
-    fun getShoutSessionId(): ShoutSessionId? {
+    fun getShoutSessionId(): SecureSessionId? {
         return sessionId
     }
 

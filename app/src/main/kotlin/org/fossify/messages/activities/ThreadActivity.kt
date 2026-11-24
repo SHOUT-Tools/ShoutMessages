@@ -216,7 +216,7 @@ import tools.shout.mobile.Constants.EXTRA_SESSION_ID
 import tools.shout.mobile.Constants.EXTRA_SHOUT_ATTACHMENT_ID
 import tools.shout.mobile.handshake.HandshakeEvent
 import tools.shout.mobile.models.Session
-import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.models.SecureSessionId
 import tools.shout.mobile.utils.phone.E164PhoneNumber
 
 
@@ -2443,7 +2443,7 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-   private fun launchNewShoutSessionActivity(sessionId: ShoutSessionId, phoneNumber: String, name: String? = null) {
+   private fun launchNewShoutSessionActivity(sessionId: SecureSessionId, phoneNumber: String, name: String? = null) {
         require(phoneNumber != null) { "Could not find phone number when launching Shout activity "}
 
         val newIntent = Intent(this, NewHandshakeActivity::class.java).apply {

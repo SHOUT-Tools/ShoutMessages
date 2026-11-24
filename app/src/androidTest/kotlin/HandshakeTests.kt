@@ -1,5 +1,9 @@
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
+import junit.framework.TestCase.assertTrue
+import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
+import org.fossify.messages.extensions.keyAgreementUtils
+import org.fossify.messages.extensions.keyDerivationUtils
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.junit.Test
 import org.operatorfoundation.madh.MADH
@@ -12,6 +16,9 @@ class HandshakeTests() {
     val context = getInstrumentation().targetContext
     val incomingHandshakeMessagesUtils = context.incomingHandshakeMessagesUtils
     val outgoingHandshakeTests = context.outgoingHandshakeUtils
+    val keyAgreementUtils = context.keyAgreementUtils
+    val keyDerivationUtils = context.keyDerivationUtils
+    val encryptionUtils = context.encryptionUtils
     
     @Test
     fun setupAliceAndBobKeysOK() {
@@ -24,24 +31,36 @@ class HandshakeTests() {
         val bobKeyPair = MADH.generateKeypair()
         val bobSessionId = generateSessionIdentifier(random)
 
-        val invitationFromAlice = HandshakeInvitation(
+        // 1. Step one: Alice sends her invitation to Bob
+        val invitationBytes = HandshakeInvitation(
             aliceSessionId,
             aliceKeyPair.publicKey
-        )
+        ).toBytes()
 
-        // TODO: Bob processes in some very modular and testable way!!
+        // 2. Step two: Bob prepares to accept her invitation
+        val invitationReceivedByBob = HandshakeInvitation.fromBytes(invitationBytes) as HandshakeInvitation
 
+        val bobEphemeralKey = MADH.generateKeypair()
+        val bobReachesSharedSecret = keyAgreementUtils.reachSecretAgreement(bobKeyPair.privateKey, invitationReceivedByBob.publicKey)
+        val bobDerivesKey = keyDerivationUtils.deriveFromSecret(bobReachesSharedSecret)
+        val bobEncryptsOtherKey = encryptionUtils.encryptEphemeralKey(
+            bobEphemeralKey.publicKey, bobDerivesKey)
 
-
-        // TODO: Get encrypted key in some very modular and testable way!!
-
-        val acceptanceFromBob = HandshakeAcceptance(
+        val acceptanceBytes = HandshakeAcceptance(
             bobSessionId,
-            aliceKeyPair.publicKey,
-            encryptedKey
-        )
+            bobKeyPair.publicKey,
+            bobEncryptsOtherKey
+        ).toBytes()
 
+        val acceptanceReceivedByBob = HandshakeAcceptance.fromBytes(acceptanceBytes) as HandshakeAcceptance
+        val aliceEphemeralKey = MADH.generateKeypair()
+        val aliceReachesSameSharedSecret = keyAgreementUtils.reachSecretAgreement(aliceKeyPair.privateKey, acceptanceReceivedByBob.publicKey)
+        val aliceDerivesKey = keyDerivationUtils.deriveFromSecret(aliceReachesSameSharedSecret)
 
+        assertTrue(aliceReachesSameSharedSecret.contentEquals(bobReachesSharedSecret))
+        assertTrue(aliceDerivesKey.contentEquals(aliceDerivesKey))
+
+        val aliceEncryptsKey = encryptionUtils.encryptEphemeralKey(aliceEphemeralKey.publicKey, aliceDerivesKey)
     }
 
     /**

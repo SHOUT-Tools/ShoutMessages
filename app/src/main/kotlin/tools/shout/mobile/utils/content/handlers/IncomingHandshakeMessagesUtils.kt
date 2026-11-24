@@ -156,8 +156,11 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
             val decryptedKey = decryptEphemeralKey(acceptance.encryptedKey, secretKey)
             securePrefs.putRemoteEphemeralKey(decryptedKey.bytes, session.id)
-            val updatedSession = updateSessionWithAcceptance(session, acceptance.sessionIdentifier)
-            respondToAcceptanceByCompletingHandshake(updatedSession)  // TODO: Encrypt and send new ephemeral key.
+            val updated = session.copy(
+                remoteUserHasAccepted = true
+            )
+            updateSession(updated)
+            respondToAcceptanceByCompletingHandshake(updated)  // TODO: Encrypt and send new ephemeral key.
         } catch (e: Exception) {
             throw e
         } finally {
@@ -198,23 +201,8 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
         }
     }
 
-    private suspend fun updateSessionWithAcceptance(session: Session, remoteSessionIdentifier: SessionIdentifier): Session {
-        session.remoteUserHasAccepted = true
-        session.remoteSessionIdentifier = remoteSessionIdentifier.bytes
-        updateSession(session)
-        return session
-    }
-
-    private fun updateSessionWithCompletion(session: Session): Session {
-        session.remoteUserHasSentCompletion = true
-        updateSession(session)
-        return session
-    }
 
     // Begin: Inform UI of updates
-
-    // TODO: Make sure there were not session updates that needed to wait until now
-    // were handled in updateSessionForHandshakeMessageResult
 
     private fun respondToAcceptanceByCompletingHandshake(session: Session) {
         coroutineScope.launch(Dispatchers.IO) {
