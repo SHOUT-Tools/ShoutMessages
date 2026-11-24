@@ -56,7 +56,7 @@ class HandshakeInvitation(val sessionIdentifier: SessionIdentifier, val publicKe
     }
 
     companion object {
-        fun fromBytes(bytes: ByteArray): HandshakeMessage {
+        fun fromBytes(bytes: ByteArray): HandshakeInvitation {
             val expectedLength = LENGTH_HANDSHAKE_PREFIX + LENGTH_SESSION_ID + LENGTH_PUBLIC_KEY
             require(bytes.size == expectedLength) { throw SecurityException("Did not receive expected byte array length") }
             val payload = bytes.drop(LENGTH_HANDSHAKE_PREFIX)
@@ -96,7 +96,7 @@ class HandshakeAcceptance(val sessionIdentifier: SessionIdentifier, val publicKe
 
     companion object {
 
-        fun fromBytes(bytes: ByteArray): HandshakeMessage {
+        fun fromBytes(bytes: ByteArray): HandshakeAcceptance {
             val expectedLength = LENGTH_HANDSHAKE_PREFIX + LENGTH_SESSION_ID + LENGTH_PUBLIC_KEY + LENGTH_ENCRYPTED_KEY
             require(bytes.size == expectedLength) { throw SecurityException("Did not receive expected byte array length") }
 
@@ -133,7 +133,7 @@ class HandshakeCompletion(val encryptedKey: ByteArray?): HandshakeMessage() {
     }
 
     companion object {
-        fun fromBytes(bytes: ByteArray): HandshakeMessage {
+        fun fromBytes(bytes: ByteArray): HandshakeCompletion {
             val expectedLength = LENGTH_HANDSHAKE_PREFIX + LENGTH_ENCRYPTED_KEY
             require(bytes.size == expectedLength) { throw SecurityException("Did not receive expected byte array length") }
 

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import org.fossify.messages.databases.MessagesDatabase
+import org.operatorfoundation.madh.Curve25519PublicKey
 import tools.shout.mobile.models.SecureSessionId
 import tools.shout.mobile.utils.encryption.EncryptableCurve25519PrivateKey
 
@@ -16,7 +17,8 @@ class SecureKeystore(
     val address: String,
     val longtermPublicKey: ByteArray? = null,
     var longtermPrivateKey: EncryptableCurve25519PrivateKey? = null,
-    var ephemeralPublicKey: ByteArray? = null,    // TODO: Store encrypted? Let's try no
+    var remoteLongtermPublicKey: ByteArray? = null, // TODO: See if we should delete
+    var ephemeralPublicKey: ByteArray? = null,  // Stored unencrypted
     var ephemeralPrivateKey: EncryptableCurve25519PrivateKey? = null,
     var remoteEphemeralPublicKey: ByteArray? = null,
     var sharedSecret: ByteArray? = null,
@@ -37,7 +39,7 @@ class SecureKeystore(
     companion object {
         fun get(context: Context, sessionId: SecureSessionId): SecureKeystore? {
             return MessagesDatabase.getInstance(context).ShoutKeystoreDAO()
-                .fetchWhileLeavingOutPrivateKey(sessionId)
+                .fetchEverythingExceptPrivateKey(sessionId)
         }
         fun get(context: Context, address: String): SecureKeystore? {
             return MessagesDatabase.getInstance(context).ShoutKeystoreDAO()

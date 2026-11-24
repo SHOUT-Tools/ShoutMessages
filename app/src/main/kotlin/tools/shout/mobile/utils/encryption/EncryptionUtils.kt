@@ -12,6 +12,7 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.IvParameterSpec
+import javax.crypto.spec.SecretKeySpec
 
 
 class EncryptionUtils(val context: Context) {
@@ -46,7 +47,9 @@ class EncryptionUtils(val context: Context) {
     val IV_LENGTH_BYTES = 12
     val AES_TAG_LENGTH_BITS = 128
 
-    fun encryptEphemeralKey(plainbytes: Curve25519PublicKey, key: SecretKey): ByteArray {
+    fun encryptEphemeralKey(plainbytes: Curve25519PublicKey, keyBytes: ByteArray): ByteArray {
+        val key = SecretKeySpec(keyBytes, "AES")
+
         val iv = ByteArray(IV_LENGTH_BYTES)
         SecureRandom().nextBytes(iv)
 
@@ -58,7 +61,8 @@ class EncryptionUtils(val context: Context) {
         return iv + ciphertext
     }
 
-    fun decryptEphemeralKey(cipherbytes: ByteArray, key: SecretKey): Curve25519PublicKey {
+    fun decryptEphemeralKey(cipherbytes: ByteArray, keyBytes: ByteArray): Curve25519PublicKey {
+        val key = SecretKeySpec(keyBytes, "AES")
         val iv = cipherbytes.copyOfRange(0, IV_LENGTH_BYTES)
         val ciphertext = cipherbytes.copyOfRange(IV_LENGTH_BYTES, cipherbytes.size)
         val cipher = Cipher.getInstance(AES_ENCRYPTION_ALGORITHM)

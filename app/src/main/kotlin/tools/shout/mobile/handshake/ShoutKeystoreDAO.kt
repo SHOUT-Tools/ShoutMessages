@@ -20,10 +20,10 @@ interface ShoutKeystoreDAO {
     @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
     fun insertOrUpdate(keystore: SecureKeystore)
 
-    @Query("Select id, longtermPublicKey, remotePublicKey, sessionId, address from SecureKeystore where sessionId = :sessionId")
-    fun fetchWhileLeavingOutPrivateKey(sessionId: Long): SecureKeystore?
+    @Query("Select id, longtermPublicKey, remoteLongtermPublicKey, ephemeralPublicKey, remoteEphemeralPublicKey, sessionId, address from SecureKeystore where sessionId = :sessionId")
+    fun fetchEverythingExceptPrivateKey(sessionId: Long): SecureKeystore?
 
-    @Query("Select id, longtermPublicKey, remotePublicKey, sessionId, address from SecureKeystore where address = :address")
+    @Query("Select id, longtermPublicKey, remoteLongtermPublicKey, ephemeralPublicKey, remoteEphemeralPublicKey, sessionId, address from SecureKeystore where address = :address")
     fun fetchEverythingExceptPrivateKey(address: String): SecureKeystore?
 
     @Query("Select * from SecureKeystore where sessionId = :sessionId")

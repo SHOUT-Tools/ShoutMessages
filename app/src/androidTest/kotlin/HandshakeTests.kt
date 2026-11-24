@@ -9,6 +9,7 @@ import org.junit.Test
 import org.operatorfoundation.madh.MADH
 import org.operatorfoundation.madh.SessionIdentifier
 import tools.shout.mobile.utils.handshake.HandshakeAcceptance
+import tools.shout.mobile.utils.handshake.HandshakeCompletion
 import tools.shout.mobile.utils.handshake.HandshakeInvitation
 import java.security.SecureRandom
 
@@ -38,7 +39,7 @@ class HandshakeTests() {
         ).toBytes()
 
         // 2. Step two: Bob prepares to accept her invitation
-        val invitationReceivedByBob = HandshakeInvitation.fromBytes(invitationBytes) as HandshakeInvitation
+        val invitationReceivedByBob = HandshakeInvitation.fromBytes(invitationBytes)
 
         val bobEphemeralKey = MADH.generateKeypair()
         val bobReachesSharedSecret = keyAgreementUtils.reachSecretAgreement(bobKeyPair.privateKey, invitationReceivedByBob.publicKey)
@@ -52,15 +53,25 @@ class HandshakeTests() {
             bobEncryptsOtherKey
         ).toBytes()
 
-        val acceptanceReceivedByBob = HandshakeAcceptance.fromBytes(acceptanceBytes) as HandshakeAcceptance
+        val acceptanceReceivedByAlice = HandshakeAcceptance.fromBytes(acceptanceBytes)
         val aliceEphemeralKey = MADH.generateKeypair()
-        val aliceReachesSameSharedSecret = keyAgreementUtils.reachSecretAgreement(aliceKeyPair.privateKey, acceptanceReceivedByBob.publicKey)
+        val aliceReachesSameSharedSecret = keyAgreementUtils.reachSecretAgreement(aliceKeyPair.privateKey, acceptanceReceivedByAlice.publicKey)
         val aliceDerivesKey = keyDerivationUtils.deriveFromSecret(aliceReachesSameSharedSecret)
 
         assertTrue(aliceReachesSameSharedSecret.contentEquals(bobReachesSharedSecret))
         assertTrue(aliceDerivesKey.contentEquals(aliceDerivesKey))
 
         val aliceEncryptsKey = encryptionUtils.encryptEphemeralKey(aliceEphemeralKey.publicKey, aliceDerivesKey)
+
+        val completionBytes = HandshakeCompletion(
+            aliceEncryptsKey
+        ).toBytes()
+
+        val completionReceivedByBob = HandshakeCompletion.fromBytes(completionBytes)
+
+        val aliceDecryptsKey = encryptionUtils.decryptEphemeralKey(acceptanceReceivedByAlice.encryptedKey!!, aliceDerivesKey)
+        val bobDecryptsKey = encryptionUtils.decryptEphemeralKey(completionReceivedByBob.encryptedKey!!, bobDerivesKey)
+
     }
 
     /**

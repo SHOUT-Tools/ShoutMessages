@@ -22,14 +22,12 @@ import org.operatorfoundation.madh.Curve25519PrivateKey
 import tools.shout.mobile.handshake.OOBImpl
 import tools.shout.mobile.models.Session
 import org.operatorfoundation.madh.Curve25519PublicKey
-import org.operatorfoundation.madh.SessionIdentifier
 import tools.shout.mobile.handshake.OOBVerificationCode
 import tools.shout.mobile.utils.handshake.HANDSHAKE_DECLARATION_BYTE
 import tools.shout.mobile.utils.handshake.HandshakeAcceptance
 import tools.shout.mobile.utils.handshake.HandshakeCompletion
 import tools.shout.mobile.utils.handshake.HandshakeInvitation
 import tools.shout.mobile.utils.handshake.HandshakeMessage
-import javax.crypto.spec.SecretKeySpec
 
 
 enum class HandshakeStep(val byteValue: Byte) {
@@ -285,9 +283,8 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
         }
     }
 
-    private fun decryptEphemeralKey(encrypted: ByteArray, key: ByteArray): Curve25519PublicKey {
-        val aesKey = SecretKeySpec(key, "AES")
-        return encryptionUtils.decryptEphemeralKey(encrypted, aesKey)
+    private fun decryptEphemeralKey(encrypted: ByteArray, keyBytes: ByteArray): Curve25519PublicKey {
+        return encryptionUtils.decryptEphemeralKey(encrypted, keyBytes)
     }
 
 }

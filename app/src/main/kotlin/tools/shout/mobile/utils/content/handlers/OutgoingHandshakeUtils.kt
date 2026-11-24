@@ -107,9 +107,8 @@ class OutgoingHandshakeUtils(val context: Context) {
     }
 
 
-    private fun encryptEphemeralKey(plainbytes: Curve25519PublicKey, key: ByteArray): ByteArray {
-        val aesKey = SecretKeySpec(key, "AES")
-        return encryptionUtils.encryptEphemeralKey(plainbytes, aesKey)
+    private fun encryptEphemeralKey(plainbytes: Curve25519PublicKey, keyBytes: ByteArray): ByteArray {
+        return encryptionUtils.encryptEphemeralKey(plainbytes, keyBytes)
     }
 
 }
