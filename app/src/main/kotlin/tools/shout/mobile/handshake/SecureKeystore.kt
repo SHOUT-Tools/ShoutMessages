@@ -45,5 +45,13 @@ class SecureKeystore(
             return MessagesDatabase.getInstance(context).ShoutKeystoreDAO()
                 .fetchEverythingExceptPrivateKey(address)
         }
+
+        fun clear(context: Context, address: String) {
+            MessagesDatabase.getInstance(context).ShoutKeystoreDAO().delete(address)
+        }
+
+        fun clearAll(context: Context) {
+            MessagesDatabase.getInstance(context).ShoutKeystoreDAO().clear()
+        }
     }
 }

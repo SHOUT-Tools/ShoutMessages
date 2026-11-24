@@ -14,13 +14,13 @@ import org.operatorfoundation.aes.Nonce
 import org.operatorfoundation.madh.Curve25519KeyPair
 import org.operatorfoundation.madh.Curve25519PrivateKey
 import org.operatorfoundation.madh.Curve25519PublicKey
-import org.operatorfoundation.ratchet.ChainKey
-import org.operatorfoundation.ratchet.MessageKey
-import org.operatorfoundation.ratchet.PlaintextMessage
+import org.operatorfoundation.ratchet.models.keys.ChainKey
+import org.operatorfoundation.ratchet.models.keys.MessageKey
+import org.operatorfoundation.ratchet.models.keys.RootKey
+import org.operatorfoundation.ratchet.models.keys.SharedKey
+import org.operatorfoundation.ratchet.models.PlaintextMessage
 import org.operatorfoundation.ratchet.Ratchet
-import org.operatorfoundation.ratchet.RatchetState
-import org.operatorfoundation.ratchet.RootKey
-import org.operatorfoundation.ratchet.SharedKey
+import org.operatorfoundation.ratchet.models.RatchetState
 import java.io.ByteArrayOutputStream
 
 
