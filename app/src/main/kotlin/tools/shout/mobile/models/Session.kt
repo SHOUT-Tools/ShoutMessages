@@ -89,7 +89,7 @@ data class Session (
             return SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE
         }
         if (!remoteUserHasSentCompletion) {
-            SessionState.INVITEE_WAITING_FOR_COMPLETION
+            return SessionState.INVITEE_WAITING_FOR_COMPLETION
         }
         return getVerificationState()
     }

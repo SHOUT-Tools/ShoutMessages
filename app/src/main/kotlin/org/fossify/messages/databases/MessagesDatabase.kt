@@ -31,7 +31,6 @@ import tools.shout.mobile.encryption.KeystoreHelpers.getDatabasePassword
 import tools.shout.mobile.handshake.SecureKeystore
 import tools.shout.mobile.handshake.ShoutKeystoreDAO
 import tools.shout.mobile.models.Emoji
-import tools.shout.mobile.models.Secret
 import tools.shout.mobile.models.ShoutAttachment
 import tools.shout.mobile.models.ShoutLog
 import tools.shout.mobile.models.ShoutMessageSegment

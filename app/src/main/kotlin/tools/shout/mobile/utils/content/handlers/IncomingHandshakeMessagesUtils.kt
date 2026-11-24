@@ -29,7 +29,6 @@ import tools.shout.mobile.utils.handshake.HandshakeAcceptance
 import tools.shout.mobile.utils.handshake.HandshakeCompletion
 import tools.shout.mobile.utils.handshake.HandshakeInvitation
 import tools.shout.mobile.utils.handshake.HandshakeMessage
-import javax.crypto.SecretKey
 import javax.crypto.spec.SecretKeySpec
 
 
@@ -123,6 +122,14 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
             secretKey = keyDerivationUtils.deriveFromSecret(secret)
             securePrefs.putSecretHandshakeKey(secretKey, sessionId)
+
+            session?.also {
+                val updated = session.copy(
+
+                    remoteSessionIdentifier = invitation.sessionIdentifier.bytes
+                )
+                secureSessionsDb.update(updated)
+            }
         } catch (e: Exception) {
             throw e
         } finally {
@@ -150,7 +157,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
             val decryptedKey = decryptEphemeralKey(acceptance.encryptedKey, secretKey)
             securePrefs.putRemoteEphemeralKey(decryptedKey.bytes, session.id)
             val updatedSession = updateSessionWithAcceptance(session, acceptance.sessionIdentifier)
-            afterAcceptanceArrived(updatedSession)  // TODO: Encrypt and send new ephemeral key.
+            respondToAcceptanceByCompletingHandshake(updatedSession)  // TODO: Encrypt and send new ephemeral key.
         } catch (e: Exception) {
             throw e
         } finally {
@@ -163,7 +170,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
     private suspend fun handleIncomingCompletion(completion: HandshakeCompletion, session: Session) {
         var copyOfPrivateKey: Curve25519PrivateKey? = null
-        val secretKey: ByteArray? = null
+        var secretKey: ByteArray? = null
 
         try {
             require(session.id != null) { "Session ID was null" }
@@ -173,9 +180,15 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
             require(completion.encryptedKey != null) { "Couldn't find an encrypted remote ephemeral key in the completion that came in."}
 
-            val secretKey = securePrefs.getSharedHandshakeKey(session.id)
+            secretKey = securePrefs.getSharedHandshakeKey(session.id)
             val decryptedKey = decryptEphemeralKey(completion.encryptedKey, secretKey)
             securePrefs.putRemoteEphemeralKey(decryptedKey.bytes, session.id)
+            session.also {
+                val updated = session.copy(
+                    remoteUserHasSentCompletion = true
+                )
+                secureSessionsDb.update(updated)
+            }
         } catch (e: Exception) {
             throw e
         } finally {
@@ -203,7 +216,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
     // TODO: Make sure there were not session updates that needed to wait until now
     // were handled in updateSessionForHandshakeMessageResult
 
-    private fun afterAcceptanceArrived(session: Session) {
+    private fun respondToAcceptanceByCompletingHandshake(session: Session) {
         coroutineScope.launch(Dispatchers.IO) {
             outgoingHandshakeUtils.replyByCompletingHandshake(session)
         }

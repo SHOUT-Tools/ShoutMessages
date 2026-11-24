@@ -22,6 +22,7 @@ sealed class HandshakeMessage(): HandshakeEncodableAsSMS {
 
     companion object {
         fun categorize(smsMessage: ByteArray): HandshakeStep? {
+            if (smsMessage.size <= HANDSHAKE_TYPE_POS) return null
             return HandshakeStep.entries.firstOrNull {
                 it.byteValue == smsMessage[HANDSHAKE_TYPE_POS]
             }
@@ -36,11 +37,11 @@ val LENGTH_ENCRYPTED_KEY = 32 // TODO: Right?
 
 // TODO: The incoming handshake util checks for identifier byte, categorizes handshake, throws error if invalid
 
-class HandshakeInvitation(val sessionId: SessionIdentifier, val publicKey: Curve25519PublicKey): HandshakeMessage() {
+class HandshakeInvitation(val sessionIdentifier: SessionIdentifier, val publicKey: Curve25519PublicKey): HandshakeMessage() {
     override val code = HandshakeStep.INVITE
 
     override fun toBytes(): ByteArray {
-        val sessionId = sessionId
+        val sessionId = sessionIdentifier
 
         val buffer = ByteBuffer.allocate(
             LENGTH_HANDSHAKE_PREFIX +
@@ -57,7 +58,7 @@ class HandshakeInvitation(val sessionId: SessionIdentifier, val publicKey: Curve
     companion object {
         fun fromBytes(bytes: ByteArray): HandshakeMessage {
             val expectedLength = LENGTH_HANDSHAKE_PREFIX + LENGTH_SESSION_ID + LENGTH_PUBLIC_KEY
-            require(bytes.size != expectedLength) { throw SecurityException("Did not receive expected byte array length") }
+            require(bytes.size == expectedLength) { throw SecurityException("Did not receive expected byte array length") }
             val payload = bytes.drop(LENGTH_HANDSHAKE_PREFIX)
             val sessionIdBytes = payload.take(LENGTH_SESSION_ID).toByteArray()
             val longtermPublicKeyBytes = payload.subList(LENGTH_SESSION_ID, payload.size).toByteArray()
@@ -97,11 +98,11 @@ class HandshakeAcceptance(val sessionIdentifier: SessionIdentifier, val publicKe
 
         fun fromBytes(bytes: ByteArray): HandshakeMessage {
             val expectedLength = LENGTH_HANDSHAKE_PREFIX + LENGTH_SESSION_ID + LENGTH_PUBLIC_KEY + LENGTH_ENCRYPTED_KEY
-            require(bytes.size != expectedLength) { throw SecurityException("Did not receive expected byte array length") }
+            require(bytes.size == expectedLength) { throw SecurityException("Did not receive expected byte array length") }
 
             val payload = bytes.drop(LENGTH_HANDSHAKE_PREFIX)
             val sessionIdBytes = payload.take(LENGTH_SESSION_ID).toByteArray()
-            val longtermPublicKeyBytes = payload.subList(LENGTH_SESSION_ID, payload.size).toByteArray()
+            val longtermPublicKeyBytes = payload.subList(LENGTH_SESSION_ID, LENGTH_SESSION_ID + LENGTH_PUBLIC_KEY).toByteArray()
             val encryptedEphemeralKeyBytes = payload.subList(LENGTH_SESSION_ID + LENGTH_PUBLIC_KEY, payload.size).toByteArray()
 
             val sessionId = SessionIdentifier(sessionIdBytes)
@@ -134,7 +135,7 @@ class HandshakeCompletion(val encryptedKey: ByteArray?): HandshakeMessage() {
     companion object {
         fun fromBytes(bytes: ByteArray): HandshakeMessage {
             val expectedLength = LENGTH_HANDSHAKE_PREFIX + LENGTH_ENCRYPTED_KEY
-            require(bytes.size != expectedLength) { throw SecurityException("Did not receive expected byte array length") }
+            require(bytes.size == expectedLength) { throw SecurityException("Did not receive expected byte array length") }
 
             val payload = bytes.drop(LENGTH_HANDSHAKE_PREFIX)
             val encryptedEphemeralKey = payload.take(LENGTH_ENCRYPTED_KEY).toByteArray()

@@ -282,45 +282,17 @@ class NewHandshakeViewModel: ViewModel() {
 
     // Button actions
     suspend fun sendInvitation() {
-        val latest = shoutSessionDb?.getShoutSession(sessionId!!)
-        latest!!.localUserHasJoinedHandshake = true
-        shoutSessionDb?.update(latest)
+        require(sessionId != null && phoneNumber != null) { "Missing session or phone number when sending public key "}
 
-        val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(HandshakeStep.INVITE, sessionId!!, phoneNumber!!)
-        outgoingHandshakeUtils!!.performHandshakeStep(handshakeEvent, isInvitingParty!!)
+        outgoingHandshakeUtils?.performHandshakeStep(HandshakeStep.INVITE, sessionId)
     }
 
-    // TODO: Clarify logic here, this is no longer just send public key
-    suspend fun sendPublicKey() {
-        // The invitee sends a public key via a button press, but the inviter does it passively
-        // and may not necessarily be on this screen. See IncomingHandshakeUtils
-
-        val latest = shoutSessionDb?.getShoutSession(sessionId!!)
-        latest!!.localUserHasSentCompletion = true
-        shoutSessionDb?.update(latest)
-
-        if (isInvitingParty!!) {
-            return
-        }
-        else {
-            acceptInviteFromButton()
-        }
-    }
 
     // This is for invitee. The inviter will do this automatically from the incoming util.
     private suspend fun acceptInviteFromButton() {
-        if (isInvitingParty!!) { return }
-
         require(sessionId != null && phoneNumber != null) { "Missing session or phone number when sending public key "}
-
         val session = shoutSessionDb?.getShoutSession(sessionId!!)
-        session!!.localUserHasSentCompletion = true
-        withContext(Dispatchers.IO) {
-            shoutSessionDb?.update(session)
-        }
-
-        val handshakeEvent = ShoutHandshakeAction.OutgoingHandshakeEvent(HandshakeStep.ACCEPTANCE, session.id!!, phoneNumber!!)
-        outgoingHandshakeUtils!!.performHandshakeStep(handshakeEvent, isInvitingParty!!)
+        outgoingHandshakeUtils!!.performHandshakeStep(HandshakeStep.ACCEPTANCE, sessionId)
     }
 
     fun resetSession() {
