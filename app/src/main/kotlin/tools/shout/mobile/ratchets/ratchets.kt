@@ -38,7 +38,6 @@ import java.nio.ByteBuffer
  *
  * @EncodedRatchetState Serializable. Used in serializeForSending.
  *
- * TODO: Add message number to headers and parsing, handle counter in and out
  */
 
 class Ratchets(
@@ -94,14 +93,14 @@ class Ratchets(
      * from Base64.
      */
 
-    fun forReceiving(msg: ByteArray): PlaintextMessage? {
+    fun forReceiving(msg: ByteArray, incomingCounter: Int): PlaintextMessage? {
         val state = getCurrentRatchetState() ?: throw Exception("States not found for ratcheting")
         val (publicKey, ciphertext) = msg.toCiphertext()
 
         var plaintextMessage: PlaintextMessage? = null
         state.use { state ->
             val inboundEphemeralKey = EphemeralPublicKey(publicKey.bytes)
-            val newState = Ratchet.ratchetForReceive(state, inboundEphemeralKey)
+            val newState = Ratchet.ratchetForReceive(state, inboundEphemeralKey, incomingCounter)
             try {
                 plaintextMessage = Decrypt.perform(newState.messageKey!!, ciphertext)
                 saveStates(context, newState)
@@ -143,7 +142,7 @@ class Ratchets(
             val state = Ratchet.initRatchetState(
                 initialLocalKeypair = localKeypair,
                 initialRemotePublicKey = remoteEphemeralPublicKey,
-                sessionId = sessionIdBytes
+                sessionId = sessionIdBytes,
             )
             return state
         } finally {

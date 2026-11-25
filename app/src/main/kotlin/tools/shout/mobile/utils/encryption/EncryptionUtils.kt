@@ -22,9 +22,9 @@ class EncryptionUtils(val context: Context) {
         return ratchet.forSending(message) ?: throw Exception("Payload came back null")
     }
 
-    fun decryptWithRatchet(ciphertext: ByteArray, address: String): PlaintextMessage {
+    fun decryptWithRatchet(ciphertext: ByteArray, address: String, incomingCounter: Int): PlaintextMessage {
         val ratchet = Ratchets(context, address)
-        return ratchet.forReceiving(ciphertext) ?: throw Exception("Payload came back null")
+        return ratchet.forReceiving(ciphertext, incomingCounter) ?: throw Exception("Payload came back null")
     }
 
     // For estimating lengths of encrypted data without touching the ratchet, and for tests
