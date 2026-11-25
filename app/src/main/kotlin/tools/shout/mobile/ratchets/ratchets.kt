@@ -32,7 +32,7 @@ import java.io.ByteArrayOutputStream
  *
  * @EncodedRatchetState Serializable. Used in serializeForSending.
  *
- * TODO: Add message number to headers and parsing.
+ * TODO: Add message number to headers and parsing, handle counter in and out
  */
 
 class Ratchets(
@@ -47,6 +47,7 @@ class Ratchets(
      *
      * Activity calls this to start the ratchet
      */
+
     fun launch() {
         RatchetStateEntity.clear(context, address)
         getInitialState().use { state ->
@@ -142,20 +143,20 @@ class Ratchets(
      */
     @OptIn(ExperimentalSerializationApi::class)
     fun getCurrentRatchetState(): RatchetState? {
-            val state = MessagesDatabase.getInstance(context).RatchetsStatesDao().fetch(address)?.encodedState ?: return null
-            val stateByteText = state.toString(Charsets.UTF_8)
-            loggingUtils.secureLog("Fetching the ratchet state from the DB we find it serialized as $stateByteText")
+        var encodedRatchetState: EncodedRatchetState? = null
+        val state = MessagesDatabase.getInstance(context).RatchetsStatesDao().fetch(address)?.encodedState ?: return null
+        val stateByteText = state.toString(Charsets.UTF_8)
+        loggingUtils.secureLog("Fetching the ratchet state from the DB we find it serialized as $stateByteText")
 
-            try {
-                val encodedRatchetState = Json.decodeFromStream<EncodedRatchetState>(state.inputStream())
-                encodedRatchetState.use { oStates ->
-                    closeableRatchetState = oStates.deserialize()
-                }
-                return state
-            } finally {
-                state.fill(0)
-            }
+        try {
+            encodedRatchetState = Json.decodeFromStream<EncodedRatchetState>(state.inputStream())
+            val state = encodedRatchetState.deserialize()
+            return state
+        } finally {
+            state.fill(0)
+            encodedRatchetState?.close()
         }
+    }
 
 
     /**
@@ -165,33 +166,37 @@ class Ratchets(
      *
      */
     @OptIn(ExperimentalSerializationApi::class)
-    private fun saveStates(context: Context, newState: RatchetState) {
+    private fun saveStates(context: Context, state: RatchetState) {
         val outputStream = ByteArrayOutputStream()
-        try {
-            newState.serialize().use { encodedRatchetState ->
-                Json.encodeToStream(encodedRatchetState, outputStream)
-                val stateBytes = outputStream.toByteArray()
+        var serializedState = state.serialize()
+        var encodedStateBytes: ByteArray? = null
 
-                try {
-                    RatchetStateEntity(
-                        address = address,
-                        encodedState = stateBytes
-                    ).save(context)
-                } finally {
-                    stateBytes.fill(0)
-                }
+        try {
+            serializedState = state.serialize()
+            Json.encodeToStream(serializedState, outputStream)
+            encodedStateBytes = outputStream.toByteArray()
+
+            try {
+                RatchetStateEntity(
+                    address = address,
+                    encodedState = encodedStateBytes.copyOf()
+                ).save(context)
+            } finally {
+                encodedStateBytes.fill(0)
             }
         } catch (e: Exception) {
             e.printStackTrace()
             throw e
         } finally {
             outputStream.reset()
+            encodedStateBytes?.fill(0)
+            serializedState.close()
         }
     }
 
 
     /**
-     * clear
+     * Clear
      *
      * Erase ratchet state when deleting a conversation
      */
@@ -203,8 +208,5 @@ class Ratchets(
         RatchetStateEntity.clear(context, address)
     }
 
-    /**
-     *
-     */
 
 }

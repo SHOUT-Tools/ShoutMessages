@@ -18,7 +18,7 @@ import tools.shout.mobile.ratchets.Ratchets
  */
 
 @Serializable
-data class EncodedRatchetState(
+class EncodedRatchetState(
     val sessionIdentifier: ByteArray,
     val rootKey: ByteArray,
     val messageNumber: Int = 0,
@@ -66,6 +66,14 @@ data class EncodedRatchetState(
         block(this)
     }
 
+    override fun equals(other: Any?): Boolean {
+        throw SecurityException("Equals function disabled for security purposes")
+    }
+
+    override fun hashCode(): Int {
+        throw SecurityException("Hash code disabled for security purposes")
+    }
+
 }
 
 
@@ -76,7 +84,7 @@ data class EncodedRatchetState(
  * Extension to encryption library functions. Encode into something we can save to the DB
  */
 
-fun RatchetState.serialize(): Ratchets.EncodedRatchetState {
+fun RatchetState.serialize(): EncodedRatchetState {
     return EncodedRatchetState(
         sessionIdentifier = this.sessionId,
         rootKey = this.rootKey.bytes,
