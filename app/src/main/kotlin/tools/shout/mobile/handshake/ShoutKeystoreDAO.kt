@@ -11,7 +11,7 @@ import androidx.room.Transaction
 interface ShoutKeystoreDAO {
     @Transaction
     fun update(keystore: SecureKeystore) {
-        fetchWithPrivateKey(keystore.address)?.let {
+        fetchWithAllFields(keystore.address)?.let {
             keystore.longtermPrivateKey = it.longtermPrivateKey
             insertOrUpdate(keystore)
         }
@@ -27,10 +27,10 @@ interface ShoutKeystoreDAO {
     fun fetchEverythingExceptPrivateKey(address: String): SecureKeystore?
 
     @Query("Select * from SecureKeystore where sessionId = :sessionId")
-    fun fetchWithPrivateKey(sessionId: Long): SecureKeystore?
+    fun fetchWithAllFields(sessionId: Long): SecureKeystore?
 
     @Query("Select * from SecureKeystore where address = :address")
-    fun fetchWithPrivateKey(address: String): SecureKeystore?
+    fun fetchWithAllFields(address: String): SecureKeystore?
 
     @Query("Delete from SecureKeystore")
     fun clear()

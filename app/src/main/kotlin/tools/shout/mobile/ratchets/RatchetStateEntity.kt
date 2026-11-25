@@ -7,7 +7,7 @@ import org.fossify.messages.databases.MessagesDatabase
 
 
 @Entity
-data class RatchetsStates(
+data class RatchetStateEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
     val address: String,
