@@ -37,7 +37,7 @@ import tools.shout.mobile.models.ShoutMessageSegment
 import tools.shout.mobile.models.ShoutMessageBuffer
 import tools.shout.mobile.models.ShoutSendingJob
 import tools.shout.mobile.models.Session
-import tools.shout.mobile.ratchets.RatchetStateEntity
+import tools.shout.mobile.ratchets.models.RatchetStateEntity
 import tools.shout.mobile.ratchets.RatchetsStatesDao
 import tools.shout.mobile.utils.encryption.DataProtectionUtils
 

@@ -1,4 +1,4 @@
-package tools.shout.mobile.ratchets
+package tools.shout.mobile.ratchets.models
 
 import android.content.Context
 import androidx.room.Entity
@@ -11,7 +11,7 @@ data class RatchetStateEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
     val address: String,
-    val state: ByteArray,
+    val encodedState: ByteArray,
 ) {
     fun save(context: Context) { // Could delete all keystore keys when this is called
         MessagesDatabase.getInstance(context).RatchetsStatesDao()

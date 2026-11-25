@@ -185,7 +185,7 @@ class NewHandshakeViewModel: ViewModel() {
         }
 
         loggingUtils.secureLog("Starting ratchet for $phoneNumber")
-        Ratchets(context, phoneNumber!!).start()
+        Ratchets(context, phoneNumber!!).launch()
         loggingUtils.secureLog("Ratchet has initialized for $phoneNumber")
 
         withContext(Dispatchers.Main) {

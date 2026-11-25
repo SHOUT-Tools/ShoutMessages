@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import tools.shout.mobile.ratchets.models.RatchetStateEntity
 
 @Dao
 interface RatchetsStatesDao {
