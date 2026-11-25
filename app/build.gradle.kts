@@ -189,8 +189,8 @@ dependencies {
     implementation("com.google.firebase:firebase-crashlytics")
     implementation("com.google.firebase:firebase-analytics")
 
-//    implementation(libs.work.runtime)
-//    implementation(libs.work.runtime.ktx)
+    implementation(libs.work.runtime)
+    implementation(libs.work.runtime.ktx)
 
     implementation(libs.sqlcipher.android)
     implementation(libs.androidx.sqlite)

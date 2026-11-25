@@ -1,19 +1,19 @@
 [versions]
 #jetbrains
 aesandroid = "v1.0.0"
-bcprovJdk18on = "1.85"
+bcprovJdk18on = "1.87"
 securityCrypto = "1.1.0"
-sqlcipherAndroid = "4.17.0"
-sqlite = "2.7.0"
+sqlcipherAndroid = "4.20.0"
+sqlite = "2.7.1"
 unishox = "v1.0.0"
 core = "1.7.0"
-fragmentKtx = "1.8.9"
-googleServices = "4.5.0"
+fragmentKtx = "1.9.1"
+googleServices = "4.6.0"
 junit = "1.3.0"
 junitVersion = "4.13.2"
-kotlin = "2.2.20"
-kotlinxSerializationJson = "1.9.0"
-work="2.11.2"
+kotlin = "2.4.21"
+kotlinxSerializationJson = "1.13.0"
+work="2.12.0"
 emojidict="2.1.0"
 #Firebase
 
@@ -22,7 +22,7 @@ ksp = "2.3.6"
 #Detekt
 detekt = "1.23.8"
 #AndroidX
-androidx-constraintlayout = "2.2.1"
+androidx-constraintlayout = "2.2.2"
 androidx-swiperefreshlayout = "1.1.0"
 androidx-lifecycleprocess = "2.10.0"
 androidx-lifecycleviewmodel = "2.10.0"
@@ -35,7 +35,7 @@ testRules = "1.7.0"
 eventbus = "3.3.1"
 
 #Room
-room = "2.8.4"
+room = "2.8.5"
 
 #Fossify
 commons = "a67316eb2a"

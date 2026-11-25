@@ -29,7 +29,7 @@ typealias BufferId = Long
 typealias MessageId = Int
 typealias Ciphertext = String
 
-const val SHOUT_PREFIX_BYTES_LENGTH = 5
+const val SHOUT_PREFIX_BYTES_LENGTH = 7
 
 class TransportDecodingUtils(private val context: Context) {
     private val messageSegmentsDb = context.shoutMessageSegmentsDb
