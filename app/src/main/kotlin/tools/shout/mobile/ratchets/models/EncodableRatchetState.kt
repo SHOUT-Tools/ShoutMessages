@@ -37,22 +37,21 @@ class EncodedRatchetState(
     fun deserialize(): RatchetState {
         require(localEphemeralPublicKey != null) { "Local ephemeral public key was null" }
         require(localEphemeralPrivateKey != null) { "Local ephemeral private key was null" }
-        require(remoteEphemeralPublicKey != null) { "Remote ephemeral public key was null" }
 
         return RatchetState(
             sessionId = sessionIdentifier,  // No relation to the IDs in SecureSession
-            rootKey = RootKey(rootKey),
+            rootKey = RootKey(rootKey.copyOf()),
             messageNumber = messageNumber,
-            chainKey = if (chainKey != null) ChainKey(chainKey) else null,
-            sharedKey = if (sharedKey != null) SharedKey(sharedKey) else null,
-            messageKey = if (messageKey != null) MessageKey(messageKey) else null,
+            chainKey = if (chainKey != null) ChainKey(chainKey.copyOf()) else null,
+            sharedKey = if (sharedKey != null) SharedKey(sharedKey.copyOf()) else null,
+            messageKey = if (messageKey != null) MessageKey(messageKey.copyOf()) else null,
             localEphemeralKeypair = EphemeralKeypair(
                 Curve25519KeyPair(
-                    Curve25519PublicKey(localEphemeralPublicKey),
-                    Curve25519PrivateKey(localEphemeralPrivateKey)
+                    Curve25519PublicKey(localEphemeralPublicKey.copyOf()),
+                    Curve25519PrivateKey(localEphemeralPrivateKey.copyOf())
                 )
             ),
-            remoteEphemeralPublicKey = EphemeralPublicKey(remoteEphemeralPublicKey)
+            remoteEphemeralPublicKey = EphemeralPublicKey(remoteEphemeralPublicKey.copyOf())
         )
     }
 
@@ -64,9 +63,9 @@ class EncodedRatchetState(
         sharedKey?.fill(0)
         messageKey?.fill(0)
         localEphemeralPublicKey?.fill(0)
-        localEphemeralPublicKey?.fill(0)
         localEphemeralPrivateKey?.fill(0)
         remoteEphemeralPublicKey.fill(0)
+        isClosed = true
     }
 
     fun use(block: (EncodedRatchetState) -> Unit) {

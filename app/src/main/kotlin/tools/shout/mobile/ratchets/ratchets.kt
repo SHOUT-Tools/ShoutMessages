@@ -19,7 +19,12 @@ import tools.shout.mobile.helpers.toCiphertext
 import tools.shout.mobile.ratchets.models.EncodedRatchetState
 import tools.shout.mobile.ratchets.models.RatchetStateEntity
 import tools.shout.mobile.ratchets.models.serialize
+import org.operatorfoundation.madh.Curve25519KeyPair
+import org.operatorfoundation.madh.Curve25519PrivateKey
+import org.operatorfoundation.madh.Curve25519PublicKey
+import org.operatorfoundation.ratchet.models.keys.secure.EphemeralKeypair
 import java.io.ByteArrayOutputStream
+import java.nio.ByteBuffer
 
 
 /**
@@ -122,16 +127,28 @@ class Ratchets(
         try {
             loggingUtils.secureLog("Setting up fresh ratchet state")
 
-            val handshakeKeys = TODO("Be sure we are ready to go here with our ephemeral keypair, the remote ephemeral, and the session ID used in OOB")
+            val localPublicKey = entity.ephemeralPublicKey ?: throw Exception("Ephemeral public key is null")
+            val localPrivateKey = entity.ephemeralPrivateKey?.bytes() ?: throw Exception("Ephemeral private key is null")
+            val remotePublicKey = entity.remoteEphemeralPublicKey ?: throw Exception("Remote ephemeral public key is null")
+            val sessionIdBytes = ByteBuffer.allocate(8).putLong(entity.sessionId).array()
+
+            val localKeypair = EphemeralKeypair(
+                Curve25519KeyPair(
+                    Curve25519PublicKey(localPublicKey),
+                    Curve25519PrivateKey(localPrivateKey)
+                )
+            )
+            val remoteEphemeralPublicKey = EphemeralPublicKey(remotePublicKey)
+
             val state = Ratchet.initRatchetState(
-                initialLocalKeypair = TODO(),
-                initialRemotePublicKey = TODO(),
-                sessionId = TODO()
+                initialLocalKeypair = localKeypair,
+                initialRemotePublicKey = remoteEphemeralPublicKey,
+                sessionId = sessionIdBytes
             )
             return state
         } finally {
             entity.ephemeralPublicKey?.fill(0)
-            entity.ephemeralPrivateKey?.fill(0)
+            entity.ephemeralPrivateKey?.bytes()?.fill(0)
             entity.remoteEphemeralPublicKey?.fill(0)
         }
     }
@@ -146,16 +163,16 @@ class Ratchets(
     @OptIn(ExperimentalSerializationApi::class)
     fun getCurrentRatchetState(): RatchetState? {
         var encodedRatchetState: EncodedRatchetState? = null
-        val state = MessagesDatabase.getInstance(context).RatchetsStatesDao().fetch(address)?.encodedState ?: return null
-        val stateByteText = state.toString(Charsets.UTF_8)
+        val stateEntityBytes = MessagesDatabase.getInstance(context).RatchetsStatesDao().fetch(address)?.encodedState ?: return null
+        val stateByteText = stateEntityBytes.toString(Charsets.UTF_8)
         loggingUtils.secureLog("Fetching the ratchet state from the DB we find it serialized as $stateByteText")
 
         try {
-            encodedRatchetState = Json.decodeFromStream<EncodedRatchetState>(state.inputStream())
-            val state = encodedRatchetState.deserialize()
-            return state
+            encodedRatchetState = Json.decodeFromStream<EncodedRatchetState>(stateEntityBytes.inputStream())
+            val deserializedState = encodedRatchetState.deserialize()
+            return deserializedState
         } finally {
-            state.fill(0)
+            stateEntityBytes.fill(0)
             encodedRatchetState?.close()
         }
     }

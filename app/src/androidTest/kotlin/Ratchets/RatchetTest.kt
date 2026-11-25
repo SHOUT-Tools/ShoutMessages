@@ -4,8 +4,8 @@ import android.content.Context
 import androidx.test.platform.app.InstrumentationRegistry
 import tools.shout.mobile.handshake.SecureKeystore
 import tools.shout.mobile.ratchets.Ratchets
-import tools.shout.mobile.ratchets.serializeForSending
-import tools.shout.mobile.ratchets.toCiphertext
+import tools.shout.mobile.helpers.serializeForSending
+import tools.shout.mobile.helpers.toCiphertext
 import tools.shout.mobile.utils.encryption.EncryptableCurve25519PrivateKey
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
@@ -17,8 +17,8 @@ import org.junit.Test
 import org.operatorfoundation.aes.Ciphertext
 import org.operatorfoundation.aes.Nonce
 import org.operatorfoundation.madh.MADH
-import org.operatorfoundation.ratchet.PlaintextMessage
-import org.operatorfoundation.ratchet.PlaintextMessageType
+import org.operatorfoundation.ratchet.models.PlaintextMessage
+import org.operatorfoundation.ratchet.models.PlaintextMessageType
 
 class RatchetTest {
 
@@ -29,6 +29,8 @@ class RatchetTest {
     private var bobSessionId = 1L
     val aliceKeypair = MADH.generateKeypair()
     val bobKeypair = MADH.generateKeypair()
+    val aliceEphemeralKeypair = MADH.generateKeypair()
+    val bobEphemeralKeypair = MADH.generateKeypair()
 
     @Before
     fun setup() {
@@ -38,7 +40,10 @@ class RatchetTest {
             address = bobAddress,
             longtermPublicKey = aliceKeypair.publicKey.bytes,
             longtermPrivateKey = EncryptableCurve25519PrivateKey(aliceKeypair.privateKey.bytes),
-            remotePublicKey = bobKeypair.publicKey.bytes
+            remoteLongtermPublicKey = bobKeypair.publicKey.bytes,
+            ephemeralPublicKey = aliceEphemeralKeypair.publicKey.bytes,
+            ephemeralPrivateKey = EncryptableCurve25519PrivateKey(aliceEphemeralKeypair.privateKey.bytes),
+            remoteEphemeralPublicKey = bobEphemeralKeypair.publicKey.bytes
         ).save(context)
 
         SecureKeystore(
@@ -46,7 +51,10 @@ class RatchetTest {
             address = aliceAddress,
             longtermPublicKey = bobKeypair.publicKey.bytes,
             longtermPrivateKey = EncryptableCurve25519PrivateKey(bobKeypair.privateKey.bytes),
-            remotePublicKey = aliceKeypair.publicKey.bytes
+            remoteLongtermPublicKey = aliceKeypair.publicKey.bytes,
+            ephemeralPublicKey = bobEphemeralKeypair.publicKey.bytes,
+            ephemeralPrivateKey = EncryptableCurve25519PrivateKey(bobEphemeralKeypair.privateKey.bytes),
+            remoteEphemeralPublicKey = aliceEphemeralKeypair.publicKey.bytes
         ).save(context)
     }
 
