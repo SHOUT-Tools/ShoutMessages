@@ -116,7 +116,7 @@ fun ItemAttachmentVcardBinding.setupVCardPreview(
     vcardTitle.setTextColor(textColor)
     vcardSubtitle.setTextColor(textColor)
 
-    arrayOf(vcardPhoto, vcardTitle, vcardSubtitle, viewContactDetails).forEach {
+    listOf(vcardPhoto, vcardTitle, vcardSubtitle, viewContactDetails).forEach {
         it.beGone()
     }
 
@@ -135,7 +135,7 @@ fun ItemAttachmentVcardBinding.setupVCardPreview(
                 null
             }
 
-            arrayOf(vcardPhoto, vcardTitle).forEach {
+            listOf(vcardPhoto, vcardTitle).forEach {
                 it.beVisible()
             }
 

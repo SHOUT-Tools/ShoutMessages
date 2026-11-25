@@ -13,8 +13,8 @@ import tools.shout.mobile.MESSAGE_DIRECTION_OUTGOING
 import tools.shout.mobile.models.ShoutMessageSegment
 import tools.shout.mobile.utils.codec.models.ContentMeta
 import tools.shout.mobile.utils.content.handlers.ShoutSMSCategory
-import org.operatorfoundation.ratchet.PlaintextMessage
-import org.operatorfoundation.ratchet.PlaintextMessageType
+import org.operatorfoundation.ratchet.models.PlaintextMessage
+import org.operatorfoundation.ratchet.models.PlaintextMessageType
 
 /**
  * Shout utilities class for encoding tasks, like splitting outgoing messages
@@ -91,7 +91,7 @@ class TransportEncodingUtils(val context: Context) {
             }
     }
 
-    fun annotateChunkedContentWithTransportMeta(encryptedChunks: List<ByteArray>, parentMessageId: Int, isData: Boolean, isEstimate: Boolean = false): List<ByteArray> {
+    fun annotateChunkedContentWithTransportMeta(encryptedChunks: List<ByteArray>, parentMessageId: Int, isData: Boolean): List<ByteArray> {
         return encryptedChunks.mapIndexed { segmentIndex, encryptedChunk ->
             val ongoingStatus = getWhetherMessageIsOngoingOrConcludes(segmentIndex, encryptedChunks.lastIndex)
 
@@ -100,7 +100,6 @@ class TransportEncodingUtils(val context: Context) {
                 segmentIndex = segmentIndex,
                 ongoingStatus = ongoingStatus,
                 isData = isData,
-                isEstimate = isEstimate
             )
 
             val annotated = newTransportMetadata.prependToEncryptedString(encryptedChunk)
@@ -138,7 +137,7 @@ class TransportEncodingUtils(val context: Context) {
     fun estimateNumTexts(bytes: ByteArray, phoneNumber: String? = null): Int {
         val encrypted = encryptionUtils.mockEncryptToEstimateLength(bytes)
         val chunked = breakEncryptedBytesIntoChunks(encrypted)
-        val withTransportMeta = annotateChunkedContentWithTransportMeta(chunked, 0, true, isEstimate=true)
+        val withTransportMeta = annotateChunkedContentWithTransportMeta(chunked, 0, true)
         return withTransportMeta.size
     }
 

@@ -157,6 +157,7 @@ data class ShoutTransportMeta(
         var result = messageId
         result = 31 * result + messageId
         result = 31 * result + segmentIndex
+        result = 31 * result + monotonicMessageNumber
         return result
     }
 
