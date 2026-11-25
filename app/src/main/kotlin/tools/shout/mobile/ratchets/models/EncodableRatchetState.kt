@@ -51,7 +51,10 @@ class EncodedRatchetState(
                     Curve25519PrivateKey(localEphemeralPrivateKey.copyOf())
                 )
             ),
-            remoteEphemeralPublicKey = EphemeralPublicKey(remoteEphemeralPublicKey.copyOf())
+            remoteEphemeralPublicKey = EphemeralPublicKey(remoteEphemeralPublicKey.copyOf()),
+            skippedKeys = skippedKeys,
+            counterIn = counterIn,
+            counterOut = counterOut
         )
     }
 
@@ -113,6 +116,9 @@ fun RatchetState.serialize(): EncodedRatchetState {
             localEphemeralPublicKey = localEphemeralPublicKey,
             localEphemeralPrivateKey = localEphemeralPrivateKey,
             remoteEphemeralPublicKey = remoteEphemeralPublicKey,
+            skippedKeys = this.skippedKeys,
+            counterIn = this.counterIn,
+            counterOut = this.counterOut
         )
     }
     catch(e: Exception) {

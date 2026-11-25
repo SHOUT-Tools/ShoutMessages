@@ -75,17 +75,21 @@ class RatchetTest {
             bytes = "Hello, World!".toByteArray()
         )
 
-        val ciphertext = aliceRatchets.forSending(originalMessage)
+        val result = aliceRatchets.forSending(originalMessage)
+        assertNotNull(result)
+        val ciphertext = result?.ciphertext
         assertNotNull(ciphertext)
-        val outputMessage = bobRatchets.forReceiving(ciphertext!!)
+        val outputMessage = bobRatchets.forReceiving(ciphertext!!, result.messageNumber)
 
         assertEquals(originalMessage, outputMessage)
 
-        val ciphertext1 = bobRatchets.forSending(originalMessage)
+        val result1 = bobRatchets.forSending(originalMessage)
+        assertNotNull(result1)
+        val ciphertext1 = result1?.ciphertext
         assertNotNull(ciphertext1)
         assertNotEquals(ciphertext, ciphertext1)
 
-        val outputMessage1 = aliceRatchets.forReceiving(ciphertext1!!)
+        val outputMessage1 = aliceRatchets.forReceiving(ciphertext1!!, result1.messageNumber)
 
         assertEquals(originalMessage, outputMessage1)
     }

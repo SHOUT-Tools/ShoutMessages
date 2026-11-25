@@ -40,6 +40,11 @@ import java.nio.ByteBuffer
  *
  */
 
+data class RatchetEncryptResult(
+    val ciphertext: ByteArray,
+    val messageNumber: Int
+)
+
 class Ratchets(
     private val context: Context,
     private val address: String,
@@ -67,14 +72,16 @@ class Ratchets(
      * Activity calls this. Updates ratchet for sending.
      */
 
-    fun forSending(msg: PlaintextMessage): ByteArray? {
+    fun forSending(msg: PlaintextMessage): RatchetEncryptResult? {
         val state = getCurrentRatchetState() ?: throw IllegalStateException("No state found for ratcheting")
-        var ciphertext: ByteArray? = null
+        var resultOutput: RatchetEncryptResult? = null
         state.use { state ->
             val result = Ratchet.ratchetForSend(state)
             try {
+                val messageNumber = result.state.messageNumber
                 val cipherText = Encrypt.perform(result.state.messageKey!!, msg)
-                ciphertext = (result.newEphemeralPublicKey.copyBytes() + cipherText.serializeForSending())
+                val ciphertextBytes = (result.newEphemeralPublicKey.copyBytes() + cipherText.serializeForSending())
+                resultOutput = RatchetEncryptResult(ciphertextBytes, messageNumber)
                 saveStates(context, result.state)
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -83,7 +90,7 @@ class Ratchets(
                 result.state.close()
             }
         }
-        return ciphertext
+        return resultOutput
     }
 
     /**

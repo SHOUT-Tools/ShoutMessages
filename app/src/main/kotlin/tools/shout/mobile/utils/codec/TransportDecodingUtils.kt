@@ -121,7 +121,7 @@ class TransportDecodingUtils(private val context: Context) {
 
             require(sessionId != null) { "We received an encrypted message but had no session ID available to decrypt with" }
 
-            val decryptedBytes = decryptReassembledString(completePayloadString, phoneNumber)
+            val decryptedBytes = decryptReassembledString(completePayloadString, phoneNumber, meta.monotonicMessageNumber)
             decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedBytes, phoneNumber)
             deleteAllMessageDataBecauseAssemblyIsComplete(meta.messageId, phoneNumber, bufferId)
 
@@ -131,7 +131,7 @@ class TransportDecodingUtils(private val context: Context) {
         }
     }
 
-    fun decryptReassembledString(completeEncryptedString: String, address: String): ByteArray {
+    fun decryptReassembledString(completeEncryptedString: String, address: String, incomingCounter: Int): ByteArray {
         val allEncryptedBytes = Base64.decode(completeEncryptedString, NO_WRAP)
         val decryptedBytes = encryptionUtils.decryptWithRatchet(allEncryptedBytes, address, incomingCounter)
         return decryptedBytes.bytes

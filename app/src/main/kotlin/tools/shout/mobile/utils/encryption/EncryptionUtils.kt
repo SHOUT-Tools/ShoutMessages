@@ -5,6 +5,7 @@ import org.bouncycastle.jcajce.provider.symmetric.AES
 import org.operatorfoundation.madh.Curve25519PublicKey
 import org.operatorfoundation.ratchet.models.PlaintextMessage
 import tools.shout.mobile.ratchets.Ratchets
+import tools.shout.mobile.ratchets.RatchetEncryptResult
 import java.security.SecureRandom
 import java.util.Base64
 import javax.crypto.Cipher
@@ -17,7 +18,7 @@ import javax.crypto.spec.SecretKeySpec
 
 class EncryptionUtils(val context: Context) {
 
-    fun encryptWithRatchet(message: PlaintextMessage, address: String): ByteArray {
+    fun encryptWithRatchet(message: PlaintextMessage, address: String): RatchetEncryptResult {
         val ratchet = Ratchets(context, address)
         return ratchet.forSending(message) ?: throw Exception("Payload came back null")
     }

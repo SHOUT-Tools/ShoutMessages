@@ -69,10 +69,10 @@ class TransportEncodingUtils(val context: Context) {
             type = PlaintextMessageType.UNCOMPRESSED_TEXT,
             bytes = plainBytesWithContentMetadata,
         )
-        val ciphertext = encryptionUtils.encryptWithRatchet(plainTextMessage, phoneNumber)
+        val (ciphertext, messageNumber) = encryptionUtils.encryptWithRatchet(plainTextMessage, phoneNumber)
         val chunks = breakEncryptedBytesIntoChunks(ciphertext)
         val messageId = getNextMessageId()
-        val withTransportMeta = annotateChunkedContentWithTransportMeta(chunks, messageId, isLargeDataSequence)
+        val withTransportMeta = annotateChunkedContentWithTransportMeta(chunks, messageId, isLargeDataSequence, messageNumber)
         val sendableTexts = withTransportMeta.map {
             Base64.encodeToString(it, Base64.NO_WRAP)
         }
@@ -91,7 +91,7 @@ class TransportEncodingUtils(val context: Context) {
             }
     }
 
-    fun annotateChunkedContentWithTransportMeta(encryptedChunks: List<ByteArray>, parentMessageId: Int, isData: Boolean): List<ByteArray> {
+    fun annotateChunkedContentWithTransportMeta(encryptedChunks: List<ByteArray>, parentMessageId: Int, isData: Boolean, monotonicMessageNumber: Int): List<ByteArray> {
         return encryptedChunks.mapIndexed { segmentIndex, encryptedChunk ->
             val ongoingStatus = getWhetherMessageIsOngoingOrConcludes(segmentIndex, encryptedChunks.lastIndex)
 
@@ -100,6 +100,7 @@ class TransportEncodingUtils(val context: Context) {
                 segmentIndex = segmentIndex,
                 ongoingStatus = ongoingStatus,
                 isData = isData,
+                monotonicMessageNumber = monotonicMessageNumber
             )
 
             val annotated = newTransportMetadata.prependToEncryptedString(encryptedChunk)
@@ -137,7 +138,7 @@ class TransportEncodingUtils(val context: Context) {
     fun estimateNumTexts(bytes: ByteArray, phoneNumber: String? = null): Int {
         val encrypted = encryptionUtils.mockEncryptToEstimateLength(bytes)
         val chunked = breakEncryptedBytesIntoChunks(encrypted)
-        val withTransportMeta = annotateChunkedContentWithTransportMeta(chunked, 0, true)
+        val withTransportMeta = annotateChunkedContentWithTransportMeta(chunked, 0, true, 0)
         return withTransportMeta.size
     }
 
