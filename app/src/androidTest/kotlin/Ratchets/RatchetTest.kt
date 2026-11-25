@@ -4,8 +4,8 @@ import android.content.Context
 import androidx.test.platform.app.InstrumentationRegistry
 import tools.shout.mobile.handshake.SecureKeystore
 import tools.shout.mobile.ratchets.Ratchets
-import tools.shout.mobile.ratchets.serialize
-import tools.shout.mobile.ratchets.toOperatorCiphertext
+import tools.shout.mobile.ratchets.serializeForSending
+import tools.shout.mobile.ratchets.toCiphertext
 import tools.shout.mobile.utils.encryption.EncryptableCurve25519PrivateKey
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
@@ -89,7 +89,7 @@ class RatchetTest {
         val tag = ByteArray(16)
 
         val expected = Ciphertext(nonce = nonce, encrypted = encrypted, tag = tag)
-        val output = (ByteArray(32) + expected.serialize()).toOperatorCiphertext()
+        val output = (ByteArray(32) + expected.serializeForSending()).toCiphertext()
 
         assertArrayEquals(expected.nonce.bytes, output.second.nonce.bytes)
         assertArrayEquals(expected.encrypted, output.second.encrypted)

@@ -50,7 +50,7 @@ class KeyAgreementUtils(val context: Context) {
         return sharedSecret
     }
 
-    class ClosableCurve25519KeyPair(private val data: Curve25519KeyPair) : AutoCloseable {
+    class CloseableCurve25519KeyPair(private val data: Curve25519KeyPair) : AutoCloseable {
         private var isClosed = false
 
         fun use(block: (Curve25519KeyPair) -> Unit) {
