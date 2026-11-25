@@ -38,6 +38,8 @@ import java.io.ByteArrayOutputStream
  *  This serializes into CloseableOperatorState
  *
  * @EncodedRatchetState Serializable. Used in serializeForSending.
+ *
+ * TODO: Add message number to headers and parsing.
  */
 
 class Ratchets(
@@ -50,7 +52,7 @@ class Ratchets(
     /**
      * Start
      *
-     * Called from activity to start the ratchet
+     * Activity calls this to start the ratchet
      */
     fun start() {
         RatchetStateEntity.clear(context, address)
@@ -63,7 +65,7 @@ class Ratchets(
     /**
      * forSending
      *
-     * Called from the chat activity. Updates ratchet for sending.
+     * Activity calls this. Updates ratchet for sending.
      */
 
     fun forSending(msg: PlaintextMessage): ByteArray? {
@@ -86,7 +88,7 @@ class Ratchets(
     }
 
     /**
-     * Called from the chat activity. Updates ratchet for receiving.
+     * Activity calls this. Updates ratchet for receiving.
      *
      * Expects a ByteArray, the assumption is the message has been decoded
      * from Base64.
@@ -195,13 +197,14 @@ class Ratchets(
      *
      * Gets new ratchet state
      *
-     * TODO: Make sure we are equipped with the new ephemeral key
      */
     fun getInitialState(): RatchetState {
         val entity = MessagesDatabase.getInstance(context).ShoutKeystoreDAO().fetchWithAllFields(address)
             ?: throw Exception("Could not retrieve full state with private key")
         try {
             loggingUtils.secureLog("Setting up fresh ratchet state")
+
+            val handshakeKeys = TODO("Be sure we are ready to go here with our ephemeral keypair, the remote ephemeral, and the session ID used in OOB")
             val state = Ratchet.initRatchetState(
                 initialLocalKeypair = TODO(),
                 initialRemotePublicKey = TODO(),
