@@ -21,6 +21,9 @@ import org.operatorfoundation.ratchet.Ratchet
 import org.operatorfoundation.ratchet.models.RatchetState
 import org.operatorfoundation.ratchet.models.keys.EphemeralPublicKey
 import org.operatorfoundation.ratchet.models.keys.secure.EphemeralKeypair
+import org.operatorfoundation.ratchet.utils.Encrypt
+import org.operatorfoundation.ratchet.utils.Decrypt
+import tools.shout.mobile.helpers.serializeForSending
 import tools.shout.mobile.helpers.toCiphertext
 import java.io.ByteArrayOutputStream
 
@@ -28,7 +31,7 @@ import java.io.ByteArrayOutputStream
 /**
  * Ratchets
  *
- * API for dealing with the Operator Foundation encryption library,
+ * API for interacting with the Operator Foundation encryption library,
  * allowing the user to start and stop ratchets.
  *
  * @RatchetState Represents the current state of the ratchet on the user's device.
@@ -69,8 +72,8 @@ class Ratchets(
         state.use { state ->
             val result = Ratchet.ratchetForSend(state)
             try {
-                val cipherText = Ratchet.encrypt(result.state.messageKey!!, msg)
-                ciphertext = (result.ephemeralPublicKeyToSend.bytes + cipherText.serializeForSending())
+                val cipherText = Encrypt.perform(result.state.messageKey!!, msg)
+                ciphertext = (result.newEphemeralPublicKey.copyBytes() + cipherText.serializeForSending())
                 saveStates(context, result.state)
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -90,14 +93,14 @@ class Ratchets(
      */
 
     fun forReceiving(msg: ByteArray): PlaintextMessage? {
-        val closeableState = state ?: throw Exception("States not found for ratcheting")
+        val state = getCurrentRatchetState() ?: throw Exception("States not found for ratcheting")
         val (publicKey, ciphertext) = msg.toCiphertext()
 
         var plaintextMessage: PlaintextMessage? = null
-        closeableState.use { state ->
+        state.use { state ->
             val newState = Ratchet.ratchetForReceive(state, publicKey)
             try {
-                plaintextMessage = Ratchet.decrypt(newState.messageKey!!, ciphertext)
+                plaintextMessage = Decrypt.perform(newState.messageKey!!, ciphertext)
                 saveStates(context, newState)
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -199,9 +202,10 @@ class Ratchets(
             ?: throw Exception("Could not retrieve full state with private key")
         try {
             loggingUtils.secureLog("Setting up fresh ratchet state")
-            val state = Ratchet.newRatchetState(
-                // TODO: Is this where we stick in the local and remote ephemerals? Check other module
-                // TODO: Pass in ephemerals and bare minimum of whatever is needed here
+            val state = Ratchet.initRatchetState(
+                initialLocalKeypair = TODO(),
+                initialRemotePublicKey = TODO(),
+                sessionId = TODO()
             )
             return state
         } finally {
@@ -211,18 +215,6 @@ class Ratchets(
         }
     }
 
-    /**
-     * clear
-     *
-     * Erase ratchet state when deleting a conversation
-     */
-
-
-    fun clear() {
-        loggingUtils.secureLog("Clearing both keystore and ratchet states")
-        SecureKeystore.clear(context, address)
-        RatchetStateEntity.clear(context, address)
-    }
 
     /**
      * saveStates
@@ -275,5 +267,18 @@ class Ratchets(
             localEphemeralPrivateKey = this.localEphemeralKeypair?.privateKey?.bytes,
             remoteEphemeralPublicKey = this.remoteEphemeralPublicKey?.bytes
         )
+    }
+
+    /**
+     * clear
+     *
+     * Erase ratchet state when deleting a conversation
+     */
+
+
+    fun clear() {
+        loggingUtils.secureLog("Clearing both keystore and ratchet states")
+        SecureKeystore.clear(context, address)
+        RatchetStateEntity.clear(context, address)
     }
 }
