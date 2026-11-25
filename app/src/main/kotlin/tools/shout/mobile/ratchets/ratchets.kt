@@ -11,6 +11,7 @@ import tools.shout.mobile.handshake.SecureKeystore
 import org.operatorfoundation.ratchet.models.PlaintextMessage
 import org.operatorfoundation.ratchet.Ratchet
 import org.operatorfoundation.ratchet.models.RatchetState
+import org.operatorfoundation.ratchet.models.keys.EphemeralPublicKey
 import org.operatorfoundation.ratchet.utils.Encrypt
 import org.operatorfoundation.ratchet.utils.Decrypt
 import tools.shout.mobile.helpers.serializeForSending
@@ -94,7 +95,8 @@ class Ratchets(
 
         var plaintextMessage: PlaintextMessage? = null
         state.use { state ->
-            val newState = Ratchet.ratchetForReceive(state, publicKey)
+            val inboundEphemeralKey = EphemeralPublicKey(publicKey.bytes)
+            val newState = Ratchet.ratchetForReceive(state, inboundEphemeralKey)
             try {
                 plaintextMessage = Decrypt.perform(newState.messageKey!!, ciphertext)
                 saveStates(context, newState)

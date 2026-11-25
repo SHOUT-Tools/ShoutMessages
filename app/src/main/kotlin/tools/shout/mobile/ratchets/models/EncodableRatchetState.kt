@@ -6,10 +6,11 @@ import org.operatorfoundation.madh.Curve25519PrivateKey
 import org.operatorfoundation.madh.Curve25519PublicKey
 import org.operatorfoundation.ratchet.models.RatchetState
 import org.operatorfoundation.ratchet.models.keys.ChainKey
+import org.operatorfoundation.ratchet.models.keys.EphemeralPublicKey
 import org.operatorfoundation.ratchet.models.keys.MessageKey
 import org.operatorfoundation.ratchet.models.keys.RootKey
 import org.operatorfoundation.ratchet.models.keys.SharedKey
-import tools.shout.mobile.ratchets.Ratchets
+import org.operatorfoundation.ratchet.models.keys.secure.EphemeralKeypair
 
 
 /**
@@ -25,7 +26,8 @@ class EncodedRatchetState(
     val chainKey: ByteArray?,
     val sharedKey: ByteArray?,
     val messageKey: ByteArray?,
-    val localEphemeralKeypair: ByteArray,
+    val localEphemeralPublicKey: ByteArray?,
+    val localEphemeralPrivateKey: ByteArray?,
     val remoteEphemeralPublicKey: ByteArray,
     val skippedKeys: Map<Int, ByteArray>? = null,   // Future feature
     val counterIn: Int = 0,
@@ -33,6 +35,10 @@ class EncodedRatchetState(
 ) : AutoCloseable {
 
     fun deserialize(): RatchetState {
+        require(localEphemeralPublicKey != null) { "Local ephemeral public key was null" }
+        require(localEphemeralPrivateKey != null) { "Local ephemeral private key was null" }
+        require(remoteEphemeralPublicKey != null) { "Remote ephemeral public key was null" }
+
         return RatchetState(
             sessionId = sessionIdentifier,  // No relation to the IDs in SecureSession
             rootKey = RootKey(rootKey),
@@ -40,12 +46,13 @@ class EncodedRatchetState(
             chainKey = if (chainKey != null) ChainKey(chainKey) else null,
             sharedKey = if (sharedKey != null) SharedKey(sharedKey) else null,
             messageKey = if (messageKey != null) MessageKey(messageKey) else null,
-            localEphemeralKeypair = if (localEphemeralPublicKey == null || localEphemeralPrivateKey == null) null
-            else Curve25519KeyPair(
-                Curve25519PublicKey(localEphemeralPublicKey),
-                Curve25519PrivateKey(localEphemeralPrivateKey)
+            localEphemeralKeypair = EphemeralKeypair(
+                Curve25519KeyPair(
+                    Curve25519PublicKey(localEphemeralPublicKey),
+                    Curve25519PrivateKey(localEphemeralPrivateKey)
+                )
             ),
-            remoteEphemeralPublicKey = if (remoteEphemeralPublicKey != null) Curve25519PublicKey(remoteEphemeralPublicKey) else null
+            remoteEphemeralPublicKey = EphemeralPublicKey(remoteEphemeralPublicKey)
         )
     }
 
@@ -56,6 +63,7 @@ class EncodedRatchetState(
         chainKey?.fill(0)
         sharedKey?.fill(0)
         messageKey?.fill(0)
+        localEphemeralPublicKey?.fill(0)
         localEphemeralPublicKey?.fill(0)
         localEphemeralPrivateKey?.fill(0)
         remoteEphemeralPublicKey.fill(0)
@@ -85,16 +93,35 @@ class EncodedRatchetState(
  */
 
 fun RatchetState.serialize(): EncodedRatchetState {
-    return EncodedRatchetState(
-        sessionIdentifier = this.sessionId,
-        rootKey = this.rootKey.bytes,
-        messageNumber = this.messageNumber,
-        chainKey = this.chainKey?.bytes,
-        sharedKey = this.sharedKey?.bytes,
-        messageKey = this.messageKey?.bytes,
-        localEphemeralKeypair = TODO("Implement this!"),
-        localEphemeralPublicKey = this.localEphemeralKeypair?.publicKey?.bytes,
-        localEphemeralPrivateKey = this.localEphemeralKeypair?.privateKey?.bytes,
-        remoteEphemeralPublicKey = this.remoteEphemeralPublicKey?.bytes
-    )
+    var localEphemeralPublicKey: ByteArray? = null
+    var localEphemeralPrivateKey: ByteArray? = null
+    var remoteEphemeralPublicKey: ByteArray? = null
+
+    try {
+        localEphemeralKeypair.consume { public, private ->
+            localEphemeralPublicKey = public.copyBytes()
+            localEphemeralPrivateKey = private.copyBytes()
+        }
+        remoteEphemeralPublicKey = this.remoteEphemeralPublicKey.copyBytes()
+
+        return EncodedRatchetState(
+            sessionIdentifier = this.sessionId,
+            rootKey = this.rootKey.copyBytes(),
+            messageNumber = this.messageNumber,
+            chainKey = this.chainKey?.copyBytes(),
+            sharedKey = this.sharedKey?.copyBytes(),
+            messageKey = this.messageKey?.copyBytes(),
+            localEphemeralPublicKey = localEphemeralPublicKey,
+            localEphemeralPrivateKey = localEphemeralPrivateKey,
+            remoteEphemeralPublicKey = remoteEphemeralPublicKey,
+        )
+    }
+    catch(e: Exception) {
+        throw e
+    }
+    finally {
+        localEphemeralPublicKey?.fill(0)
+        localEphemeralPrivateKey?.fill(0)
+        remoteEphemeralPublicKey?.fill(0)
+    }
 }
