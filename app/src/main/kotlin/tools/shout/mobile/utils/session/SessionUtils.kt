@@ -122,7 +122,6 @@ class SessionUtils(val context: Context) {
             loggingUtils.secureLog("Tried to start a Shout conversation but a session existed already.")
             preexistingSession.id?.also {
                 clearOldSession(preexistingSession)
-                establishWithContact(isInviter, phoneNumber, senderName)
                 invalidateEarlierSession(it)
             } ?: throw Exception("Tried to clear old session but couldn't find an ID for it to work with.")
         }
@@ -149,7 +148,6 @@ class SessionUtils(val context: Context) {
                 issueAndStashEphemeralKeys(newSessionId, phoneNumber)
             }
 
-            context.keyAgreementUtils.issueAndStashLongtermKeys(newSessionId, phoneNumber)
             return@withContext (newSessionId)
         }
 

@@ -106,7 +106,7 @@ data class Session (
     get() = !isVerified
 
     val isVerifying: Boolean
-    get() = remoteUserHasAccepted && localUserHasSentCompletion && !isVerified
+    get() = getSessionState() == SessionState.NEEDS_VERIFICATION
 
     val isInviter: Boolean
     get() = localUserIsInviter
@@ -132,10 +132,10 @@ data class Session (
             return "The codes don't match."
         }
 
-        if (!localUserHasSentCompletion) {
+        if (!localUserHasJoinedHandshake) {
             return "$name has invited you to a secure chat. Tap to accept."
         }
-        if (!remoteUserHasAccepted) {
+        if (!remoteUserHasSentCompletion) {
             return "You have accepted an invitation to a secure chat with $name."
         }
         if (!isVerified) {

@@ -319,7 +319,7 @@ class NewHandshakeViewModel: ViewModel() {
         if (verificationCode.value != null) { return }
 
         viewModelScope.launch(Dispatchers.IO) {
-            val newVerificationCode = incomingHandshakeUtils!!.getVerificationCode(session, isInvitingParty!!)
+            val newVerificationCode = incomingHandshakeUtils!!.getVerificationCode(session, session.isInviter)
             withContext(Dispatchers.Main) {
                 verificationCode.value = newVerificationCode
             }
@@ -499,6 +499,7 @@ class NewHandshakeViewModel: ViewModel() {
         sessionObserverJob = viewModelScope.launch {
             shoutSessionDb?.watchSession(sessionId)?.collect { updated ->
                 updated?.also {
+                    isInvitingParty = it.isInviter
                     if (it.messageFailedToSend) {
 //                        handleFailureOfMessageToSend(it)
                         return@also

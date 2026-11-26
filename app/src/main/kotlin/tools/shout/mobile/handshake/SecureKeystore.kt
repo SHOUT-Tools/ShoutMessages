@@ -36,16 +36,16 @@ class SecureKeystore(
     }
 
     companion object {
-        fun get(context: Context, sessionId: SecureSessionId): SecureKeystore? {
+        fun getLimited(context: Context, sessionId: SecureSessionId): SecureKeystore? {
             return MessagesDatabase.getInstance(context).ShoutKeystoreDAO()
-                .fetchEverythingExceptPrivateKey(sessionId)
+                .fetchEverythingExceptPrivateKeysForSecurityReasons(sessionId)
         }
-        fun get(context: Context, address: String): SecureKeystore? {
+        fun getLimited(context: Context, address: String): SecureKeystore? {
             return MessagesDatabase.getInstance(context).ShoutKeystoreDAO()
-                .fetchEverythingExceptPrivateKey(address)
+                .fetchEverythingExceptPrivateKeysForSecurityReasons(address)
         }
 
-        fun getWithPrivateKey(context: Context, sessionId: SecureSessionId): SecureKeystore? {
+        fun getWithPrivateKeys(context: Context, sessionId: SecureSessionId): SecureKeystore? {
             return MessagesDatabase.getInstance(context).ShoutKeystoreDAO()
                 .fetchWithAllFields(sessionId)
         }
