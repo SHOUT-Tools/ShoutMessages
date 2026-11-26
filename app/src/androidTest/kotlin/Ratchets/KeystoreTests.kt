@@ -31,7 +31,7 @@ class KeystoreTests {
             address = address,
             longtermPublicKey = aliceKeypair.publicKey.bytes,
             longtermPrivateKey = EncryptableCurve25519PrivateKey(aliceKeypair.privateKey.bytes),
-            remotePublicKey = bobKeypair.publicKey.bytes
+            remoteEphemeralPublicKey = bobKeypair.publicKey.bytes
         )
 
         expectedKeystore.save(context)

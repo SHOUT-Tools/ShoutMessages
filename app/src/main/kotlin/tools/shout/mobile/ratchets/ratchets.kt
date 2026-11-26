@@ -12,8 +12,6 @@ import org.operatorfoundation.ratchet.models.PlaintextMessage
 import org.operatorfoundation.ratchet.Ratchet
 import org.operatorfoundation.ratchet.models.RatchetState
 import org.operatorfoundation.ratchet.models.keys.EphemeralPublicKey
-import org.operatorfoundation.ratchet.utils.Encrypt
-import org.operatorfoundation.ratchet.utils.Decrypt
 import tools.shout.mobile.helpers.serializeForSending
 import tools.shout.mobile.helpers.toCiphertext
 import tools.shout.mobile.ratchets.models.EncodedRatchetState
@@ -79,7 +77,7 @@ class Ratchets(
             val result = Ratchet.ratchetForSend(state)
             try {
                 val messageNumber = result.state.messageNumber
-                val cipherText = Encrypt.perform(result.state.messageKey!!, msg)
+                val cipherText = Ratchet.encrypt(result.state.messageKey!!, msg)
                 val ciphertextBytes = (result.newEphemeralPublicKey.copyBytes() + cipherText.serializeForSending())
                 resultOutput = RatchetEncryptResult(ciphertextBytes, messageNumber)
                 saveStates(context, result.state)
@@ -109,7 +107,7 @@ class Ratchets(
             val inboundEphemeralKey = EphemeralPublicKey(publicKey.bytes)
             val newState = Ratchet.ratchetForReceive(state, inboundEphemeralKey, incomingCounter)
             try {
-                plaintextMessage = Decrypt.perform(newState.messageKey!!, ciphertext)
+                plaintextMessage = Ratchet.decrypt(newState.messageKey!!, ciphertext)
                 saveStates(context, newState)
             } catch (e: Exception) {
                 e.printStackTrace()
