@@ -17,7 +17,7 @@ class KeyAgreementUtils(val context: Context) {
     val securePrefs = context.securePrefs
 
     fun issueAndStashLongtermKeys(sessionId: SecureSessionId, phoneNumber: String) {
-        securePrefs.putLongtermKeypair(MADH.generateKeypair(), sessionId, phoneNumber)
+        securePrefs.createKeystoreAndPutLongtermKeypair(MADH.generateKeypair(), sessionId, phoneNumber)
     }
 
     fun issueAndStashEphemeralKeys(sessionId: SecureSessionId, phoneNumber: String) {

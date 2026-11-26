@@ -294,7 +294,7 @@ class NewHandshakeViewModel: ViewModel() {
     private fun performHandshakeStep(step: HandshakeStep, sessionId: SecureSessionId?) {
         require(sessionId != null && phoneNumber != null) { "Missing session or phone number when undertaking handshake step"}
         val session = shoutSessionDb?.getSecureSession(sessionId) ?: throw Exception("Could not retrieve secure session")
-        outgoingHandshakeUtils!!.performHandshakeStep(HandshakeStep.ACCEPTANCE, session)
+        outgoingHandshakeUtils!!.performHandshakeStep(step, session)
     }
 
     fun resetSession() {

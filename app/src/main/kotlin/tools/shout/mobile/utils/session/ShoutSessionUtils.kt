@@ -39,7 +39,7 @@ class ShoutSessionUtils(val context: Context) {
     val sessionsDb = context.sessionsDb
     val shoutsDb = context.shoutsDb
     val loggingUtils = context.loggingUtils
-    val phoneNumberUtils = context.phoneNumberUtils
+    val keyAgreementUtils = context.keyAgreementUtils
 
     // Begin: All events that modify the Session in DB.
 
@@ -130,10 +130,6 @@ class ShoutSessionUtils(val context: Context) {
 
         val localSessionNonce = generateLocalSessionIdentifier()
 
-//        if (isInviter) {
-//            require(invitationHash != null) { "Needed invitation hash to set up session" }
-//        }
-
         val newSession = Session(
             id = null,
             createdAt = Timestamp.inSeconds(),
@@ -147,6 +143,11 @@ class ShoutSessionUtils(val context: Context) {
 
         withContext(Dispatchers.IO) {
             newSessionId = context.sessionsDb.insertOrUpdate(newSession)
+            keyAgreementUtils.apply {
+                issueAndStashLongtermKeys(newSessionId, phoneNumber)
+                issueAndStashEphemeralKeys(newSessionId, phoneNumber)
+            }
+
             context.keyAgreementUtils.issueAndStashLongtermKeys(newSessionId, phoneNumber)
             return@withContext (newSessionId)
         }

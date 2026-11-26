@@ -123,7 +123,6 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
             session?.also {
                 val updated = session.copy(
-
                     remoteSessionIdentifier = invitation.sessionIdentifier.bytes
                 )
                 secureSessionsDb.update(updated)

@@ -11,7 +11,7 @@ import org.operatorfoundation.madh.Curve25519PublicKey
 // TODO: Add length checks.
 class SecureStorageUtils(val context: Context) {
 
-    fun putLongtermKeypair(keypair: Curve25519KeyPair, sessionId: SecureSessionId, address: String): SecureKeystore {
+    fun createKeystoreAndPutLongtermKeypair(keypair: Curve25519KeyPair, sessionId: SecureSessionId, address: String): SecureKeystore {
         return try {
             SecureKeystore(
                 sessionId = sessionId,
@@ -28,50 +28,53 @@ class SecureStorageUtils(val context: Context) {
     }
 
     fun putEphemeralKeypair(keypair: Curve25519KeyPair, sessionId: SecureSessionId) {
-        SecureKeystore.get(context, sessionId)?.let {
+        SecureKeystore.getWithPrivateKey(context, sessionId)?.let {
             it.ephemeralPublicKey = keypair.publicKey.bytes
             it.ephemeralPrivateKey = EncryptableCurve25519PrivateKey(keypair.privateKey.bytes)
+            it.update(context)
         }
     }
 
     fun getLongtermLocalPublicKey(sessionId: SecureSessionId): Curve25519PublicKey {
         return SecureKeystore.get(context, sessionId)?.run {
             Curve25519PublicKey(this.longtermPublicKey!!)
-        } ?: throw Exception("Cannot find keystore for session id: $sessionId")
+        } ?: throw Exception("Cannot retrieve longterm local public key for session id: $sessionId")
     }
 
     fun getLongtermLocalPrivateKey(sessionId: SecureSessionId): Curve25519PrivateKey {
-        return SecureKeystore.get(context, sessionId)?.run {
+        return SecureKeystore.getWithPrivateKey(context, sessionId)?.run {
             Curve25519PrivateKey(this.longtermPrivateKey!!.bytes())
         } ?: throw Exception("Cannot retrieve private key for session id: $sessionId")
     }
 
     fun getEphemeralLocalPublicKey(sessionId: SecureSessionId): Curve25519PublicKey {
         return SecureKeystore.get(context, sessionId)?.run {
-            Curve25519PublicKey(this.longtermPublicKey!!)
-        } ?: throw Exception("Cannot find keystore for session id: $sessionId")
+            Curve25519PublicKey(this.ephemeralPublicKey!!)
+        } ?: throw Exception("Cannot retrieve ephemeral public key for session id: $sessionId")
     }
 
     fun putSecret(bytes: ByteArray, sessionId: SecureSessionId) {
-        SecureKeystore.get(context, sessionId)?.let {
+        SecureKeystore.getWithPrivateKey(context, sessionId)?.let {
             it.sharedSecret = bytes.copyOf()
+            it.update(context)
         }
     }
 
     fun getSecret(sessionId: SecureSessionId): ByteArray {
-        return SecureKeystore.get(context, sessionId)?.run {
+        return SecureKeystore.getWithPrivateKey(context, sessionId)?.run {
             this.sharedSecret
         } ?: throw Exception("Cannot find keystore for session id: $sessionId")
     }
 
     fun putSecretHandshakeKey(bytes: ByteArray, sessionId: SecureSessionId) {
-        SecureKeystore.get(context, sessionId)?.let {
+        SecureKeystore.getWithPrivateKey(context, sessionId)?.let {
             it.secretHandshakeKey = bytes.copyOf()
+            it.update(context)
         }
     }
 
     fun getSharedHandshakeKey(sessionId: SecureSessionId): ByteArray {
-        return SecureKeystore.get(context, sessionId)?.run {
+        return SecureKeystore.getWithPrivateKey(context, sessionId)?.run {
             this.secretHandshakeKey
         } ?: throw Exception("Cannot find keystore for session id: $sessionId")
     }
@@ -79,6 +82,7 @@ class SecureStorageUtils(val context: Context) {
     fun putRemoteEphemeralKey(bytes: ByteArray, sessionId: SecureSessionId) {
         SecureKeystore.get(context, sessionId)?.let {
             it.remoteEphemeralPublicKey = bytes
+            it.update(context)
         }
     }
 

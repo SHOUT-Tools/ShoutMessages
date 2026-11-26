@@ -367,7 +367,7 @@ class NewConversationActivity : SimpleActivity() {
             } else {
                 val newSessionId = shoutSessionUtils.establishWithContact(true, safePhoneNumber, name)
                 if (newSessionId != null) {
-                    launchNewShoutSessionActivity(newSessionId, safePhoneNumber, name)
+                    launchNewHandshakeActivity(newSessionId, safePhoneNumber, name)
                 } else {
                     runOnUiThread {
                         toast("Could not establish secure session")
@@ -377,7 +377,7 @@ class NewConversationActivity : SimpleActivity() {
         }
     }
 
-    private fun launchNewShoutSessionActivity(
+    private fun launchNewHandshakeActivity(
         sessionId: SecureSessionId,
         phoneNumber: String,
         name: String? = null
@@ -396,7 +396,7 @@ class NewConversationActivity : SimpleActivity() {
 
     private fun returnToPreexistingSession(oldSession: Session) {
         if (!oldSession.isVerified) {
-            launchNewShoutSessionActivity(oldSession.id!!, oldSession.phoneNumber)
+            launchNewHandshakeActivity(oldSession.id!!, oldSession.phoneNumber)
         } else {
             runOnUiThread {
                 launchChatActivity(oldSession.phoneNumber, "", oldSession)
