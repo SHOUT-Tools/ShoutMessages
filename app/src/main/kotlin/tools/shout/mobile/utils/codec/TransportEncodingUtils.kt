@@ -69,10 +69,11 @@ class TransportEncodingUtils(val context: Context) {
             type = PlaintextMessageType.UNCOMPRESSED_TEXT,
             bytes = plainBytesWithContentMetadata,
         )
-        val (ciphertext, messageNumber) = encryptionUtils.encryptWithRatchet(plainTextMessage, phoneNumber)
-        val chunks = breakEncryptedBytesIntoChunks(ciphertext)
+
+        val encryptResult = encryptionUtils.encryptWithRatchet(plainTextMessage, phoneNumber)
+        val chunks = breakEncryptedBytesIntoChunks(encryptResult.ciphertext)
         val messageId = getNextMessageId()
-        val withTransportMeta = annotateChunkedContentWithTransportMeta(chunks, messageId, isLargeDataSequence, messageNumber)
+        val withTransportMeta = annotateChunkedContentWithTransportMeta(chunks, messageId, isLargeDataSequence, encryptResult.messageNumber)
         val sendableTexts = withTransportMeta.map {
             Base64.encodeToString(it, Base64.NO_WRAP)
         }

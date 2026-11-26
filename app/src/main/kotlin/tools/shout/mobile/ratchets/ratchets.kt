@@ -38,7 +38,7 @@ import java.nio.ByteBuffer
  *
  */
 
-data class RatchetEncryptResult(
+class RatchetEncryptResult(
     val ciphertext: ByteArray,
     val messageNumber: Int
 )
@@ -230,6 +230,5 @@ class Ratchets(
         SecureKeystore.clear(context, address)
         RatchetStateEntity.clear(context, address)
     }
-
 
 }
