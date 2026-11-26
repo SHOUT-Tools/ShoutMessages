@@ -7,6 +7,8 @@ import kotlinx.serialization.json.decodeFromStream
 import kotlinx.serialization.json.encodeToStream
 import org.fossify.messages.databases.MessagesDatabase
 import org.fossify.messages.extensions.loggingUtils
+import org.fossify.messages.extensions.sessionsDb
+import tools.shout.mobile.handshake.OutOfBoundsCodeCalculation
 import tools.shout.mobile.handshake.SecureKeystore
 import org.operatorfoundation.ratchet.models.PlaintextMessage
 import org.operatorfoundation.ratchet.Ratchet
@@ -22,7 +24,6 @@ import org.operatorfoundation.madh.Curve25519PrivateKey
 import org.operatorfoundation.madh.Curve25519PublicKey
 import org.operatorfoundation.ratchet.models.keys.secure.EphemeralKeypair
 import java.io.ByteArrayOutputStream
-import java.nio.ByteBuffer
 
 
 /**
@@ -48,6 +49,7 @@ class Ratchets(
     private val address: String,
 ) {
 
+    private val sessionsDb = context.sessionsDb
     private val loggingUtils = context.loggingUtils
 
     /**
@@ -134,7 +136,9 @@ class Ratchets(
             val localPublicKey = entity.ephemeralPublicKey ?: throw Exception("Ephemeral public key is null")
             val localPrivateKey = entity.ephemeralPrivateKey?.bytes() ?: throw Exception("Ephemeral private key is null")
             val remotePublicKey = entity.remoteEphemeralPublicKey ?: throw Exception("Remote ephemeral public key is null")
-            val sessionIdBytes = ByteBuffer.allocate(8).putLong(entity.sessionId).array()
+
+            val session = sessionsDb.getSession(entity.sessionId) ?: throw Exception("Could not retrieve session for use in ratchet init")
+            val sessionIdentifierBytes = OutOfBoundsCodeCalculation.getRatchetSessionIdentifier(context, session)
 
             val localKeypair = EphemeralKeypair(
                 Curve25519KeyPair(
@@ -147,7 +151,7 @@ class Ratchets(
             val state = Ratchet.initRatchetState(
                 initialLocalKeypair = localKeypair,
                 initialRemotePublicKey = remoteEphemeralPublicKey,
-                sessionId = sessionIdBytes,
+                sessionId = sessionIdentifierBytes,
             )
             return state
         } finally {

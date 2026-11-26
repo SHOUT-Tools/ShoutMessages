@@ -6,6 +6,7 @@ import tools.shout.mobile.extensions.bytesToDecimal
 import tools.shout.mobile.extensions.hash256
 import tools.shout.mobile.extensions.secureCopy
 import org.operatorfoundation.madh.Curve25519PublicKey
+import tools.shout.mobile.models.Session
 
 
 enum class OOBTypeEnum {
@@ -13,7 +14,38 @@ enum class OOBTypeEnum {
     DECIMAL
 }
 
-object OOBImpl {
+object OutOfBoundsCodeCalculation {
+    fun getRatchetSessionIdentifier(
+        context: Context,
+        aliceSessionId: ByteArray,
+        bobSessionId: ByteArray
+    ): ByteArray {
+        val hashIda = context.hash256(aliceSessionId)
+        val hashIdb = context.hash256(bobSessionId)
+        return hashIda + hashIdb
+    }
+
+    fun getRatchetSessionIdentifier(
+        context: Context,
+        session: Session
+    ): ByteArray {
+        val localSessionNonce = session.localSessionIdentifier ?: throw Exception("Local session identifier is null")
+        val remoteSessionNonce = session.remoteSessionIdentifier ?: throw Exception("Remote session identifier is null")
+
+        val aliceSessionId = if (session.isInviter) {
+            localSessionNonce
+        } else {
+            remoteSessionNonce
+        }
+        val bobSessionId = if (session.isInviter) {
+            remoteSessionNonce
+        } else {
+            localSessionNonce
+        }
+
+        return getRatchetSessionIdentifier(context, aliceSessionId, bobSessionId)
+    }
+
     fun getOobCalculation(
         context: Context,
         isInviter: Boolean,
@@ -22,8 +54,7 @@ object OOBImpl {
         longTermIdentificationPublicKey: Curve25519PublicKey,
         incomingLongTermIdentificationPublicKey: Curve25519PublicKey
     ) : ByteArray {
-        val hashIda = context.hash256(aliceSessionId)
-        val hashIdb = context.hash256(bobSessionId)
+        val hashSessionIds = getRatchetSessionIdentifier(context, aliceSessionId, bobSessionId)
 
         val longTIPK1 = if (isInviter) {
             longTermIdentificationPublicKey
@@ -40,8 +71,7 @@ object OOBImpl {
         val hashLongTIPK2 = context.hash256(longTIPK2.bytes)
 
         context.hash256(
-            hashIda +
-                hashIdb +
+            hashSessionIds +
                 hashLongTIPK1 +
                 hashLongTIPK2
         ).also {

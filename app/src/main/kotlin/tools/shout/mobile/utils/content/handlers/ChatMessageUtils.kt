@@ -30,7 +30,7 @@ class ChatMessageUtils(val context: Context) {
         val conversation = conversationsDb.getConversationWithThreadId(threadId)
             ?: throw Error("Couldn't find conversation for handling decrypted message in threadId ${threadId}")
 
-        val session = sessionsDb.getSecureSessionWithPhoneNumber(phoneNumber)
+        val session = sessionsDb.getSessionWithPhoneNumber(phoneNumber)
         val sessionId = session?.id ?: throw Exception("Couldn't find shout session for phone number $phoneNumber")
         val senderName = session.senderName
         val photoUri = conversation.photoUri
@@ -62,7 +62,7 @@ class ChatMessageUtils(val context: Context) {
     }
 
     suspend fun updateConversationSnippet(newShout: Shout) {
-        val session = sessionsDb.getSecureSession(newShout.sessionId) ?: throw Error("No session found for Shout")
+        val session = sessionsDb.getSession(newShout.sessionId) ?: throw Error("No session found for Shout")
         session.snippet = newShout.body.toString()
         sessionsDb.insertOrUpdate(session)
     }

@@ -158,7 +158,7 @@ class NewHandshakeViewModel: ViewModel() {
             while (true) {
                 delay(2000)
 
-                val currentSession = sessionId?.let { shoutSessionDb?.getSecureSession(it) }
+                val currentSession = sessionId?.let { shoutSessionDb?.getSession(it) }
                 currentSession?.also {
                     if (it.isStale != it.shouldBeConsideredStale()) {
                         it.isStale = it.shouldBeConsideredStale()
@@ -293,7 +293,7 @@ class NewHandshakeViewModel: ViewModel() {
 
     private fun performHandshakeStep(step: HandshakeStep, sessionId: SecureSessionId?) {
         require(sessionId != null && phoneNumber != null) { "Missing session or phone number when undertaking handshake step"}
-        val session = shoutSessionDb?.getSecureSession(sessionId) ?: throw Exception("Could not retrieve secure session")
+        val session = shoutSessionDb?.getSession(sessionId) ?: throw Exception("Could not retrieve secure session")
         outgoingHandshakeUtils!!.performHandshakeStep(step, session)
     }
 

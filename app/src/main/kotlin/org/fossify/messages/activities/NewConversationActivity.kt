@@ -360,7 +360,7 @@ class NewConversationActivity : SimpleActivity() {
         val safePhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
 
         lifecycleScope.launch(Dispatchers.IO) {
-            val preexistingSession = sessionsDb.getSecureSessionWithPhoneNumber(safePhoneNumber)
+            val preexistingSession = sessionsDb.getSessionWithPhoneNumber(safePhoneNumber)
 
             if (preexistingSession != null) {
                 returnToPreexistingSession(preexistingSession)
@@ -419,7 +419,7 @@ class NewConversationActivity : SimpleActivity() {
     }
 
     private suspend fun deletePreexistingSession(sessionId: SecureSessionId) {
-        sessionsDb.deleteShoutSession(sessionId)
+        sessionsDb.deleteSession(sessionId)
     }
 
     private fun postResetEvent(sessionId: SecureSessionId) {

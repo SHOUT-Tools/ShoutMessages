@@ -64,19 +64,19 @@ class SessionUtils(val context: Context) {
     }
 
     fun updateSessionAsVerified(sessionId: SecureSessionId) {
-        val latest = sessionsDb.getSecureSession(sessionId) ?: throw Error("Could not retrieve session to verify")
+        val latest = sessionsDb.getSession(sessionId) ?: throw Error("Could not retrieve session to verify")
         latest.isVerified = true
         sessionsDb.update(latest)
     }
 
     suspend fun updateSessionAsFailedVerification(sessionId: SecureSessionId) {
-        val latest = sessionsDb.getSecureSession(sessionId) ?: throw Error("Could not retrieve session to verify")
+        val latest = sessionsDb.getSession(sessionId) ?: throw Error("Could not retrieve session to verify")
         latest.hasFailedVerification = true
         sessionsDb.update(latest)
     }
 
     private fun markAcceptanceCameIn(sessionId: SecureSessionId) {
-        sessionsDb.getSecureSession(sessionId)?.also {
+        sessionsDb.getSession(sessionId)?.also {
             if (!it.remoteUserHasAccepted) {
                 it.remoteUserHasAccepted = true
                 sessionsDb.update(it)
@@ -85,7 +85,7 @@ class SessionUtils(val context: Context) {
     }
 
     private fun markCompletionCameIn(sessionId: SecureSessionId) {
-        sessionsDb.getSecureSession(sessionId)?.also {
+        sessionsDb.getSession(sessionId)?.also {
             if (!it.remoteUserHasSentCompletion) {
                 it.remoteUserHasSentCompletion = true
                 sessionsDb.update(it)
@@ -94,7 +94,7 @@ class SessionUtils(val context: Context) {
     }
 
     private suspend fun markInvitationSent(sessionId: SecureSessionId) {
-        sessionsDb.getSecureSession(sessionId)?.also {
+        sessionsDb.getSession(sessionId)?.also {
             if (!it.localUserHasJoinedHandshake) {
                 it.localUserHasJoinedHandshake = true
                 sessionsDb.update(it)
@@ -103,7 +103,7 @@ class SessionUtils(val context: Context) {
     }
 
     private suspend fun markInvitationCameIn(sessionId: SecureSessionId) {
-        sessionsDb.getSecureSession(sessionId)?.also {
+        sessionsDb.getSession(sessionId)?.also {
             sessionsDb.update(it)       // No-op
         }
     }
@@ -155,7 +155,7 @@ class SessionUtils(val context: Context) {
     }
 
     private fun getPreexistingSession(standardizedPhoneNumber: String, context: Context): Session? {
-        val existingSession = context.sessionsDb.getSecureSessionWithPhoneNumber(standardizedPhoneNumber)
+        val existingSession = context.sessionsDb.getSessionWithPhoneNumber(standardizedPhoneNumber)
         return existingSession
     }
 
@@ -174,7 +174,7 @@ class SessionUtils(val context: Context) {
 
     suspend fun clearOldSession(oldSession: Session) {
         loggingUtils.secureLog("Clearing old session.")
-        sessionsDb.deleteShoutSession(oldSession.id!!)
+        sessionsDb.deleteSession(oldSession.id!!)
         SecureKeystore.clear(context, oldSession.phoneNumber)
 
     }
@@ -202,9 +202,9 @@ class SessionUtils(val context: Context) {
 
     suspend fun deleteSession(sessionId: SecureSessionId) {
         withContext(Dispatchers.IO) {
-            val sessionToDelete = sessionsDb.getSecureSession(sessionId) ?: return@withContext
+            val sessionToDelete = sessionsDb.getSession(sessionId) ?: return@withContext
             shoutsDb.deleteShoutsFromPhoneNumber(sessionToDelete.phoneNumber)
-            sessionsDb.deleteShoutSession(sessionId)
+            sessionsDb.deleteSession(sessionId)
         }
     }
 

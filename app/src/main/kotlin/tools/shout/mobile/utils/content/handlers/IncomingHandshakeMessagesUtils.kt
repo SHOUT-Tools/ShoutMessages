@@ -19,7 +19,7 @@ import org.fossify.messages.extensions.sessionUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.models.Message
 import org.operatorfoundation.madh.Curve25519PrivateKey
-import tools.shout.mobile.handshake.OOBImpl
+import tools.shout.mobile.handshake.OutOfBoundsCodeCalculation
 import tools.shout.mobile.models.Session
 import org.operatorfoundation.madh.Curve25519PublicKey
 import tools.shout.mobile.handshake.OOBVerificationCode
@@ -70,7 +70,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 //        deleteEncryptedSMSHandshakeMessage(message) // TODO: Enable gibberish cleanup
 
         var session: Session? = null
-        session = secureSessionsDb.getSecureSessionWithPhoneNumber(standardizedPhoneNumber)
+        session = secureSessionsDb.getSessionWithPhoneNumber(standardizedPhoneNumber)
 
         when (category) {
             HandshakeStep.INVITE -> {
@@ -107,7 +107,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
             loggingUtils.secureLog("Handling incoming invitation.")
 
             // Check for pre-existing session
-            val session = secureSessionsDb.getSecureSessionWithPhoneNumber(phoneNumber)
+            val session = secureSessionsDb.getSessionWithPhoneNumber(phoneNumber)
             resetSessionIfExistsAlready(session)
 
             val sessionId = shoutSessionUtils.establishWithContact(false, phoneNumber, senderName)
@@ -123,7 +123,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
             securePrefs.putRemoteLongtermPublicKey(invitation.publicKey.bytes, sessionId)
 
-            val newSession = secureSessionsDb.getSecureSession(sessionId)
+            val newSession = secureSessionsDb.getSession(sessionId)
             newSession?.also {
                 val updated = it.copy(
                     remoteSessionIdentifier = invitation.sessionIdentifier.bytes
@@ -249,7 +249,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
         require(aliceSessionId != null) { "Alice's session identifier could not be found for OOB calculation" }
         require(bobSessionId != null) { "Bob's session identifier could not be found for OOB calculation" }
 
-        val oobCalculation = OOBImpl.getOobCalculation(
+        val oobCalculation = OutOfBoundsCodeCalculation.getOobCalculation(
             context = context,
             isInviter = isInviter,
             aliceSessionId = aliceSessionId,
@@ -259,9 +259,9 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
         )
 
         if (shouldUseEmojis) {
-            return OOBImpl.getVerificationCodeAsEmoji(oobCalculation, context)
+            return OutOfBoundsCodeCalculation.getVerificationCodeAsEmoji(oobCalculation, context)
         } else {
-            return OOBImpl.getVerificationCodeAsDecimals(oobCalculation, context)
+            return OutOfBoundsCodeCalculation.getVerificationCodeAsDecimals(oobCalculation, context)
         }
     }
 

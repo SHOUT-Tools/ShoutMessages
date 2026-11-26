@@ -28,16 +28,16 @@ interface ShoutSessionsDao {
     fun getLiveSessions(): LiveData<List<Session>>
 
     @Query("SELECT * FROM shout_sessions WHERE phone_number=:phoneNumber")
-    fun getSecureSessionWithPhoneNumber(phoneNumber: String): Session?
+    fun getSessionWithPhoneNumber(phoneNumber: String): Session?
 
     @Query(value = "SELECT * FROM shout_sessions WHERE id=:id")
-    fun getSecureSession(id: SecureSessionId): Session?
+    fun getSession(id: SecureSessionId): Session?
 
     @Query("DELETE FROM shout_sessions WHERE id=:id")
-    fun deleteShoutSession(id: SecureSessionId)
+    fun deleteSession(id: SecureSessionId)
 
     @Query("DELETE FROM shout_sessions WHERE phone_number=:phoneNumber")
-    fun deleteShoutSessionWithPhoneNumber(phoneNumber: String)
+    fun deleteSessionWithPhoneNumber(phoneNumber: String)
 
     @Query("SELECT * FROM shout_sessions WHERE id = :sessionId")
     fun watchSession(sessionId: Long): Flow<Session?>

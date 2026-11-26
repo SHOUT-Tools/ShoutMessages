@@ -105,7 +105,7 @@ class ThreadActivityViewModel: ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
 
             if (isSecureChat) {
-                val session = shoutSessionsDb.getSecureSessionWithPhoneNumber(e164address!!) ?: throw Error("Couldn't retrieve Shout session for $e164address")
+                val session = shoutSessionsDb.getSessionWithPhoneNumber(e164address!!) ?: throw Error("Couldn't retrieve Shout session for $e164address")
                 sessionId = session.id
 
                 launch {

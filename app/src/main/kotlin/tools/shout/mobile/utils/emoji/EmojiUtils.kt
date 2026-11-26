@@ -10,7 +10,7 @@ import kotlinx.coroutines.launch
 import org.fossify.messages.R
 import org.fossify.messages.extensions.emojiDB
 import org.fossify.messages.extensions.loggingUtils
-import tools.shout.mobile.handshake.OOBImpl
+import tools.shout.mobile.handshake.OutOfBoundsCodeCalculation
 import tools.shout.mobile.models.Emoji
 
 class EmojiUtils(private val context: Context) {
@@ -42,7 +42,7 @@ class EmojiUtils(private val context: Context) {
                 }
             }
 
-            val emojiObjects = OOBImpl.baseEmojis.map { emojiStr ->
+            val emojiObjects = OutOfBoundsCodeCalculation.baseEmojis.map { emojiStr ->
                 Emoji(content = emojiStr, label = emojiMap[emojiStr] ?: "")
             }
 

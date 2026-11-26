@@ -77,7 +77,7 @@ class TransportDecodingUtils(private val context: Context) {
 
         val completionState = checkDBForCompleteSetOfSegments(newSegment.messageId, newSegment.phoneNumber)
 
-        val session = sessionsDb.getSecureSessionWithPhoneNumber(newSegment.phoneNumber)
+        val session = sessionsDb.getSessionWithPhoneNumber(newSegment.phoneNumber)
 
         when (completionState) {
             ShoutMessageCompletionStatus.CompleteStatus -> {

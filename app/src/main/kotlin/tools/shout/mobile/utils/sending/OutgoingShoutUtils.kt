@@ -99,7 +99,7 @@ class OutgoingShoutUtils(val context: Context) {
     ) {
         try {
             val phoneNumber = addresses.first()
-            val session = sessionsDb.getSecureSessionWithPhoneNumber(phoneNumber)
+            val session = sessionsDb.getSessionWithPhoneNumber(phoneNumber)
                 ?: throw Error("Could not get session for outgoing shout message with phone number ${phoneNumber}.")
 
             require(session.id != null) { "Session was missing the ID we needed for sending an encrypted message" }
@@ -221,7 +221,7 @@ class OutgoingShoutUtils(val context: Context) {
                         val isComplete = (numPartsSent >= sequence.total)
 
                         if (isComplete) {
-                            val session = sessionsDb.getSecureSessionWithPhoneNumber(phoneNumber) ?: throw Exception("Could not retrieve session")
+                            val session = sessionsDb.getSessionWithPhoneNumber(phoneNumber) ?: throw Exception("Could not retrieve session")
                             insertNewShoutForSentChatMessage("Image", phoneNumber, session, attachments)
                             shoutSendingJobsDb.delete(sendingJobId)
                         }

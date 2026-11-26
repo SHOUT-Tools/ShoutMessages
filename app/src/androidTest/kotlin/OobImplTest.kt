@@ -3,7 +3,7 @@ import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import tools.shout.mobile.extensions.bytesToDecimal
 import tools.shout.mobile.extensions.hash256
 import tools.shout.mobile.extensions.secureCopy
-import tools.shout.mobile.handshake.OOBImpl
+import tools.shout.mobile.handshake.OutOfBoundsCodeCalculation
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -57,7 +57,7 @@ class OobImplTest {
         val incomingLongTermIdentificationPublicKey = "00000000000000000000000000000000".encodeToByteArray()
 
         val expected = "6566062"
-        val output = OOBImpl.getOobCalculation(
+        val output = OutOfBoundsCodeCalculation.getOobCalculation(
             context = context,
             isInviter = true,
             aliceSessionId = aliceSessionNonce,

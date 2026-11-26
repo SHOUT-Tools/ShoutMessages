@@ -245,7 +245,7 @@ class MessagingUtils(val context: Context) {
 
     private suspend fun letShoutKnowAboutFailedSend(address: String) {
         val sessionDb = context.sessionsDb
-        sessionDb.getSecureSessionWithPhoneNumber(address)?.also {
+        sessionDb.getSessionWithPhoneNumber(address)?.also {
             if (it.isStillInHandshake) {
                 it.messageFailedToSend = true
             }
