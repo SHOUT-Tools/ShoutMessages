@@ -33,9 +33,8 @@ sealed class HandshakeMessage(): HandshakeEncodableAsSMS {
 val LENGTH_HANDSHAKE_PREFIX = 2
 val LENGTH_SESSION_ID = 16
 val LENGTH_PUBLIC_KEY = 32
-val LENGTH_ENCRYPTED_KEY = 32 // TODO: Right?
+val LENGTH_ENCRYPTED_KEY = 32
 
-// TODO: The incoming handshake util checks for identifier byte, categorizes handshake, throws error if invalid
 
 class HandshakeInvitation(val sessionIdentifier: SessionIdentifier, val publicKey: Curve25519PublicKey): HandshakeMessage() {
     override val code = HandshakeStep.INVITE
@@ -58,7 +57,7 @@ class HandshakeInvitation(val sessionIdentifier: SessionIdentifier, val publicKe
     companion object {
         fun fromBytes(bytes: ByteArray): HandshakeInvitation {
             val expectedLength = LENGTH_HANDSHAKE_PREFIX + LENGTH_SESSION_ID + LENGTH_PUBLIC_KEY
-            require(bytes.size == expectedLength) { throw SecurityException("Did not receive expected byte array length") }
+            require(bytes.size == expectedLength) { throw SecurityException("Invitation was ${bytes.size} bytes and did not match expected byte array length of $expectedLength") }
             val payload = bytes.drop(LENGTH_HANDSHAKE_PREFIX)
             val sessionIdBytes = payload.take(LENGTH_SESSION_ID).toByteArray()
             val longtermPublicKeyBytes = payload.subList(LENGTH_SESSION_ID, payload.size).toByteArray()
@@ -98,7 +97,7 @@ class HandshakeAcceptance(val sessionIdentifier: SessionIdentifier, val publicKe
 
         fun fromBytes(bytes: ByteArray): HandshakeAcceptance {
             val expectedLength = LENGTH_HANDSHAKE_PREFIX + LENGTH_SESSION_ID + LENGTH_PUBLIC_KEY + LENGTH_ENCRYPTED_KEY
-            require(bytes.size == expectedLength) { throw SecurityException("Did not receive expected byte array length") }
+            require(bytes.size == expectedLength) { throw SecurityException("Acceptance, at ${bytes.size}, was not the expected byte array length of $expectedLength") }
 
             val payload = bytes.drop(LENGTH_HANDSHAKE_PREFIX)
             val sessionIdBytes = payload.take(LENGTH_SESSION_ID).toByteArray()

@@ -76,7 +76,7 @@ class SecureStorageUtils(val context: Context) {
     fun getSharedHandshakeKey(sessionId: SecureSessionId): ByteArray {
         return SecureKeystore.getWithPrivateKey(context, sessionId)?.run {
             this.secretHandshakeKey
-        } ?: throw Exception("Cannot find keystore for session id: $sessionId")
+        } ?: throw Exception("Cannot retrieve secret-derived handshake key for session id: $sessionId")
     }
 
     fun putRemoteEphemeralKey(bytes: ByteArray, sessionId: SecureSessionId) {

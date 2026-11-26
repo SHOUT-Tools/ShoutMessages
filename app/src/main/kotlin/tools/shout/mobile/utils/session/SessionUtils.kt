@@ -12,7 +12,6 @@ import kotlinx.coroutines.withContext
 import org.fossify.messages.activities.shout.NewHandshakeActivity
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.loggingUtils
-import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.models.Conversation
@@ -35,11 +34,13 @@ import tools.shout.mobile.handshake.SecureKeystore
 import tools.shout.mobile.services.content.handlers.HandshakeStep
 import tools.shout.mobile.utils.misc.Timestamp
 
-class ShoutSessionUtils(val context: Context) {
+class SessionUtils(val context: Context) {
     val sessionsDb = context.sessionsDb
     val shoutsDb = context.shoutsDb
     val loggingUtils = context.loggingUtils
     val keyAgreementUtils = context.keyAgreementUtils
+
+    val SIZE_SESSION_IDENTIFIER_BYTES = 16
 
     // Begin: All events that modify the Session in DB.
 
@@ -128,7 +129,7 @@ class ShoutSessionUtils(val context: Context) {
 
         var newSessionId: SecureSessionId? = null
 
-        val localSessionNonce = generateLocalSessionIdentifier()
+        val localSessionNonce = createHandshakeSessionIdentifier()
 
         val newSession = Session(
             id = null,
@@ -193,9 +194,9 @@ class ShoutSessionUtils(val context: Context) {
         establishWithContact(isInviter, oldSession.phoneNumber, oldSession.senderName)
     }
 
-    private fun generateLocalSessionIdentifier(): SessionIdentifier {
+    fun createHandshakeSessionIdentifier(): SessionIdentifier {
         val secureRandom = SecureRandom()
-        val secretBytes = ByteArray(16)
+        val secretBytes = ByteArray(SIZE_SESSION_IDENTIFIER_BYTES)
         secureRandom.nextBytes(secretBytes)
 
         return SessionIdentifier(secretBytes)

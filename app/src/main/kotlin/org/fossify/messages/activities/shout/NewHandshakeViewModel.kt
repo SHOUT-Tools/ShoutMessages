@@ -22,7 +22,7 @@ import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.setHandshakeSubId
-import org.fossify.messages.extensions.shoutSessionUtils
+import org.fossify.messages.extensions.sessionUtils
 import org.fossify.messages.interfaces.ShoutSessionsDao
 import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.handshake.OOBVerificationCode
@@ -31,7 +31,7 @@ import tools.shout.mobile.models.SecureSessionId
 import tools.shout.mobile.ratchets.Ratchets
 import tools.shout.mobile.services.content.handlers.IncomingHandshakeMessagesUtils
 import tools.shout.mobile.services.content.handlers.HandshakeStep
-import tools.shout.mobile.services.session.ShoutSessionUtils
+import tools.shout.mobile.services.session.SessionUtils
 import tools.shout.mobile.utils.content.handlers.OutgoingHandshakeUtils
 import kotlin.math.ceil
 
@@ -78,7 +78,7 @@ class NewHandshakeViewModel: ViewModel() {
     var sessionId: SecureSessionId? = null
 
     var shoutSessionDb: ShoutSessionsDao? = null
-    var sessionUtils: ShoutSessionUtils? = null
+    var sessionUtils: SessionUtils? = null
     var outgoingHandshakeUtils: OutgoingHandshakeUtils? = null
     var incomingHandshakeUtils: IncomingHandshakeMessagesUtils? = null
     lateinit var loggingUtils: LoggingUtils
@@ -271,7 +271,7 @@ class NewHandshakeViewModel: ViewModel() {
 
         this.isInvitingParty = isInvitingParty
         shoutSessionDb = context.sessionsDb
-        sessionUtils = context.shoutSessionUtils
+        sessionUtils = context.sessionUtils
 
         if (!context.config.useEmojiVerification) {
             verificationCodeDescription = "numbers"

@@ -15,7 +15,7 @@ import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.securePrefs
-import org.fossify.messages.extensions.shoutSessionUtils
+import org.fossify.messages.extensions.sessionUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.models.Message
 import org.operatorfoundation.madh.Curve25519PrivateKey
@@ -45,7 +45,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
     val secureSessionsDb = context.sessionsDb
     val securePrefs = context.securePrefs
     val phoneNumberUtils = context.phoneNumberUtils
-    val shoutSessionUtils = context.shoutSessionUtils
+    val shoutSessionUtils = context.sessionUtils
     val keyAgreementUtils = context.keyAgreementUtils
     val keyDerivationUtils = context.keyDerivationUtils
     val outgoingHandshakeUtils = context.outgoingHandshakeUtils

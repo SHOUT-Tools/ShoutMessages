@@ -109,7 +109,7 @@ import tools.shout.mobile.services.content.handlers.ChatMessageUtils
 import tools.shout.mobile.services.content.handlers.IncomingHandshakeMessagesUtils
 import tools.shout.mobile.utils.encryption.SecureStorageUtils
 import tools.shout.mobile.utils.sending.OutgoingShoutUtils
-import tools.shout.mobile.services.session.ShoutSessionUtils
+import tools.shout.mobile.services.session.SessionUtils
 import tools.shout.mobile.utils.codec.ReassemblyUtils
 import tools.shout.mobile.utils.codec.TransportEncodingUtils
 import tools.shout.mobile.utils.content.handlers.DecryptedMessageUtils
@@ -147,8 +147,8 @@ val Context.sessionsDb: ShoutSessionsDao
 val Context.buffersDb: ShoutBuffersDao
     get() = getMessagesDB().ShoutBuffersDao()
 
-val Context.shoutSessionUtils: ShoutSessionUtils
-    get() = ShoutSessionUtils(this)
+val Context.sessionUtils: SessionUtils
+    get() = SessionUtils(this)
 
 val Context.attachmentsDB: AttachmentsDao
     get() = getMessagesDB().AttachmentsDao()

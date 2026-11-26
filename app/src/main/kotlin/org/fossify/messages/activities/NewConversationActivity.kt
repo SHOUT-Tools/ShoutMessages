@@ -48,7 +48,7 @@ import org.fossify.messages.activities.shout.NewHandshakeActivity
 import org.fossify.messages.adapters.ContactsAdapter
 import org.fossify.messages.databinding.ActivityNewConversationBinding
 import org.fossify.messages.extensions.sessionsDb
-import org.fossify.messages.extensions.shoutSessionUtils
+import org.fossify.messages.extensions.sessionUtils
 import org.fossify.messages.helpers.SmsIntentParser
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URI
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URIS
@@ -365,7 +365,7 @@ class NewConversationActivity : SimpleActivity() {
             if (preexistingSession != null) {
                 returnToPreexistingSession(preexistingSession)
             } else {
-                val newSessionId = shoutSessionUtils.establishWithContact(true, safePhoneNumber, name)
+                val newSessionId = sessionUtils.establishWithContact(true, safePhoneNumber, name)
                 if (newSessionId != null) {
                     launchNewHandshakeActivity(newSessionId, safePhoneNumber, name)
                 } else {

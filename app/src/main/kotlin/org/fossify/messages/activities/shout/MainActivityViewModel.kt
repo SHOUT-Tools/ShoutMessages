@@ -15,7 +15,7 @@ import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.reassemblyUtils
 import org.fossify.messages.extensions.sessionsDb
-import org.fossify.messages.extensions.shoutSessionUtils
+import org.fossify.messages.extensions.sessionUtils
 import org.fossify.messages.extensions.shoutsDb
 import org.fossify.messages.interfaces.MessagesDao
 import org.fossify.messages.interfaces.ShoutSessionsDao
@@ -24,7 +24,7 @@ import org.fossify.messages.models.Conversation
 import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.models.Session
 import tools.shout.mobile.services.content.handlers.HandshakeStep
-import tools.shout.mobile.services.session.ShoutSessionUtils
+import tools.shout.mobile.services.session.SessionUtils
 import tools.shout.mobile.utils.codec.ReassemblyUtils
 import tools.shout.mobile.utils.content.handlers.OutgoingHandshakeUtils
 import tools.shout.mobile.utils.phone.E164PhoneNumber
@@ -34,7 +34,7 @@ class MainActivityViewModel: ViewModel() {
     lateinit var sessionsDb: ShoutSessionsDao
     lateinit var loggingUtils: LoggingUtils
     lateinit var outgoingHandshakeUtils: OutgoingHandshakeUtils
-    lateinit var sessionUtils: ShoutSessionUtils
+    lateinit var sessionUtils: SessionUtils
     lateinit var reassemblyUtils: ReassemblyUtils
     lateinit var standardizedPhoneNumberUtils: StandardizedPhoneNumberUtils
     lateinit var shoutsDB: ShoutsDao
@@ -55,7 +55,7 @@ class MainActivityViewModel: ViewModel() {
         sessionsDb = context.sessionsDb
         loggingUtils = context.loggingUtils
         outgoingHandshakeUtils = context.outgoingHandshakeUtils
-        sessionUtils = context.shoutSessionUtils
+        sessionUtils = context.sessionUtils
         standardizedPhoneNumberUtils = context.phoneNumberUtils
         reassemblyUtils = context.reassemblyUtils
         shoutsDB = context.shoutsDb

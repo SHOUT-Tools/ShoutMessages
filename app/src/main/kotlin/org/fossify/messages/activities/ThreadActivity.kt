@@ -155,7 +155,7 @@ import org.fossify.messages.extensions.saveSmsDraft
 import org.fossify.messages.extensions.outgoingSecureMessageUtils
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.sessionsDb
-import org.fossify.messages.extensions.shoutSessionUtils
+import org.fossify.messages.extensions.sessionUtils
 import org.fossify.messages.extensions.showWithAnimation
 import org.fossify.messages.extensions.subscriptionManagerCompat
 import org.fossify.messages.extensions.toArrayList
@@ -2436,7 +2436,7 @@ class ThreadActivity : SimpleActivity() {
                 returnToPreexistingSession(preexistingSession)
             }
             else {
-                val newSessionId = shoutSessionUtils.establishWithContact(true, safePhoneNumber, mainPartnerName) ?: throw Error("Could not create new session ID for invitation")
+                val newSessionId = sessionUtils.establishWithContact(true, safePhoneNumber, mainPartnerName) ?: throw Error("Could not create new session ID for invitation")
                 val title = viewModel.name
                 launchNewShoutSessionActivity(newSessionId, safePhoneNumber, title)
             }
