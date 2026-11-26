@@ -10,31 +10,51 @@ import androidx.room.Transaction
 @Dao
 interface ShoutKeystoreDAO {
     @Transaction
-    fun update(keystore: ShoutKeystore) {
-        fetchWithPrivateKey(keystore.address)?.let {
-            keystore.privateKey = it.privateKey
+    fun update(keystore: SecureKeystore) {
+        fetchWithAllFields(keystore.sessionId)?.let { existing ->
+            if (keystore.longtermPrivateKey == null) {
+                keystore.longtermPrivateKey = existing.longtermPrivateKey
+            }
+            if (keystore.ephemeralPrivateKey == null) {
+                keystore.ephemeralPrivateKey = existing.ephemeralPrivateKey
+            }
+            if (keystore.sharedSecret == null) {
+                keystore.sharedSecret = existing.sharedSecret
+            }
+            if (keystore.secretHandshakeKey == null) {
+                keystore.secretHandshakeKey = existing.secretHandshakeKey
+            }
+            if (keystore.ephemeralPublicKey == null) {
+                keystore.ephemeralPublicKey = existing.ephemeralPublicKey
+            }
+            if (keystore.remoteLongtermPublicKey == null) {
+                keystore.remoteLongtermPublicKey = existing.remoteLongtermPublicKey
+            }
+            if (keystore.remoteEphemeralPublicKey == null) {
+                keystore.remoteEphemeralPublicKey = existing.remoteEphemeralPublicKey
+            }
             insertOrUpdate(keystore)
-        }
+        } ?: insertOrUpdate(keystore)
     }
 
     @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
-    fun insertOrUpdate(keystore: ShoutKeystore)
+    fun insertOrUpdate(keystore: SecureKeystore)
 
-    @Query("Select id, publicKey, remotePublicKey, sessionId, address from ShoutKeystore where sessionId = :sessionId")
-    fun fetchWithoutPrivateKey(sessionId: Long): ShoutKeystore?
+    @Query("Select id, longtermPublicKey, remoteLongtermPublicKey, ephemeralPublicKey, remoteEphemeralPublicKey, sessionId, address from SecureKeystore where sessionId = :sessionId")
+    fun fetchEverythingExceptPrivateKeysForSecurityReasons(sessionId: Long): SecureKeystore?
 
-    @Query("Select id, publicKey, remotePublicKey, sessionId, address from ShoutKeystore where address = :address")
-    fun fetchEverythingExceptPrivateKey(address: String): ShoutKeystore?
+    @Query("Select id, longtermPublicKey, remoteLongtermPublicKey, ephemeralPublicKey, remoteEphemeralPublicKey, sessionId, address from SecureKeystore where address = :address")
+    fun fetchEverythingExceptPrivateKeysForSecurityReasons(address: String): SecureKeystore?
 
-    @Query("Select * from ShoutKeystore where sessionId = :sessionId")
-    fun fetchWithPrivateKey(sessionId: Long): ShoutKeystore?
+    @Query("Select * from SecureKeystore where sessionId = :sessionId")
+    fun fetchWithAllFields(sessionId: Long): SecureKeystore?
 
-    @Query("Select * from ShoutKeystore where address = :address")
-    fun fetchWithPrivateKey(address: String): ShoutKeystore?
+    @Query("Select * from SecureKeystore where address = :address")
+    fun fetchWithAllFields(address: String): SecureKeystore?
 
-    @Query("Delete from ShoutKeystore")
+    @Query("Delete from SecureKeystore")
     fun clear()
 
-    @Query("Delete from ShoutKeystore where address = :address")
+    @Query("Delete from SecureKeystore where address = :address")
     fun delete(address: String)
 }

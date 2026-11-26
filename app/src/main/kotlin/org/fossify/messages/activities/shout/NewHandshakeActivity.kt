@@ -51,7 +51,7 @@ import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import tools.shout.mobile.Constants
 import tools.shout.mobile.Constants.EXTRA_IS_SECURE
-import tools.shout.mobile.handshake.OOBEnum
+import tools.shout.mobile.handshake.OOBTypeEnum
 import tools.shout.mobile.handshake.OOBVerificationCode
 import tools.shout.mobile.invite.BottomSheetInvite
 import kotlin.getValue
@@ -388,8 +388,8 @@ class NewHandshakeActivity : SimpleActivity() {
 
     private fun showVerificationCode(code: OOBVerificationCode) {
         when(code.type) {
-            OOBEnum.EMOJI -> showEmojiVerificationCode(code)
-            OOBEnum.DECIMAL -> showDecimalVerificationCode(code)
+            OOBTypeEnum.EMOJI -> showEmojiVerificationCode(code)
+            OOBTypeEnum.DECIMAL -> showDecimalVerificationCode(code)
         }
     }
 

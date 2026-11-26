@@ -14,7 +14,7 @@ import org.fossify.messages.interfaces.EmojiDao
 import org.fossify.messages.interfaces.MessageAttachmentsDao
 import org.fossify.messages.interfaces.MessagesDao
 import org.fossify.messages.interfaces.ShoutAttachmentsDao
-import org.fossify.messages.interfaces.SecureBuffersDao
+import org.fossify.messages.interfaces.ShoutBuffersDao
 import org.fossify.messages.interfaces.ShoutLogsDao
 import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
 import org.fossify.messages.interfaces.ShoutSendingJobsDao
@@ -28,17 +28,16 @@ import org.fossify.messages.models.MessageAttachment
 import org.fossify.messages.models.RecycleBinMessage
 import tools.shout.mobile.models.Shout
 import tools.shout.mobile.encryption.KeystoreHelpers.getDatabasePassword
-import tools.shout.mobile.handshake.ShoutKeystore
+import tools.shout.mobile.handshake.SecureKeystore
 import tools.shout.mobile.handshake.ShoutKeystoreDAO
 import tools.shout.mobile.models.Emoji
-import tools.shout.mobile.models.Secret
 import tools.shout.mobile.models.ShoutAttachment
 import tools.shout.mobile.models.ShoutLog
-import tools.shout.mobile.models.SecureMessageSegment
-import tools.shout.mobile.models.SecureMessageBuffer
+import tools.shout.mobile.models.ShoutMessageSegment
+import tools.shout.mobile.models.ShoutMessageBuffer
 import tools.shout.mobile.models.ShoutSendingJob
-import tools.shout.mobile.models.ShoutSession
-import tools.shout.mobile.ratchets.RatchetsStates
+import tools.shout.mobile.models.Session
+import tools.shout.mobile.ratchets.models.RatchetStateEntity
 import tools.shout.mobile.ratchets.RatchetsStatesDao
 import tools.shout.mobile.utils.encryption.DataProtectionUtils
 
@@ -51,18 +50,17 @@ import tools.shout.mobile.utils.encryption.DataProtectionUtils
         RecycleBinMessage::class,
         Draft::class,
         ShoutAttachment::class,
-        SecureMessageSegment::class,
-        SecureMessageBuffer::class,
+        ShoutMessageSegment::class,
+        ShoutMessageBuffer::class,
         ShoutSendingJob::class,
         Shout::class,
-        ShoutSession::class,
-        Secret::class,
-        ShoutKeystore::class,
+        Session::class,
+        SecureKeystore::class,
         ShoutLog::class,
-        RatchetsStates::class,
+        RatchetStateEntity::class,
         Emoji::class
     ],
-    version = 17
+    version = 16
 )
 @TypeConverters(Converters::class, DataProtectionUtils::class)
 
@@ -78,7 +76,7 @@ abstract class MessagesDatabase : RoomDatabase() {
 
     abstract fun ShoutMessageSegmentsDao(): ShoutMessageSegmentsDao
 
-    abstract fun ShoutBuffersDao(): SecureBuffersDao
+    abstract fun ShoutBuffersDao(): ShoutBuffersDao
 
     abstract fun AttachmentsDao(): AttachmentsDao
 

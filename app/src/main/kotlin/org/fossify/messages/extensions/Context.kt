@@ -102,14 +102,14 @@ import org.fossify.messages.interfaces.ShoutSessionsDao
 import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
 import org.fossify.messages.interfaces.ShoutSendingJobsDao
 import tools.shout.mobile.debugging.LoggingUtils
-import tools.shout.mobile.handshake.ShoutKeystore
+import tools.shout.mobile.handshake.SecureKeystore
 import tools.shout.mobile.models.ThreadId
 import tools.shout.mobile.ratchets.RatchetsStatesDao
 import tools.shout.mobile.services.content.handlers.ChatMessageUtils
 import tools.shout.mobile.services.content.handlers.IncomingHandshakeMessagesUtils
-import tools.shout.mobile.services.encryption.SecureStorageUtils
+import tools.shout.mobile.utils.encryption.SecureStorageUtils
 import tools.shout.mobile.utils.sending.OutgoingShoutUtils
-import tools.shout.mobile.services.session.ShoutSessionUtils
+import tools.shout.mobile.services.session.SessionUtils
 import tools.shout.mobile.utils.codec.ReassemblyUtils
 import tools.shout.mobile.utils.codec.TransportEncodingUtils
 import tools.shout.mobile.utils.content.handlers.DecryptedMessageUtils
@@ -118,6 +118,7 @@ import tools.shout.mobile.utils.encryption.KeyHelpers
 import tools.shout.mobile.utils.content.handlers.DataMessageUtils
 import tools.shout.mobile.utils.content.handlers.ErrorMessageUtils
 import tools.shout.mobile.utils.content.handlers.OutgoingHandshakeUtils
+import tools.shout.mobile.utils.encryption.KeyDerivationUtils
 import tools.shout.mobile.utils.events.EventUtils
 import tools.shout.mobile.utils.images.ImageUtils
 import tools.shout.mobile.utils.notifications.NotificationUtils
@@ -146,8 +147,8 @@ val Context.sessionsDb: ShoutSessionsDao
 val Context.buffersDb: SecureBuffersDao
     get() = getMessagesDB().ShoutBuffersDao()
 
-val Context.shoutSessionUtils: ShoutSessionUtils
-    get() = ShoutSessionUtils(this)
+val Context.sessionUtils: SessionUtils
+    get() = SessionUtils(this)
 
 val Context.attachmentsDB: AttachmentsDao
     get() = getMessagesDB().AttachmentsDao()
@@ -239,7 +240,7 @@ val Context.missingSegmentsUtils
 val Context.resendUtils
     get() = ResendUtils(this)
 
-val Context.outgoingShoutUtils
+val Context.outgoingSecureMessageUtils
     get() = OutgoingShoutUtils(this)
 
 
@@ -248,6 +249,9 @@ val Context.outgoingSmsQueueUtils
 
 val Context.keyAgreementUtils
     get() = KeyAgreementUtils(this)
+
+val Context.keyDerivationUtils
+    get() = KeyDerivationUtils(this)
 
 val Context.emojiUtils
     get() = EmojiUtils(this)
@@ -1073,12 +1077,12 @@ suspend fun Context.deleteSecureConversation(conversation: Conversation) {
         val safePhoneNumber = phoneNumberUtils.standardizeIntoE164(it)
         val adjustedThreadId = -(abs(conversation.threadId))
 
-        sessionsDb.getShoutSessionWithPhoneNumber(safePhoneNumber)?.also { session ->
-            sessionsDb.deleteShoutSessionWithPhoneNumber(safePhoneNumber)
+        sessionsDb.getSessionWithPhoneNumber(safePhoneNumber)?.also { session ->
+            sessionsDb.deleteSessionWithPhoneNumber(safePhoneNumber)
             shoutsDb.deleteShoutsFromPhoneNumber(safePhoneNumber)
             ratchetsDb.delete(safePhoneNumber)
             draftsDB.delete(adjustedThreadId)
-            ShoutKeystore.clear(dbContext, safePhoneNumber)
+            SecureKeystore.clear(dbContext, safePhoneNumber)
         }
     }
 }

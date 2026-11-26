@@ -56,7 +56,7 @@ class DataMessageUtils(val context: Context): IDecryptedContentHandler {
             )
 
 
-            val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber) ?: throw Exception("No session found for Shout")
+            val session = sessionsDb.getSessionWithPhoneNumber(phoneNumber) ?: throw Exception("No session found for Shout")
             val subId = context.getHandshakeSubId(phoneNumber)
             require (session.id != null) { "No session ID found for Shout "}
 
@@ -112,7 +112,7 @@ class DataMessageUtils(val context: Context): IDecryptedContentHandler {
 
     suspend fun updateConversationSnippet(newShout: Shout) {
         try {
-            val session = sessionsDb.getShoutSession(newShout.sessionId) ?: throw Error("No session found for Shout")
+            val session = sessionsDb.getSession(newShout.sessionId) ?: throw Error("No session found for Shout")
             session.snippet = "Image"
             sessionsDb.insertOrUpdate(session)
         }

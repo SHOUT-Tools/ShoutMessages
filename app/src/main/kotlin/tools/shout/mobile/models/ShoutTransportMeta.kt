@@ -3,7 +3,6 @@ package tools.shout.mobile.models
 import tools.shout.mobile.utils.codec.MessageId
 import tools.shout.mobile.utils.codec.MAX_PARENT_ID
 import tools.shout.mobile.utils.codec.SHOUT_PREFIX_BYTES_LENGTH
-import tools.shout.mobile.utils.content.handlers.ShoutSMSCategory
 import java.nio.ByteBuffer
 import java.util.BitSet
 import kotlin.collections.forEach
@@ -22,6 +21,8 @@ const val BIT_POSITION_IS_RESEND = 1
 const val BIT_POSITION_IS_DATA = 2
 const val BIT_POSITION_SHOUT_SIGNATURE = 6
 
+const val MONOTONIC_COUNTER_NUM_BYTES = 2
+
 
 enum class ShoutOngoingStatus {
     MESSAGE_CONCLUDES,
@@ -30,18 +31,18 @@ enum class ShoutOngoingStatus {
 
 data class ShoutTransportMeta(
     val ongoingStatus: ShoutOngoingStatus,
-    val messageId: MessageId,
+    val messageId: MessageId = 0,
     val segmentIndex: Int = 0,
     val isResend: Boolean = false,
     val isData: Boolean,
-    val isEstimate: Boolean = false,
+    val monotonicMessageNumber: Int = 0  // For authenticating keys in ratchet
 ) {
 
     init {
         require (messageId in 0..MAX_PARENT_ID) { "Message ID out of range "}
-        if (!isEstimate) {
-            require (segmentIndex in 0..4095) { "Segment index $segmentIndex out of range" }
-        }
+//        if (!isEstimate) {
+//            require (segmentIndex in 0..4095) { "Segment index $segmentIndex out of range" }
+//        }
     }
 
     fun prependToEncryptedString(encryptedChunk: ByteArray): ByteArray
@@ -53,7 +54,7 @@ data class ShoutTransportMeta(
         val bitsetByte = getBitsetByte(
             ongoingStatus, isResend, isData
         )
-        return bitsetByte + getParentMessageIdBytes() + getSegmentIndexBytes()
+        return bitsetByte + getParentMessageIdBytes() + getSegmentIndexBytes() + getMonotonicCounterBytes()
     }
 
     private fun getBitsetByte(ongoingStatus: ShoutOngoingStatus, isResend: Boolean, isData: Boolean): ByteArray {
@@ -75,6 +76,10 @@ data class ShoutTransportMeta(
 
     private fun getSegmentIndexBytes(): ByteArray {
         return ByteBuffer.allocate(Short.SIZE_BYTES).putShort(segmentIndex.toShort()).array()
+    }
+
+    fun getMonotonicCounterBytes(): ByteArray {
+        return ByteBuffer.allocate(MONOTONIC_COUNTER_NUM_BYTES).putShort(monotonicMessageNumber.toShort()).array()
     }
 
     override fun equals(other: Any?): Boolean {
@@ -112,10 +117,16 @@ data class ShoutTransportMeta(
                     transportBytes[4]
                 )
 
+                val monotonicMessageNumberBytes = byteArrayOf(
+                    transportBytes[5],
+                    transportBytes[6]
+                )
+
                 val messageId = messageIdentifierBytes.byteShiftedToInt()
                 val segmentIndex = segmentIndexBytes.byteShiftedToInt()
+                val monotonicMessageNumber = monotonicMessageNumberBytes.byteShiftedToInt()
 
-                return ShoutTransportMeta(ongoingStatus, messageId, segmentIndex, isResend, isData)
+                return ShoutTransportMeta(ongoingStatus, messageId, segmentIndex, isResend, isData, monotonicMessageNumber)
             }
             catch(e: Exception) {
                 throw e
@@ -146,6 +157,7 @@ data class ShoutTransportMeta(
         var result = messageId
         result = 31 * result + messageId
         result = 31 * result + segmentIndex
+        result = 31 * result + monotonicMessageNumber
         return result
     }
 

@@ -8,45 +8,48 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.config
+import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.keyAgreementUtils
+import org.fossify.messages.extensions.keyDerivationUtils
 import org.fossify.messages.extensions.loggingUtils
-import org.fossify.messages.extensions.notificationUtils
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.securePrefs
-import org.fossify.messages.extensions.shoutSessionUtils
+import org.fossify.messages.extensions.sessionUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.models.Message
-import tools.shout.mobile.handshake.HandshakeEvent
-import tools.shout.mobile.handshake.OOBImpl
-import tools.shout.mobile.models.ShoutSession
-import tools.shout.mobile.models.ShoutSessionId
-import tools.shout.mobile.utils.codec.models.ShoutEncodableHandshakeMessage
+import org.operatorfoundation.madh.Curve25519PrivateKey
+import tools.shout.mobile.handshake.OutOfBoundsCodeCalculation
+import tools.shout.mobile.models.Session
 import org.operatorfoundation.madh.Curve25519PublicKey
-import org.operatorfoundation.madh.SessionIdentifier
 import tools.shout.mobile.handshake.OOBVerificationCode
+import tools.shout.mobile.utils.handshake.HANDSHAKE_DECLARATION_BYTE
+import tools.shout.mobile.utils.handshake.HandshakeAcceptance
+import tools.shout.mobile.utils.handshake.HandshakeCompletion
+import tools.shout.mobile.utils.handshake.HandshakeInvitation
+import tools.shout.mobile.utils.handshake.HandshakeMessage
 
 
-enum class ShoutHandshakeCode(val byteValue: Byte) {
-    INVITE_TO_SHOUT(0x49),                          // "I"
-    OFFER_PUBLIC_KEY(0x50)                          // "P"
+enum class HandshakeStep(val byteValue: Byte) {
+    INVITE(0x05),                          // ENQ
+    ACCEPTANCE(0x06),                      // ACK
+    COMPLETION(0x07)
 }
 
-const val HANDSHAKE_DECLARATION_BYTE: Byte = 0x48              // "H"
-
-
-const val SHOULD_VERIFY_INVITATION_HASH = true
+// TODO: More zeroization and cleanup
+// TODO: Instead of calculating the secret key when we send, calculate it ASAP and then clear it upon use.
 
 
 class IncomingHandshakeMessagesUtils(val context: Context) {
 
-    val notificationUtils = context.notificationUtils
-    val shoutSessionsDb = context.sessionsDb
+    val secureSessionsDb = context.sessionsDb
     val securePrefs = context.securePrefs
     val phoneNumberUtils = context.phoneNumberUtils
-    val shoutSessionUtils = context.shoutSessionUtils
+    val shoutSessionUtils = context.sessionUtils
     val keyAgreementUtils = context.keyAgreementUtils
+    val keyDerivationUtils = context.keyDerivationUtils
     val outgoingHandshakeUtils = context.outgoingHandshakeUtils
+    val encryptionUtils = context.encryptionUtils
     val loggingUtils = context.loggingUtils
 
     val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
@@ -59,177 +62,206 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
     suspend fun handleHandshakeSMS(message: Message, phoneNumber: String, senderName: String) {
         loggingUtils.secureLog("Received incoming handshake SMS from $phoneNumber")
+        val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
+
         val bytes = Base64.decode(message.body, NO_WRAP)
-        val decoded = ShoutEncodableHandshakeMessage.decodeIncomingHandshakePayload(bytes)
+        val category = HandshakeMessage.categorize(bytes) ?: throw Exception("Couldn't categorize handshake message")
 
-        deleteEncryptedSMSHandshakeMessage(message)
+//        deleteEncryptedSMSHandshakeMessage(message) // TODO: Enable gibberish cleanup
 
-        val shoutSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
+        var session: Session? = null
+        session = secureSessionsDb.getSessionWithPhoneNumber(standardizedPhoneNumber)
 
-        if (decoded !is ShoutEncodableHandshakeMessage.InvitationToShout) {
-            require(shoutSession?.id != null) {
-                throw Error("Couldn't find the session ID needed to handle a handshake message")
+        when (category) {
+            HandshakeStep.INVITE -> {
+                val invitation = HandshakeInvitation.fromBytes(bytes) as HandshakeInvitation
+                // No session yet.
+                handleIncomingInvitation(invitation, standardizedPhoneNumber, senderName)
             }
-        }
 
-        when (decoded) {
-            is ShoutEncodableHandshakeMessage.InvitationToShout ->  handleIncomingInvitation(decoded, phoneNumber, shoutSession?.senderName ?: "Unknown sender")
-            is ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionIdentifier -> handleIncomingPublicKey(decoded, shoutSession!!)
-            null -> throw Exception("Could not categorize incoming encoded handshake step")
+            HandshakeStep.ACCEPTANCE -> {
+                val acceptance = HandshakeAcceptance.fromBytes(bytes) as HandshakeAcceptance
+                require(session != null) { "No session found for processing acceptance" }
+                handleIncomingAcceptance(acceptance, session)
+            }
+
+            HandshakeStep.COMPLETION -> {
+                val completion = HandshakeCompletion.fromBytes(bytes) as HandshakeCompletion
+                require(session != null) { "No session found for processing completion" }
+                handleIncomingCompletion(completion, session)
+            }
         }
     }
 
 
     /**********************************************************************************
     // Begin: Handlers for different kinds of handshake strings that have just come in
-    ***********************************************************************************/
+     ***********************************************************************************/
 
-    private suspend fun handleIncomingInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, senderName: String) {
-        loggingUtils.secureLog("Handling incoming invitation.")
-        val invitationHash = message.invitationHash
-        val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
-        val existingSession = shoutSessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
-        val newSessionId = if (existingSession != null) {
-            loggingUtils.secureLog("There was an old invitation already.")
-            shoutSessionUtils.clearOldSessionAndBeginNewOne(false, existingSession, invitationHash)
-        } else {
-            shoutSessionUtils.establishWithContact(false, standardizedPhoneNumber, senderName, invitationHash)
-        }
-        require(newSessionId != null) { "We tried to create a shout session with $phoneNumber but no session came back" }
+    private suspend fun handleIncomingInvitation(invitation: HandshakeInvitation, phoneNumber: String, senderName: String) {
+        var copyOfPrivateKey: ByteArray? = null
+        var secret: ByteArray? = null
+        var secretKey: ByteArray? = null
 
-//        notifyUserOfInvitation(message, phoneNumber, newSessionId, name) // with notification action for entering handshake activity
-
-    }
-
-    /**
-     * Handle the event in which a public key comes in, along with session identifier.
-     */
-    private suspend fun handleIncomingPublicKey(message: ShoutEncodableHandshakeMessage.OfferPublicKeyAndSessionIdentifier, shoutSession: ShoutSession) {
-        val bytes = message.key.bytes.contentToString()
-        loggingUtils.secureLog("Incoming public key: $bytes")
-
-        stashRemoteKey(message.key, shoutSession)
-        val updatedSession = updateSessionWithPublicKeyCameIn(shoutSession, message.sessionIdentifier)
-        if (shoutSession.isInvitee) {
-            if (SHOULD_VERIFY_INVITATION_HASH) {
-                if (verifyInvitersPublicKeyMatchesInvitation(shoutSession.invitationHash, message.key)) {
-                    onPublicKeyCameIn(updatedSession)
-                }
-                else {
-                    loggingUtils.secureLog("The public key failed to match the initial invitation hash.")
-                    onVerificationFailure(updatedSession)
-                }
-            }
-            else {
-                onPublicKeyCameIn(updatedSession)
-            }
-
-        }
-
-        if (shoutSession.isInviter) {
-            onPublicKeyCameIn(updatedSession)
-        }
-
-    }
-
-    private fun verifyInvitersPublicKeyMatchesInvitation(originalHash: ByteArray?, key: Curve25519PublicKey): Boolean {
         try {
-            require(originalHash != null) { "We didn't have an invitation hash to verify against the public key"}
+            loggingUtils.secureLog("Handling incoming invitation.")
 
-            val newHash = keyAgreementUtils.hashPublicKeyForVerification(key)
-            return newHash.contentEquals(originalHash)
-        }
-        catch(e: Exception) {
-            loggingUtils.secureLog("Verification error: ${e.message}")
+            // Check for pre-existing session
+            val session = secureSessionsDb.getSessionWithPhoneNumber(phoneNumber)
+            resetSessionIfExistsAlready(session)
+
+            val sessionId = shoutSessionUtils.establishWithContact(false, phoneNumber, senderName)
+            require(sessionId != null) { "We tried to create a shout session with $phoneNumber but no session came back" }
+
+            copyOfPrivateKey = securePrefs.getLongtermLocalPrivateKey(sessionId).bytes.copyOf()
+            secret = keyAgreementUtils.reachSecretAgreement(Curve25519PrivateKey(copyOfPrivateKey), invitation.publicKey)
+            securePrefs.putSecret(secret, sessionId)
+            // We keep the secret available for later OOB step.
+
+            secretKey = keyDerivationUtils.deriveFromSecret(secret)
+            securePrefs.putSecretHandshakeKey(secretKey, sessionId)
+
+            securePrefs.putRemoteLongtermPublicKey(invitation.publicKey.bytes, sessionId)
+
+            val newSession = secureSessionsDb.getSession(sessionId)
+            newSession?.also {
+                val updated = it.copy(
+                    remoteSessionIdentifier = invitation.sessionIdentifier.bytes
+                )
+                secureSessionsDb.update(updated)
+            }
+        } catch (e: Exception) {
             throw e
+        } finally {
+            copyOfPrivateKey?.fill(0)
+            secret?.fill(0)
+            secretKey?.fill(0)
         }
     }
 
-    private fun updateSessionWithPublicKeyCameIn(shoutSession: ShoutSession, remoteSessionNonce: SessionIdentifier): ShoutSession {
-        val session = shoutSessionsDb.getShoutSession(shoutSession.id!!) ?: shoutSession
+    private suspend fun handleIncomingAcceptance(acceptance: HandshakeAcceptance, session: Session) {
+        var copyOfPrivateKey: Curve25519PrivateKey? = null
+        var secret: ByteArray? = null
+        var secretKey: ByteArray? = null
 
-        session.remoteUserHasSentPublicKey = true
-        session.remoteSessionNonce = remoteSessionNonce.bytes
+        try {
+            require(session.id != null) { "Session ID was null" }
+            loggingUtils.secureLog("Incoming acceptance: $acceptance")
+            copyOfPrivateKey = Curve25519PrivateKey(securePrefs.getLongtermLocalPrivateKey(session.id).bytes.copyOf())
 
-        shoutSessionsDb.update(session)
-        return session
+            secret = keyAgreementUtils.reachSecretAgreement(copyOfPrivateKey, acceptance.publicKey)
+            securePrefs.putSecret(secret, session.id)
+
+            secretKey = keyDerivationUtils.deriveFromSecret(secret)
+            securePrefs.putSecretHandshakeKey(secretKey, session.id)
+
+            securePrefs.putRemoteLongtermPublicKey(acceptance.publicKey.bytes, session.id)
+
+            require(acceptance.encryptedKey != null) { "Could not find an encrypted ephemeral key in the acceptance that came in"}
+
+            val decryptedKey = decryptEphemeralKey(acceptance.encryptedKey, secretKey)
+            securePrefs.putRemoteEphemeralKey(decryptedKey.bytes, session.id)
+            val updated = session.copy(
+                remoteSessionIdentifier = acceptance.sessionIdentifier.bytes,
+                remoteUserHasAccepted = true
+            )
+            updateSession(updated)
+            respondToAcceptanceByCompletingHandshake(updated)  // TODO: Encrypt and send new ephemeral key.
+        } catch (e: Exception) {
+            throw e
+        } finally {
+            copyOfPrivateKey?.bytes?.fill(0)
+            secret?.fill(0)
+            secretKey?.fill(0)
+            // TODO: Clear secret handshake key
+            // TODO: And how long do we need to hang on to the longterm keys before clearing?
+        }
     }
 
-    private fun notifyUserOfInvitation(message: ShoutEncodableHandshakeMessage.InvitationToShout, phoneNumber: String, sessionId: ShoutSessionId, name: String) {
-        notificationUtils.notifyUserOfInvitationToShout(
-            message,
-            phoneNumber,
-            name,
-            sessionId
-        )
+    private suspend fun handleIncomingCompletion(completion: HandshakeCompletion, session: Session) {
+        var copyOfPrivateKey: Curve25519PrivateKey? = null
+        var secretKey: ByteArray? = null
 
+        try {
+            require(session.id != null) { "Session ID was null" }
+
+            loggingUtils.secureLog("Incoming completion: $completion")
+            copyOfPrivateKey = Curve25519PrivateKey(securePrefs.getLongtermLocalPrivateKey(session.id).bytes.copyOf())
+
+            require(completion.encryptedKey != null) { "Couldn't find an encrypted remote ephemeral key in the completion that came in."}
+
+            secretKey = securePrefs.getSharedHandshakeKey(session.id)
+            val decryptedKey = decryptEphemeralKey(completion.encryptedKey, secretKey)
+            securePrefs.putRemoteEphemeralKey(decryptedKey.bytes, session.id)
+            session.also {
+                val updated = session.copy(
+                    remoteUserHasSentCompletion = true
+                )
+                secureSessionsDb.update(updated)
+            }
+        } catch (e: Exception) {
+            throw e
+        } finally {
+            copyOfPrivateKey?.bytes?.fill(0)
+            secretKey?.fill(0)
+            // TODO: Clear secret handshake key
+        }
     }
+
 
     // Begin: Inform UI of updates
 
-    private fun onPublicKeyCameIn(session: ShoutSession) {
-        val newEvent = HandshakeEvent.PublicKeyCameIn(session)
-        updateSessionForHandshakeMessageResult(newEvent)
+    private fun respondToAcceptanceByCompletingHandshake(session: Session) {
         coroutineScope.launch(Dispatchers.IO) {
-            outgoingHandshakeUtils.replyIfNeeded(session)
+            outgoingHandshakeUtils.replyByCompletingHandshake(session)
         }
     }
 
-    private fun onVerificationFailure(session: ShoutSession) {
+    private fun onVerificationFailure(session: Session) {
         loggingUtils.secureLog("The public key failed authentication")
-        val newEvent = HandshakeEvent.PublicKeyFailedVerification(session.id!!)
-        updateSessionForHandshakeMessageResult(newEvent)
+        val updatedSession = session.copy(
+            hasFailedVerification = true
+        )
+        updateSession(updatedSession)
     }
-
-    private fun updateSessionForHandshakeMessageResult(event: HandshakeEvent) {
-        coroutineScope.launch(Dispatchers.IO) {
-            shoutSessionUtils.updateSessionForEvent(event)
-        }
-
-    }
-
-    // Begin: Notifications
-
-    // Begin: Bookkeeping of keys
-
-    private fun stashRemoteKey(key: Curve25519PublicKey, shoutSession: ShoutSession) {
-        val sessionId = shoutSession.id
-        require(sessionId != null) { "Missing session ID while trying to stash remote key"}
-
-        securePrefs.putLongtermRemotePublicKeyForConvo(key, sessionId)
-    }
-
 
     // Begin verification code
 
-    suspend fun getVerificationCode(session: ShoutSession, isInviter: Boolean): OOBVerificationCode {
-        require(session.id != null) { "We need a session ID to work with"}
-        val localPublicKey = securePrefs.getLongtermLocalPublicKeyForConvo(session.id)
-        val remotePublicKey = securePrefs.getLongtermRemotePublicKeyForConvo(session.id)
+    suspend fun getVerificationCode(session: Session, isInviter: Boolean): OOBVerificationCode {
+        require(session.id != null) { "We need a session ID to work with" }
+        val localPublicKey = securePrefs.getLongtermLocalPublicKey(session.id)
+        val remotePublicKey = securePrefs.getRemoteLongtermPublicKey(session.id)
 
-        val localSessionNonce = session.localSessionNonce
-        val remoteSessionNonce = session.remoteSessionNonce
+        val localSessionNonce = session.localSessionIdentifier
+        val remoteSessionNonce = session.remoteSessionIdentifier
 
-        val aliceSessionNonce = if (isInviter) { localSessionNonce } else { remoteSessionNonce }
-        val bobSessionNonce = if (isInviter) { remoteSessionNonce } else { localSessionNonce }
+        val aliceSessionId = if (isInviter) {
+            localSessionNonce
+        } else {
+            remoteSessionNonce
+        }
+        val bobSessionId = if (isInviter) {
+            remoteSessionNonce
+        } else {
+            localSessionNonce
+        }
 
-        require(aliceSessionNonce != null) { "Alice's session nonce could not be found for OOB calculation"}
-        require(bobSessionNonce != null) { "Bob's session nonce could not be found for OOB calculation"}
+        require(aliceSessionId != null) { "Alice's session identifier could not be found for OOB calculation" }
+        require(bobSessionId != null) { "Bob's session identifier could not be found for OOB calculation" }
 
-        val oobCalculation = OOBImpl.getOobCalculation(
+        val oobCalculation = OutOfBoundsCodeCalculation.getOobCalculation(
             context = context,
             isInviter = isInviter,
-            aliceSessionNonce = aliceSessionNonce,
-            bobSessionNonce = bobSessionNonce,
+            aliceSessionId = aliceSessionId,
+            bobSessionId = bobSessionId,
             longTermIdentificationPublicKey = localPublicKey,
             incomingLongTermIdentificationPublicKey = remotePublicKey
         )
 
         if (shouldUseEmojis) {
-            return OOBImpl.getVerificationCodeAsEmoji(oobCalculation, context)
-        }
-        else {
-            return OOBImpl.getVerificationCodeAsDecimals(oobCalculation, context)
+            return OutOfBoundsCodeCalculation.getVerificationCodeAsEmoji(oobCalculation, context)
+        } else {
+            return OutOfBoundsCodeCalculation.getVerificationCodeAsDecimals(oobCalculation, context)
         }
     }
 
@@ -240,16 +272,28 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
                 return false
             }
             val potentialHandshakeCategoryByte = potentialIdentifierBytes.get(1)
-            val correctlyHasHandshakeCategoryByte = potentialHandshakeCategoryByte == ShoutHandshakeCode.INVITE_TO_SHOUT.byteValue || potentialHandshakeCategoryByte == ShoutHandshakeCode.OFFER_PUBLIC_KEY.byteValue
+            val correctlyHasHandshakeCategoryByte =
+                potentialHandshakeCategoryByte == HandshakeStep.INVITE.byteValue || potentialHandshakeCategoryByte == HandshakeStep.ACCEPTANCE.byteValue || potentialHandshakeCategoryByte == HandshakeStep.COMPLETION.byteValue
             return correctlyHasHandshakeCategoryByte
-        }
-        catch(e: Exception) {
+        } catch (e: Exception) {
             return false
         }
     }
 
-    suspend fun deleteEncryptedSMSHandshakeMessage(message: Message) {
-//        context.deleteMessage(message.id, false)
+
+    private fun updateSession(updated: Session) {
+        secureSessionsDb.update(updated)
+    }
+
+    private suspend fun resetSessionIfExistsAlready(session: Session?) {
+        if (session != null) {
+            loggingUtils.secureLog("There was an old invitation already. Clearing it")
+            shoutSessionUtils.clearOldSession(session)  // Simpler logic than before. TODO: Check for issues with this
+        }
+    }
+
+    private fun decryptEphemeralKey(encrypted: ByteArray, keyBytes: ByteArray): Curve25519PublicKey {
+        return encryptionUtils.decryptEphemeralKey(encrypted, keyBytes)
     }
 
 }

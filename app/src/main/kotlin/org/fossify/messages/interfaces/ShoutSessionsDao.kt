@@ -7,39 +7,39 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
-import tools.shout.mobile.models.ShoutSession
-import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.models.Session
+import tools.shout.mobile.models.SecureSessionId
 
 @Dao
 interface ShoutSessionsDao {
     @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
-    fun insertOrUpdate(shoutSession: ShoutSession): ShoutSessionId
+    fun insertOrUpdate(session: Session): SecureSessionId
 
     @Transaction
-    fun update(shoutSession: ShoutSession) {
-        shoutSession.stateLastUpdated = (System.currentTimeMillis() / 1000).toInt()
-        insertOrUpdate(shoutSession)
+    fun update(session: Session) {
+        session.stateLastUpdated = (System.currentTimeMillis() / 1000).toInt()
+        insertOrUpdate(session)
     }
 
     @Query("SELECT * FROM shout_sessions")
-    fun getAll(): List<ShoutSession>
+    fun getAll(): List<Session>
 
     @Query("SELECT * FROM shout_sessions")
-    fun getLiveSessions(): LiveData<List<ShoutSession>>
+    fun getLiveSessions(): LiveData<List<Session>>
 
     @Query("SELECT * FROM shout_sessions WHERE phone_number=:phoneNumber")
-    fun getShoutSessionWithPhoneNumber(phoneNumber: String): ShoutSession?
+    fun getSessionWithPhoneNumber(phoneNumber: String): Session?
 
     @Query(value = "SELECT * FROM shout_sessions WHERE id=:id")
-    fun getShoutSession(id: ShoutSessionId): ShoutSession?
+    fun getSession(id: SecureSessionId): Session?
 
     @Query("DELETE FROM shout_sessions WHERE id=:id")
-    fun deleteShoutSession(id: ShoutSessionId)
+    fun deleteSession(id: SecureSessionId)
 
     @Query("DELETE FROM shout_sessions WHERE phone_number=:phoneNumber")
-    fun deleteShoutSessionWithPhoneNumber(phoneNumber: String)
+    fun deleteSessionWithPhoneNumber(phoneNumber: String)
 
     @Query("SELECT * FROM shout_sessions WHERE id = :sessionId")
-    fun watchSession(sessionId: Long): Flow<ShoutSession?>
+    fun watchSession(sessionId: Long): Flow<Session?>
 
 }

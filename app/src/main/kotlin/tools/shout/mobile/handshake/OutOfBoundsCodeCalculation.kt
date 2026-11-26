@@ -1,25 +1,60 @@
 package tools.shout.mobile.handshake
 
 import android.content.Context
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import org.fossify.messages.extensions.emojiDB
 import tools.shout.mobile.extensions.bytesToDecimal
 import tools.shout.mobile.extensions.hash256
 import tools.shout.mobile.extensions.secureCopy
 import org.operatorfoundation.madh.Curve25519PublicKey
+import tools.shout.mobile.models.Session
 
-object OOBImpl {
+
+enum class OOBTypeEnum {
+    EMOJI,
+    DECIMAL
+}
+
+object OutOfBoundsCodeCalculation {
+    fun getRatchetSessionIdentifier(
+        context: Context,
+        aliceSessionId: ByteArray,
+        bobSessionId: ByteArray
+    ): ByteArray {
+        val hashIda = context.hash256(aliceSessionId)
+        val hashIdb = context.hash256(bobSessionId)
+        return hashIda + hashIdb
+    }
+
+    fun getRatchetSessionIdentifier(
+        context: Context,
+        session: Session
+    ): ByteArray {
+        val localSessionNonce = session.localSessionIdentifier ?: throw Exception("Local session identifier is null")
+        val remoteSessionNonce = session.remoteSessionIdentifier ?: throw Exception("Remote session identifier is null")
+
+        val aliceSessionId = if (session.isInviter) {
+            localSessionNonce
+        } else {
+            remoteSessionNonce
+        }
+        val bobSessionId = if (session.isInviter) {
+            remoteSessionNonce
+        } else {
+            localSessionNonce
+        }
+
+        return getRatchetSessionIdentifier(context, aliceSessionId, bobSessionId)
+    }
+
     fun getOobCalculation(
         context: Context,
         isInviter: Boolean,
-        aliceSessionNonce: ByteArray,
-        bobSessionNonce: ByteArray,
+        aliceSessionId: ByteArray,
+        bobSessionId: ByteArray,
         longTermIdentificationPublicKey: Curve25519PublicKey,
         incomingLongTermIdentificationPublicKey: Curve25519PublicKey
     ) : ByteArray {
-        val hashIda = context.hash256(aliceSessionNonce)
-        val hashIdb = context.hash256(bobSessionNonce)
+        val hashSessionIds = getRatchetSessionIdentifier(context, aliceSessionId, bobSessionId)
 
         val longTIPK1 = if (isInviter) {
             longTermIdentificationPublicKey
@@ -36,8 +71,7 @@ object OOBImpl {
         val hashLongTIPK2 = context.hash256(longTIPK2.bytes)
 
         context.hash256(
-            hashIda +
-                hashIdb +
+            hashSessionIds +
                 hashLongTIPK1 +
                 hashLongTIPK2
         ).also {
@@ -101,7 +135,7 @@ object OOBImpl {
                 val label = getLabelForEmoji(emoji, context)
                 labels.add(label.ifBlank { emoji })
             }
-            OOBVerificationCode(OOBEnum.EMOJI, emojis, labels, emojiList)
+            OOBVerificationCode(OOBTypeEnum.EMOJI, emojis, labels, emojiList)
         }
     }
 
@@ -110,14 +144,9 @@ object OOBImpl {
         val droppedSign = decimals.drop(1)
         val firstSixDigits = droppedSign.take(6)
         val code = StringBuilder(firstSixDigits).insert(3, "-").toString()
-        return OOBVerificationCode(OOBEnum.DECIMAL, code, null, null)
+        return OOBVerificationCode(OOBTypeEnum.DECIMAL, code, null, null)
     }
 
 }
 
-class OOBVerificationCode(val type: OOBEnum, val secretCode: String, val meta: List<String>?, val emojiList: List<String>? = null)
-
-enum class OOBEnum {
-    EMOJI,
-    DECIMAL
-}
+class OOBVerificationCode(val type: OOBTypeEnum, val secretCode: String, val meta: List<String>?, val emojiList: List<String>? = null)

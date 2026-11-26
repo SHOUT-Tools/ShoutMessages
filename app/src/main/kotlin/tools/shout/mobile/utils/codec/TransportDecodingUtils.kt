@@ -19,17 +19,17 @@ import org.fossify.messages.models.Message
 import tools.shout.mobile.models.ShoutOngoingStatus
 import tools.shout.mobile.models.ShoutTransportMeta
 import tools.shout.mobile.MESSAGE_DIRECTION_INCOMING
-import tools.shout.mobile.models.SecureMessageBuffer
+import tools.shout.mobile.models.ShoutMessageBuffer
 import tools.shout.mobile.models.ShoutMessageCompletionStatus
-import tools.shout.mobile.models.SecureMessageSegment
-import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.models.ShoutMessageSegment
+import tools.shout.mobile.models.SecureSessionId
 import tools.shout.mobile.utils.misc.Timestamp
 
 typealias BufferId = Long
 typealias MessageId = Int
 typealias Ciphertext = String
 
-const val SHOUT_PREFIX_BYTES_LENGTH = 5
+const val SHOUT_PREFIX_BYTES_LENGTH = 7
 
 class TransportDecodingUtils(private val context: Context) {
     private val messageSegmentsDb = context.shoutMessageSegmentsDb
@@ -60,13 +60,13 @@ class TransportDecodingUtils(private val context: Context) {
         }
     }
 
-    private suspend fun handleNewSegment(newSegment: SecureMessageSegment, transportMeta: ShoutTransportMeta, message: Message) {
+    private suspend fun handleNewSegment(newSegment: ShoutMessageSegment, transportMeta: ShoutTransportMeta, message: Message) {
         if (isDuplicate(newSegment)) { return }
 
         newSegment.bufferId = assignBuffer(newSegment)
         messageSegmentsDb.insertOrUpdate(newSegment)
 
-        var buffer: SecureMessageBuffer? = null
+        var buffer: ShoutMessageBuffer? = null
         newSegment.bufferId?.also {
             buffer = buffersDb.getBufferById(it)
         }
@@ -77,21 +77,20 @@ class TransportDecodingUtils(private val context: Context) {
 
         val completionState = checkDBForCompleteSetOfSegments(newSegment.messageId, newSegment.phoneNumber)
 
-        val session = sessionsDb.getShoutSessionWithPhoneNumber(newSegment.phoneNumber)
+        val session = sessionsDb.getSessionWithPhoneNumber(newSegment.phoneNumber)
 
         when (completionState) {
             ShoutMessageCompletionStatus.CompleteStatus -> {
                 decodeCompletedMessageUsingTransportMeta(transportMeta, newSegment.phoneNumber, session?.id, buffer?.id)
             }
             is ShoutMessageCompletionStatus.IncompleteFinishedWithMissingParts -> {
-                loggingUtils.secureLog("Finished with missing parts.")
                 handleIncompleteMessage(newSegment, completionState.missingPartsIndices)
             }
             is ShoutMessageCompletionStatus.IncompleteStillAwaitingFinishMarkerStatus -> return // Still waiting for remaining parts
          }
     }
 
-    private suspend fun assignBuffer(newSegment: SecureMessageSegment): BufferId? {
+    private suspend fun assignBuffer(newSegment: ShoutMessageSegment): BufferId? {
         if (newSegment.isOneAndDone) { return null }
 
         buffersDb.getBufferByMessageId(newSegment.messageId, newSegment.phoneNumber)?.also {
@@ -104,7 +103,7 @@ class TransportDecodingUtils(private val context: Context) {
     }
 
 
-    private suspend fun handleIncompleteMessage(segment: SecureMessageSegment, missingIndices: List<Int>) {
+    private suspend fun handleIncompleteMessage(segment: ShoutMessageSegment, missingIndices: List<Int>) {
         segment.bufferId?.also {
             missingSegmentsUtils.requestMissingSegments(it, missingIndices)
         }
@@ -116,13 +115,13 @@ class TransportDecodingUtils(private val context: Context) {
     }
 
 
-    private suspend fun decodeCompletedMessageUsingTransportMeta(meta: ShoutTransportMeta, phoneNumber: String, sessionId: ShoutSessionId?, bufferId: BufferId?) {
+    private suspend fun decodeCompletedMessageUsingTransportMeta(meta: ShoutTransportMeta, phoneNumber: String, sessionId: SecureSessionId?, bufferId: BufferId?) {
         try {
             val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.messageId, phoneNumber) ?: throw Error("Could not reassemble string")
 
             require(sessionId != null) { "We received an encrypted message but had no session ID available to decrypt with" }
 
-            val decryptedBytes = decryptReassembledString(completePayloadString, phoneNumber)
+            val decryptedBytes = decryptReassembledString(completePayloadString, phoneNumber, meta.monotonicMessageNumber)
             decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedBytes, phoneNumber)
             deleteAllMessageDataBecauseAssemblyIsComplete(meta.messageId, phoneNumber, bufferId)
 
@@ -132,18 +131,18 @@ class TransportDecodingUtils(private val context: Context) {
         }
     }
 
-    fun decryptReassembledString(completeEncryptedString: String, address: String): ByteArray {
+    fun decryptReassembledString(completeEncryptedString: String, address: String, incomingCounter: Int): ByteArray {
         val allEncryptedBytes = Base64.decode(completeEncryptedString, NO_WRAP)
-        val decryptedBytes = encryptionUtils.decryptMessage(allEncryptedBytes, address)
+        val decryptedBytes = encryptionUtils.decryptWithRatchet(allEncryptedBytes, address, incomingCounter)
         return decryptedBytes.bytes
     }
 
-    private suspend fun createAndInsertNewBuffer(messageSegment: SecureMessageSegment): BufferId? {
+    private suspend fun createAndInsertNewBuffer(messageSegment: ShoutMessageSegment): BufferId? {
         val newBuffer = messageSegment.toBuffer()
         return buffersDb.insertOrUpdate(newBuffer)
     }
 
-    private suspend fun updateBufferForNewSegment(newSegment: SecureMessageSegment) {
+    private suspend fun updateBufferForNewSegment(newSegment: ShoutMessageSegment) {
         require(newSegment.bufferId != null) { "Needed buffer ID to update reassembly progress, couldn't find it" }
 
         buffersDb.getBufferById(newSegment.bufferId!!).also { buffer ->
@@ -158,13 +157,13 @@ class TransportDecodingUtils(private val context: Context) {
         messageSegmentsDb.deleteIncomingMessageSegments(parentId, phoneNumber)
     }
 
-    fun createMessageSegment(transportMeta: ShoutTransportMeta, payloadText: String, phoneNumber: String): SecureMessageSegment {
+    fun createMessageSegment(transportMeta: ShoutTransportMeta, payloadText: String, phoneNumber: String): ShoutMessageSegment {
         val messageId = transportMeta.messageId
         val index = transportMeta.segmentIndex
         val concludesMessage = transportMeta.ongoingStatus == ShoutOngoingStatus.MESSAGE_CONCLUDES
         val isData = transportMeta.isData
 
-        val newSegment = SecureMessageSegment(
+        val newSegment = ShoutMessageSegment(
             messageId = messageId,
             index = index,
             concludesMessage = concludesMessage,
@@ -181,7 +180,7 @@ class TransportDecodingUtils(private val context: Context) {
         context.deleteMessage(message.id, false)
     }
 
-    suspend fun isDuplicate(newSegment: SecureMessageSegment): Boolean {
+    suspend fun isDuplicate(newSegment: ShoutMessageSegment): Boolean {
         val existingSegmentAtThisIndex = messageSegmentsDb.getIncomingMessageSegment(newSegment.messageId, newSegment.index, newSegment.phoneNumber)
         existingSegmentAtThisIndex?.also {
             return true

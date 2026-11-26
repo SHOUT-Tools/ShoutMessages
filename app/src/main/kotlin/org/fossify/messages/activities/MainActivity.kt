@@ -83,7 +83,7 @@ import org.fossify.messages.extensions.insertOrUpdateConversation
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.messagesDb
 import org.fossify.messages.extensions.phoneNumberUtils
-import org.fossify.messages.extensions.shoutSessionUtils
+import org.fossify.messages.extensions.sessionUtils
 import org.fossify.messages.extensions.updateUnreadCountBadge
 import org.fossify.messages.helpers.SEARCHED_MESSAGE_ID
 import org.fossify.messages.helpers.THREAD_ID
@@ -93,7 +93,7 @@ import org.fossify.messages.models.Message
 import org.fossify.messages.models.SearchResult
 import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.dialogs.BottomSheetSmsDefault
-import tools.shout.mobile.services.session.ShoutSessionUtils
+import tools.shout.mobile.services.session.SessionUtils
 import tools.shout.mobile.utils.events.EventUtils
 import tools.shout.mobile.utils.phone.StandardizedPhoneNumberUtils
 import org.greenrobot.eventbus.EventBus
@@ -113,7 +113,7 @@ class MainActivity : SimpleActivity() {
     private var storedFontSize = 0
     private var lastSearchedText = ""
     private var bus: EventBus? = null
-    private lateinit var shoutSessionUtils: ShoutSessionUtils
+    private lateinit var shoutSessionUtils: SessionUtils
     private lateinit var standardizedPhoneNumberUtils: StandardizedPhoneNumberUtils
     private lateinit var eventUtils: EventUtils
     private lateinit var loggingUtils: LoggingUtils
@@ -143,7 +143,7 @@ class MainActivity : SimpleActivity() {
         appLaunched(BuildConfig.APPLICATION_ID)
         FirebaseAnalytics.getInstance(this).logEvent(FirebaseAnalytics.Event.APP_OPEN, null)
 
-        shoutSessionUtils = applicationContext.shoutSessionUtils
+        shoutSessionUtils = applicationContext.sessionUtils
         eventUtils = applicationContext.eventUtils
         loggingUtils = applicationContext.loggingUtils
         standardizedPhoneNumberUtils = applicationContext.phoneNumberUtils

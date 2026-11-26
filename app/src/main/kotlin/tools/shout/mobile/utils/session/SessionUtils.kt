@@ -12,15 +12,14 @@ import kotlinx.coroutines.withContext
 import org.fossify.messages.activities.shout.NewHandshakeActivity
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.loggingUtils
-import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.models.Conversation
 import tools.shout.mobile.Constants.EXTRA_IS_INVITING_PARTY
 import tools.shout.mobile.Constants.EXTRA_SESSION_ID
 import tools.shout.mobile.handshake.HandshakeEvent
-import tools.shout.mobile.models.ShoutSession
-import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.models.Session
+import tools.shout.mobile.models.SecureSessionId
 import org.greenrobot.eventbus.EventBus
 import org.operatorfoundation.madh.SessionIdentifier
 import java.security.SecureRandom
@@ -31,83 +30,85 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.shoutsDb
-import tools.shout.mobile.handshake.ShoutKeystore
+import tools.shout.mobile.handshake.SecureKeystore
+import tools.shout.mobile.services.content.handlers.HandshakeStep
 import tools.shout.mobile.utils.misc.Timestamp
 
-class ShoutSessionUtils(val context: Context) {
+class SessionUtils(val context: Context) {
     val sessionsDb = context.sessionsDb
     val shoutsDb = context.shoutsDb
     val loggingUtils = context.loggingUtils
-    val phoneNumberUtils = context.phoneNumberUtils
+    val keyAgreementUtils = context.keyAgreementUtils
+
+    val SIZE_SESSION_IDENTIFIER_BYTES = 16
 
     // Begin: All events that modify the Session in DB.
 
     // Main function for handling changes to Session
-    suspend fun updateSessionForEvent(event: HandshakeEvent) {
-        loggingUtils.secureLog("Handshake event received: $event")
-        when(event) {
-            is HandshakeEvent.InvitationCameIn -> {
-                val session = event.session
+    suspend fun updateDbForHandshakeThatCameIn(step: HandshakeStep, session: Session) {
+        loggingUtils.secureLog("Handshake step received: $step")
+        when(step) {
+            HandshakeStep.INVITE -> {
                 loggingUtils.secureLog("InvitationCameIn for session id: ${session.id}")
                 markInvitationCameIn(session.id!!)
             }
-            is HandshakeEvent.PublicKeyCameIn -> {
-                val session = event.session
+            HandshakeStep.ACCEPTANCE -> {
                 loggingUtils.secureLog("PublicKeyCameIn for session id: ${session.id}")
-                markPublicKeyReceived(session.id!!)
+                markAcceptanceCameIn(session.id!!)
             }
-            is HandshakeEvent.SmsFailedToSend -> {
-                loggingUtils.secureLog("SmsFailedToSend: ${event.text} to ${event.phoneNumber}")
-            }
-            is HandshakeEvent.SmsSent -> {
-                loggingUtils.secureLog("SmsSent successfully")
-            }
-            is HandshakeEvent.SessionWasVerified -> {
-                loggingUtils.secureLog("SessionWasVerified for session id: ${event.sessionId}")
-            }
-            else -> {
-                loggingUtils.secureLog("HandshakeEvent: $event")
+            HandshakeStep.COMPLETION -> {
+                loggingUtils.secureLog("Completion came in for session id: ${session.id}")
+                markCompletionCameIn(session.id!!)
             }
         }
     }
 
-    fun updateSessionAsVerified(sessionId: ShoutSessionId) {
-        val latest = sessionsDb.getShoutSession(sessionId) ?: throw Error("Could not retrieve session to verify")
+    fun updateSessionAsVerified(sessionId: SecureSessionId) {
+        val latest = sessionsDb.getSession(sessionId) ?: throw Error("Could not retrieve session to verify")
         latest.isVerified = true
         sessionsDb.update(latest)
     }
 
-    suspend fun updateSessionAsFailedVerification(sessionId: ShoutSessionId) {
-        val latest = sessionsDb.getShoutSession(sessionId) ?: throw Error("Could not retrieve session to verify")
-        latest.failedVerification = true
+    suspend fun updateSessionAsFailedVerification(sessionId: SecureSessionId) {
+        val latest = sessionsDb.getSession(sessionId) ?: throw Error("Could not retrieve session to verify")
+        latest.hasFailedVerification = true
         sessionsDb.update(latest)
     }
 
-    private suspend fun markPublicKeyReceived(sessionId: ShoutSessionId) {
-        sessionsDb.getShoutSession(sessionId)?.also {
-            if (!it.remoteUserHasSentPublicKey) {
-                it.remoteUserHasSentPublicKey = true
+    private fun markAcceptanceCameIn(sessionId: SecureSessionId) {
+        sessionsDb.getSession(sessionId)?.also {
+            if (!it.remoteUserHasAccepted) {
+                it.remoteUserHasAccepted = true
                 sessionsDb.update(it)
             }
         }
     }
 
-    private suspend fun markInvitationSent(sessionId: ShoutSessionId) {
-        sessionsDb.getShoutSession(sessionId)?.also {
-            if (!it.localUserHasSentInvitation) {
-                it.localUserHasSentInvitation = true
+    private fun markCompletionCameIn(sessionId: SecureSessionId) {
+        sessionsDb.getSession(sessionId)?.also {
+            if (!it.remoteUserHasSentCompletion) {
+                it.remoteUserHasSentCompletion = true
                 sessionsDb.update(it)
             }
         }
     }
 
-    private suspend fun markInvitationCameIn(sessionId: ShoutSessionId) {
-        sessionsDb.getShoutSession(sessionId)?.also {
+    private suspend fun markInvitationSent(sessionId: SecureSessionId) {
+        sessionsDb.getSession(sessionId)?.also {
+            if (!it.localUserHasJoinedHandshake) {
+                it.localUserHasJoinedHandshake = true
+                sessionsDb.update(it)
+            }
+        }
+    }
+
+    private suspend fun markInvitationCameIn(sessionId: SecureSessionId) {
+        sessionsDb.getSession(sessionId)?.also {
             sessionsDb.update(it)       // No-op
         }
     }
 
-    suspend fun establishWithContact(isInviter: Boolean, phoneNumber: String, senderName: String?, invitationHash: ByteArray? = null): ShoutSessionId? {
+    suspend fun establishWithContact(isInviter: Boolean, phoneNumber: String, senderName: String?): SecureSessionId? {
 
         val logText = when (isInviter) {
             true -> "We are establishing a Shout Session while inviting $phoneNumber to chat."
@@ -121,46 +122,44 @@ class ShoutSessionUtils(val context: Context) {
             loggingUtils.secureLog("Tried to start a Shout conversation but a session existed already.")
             preexistingSession.id?.also {
                 clearOldSession(preexistingSession)
-                establishWithContact(isInviter, phoneNumber, senderName, invitationHash)
                 invalidateEarlierSession(it)
             } ?: throw Exception("Tried to clear old session but couldn't find an ID for it to work with.")
         }
 
-        var newSessionId: ShoutSessionId? = null
+        var newSessionId: SecureSessionId? = null
 
-        val localSessionNonce = generateLocalSessionIdentifier()
+        val localSessionNonce = createHandshakeSessionIdentifier()
 
-//        if (isInviter) {
-//            require(invitationHash != null) { "Needed invitation hash to set up session" }
-//        }
-
-        val newSession = ShoutSession(
+        val newSession = Session(
             id = null,
             createdAt = Timestamp.inSeconds(),
             stateLastUpdated = Timestamp.inSeconds(),
             localUserIsInviter = isInviter,
-            invitationHash = invitationHash,
-            localSessionNonce = localSessionNonce.bytes,
-            remoteSessionNonce = null,                         // Sent later
+            localSessionIdentifier = localSessionNonce.bytes,
+            remoteSessionIdentifier = null,                         // Sent later
             senderName = senderName ?: "Unknown User",
             phoneNumber = phoneNumber
         )
 
         withContext(Dispatchers.IO) {
             newSessionId = context.sessionsDb.insertOrUpdate(newSession)
-            context.keyAgreementUtils.issueAndStashKeys(newSessionId, phoneNumber)
+            keyAgreementUtils.apply {
+                issueAndStashLongtermKeys(newSessionId, phoneNumber)
+                issueAndStashEphemeralKeys(newSessionId, phoneNumber)
+            }
+
             return@withContext (newSessionId)
         }
 
         return newSessionId
     }
 
-    private fun getPreexistingSession(standardizedPhoneNumber: String, context: Context): ShoutSession? {
-        val existingSession = context.sessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
+    private fun getPreexistingSession(standardizedPhoneNumber: String, context: Context): Session? {
+        val existingSession = context.sessionsDb.getSessionWithPhoneNumber(standardizedPhoneNumber)
         return existingSession
     }
 
-    fun startOrResumeHandshakeActivity(conversation: Conversation, session: ShoutSession)
+    fun startOrResumeHandshakeActivity(conversation: Conversation, session: Session)
     {
         val intent = Intent(context, NewHandshakeActivity::class.java).apply {
             putExtra(EXTRA_PHONE_NUMBER, conversation.phoneNumber)
@@ -173,39 +172,39 @@ class ShoutSessionUtils(val context: Context) {
         context.startActivity(intent)
     }
 
-    suspend fun clearOldSession(oldSession: ShoutSession) {
+    suspend fun clearOldSession(oldSession: Session) {
         loggingUtils.secureLog("Clearing old session.")
-        sessionsDb.deleteShoutSession(oldSession.id!!)
-        ShoutKeystore.clear(context, oldSession.phoneNumber)
+        sessionsDb.deleteSession(oldSession.id!!)
+        SecureKeystore.clear(context, oldSession.phoneNumber)
 
     }
 
-    private fun invalidateEarlierSession(sessionId: ShoutSessionId) {
+    private fun invalidateEarlierSession(sessionId: SecureSessionId) {
         loggingUtils.secureLog("Invalidating earlier session")
         EventBus.getDefault().post(HandshakeEvent.InvalidateSession(sessionId))
     }
 
-    suspend fun clearOldSessionAndBeginNewOne(isInviter: Boolean, oldSession: ShoutSession, invitationHash: ByteArray): ShoutSessionId? {
+    suspend fun clearOldSessionAndBeginNewOne(isInviter: Boolean, oldSession: Session) {
         loggingUtils.secureLog("Clearing old session and beginning a new one.")
         clearOldSession(oldSession)
         invalidateEarlierSession(oldSession.id!!)
 
-        return establishWithContact(isInviter, oldSession.phoneNumber, oldSession.senderName, invitationHash)
+        establishWithContact(isInviter, oldSession.phoneNumber, oldSession.senderName)
     }
 
-    private fun generateLocalSessionIdentifier(): SessionIdentifier {
+    fun createHandshakeSessionIdentifier(): SessionIdentifier {
         val secureRandom = SecureRandom()
-        val secretBytes = ByteArray(16)
+        val secretBytes = ByteArray(SIZE_SESSION_IDENTIFIER_BYTES)
         secureRandom.nextBytes(secretBytes)
 
         return SessionIdentifier(secretBytes)
     }
 
-    suspend fun deleteSession(sessionId: ShoutSessionId) {
+    suspend fun deleteSession(sessionId: SecureSessionId) {
         withContext(Dispatchers.IO) {
-            val sessionToDelete = sessionsDb.getShoutSession(sessionId) ?: return@withContext
+            val sessionToDelete = sessionsDb.getSession(sessionId) ?: return@withContext
             shoutsDb.deleteShoutsFromPhoneNumber(sessionToDelete.phoneNumber)
-            sessionsDb.deleteShoutSession(sessionId)
+            sessionsDb.deleteSession(sessionId)
         }
     }
 
@@ -236,7 +235,7 @@ class ShoutSessionUtils(val context: Context) {
             }
         }
 
-        private fun checkIfSessionIsStuck(session: ShoutSession) {
+        private fun checkIfSessionIsStuck(session: Session) {
             if (session.isInviter) {
                 checkIfInviterSessionIsStuck(session)
             }
@@ -245,16 +244,16 @@ class ShoutSessionUtils(val context: Context) {
             }
         }
 
-        private fun checkIfInviterSessionIsStuck(session: ShoutSession) {
+        private fun checkIfInviterSessionIsStuck(session: Session) {
             if (session.weOwePublicKey) {
                 val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
                 coroutineScope.launch {
-                    appContext.outgoingHandshakeUtils.sendPublicKey(session)
+                    appContext.outgoingHandshakeUtils.setupAndSendOutgoingHandshakeMessage(HandshakeStep.COMPLETION, session)
                 }
             }
         }
 
-        private fun checkIfInviteeSessionIsStuck(session: ShoutSession) {
+        private fun checkIfInviteeSessionIsStuck(session: Session) {
             //
         }
 

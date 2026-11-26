@@ -161,7 +161,6 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
     implementation(libs.androidx.activity)
-    implementation(libs.work.runtime.ktx)
 
     ksp(libs.androidx.room.compiler)
 
@@ -187,7 +186,6 @@ dependencies {
     implementation(platform("com.google.firebase:firebase-bom:34.17.0"))
     implementation("com.google.firebase:firebase-crashlytics")
     implementation("com.google.firebase:firebase-analytics")
-
 
     implementation(libs.work.runtime)
     implementation(libs.work.runtime.ktx)

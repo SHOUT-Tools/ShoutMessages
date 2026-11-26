@@ -1,21 +1,20 @@
 [versions]
 #jetbrains
 aesandroid = "v1.0.0"
-bcprovJdk18on = "1.86"
+bcprovJdk18on = "1.87"
 securityCrypto = "1.1.0"
 sqlcipherAndroid = "4.20.0"
 sqlite = "2.7.1"
 unishox = "v1.0.0"
 core = "1.7.0"
 fragmentKtx = "1.9.1"
-googleServices = "4.5.0"
+googleServices = "4.6.0"
 junit = "1.3.0"
 junitVersion = "4.13.2"
 kotlin = "2.4.21"
-kotlinxSerializationJson = "1.12.0"
-work="2.11.2"
+kotlinxSerializationJson = "1.13.0"
+work="2.12.0"
 emojidict="2.1.0"
-splash="1.2.0"
 #Firebase
 
 #KSP
@@ -23,14 +22,14 @@ ksp = "2.3.6"
 #Detekt
 detekt = "1.23.8"
 #AndroidX
-androidx-constraintlayout = "2.2.1"
-androidx-swiperefreshlayout = "1.1.0"
+androidx-constraintlayout = "2.2.2"
+androidx-swiperefreshlayout = "1.2.0"
 androidx-lifecycleprocess = "2.10.0"
 androidx-lifecycleviewmodel = "2.10.0"
 androidx-runner = "1.7.0"
 madhandroid = "v1.0.4"
-ratchetandroid = "v1.1.3"
-#ratchetandroid = "v1.1.3b"
+#ratchetandroid = "v1.1.3"
+ratchetandroid = "1.1"
 testRules = "1.7.0"
 #Eventbus
 eventbus = "3.3.1"
@@ -52,12 +51,12 @@ tikaCore = "3.2.3"
 tikaParsersStandardPackage = "3.2.3"
 mockk = "1.14"
 mockk-android = "1.14.6"
-lib-phonenumber = "9.0.43"
+lib-phonenumber = "9.0.1"
 #Hilt
 #hilt-version = "2.44"
 
 #Gradle
-gradlePlugins-agp = "9.5.1"
+gradlePlugins-agp = "9.5.2"
 #build
 
 app-build-compileSDKVersion = "36"
@@ -117,9 +116,9 @@ eventbus = { module = "org.greenrobot:eventbus", version.ref = "eventbus" }
 #Helpers
 ez-vcard = { module = "com.googlecode.ez-vcard:ez-vcard", version.ref = "ez-vcard" }
 junit = { module = "junit:junit", version.ref = "junitVersion" }
-ratchetandroid = { module = "com.github.OperatorFoundation:RatchetAndroid", version.ref = "ratchetandroid" }
+#ratchetandroid = { module = "com.github.OperatorFoundation:RatchetAndroid", version.ref = "ratchetandroid" }
 
-#ratchetandroid = { module = "com.github.johngoren:RatchetAndroid", version.ref = "ratchetandroid" }
+ratchetandroid = { module = "com.github.johngoren:ratchetandroid", version.ref = "ratchetandroid" }
 shortcut-badger = { module = "me.leolin:ShortcutBadger", version.ref = "shortcut-badger" }
 #Kotlin
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
@@ -130,7 +129,6 @@ sqlcipher-android = { module = "net.zetetic:sqlcipher-android", version.ref = "s
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 androidx-activity = { group = "androidx.activity", name = "activity", version.ref = "activity" }
-androidx-splash = { module = "androidx.core:core-splashscreen", version.ref = "splash" }
 #hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt-version" }
 #hilt-compiler = { group = "com.google.dagger", name = "hilt-android-compiler", version.ref = "hilt-version" }
 

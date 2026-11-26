@@ -2,7 +2,6 @@ package org.fossify.messages.helpers
 
 import android.app.Activity
 import android.net.Uri
-import android.view.View
 import org.fossify.commons.extensions.*
 import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.helpers.ensureBackgroundThread
@@ -117,7 +116,7 @@ fun ItemAttachmentVcardBinding.setupVCardPreview(
     vcardTitle.setTextColor(textColor)
     vcardSubtitle.setTextColor(textColor)
 
-    arrayOf<View>(vcardPhoto, vcardTitle, vcardSubtitle, viewContactDetails).forEach {
+    listOf(vcardPhoto, vcardTitle, vcardSubtitle, viewContactDetails).forEach {
         it.beGone()
     }
 
@@ -136,7 +135,7 @@ fun ItemAttachmentVcardBinding.setupVCardPreview(
                 null
             }
 
-            arrayOf<View>(vcardPhoto, vcardTitle).forEach {
+            listOf(vcardPhoto, vcardTitle).forEach {
                 it.beVisible()
             }
 

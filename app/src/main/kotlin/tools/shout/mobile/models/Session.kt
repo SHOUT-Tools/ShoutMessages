@@ -11,7 +11,7 @@ import tools.shout.mobile.utils.misc.Timestamp
  *
  */
 
-typealias ShoutSessionId = Long
+typealias SecureSessionId = Long
 
 const val SESSION_SECONDS_FOR_THROTTLING = 5
 const val STALE_INVITE_SECONDS = 300
@@ -19,27 +19,29 @@ const val STALE_ACCEPTANCE_SECONDS = 120
 const val HOURS_BEFORE_INVITE_EXPIRES = 24
 
 @Entity(tableName = "shout_sessions")
-data class ShoutSession (
+data class Session (
     @PrimaryKey(autoGenerate = true)
-    @ColumnInfo("id") val id: ShoutSessionId?,
+    @ColumnInfo("id") val id: SecureSessionId?,
     @ColumnInfo(name="thread_id") var threadId: ThreadId? = null,
     @ColumnInfo(name="created_at") val createdAt: Int,
     @ColumnInfo(name="updated_at") var stateLastUpdated: Int,
     @ColumnInfo(name="local_user_is_inviter") val localUserIsInviter: Boolean,
 
-    @ColumnInfo(name="remote_invitation_hash") var invitationHash: ByteArray?,
-    @ColumnInfo(name="local_session_nonce") var localSessionNonce: ByteArray?,
-    @ColumnInfo(name="remote_session_nonce") var remoteSessionNonce: ByteArray?,
+    @ColumnInfo(name="local_session_id") var localSessionIdentifier: ByteArray?,
+    @ColumnInfo(name="remote_session_id") var remoteSessionIdentifier: ByteArray?,
 
     @ColumnInfo(name="phone_number") var phoneNumber: String,
     @ColumnInfo(name="sender_name") var senderName: String,
-    @ColumnInfo(name="local_user_sent_invitation") var localUserHasSentInvitation: Boolean = false,
-    @ColumnInfo(name="local_user_sent_public_key") var localUserHasSentPublicKey: Boolean = false,
-    @ColumnInfo(name="remote_user_sent_public_key") var remoteUserHasSentPublicKey: Boolean = false,
+
+    @ColumnInfo(name="local_user_has_joined") var localUserHasJoinedHandshake: Boolean = false,
+    @ColumnInfo(name="remote_user_has_accepted") var remoteUserHasAccepted: Boolean = false,
+    @ColumnInfo(name="local_user_has_sent_completion") var localUserHasSentCompletion: Boolean = false,
+    @ColumnInfo("remote_user_has_sent_completion") var remoteUserHasSentCompletion: Boolean = false,
+
     @ColumnInfo(name="error_state") var messageFailedToSend: Boolean = false,
     @ColumnInfo("snippet") var snippet: String? = "Secure chat",
     @ColumnInfo("is_verified") var isVerified: Boolean = false,
-    @ColumnInfo("failed_verification") var failedVerification: Boolean = false,
+    @ColumnInfo("failed_verification") var hasFailedVerification: Boolean = false,
     @ColumnInfo("is_stale") var isStale: Boolean = false,
 
     ) {
@@ -49,8 +51,8 @@ data class ShoutSession (
         INVITEE_NEEDS_TO_ACCEPT_INVITE,
 
         INVITER_WAITING_FOR_ACCEPTANCE,
-        INVITEE_WAITING_FOR_PUBLIC_KEY,
-        INVITER_NEEDS_TO_SEND_PUBLIC_KEY,
+        INVITEE_WAITING_FOR_COMPLETION,
+        INVITER_NEEDS_TO_COMPLETE_HANDSHAKE,
 
         NEEDS_VERIFICATION,
         VERIFIED,
@@ -58,7 +60,7 @@ data class ShoutSession (
     }
 
     fun getSessionState(): SessionState {
-        if (failedVerification) {
+        if (hasFailedVerification) {
             return SessionState.FAILED_VERIFICATION
         }
 
@@ -70,24 +72,24 @@ data class ShoutSession (
     }
 
     private fun getInviterSessionState(): SessionState {
-        if (!localUserHasSentInvitation) {
+        if (!localUserHasJoinedHandshake) {
             return SessionState.INVITER_NEEDS_TO_SEND_INVITE
         }
-        if (!remoteUserHasSentPublicKey) {
+        if (!remoteUserHasAccepted) {
             return SessionState.INVITER_WAITING_FOR_ACCEPTANCE
         }
-        if (!localUserHasSentPublicKey) {
-            return SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY
+        if (!localUserHasSentCompletion) {
+            return SessionState.INVITER_NEEDS_TO_COMPLETE_HANDSHAKE
         }
         return getVerificationState()
     }
 
     private fun getInviteeSessionState(): SessionState {
-        if (!localUserHasSentPublicKey) {
+        if (!localUserHasJoinedHandshake) {
             return SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE
         }
-        if (!remoteUserHasSentPublicKey) {
-            SessionState.INVITEE_WAITING_FOR_PUBLIC_KEY
+        if (!remoteUserHasSentCompletion) {
+            return SessionState.INVITEE_WAITING_FOR_COMPLETION
         }
         return getVerificationState()
     }
@@ -104,13 +106,10 @@ data class ShoutSession (
     get() = !isVerified
 
     val isVerifying: Boolean
-    get() = remoteUserHasSentPublicKey && localUserHasSentPublicKey && !isVerified
+    get() = getSessionState() == SessionState.NEEDS_VERIFICATION
 
     val isInviter: Boolean
     get() = localUserIsInviter
-
-    val isInvitee: Boolean
-    get() = !isInviter
 
     fun getSnippetMessage(name: String? = "User"): String {
         return if (!isVerified) {
@@ -129,14 +128,14 @@ data class ShoutSession (
     }
 
     private fun getHandshakeStatusMessageInvitee(name: String): String {
-        if (failedVerification) {
+        if (hasFailedVerification) {
             return "The codes don't match."
         }
 
-        if (!localUserHasSentPublicKey) {
+        if (!localUserHasJoinedHandshake) {
             return "$name has invited you to a secure chat. Tap to accept."
         }
-        if (!remoteUserHasSentPublicKey) {
+        if (!remoteUserHasSentCompletion) {
             return "You have accepted an invitation to a secure chat with $name."
         }
         if (!isVerified) {
@@ -146,7 +145,7 @@ data class ShoutSession (
     }
 
     private fun getHandshakeStatusMessageInviter(name: String): String {
-        if (failedVerification) {
+        if (hasFailedVerification) {
             return "The codes don't match."
         }
 
@@ -154,10 +153,10 @@ data class ShoutSession (
 //            return "Waiting for you to confirm your partner has Shout Messages."
 //        }
 //
-        if (!localUserHasSentInvitation) {
+        if (!localUserHasJoinedHandshake) {
             return "Waiting for you to send an invitation to a secure chat."
         }
-        if (!remoteUserHasSentPublicKey) {
+        if (!remoteUserHasAccepted) {
             return "Waiting for $name to accept your invitation to a secure chat."
         }
         if (!isVerified) {
@@ -176,7 +175,7 @@ data class ShoutSession (
     }
 
     val weOwePublicKey: Boolean
-    get() = getSessionState() == SessionState.INVITER_NEEDS_TO_SEND_PUBLIC_KEY
+    get() = getSessionState() == SessionState.INVITER_NEEDS_TO_COMPLETE_HANDSHAKE
 
     val secondsSinceLastUpdated: Int
     get() = currentTime - stateLastUpdated
@@ -187,7 +186,7 @@ data class ShoutSession (
     val totalDurationSeconds: Int
     get() = (HOURS_BEFORE_INVITE_EXPIRES * 3600)
 
-    fun getHumanReadableTimeLeft(): String? {
+    fun getHumanReadableTimeLeft(): String {
         val remainingSeconds = (totalDurationSeconds - secondsSinceLastUpdated).coerceAtLeast(0)
         val minutes = remainingSeconds / 60
         val seconds = remainingSeconds % 60

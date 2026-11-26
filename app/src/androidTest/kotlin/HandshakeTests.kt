@@ -1,81 +1,74 @@
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
-import junit.framework.TestCase.assertEquals
-import org.fossify.messages.extensions.securePrefs
-import org.junit.Assert.assertArrayEquals
+import junit.framework.TestCase.assertTrue
+import org.fossify.messages.extensions.encryptionUtils
+import org.fossify.messages.extensions.keyAgreementUtils
+import org.fossify.messages.extensions.keyDerivationUtils
+import org.fossify.messages.extensions.sessionUtils
 import org.junit.Test
 import org.operatorfoundation.madh.MADH
-import org.operatorfoundation.madh.SessionIdentifier
+import tools.shout.mobile.utils.handshake.HandshakeAcceptance
+import tools.shout.mobile.utils.handshake.HandshakeCompletion
+import tools.shout.mobile.utils.handshake.HandshakeInvitation
 import java.security.SecureRandom
 
 class HandshakeTests() {
     val context = getInstrumentation().targetContext
+    val keyAgreementUtils = context.keyAgreementUtils
+    val keyDerivationUtils = context.keyDerivationUtils
+    val encryptionUtils = context.encryptionUtils
+    val sessionUtils = context.sessionUtils
     
     @Test
     fun setupAliceAndBobKeysOK() {
         val random = SecureRandom()
 
-        // Step 1: Alice generates her keypair and session identifier
+        // The two partners generate their longterm public and private keys.
         val aliceKeyPair = MADH.generateKeypair()
-        val aliceSessionId = generateSessionIdentifier(random)
+        val aliceSessionId = sessionUtils.createHandshakeSessionIdentifier()
 
-        // Step 2: Alice computes commitment to her public key and "sends" it to Bob
-        val aliceCommitment = MADH.computePublicKeyCommitment(aliceKeyPair.publicKey)
-        println("Alice's commitment: ${aliceCommitment.joinToString("") { "%02x".format(it) }}")
-
-        // Step 3: Bob generates his keypair and session identifier
         val bobKeyPair = MADH.generateKeypair()
-        val bobSessionId = generateSessionIdentifier(random)
+        val bobSessionId = sessionUtils.createHandshakeSessionIdentifier()
 
-        // Step 4: Bob "sends" his public key and session ID to Alice
-        println("Bob sends his public key and session ID to Alice")
+        // 1. Step one: Alice sends her invitation to Bob
+        val invitationBytes = HandshakeInvitation(
+            aliceSessionId,
+            aliceKeyPair.publicKey
+        ).toBytes()
 
-        // Step 5: Alice "sends" her public key to Bob
-        println("Alice sends her public key to Bob")
+        // 2. Step two: Bob prepares to accept her invitation
+        val invitationReceivedByBob = HandshakeInvitation.fromBytes(invitationBytes)
 
-        // Step 6: Alice computes confirmation (she is the sender)
-        val aliceConfirmation = MADH.computeConfirmation(
-            senderSession = aliceSessionId,
-            receiverSession = bobSessionId,
-            senderPublicKey = aliceKeyPair.publicKey,
-            receiverPublicKey = bobKeyPair.publicKey
-        )
+        val bobEphemeralKey = MADH.generateKeypair()
+        val bobReachesSharedSecret = keyAgreementUtils.reachSecretAgreement(bobKeyPair.privateKey, invitationReceivedByBob.publicKey)
+        val bobDerivesKey = keyDerivationUtils.deriveFromSecret(bobReachesSharedSecret)
+        val bobEncryptsOtherKey = encryptionUtils.encryptEphemeralKey(
+            bobEphemeralKey.publicKey, bobDerivesKey)
 
-        // Step 7: Bob computes confirmation (Alice is the sender, Bob is the receiver)
-        val bobConfirmation = MADH.computeConfirmation(
-            senderSession = aliceSessionId,  // Alice's session (she's the sender)
-            receiverSession = bobSessionId,   // Bob's session (he's the receiver)
-            senderPublicKey = aliceKeyPair.publicKey,  // Alice's key (she's the sender)
-            receiverPublicKey = bobKeyPair.publicKey   // Bob's key (he's the receiver)
-        )
+        val acceptanceBytes = HandshakeAcceptance(
+            bobSessionId,
+            bobKeyPair.publicKey,
+            bobEncryptsOtherKey
+        ).toBytes()
 
-        // Step 8: Both parties compute confirmation codes
-        val aliceCode = MADH.computeConfirmationCode(aliceConfirmation)
-        val bobCode = MADH.computeConfirmationCode(bobConfirmation)
+        val acceptanceReceivedByAlice = HandshakeAcceptance.fromBytes(acceptanceBytes)
+        val aliceEphemeralKey = MADH.generateKeypair()
+        val aliceReachesSameSharedSecret = keyAgreementUtils.reachSecretAgreement(aliceKeyPair.privateKey, acceptanceReceivedByAlice.publicKey)
+        val aliceDerivesKey = keyDerivationUtils.deriveFromSecret(aliceReachesSameSharedSecret)
 
-        println("Alice's confirmation code: $aliceCode")
-        println("Bob's confirmation code: $bobCode")
+        assertTrue(aliceReachesSameSharedSecret.contentEquals(bobReachesSharedSecret))
+        assertTrue(aliceDerivesKey.contentEquals(aliceDerivesKey))
 
-        // Step 9: Verify that confirmation codes match
-        assertEquals("Confirmation codes should match", aliceCode, bobCode)
+        val aliceEncryptsKey = encryptionUtils.encryptEphemeralKey(aliceEphemeralKey.publicKey, aliceDerivesKey)
 
-        // Additional verification: the confirmations themselves should match
-        assertArrayEquals(
-            "Raw confirmations should match",
-            aliceConfirmation.bytes,
-            bobConfirmation.bytes
-        )
+        val completionBytes = HandshakeCompletion(
+            aliceEncryptsKey
+        ).toBytes()
 
-        println("✓ MA-DH protocol completed successfully!")
-        println("✓ Both parties derived the same confirmation code: $aliceCode")
+        val completionReceivedByBob = HandshakeCompletion.fromBytes(completionBytes)
+
+        val aliceDecryptsKey = encryptionUtils.decryptEphemeralKey(acceptanceReceivedByAlice.encryptedKey!!, aliceDerivesKey)
+        val bobDecryptsKey = encryptionUtils.decryptEphemeralKey(completionReceivedByBob.encryptedKey!!, bobDerivesKey)
+
     }
 
-    /**
-     * Helper function to generate a unique session identifier.
-     * In practice, this could be a sequential counter, UUID, or random bytes.
-     */
-    private fun generateSessionIdentifier(random: SecureRandom): SessionIdentifier {
-        val bytes = ByteArray(32)
-        random.nextBytes(bytes)
-        return SessionIdentifier(bytes)
-    }
 }

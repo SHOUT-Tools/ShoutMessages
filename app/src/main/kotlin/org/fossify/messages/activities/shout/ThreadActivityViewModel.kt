@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.outgoingShoutSendingJobsDb
-import org.fossify.messages.extensions.outgoingShoutUtils
+import org.fossify.messages.extensions.outgoingSecureMessageUtils
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutAttachmentsDb
@@ -28,7 +28,7 @@ import org.fossify.messages.models.Message
 import org.fossify.messages.models.ThreadItem
 import tools.shout.mobile.models.Shout
 import tools.shout.mobile.models.ShoutAttachment
-import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.models.SecureSessionId
 import tools.shout.mobile.utils.sending.OutgoingShoutUtils
 import tools.shout.mobile.utils.codec.TransportEncodingUtils
 import tools.shout.mobile.utils.phone.StandardizedPhoneNumberUtils
@@ -36,7 +36,7 @@ import tools.shout.mobile.utils.sending.ShoutAttachmentId
 
 class ThreadActivityViewModel: ViewModel() {
 
-    var sessionId: ShoutSessionId? = null
+    var sessionId: SecureSessionId? = null
 
 
     lateinit var shoutsDb: ShoutsDao
@@ -84,7 +84,7 @@ class ThreadActivityViewModel: ViewModel() {
         if (isSecureChat) {
             shoutSessionsDb = context.sessionsDb
             shoutsDb = context.shoutsDb
-            shoutSendingUtils = context.outgoingShoutUtils
+            shoutSendingUtils = context.outgoingSecureMessageUtils
             shoutAttachmentsDb = context.shoutAttachmentsDb
             shoutSendingJobsDb = context.outgoingShoutSendingJobsDb
             buffersDb = context.shoutBuffersDb
@@ -105,7 +105,7 @@ class ThreadActivityViewModel: ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
 
             if (isSecureChat) {
-                val session = shoutSessionsDb.getShoutSessionWithPhoneNumber(e164address!!) ?: throw Error("Couldn't retrieve Shout session for $e164address")
+                val session = shoutSessionsDb.getSessionWithPhoneNumber(e164address!!) ?: throw Error("Couldn't retrieve Shout session for $e164address")
                 sessionId = session.id
 
                 launch {
@@ -171,7 +171,7 @@ class ThreadActivityViewModel: ViewModel() {
         }
     }
 
-    fun getShoutSessionId(): ShoutSessionId? {
+    fun getShoutSessionId(): SecureSessionId? {
         return sessionId
     }
 

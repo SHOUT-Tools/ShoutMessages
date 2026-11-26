@@ -28,8 +28,7 @@ import tools.shout.mobile.Constants
 import tools.shout.mobile.Constants.EXTRA_INVITATION_HASH
 import tools.shout.mobile.Constants.EXTRA_IS_INVITING_PARTY
 import tools.shout.mobile.Constants.EXTRA_SESSION_ID
-import tools.shout.mobile.models.ShoutSessionId
-import tools.shout.mobile.utils.codec.models.ShoutEncodableHandshakeMessage
+import tools.shout.mobile.models.SecureSessionId
 
 
 class NotificationUtils(val context: Context) {
@@ -59,11 +58,12 @@ class NotificationUtils(val context: Context) {
         }
     }
 
+/*
     fun notifyUserOfInvitationToShout(
-            message: ShoutEncodableHandshakeMessage.InvitationToShout,
+            message: Any,
             phoneNumber: String,
             name: String,
-            sessionId: ShoutSessionId?
+            sessionId: SecureSessionId?
         ) {
 
         val sender = phoneNumber
@@ -74,7 +74,7 @@ class NotificationUtils(val context: Context) {
 
         val intent = Intent(context, NewHandshakeActivity::class.java).apply {
             putExtra(EXTRA_PHONE_NUMBER, phoneNumber)
-            putExtra(EXTRA_INVITATION_HASH, message.invitationHash)
+            putExtra(EXTRA_INVITATION_HASH, message.hashCode())
             putExtra(EXTRA_IS_INVITING_PARTY, false)
             putExtra(EXTRA_SESSION_ID, sessionId)
             putExtra(THREAD_TITLE, name)
@@ -105,6 +105,7 @@ class NotificationUtils(val context: Context) {
             notify(getNotificationId(), builder.build())
         }
     }
+*/
 
     // Incrementing notification ID
 

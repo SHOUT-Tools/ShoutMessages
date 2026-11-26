@@ -37,7 +37,7 @@ class CodecTests
 
         val encrypted = encryptionUtils.mockEncryptToEstimateLength(payload)
         val chunks = transportEncodingUtils.breakEncryptedBytesIntoChunks(encrypted)
-        val annotated = transportEncodingUtils.annotateChunkedContentWithTransportMeta(chunks, messageIdentityId, false)
+        val annotated = transportEncodingUtils.annotateChunkedContentWithTransportMeta(chunks, messageIdentityId, false, 0)
 
         // Testing the initial segment
 

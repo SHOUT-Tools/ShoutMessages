@@ -2,10 +2,10 @@ package tools.shout.mobile.utils.events
 
 import android.content.Context
 import org.fossify.messages.extensions.outgoingHandshakeUtils
-import org.fossify.messages.extensions.shoutSessionUtils
+import org.fossify.messages.extensions.sessionUtils
 
 class EventUtils(val context: Context) {
-    private val shoutSessionUtils = context.shoutSessionUtils
+    private val shoutSessionUtils = context.sessionUtils
     private val outgoingHandshakeUtils = context.outgoingHandshakeUtils
 
 

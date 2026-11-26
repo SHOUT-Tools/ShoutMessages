@@ -26,7 +26,7 @@ import org.fossify.messages.extensions.toArrayList
 import org.fossify.messages.models.MessageAttachment
 import tools.shout.mobile.models.ShoutAttachment
 import tools.shout.mobile.models.ShoutSendingJob
-import tools.shout.mobile.models.ShoutSession
+import tools.shout.mobile.models.Session
 import tools.shout.mobile.utils.codec.Ciphertext
 import tools.shout.mobile.utils.content.handlers.ShoutSMSCategory
 import tools.shout.mobile.utils.misc.Timestamp
@@ -102,7 +102,7 @@ class OutgoingShoutUtils(val context: Context) {
     ) {
         try {
             val phoneNumber = addresses.first()
-            val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber)
+            val session = sessionsDb.getSessionWithPhoneNumber(phoneNumber)
                 ?: throw Error("Could not get session for outgoing shout message with phone number ${phoneNumber}.")
 
             require(session.id != null) { "Session was missing the ID we needed for sending an encrypted message" }
@@ -151,7 +151,7 @@ class OutgoingShoutUtils(val context: Context) {
         }
     }
 
-    suspend fun insertNewShoutForSentChatMessage(text: String, standardizedPhoneNumber: String, session: ShoutSession, attachments: List<Attachment>? = null) {
+    suspend fun insertNewShoutForSentChatMessage(text: String, standardizedPhoneNumber: String, session: Session, attachments: List<Attachment>? = null) {
 
         val messageAttachment = if (attachments.isNullOrEmpty()) {
             null
@@ -232,7 +232,7 @@ class OutgoingShoutUtils(val context: Context) {
                         val isComplete = (numPartsSent >= sequence.total)
 
                         if (isComplete) {
-                            val session = sessionsDb.getShoutSessionWithPhoneNumber(phoneNumber) ?: throw Exception("Could not retrieve session")
+                            val session = sessionsDb.getSessionWithPhoneNumber(phoneNumber) ?: throw Exception("Could not retrieve session")
                             insertNewShoutForSentChatMessage("Image", phoneNumber, session, attachments)
                             shoutSendingJobsDb.delete(sendingJobId)
                             loggingUtils.secureLog("Completed sending all ${sequence.total} segments for attachment to $phoneNumber")

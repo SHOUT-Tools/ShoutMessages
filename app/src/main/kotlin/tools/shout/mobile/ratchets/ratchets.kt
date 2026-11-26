@@ -2,285 +2,112 @@ package tools.shout.mobile.ratchets
 
 import android.content.Context
 import kotlinx.serialization.ExperimentalSerializationApi
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromStream
 import kotlinx.serialization.json.encodeToStream
 import org.fossify.messages.databases.MessagesDatabase
 import org.fossify.messages.extensions.loggingUtils
-import tools.shout.mobile.handshake.ShoutKeystore
-import org.operatorfoundation.aes.Ciphertext
-import org.operatorfoundation.aes.Nonce
+import org.fossify.messages.extensions.sessionsDb
+import tools.shout.mobile.handshake.OutOfBoundsCodeCalculation
+import tools.shout.mobile.handshake.SecureKeystore
+import org.operatorfoundation.ratchet.models.PlaintextMessage
+import org.operatorfoundation.ratchet.Ratchet
+import org.operatorfoundation.ratchet.models.RatchetState
+import org.operatorfoundation.ratchet.models.keys.EphemeralPublicKey
+import tools.shout.mobile.helpers.serializeForSending
+import tools.shout.mobile.helpers.toCiphertext
+import tools.shout.mobile.ratchets.models.EncodedRatchetState
+import tools.shout.mobile.ratchets.models.RatchetStateEntity
+import tools.shout.mobile.ratchets.models.serialize
 import org.operatorfoundation.madh.Curve25519KeyPair
 import org.operatorfoundation.madh.Curve25519PrivateKey
 import org.operatorfoundation.madh.Curve25519PublicKey
-import org.operatorfoundation.ratchet.ChainKey
-import org.operatorfoundation.ratchet.MessageKey
-import org.operatorfoundation.ratchet.PlaintextMessage
-import org.operatorfoundation.ratchet.Ratchet
-import org.operatorfoundation.ratchet.RatchetState
-import org.operatorfoundation.ratchet.RootKey
-import org.operatorfoundation.ratchet.SharedKey
-import tools.shout.mobile.debugging.LoggingUtils
+import org.operatorfoundation.ratchet.models.keys.secure.EphemeralKeypair
 import java.io.ByteArrayOutputStream
 
-// Prepare outgoing data for AES-GCM output.
-
-// TODO: Add message counter.
-
-fun Ciphertext.serialize() : ByteArray {
-    // ciphertext = nonce (12 bytes), encrypted(variable), tag(16 bytes)
-    return this.nonce.bytes + encrypted + tag
-}
-
-// Parse incoming bytes including ephemeral key
-
-fun ByteArray.toOperatorCiphertext() : Pair<Curve25519PublicKey, Ciphertext> {
-    val publicKey = Curve25519PublicKey(this.take(32).toByteArray())
-    val data = this.copyOfRange(32, this.size)
-    val ciphertext = Ciphertext(
-        nonce = Nonce(data.take(12).toByteArray()),
-        encrypted = data.copyOfRange(12, data.size - 16),
-        tag = data.takeLast(16).toByteArray()
-    )
-    return Pair(publicKey, ciphertext)
-}
-
-fun RatchetState.serialize(): Ratchets.CloseableOperatorState {
-    return Ratchets.CloseableOperatorState(
-        localLongtermPublicKey = this.localLongtermKeypair.publicKey.bytes,
-        localLongtermPrivateKey = this.localLongtermKeypair.privateKey.bytes,
-        remoteLongtermPublicKey = this.remoteLongtermPublicKey.bytes,
-        rootKey = this.rootKey.bytes,
-        messageNumber = this.messageNumber,
-        chainKey = this.chainKey?.bytes,
-        sharedKey = this.sharedKey?.bytes,
-        messageKey = this.messageKey?.bytes,
-        localEphemeralPublicKey = this.localEphemeralKeypair?.publicKey?.bytes,
-        localEphemeralPrivateKey = this.localEphemeralKeypair?.privateKey?.bytes,
-        remoteEphemeralPublicKey = this.remoteEphemeralPublicKey?.bytes
-    )
-}
-
-fun RatchetState.close() {
-    this.localLongtermKeypair.publicKey.bytes.fill(0)
-    this.localLongtermKeypair.privateKey.bytes.fill(0)
-    this.remoteLongtermPublicKey.bytes.fill(0)
-    this.rootKey.bytes.fill(0)
-    this.chainKey?.bytes?.fill(0)
-    this.sharedKey?.bytes?.fill(0)
-    this.messageKey?.bytes?.fill(0)
-    this.localEphemeralKeypair?.publicKey?.bytes?.fill(0)
-    this.localEphemeralKeypair?.privateKey?.bytes?.fill(0)
-    this.remoteEphemeralPublicKey?.bytes?.fill(0)
-}
 
 /**
  * Ratchets
  *
- * Wraps the Operator library, allowing the user to start and stop ratchets.
+ * API for interacting with the Operator Foundation encryption library,
+ * allowing the user to start and stop ratchets.
+ *
+ * @RatchetState Represents the current state of the ratchet on the user's device.
+ *  This serializes into CloseableOperatorState
+ *
+ * @EncodedRatchetState Serializable. Used in serializeForSending.
  *
  */
+
+class RatchetEncryptResult(
+    val ciphertext: ByteArray,
+    val messageNumber: Int
+)
 
 class Ratchets(
     private val context: Context,
     private val address: String,
 ) {
 
+    private val sessionsDb = context.sessionsDb
     private val loggingUtils = context.loggingUtils
 
-    class ClosableRatchetState(private val data: RatchetState) : AutoCloseable {
+    /**
+     * Launch
+     *
+     * Activity calls this to start the ratchet
+     */
 
-        fun use(block: (RatchetState) -> Unit) {
-            if (isClosed) throw IllegalStateException("Cannot use zeroed RatchetState")
-            block(data)
-        }
-
-        private var isClosed = false
-        override fun close() {
-            if(isClosed) return
-            data.localLongtermKeypair.privateKey.bytes.fill(0)
-            data.localLongtermKeypair.publicKey.bytes.fill(0)
-
-            data.remoteLongtermPublicKey.bytes.fill(0)
-            data.rootKey.bytes.fill(0)
-            data.chainKey?.bytes?.fill(0)
-            data.sharedKey?.bytes?.fill(0)
-            data.messageKey?.bytes?.fill(0)
-
-            data.localEphemeralKeypair?.privateKey?.bytes?.fill(0)
-            data.localEphemeralKeypair?.publicKey?.bytes?.fill(0)
-
-            data.remoteEphemeralPublicKey?.bytes?.fill(0)
-        }
-    }
-
-    @Serializable
-    data class CloseableOperatorState(
-        val localLongtermPublicKey: ByteArray,
-        val localLongtermPrivateKey: ByteArray,
-        val remoteLongtermPublicKey: ByteArray,
-        val rootKey: ByteArray,
-        val messageNumber: Int,
-        val chainKey: ByteArray?,
-        val sharedKey: ByteArray?,
-        val messageKey: ByteArray?,
-        val localEphemeralPublicKey: ByteArray?,
-        val localEphemeralPrivateKey: ByteArray?,
-        val remoteEphemeralPublicKey : ByteArray?
-    ): AutoCloseable {
-        fun deserialize(): ClosableRatchetState {
-            val state = RatchetState(
-                localLongtermKeypair = Curve25519KeyPair(
-                    Curve25519PublicKey(localLongtermPublicKey),
-                    Curve25519PrivateKey(localLongtermPrivateKey)
-                ),
-                remoteLongtermPublicKey = Curve25519PublicKey(remoteLongtermPublicKey),
-                rootKey = RootKey(rootKey),
-                messageNumber = messageNumber,
-                chainKey = if(chainKey != null) ChainKey(chainKey) else null,
-                sharedKey = if(sharedKey != null) SharedKey(sharedKey) else null,
-                messageKey = if(messageKey != null) MessageKey(messageKey) else null,
-                localEphemeralKeypair = if(localEphemeralPublicKey == null || localEphemeralPrivateKey == null) null
-                else Curve25519KeyPair(
-                    Curve25519PublicKey(localEphemeralPublicKey),
-                    Curve25519PrivateKey(localEphemeralPrivateKey)
-                ),
-                remoteEphemeralPublicKey = if(remoteEphemeralPublicKey != null) Curve25519PublicKey(remoteEphemeralPublicKey) else null
-            )
-
-            return ClosableRatchetState(state)
-        }
-
-        private var isClosed = false
-        override fun close() {
-            if(isClosed) return
-            localLongtermPublicKey.fill(0)
-            localLongtermPrivateKey.fill(0)
-            remoteLongtermPublicKey.fill(0)
-            rootKey.fill(0)
-            chainKey?.fill(0)
-            sharedKey?.fill(0)
-            messageKey?.fill(0)
-            localEphemeralPublicKey?.fill(0)
-            localEphemeralPrivateKey?.fill(0)
-            remoteEphemeralPublicKey?.fill(0)
-        }
-
-        fun use(block: (CloseableOperatorState) -> Unit) {
-            if (isClosed) throw IllegalStateException("Cannot use zeroed RatchetState")
-            block(this)
-        }
-
-    }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    private val state get(): ClosableRatchetState? {
-        val state = MessagesDatabase.getInstance(context).RatchetsStatesDao().fetch(address)?.state ?: return null
-
-        val stateByteText = state.toString(Charsets.UTF_8)
-
-        var closableRatchetState: ClosableRatchetState? = null
-        try {
-            val closeableOperatorState = Json.decodeFromStream<CloseableOperatorState>(state.inputStream())
-            closeableOperatorState.use { oStates ->
-                closableRatchetState = oStates.deserialize()
-            }
-        } finally {
-            state.fill(0)
-        }
-        return closableRatchetState
-    }
-
-    private val stateInit get(): ClosableRatchetState {
-        val entity = MessagesDatabase.getInstance(context).ShoutKeystoreDAO().fetchWithPrivateKey(address)
-            ?: throw Exception("No private key found")
-        try {
-            loggingUtils.secureLog("Setting up fresh ratchet state")
-            val state = Ratchet.newRatchetState(
-                Curve25519KeyPair(
-                    publicKey = Curve25519PublicKey(entity.publicKey!!.copyOf()),
-                    privateKey = Curve25519PrivateKey(entity.privateKey!!.getKeyBytes().copyOf())
-                ),
-                Curve25519PublicKey(entity.remotePublicKey!!.copyOf())
-            )
-            return ClosableRatchetState(state)
-        } finally {
-            entity.privateKey?.fill(0)
-            entity.publicKey?.fill(0)
-            entity.remotePublicKey?.fill(0)
-        }
-    }
-
-    fun start() {
-        RatchetsStates.clear(context, address)
-        stateInit.use { state ->
+    fun launch() {
+        RatchetStateEntity.clear(context, address)
+        getInitialState().use { state ->
             saveStates(context, state)
         }
-        ShoutKeystore.clear(context, address)
+        SecureKeystore.clear(context, address) // We're done with the handshake keys
     }
 
-    fun clear() {
-        loggingUtils.secureLog("Clearing both keystore and ratchet states")
-        ShoutKeystore.clear(context, address)
-        RatchetsStates.clear(context, address)
-    }
+    /**
+     * forSending
+     *
+     * Activity calls this. Updates ratchet for sending.
+     */
 
-    @OptIn(ExperimentalSerializationApi::class)
-    private fun saveStates(context: Context, newState: RatchetState) {
-        val outputStream = ByteArrayOutputStream()
-        try {
-            newState.serialize().use { serializedState ->
-                Json.encodeToStream(serializedState, outputStream)
-                val stateBytes = outputStream.toByteArray()
-
-                try {
-                    RatchetsStates(
-                        address = address,
-                        state = stateBytes
-                    ).save(context)
-                } finally {
-                    stateBytes.fill(0)
-                }
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-            throw e
-        } finally {
-            outputStream.reset()
-        }
-    }
-
-    fun forSending(msg: PlaintextMessage) : ByteArray? {
-        val closeableState = state ?: throw IllegalStateException("States not found for ratcheting")
-        var ciphertext: ByteArray? = null
-        closeableState.use { state ->
+    fun forSending(msg: PlaintextMessage): RatchetEncryptResult? {
+        val state = getCurrentRatchetState() ?: throw IllegalStateException("No state found for ratcheting")
+        var resultOutput: RatchetEncryptResult? = null
+        state.use { state ->
             val result = Ratchet.ratchetForSend(state)
             try {
+                val messageNumber = result.state.messageNumber
                 val cipherText = Ratchet.encrypt(result.state.messageKey!!, msg)
-                ciphertext = (result.ephemeralPublicKeyToSend.bytes + cipherText.serialize())
+                val ciphertextBytes = (result.newEphemeralPublicKey.copyBytes() + cipherText.serializeForSending())
+                resultOutput = RatchetEncryptResult(ciphertextBytes, messageNumber)
                 saveStates(context, result.state)
-            } catch (e: Exception)  {
+            } catch (e: Exception) {
                 e.printStackTrace()
                 throw e
             } finally {
                 result.state.close()
             }
         }
-        return ciphertext
+        return resultOutput
     }
 
     /**
+     * Activity calls this. Updates ratchet for receiving.
+     *
      * Expects a ByteArray, the assumption is the message has been decoded
-     * from perhaps Base64.
+     * from Base64.
      */
-    fun forReceiving(msg: ByteArray) : PlaintextMessage? {
-        val closeableState = state ?: throw Exception("States not found for ratcheting")
-        val (publicKey, ciphertext) = msg.toOperatorCiphertext()
+
+    fun forReceiving(msg: ByteArray, incomingCounter: Int): PlaintextMessage? {
+        val state = getCurrentRatchetState() ?: throw Exception("States not found for ratcheting")
+        val (publicKey, ciphertext) = msg.toCiphertext()
 
         var plaintextMessage: PlaintextMessage? = null
-        closeableState.use { state ->
-            val newState = Ratchet.ratchetForReceive(state, publicKey)
+        state.use { state ->
+            val inboundEphemeralKey = EphemeralPublicKey(publicKey.bytes)
+            val newState = Ratchet.ratchetForReceive(state, inboundEphemeralKey, incomingCounter)
             try {
                 plaintextMessage = Ratchet.decrypt(newState.messageKey!!, ciphertext)
                 saveStates(context, newState)
@@ -293,4 +120,119 @@ class Ratchets(
         }
         return plaintextMessage
     }
+
+    /**
+     * stateInit
+     *
+     * Gets new ratchet state
+     *
+     */
+    fun getInitialState(): RatchetState {
+        val entity = MessagesDatabase.getInstance(context).ShoutKeystoreDAO().fetchWithAllFields(address)
+            ?: throw Exception("Could not retrieve full state with private key")
+        try {
+            loggingUtils.secureLog("Setting up fresh ratchet state")
+
+            val localPublicKey = entity.ephemeralPublicKey ?: throw Exception("Ephemeral public key is null")
+            val localPrivateKey = entity.ephemeralPrivateKey?.bytes() ?: throw Exception("Ephemeral private key is null")
+            val remotePublicKey = entity.remoteEphemeralPublicKey ?: throw Exception("Remote ephemeral public key is null")
+
+            val session = sessionsDb.getSession(entity.sessionId) ?: throw Exception("Could not retrieve session for use in ratchet init")
+            val sessionIdentifierBytes = OutOfBoundsCodeCalculation.getRatchetSessionIdentifier(context, session)
+
+            val localKeypair = EphemeralKeypair(
+                Curve25519KeyPair(
+                    Curve25519PublicKey(localPublicKey),
+                    Curve25519PrivateKey(localPrivateKey)
+                )
+            )
+            val remoteEphemeralPublicKey = EphemeralPublicKey(remotePublicKey)
+
+            val state = Ratchet.initRatchetState(
+                initialLocalKeypair = localKeypair,
+                initialRemotePublicKey = remoteEphemeralPublicKey,
+                sessionId = sessionIdentifierBytes,
+            )
+            return state
+        } finally {
+            entity.ephemeralPublicKey?.fill(0)
+            entity.ephemeralPrivateKey?.bytes()?.fill(0)
+            entity.remoteEphemeralPublicKey?.fill(0)
+        }
+    }
+
+
+
+    /**
+     * getCurrentRatchetState
+     *
+     * Fetches the current state from the DB, then deserializes it
+     */
+    @OptIn(ExperimentalSerializationApi::class)
+    fun getCurrentRatchetState(): RatchetState? {
+        var encodedRatchetState: EncodedRatchetState? = null
+        val stateEntityBytes = MessagesDatabase.getInstance(context).RatchetsStatesDao().fetch(address)?.encodedState ?: return null
+        val stateByteText = stateEntityBytes.toString(Charsets.UTF_8)
+        loggingUtils.secureLog("Fetching the ratchet state from the DB we find it serialized as $stateByteText")
+
+        try {
+            encodedRatchetState = Json.decodeFromStream<EncodedRatchetState>(stateEntityBytes.inputStream())
+            val deserializedState = encodedRatchetState.deserialize()
+            return deserializedState
+        } finally {
+            stateEntityBytes.fill(0)
+            encodedRatchetState?.close()
+        }
+    }
+
+
+    /**
+     * saveStates
+     *
+     * Serializes a RatchetState so it can be saved in DB
+     *
+     */
+    @OptIn(ExperimentalSerializationApi::class)
+    private fun saveStates(context: Context, state: RatchetState) {
+        val outputStream = ByteArrayOutputStream()
+        var serializedState: EncodedRatchetState? = null
+        var encodedStateBytes: ByteArray? = null
+
+        try {
+            serializedState = state.serialize()
+            Json.encodeToStream(serializedState, outputStream)
+            encodedStateBytes = outputStream.toByteArray()
+
+            try {
+                RatchetStateEntity(
+                    address = address,
+                    encodedState = encodedStateBytes.copyOf()
+                ).save(context)
+            } finally {
+                encodedStateBytes.fill(0)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            throw e
+        } finally {
+            outputStream.reset()
+            encodedStateBytes?.fill(0)
+            serializedState?.close()
+        }
+    }
+
+
+    /**
+     * Clear
+     *
+     * Erase ratchet state when deleting a conversation
+     */
+
+
+    fun clear() {
+        loggingUtils.secureLog("Clearing both keystore and ratchet states")
+        SecureKeystore.clear(context, address)
+        RatchetStateEntity.clear(context, address)
+    }
+
 }

@@ -4,15 +4,16 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import tools.shout.mobile.ratchets.models.RatchetStateEntity
 
 @Dao
 interface RatchetsStatesDao {
     @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
-    fun insertOrUpdate(ratchetsStates: RatchetsStates)
+    fun insertOrUpdate(ratchetStateEntity: RatchetStateEntity)
 
-    @Query("Select * from RatchetsStates where address = :address")
-    fun fetch(address: String): RatchetsStates?
+    @Query("Select * from RatchetStateEntity where address = :address")
+    fun fetch(address: String): RatchetStateEntity?
 
-    @Query("Delete from RatchetsStates where address = :address")
+    @Query("Delete from RatchetStateEntity where address = :address")
     fun delete(address: String)
 }

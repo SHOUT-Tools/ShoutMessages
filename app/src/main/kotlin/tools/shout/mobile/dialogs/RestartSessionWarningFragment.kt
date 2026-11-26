@@ -4,13 +4,13 @@ import android.app.AlertDialog
 import android.app.Dialog
 import android.os.Bundle
 import androidx.fragment.app.DialogFragment
-import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.models.SecureSessionId
 
 class RestartSessionWarningFragment: DialogFragment() {
 
     var name: String? = null
-    var sessionId: ShoutSessionId? = null
-    lateinit var buttonAction: (ShoutSessionId) -> Unit
+    var sessionId: SecureSessionId? = null
+    lateinit var buttonAction: (SecureSessionId) -> Unit
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
