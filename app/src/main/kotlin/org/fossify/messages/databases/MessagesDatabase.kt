@@ -60,7 +60,7 @@ import tools.shout.mobile.utils.encryption.DataProtectionUtils
         RatchetStateEntity::class,
         Emoji::class
     ],
-    version = 16
+    version = 17
 )
 @TypeConverters(Converters::class, DataProtectionUtils::class)
 
