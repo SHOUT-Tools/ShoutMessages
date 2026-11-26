@@ -54,7 +54,7 @@ import org.fossify.messages.databinding.ActivityNewConversationBinding
 import org.fossify.messages.extensions.conversationsDB
 import org.fossify.messages.extensions.coroutineScope
 import org.fossify.messages.extensions.sessionsDb
-import org.fossify.messages.extensions.shoutSessionUtils
+import org.fossify.messages.extensions.sessionUtils
 import org.fossify.messages.helpers.SmsIntentParser
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URI
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URIS
@@ -66,8 +66,8 @@ import tools.shout.mobile.Constants.EXTRA_SESSION_ID
 import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.dialogs.BottomSheetChooseChat
 import tools.shout.mobile.handshake.HandshakeEvent
-import tools.shout.mobile.models.ShoutSession
-import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.models.Session
+import tools.shout.mobile.models.SessionId
 import tools.shout.mobile.utils.phone.StandardizedPhoneNumberUtils
 import org.greenrobot.eventbus.EventBus
 import tools.shout.mobile.Constants.EXTRA_IS_SECURE
@@ -362,7 +362,7 @@ class NewConversationActivity : SimpleActivity() {
         }
     }
 
-    private fun launchChatActivity(phoneNumber: String, name: String, session: ShoutSession?) {
+    private fun launchChatActivity(phoneNumber: String, name: String, session: Session?) {
         val threadId = Threads.getOrCreateThreadId(applicationContext, phoneNumber)
         val currentIntent = intent
 
@@ -425,12 +425,12 @@ class NewConversationActivity : SimpleActivity() {
 
         lifecycleScope.launch(Dispatchers.IO) {
             unclearConversation(phoneNumber)
-            val preexistingSession = sessionsDb.getShoutSessionWithPhoneNumber(safePhoneNumber)
+            val preexistingSession = sessionsDb.getSessionWithPhoneNumber(safePhoneNumber)
 
             if (preexistingSession != null) {
                 returnToPreexistingSession(preexistingSession)
             } else {
-                val newSessionId = shoutSessionUtils.establishWithContact(true, safePhoneNumber, name)
+                val newSessionId = sessionUtils.establishWithContact(true, safePhoneNumber, name)
                 if (newSessionId != null) {
                     launchNewShoutSessionActivity(newSessionId, safePhoneNumber, name)
                 } else {
@@ -443,7 +443,7 @@ class NewConversationActivity : SimpleActivity() {
     }
 
     private fun launchNewShoutSessionActivity(
-        sessionId: ShoutSessionId,
+        sessionId: SessionId,
         phoneNumber: String,
         name: String? = null
     ) {
@@ -459,7 +459,7 @@ class NewConversationActivity : SimpleActivity() {
         finish()
     }
 
-    private fun returnToPreexistingSession(oldSession: ShoutSession) {
+    private fun returnToPreexistingSession(oldSession: Session) {
         if (!oldSession.isVerified) {
             launchNewShoutSessionActivity(oldSession.id!!, oldSession.phoneNumber)
         } else {
@@ -484,18 +484,18 @@ class NewConversationActivity : SimpleActivity() {
     }
 
 
-    private fun proceedWithRestart(sessionId: ShoutSessionId) {
+    private fun proceedWithRestart(sessionId: SessionId) {
         lifecycleScope.launch(Dispatchers.IO) {
             deletePreexistingSession(sessionId)
             postResetEvent(sessionId)
         }
     }
 
-    private suspend fun deletePreexistingSession(sessionId: ShoutSessionId) {
-        sessionsDb.deleteShoutSession(sessionId)
+    private suspend fun deletePreexistingSession(sessionId: SessionId) {
+        sessionsDb.deleteSession(sessionId)
     }
 
-    private fun postResetEvent(sessionId: ShoutSessionId) {
+    private fun postResetEvent(sessionId: SessionId) {
         val newEvent = HandshakeEvent.InvalidateSession(sessionId)
         EventBus.getDefault().post(newEvent)
     }

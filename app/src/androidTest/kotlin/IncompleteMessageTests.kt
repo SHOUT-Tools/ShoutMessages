@@ -7,7 +7,7 @@ import org.fossify.messages.extensions.missingSegmentsUtils
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import org.fossify.messages.extensions.transportDecodingUtils
 import org.fossify.messages.extensions.transportEncodingUtils
-import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
+import org.fossify.messages.interfaces.SecureMessageSegmentsDao
 import tools.shout.mobile.Constants.MAX_CONTENT_BYTES_PER_PART
 import tools.shout.mobile.MESSAGE_DIRECTION_OUTGOING
 import tools.shout.mobile.models.SecureMessageSegment
@@ -38,7 +38,7 @@ class IncompleteMessageTests {
     lateinit var context: Context
     lateinit var resendUtils: ResendUtils
     lateinit var reassemblyUtils: ReassemblyUtils
-    lateinit var segmentsDb: ShoutMessageSegmentsDao
+    lateinit var segmentsDb: SecureMessageSegmentsDao
     lateinit var buffersDb: SecureBuffersDao
     lateinit var missingSegmentsUtils: MissingSegmentsUtils
     lateinit var transportDecodingUtils: TransportDecodingUtils

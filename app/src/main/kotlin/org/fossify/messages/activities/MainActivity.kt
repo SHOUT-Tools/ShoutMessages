@@ -113,7 +113,7 @@ class MainActivity : SimpleActivity() {
     private var storedFontSize = 0
     private var lastSearchedText = ""
     private var bus: EventBus? = null
-    private lateinit var shoutSessionUtils: SessionUtils
+    private lateinit var sessionUtils: SessionUtils
     private lateinit var standardizedPhoneNumberUtils: StandardizedPhoneNumberUtils
     private lateinit var eventUtils: EventUtils
     private lateinit var loggingUtils: LoggingUtils
@@ -143,7 +143,7 @@ class MainActivity : SimpleActivity() {
         appLaunched(BuildConfig.APPLICATION_ID)
         FirebaseAnalytics.getInstance(this).logEvent(FirebaseAnalytics.Event.APP_OPEN, null)
 
-        shoutSessionUtils = applicationContext.sessionUtils
+        sessionUtils = applicationContext.sessionUtils
         eventUtils = applicationContext.eventUtils
         loggingUtils = applicationContext.loggingUtils
         standardizedPhoneNumberUtils = applicationContext.phoneNumberUtils
@@ -531,9 +531,9 @@ class MainActivity : SimpleActivity() {
 
     private fun handleSecureConversationClick(conversation: Conversation) {
         val session =
-            viewModel.getShoutSessionForPhoneNumber(conversation.phoneNumber) ?: throw Error("Could not find shout session for conversation on main screen")
+            viewModel.getSessionForPhoneNumber(conversation.phoneNumber) ?: throw Error("Could not find shout session for conversation on main screen")
         if (session.isStillInHandshake) {
-            shoutSessionUtils.startOrResumeHandshakeActivity(conversation, session)
+            sessionUtils.startOrResumeHandshakeActivity(conversation, session)
         } else {
             startChat(conversation)
         }

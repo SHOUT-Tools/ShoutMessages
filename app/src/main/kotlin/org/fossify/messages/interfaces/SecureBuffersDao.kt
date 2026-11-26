@@ -7,7 +7,7 @@ import androidx.room.Query
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 import tools.shout.mobile.models.SecureMessageBuffer
-import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.models.SessionId
 import tools.shout.mobile.utils.codec.BufferId
 import tools.shout.mobile.utils.codec.MessageId
 
@@ -26,13 +26,13 @@ interface SecureBuffersDao {
     suspend fun getBufferByMessageId(messageId: MessageId, phoneNumber: String): SecureMessageBuffer?
 
     @Query("SELECT * FROM secure_buffers WHERE phone_number = :sessionId")
-    fun getSequencesBySessionId(sessionId: ShoutSessionId): List<SecureMessageBuffer>
+    fun getSequencesBySessionId(sessionId: SessionId): List<SecureMessageBuffer>
 
     @Query("SELECT * FROM secure_buffers")
     suspend fun getAll(): List<SecureMessageBuffer>
 
     @Query("DELETE FROM secure_buffers WHERE id = :id")
-    suspend fun deleteShoutMessageBuffer(id: BufferId)
+    suspend fun deleteSecureMessageBuffer(id: BufferId)
 
     @Query("DELETE FROM secure_buffers")
     suspend fun clear()

@@ -12,7 +12,7 @@ import org.fossify.messages.extensions.shoutsDb
 import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.Attachment
 import org.fossify.messages.models.MessageAttachment
-import tools.shout.mobile.models.ShoutAttachment
+import tools.shout.mobile.models.SecureAttachment
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
@@ -69,14 +69,14 @@ class DataMessageUtils(val context: Context): IDecryptedContentHandler {
     }
 
     fun saveDecryptedAttachment(bytes: ByteArray, mimeType: String, filename: String): Long {
-        val newShoutAttachment = ShoutAttachment(
+        val newSecureAttachment = SecureAttachment(
             id = 0,
             filename = filename,
             date = System.currentTimeMillis(),
             bytes = bytes,
             mimetype = mimeType
         )
-        return shoutAttachmentsDb.insertOrUpdate(newShoutAttachment)
+        return shoutAttachmentsDb.insertOrUpdate(newSecureAttachment)
     }
 
     private fun getNewFilename(mimeType: String): String {

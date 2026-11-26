@@ -98,8 +98,8 @@ import org.fossify.messages.models.RecycleBinMessage
 import org.xmlpull.v1.XmlPullParserException
 import java.io.FileNotFoundException
 import org.fossify.messages.interfaces.ShoutsDao
-import org.fossify.messages.interfaces.ShoutSessionsDao
-import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
+import org.fossify.messages.interfaces.SessionsDao
+import org.fossify.messages.interfaces.SecureMessageSegmentsDao
 import org.fossify.messages.interfaces.ShoutSendingJobsDao
 import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.handshake.SecureKeystore
@@ -141,11 +141,11 @@ val Context.conversationsDB: ConversationsDao
 val Context.emojiDB: EmojiDao
     get() = getMessagesDB().EmojiDao()
 
-val Context.sessionsDb: ShoutSessionsDao
-    get() = getMessagesDB().ShoutSessionsDao()
+val Context.sessionsDb: SessionsDao
+    get() = getMessagesDB().SessionsDao()
 
 val Context.buffersDb: SecureBuffersDao
-    get() = getMessagesDB().ShoutBuffersDao()
+    get() = getMessagesDB().SecureBuffersDao()
 
 val Context.sessionUtils: SessionUtils
     get() = SessionUtils(this)
@@ -165,11 +165,11 @@ val Context.shoutsDb: ShoutsDao
 val Context.ratchetsDb: RatchetsStatesDao
     get() = getMessagesDB().RatchetsStatesDao()
 
-val Context.shoutMessageSegmentsDb: ShoutMessageSegmentsDao
-    get() = getMessagesDB().ShoutMessageSegmentsDao()
+val Context.shoutMessageSegmentsDb: SecureMessageSegmentsDao
+    get() = getMessagesDB().SecureMessageSegmentsDao()
 
 val Context.shoutBuffersDb: SecureBuffersDao
-    get() = getMessagesDB().ShoutBuffersDao()
+    get() = getMessagesDB().SecureBuffersDao()
 
 val Context.shoutAttachmentsDb: ShoutAttachmentsDao
     get() = getMessagesDB().ShoutAttachmentsDao()

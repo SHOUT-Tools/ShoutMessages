@@ -14,26 +14,27 @@ import org.fossify.messages.extensions.messagesDb
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.reassemblyUtils
+import org.fossify.messages.extensions.sessionUtils
 import org.fossify.messages.extensions.sessionsDb
-import org.fossify.messages.extensions.shoutSessionUtils
 import org.fossify.messages.extensions.shoutsDb
 import org.fossify.messages.interfaces.MessagesDao
-import org.fossify.messages.interfaces.ShoutSessionsDao
+import org.fossify.messages.interfaces.SessionsDao
 import org.fossify.messages.interfaces.ShoutsDao
 import org.fossify.messages.models.Conversation
 import tools.shout.mobile.debugging.LoggingUtils
-import tools.shout.mobile.models.ShoutSession
-import tools.shout.mobile.services.session.ShoutSessionUtils
+import tools.shout.mobile.models.Session
+import tools.shout.mobile.services.content.handlers.HandshakeStep
+import tools.shout.mobile.services.session.SessionUtils
 import tools.shout.mobile.utils.codec.ReassemblyUtils
 import tools.shout.mobile.utils.content.handlers.OutgoingHandshakeUtils
 import tools.shout.mobile.utils.phone.E164PhoneNumber
 import tools.shout.mobile.utils.phone.StandardizedPhoneNumberUtils
 
 class MainActivityViewModel: ViewModel() {
-    lateinit var sessionsDb: ShoutSessionsDao
+    lateinit var sessionsDb: SessionsDao
     lateinit var loggingUtils: LoggingUtils
     lateinit var outgoingHandshakeUtils: OutgoingHandshakeUtils
-    lateinit var sessionUtils: ShoutSessionUtils
+    lateinit var sessionUtils: SessionUtils
     lateinit var reassemblyUtils: ReassemblyUtils
     lateinit var standardizedPhoneNumberUtils: StandardizedPhoneNumberUtils
     lateinit var shoutsDB: ShoutsDao
@@ -42,7 +43,7 @@ class MainActivityViewModel: ViewModel() {
 
     private val isReady = MutableLiveData(false)
 
-    val sessions: LiveData<List<ShoutSession>> = isReady.switchMap { ready ->
+    val sessions: LiveData<List<Session>> = isReady.switchMap { ready ->
         if (ready) {
             sessionsDb.getLiveSessions()
         } else {
@@ -54,7 +55,7 @@ class MainActivityViewModel: ViewModel() {
         sessionsDb = context.sessionsDb
         loggingUtils = context.loggingUtils
         outgoingHandshakeUtils = context.outgoingHandshakeUtils
-        sessionUtils = context.shoutSessionUtils
+        sessionUtils = context.sessionUtils
         standardizedPhoneNumberUtils = context.phoneNumberUtils
         reassemblyUtils = context.reassemblyUtils
         shoutsDB = context.shoutsDb
@@ -91,19 +92,19 @@ class MainActivityViewModel: ViewModel() {
         }
     }
 
-    suspend fun replyToMissedHandshakes(session: ShoutSession) {
-        if (session.weOwePublicKey) {
-            outgoingHandshakeUtils.sendPublicKey(session)
+    suspend fun replyToMissedHandshakes(session: Session) {
+        if (session.weStillNeedToCompleteHandshake) {
+            outgoingHandshakeUtils.performHandshakeStep(HandshakeStep.COMPLETION, session)
         }
     }
 
-    fun getShoutSessionForPhoneNumber(phoneNumber: String): ShoutSession? {
+    fun getSessionForPhoneNumber(phoneNumber: String): Session? {
         val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeIntoE164(phoneNumber)
-        val foundSession = sessionsDb.getShoutSessionWithPhoneNumber(standardizedPhoneNumber)
+        val foundSession = sessionsDb.getSessionWithPhoneNumber(standardizedPhoneNumber)
         return foundSession
     }
 
-    fun getSessions(): List<ShoutSession> {
+    fun getSessions(): List<Session> {
         return sessions.value ?: emptyList()
     }
 
@@ -116,7 +117,7 @@ class MainActivityViewModel: ViewModel() {
         return conversation.snippet
     }
 
-    private fun getSessionForConversation(conversation: Conversation): ShoutSession? {
+    private fun getSessionForConversation(conversation: Conversation): Session? {
         getSessions().also {
             val matches = it.filter { session ->
                 session.phoneNumber == conversation.phoneNumber

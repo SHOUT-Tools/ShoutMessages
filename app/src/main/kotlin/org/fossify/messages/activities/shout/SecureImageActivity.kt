@@ -26,14 +26,14 @@ import org.fossify.messages.extensions.shoutAttachmentsDb
 import org.fossify.messages.interfaces.ShoutAttachmentsDao
 import tools.shout.mobile.Constants.EXTRA_CHAT_PARTNER_NAME
 import tools.shout.mobile.Constants.EXTRA_SHOUT_ATTACHMENT_ID
-import tools.shout.mobile.models.ShoutAttachment
+import tools.shout.mobile.models.SecureAttachment
 import java.io.File
 import java.io.FileOutputStream
 
 class SecureImageActivity : SimpleActivity() {
     private val binding by viewBinding(ActivitySecureImageBinding::inflate)
     private lateinit var shoutAttachmentsDb: ShoutAttachmentsDao
-    private var attachment: ShoutAttachment? = null
+    private var attachment: SecureAttachment? = null
 
     private val saveLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("image/*")) { uri ->
         uri?.let { saveToUri(it) }

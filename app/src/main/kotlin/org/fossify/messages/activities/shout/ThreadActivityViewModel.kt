@@ -20,15 +20,15 @@ import org.fossify.messages.extensions.shoutsDb
 import org.fossify.messages.extensions.transportEncodingUtils
 import org.fossify.messages.interfaces.ShoutAttachmentsDao
 import org.fossify.messages.interfaces.SecureBuffersDao
-import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
+import org.fossify.messages.interfaces.SecureMessageSegmentsDao
 import org.fossify.messages.interfaces.ShoutSendingJobsDao
-import org.fossify.messages.interfaces.ShoutSessionsDao
+import org.fossify.messages.interfaces.SessionsDao
 import org.fossify.messages.interfaces.ShoutsDao
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.ThreadItem
 import tools.shout.mobile.models.Shout
-import tools.shout.mobile.models.ShoutAttachment
-import tools.shout.mobile.models.SecureSessionId
+import tools.shout.mobile.models.SecureAttachment
+import tools.shout.mobile.models.SessionId
 import tools.shout.mobile.utils.sending.OutgoingShoutUtils
 import tools.shout.mobile.utils.codec.TransportEncodingUtils
 import tools.shout.mobile.utils.phone.StandardizedPhoneNumberUtils
@@ -36,13 +36,13 @@ import tools.shout.mobile.utils.sending.ShoutAttachmentId
 
 class ThreadActivityViewModel: ViewModel() {
 
-    var sessionId: SecureSessionId? = null
+    var threadSessionId: SessionId? = null
 
 
     lateinit var shoutsDb: ShoutsDao
     lateinit var buffersDb: SecureBuffersDao
-    lateinit var shoutSessionsDb: ShoutSessionsDao
-    lateinit var partsDb: ShoutMessageSegmentsDao
+    lateinit var shoutSessionsDb: SessionsDao
+    lateinit var partsDb: SecureMessageSegmentsDao
     lateinit var transportEncodingUtils: TransportEncodingUtils
     lateinit var shoutSendingUtils: OutgoingShoutUtils
     lateinit var shoutAttachmentsDb: ShoutAttachmentsDao
@@ -106,7 +106,7 @@ class ThreadActivityViewModel: ViewModel() {
 
             if (isSecureChat) {
                 val session = shoutSessionsDb.getSessionWithPhoneNumber(e164address!!) ?: throw Error("Couldn't retrieve Shout session for $e164address")
-                sessionId = session.id
+                threadSessionId = session.id
 
                 launch {
                     observeShouts(e164address!!)
@@ -171,8 +171,8 @@ class ThreadActivityViewModel: ViewModel() {
         }
     }
 
-    fun getShoutSessionId(): SecureSessionId? {
-        return sessionId
+    fun getSessionId(): SessionId? {
+        return threadSessionId
     }
 
     fun cancelSendingJob(id: Long) {
@@ -203,7 +203,7 @@ class ThreadActivityViewModel: ViewModel() {
         }
     }
 
-    fun fetchShoutAttachment(id: ShoutAttachmentId): ShoutAttachment? {
+    fun fetchShoutAttachment(id: ShoutAttachmentId): SecureAttachment? {
         return shoutAttachmentsDb.getAttachmentWithId(id)
     }
 

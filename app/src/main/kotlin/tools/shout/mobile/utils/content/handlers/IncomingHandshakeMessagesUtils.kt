@@ -45,7 +45,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
     val secureSessionsDb = context.sessionsDb
     val securePrefs = context.securePrefs
     val phoneNumberUtils = context.phoneNumberUtils
-    val shoutSessionUtils = context.sessionUtils
+    val sessionUtils = context.sessionUtils
     val keyAgreementUtils = context.keyAgreementUtils
     val keyDerivationUtils = context.keyDerivationUtils
     val outgoingHandshakeUtils = context.outgoingHandshakeUtils
@@ -110,7 +110,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
             val session = secureSessionsDb.getSessionWithPhoneNumber(phoneNumber)
             resetSessionIfExistsAlready(session)
 
-            val sessionId = shoutSessionUtils.establishWithContact(false, phoneNumber, senderName)
+            val sessionId = sessionUtils.establishWithContact(false, phoneNumber, senderName)
             require(sessionId != null) { "We tried to create a shout session with $phoneNumber but no session came back" }
 
             copyOfPrivateKey = securePrefs.getLongtermLocalPrivateKey(sessionId).bytes.copyOf()
@@ -288,7 +288,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
     private suspend fun resetSessionIfExistsAlready(session: Session?) {
         if (session != null) {
             loggingUtils.secureLog("There was an old invitation already. Clearing it")
-            shoutSessionUtils.clearOldSession(session)  // Simpler logic than before. TODO: Check for issues with this
+            sessionUtils.clearOldSession(session)  // Simpler logic than before. TODO: Check for issues with this
         }
     }
 

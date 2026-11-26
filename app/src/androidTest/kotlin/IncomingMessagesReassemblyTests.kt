@@ -6,7 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry.getInstrumentation
 import kotlinx.coroutines.test.runTest
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
-import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
+import org.fossify.messages.interfaces.SecureMessageSegmentsDao
 import tools.shout.mobile.MESSAGE_DIRECTION_INCOMING
 import tools.shout.mobile.models.SecureMessageSegment
 import tools.shout.mobile.utils.codec.ReassemblyUtils
@@ -23,7 +23,7 @@ import java.io.ByteArrayOutputStream
 class IncomingMessagesReassemblyTests {
     val context: Context = getInstrumentation().targetContext
     var reassemblyUtils: ReassemblyUtils? = null
-    var messageSegmentsDb: ShoutMessageSegmentsDao? = null
+    var messageSegmentsDb: SecureMessageSegmentsDao? = null
     val TEST_MESSAGE_IDENTIFIER = 999
     val TEST_REASSEMBLY_BUFFER_ID = null
     val TEST_PHONE = "+18056440275"

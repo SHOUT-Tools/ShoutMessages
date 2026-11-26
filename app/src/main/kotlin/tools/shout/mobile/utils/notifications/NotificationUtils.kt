@@ -1,34 +1,18 @@
 package tools.shout.mobile.utils.notifications
 
-import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager.IMPORTANCE_HIGH
-import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
-import android.content.Intent.EXTRA_PHONE_NUMBER
-import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
-import androidx.core.app.ActivityCompat
-import androidx.core.app.NotificationCompat
-import androidx.core.app.NotificationManagerCompat
 import org.fossify.commons.extensions.getMyContactsCursor
 import org.fossify.commons.extensions.notificationManager
 import org.fossify.commons.helpers.ensureBackgroundThread
-import org.fossify.messages.R
-import org.fossify.messages.activities.shout.NewHandshakeActivity
 import org.fossify.messages.extensions.getNameFromAddress
 import org.fossify.messages.extensions.notificationHelper
-import org.fossify.messages.helpers.THREAD_TITLE
-import tools.shout.mobile.Constants
-import tools.shout.mobile.Constants.EXTRA_INVITATION_HASH
-import tools.shout.mobile.Constants.EXTRA_IS_INVITING_PARTY
-import tools.shout.mobile.Constants.EXTRA_SESSION_ID
-import tools.shout.mobile.models.SecureSessionId
 
 
 class NotificationUtils(val context: Context) {

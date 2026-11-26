@@ -12,7 +12,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.shoutBuffersDb
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
-import org.fossify.messages.interfaces.ShoutMessageSegmentsDao
+import org.fossify.messages.interfaces.SecureMessageSegmentsDao
 import tools.shout.mobile.Constants
 import tools.shout.mobile.models.SecureMessageBuffer
 import tools.shout.mobile.models.ShoutMessageCompletionStatus
@@ -27,7 +27,7 @@ import java.util.concurrent.TimeUnit
  */
 
 class ReassemblyUtils(val context: Context) {
-    private val messageSegmentsDb: ShoutMessageSegmentsDao = context.shoutMessageSegmentsDb
+    private val messageSegmentsDb: SecureMessageSegmentsDao = context.shoutMessageSegmentsDb
 
     fun checkForCompletion(segments: List<SecureMessageSegment>): ShoutMessageCompletionStatus {
         val sortedChronologically = segments.sortedBy { it.timestampArrivedMs }
@@ -123,7 +123,7 @@ class ReassemblyUtils(val context: Context) {
 
         private suspend fun deleteExpiredPartialMessageData(buffer: SecureMessageBuffer) {
             if (buffer.startedTooLongAgo && buffer.hasntUpdatedInTooLong) {
-                appContext.shoutBuffersDb.deleteShoutMessageBuffer(buffer.id)
+                appContext.shoutBuffersDb.deleteSecureMessageBuffer(buffer.id)
             }
         }
 

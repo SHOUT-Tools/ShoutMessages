@@ -5,7 +5,7 @@ import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.sessionUtils
 
 class EventUtils(val context: Context) {
-    private val shoutSessionUtils = context.sessionUtils
+    private val sessionUtils = context.sessionUtils
     private val outgoingHandshakeUtils = context.outgoingHandshakeUtils
 
 
@@ -14,7 +14,7 @@ class EventUtils(val context: Context) {
 //        when (event) {
 //            is HandshakeEvent -> {
 //                withContext(Dispatchers.IO) {
-//                    shoutSessionUtils.updateSessionForEvent(event)
+//                    sessionUtils.updateSessionForEvent(event)
 //                    outgoingHandshakeUtils.replyIfNeeded(event)
 //                }
 //                callback()

@@ -8,12 +8,12 @@ import androidx.room.Query
 import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 import tools.shout.mobile.models.Session
-import tools.shout.mobile.models.SecureSessionId
+import tools.shout.mobile.models.SessionId
 
 @Dao
-interface ShoutSessionsDao {
+interface SessionsDao {
     @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
-    fun insertOrUpdate(session: Session): SecureSessionId
+    fun insertOrUpdate(session: Session): SessionId
 
     @Transaction
     fun update(session: Session) {
@@ -21,25 +21,25 @@ interface ShoutSessionsDao {
         insertOrUpdate(session)
     }
 
-    @Query("SELECT * FROM shout_sessions")
+    @Query("SELECT * FROM sessions")
     fun getAll(): List<Session>
 
-    @Query("SELECT * FROM shout_sessions")
+    @Query("SELECT * FROM sessions")
     fun getLiveSessions(): LiveData<List<Session>>
 
-    @Query("SELECT * FROM shout_sessions WHERE phone_number=:phoneNumber")
+    @Query("SELECT * FROM sessions WHERE phone_number=:phoneNumber")
     fun getSessionWithPhoneNumber(phoneNumber: String): Session?
 
-    @Query(value = "SELECT * FROM shout_sessions WHERE id=:id")
-    fun getSession(id: SecureSessionId): Session?
+    @Query(value = "SELECT * FROM sessions WHERE id=:id")
+    fun getSession(id: SessionId): Session?
 
-    @Query("DELETE FROM shout_sessions WHERE id=:id")
-    fun deleteSession(id: SecureSessionId)
+    @Query("DELETE FROM sessions WHERE id=:id")
+    fun deleteSession(id: SessionId)
 
-    @Query("DELETE FROM shout_sessions WHERE phone_number=:phoneNumber")
+    @Query("DELETE FROM sessions WHERE phone_number=:phoneNumber")
     fun deleteSessionWithPhoneNumber(phoneNumber: String)
 
-    @Query("SELECT * FROM shout_sessions WHERE id = :sessionId")
+    @Query("SELECT * FROM sessions WHERE id = :sessionId")
     fun watchSession(sessionId: Long): Flow<Session?>
 
 }

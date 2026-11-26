@@ -4,22 +4,22 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import tools.shout.mobile.models.ShoutAttachment
+import tools.shout.mobile.models.SecureAttachment
 
 @Dao
 interface ShoutAttachmentsDao {
     @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
-    fun insertOrUpdate(shoutAttachment: ShoutAttachment): Long
+    fun insertOrUpdate(secureAttachment: SecureAttachment): Long
 
-    @Query("SELECT * FROM shout_attachments WHERE id = :id")
-    fun getAttachmentWithId(id: Long): ShoutAttachment?
+    @Query("SELECT * FROM secure_attachments WHERE id = :id")
+    fun getAttachmentWithId(id: Long): SecureAttachment?
 
-    @Query("SELECT LENGTH(bytes) FROM shout_attachments WHERE id = :id")
+    @Query("SELECT LENGTH(bytes) FROM secure_attachments WHERE id = :id")
     fun getAttachmentSize(id: Long): Long?
 
-    @Query("DELETE FROM shout_attachments WHERE id = :id")
+    @Query("DELETE FROM secure_attachments WHERE id = :id")
     fun deleteAttachment(id: Long)
 
-    @Query("DELETE FROM shout_attachments WHERE id = :id")
+    @Query("DELETE FROM secure_attachments WHERE id = :id")
     fun deleteAll(id: Long)
 }

@@ -11,17 +11,17 @@ import tools.shout.mobile.utils.misc.Timestamp
  *
  */
 
-typealias SecureSessionId = Long
+typealias SessionId = Long
 
 const val SESSION_SECONDS_FOR_THROTTLING = 5
 const val STALE_INVITE_SECONDS = 300
 const val STALE_ACCEPTANCE_SECONDS = 120
 const val HOURS_BEFORE_INVITE_EXPIRES = 24
 
-@Entity(tableName = "shout_sessions")
+@Entity(tableName = "sessions")
 data class Session (
     @PrimaryKey(autoGenerate = true)
-    @ColumnInfo("id") val id: SecureSessionId?,
+    @ColumnInfo("id") val id: SessionId?,
     @ColumnInfo(name="thread_id") var threadId: ThreadId? = null,
     @ColumnInfo(name="created_at") val createdAt: Int,
     @ColumnInfo(name="updated_at") var stateLastUpdated: Int,
@@ -174,7 +174,7 @@ data class Session (
         return secondsElapsedSinceStateChanged > threshold
     }
 
-    val weOwePublicKey: Boolean
+    val weStillNeedToCompleteHandshake: Boolean
     get() = getSessionState() == SessionState.INVITER_NEEDS_TO_COMPLETE_HANDSHAKE
 
     val secondsSinceLastUpdated: Int

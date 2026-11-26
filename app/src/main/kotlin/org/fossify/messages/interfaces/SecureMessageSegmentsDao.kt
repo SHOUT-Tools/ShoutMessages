@@ -10,7 +10,7 @@ import tools.shout.mobile.utils.codec.BufferId
 import tools.shout.mobile.utils.codec.MessageId
 
 @Dao
-interface ShoutMessageSegmentsDao {
+interface SecureMessageSegmentsDao {
     @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
     suspend fun insertOrUpdate(messagePart: SecureMessageSegment): Long?
 

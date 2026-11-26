@@ -4,9 +4,9 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "shout_attachments")
+@Entity(tableName = "secure_attachments")
 
-data class ShoutAttachment(
+data class SecureAttachment(
     @PrimaryKey(autoGenerate = true) val id: Long,
     @ColumnInfo(name = "date") val date: Long,
     @ColumnInfo(name = "filename") val filename: String,
@@ -18,7 +18,7 @@ data class ShoutAttachment(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as ShoutAttachment
+        other as SecureAttachment
 
         if (id != other.id) return false
         if (date != other.date) return false

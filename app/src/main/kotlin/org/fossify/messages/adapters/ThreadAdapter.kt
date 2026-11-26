@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
-import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.util.Log
@@ -54,7 +53,7 @@ import org.fossify.messages.models.Message
 import org.fossify.messages.models.ThreadItem
 import org.fossify.messages.models.ThreadItem.*
 import org.fossify.messages.adapters.ThreadItemDiffCallback.Payload
-import tools.shout.mobile.models.ShoutAttachment
+import tools.shout.mobile.models.SecureAttachment
 import tools.shout.mobile.utils.contacts.ShoutContactsHelper
 import android.text.format.Formatter.formatShortFileSize
 
@@ -65,7 +64,7 @@ class ThreadAdapter(
     val shouldShowSecureMessages: Boolean,
     val isRecycleBin: Boolean,
     val isSecure: Boolean,
-    val fetchEncryptedAttachment: (Long) -> ShoutAttachment?,
+    val fetchEncryptedAttachment: (Long) -> SecureAttachment?,
     val launchSecureImageActivity: (Long) -> Unit,
     val deleteMessages: (messages: List<Message>, toRecycleBin: Boolean, fromRecycleBin: Boolean) -> Unit,
     val cancelSendingJob: (Long) -> Unit,

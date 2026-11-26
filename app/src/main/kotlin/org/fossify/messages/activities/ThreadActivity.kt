@@ -154,10 +154,10 @@ import org.fossify.messages.extensions.renameConversation
 import org.fossify.messages.extensions.restoreAllMessagesFromRecycleBinForConversation
 import org.fossify.messages.extensions.restoreMessageFromRecycleBin
 import org.fossify.messages.extensions.saveSmsDraft
-import org.fossify.messages.extensions.outgoingShoutUtils
+import org.fossify.messages.extensions.outgoingSecureMessageUtils
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.sessionsDb
-import org.fossify.messages.extensions.shoutSessionUtils
+import org.fossify.messages.extensions.sessionUtils
 import org.fossify.messages.extensions.showWithAnimation
 import org.fossify.messages.extensions.subscriptionManagerCompat
 import org.fossify.messages.extensions.toArrayList
@@ -217,8 +217,8 @@ import tools.shout.mobile.Constants.EXTRA_CHAT_PARTNER_NAME
 import tools.shout.mobile.Constants.EXTRA_SESSION_ID
 import tools.shout.mobile.Constants.EXTRA_SHOUT_ATTACHMENT_ID
 import tools.shout.mobile.handshake.HandshakeEvent
-import tools.shout.mobile.models.ShoutSession
-import tools.shout.mobile.models.ShoutSessionId
+import tools.shout.mobile.models.Session
+import tools.shout.mobile.models.SessionId
 import tools.shout.mobile.utils.phone.E164PhoneNumber
 
 
@@ -1857,7 +1857,7 @@ class ThreadActivity : SimpleActivity() {
                 refreshedSinceSent = false
 
                 withContext(Dispatchers.IO) {
-                    outgoingShoutUtils.sendMessageNormallyOrSecurely(
+                    outgoingSecureMessageUtils.sendMessageNormallyOrSecurely(
                         text, addresses.toSet(), subscriptionId, attachments, messageToResend, shouldUserSendAsShout()
                     )
                     withContext(Dispatchers.Main) {
@@ -2047,7 +2047,7 @@ class ThreadActivity : SimpleActivity() {
             is Events.RefreshMessages -> refreshMessages()
             is HandshakeEvent.InvalidateSession -> {
                 val sessionId = event.sessionId
-                if (sessionId == viewModel.getShoutSessionId()) {
+                if (sessionId == viewModel.getSessionId()) {
                     handleInvalidationOfSession()
                 }
             }
@@ -2478,20 +2478,20 @@ class ThreadActivity : SimpleActivity() {
         val safePhoneNumber = getSafePhoneNumberFromIntent() ?: throw Exception("Could not get phone number for starting a secure chat")
 
         lifecycleScope.launch(Dispatchers.IO) {
-            val preexistingSession = sessionsDb.getShoutSessionWithPhoneNumber(safePhoneNumber)
+            val preexistingSession = sessionsDb.getSessionWithPhoneNumber(safePhoneNumber)
 
             if (preexistingSession != null) {
                 returnToPreexistingSession(preexistingSession)
             }
             else {
-                val newSessionId = shoutSessionUtils.establishWithContact(true, safePhoneNumber, mainPartnerName) ?: throw Error("Could not create new session ID for invitation")
+                val newSessionId = sessionUtils.establishWithContact(true, safePhoneNumber, mainPartnerName) ?: throw Error("Could not create new session ID for invitation")
                 val title = viewModel.name
                 launchNewShoutSessionActivity(newSessionId, safePhoneNumber, title)
             }
         }
     }
 
-   private fun launchNewShoutSessionActivity(sessionId: ShoutSessionId, phoneNumber: String, name: String? = null) {
+   private fun launchNewShoutSessionActivity(sessionId: SessionId, phoneNumber: String, name: String? = null) {
         require(phoneNumber != null) { "Could not find phone number when launching Shout activity "}
 
         val newIntent = Intent(this, NewHandshakeActivity::class.java).apply {
@@ -2504,7 +2504,7 @@ class ThreadActivity : SimpleActivity() {
         startActivity(newIntent)
     }
 
-    private fun returnToPreexistingSession(oldSession: ShoutSession) {
+    private fun returnToPreexistingSession(oldSession: Session) {
         if (!oldSession.isVerified) {
             launchNewShoutSessionActivity(oldSession.id!!, oldSession.phoneNumber)
         }

@@ -19,14 +19,13 @@ import kotlinx.coroutines.withContext
 import org.fossify.messages.extensions.imageUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.transportEncodingUtils
-import org.fossify.messages.interfaces.ShoutSessionsDao
+import org.fossify.messages.interfaces.SessionsDao
 import tools.shout.mobile.Constants
 import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.utils.codec.TransportEncodingUtils
 import tools.shout.mobile.utils.images.ImageUtils
 import java.io.ByteArrayOutputStream
 import java.io.File
-import java.io.OutputStream
 import java.util.UUID
 import kotlin.also
 
@@ -40,7 +39,7 @@ class PrepareImageViewModel: ViewModel() {
     lateinit var imageUtils: ImageUtils
     lateinit var transportEncodingUtils: TransportEncodingUtils
     lateinit var loggingUtils: LoggingUtils
-    lateinit var sessionDb: ShoutSessionsDao
+    lateinit var sessionDb: SessionsDao
 
     private var imageFilename: String? = null
 

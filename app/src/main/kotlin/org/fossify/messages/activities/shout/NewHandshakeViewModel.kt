@@ -23,11 +23,11 @@ import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.setHandshakeSubId
 import org.fossify.messages.extensions.sessionUtils
-import org.fossify.messages.interfaces.ShoutSessionsDao
+import org.fossify.messages.interfaces.SessionsDao
 import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.handshake.OOBVerificationCode
 import tools.shout.mobile.models.Session
-import tools.shout.mobile.models.SecureSessionId
+import tools.shout.mobile.models.SessionId
 import tools.shout.mobile.ratchets.Ratchets
 import tools.shout.mobile.services.content.handlers.IncomingHandshakeMessagesUtils
 import tools.shout.mobile.services.content.handlers.HandshakeStep
@@ -75,9 +75,9 @@ class NewHandshakeViewModel: ViewModel() {
 
     var verificationCode: MutableLiveData<OOBVerificationCode?> = MutableLiveData(null)
 
-    var sessionId: SecureSessionId? = null
+    var sessionId: SessionId? = null
 
-    var shoutSessionDb: ShoutSessionsDao? = null
+    var shoutSessionDb: SessionsDao? = null
     var sessionUtils: SessionUtils? = null
     var outgoingHandshakeUtils: OutgoingHandshakeUtils? = null
     var incomingHandshakeUtils: IncomingHandshakeMessagesUtils? = null
@@ -256,7 +256,7 @@ class NewHandshakeViewModel: ViewModel() {
     fun setupFromExtras(
         name: String?,
         phoneNumber: String,
-        sessionId: SecureSessionId,
+        sessionId: SessionId,
         isInvitingParty: Boolean,
         context: Context
     ) {
@@ -291,7 +291,7 @@ class NewHandshakeViewModel: ViewModel() {
         performHandshakeStep(HandshakeStep.ACCEPTANCE, sessionId)
     }
 
-    private fun performHandshakeStep(step: HandshakeStep, sessionId: SecureSessionId?) {
+    private fun performHandshakeStep(step: HandshakeStep, sessionId: SessionId?) {
         require(sessionId != null && phoneNumber != null) { "Missing session or phone number when undertaking handshake step"}
         val session = shoutSessionDb?.getSession(sessionId) ?: throw Exception("Could not retrieve secure session")
         outgoingHandshakeUtils!!.performHandshakeStep(step, session)
@@ -488,11 +488,11 @@ class NewHandshakeViewModel: ViewModel() {
         )
     }
 
-    fun resetWithNewSessionId(newSessionId: SecureSessionId) {
+    fun resetWithNewSessionId(newSessionId: SessionId) {
         observeSession(newSessionId)
     }
 
-    private fun observeSession(sessionId: SecureSessionId) {
+    private fun observeSession(sessionId: SessionId) {
         sessionObserverJob?.cancel()
         staleCheckerJob?.cancel()
 

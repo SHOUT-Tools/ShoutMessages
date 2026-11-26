@@ -15,6 +15,7 @@ kotlin = "2.4.21"
 kotlinxSerializationJson = "1.13.0"
 work="2.12.0"
 emojidict="2.1.0"
+splash="1.2.0"
 #Firebase
 
 #KSP
@@ -129,6 +130,7 @@ sqlcipher-android = { module = "net.zetetic:sqlcipher-android", version.ref = "s
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 androidx-activity = { group = "androidx.activity", name = "activity", version.ref = "activity" }
+androidx-splash = { module = "androidx.core:core-splashscreen", version.ref = "splash" }
 #hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt-version" }
 #hilt-compiler = { group = "com.google.dagger", name = "hilt-android-compiler", version.ref = "hilt-version" }
 
@@ -150,7 +152,6 @@ room = [
 ]
 [plugins]
 android = { id = "com.android.application", version.ref = "gradlePlugins-agp" }
-kotlinAndroid = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }

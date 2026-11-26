@@ -24,13 +24,12 @@ import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutAttachmentsDb
 import org.fossify.messages.extensions.toArrayList
 import org.fossify.messages.models.MessageAttachment
-import tools.shout.mobile.models.ShoutAttachment
+import tools.shout.mobile.models.SecureAttachment
 import tools.shout.mobile.models.ShoutSendingJob
 import tools.shout.mobile.models.Session
 import tools.shout.mobile.utils.codec.Ciphertext
 import tools.shout.mobile.utils.content.handlers.ShoutSMSCategory
 import tools.shout.mobile.utils.misc.Timestamp
-import kotlin.random.Random
 import kotlin.time.Duration.Companion.seconds
 
 
@@ -254,14 +253,14 @@ class OutgoingShoutUtils(val context: Context) {
         try {
             context.contentResolver.openInputStream(attachment.getUri())?.use { inputStream ->
                 val imageBytes = inputStream.readBytes()
-                val newShoutAttachment = ShoutAttachment(
+                val newSecureAttachment = SecureAttachment(
                     id = 0,
                     filename = attachment.filename,
                     mimetype = attachment.mimetype,
                     bytes = imageBytes,
                     date = Timestamp.inMs()
                 )
-                return shoutAttachmentsDb.insertOrUpdate(newShoutAttachment)
+                return shoutAttachmentsDb.insertOrUpdate(newSecureAttachment)
             }
         }
         catch(e: Exception) {
