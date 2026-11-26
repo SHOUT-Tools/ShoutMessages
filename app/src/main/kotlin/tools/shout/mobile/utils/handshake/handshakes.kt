@@ -33,7 +33,7 @@ sealed class HandshakeMessage(): HandshakeEncodableAsSMS {
 val LENGTH_HANDSHAKE_PREFIX = 2
 val LENGTH_SESSION_ID = 16
 val LENGTH_PUBLIC_KEY = 32
-val LENGTH_ENCRYPTED_KEY = 32
+val LENGTH_ENCRYPTED_KEY = 60
 
 
 class HandshakeInvitation(val sessionIdentifier: SessionIdentifier, val publicKey: Curve25519PublicKey): HandshakeMessage() {
