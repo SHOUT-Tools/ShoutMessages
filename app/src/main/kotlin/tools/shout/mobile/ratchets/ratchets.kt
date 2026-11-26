@@ -195,7 +195,7 @@ class Ratchets(
     @OptIn(ExperimentalSerializationApi::class)
     private fun saveStates(context: Context, state: RatchetState) {
         val outputStream = ByteArrayOutputStream()
-        var serializedState = state.serialize()
+        var serializedState: EncodedRatchetState? = null
         var encodedStateBytes: ByteArray? = null
 
         try {
@@ -217,7 +217,7 @@ class Ratchets(
         } finally {
             outputStream.reset()
             encodedStateBytes?.fill(0)
-            serializedState.close()
+            serializedState?.close()
         }
     }
 

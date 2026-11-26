@@ -122,11 +122,9 @@ fun RatchetState.serialize(): EncodedRatchetState {
         )
     }
     catch(e: Exception) {
-        throw e
-    }
-    finally {
         localEphemeralPublicKey?.fill(0)
         localEphemeralPrivateKey?.fill(0)
         remoteEphemeralPublicKey?.fill(0)
+        throw e
     }
 }
