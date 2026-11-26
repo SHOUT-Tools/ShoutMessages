@@ -121,8 +121,11 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
             secretKey = keyDerivationUtils.deriveFromSecret(secret)
             securePrefs.putSecretHandshakeKey(secretKey, sessionId)
 
-            session?.also {
-                val updated = session.copy(
+            securePrefs.putRemoteLongtermPublicKey(invitation.publicKey.bytes, sessionId)
+
+            val newSession = secureSessionsDb.getSecureSession(sessionId)
+            newSession?.also {
+                val updated = it.copy(
                     remoteSessionIdentifier = invitation.sessionIdentifier.bytes
                 )
                 secureSessionsDb.update(updated)
@@ -147,13 +150,19 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
             copyOfPrivateKey = Curve25519PrivateKey(securePrefs.getLongtermLocalPrivateKey(session.id).bytes.copyOf())
 
             secret = keyAgreementUtils.reachSecretAgreement(copyOfPrivateKey, acceptance.publicKey)
+            securePrefs.putSecret(secret, session.id)
+
             secretKey = keyDerivationUtils.deriveFromSecret(secret)
+            securePrefs.putSecretHandshakeKey(secretKey, session.id)
+
+            securePrefs.putRemoteLongtermPublicKey(acceptance.publicKey.bytes, session.id)
 
             require(acceptance.encryptedKey != null) { "Could not find an encrypted ephemeral key in the acceptance that came in"}
 
             val decryptedKey = decryptEphemeralKey(acceptance.encryptedKey, secretKey)
             securePrefs.putRemoteEphemeralKey(decryptedKey.bytes, session.id)
             val updated = session.copy(
+                remoteSessionIdentifier = acceptance.sessionIdentifier.bytes,
                 remoteUserHasAccepted = true
             )
             updateSession(updated)
@@ -163,6 +172,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
         } finally {
             copyOfPrivateKey?.bytes?.fill(0)
             secret?.fill(0)
+            secretKey?.fill(0)
             // TODO: Clear secret handshake key
             // TODO: And how long do we need to hang on to the longterm keys before clearing?
         }
@@ -220,7 +230,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
     suspend fun getVerificationCode(session: Session, isInviter: Boolean): OOBVerificationCode {
         require(session.id != null) { "We need a session ID to work with" }
         val localPublicKey = securePrefs.getLongtermLocalPublicKey(session.id)
-        val remotePublicKey = securePrefs.getLongtermLocalPublicKey(session.id)
+        val remotePublicKey = securePrefs.getRemoteLongtermPublicKey(session.id)
 
         val localSessionNonce = session.localSessionIdentifier
         val remoteSessionNonce = session.remoteSessionIdentifier
@@ -236,8 +246,8 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
             localSessionNonce
         }
 
-        require(aliceSessionId != null) { "Alice's session nonce could not be found for OOB calculation" }
-        require(bobSessionId != null) { "Bob's session nonce could not be found for OOB calculation" }
+        require(aliceSessionId != null) { "Alice's session identifier could not be found for OOB calculation" }
+        require(bobSessionId != null) { "Bob's session identifier could not be found for OOB calculation" }
 
         val oobCalculation = OOBImpl.getOobCalculation(
             context = context,

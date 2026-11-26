@@ -85,7 +85,7 @@ data class Session (
     }
 
     private fun getInviteeSessionState(): SessionState {
-        if (!remoteUserHasAccepted) {
+        if (!localUserHasJoinedHandshake) {
             return SessionState.INVITEE_NEEDS_TO_ACCEPT_INVITE
         }
         if (!remoteUserHasSentCompletion) {

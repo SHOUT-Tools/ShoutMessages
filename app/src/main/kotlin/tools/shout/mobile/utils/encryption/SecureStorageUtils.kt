@@ -79,6 +79,19 @@ class SecureStorageUtils(val context: Context) {
         } ?: throw Exception("Cannot retrieve secret-derived handshake key for session id: $sessionId")
     }
 
+    fun putRemoteLongtermPublicKey(bytes: ByteArray, sessionId: SecureSessionId) {
+        SecureKeystore.get(context, sessionId)?.let {
+            it.remoteLongtermPublicKey = bytes
+            it.update(context)
+        }
+    }
+
+    fun getRemoteLongtermPublicKey(sessionId: SecureSessionId): Curve25519PublicKey {
+        return SecureKeystore.get(context, sessionId)?.run {
+            Curve25519PublicKey(this.remoteLongtermPublicKey!!)
+        } ?: throw Exception("Cannot retrieve remote longterm public key for session id: $sessionId")
+    }
+
     fun putRemoteEphemeralKey(bytes: ByteArray, sessionId: SecureSessionId) {
         SecureKeystore.get(context, sessionId)?.let {
             it.remoteEphemeralPublicKey = bytes

@@ -11,10 +11,10 @@ import androidx.room.Transaction
 interface ShoutKeystoreDAO {
     @Transaction
     fun update(keystore: SecureKeystore) {
-        fetchWithAllFields(keystore.address)?.let {
+        fetchWithAllFields(keystore.sessionId)?.let {
             keystore.longtermPrivateKey = it.longtermPrivateKey
             insertOrUpdate(keystore)
-        }
+        } ?: insertOrUpdate(keystore)
     }
 
     @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
