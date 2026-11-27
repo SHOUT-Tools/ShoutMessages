@@ -29,6 +29,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.outgoingHandshakeUtils
+import org.fossify.messages.extensions.sessionUtils
 import org.fossify.messages.extensions.shoutsDb
 import tools.shout.mobile.handshake.SecureKeystore
 import tools.shout.mobile.services.content.handlers.HandshakeStep
@@ -211,8 +212,8 @@ class SessionUtils(val context: Context) {
     fun launchSessionDaemon() {
         val periodicDaemonRequest: WorkRequest =
             PeriodicWorkRequestBuilder<SessionDaemon>(
-                repeatInterval = 10,
-                repeatIntervalTimeUnit = SECONDS
+                repeatInterval = 15,
+                repeatIntervalTimeUnit = java.util.concurrent.TimeUnit.MINUTES
             )
         .build()
 
@@ -220,43 +221,47 @@ class SessionUtils(val context: Context) {
             .enqueue(periodicDaemonRequest)
     }
 
+    fun checkOnStaleSessions() {
+        val allSessionsDueForCheck = sessionsDb.getAll().filter {
+            it.isDueForCheck
+        }
+        for (session in allSessionsDueForCheck) {
+            checkIfSessionIsStuck(session)
+        }
+    }
+
+    private fun checkIfSessionIsStuck(session: Session) {
+        if (session.isInviter) {
+            checkIfInviterSessionIsStuck(session)
+        }
+        else {
+            checkIfInviteeSessionIsStuck(session)
+        }
+    }
+
+    private fun checkIfInviterSessionIsStuck(session: Session) {
+        if (session.weStillNeedToCompleteHandshake) {
+            val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+            coroutineScope.launch {
+                context.outgoingHandshakeUtils.performHandshakeStep(HandshakeStep.COMPLETION, session)
+            }
+        }
+    }
+
+    private fun checkIfInviteeSessionIsStuck(session: Session) {
+        if (session.getSessionState() == Session.SessionState.INVITEE_WAITING_FOR_COMPLETION) {
+            val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+            coroutineScope.launch {
+                context.outgoingHandshakeUtils.performHandshakeStep(HandshakeStep.ACCEPTANCE, session)
+            }
+        }
+    }
+
     class SessionDaemon(val appContext: Context, workerParams: WorkerParameters): Worker(appContext, workerParams)  {
         override fun doWork(): Result {
-            checkOnStaleSessions()
+            appContext.sessionUtils.checkOnStaleSessions()
             return Result.success()
         }
-
-        private fun checkOnStaleSessions() {
-            val allSessionsDueForCheck = appContext.sessionsDb.getAll().filter {
-                it.isDueForCheck
-            }
-            for (session in allSessionsDueForCheck) {
-                checkIfSessionIsStuck(session)
-            }
-        }
-
-        private fun checkIfSessionIsStuck(session: Session) {
-            if (session.isInviter) {
-                checkIfInviterSessionIsStuck(session)
-            }
-            else {
-                checkIfInviteeSessionIsStuck(session)
-            }
-        }
-
-        private fun checkIfInviterSessionIsStuck(session: Session) {
-            if (session.weStillNeedToCompleteHandshake) {
-                val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-                coroutineScope.launch {
-                    appContext.outgoingHandshakeUtils.setupAndSendOutgoingHandshakeMessage(HandshakeStep.COMPLETION, session)
-                }
-            }
-        }
-
-        private fun checkIfInviteeSessionIsStuck(session: Session) {
-            //
-        }
-
     }
 
 }

@@ -82,6 +82,7 @@ class MainActivityViewModel: ViewModel() {
                     replyToMissedHandshakes(session)
                 }
             }
+            sessionUtils.checkOnStaleSessions()
             sessionUtils.launchSessionDaemon()
         }
     }
