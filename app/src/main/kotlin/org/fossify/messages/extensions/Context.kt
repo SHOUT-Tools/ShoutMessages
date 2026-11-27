@@ -1662,9 +1662,9 @@ fun Context.getSubscriptionName(subscriptionId: Long): String {
 }
 
 fun Context.getSubscriptionBitmap(subscriptionId: Int): Bitmap? {
-    val subscriptionInfos = getSimCardInformation()
+    val subscriptionInfos = getSimCardInformation() ?: return null
 
-    for (subscriptionInfo in subscriptionInfos!!)
+    for (subscriptionInfo in subscriptionInfos)
         if (subscriptionInfo.subscriptionId == subscriptionId) {
             return subscriptionInfo.createIconBitmap(this)
         }

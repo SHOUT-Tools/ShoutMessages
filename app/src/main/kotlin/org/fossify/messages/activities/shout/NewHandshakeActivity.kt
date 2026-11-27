@@ -298,29 +298,38 @@ class NewHandshakeActivity : SimpleActivity() {
             val phoneNumber = intent.getStringExtra(EXTRA_PHONE_NUMBER).toString()
             var subId = viewModel.getSubscriptionId(applicationContext, phoneNumber)
             if (subId == -1) {
-                subId = getDefaultSimSubscription()?.toInt() ?: throw Exception("Cannot find SMS-capable SIM card")
+                subId = getDefaultSimSubscription()?.toInt()
+                    ?: getSimCardInformation()?.firstOrNull()?.subscriptionId
+                    ?: -1
             }
 
-            binding.simChooserLayout.visibility = View.VISIBLE
-            binding.simChooserName.visibility = View.VISIBLE
-            binding.simChooserName.text = getSubscriptionName(subId.toLong())
-            binding.simChooserIcon.setImageBitmap(getSubscriptionBitmap(subId))
+            val simInfos = getSimCardInformation()
+            if (!simInfos.isNullOrEmpty()) {
+                if (subId == -1 || simInfos.none { it.subscriptionId == subId }) {
+                    subId = simInfos.first().subscriptionId
+                }
+                binding.simChooserLayout.visibility = View.VISIBLE
+                binding.simChooserName.visibility = View.VISIBLE
+                binding.simChooserName.text = getSubscriptionName(subId.toLong())
+                binding.simChooserIcon.setImageBitmap(getSubscriptionBitmap(subId))
 
-            binding.simChooserIcon.setOnClickListener {
-                val popupMenu = PopupMenu(this, binding.simChooserIcon)
-                popupMenu.menuInflater.inflate(R.menu.menu_sim_chooser, popupMenu.menu)
-                getSimCardInformation()?.forEach { subscription ->
-//                    popupMenu.menu.add(subscription.carrierName)
-                    popupMenu.menu.add(Menu.NONE, subscription.subscriptionId, Menu.NONE, subscription.carrierName)
+                binding.simChooserIcon.setOnClickListener {
+                    val popupMenu = PopupMenu(this, binding.simChooserIcon)
+                    popupMenu.menuInflater.inflate(R.menu.menu_sim_chooser, popupMenu.menu)
+                    simInfos.forEach { subscription ->
+                        popupMenu.menu.add(Menu.NONE, subscription.subscriptionId, Menu.NONE, subscription.carrierName)
+                    }
+                    popupMenu.setOnMenuItemClickListener { item ->
+                        viewModel.setSubscriptionId(applicationContext, intent.getStringExtra(EXTRA_PHONE_NUMBER).toString(), item.itemId)
+                        binding.simChooserIcon.setImageBitmap(getSubscriptionBitmap(item.itemId))
+                        binding.simChooserName.text = getSubscriptionName(item.itemId.toLong())
+                        Toast.makeText(applicationContext, "SIM card changed: ${item.title} - ${item.itemId}", Toast.LENGTH_SHORT).show()
+                        true
+                    }
+                    popupMenu.show()
                 }
-                popupMenu.setOnMenuItemClickListener { item ->
-                    viewModel.setSubscriptionId(applicationContext, intent.getStringExtra(EXTRA_PHONE_NUMBER).toString(), item.itemId)
-                    binding.simChooserIcon.setImageBitmap(getSubscriptionBitmap(item.itemId))
-                    binding.simChooserName.text = getSubscriptionName(item.itemId.toLong())
-                    Toast.makeText(applicationContext, "SIM card changed: ${item.title} - ${item.itemId}", Toast.LENGTH_SHORT).show()
-                    true
-                }
-                popupMenu.show()
+            } else {
+                binding.simChooserLayout.visibility = View.GONE
             }
         } else {
             binding.simChooserLayout.visibility = View.GONE
