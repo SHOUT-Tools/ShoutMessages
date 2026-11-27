@@ -166,7 +166,7 @@ data class Session (
     }
 
     val isDueForCheck: Boolean
-    get() = currentTime - stateLastUpdated > (SESSION_SECONDS_FOR_THROTTLING * 1000)
+    get() = currentTime - stateLastUpdated > (SESSION_SECONDS_FOR_THROTTLING)
 
     fun shouldBeConsideredStale(): Boolean {
         val secondsElapsedSinceStateChanged = currentTime - stateLastUpdated
@@ -181,7 +181,7 @@ data class Session (
     get() = currentTime - stateLastUpdated
 
     val hoursSinceLastUpdated: Int
-    get() = secondsSinceLastUpdated / 60
+    get() = secondsSinceLastUpdated / 3600
 
     val totalDurationSeconds: Int
     get() = (HOURS_BEFORE_INVITE_EXPIRES * 3600)

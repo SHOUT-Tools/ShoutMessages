@@ -30,10 +30,6 @@ object Timestamp {
         return inSeconds() - since
     }
 
-    fun timeElapsedSince(since: Int): Long {
-        return since.toLong() - since
-    }
-
     fun asFilename(): String {
         val sdf = SimpleDateFormat("MM-dd_HH-mm", Locale.getDefault())
         val date = Date(this.inMs())
