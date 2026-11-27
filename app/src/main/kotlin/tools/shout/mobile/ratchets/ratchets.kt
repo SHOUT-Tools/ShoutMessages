@@ -8,7 +8,7 @@ import kotlinx.serialization.json.encodeToStream
 import org.fossify.messages.databases.MessagesDatabase
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.sessionsDb
-import tools.shout.mobile.handshake.OutOfBoundsCodeCalculation
+import tools.shout.mobile.handshake.OutOfBandCodeCalculation
 import tools.shout.mobile.handshake.SecureKeystore
 import org.operatorfoundation.ratchet.models.PlaintextMessage
 import org.operatorfoundation.ratchet.Ratchet
@@ -138,7 +138,7 @@ class Ratchets(
             val remotePublicKey = entity.remoteEphemeralPublicKey ?: throw Exception("Remote ephemeral public key is null")
 
             val session = sessionsDb.getSession(entity.sessionId) ?: throw Exception("Could not retrieve session for use in ratchet init")
-            val sessionIdentifierBytes = OutOfBoundsCodeCalculation.getRatchetSessionIdentifier(context, session)
+            val sessionIdentifierBytes = OutOfBandCodeCalculation.getRatchetSessionIdentifier(context, session)
 
             val localKeypair = EphemeralKeypair(
                 Curve25519KeyPair(

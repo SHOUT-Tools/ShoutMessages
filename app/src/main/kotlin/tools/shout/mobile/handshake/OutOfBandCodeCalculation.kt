@@ -14,7 +14,7 @@ enum class OOBTypeEnum {
     DECIMAL
 }
 
-object OutOfBoundsCodeCalculation {
+object OutOfBandCodeCalculation {
     fun getRatchetSessionIdentifier(
         context: Context,
         aliceSessionId: ByteArray,

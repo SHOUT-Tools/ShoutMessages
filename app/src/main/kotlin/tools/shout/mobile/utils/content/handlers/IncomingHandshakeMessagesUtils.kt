@@ -19,7 +19,7 @@ import org.fossify.messages.extensions.sessionUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.models.Message
 import org.operatorfoundation.madh.Curve25519PrivateKey
-import tools.shout.mobile.handshake.OutOfBoundsCodeCalculation
+import tools.shout.mobile.handshake.OutOfBandCodeCalculation
 import tools.shout.mobile.models.Session
 import org.operatorfoundation.madh.Curve25519PublicKey
 import tools.shout.mobile.handshake.OOBVerificationCode
@@ -249,7 +249,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
         require(aliceSessionId != null) { "Alice's session identifier could not be found for OOB calculation" }
         require(bobSessionId != null) { "Bob's session identifier could not be found for OOB calculation" }
 
-        val oobCalculation = OutOfBoundsCodeCalculation.getOobCalculation(
+        val oobCalculation = OutOfBandCodeCalculation.getOobCalculation(
             context = context,
             isInviter = isInviter,
             aliceSessionId = aliceSessionId,
@@ -259,9 +259,9 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
         )
 
         if (shouldUseEmojis) {
-            return OutOfBoundsCodeCalculation.getVerificationCodeAsEmoji(oobCalculation, context)
+            return OutOfBandCodeCalculation.getVerificationCodeAsEmoji(oobCalculation, context)
         } else {
-            return OutOfBoundsCodeCalculation.getVerificationCodeAsDecimals(oobCalculation, context)
+            return OutOfBandCodeCalculation.getVerificationCodeAsDecimals(oobCalculation, context)
         }
     }
 
