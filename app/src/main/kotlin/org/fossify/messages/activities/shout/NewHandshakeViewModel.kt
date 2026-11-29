@@ -31,7 +31,7 @@ import tools.shout.mobile.models.SessionId
 import tools.shout.mobile.ratchets.Ratchets
 import tools.shout.mobile.services.content.handlers.IncomingHandshakeMessagesUtils
 import tools.shout.mobile.services.content.handlers.HandshakeStep
-import tools.shout.mobile.services.session.SessionUtils
+import tools.shout.mobile.utils.session.SessionUtils
 import tools.shout.mobile.utils.content.handlers.OutgoingHandshakeUtils
 import kotlin.math.ceil
 

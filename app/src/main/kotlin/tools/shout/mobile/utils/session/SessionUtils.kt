@@ -1,12 +1,10 @@
-package tools.shout.mobile.services.session
+package tools.shout.mobile.utils.session
 
 import android.content.Context
 import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
-import java.util.concurrent.TimeUnit.SECONDS
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
-import androidx.work.WorkRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.fossify.messages.activities.shout.NewHandshakeActivity
@@ -31,9 +29,11 @@ import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.sessionUtils
 import org.fossify.messages.extensions.shoutsDb
+import tools.shout.mobile.Constants
 import tools.shout.mobile.handshake.SecureKeystore
 import tools.shout.mobile.services.content.handlers.HandshakeStep
 import tools.shout.mobile.utils.misc.Timestamp
+import java.util.concurrent.TimeUnit
 
 class SessionUtils(val context: Context) {
     val sessionsDb = context.sessionsDb
@@ -167,7 +167,7 @@ class SessionUtils(val context: Context) {
             putExtra(THREAD_TITLE, conversation.title)
             putExtra(EXTRA_IS_INVITING_PARTY, session.localUserIsInviter)
             putExtra(EXTRA_SESSION_ID, session.id)
-            putExtra(tools.shout.mobile.Constants.EXTRA_CHAT_PARTNER_NAME, conversation.title)
+            putExtra(Constants.EXTRA_CHAT_PARTNER_NAME, conversation.title)
         }
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK;
         context.startActivity(intent)
@@ -210,15 +210,19 @@ class SessionUtils(val context: Context) {
     }
 
     fun launchSessionDaemon() {
-        val periodicDaemonRequest: WorkRequest =
+        val periodicDaemonRequest =
             PeriodicWorkRequestBuilder<SessionDaemon>(
                 repeatInterval = 15,
-                repeatIntervalTimeUnit = java.util.concurrent.TimeUnit.MINUTES
+                repeatIntervalTimeUnit = TimeUnit.MINUTES
             )
         .build()
 
         WorkManager.getInstance(context)
-            .enqueue(periodicDaemonRequest)
+            .enqueueUniquePeriodicWork(
+                "SessionDaemonWork",
+                androidx.work.ExistingPeriodicWorkPolicy.KEEP,
+                periodicDaemonRequest
+            )
     }
 
     fun checkOnStaleSessions() {
@@ -234,9 +238,9 @@ class SessionUtils(val context: Context) {
         if (session.isInviter) {
             checkIfInviterSessionIsStuck(session)
         }
-        else {
-            checkIfInviteeSessionIsStuck(session)
-        }
+//        else {
+//            checkIfInviteeSessionIsStuck(session)
+//        }
     }
 
     private fun checkIfInviterSessionIsStuck(session: Session) {
@@ -248,14 +252,14 @@ class SessionUtils(val context: Context) {
         }
     }
 
-    private fun checkIfInviteeSessionIsStuck(session: Session) {
-        if (session.getSessionState() == Session.SessionState.INVITEE_WAITING_FOR_COMPLETION) {
-            val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-            coroutineScope.launch {
-                context.outgoingHandshakeUtils.performHandshakeStep(HandshakeStep.ACCEPTANCE, session)
-            }
-        }
-    }
+//    private fun checkIfInviteeSessionIsStuck(session: Session) {
+//        if (session.getSessionState() == Session.SessionState.INVITEE_WAITING_FOR_COMPLETION) {
+//            val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+//            coroutineScope.launch {
+//                context.outgoingHandshakeUtils.performHandshakeStep(HandshakeStep.ACCEPTANCE, session)
+//            }
+//        }
+//    }
 
     class SessionDaemon(val appContext: Context, workerParams: WorkerParameters): Worker(appContext, workerParams)  {
         override fun doWork(): Result {

@@ -93,7 +93,7 @@ import org.fossify.messages.models.Message
 import org.fossify.messages.models.SearchResult
 import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.dialogs.BottomSheetSmsDefault
-import tools.shout.mobile.services.session.SessionUtils
+import tools.shout.mobile.utils.session.SessionUtils
 import tools.shout.mobile.utils.events.EventUtils
 import tools.shout.mobile.utils.phone.StandardizedPhoneNumberUtils
 import org.greenrobot.eventbus.EventBus
