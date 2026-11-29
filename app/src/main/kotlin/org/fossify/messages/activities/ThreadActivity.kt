@@ -243,6 +243,21 @@ class ThreadActivity : SimpleActivity() {
             viewModel.updateThreadItems(newValue.toList())
         }
     private var bus: EventBus? = null
+    private val eventSubscriber = object {
+        @Suppress("unused")
+        @Subscribe(threadMode = ThreadMode.ASYNC)
+        fun handleEvent(event: Any) {
+            when(event) {
+                is Events.RefreshMessages -> refreshMessages()
+                is HandshakeEvent.InvalidateSession -> {
+                    val sessionId = event.sessionId
+                    if (sessionId == viewModel.getSessionId()) {
+                        handleInvalidationOfSession()
+                    }
+                }
+            }
+        }
+    }
     private var conversation: Conversation? = null
     private var participants = ArrayList<SimpleContact>()
     private var privateContacts = ArrayList<SimpleContact>()
@@ -346,7 +361,7 @@ class ThreadActivity : SimpleActivity() {
         isLaunchedFromShortcut = intent.getBooleanExtra(IS_LAUNCHED_FROM_SHORTCUT, false)
 
         bus = EventBus.getDefault()
-        bus?.register(this)
+        bus?.register(eventSubscriber)
 
         loadConversation()
         setupAttachmentPickerView()
@@ -417,7 +432,7 @@ class ThreadActivity : SimpleActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        bus?.unregister(this)
+        bus?.unregister(eventSubscriber)
     }
 
     private fun saveDraftMessage() {
@@ -2041,18 +2056,7 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-    @Subscribe(threadMode = ThreadMode.ASYNC)
-    fun handleEvent(event: Any) {
-        when(event) {
-            is Events.RefreshMessages -> refreshMessages()
-            is HandshakeEvent.InvalidateSession -> {
-                val sessionId = event.sessionId
-                if (sessionId == viewModel.getSessionId()) {
-                    handleInvalidationOfSession()
-                }
-            }
-        }
-    }
+
 
     fun refreshMessages() {
         if (isRecycleBin) {

@@ -31,6 +31,13 @@ import tools.shout.mobile.Constants.EXTRA_IS_SECURE
 
 class ArchivedConversationsActivity : SimpleActivity() {
     private var bus: EventBus? = null
+    private val eventSubscriber = object {
+        @Suppress("unused")
+        @Subscribe(threadMode = ThreadMode.MAIN)
+        fun refreshMessages(event: Events.RefreshMessages) {
+            loadArchivedConversations()
+        }
+    }
     private val binding by viewBinding(ActivityArchivedConversationsBinding::inflate)
     private val viewModel: MainActivityViewModel by viewModels()
 
@@ -64,7 +71,7 @@ class ArchivedConversationsActivity : SimpleActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        bus?.unregister(this)
+        bus?.unregister(eventSubscriber)
     }
 
     private fun setupOptionsMenu() {
@@ -110,7 +117,7 @@ class ArchivedConversationsActivity : SimpleActivity() {
 
         bus = EventBus.getDefault()
         try {
-            bus!!.register(this)
+            bus!!.register(eventSubscriber)
         } catch (ignored: Exception) {
         }
     }
@@ -189,10 +196,7 @@ class ArchivedConversationsActivity : SimpleActivity() {
         }
     }
 
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun refreshMessages(event: Events.RefreshMessages) {
-        loadArchivedConversations()
-    }
+
 
     private fun temporaryFixForEdges(binding: ViewBinding) {
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->

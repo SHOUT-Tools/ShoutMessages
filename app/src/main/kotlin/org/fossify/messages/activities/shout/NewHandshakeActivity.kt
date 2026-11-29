@@ -59,6 +59,22 @@ import kotlin.getValue
 
 class NewHandshakeActivity : SimpleActivity() {
 
+    private val eventSubscriber = object {
+        @Suppress("unused")
+        @Subscribe(threadMode = ThreadMode.ASYNC)
+        fun handleEvent(event: Any) {
+            when (event) {
+                is HandshakeEvent.InvalidateSession -> {
+                    viewModel.resetWithNewSessionId(event.sessionId)
+                }
+
+                else -> {
+                    return
+                }
+            }
+        }
+    }
+
     private val binding: ActivityHandshakeBinding by viewBinding(ActivityHandshakeBinding::inflate)
 
     val viewModel: NewHandshakeViewModel by viewModels()
@@ -131,12 +147,12 @@ class NewHandshakeActivity : SimpleActivity() {
 
     override fun onStart() {
         super.onStart()
-        EventBus.getDefault().register(this)
+        EventBus.getDefault().register(eventSubscriber)
     }
 
     override fun onStop() {
         super.onStop()
-        EventBus.getDefault().unregister(this)
+        EventBus.getDefault().unregister(eventSubscriber)
     }
 
     override fun onResume() {
@@ -382,18 +398,7 @@ class NewHandshakeActivity : SimpleActivity() {
         })
     }
 
-    @Subscribe(threadMode = ThreadMode.ASYNC)
-    fun handleEvent(event: Any) {
-        when (event) {
-            is HandshakeEvent.InvalidateSession -> {
-                viewModel.resetWithNewSessionId(event.sessionId)
-            }
 
-            else -> {
-                return
-            }
-        }
-    }
 
     private fun showVerificationCode(code: OOBVerificationCode) {
         when(code.type) {

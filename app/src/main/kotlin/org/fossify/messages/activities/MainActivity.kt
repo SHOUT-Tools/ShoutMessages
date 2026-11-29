@@ -113,6 +113,13 @@ class MainActivity : SimpleActivity() {
     private var storedFontSize = 0
     private var lastSearchedText = ""
     private var bus: EventBus? = null
+    private val eventSubscriber = object {
+        @Suppress("unused")
+        @Subscribe(threadMode = ThreadMode.MAIN)
+        fun handleEvent(event: Any) {
+            initMessenger()
+        }
+    }
     private lateinit var sessionUtils: SessionUtils
     private lateinit var standardizedPhoneNumberUtils: StandardizedPhoneNumberUtils
     private lateinit var eventUtils: EventUtils
@@ -213,7 +220,7 @@ class MainActivity : SimpleActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        bus?.unregister(this)
+        bus?.unregister(eventSubscriber)
     }
 
     override fun onBackPressed() {
@@ -293,7 +300,7 @@ class MainActivity : SimpleActivity() {
 
                             initMessenger()
                             bus = EventBus.getDefault()
-                            bus?.register(this)
+                            bus?.register(eventSubscriber)
                         }
                     } else {
                         finish()
@@ -758,10 +765,7 @@ class MainActivity : SimpleActivity() {
         )
     }
 
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun handleEvent(event: Any) {
-        initMessenger()
-    }
+
 
     private fun checkWhatsNewDialog() {
         arrayListOf<Release>().apply {

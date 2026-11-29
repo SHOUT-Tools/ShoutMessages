@@ -29,6 +29,13 @@ import org.greenrobot.eventbus.ThreadMode
 
 class RecycleBinConversationsActivity : SimpleActivity() {
     private var bus: EventBus? = null
+    private val eventSubscriber = object {
+        @Suppress("unused")
+        @Subscribe(threadMode = ThreadMode.MAIN)
+        fun refreshMessages(event: Events.RefreshMessages) {
+            loadRecycleBinConversations()
+        }
+    }
     private val binding by viewBinding(ActivityRecycleBinConversationsBinding::inflate)
 
     @SuppressLint("InlinedApi")
@@ -62,7 +69,7 @@ class RecycleBinConversationsActivity : SimpleActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        bus?.unregister(this)
+        bus?.unregister(eventSubscriber)
     }
 
     private fun setupOptionsMenu() {
@@ -102,7 +109,7 @@ class RecycleBinConversationsActivity : SimpleActivity() {
 
         bus = EventBus.getDefault()
         try {
-            bus!!.register(this)
+            bus!!.register(eventSubscriber)
         } catch (ignored: Exception) {
         }
     }
@@ -179,8 +186,5 @@ class RecycleBinConversationsActivity : SimpleActivity() {
         }
     }
 
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun refreshMessages(event: Events.RefreshMessages) {
-        loadRecycleBinConversations()
-    }
+
 }
