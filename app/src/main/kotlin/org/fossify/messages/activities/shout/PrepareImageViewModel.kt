@@ -53,7 +53,7 @@ class PrepareImageViewModel: ViewModel() {
     private var _initialQualityValue: Float? = null
 
     data class PrepareImageUiState(
-        var isEditing: Boolean = false,
+        var isEditing: Boolean = true,
         var isModified: Boolean = false,
         var baseImageUri: Uri? =  null,
         var modifiedImageUri: Uri? = null,

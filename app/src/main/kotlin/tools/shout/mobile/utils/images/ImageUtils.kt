@@ -13,6 +13,7 @@ import kotlin.math.roundToInt
 class ImageUtils(val context: Context) {
 
     private val contentResolver = context.contentResolver
+    private val qualityFactor = 0.25
 
     fun saveShoutPreparedImageLocally(filename: String, outputStream: OutputStream): Uri {
         val tempDir = File(context.filesDir, "images").apply {
@@ -44,7 +45,6 @@ class ImageUtils(val context: Context) {
         return bitmap
     }
 
-    val qualityFactor = 0.25
 
     fun getCompressedScaledBitmap(imageUri: Uri?, scaleFactor: Float, quality: Int): ImageProcessingResult {
         val bitmap = getScaledBitmap(imageUri, scaleFactor)
