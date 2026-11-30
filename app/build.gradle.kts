@@ -21,7 +21,6 @@ if (keystorePropertiesFile.exists()) {
 }
 
 
-
 //archivesName.set("messages-${project.property("VERSION_CODE")}")
 
 android {
