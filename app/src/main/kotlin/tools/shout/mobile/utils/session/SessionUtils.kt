@@ -26,6 +26,8 @@ import androidx.work.WorkerParameters
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import org.fossify.messages.extensions.conversationsDB
+import org.fossify.messages.extensions.deleteSecureConversation
 import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.sessionUtils
 import org.fossify.messages.extensions.shoutsDb
@@ -175,8 +177,12 @@ class SessionUtils(val context: Context) {
 
     suspend fun clearOldSession(oldSession: Session) {
         loggingUtils.secureLog("Clearing old session.")
-        sessionsDb.deleteSession(oldSession.id!!)
-        SecureKeystore.clear(context, oldSession.phoneNumber)
+        oldSession.id?.also {
+           context.conversationsDB.getConversationWithPhoneNumber(oldSession.phoneNumber)?.also {
+                context.deleteSecureConversation(it)
+            }
+        }
+
 
     }
 
@@ -189,7 +195,6 @@ class SessionUtils(val context: Context) {
         loggingUtils.secureLog("Clearing old session and beginning a new one.")
         clearOldSession(oldSession)
         invalidateEarlierSession(oldSession.id!!)
-
         establishWithContact(isInviter, oldSession.phoneNumber, oldSession.senderName)
     }
 

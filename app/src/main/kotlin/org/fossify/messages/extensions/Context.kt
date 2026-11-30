@@ -1057,30 +1057,8 @@ fun Context.deleteStandardConversation(threadId: ThreadId) {
         return
     }
     ensureBackgroundThread {
-        val conversation = conversationsDB.getConversationWithThreadId(threadId)
-        val phoneNumber = conversation?.phoneNumber
-        val shouts = shoutsDb.getAllShoutsForThread(threadId)
-        val attachmentIds = mutableListOf<Long>()
-        for (shout in shouts) {
-            shout.attachment?.attachments?.forEach { attachment ->
-                attachment.id?.takeIf { it > 0 }?.let {
-                    attachmentIds.add(it)
-                }
-            }
-        }
-
         conversationsDB.deleteThreadId(threadId)
         messagesDb.deleteThreadMessages(threadId)
-
-        if (!phoneNumber.isNullOrEmpty()) {
-            val standardPhone = phoneNumberUtils.standardizeIntoE164(phoneNumber)
-            outgoingShoutSendingJobsDb.deleteJobsForPhoneNumber(standardPhone)
-            outgoingShoutSendingJobsDb.deleteJobsForPhoneNumber(phoneNumber)
-        }
-
-        if (attachmentIds.isNotEmpty()) {
-            shoutAttachmentsDb.deleteAttachments(attachmentIds)
-        }
     }
 
     if (config.customNotifications.contains(threadId.toString())) {
