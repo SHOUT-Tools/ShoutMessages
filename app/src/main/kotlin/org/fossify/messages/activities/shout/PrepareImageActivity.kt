@@ -36,7 +36,7 @@ class PrepareImageActivity : SimpleActivity() {
     private val viewModel: PrepareImageViewModel by viewModels()
     private val binding by viewBinding(ActivityPrepareImageBinding::inflate)
 
-    private val sliderSizeProgressFlow = MutableStateFlow(0.5f)
+    private val sliderSizeProgressFlow = MutableStateFlow(1.0f)
     private val sliderQualityProgressFlow = MutableStateFlow(50f)
 
     val imageIsSmallEnoughToSend: Boolean

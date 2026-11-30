@@ -44,6 +44,8 @@ class ImageUtils(val context: Context) {
         return bitmap
     }
 
+    val qualityFactor = 0.25
+
     fun getCompressedScaledBitmap(imageUri: Uri?, scaleFactor: Float, quality: Int): ImageProcessingResult {
         val bitmap = getScaledBitmap(imageUri, scaleFactor)
         val outputStream = ByteArrayOutputStream()
@@ -55,7 +57,7 @@ class ImageUtils(val context: Context) {
             Bitmap.CompressFormat.WEBP
         }
 
-        bitmap.compress(format, quality, outputStream)
+        bitmap.compress(format, (quality.toFloat() * qualityFactor).toInt(), outputStream)
 
         val byteArray = outputStream.toByteArray()
         val previewBitmap = BitmapFactory.decodeByteArray(byteArray, 0, byteArray.size)

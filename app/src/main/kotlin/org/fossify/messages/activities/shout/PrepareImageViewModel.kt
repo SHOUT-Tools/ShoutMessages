@@ -34,7 +34,8 @@ class PrepareImageViewModel: ViewModel() {
     private val _uiState = MutableStateFlow(PrepareImageUiState())
     val uiState: StateFlow<PrepareImageUiState> = _uiState.asStateFlow()
 
-    val maxPixelWidthForSD = 800
+    val maxPixelWidthForSD = 600
+    val sdBitmapCompression = 75
 
     lateinit var imageUtils: ImageUtils
     lateinit var transportEncodingUtils: TransportEncodingUtils
@@ -54,9 +55,9 @@ class PrepareImageViewModel: ViewModel() {
     data class PrepareImageUiState(
         var isEditing: Boolean = false,
         var isModified: Boolean = false,
-        var originalImageUri: Uri? =  null,
+        var baseImageUri: Uri? =  null,
         var modifiedImageUri: Uri? = null,
-        var quality: Int = 50,
+        var quality: Int = 100,
         var scaleFactor: Float = 1.0f,
         var numMessages: Int? = null,
         var textColor: Int = 0,
@@ -75,30 +76,13 @@ class PrepareImageViewModel: ViewModel() {
         _initialSizeValue = initialSizeValue
 
         viewModelScope.launch(Dispatchers.IO) {
-            val downsampledUri = downsampleIfHD(originalImage, context)
-            if (downsampledUri != null) {
-                _uiState.update {
-                    it.copy(
-                        originalImageUri = downsampledUri
-                    )
-                }
-            }
-            else {
-                _uiState.update {
-                    it.copy(
-                        originalImageUri = originalImage
-                    )
-                }
+            val uriAssuringDownsample = downsampleIfHD(originalImage, context)
+            _uiState.update {
+                it.copy(
+                    baseImageUri = uriAssuringDownsample
+                )
             }
         }
-
-        _uiState.update {
-            it.copy(
-                originalImageUri = originalImage
-            )
-        }
-
-
     }
 
     private fun downsampleIfHD(uri: Uri, context: Context): Uri? {
@@ -125,7 +109,7 @@ class PrepareImageViewModel: ViewModel() {
                     @Suppress("DEPRECATION")
                     Bitmap.CompressFormat.WEBP
                 }
-                sdBitmap.compress(format, 100, stream)
+                sdBitmap.compress(format, sdBitmapCompression, stream)
             }
 
             sdBitmap.recycle()
@@ -133,7 +117,7 @@ class PrepareImageViewModel: ViewModel() {
             // Use Uri.fromFile for internal use, or FileProvider for external intents
             return Uri.fromFile(imageFile)
         }
-        return null
+        return uri
     }
 
 
@@ -160,9 +144,9 @@ class PrepareImageViewModel: ViewModel() {
     suspend fun updatePreview() {
         try {
             _uiState.value.also {
-                require (it.originalImageUri != null) { "Could not get original image URI "}
+                require (it.baseImageUri != null) { "Could not get original image URI "}
 
-                val updatedPreviewBytesAndBitmap = imageUtils.getCompressedScaledBitmap(imageUri=it.originalImageUri, scaleFactor=_uiState.value.scaleFactor, quality=_uiState.value.quality)
+                val updatedPreviewBytesAndBitmap = imageUtils.getCompressedScaledBitmap(imageUri=it.baseImageUri, scaleFactor=_uiState.value.scaleFactor, quality=_uiState.value.quality)
                 val newUri = imageUtils
                     .saveShoutPreparedImageLocally(getNewWebPFilename(), updatedPreviewBytesAndBitmap.outputStream)
 
