@@ -191,7 +191,7 @@ class SettingsActivity : SimpleActivity() {
             launchPurchaseThankYouIntent()
         }
     }
-    
+
     private fun setupCustomizeNotifications() = binding.apply {
         settingsCustomizeNotificationsHolder.setOnClickListener {
             launchCustomizeNotificationsIntent()
