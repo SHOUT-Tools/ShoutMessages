@@ -18,7 +18,6 @@ import org.fossify.commons.extensions.beGoneIf
 import org.fossify.commons.extensions.beVisible
 import org.fossify.commons.extensions.beVisibleIf
 import org.fossify.commons.extensions.getBlockedNumbers
-import org.fossify.commons.extensions.getCustomizeColorsString
 import org.fossify.commons.extensions.getFontSizeText
 import org.fossify.commons.extensions.getProperPrimaryColor
 import org.fossify.commons.extensions.isOrWasThankYouInstalled
@@ -49,7 +48,6 @@ import org.fossify.messages.helpers.FILE_SIZE_200_KB
 import org.fossify.messages.helpers.FILE_SIZE_2_MB
 import org.fossify.messages.helpers.FILE_SIZE_300_KB
 import org.fossify.messages.helpers.FILE_SIZE_600_KB
-import org.fossify.messages.helpers.FILE_SIZE_NONE
 import org.fossify.messages.helpers.LOCK_SCREEN_NOTHING
 import org.fossify.messages.helpers.LOCK_SCREEN_SENDER
 import org.fossify.messages.helpers.LOCK_SCREEN_SENDER_MESSAGE
@@ -135,6 +133,7 @@ class SettingsActivity : SimpleActivity() {
 
         // Begin: Shout
         setupShoutEmojiVerification()
+        setupShoutShowCiphertext()
         updateTextColors(binding.settingsNestedScrollview)
 
         // End: Shout
@@ -152,7 +151,8 @@ class SettingsActivity : SimpleActivity() {
             binding.settingsNotificationsLabel,
             binding.settingsRecycleBinLabel,
             binding.settingsSecurityLabel,
-            binding.settingsMigratingLabel
+            binding.settingsMigratingLabel,
+            binding.settingsSecureChatLabel
         ).forEach {
             it.setTextColor(getProperPrimaryColor())
         }
@@ -180,6 +180,14 @@ class SettingsActivity : SimpleActivity() {
         }
     }
 
+    private fun setupShoutShowCiphertext() {
+        binding.apply {
+            settingsShowCiphertext.setOnClickListener {
+                config.showCiphertext = settingsShowCiphertext.isChecked
+            }
+        }
+    }
+
     override fun onPause() {
         super.onPause()
         blockedNumbersAtPause = getBlockedNumbers().hashCode()
@@ -196,6 +204,9 @@ class SettingsActivity : SimpleActivity() {
         settingsCustomizeNotificationsHolder.setOnClickListener {
             launchCustomizeNotificationsIntent()
         }
+    }
+    private fun setupHideCiphertext() = binding.apply {
+
     }
 
     private fun setupUseEnglish() = binding.apply {
