@@ -20,6 +20,9 @@ interface ShoutAttachmentsDao {
     @Query("DELETE FROM secure_attachments WHERE id = :id")
     fun deleteAttachment(id: Long)
 
+    @Query("DELETE FROM secure_attachments WHERE id IN (:ids)")
+    fun deleteAttachments(ids: List<Long>)
+
     @Query("DELETE FROM secure_attachments WHERE id = :id")
     fun deleteAll(id: Long)
 }

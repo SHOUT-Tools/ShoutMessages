@@ -34,4 +34,7 @@ interface ShoutSendingJobsDao {
     @Query("SELECT * FROM shout_sending_jobs WHERE phone_number = :phoneNumber ORDER BY created ASC")
     fun watchOutgoingJobs(phoneNumber: String): Flow<List<ShoutSendingJob>>
 
+    @Query("DELETE FROM shout_sending_jobs WHERE phone_number = :phoneNumber")
+    fun deleteJobsForPhoneNumber(phoneNumber: String)
+
 }

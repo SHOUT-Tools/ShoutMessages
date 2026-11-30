@@ -1057,8 +1057,30 @@ fun Context.deleteStandardConversation(threadId: ThreadId) {
         return
     }
     ensureBackgroundThread {
+        val conversation = conversationsDB.getConversationWithThreadId(threadId)
+        val phoneNumber = conversation?.phoneNumber
+        val shouts = shoutsDb.getAllShoutsForThread(threadId)
+        val attachmentIds = mutableListOf<Long>()
+        for (shout in shouts) {
+            shout.attachment?.attachments?.forEach { attachment ->
+                attachment.id?.takeIf { it > 0 }?.let {
+                    attachmentIds.add(it)
+                }
+            }
+        }
+
         conversationsDB.deleteThreadId(threadId)
         messagesDb.deleteThreadMessages(threadId)
+
+        if (!phoneNumber.isNullOrEmpty()) {
+            val standardPhone = phoneNumberUtils.standardizeIntoE164(phoneNumber)
+            outgoingShoutSendingJobsDb.deleteJobsForPhoneNumber(standardPhone)
+            outgoingShoutSendingJobsDb.deleteJobsForPhoneNumber(phoneNumber)
+        }
+
+        if (attachmentIds.isNotEmpty()) {
+            shoutAttachmentsDb.deleteAttachments(attachmentIds)
+        }
     }
 
     if (config.customNotifications.contains(threadId.toString())) {
@@ -1073,9 +1095,22 @@ fun Context.deleteStandardConversation(threadId: ThreadId) {
 
 suspend fun Context.deleteSecureConversation(conversation: Conversation) {
     val dbContext = this
+    val threadId = conversation.threadId
+    val phoneNumber = conversation.phoneNumber
+
+    val shouts = shoutsDb.getAllShoutsForThread(threadId)
+    val attachmentIds = mutableListOf<Long>()
+    for (shout in shouts) {
+        shout.attachment?.attachments?.forEach { attachment ->
+            attachment.id?.takeIf { it > 0 }?.let {
+                attachmentIds.add(it)
+            }
+        }
+    }
+
     conversation.phoneNumber.also {
         val safePhoneNumber = phoneNumberUtils.standardizeIntoE164(it)
-        val adjustedThreadId = -(abs(conversation.threadId))
+        val adjustedThreadId = -(abs(threadId))
 
         sessionsDb.getSessionWithPhoneNumber(safePhoneNumber)?.also { session ->
             sessionsDb.deleteSessionWithPhoneNumber(safePhoneNumber)
@@ -1084,6 +1119,17 @@ suspend fun Context.deleteSecureConversation(conversation: Conversation) {
             draftsDB.delete(adjustedThreadId)
             SecureKeystore.clear(dbContext, safePhoneNumber)
         }
+    }
+    shoutsDb.deleteThreadMessages(threadId)
+
+    if (!phoneNumber.isNullOrEmpty()) {
+        val standardPhone = phoneNumberUtils.standardizeIntoE164(phoneNumber)
+        outgoingShoutSendingJobsDb.deleteJobsForPhoneNumber(standardPhone)
+        outgoingShoutSendingJobsDb.deleteJobsForPhoneNumber(phoneNumber)
+    }
+
+    if (attachmentIds.isNotEmpty()) {
+        shoutAttachmentsDb.deleteAttachments(attachmentIds)
     }
 }
 
