@@ -179,14 +179,12 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
     }
 
     private suspend fun handleIncomingCompletion(completion: HandshakeCompletion, session: Session) {
-        var copyOfPrivateKey: Curve25519PrivateKey? = null
         var secretKey: ByteArray? = null
 
         try {
             require(session.id != null) { "Session ID was null" }
 
             loggingUtils.secureLog("Incoming completion: $completion")
-            copyOfPrivateKey = Curve25519PrivateKey(securePrefs.getLongtermLocalPrivateKey(session.id).bytes.copyOf())
 
             require(completion.encryptedKey != null) { "Couldn't find an encrypted remote ephemeral key in the completion that came in."}
 
@@ -202,7 +200,6 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
         } catch (e: Exception) {
             throw e
         } finally {
-            copyOfPrivateKey?.bytes?.fill(0)
             secretKey?.fill(0)
             // TODO: Clear secret handshake key
         }
