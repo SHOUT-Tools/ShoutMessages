@@ -8,6 +8,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.fossify.commons.extensions.getSharedPrefs
 import org.fossify.messages.extensions.chatMessageUtils
 import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.loggingUtils
@@ -44,6 +45,10 @@ val SIMULATE_DROPPED_SEGMENTS = false
 
 class OutgoingShoutUtils(val context: Context) {
 
+    private val shouldPreserveCiphertext: Boolean
+        get() {
+            return context.getSharedPrefs().getBoolean("should_show_ciphertext", false)
+    }
 
     companion object {
         var jobSendingSegments: Job? = null
@@ -193,12 +198,6 @@ class OutgoingShoutUtils(val context: Context) {
                 var numPartsSent = 0
 
                 jobSendingSegments = scope.launch(Dispatchers.IO) {
-
-//                    // TODO: Move to a viewModel poll and instead just update DB state from here
-//                    viewModel.outgoingProgressBarState.value = ThreadActivityViewModel.OutgoingBarState(
-//                        sequence.id,
-//                        0, sequence.total,
-//                    )
 
                     val newSendingJob = ShoutSendingJob(
                         id = 0,

@@ -61,7 +61,7 @@ class TransportDecodingUtils(private val context: Context) {
             }
             handleNewSegment(newSegment, transportMeta, message)
         } catch (e: Exception) {
-            val errText = e.message ?: "Something went wrong in decoding this message."
+            throw e
         }
     }
 
