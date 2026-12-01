@@ -117,13 +117,11 @@ eventbus = { module = "org.greenrobot:eventbus", version.ref = "eventbus" }
 #Helpers
 ez-vcard = { module = "com.googlecode.ez-vcard:ez-vcard", version.ref = "ez-vcard" }
 junit = { module = "junit:junit", version.ref = "junitVersion" }
-#ratchetandroid = { module = "com.github.OperatorFoundation:RatchetAndroid", version.ref = "ratchetandroid" }
 
 ratchetandroid = { module = "com.github.johngoren:ratchetandroid", version.ref = "ratchetandroid" }
 shortcut-badger = { module = "me.leolin:ShortcutBadger", version.ref = "shortcut-badger" }
 #Kotlin
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
-androidx-monitor = { group = "androidx.test", name = "monitor", version.ref = "monitor" }
 
 googlecode-libphonenumber = { module = "com.googlecode.libphonenumber:libphonenumber", version.ref = "lib-phonenumber" }
 sqlcipher-android = { module = "net.zetetic:sqlcipher-android", version.ref = "sqlcipherAndroid" }
@@ -131,16 +129,12 @@ androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 androidx-activity = { group = "androidx.activity", name = "activity", version.ref = "activity" }
 androidx-splash = { module = "androidx.core:core-splashscreen", version.ref = "splash" }
-#hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt-version" }
-#hilt-compiler = { group = "com.google.dagger", name = "hilt-android-compiler", version.ref = "hilt-version" }
 
 #Firebase
 
 
 
 #EncryptedSharedPreferences
-#encryptedPrefs = { module = "dev.spght:encryptedprefs-core", version.ref = "encrypted-prefs"}
-#encryptedPrefs-ktx = { module = "dev.spght:encryptedprefs-ktx", version.ref = "encrypted-prefs" }
 work-runtime = { module = "androidx.work:work-runtime", version.ref = "work" }
 work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
 

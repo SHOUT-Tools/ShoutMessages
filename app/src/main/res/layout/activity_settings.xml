@@ -412,7 +412,7 @@
 
             <RelativeLayout
                 android:id="@+id/settings_secure_holder"
-                style="@style/SettingsHolderSwitchStyle "
+                style="@style/SettingsHolderSwitchStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 

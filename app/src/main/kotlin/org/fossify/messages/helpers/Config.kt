@@ -153,9 +153,9 @@ class Config(context: Context) : BaseConfig(context) {
             .putBoolean(USE_EMOJI_VERIFICATION, shouldUseEmojiVerification).apply()
 
     var showCiphertext: Boolean
-        get() = prefs.getBoolean(SHOW_CIPHERTEXT, true)
+        get() = prefs.getBoolean(SHOULD_SHOW_CIPHERTEXT, true)
         set(shouldShowCiphertext) = prefs.edit()
-            .putBoolean(SHOW_CIPHERTEXT, shouldShowCiphertext).apply()
+            .putBoolean(SHOULD_SHOW_CIPHERTEXT, shouldShowCiphertext).apply()
 
     var showThumbnails: Boolean
         get() = prefs.getBoolean(SHOW_THUMBNAILS, true)

@@ -180,6 +180,7 @@ class SmsReceiver : BroadcastReceiver() {
         coroutineScope.launch {
             transportDecodingUtils.handleShoutSMS(message, phoneNumber)
         }
+
     }
 
     private fun handleShoutHandshake(message: Message, phoneNumber: String, senderName: String) {

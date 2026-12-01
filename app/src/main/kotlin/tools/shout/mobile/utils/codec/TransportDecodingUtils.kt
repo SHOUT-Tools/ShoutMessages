@@ -3,18 +3,17 @@ package tools.shout.mobile.utils.codec
 import android.content.Context
 import android.util.Base64
 import android.util.Base64.NO_WRAP
+import org.fossify.commons.extensions.getSharedPrefs
 import org.fossify.messages.extensions.decryptedMessageUtils
 import org.fossify.messages.extensions.deleteMessage
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
-import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.missingSegmentsUtils
 import org.fossify.messages.extensions.buffersDb
 import org.fossify.messages.extensions.reassemblyUtils
 import org.fossify.messages.extensions.resendUtils
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import org.fossify.messages.extensions.sessionsDb
-import org.fossify.messages.extensions.shoutsDb
 import org.fossify.messages.models.Message
 import tools.shout.mobile.models.ShoutOngoingStatus
 import tools.shout.mobile.models.ShoutTransportMeta
@@ -38,9 +37,12 @@ class TransportDecodingUtils(private val context: Context) {
     private val reassemblyUtils = context.reassemblyUtils
     private val encryptionUtils = context.encryptionUtils
     private val decryptedMessageUtils = context.decryptedMessageUtils
-    private val loggingUtils = context.loggingUtils
-    private val shoutUtils = context.shoutsDb
     private val missingSegmentsUtils = context.missingSegmentsUtils
+
+    private val shouldPreserveCiphertext: Boolean
+        get() {
+            return context.getSharedPrefs().getBoolean("should_show_ciphertext", false)
+        }
 
     suspend fun handleShoutSMS(message: Message, phoneNumber: String) {
         try {
@@ -52,7 +54,10 @@ class TransportDecodingUtils(private val context: Context) {
 
             val newSegment = createMessageSegment(transportMeta, payloadBytesBase64, phoneNumber)
             if (newSegment.isLargeData) {
-//                insertPlaceholderShoutForProgress(newSegment) // TODO: Future structural improvement unifies thread types with Shout type
+//                insertPlaceholderShoutForProgress(newSegment) // TODO: Future architectural improvement unifies thread types with Shout type
+            }
+            if (!shouldPreserveCiphertext) {
+                context.deleteMessage(message.id, false)
             }
             handleNewSegment(newSegment, transportMeta, message)
         } catch (e: Exception) {
@@ -123,7 +128,7 @@ class TransportDecodingUtils(private val context: Context) {
 
             val decryptedBytes = decryptReassembledString(completePayloadString, phoneNumber, meta.monotonicMessageNumber)
             decryptedMessageUtils.handleFreshlyDecryptedMessage(decryptedBytes, phoneNumber)
-            deleteAllMessageDataBecauseAssemblyIsComplete(meta.messageId, phoneNumber, bufferId)
+            deleteMessageDataAfterAssemblyIsComplete(meta.messageId, phoneNumber, bufferId)
 
         }
         catch(e: Exception) {
@@ -150,7 +155,7 @@ class TransportDecodingUtils(private val context: Context) {
         }
     }
 
-    private suspend fun deleteAllMessageDataBecauseAssemblyIsComplete(parentId: MessageId, phoneNumber: String, bufferId: BufferId?) {
+    private suspend fun deleteMessageDataAfterAssemblyIsComplete(parentId: MessageId, phoneNumber: String, bufferId: BufferId?) {
         bufferId?.also {
             buffersDb.deleteSecureMessageBuffer(bufferId)
         }
