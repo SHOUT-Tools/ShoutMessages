@@ -423,21 +423,24 @@ class NewConversationActivity : SimpleActivity() {
     private fun launchSecureChat(phoneNumber: String, name: String) {
         val safePhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
 
-        lifecycleScope.launch(Dispatchers.IO) {
-            unclearConversation(phoneNumber)
-            val preexistingSession = sessionsDb.getSessionWithPhoneNumber(safePhoneNumber)
+        lifecycleScope.launch {
+            val (preexistingSession, newSessionId) = withContext(Dispatchers.IO) {
+                unclearConversation(phoneNumber)
+                val session = sessionsDb.getSessionWithPhoneNumber(safePhoneNumber)
+                if (session == null) {
+                    val sessionId = sessionUtils.establishWithContact(true, safePhoneNumber, name)
+                    Pair(null, sessionId)
+                } else {
+                    Pair(session, null)
+                }
+            }
 
             if (preexistingSession != null) {
                 returnToPreexistingSession(preexistingSession)
+            } else if (newSessionId != null) {
+                launchNewShoutSessionActivity(newSessionId, safePhoneNumber, name)
             } else {
-                val newSessionId = sessionUtils.establishWithContact(true, safePhoneNumber, name)
-                if (newSessionId != null) {
-                    launchNewShoutSessionActivity(newSessionId, safePhoneNumber, name)
-                } else {
-                    runOnUiThread {
-                        toast("Could not establish secure session")
-                    }
-                }
+                toast("Could not establish secure session")
             }
         }
     }
@@ -463,9 +466,7 @@ class NewConversationActivity : SimpleActivity() {
         if (!oldSession.isVerified) {
             launchNewShoutSessionActivity(oldSession.id!!, oldSession.phoneNumber)
         } else {
-            runOnUiThread {
-                launchChatActivity(oldSession.phoneNumber, "", oldSession)
-            }
+            launchChatActivity(oldSession.phoneNumber, "", oldSession)
         }
     }
 

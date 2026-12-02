@@ -95,27 +95,27 @@ class SecureImageActivity : SimpleActivity() {
 
     private fun shareImage() {
         val currentAttachment = attachment ?: return
-        lifecycleScope.launch(Dispatchers.IO) {
+        lifecycleScope.launch {
             try {
-                val cachePath = File(cacheDir, "attachments")
-                cachePath.mkdirs()
-                val file = File(cachePath, currentAttachment.filename)
-                val fileOutputStream = FileOutputStream(file)
-                fileOutputStream.write(currentAttachment.bytes)
-                fileOutputStream.close()
+                val intent = withContext(Dispatchers.IO) {
+                    val cachePath = File(cacheDir, "attachments")
+                    cachePath.mkdirs()
+                    val file = File(cachePath, currentAttachment.filename)
+                    val fileOutputStream = FileOutputStream(file)
+                    fileOutputStream.write(currentAttachment.bytes)
+                    fileOutputStream.close()
 
-                val uri = FileProvider.getUriForFile(this@SecureImageActivity, "${BuildConfig.APPLICATION_ID}.provider", file)
-                val intent = Intent(Intent.ACTION_SEND).apply {
-                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    setDataAndType(uri, currentAttachment.mimetype)
-                    putExtra(Intent.EXTRA_STREAM, uri)
-                    type = currentAttachment.mimetype
+                    val uri = FileProvider.getUriForFile(this@SecureImageActivity, "${BuildConfig.APPLICATION_ID}.provider", file)
+                    Intent(Intent.ACTION_SEND).apply {
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        setDataAndType(uri, currentAttachment.mimetype)
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        type = currentAttachment.mimetype
+                    }
                 }
                 startActivity(Intent.createChooser(intent, "Share Image"))
             } catch (e: Exception) {
-                withContext(Dispatchers.Main) {
-                    showErrorToast(e)
-                }
+                showErrorToast(e)
             }
         }
     }

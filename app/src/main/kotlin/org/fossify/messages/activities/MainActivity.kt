@@ -527,7 +527,7 @@ class MainActivity : SimpleActivity() {
     private fun handleConversationClick(any: Any) {
         val conversation = any as Conversation
 
-        lifecycleScope.launch(Dispatchers.IO) {
+        lifecycleScope.launch {
             if (conversation.isSecureInstance) {
                 handleSecureConversationClick(conversation)
             } else {
@@ -536,9 +536,10 @@ class MainActivity : SimpleActivity() {
         }
     }
 
-    private fun handleSecureConversationClick(conversation: Conversation) {
-        val session =
-            viewModel.getSessionForPhoneNumber(conversation.phoneNumber) ?: throw Error("Could not find shout session for conversation on main screen")
+    private suspend fun handleSecureConversationClick(conversation: Conversation) {
+        val session = withContext(Dispatchers.IO) {
+            viewModel.getSessionForPhoneNumber(conversation.phoneNumber)
+        } ?: throw Error("Could not find shout session for conversation on main screen")
         if (session.isStillInHandshake) {
             sessionUtils.startOrResumeHandshakeActivity(conversation, session)
         } else {

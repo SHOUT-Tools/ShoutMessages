@@ -2481,14 +2481,20 @@ class ThreadActivity : SimpleActivity() {
     private fun launchSecureChat() {
         val safePhoneNumber = getSafePhoneNumberFromIntent() ?: throw Exception("Could not get phone number for starting a secure chat")
 
-        lifecycleScope.launch(Dispatchers.IO) {
-            val preexistingSession = sessionsDb.getSessionWithPhoneNumber(safePhoneNumber)
+        lifecycleScope.launch {
+            val (preexistingSession, newSessionId) = withContext(Dispatchers.IO) {
+                val session = sessionsDb.getSessionWithPhoneNumber(safePhoneNumber)
+                if (session == null) {
+                    val sessionId = sessionUtils.establishWithContact(true, safePhoneNumber, mainPartnerName) ?: throw Error("Could not create new session ID for invitation")
+                    Pair(null, sessionId)
+                } else {
+                    Pair(session, null)
+                }
+            }
 
             if (preexistingSession != null) {
                 returnToPreexistingSession(preexistingSession)
-            }
-            else {
-                val newSessionId = sessionUtils.establishWithContact(true, safePhoneNumber, mainPartnerName) ?: throw Error("Could not create new session ID for invitation")
+            } else if (newSessionId != null) {
                 val title = viewModel.name
                 launchNewShoutSessionActivity(newSessionId, safePhoneNumber, title)
             }

@@ -26,6 +26,10 @@ class SplashActivity : AppCompatActivity() {
             finish()
         }, 300)
 
+//        disableCrashlyticsUnlessDebugBuild()
+    }
+
+    private fun disableCrashlyticsUnlessDebugBuild() {
         FirebaseCrashlytics.getInstance().isCrashlyticsCollectionEnabled = isDebugBuild
     }
 }
