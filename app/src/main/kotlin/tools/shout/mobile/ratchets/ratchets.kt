@@ -172,8 +172,7 @@ class RatchetsApi(
     fun getCurrentRatchetState(): RatchetState? {
         var encodedRatchetState: EncodedRatchetState? = null
         val stateEntityBytes = MessagesDatabase.getInstance(context).RatchetsStatesDao().fetch(address)?.encodedState ?: return null
-        val stateByteText = stateEntityBytes.toString(Charsets.UTF_8)
-        loggingUtils.secureLog("Fetching the ratchet state from the DB we find it serialized as $stateByteText")
+        loggingUtils.secureLog("Fetching the ratchet state from the DB")
 
         try {
             encodedRatchetState = Json.decodeFromStream<EncodedRatchetState>(stateEntityBytes.inputStream())
