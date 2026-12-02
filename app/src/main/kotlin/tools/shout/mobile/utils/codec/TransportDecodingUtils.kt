@@ -88,7 +88,7 @@ class TransportDecodingUtils(private val context: Context) {
 
         val completionState = checkDBForCompleteSetOfSegments(newSegment.messageId, newSegment.phoneNumber)
 
-        val session = sessionsDb.getSessionWithPhoneNumber(newSegment.phoneNumber)
+        val session = sessionsDb.getSessionWithPhoneNumber(newSegment.phoneNumber) ?: throw SecurityException("A segment came in from ${newSegment.phoneNumber} but we have established no encrypted session with them")
 
         when (completionState) {
             ShoutMessageCompletionStatus.CompleteStatus -> {
@@ -129,7 +129,7 @@ class TransportDecodingUtils(private val context: Context) {
     private suspend fun decodeCompletedMessageUsingTransportMeta(meta: ShoutTransportMeta, phoneNumber: String, sessionId: SessionId?, bufferId: BufferId?) {
         try {
             val session = sessionsDb.getSessionWithPhoneNumber(phoneNumber)
-            if (session == null || session.id == null) {
+            if (session?.id == null) {
                 loggingUtils.secureLog("Cannot decode completed message: session not found for $phoneNumber")
                 deleteAllMessageDataBecauseAssemblyIsComplete(meta.messageId, phoneNumber, bufferId)
                 return

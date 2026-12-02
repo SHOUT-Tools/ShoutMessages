@@ -202,7 +202,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
         }
     }
 
-    private suspend fun handleIncomingCompletion(completion: HandshakeCompletion, session: Session) {
+    private fun handleIncomingCompletion(completion: HandshakeCompletion, session: Session) {
         var secretKey: ByteArray? = null
 
         try {

@@ -47,76 +47,16 @@ class SessionUtils(val context: Context) {
 
     // Begin: All events that modify the Session in DB.
 
-    // Main function for handling changes to Session
-    suspend fun updateDbForHandshakeThatCameIn(step: HandshakeStep, session: Session) {
-        loggingUtils.secureLog("Handshake step received: $step")
-        when(step) {
-            HandshakeStep.INVITE -> {
-                loggingUtils.secureLog("InvitationCameIn for session id: ${session.id}")
-                markInvitationCameIn(session.id!!)
-            }
-            HandshakeStep.ACCEPTANCE -> {
-                if (session.getSessionState() != Session.SessionState.INVITER_WAITING_FOR_ACCEPTANCE) {
-                    loggingUtils.secureLog("Rejecting/ignoring ACCEPTANCE update because session state is ${session.getSessionState()}")
-                    return
-                }
-                loggingUtils.secureLog("PublicKeyCameIn for session id: ${session.id}")
-                markAcceptanceCameIn(session.id!!)
-            }
-            HandshakeStep.COMPLETION -> {
-                if (session.getSessionState() != Session.SessionState.INVITEE_WAITING_FOR_COMPLETION) {
-                    loggingUtils.secureLog("Rejecting/ignoring COMPLETION update because session state is ${session.getSessionState()}")
-                    return
-                }
-                loggingUtils.secureLog("Completion came in for session id: ${session.id}")
-                markCompletionCameIn(session.id!!)
-            }
-        }
-    }
-
     fun updateSessionAsVerified(sessionId: SessionId) {
         val latest = sessionsDb.getSession(sessionId) ?: throw Error("Could not retrieve session to verify")
         latest.isVerified = true
         sessionsDb.update(latest)
     }
 
-    suspend fun updateSessionAsFailedVerification(sessionId: SessionId) {
+    fun updateSessionAsFailedVerification(sessionId: SessionId) {
         val latest = sessionsDb.getSession(sessionId) ?: throw Error("Could not retrieve session to verify")
         latest.hasFailedVerification = true
         sessionsDb.update(latest)
-    }
-
-    private fun markAcceptanceCameIn(sessionId: SessionId) {
-        sessionsDb.getSession(sessionId)?.also {
-            if (!it.remoteUserHasAccepted) {
-                it.remoteUserHasAccepted = true
-                sessionsDb.update(it)
-            }
-        }
-    }
-
-    private fun markCompletionCameIn(sessionId: SessionId) {
-        sessionsDb.getSession(sessionId)?.also {
-            if (!it.remoteUserHasSentCompletion) {
-                it.remoteUserHasSentCompletion = true
-                sessionsDb.update(it)
-            }
-        }
-    }
-
-    private suspend fun markInvitationSent(sessionId: SessionId) {
-        sessionsDb.getSession(sessionId)?.also {
-            if (!it.localUserHasJoinedHandshake) {
-                it.localUserHasJoinedHandshake = true
-                sessionsDb.update(it)
-            }
-        }
-    }
-
-    private suspend fun markInvitationCameIn(sessionId: SessionId) {
-        sessionsDb.getSession(sessionId)?.also {
-            sessionsDb.update(it)       // No-op
-        }
     }
 
     suspend fun establishWithContact(isInviter: Boolean, phoneNumber: String, senderName: String?): SessionId? {
@@ -264,15 +204,6 @@ class SessionUtils(val context: Context) {
             }
         }
     }
-
-//    private fun checkIfInviteeSessionIsStuck(session: Session) {
-//        if (session.getSessionState() == Session.SessionState.INVITEE_WAITING_FOR_COMPLETION) {
-//            val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-//            coroutineScope.launch {
-//                context.outgoingHandshakeUtils.performHandshakeStep(HandshakeStep.ACCEPTANCE, session)
-//            }
-//        }
-//    }
 
     class SessionDaemon(val appContext: Context, workerParams: WorkerParameters): Worker(appContext, workerParams)  {
         override fun doWork(): Result {
