@@ -159,7 +159,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
         }
     }
 
-    private suspend fun handleIncomingAcceptance(acceptance: HandshakeAcceptance, session: Session) {
+    private fun handleIncomingAcceptance(acceptance: HandshakeAcceptance, session: Session) {
         var copyOfPrivateKey: Curve25519PrivateKey? = null
         var secret: ByteArray? = null
         var secretKey: ByteArray? = null
@@ -167,6 +167,12 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
         try {
             require(session.id != null) { "Session ID was null" }
             loggingUtils.secureLog("Incoming acceptance: $acceptance")
+
+            if (session.getSessionState() != Session.SessionState.INVITER_WAITING_FOR_ACCEPTANCE) {
+                loggingUtils.secureLog("Rejecting/ignoring ACCEPTANCE update because session state is ${session.getSessionState()}")
+                return
+            }
+
             copyOfPrivateKey = Curve25519PrivateKey(securePrefs.getLongtermLocalPrivateKey(session.id).bytes.copyOf())
 
             secret = keyAgreementUtils.reachSecretAgreement(copyOfPrivateKey, acceptance.publicKey, session.phoneNumber)
@@ -193,8 +199,6 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
             copyOfPrivateKey?.bytes?.fill(0)
             secret?.fill(0)
             secretKey?.fill(0)
-            // TODO: Clear secret handshake key
-            // TODO: And how long do we need to hang on to the longterm keys before clearing?
         }
     }
 
@@ -205,6 +209,11 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
             require(session.id != null) { "Session ID was null" }
 
             loggingUtils.secureLog("Incoming completion: $completion")
+
+            if (session.getSessionState() != Session.SessionState.INVITEE_WAITING_FOR_COMPLETION) {
+                loggingUtils.secureLog("Rejecting/ignoring ACCEPTANCE update because session state is ${session.getSessionState()}")
+                return
+            }
 
             require(completion.encryptedKey != null) { "Couldn't find an encrypted remote ephemeral key in the completion that came in."}
 
