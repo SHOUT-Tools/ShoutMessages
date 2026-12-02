@@ -10,6 +10,7 @@ import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.missingSegmentsUtils
 import org.fossify.messages.extensions.buffersDb
+import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.reassemblyUtils
 import org.fossify.messages.extensions.resendUtils
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
@@ -37,6 +38,7 @@ class TransportDecodingUtils(private val context: Context) {
     private val buffersDb = context.buffersDb
     private val reassemblyUtils = context.reassemblyUtils
     private val encryptionUtils = context.encryptionUtils
+    private val phoneNumberUtils = context.phoneNumberUtils
     private val decryptedMessageUtils = context.decryptedMessageUtils
     private val loggingUtils = context.loggingUtils
     private val shoutUtils = context.shoutsDb
@@ -44,7 +46,8 @@ class TransportDecodingUtils(private val context: Context) {
 
     suspend fun handleShoutSMS(message: Message, phoneNumber: String) {
         try {
-            val session = sessionsDb.getSessionWithPhoneNumber(phoneNumber)
+            val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
+            val session = sessionsDb.getSessionWithPhoneNumber(standardizedPhoneNumber)
             if (session == null) {
                 loggingUtils.secureLog("Ignoring incoming shout SMS: no session exists for $phoneNumber")
                 return
