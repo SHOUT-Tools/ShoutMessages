@@ -24,7 +24,7 @@ class KeyAgreementUtils(val context: Context) {
         securePrefs.putEphemeralKeypair(MADH.generateKeypair(), sessionId)
     }
 
-    fun reachSecretAgreement(privateKey: Curve25519PrivateKey, publicKey: Curve25519PublicKey): ByteArray
+    fun reachSecretAgreement(privateKey: Curve25519PrivateKey, publicKey: Curve25519PublicKey, address: String): ByteArray
     {
         // BouncyCastle X25519 key agreement
         val privateKeyBytes = privateKey.bytes
@@ -44,7 +44,7 @@ class KeyAgreementUtils(val context: Context) {
             0
         )
         if (!successfulKeyAgreement) {
-            clearAll(context)
+            clear(context, address)
             throw SecurityException("Bad RFC7748 key agreement. Redo handshake.")
         }
         return sharedSecret
@@ -70,7 +70,7 @@ class KeyAgreementUtils(val context: Context) {
         MessagesDatabase.getInstance(context).ShoutKeystoreDAO().delete(address)
     }
 
-    fun clearAll(context: Context) {
+    fun clearAllKeysInDb(context: Context) {
         MessagesDatabase.getInstance(context).ShoutKeystoreDAO().clear()
     }
 }

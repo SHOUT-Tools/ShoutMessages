@@ -134,7 +134,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
             require(sessionId != null) { "We tried to create a shout session with $phoneNumber but no session came back" }
 
             copyOfPrivateKey = securePrefs.getLongtermLocalPrivateKey(sessionId).bytes.copyOf()
-            secret = keyAgreementUtils.reachSecretAgreement(Curve25519PrivateKey(copyOfPrivateKey), invitation.publicKey)
+            secret = keyAgreementUtils.reachSecretAgreement(Curve25519PrivateKey(copyOfPrivateKey), invitation.publicKey, phoneNumber)
             securePrefs.putSecret(secret, sessionId)
             // We keep the secret available for later OOB step.
 
@@ -169,7 +169,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
             loggingUtils.secureLog("Incoming acceptance: $acceptance")
             copyOfPrivateKey = Curve25519PrivateKey(securePrefs.getLongtermLocalPrivateKey(session.id).bytes.copyOf())
 
-            secret = keyAgreementUtils.reachSecretAgreement(copyOfPrivateKey, acceptance.publicKey)
+            secret = keyAgreementUtils.reachSecretAgreement(copyOfPrivateKey, acceptance.publicKey, session.phoneNumber)
             securePrefs.putSecret(secret, session.id)
 
             secretKey = keyDerivationUtils.deriveFromSecret(secret)
