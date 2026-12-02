@@ -1,6 +1,7 @@
 package tools.shout.mobile.utils.codec
 
 import android.content.Context
+import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkRequest
@@ -95,14 +96,14 @@ class ReassemblyUtils(val context: Context) {
     // Cleanup
 
     fun launchCleanupDaemon() {
-        val periodicDaemonRequest: WorkRequest = PeriodicWorkRequestBuilder<CleanupDaemon>(
+        val request = PeriodicWorkRequestBuilder<CleanupDaemon>(
                 repeatInterval = 5,
                 repeatIntervalTimeUnit = TimeUnit.MINUTES
             )
             .build()
 
         WorkManager.getInstance(context)
-            .enqueue(periodicDaemonRequest)
+            .enqueueUniquePeriodicWork("cleanupDaemon", ExistingPeriodicWorkPolicy.REPLACE, request)
     }
 
     class CleanupDaemon(val appContext: Context, workerParams: WorkerParameters): Worker(appContext, workerParams)  {
