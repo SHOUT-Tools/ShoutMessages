@@ -3,7 +3,7 @@ package Ratchets
 import android.content.Context
 import androidx.test.platform.app.InstrumentationRegistry
 import tools.shout.mobile.handshake.SecureKeystore
-import tools.shout.mobile.ratchets.Ratchets
+import tools.shout.mobile.ratchets.RatchetsApi
 import tools.shout.mobile.helpers.serializeForSending
 import tools.shout.mobile.helpers.toCiphertext
 import tools.shout.mobile.utils.encryption.EncryptableCurve25519PrivateKey
@@ -65,8 +65,8 @@ class RatchetTest {
 
     @Test
     fun ratchetEncryptDecrypt() {
-        val aliceRatchets = Ratchets(context, bobAddress)
-        val bobRatchets = Ratchets(context, aliceAddress)
+        val aliceRatchets = RatchetsApi(context, bobAddress)
+        val bobRatchets = RatchetsApi(context, aliceAddress)
         aliceRatchets.launch()
         bobRatchets.launch()
 

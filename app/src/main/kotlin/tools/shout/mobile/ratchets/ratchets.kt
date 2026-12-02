@@ -44,7 +44,7 @@ class RatchetEncryptResult(
     val messageNumber: Int
 )
 
-class Ratchets(
+class RatchetsApi(
     private val context: Context,
     private val address: String,
 ) {

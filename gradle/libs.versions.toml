@@ -30,7 +30,7 @@ androidx-lifecycleviewmodel = "2.10.0"
 androidx-runner = "1.7.0"
 madhandroid = "v1.0.4"
 #ratchetandroid = "v1.1.3"
-ratchetandroid = "1.1"
+ratchetandroid = "v0.99"
 testRules = "1.7.0"
 #Eventbus
 eventbus = "3.3.1"
@@ -119,7 +119,7 @@ ez-vcard = { module = "com.googlecode.ez-vcard:ez-vcard", version.ref = "ez-vcar
 junit = { module = "junit:junit", version.ref = "junitVersion" }
 #ratchetandroid = { module = "com.github.OperatorFoundation:RatchetAndroid", version.ref = "ratchetandroid" }
 
-ratchetandroid = { module = "com.github.johngoren:ratchetandroid", version.ref = "ratchetandroid" }
+ratchetandroid = { module = "com.github.SHOUT-TOOLS:ratchet", version.ref = "ratchetandroid" }
 shortcut-badger = { module = "me.leolin:ShortcutBadger", version.ref = "shortcut-badger" }
 #Kotlin
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }

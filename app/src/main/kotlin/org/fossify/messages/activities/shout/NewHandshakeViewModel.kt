@@ -28,7 +28,7 @@ import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.handshake.OOBVerificationCode
 import tools.shout.mobile.models.Session
 import tools.shout.mobile.models.SessionId
-import tools.shout.mobile.ratchets.Ratchets
+import tools.shout.mobile.ratchets.RatchetsApi
 import tools.shout.mobile.services.content.handlers.IncomingHandshakeMessagesUtils
 import tools.shout.mobile.services.content.handlers.HandshakeStep
 import tools.shout.mobile.utils.session.SessionUtils
@@ -185,7 +185,7 @@ class NewHandshakeViewModel: ViewModel() {
         }
 
         loggingUtils.secureLog("Starting ratchet for $phoneNumber")
-        Ratchets(context, phoneNumber!!).launch()
+        RatchetsApi(context, phoneNumber!!).launch()
         loggingUtils.secureLog("Ratchet has initialized for $phoneNumber")
 
         withContext(Dispatchers.Main) {
