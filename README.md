@@ -1,6 +1,6 @@
-# ShoutSMS
+# Shout Messages
 
-Thanks for trying out ShoutSMS, an app that sends text and data messages when the Web is unavailable. Here is some helpful information to get you started.
+Thanks for trying out Shout Messages, an app that sends text and data messages when the Web is unavailable. Here is some helpful information to get you started.
 
 
 ## Installing Shout
