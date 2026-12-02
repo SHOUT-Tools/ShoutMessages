@@ -4,6 +4,7 @@ import android.content.Context
 import org.fossify.messages.extensions.chatMessageUtils
 import org.fossify.messages.extensions.dataMessageUtils
 import org.fossify.messages.extensions.errorMessageUtils
+import org.fossify.messages.extensions.loggingUtils
 import tools.shout.mobile.utils.codec.models.ContentMeta
 import kotlin.ByteArray
 
@@ -35,11 +36,19 @@ class DecryptedMessageUtils(val context: Context) {
     val contentMessageUtils = context.chatMessageUtils
 
     suspend fun handleFreshlyDecryptedMessage(decryptedBytes: ByteArray, phoneNumber: String) {
-        val contentMeta = ContentMeta.decodeAtStartOfBody(decryptedBytes)
-        val category = contentMeta.category
-        val payloadBytes = decryptedBytes.drop(2) .toByteArray()
+        try {
+            if (decryptedBytes.size < 2) {
+                context.loggingUtils.secureLog("Decrypted message too short: ${decryptedBytes.size} bytes from $phoneNumber")
+                return
+            }
+            val contentMeta = ContentMeta.decodeAtStartOfBody(decryptedBytes)
+            val category = contentMeta.category
+            val payloadBytes = decryptedBytes.drop(2).toByteArray()
 
-        assignMessageToAppropriateHandler(payloadBytes, category, phoneNumber)
+            assignMessageToAppropriateHandler(payloadBytes, category, phoneNumber)
+        } catch (e: Exception) {
+            context.loggingUtils.secureLog("Error handling decrypted message from $phoneNumber: ${e.message}")
+        }
     }
 
 

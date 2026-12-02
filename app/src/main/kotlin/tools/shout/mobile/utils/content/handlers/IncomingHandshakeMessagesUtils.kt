@@ -61,43 +61,55 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
     // Starting point for incoming handshake messages
 
     suspend fun handleHandshakeSMS(message: Message, phoneNumber: String, senderName: String) {
-        loggingUtils.secureLog("Received incoming handshake SMS from $phoneNumber")
-        val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
+        try {
+            loggingUtils.secureLog("Received incoming handshake SMS from $phoneNumber")
+            val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
 
-        val bytes = Base64.decode(message.body, NO_WRAP)
-        val category = HandshakeMessage.categorize(bytes) ?: throw Exception("Couldn't categorize handshake message")
-
-//        deleteEncryptedSMSHandshakeMessage(message) // TODO: Enable gibberish cleanup
-
-        var session: Session? = null
-        session = secureSessionsDb.getSessionWithPhoneNumber(standardizedPhoneNumber)
-
-        when (category) {
-            HandshakeStep.INVITE -> {
-                val invitation = HandshakeInvitation.fromBytes(bytes) as HandshakeInvitation
-                // No session yet.
-                handleIncomingInvitation(invitation, standardizedPhoneNumber, senderName)
+            val bytes = Base64.decode(message.body, NO_WRAP)
+            if (bytes.isEmpty()) {
+                loggingUtils.secureLog("Incoming handshake SMS payload empty")
+                return
             }
 
-            HandshakeStep.ACCEPTANCE -> {
-                val acceptance = HandshakeAcceptance.fromBytes(bytes) as HandshakeAcceptance
-                require(session != null) { "No session found for processing acceptance" }
-                if (session.getSessionState() != Session.SessionState.INVITER_WAITING_FOR_ACCEPTANCE) {
-                    loggingUtils.secureLog("Rejecting/ignoring ACCEPTANCE because session state is ${session.getSessionState()}")
-                    return
+            val category = HandshakeMessage.categorize(bytes) ?: throw Exception("Couldn't categorize handshake message")
+
+            var session: Session? = null
+            session = secureSessionsDb.getSessionWithPhoneNumber(standardizedPhoneNumber)
+
+            when (category) {
+                HandshakeStep.INVITE -> {
+                    val invitation = HandshakeInvitation.fromBytes(bytes) as HandshakeInvitation
+                    handleIncomingInvitation(invitation, standardizedPhoneNumber, senderName)
                 }
-                handleIncomingAcceptance(acceptance, session)
-            }
 
-            HandshakeStep.COMPLETION -> {
-                val completion = HandshakeCompletion.fromBytes(bytes) as HandshakeCompletion
-                require(session != null) { "No session found for processing completion" }
-                if (session.getSessionState() != Session.SessionState.INVITEE_WAITING_FOR_COMPLETION) {
-                    loggingUtils.secureLog("Rejecting/ignoring COMPLETION because session state is ${session.getSessionState()}")
-                    return
+                HandshakeStep.ACCEPTANCE -> {
+                    if (session == null) {
+                        loggingUtils.secureLog("No session found for processing ACCEPTANCE from $standardizedPhoneNumber")
+                        return
+                    }
+                    val acceptance = HandshakeAcceptance.fromBytes(bytes) as HandshakeAcceptance
+                    if (session.getSessionState() != Session.SessionState.INVITER_WAITING_FOR_ACCEPTANCE) {
+                        loggingUtils.secureLog("Rejecting/ignoring ACCEPTANCE because session state is ${session.getSessionState()}")
+                        return
+                    }
+                    handleIncomingAcceptance(acceptance, session)
                 }
-                handleIncomingCompletion(completion, session)
+
+                HandshakeStep.COMPLETION -> {
+                    if (session == null) {
+                        loggingUtils.secureLog("No session found for processing COMPLETION from $standardizedPhoneNumber")
+                        return
+                    }
+                    val completion = HandshakeCompletion.fromBytes(bytes) as HandshakeCompletion
+                    if (session.getSessionState() != Session.SessionState.INVITEE_WAITING_FOR_COMPLETION) {
+                        loggingUtils.secureLog("Rejecting/ignoring COMPLETION because session state is ${session.getSessionState()}")
+                        return
+                    }
+                    handleIncomingCompletion(completion, session)
+                }
             }
+        } catch (e: Exception) {
+            loggingUtils.secureLog("Error handling handshake SMS: ${e.message}")
         }
     }
 

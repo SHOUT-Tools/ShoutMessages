@@ -44,7 +44,18 @@ class TransportDecodingUtils(private val context: Context) {
 
     suspend fun handleShoutSMS(message: Message, phoneNumber: String) {
         try {
+            val session = sessionsDb.getSessionWithPhoneNumber(phoneNumber)
+            if (session == null) {
+                loggingUtils.secureLog("Ignoring incoming shout SMS: no session exists for $phoneNumber")
+                return
+            }
+
             val decodedFromBase64 = Base64.decode(message.body, NO_WRAP)
+            if (decodedFromBase64.size < SHOUT_PREFIX_BYTES_LENGTH) {
+                loggingUtils.secureLog("Incoming shout SMS payload too short: ${decodedFromBase64.size} bytes")
+                return
+            }
+
             val transportBytes = decodedFromBase64.take(SHOUT_PREFIX_BYTES_LENGTH).toByteArray()
             val transportMeta = ShoutTransportMeta.fromBytes(transportBytes) ?: throw Exception("Could not retrieve transport meta from SMS message body.")
             val payloadBytes = decodedFromBase64.drop(SHOUT_PREFIX_BYTES_LENGTH).toByteArray()
@@ -56,7 +67,7 @@ class TransportDecodingUtils(private val context: Context) {
             }
             handleNewSegment(newSegment, transportMeta, message)
         } catch (e: Exception) {
-            val errText = e.message ?: "Something went wrong in decoding this message."
+            loggingUtils.secureLog("Error handling incoming shout SMS: ${e.message}")
         }
     }
 
@@ -117,6 +128,13 @@ class TransportDecodingUtils(private val context: Context) {
 
     private suspend fun decodeCompletedMessageUsingTransportMeta(meta: ShoutTransportMeta, phoneNumber: String, sessionId: SessionId?, bufferId: BufferId?) {
         try {
+            val session = sessionsDb.getSessionWithPhoneNumber(phoneNumber)
+            if (session == null || session.id == null) {
+                loggingUtils.secureLog("Cannot decode completed message: session not found for $phoneNumber")
+                deleteAllMessageDataBecauseAssemblyIsComplete(meta.messageId, phoneNumber, bufferId)
+                return
+            }
+
             val completePayloadString = reassemblyUtils.reassemblePayloadStringFromParts(meta.messageId, phoneNumber) ?: throw Error("Could not reassemble string")
 
             require(sessionId != null) { "We received an encrypted message but had no session ID available to decrypt with" }
@@ -127,6 +145,7 @@ class TransportDecodingUtils(private val context: Context) {
 
         }
         catch(e: Exception) {
+            loggingUtils.secureLog("Error decoding completed message: ${e.message}")
             throw e
         }
     }

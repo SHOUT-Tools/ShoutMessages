@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.Handler
 import android.os.Looper
 import android.provider.Telephony
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -168,7 +169,10 @@ class SmsReceiver : BroadcastReceiver() {
         }
     }
 
-    val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
+        loggingUtils?.secureLog("Coroutine exception in SmsReceiver: ${throwable.message}")
+    }
+    val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob() + exceptionHandler)
     private fun handleRequestForResend(message: Message, phoneNumber: String) {
         coroutineScope.launch {
             resendUtils.handleRequestForResend(message.body, phoneNumber)

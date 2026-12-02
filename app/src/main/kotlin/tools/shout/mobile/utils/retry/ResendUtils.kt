@@ -15,14 +15,22 @@ class ResendUtils(val context: Context) {
     var outgoingSmsQueueUtils: OutgoingSendQueueUtils = context.outgoingSmsQueueUtils
 
     suspend fun handleRequestForResend(smsText: String, phoneNumber: String) {
-        loggingUtils.secureLog("Received request for resend from $phoneNumber")
-        val requestForDroppedParts = ResendRequest.fromSMSString(smsText)
+        try {
+            loggingUtils.secureLog("Received request for resend from $phoneNumber")
+            if (smsText.isBlank()) {
+                loggingUtils.secureLog("Blank resend request from $phoneNumber")
+                return
+            }
+            val requestForDroppedParts = ResendRequest.fromSMSString(smsText)
 
-        if (requestForDroppedParts != null) {
-            loggingUtils.secureLog("Successfully parsed resend request for message ID ${requestForDroppedParts.messageId}, missing indices: ${requestForDroppedParts.missingIndices} from $phoneNumber")
-            resendDroppedPartsIfAppropriate(requestForDroppedParts, phoneNumber)
-        } else {
-            loggingUtils.secureLog("Failed to parse or invalid resend request from $phoneNumber")
+            if (requestForDroppedParts != null) {
+                loggingUtils.secureLog("Successfully parsed resend request for message ID ${requestForDroppedParts.messageId}, missing indices: ${requestForDroppedParts.missingIndices} from $phoneNumber")
+                resendDroppedPartsIfAppropriate(requestForDroppedParts, phoneNumber)
+            } else {
+                loggingUtils.secureLog("Failed to parse or invalid resend request from $phoneNumber")
+            }
+        } catch (e: Exception) {
+            loggingUtils.secureLog("Error handling resend request from $phoneNumber: ${e.message}")
         }
     }
 
