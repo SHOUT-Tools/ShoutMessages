@@ -37,8 +37,7 @@ class SmsReceiver : BroadcastReceiver() {
     private lateinit var incomingHandshakeMessagesUtils: IncomingHandshakeMessagesUtils
     private lateinit var resendUtils: ResendUtils
     private var loggingUtils: LoggingUtils? = null
-
-
+    
     override fun onReceive(context: Context, intent: Intent) {
         this.transportDecodingUtils = context.transportDecodingUtils
         this.incomingHandshakeMessagesUtils = context.incomingHandshakeMessagesUtils
