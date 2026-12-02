@@ -56,10 +56,18 @@ class SessionUtils(val context: Context) {
                 markInvitationCameIn(session.id!!)
             }
             HandshakeStep.ACCEPTANCE -> {
+                if (session.getSessionState() != Session.SessionState.INVITER_WAITING_FOR_ACCEPTANCE) {
+                    loggingUtils.secureLog("Rejecting/ignoring ACCEPTANCE update because session state is ${session.getSessionState()}")
+                    return
+                }
                 loggingUtils.secureLog("PublicKeyCameIn for session id: ${session.id}")
                 markAcceptanceCameIn(session.id!!)
             }
             HandshakeStep.COMPLETION -> {
+                if (session.getSessionState() != Session.SessionState.INVITEE_WAITING_FOR_COMPLETION) {
+                    loggingUtils.secureLog("Rejecting/ignoring COMPLETION update because session state is ${session.getSessionState()}")
+                    return
+                }
                 loggingUtils.secureLog("Completion came in for session id: ${session.id}")
                 markCompletionCameIn(session.id!!)
             }

@@ -82,12 +82,20 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
             HandshakeStep.ACCEPTANCE -> {
                 val acceptance = HandshakeAcceptance.fromBytes(bytes) as HandshakeAcceptance
                 require(session != null) { "No session found for processing acceptance" }
+                if (session.getSessionState() != Session.SessionState.INVITER_WAITING_FOR_ACCEPTANCE) {
+                    loggingUtils.secureLog("Rejecting/ignoring ACCEPTANCE because session state is ${session.getSessionState()}")
+                    return
+                }
                 handleIncomingAcceptance(acceptance, session)
             }
 
             HandshakeStep.COMPLETION -> {
                 val completion = HandshakeCompletion.fromBytes(bytes) as HandshakeCompletion
                 require(session != null) { "No session found for processing completion" }
+                if (session.getSessionState() != Session.SessionState.INVITEE_WAITING_FOR_COMPLETION) {
+                    loggingUtils.secureLog("Rejecting/ignoring COMPLETION because session state is ${session.getSessionState()}")
+                    return
+                }
                 handleIncomingCompletion(completion, session)
             }
         }
