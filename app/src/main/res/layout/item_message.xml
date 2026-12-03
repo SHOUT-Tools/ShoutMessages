@@ -63,6 +63,7 @@
             android:drawablePadding="8dp"
             android:padding="@dimen/normal_margin"
             android:textSize="@dimen/normal_text_size"
+            android:breakStrategy="simple"
             tools:drawableEndCompat="@drawable/scheduled_message_icon"
             tools:text="Message content" />
     </RelativeLayout>
