@@ -70,7 +70,7 @@ app-build-kotlinJVMTarget = "17"
 ez-vcard = "0.11.3"
 shortcut-badger = "1.1.22"
 monitor = "1.8.0"
-appcompat = "1.7.1"
+appcompat = "1.8.0"
 material = "1.14.0"
 activity = "1.13.0"
 
