@@ -765,9 +765,7 @@ class MainActivity : SimpleActivity() {
             showFAQBeforeMail = true
         )
     }
-
-
-
+    
     private fun checkWhatsNewDialog() {
         arrayListOf<Release>().apply {
             checkWhatsNew(this, BuildConfig.VERSION_CODE)
