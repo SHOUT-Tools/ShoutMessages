@@ -18,7 +18,7 @@ splash="1.2.0"
 #Firebase
 
 #KSP
-ksp = "2.3.6"
+ksp = "2.3.14"
 #Detekt
 detekt = "1.23.8"
 #AndroidX
