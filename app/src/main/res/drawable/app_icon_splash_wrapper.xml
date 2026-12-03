@@ -11,8 +11,8 @@
     </item>
     <!-- Centered icon scaled down to fit safely within the 192dp diameter mask circle -->
     <item
-        android:width="130dp"
-        android:height="130dp"
+        android:width="80dp"
+        android:height="80dp"
         android:gravity="center"
         android:drawable="@drawable/app_icon_splash" />
 </layer-list>
