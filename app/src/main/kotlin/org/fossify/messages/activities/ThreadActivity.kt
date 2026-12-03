@@ -518,12 +518,12 @@ class ThreadActivity : SimpleActivity() {
                 }
                 launch {
                     viewModel.incomingProgressBarStates.collect {
-                        setupAdapterAndUpdateMessages()
+                        setupAdapterAndUpdateMessages(scrollToBottom = false)
                     }
                 }
                 launch {
                     viewModel.outgoingProgressBarState.collect {
-                        setupAdapterAndUpdateMessages()
+                        setupAdapterAndUpdateMessages(scrollToBottom = false)
                     }
                 }
             }
@@ -562,7 +562,7 @@ class ThreadActivity : SimpleActivity() {
 
     fun disableShout() {
         setupAppearanceForSecureMode(false)
-        setupAdapterAndUpdateMessages()
+        setupAdapterAndUpdateMessages(scrollToBottom = false)
     }
 
     fun showOrHideAdvancedMessageOptions(isChecked: Boolean) {
@@ -619,7 +619,7 @@ class ThreadActivity : SimpleActivity() {
             }
 
             setupParticipants()
-            setupAdapterAndUpdateMessages()
+            setupAdapterAndUpdateMessages(scrollToBottom = true)
 
             runOnUiThread {
                 if (messages.isEmpty()) {
@@ -724,7 +724,7 @@ class ThreadActivity : SimpleActivity() {
             }
 
             setupAttachmentSizes()
-            setupAdapterAndUpdateMessages()
+            setupAdapterAndUpdateMessages(scrollToBottom = true)
             runOnUiThread {
                 setupThreadTitle()
                 setupSIMSelector()
@@ -776,21 +776,28 @@ class ThreadActivity : SimpleActivity() {
         return currAdapter as ThreadAdapter
     }
 
-    private fun setupAdapterAndUpdateMessages() {
+    private fun setupAdapterAndUpdateMessages(scrollToBottom: Boolean = false) {
         threadItems = gatherThreadItems()
 
         runOnUiThread {
             refreshMenuItems()
             val adapter = getOrCreateThreadAdapter()
 
+            val lastPosition = adapter.itemCount - 1
+            val layoutManager = binding.threadMessagesList.layoutManager as? LinearLayoutManager
+            val lastVisiblePosition = layoutManager?.findLastVisibleItemPosition() ?: 0
+            val isCloseToBottom = lastPosition == -1 || (lastPosition - lastVisiblePosition <= SCROLL_TO_BOTTOM_FAB_LIMIT)
+
             // Pass the updated items
             adapter.updateMessages(threadItems, scrollPosition = -1)
 
-            // Force scroll on layout pass
-            binding.threadMessagesList.post {
-                val newLastIndex = adapter.itemCount - 1
-                if (newLastIndex >= 0) {
-                    binding.threadMessagesList.scrollToPosition(newLastIndex)
+            if (scrollToBottom || isCloseToBottom) {
+                // Force scroll on layout pass
+                binding.threadMessagesList.post {
+                    val newLastIndex = adapter.itemCount - 1
+                    if (newLastIndex >= 0) {
+                        binding.threadMessagesList.scrollToPosition(newLastIndex)
+                    }
                 }
             }
         }
@@ -1923,6 +1930,7 @@ class ThreadActivity : SimpleActivity() {
         val newItems = gatherThreadItems()
         runOnUiThread {
             getOrCreateThreadAdapter().updateMessages(newItems, newItems.lastIndex)
+            scrollToBottom()
             if (!refreshedSinceSent) {
                 refreshMessages()
             }
@@ -2075,6 +2083,9 @@ class ThreadActivity : SimpleActivity() {
         val newMessages =
             getMessages(newThreadId, getImageResolutions = true, includeScheduledMessages = false)
 
+        val newMaxId = newMessages.filterNot { it.isScheduled }.maxByOrNull { it.id }?.id ?: 0L
+        val hasNewMessages = newMaxId > lastMaxId
+
         if (messages.isNotEmpty() && messages.all { it.isScheduled } && newMessages.isNotEmpty()) {
             // update scheduled messages with real thread id
             threadId = newThreadId
@@ -2102,7 +2113,7 @@ class ThreadActivity : SimpleActivity() {
 
         }
 
-        setupAdapterAndUpdateMessages()
+        setupAdapterAndUpdateMessages(scrollToBottom = hasNewMessages)
         runOnUiThread {
             setupSIMSelector()
         }
