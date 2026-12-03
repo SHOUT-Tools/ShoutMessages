@@ -1,11 +1,10 @@
 [versions]
 #jetbrains
-aesandroid = "v1.0.0"
 bcprovJdk18on = "1.87"
 securityCrypto = "1.1.0"
 sqlcipherAndroid = "4.20.0"
 sqlite = "2.7.1"
-unishox = "v1.0.0"
+aes = "v1.0.0"
 core = "1.7.0"
 fragmentKtx = "1.9.1"
 googleServices = "4.6.0"
@@ -29,8 +28,7 @@ androidx-lifecycleprocess = "2.10.0"
 androidx-lifecycleviewmodel = "2.10.0"
 androidx-runner = "1.7.0"
 madhandroid = "v1.0.4"
-#ratchetandroid = "v1.1.3"
-ratchetandroid = "v0.99"
+ratchetandroid = "0.991"
 testRules = "1.7.0"
 #Eventbus
 eventbus = "3.3.1"
@@ -77,7 +75,7 @@ activity = "1.13.0"
 
 [libraries]
 #AndroidX
-aesandroid = { module = "com.github.OperatorFoundation:AESAndroid", version.ref = "unishox" }
+aesandroid = { module = "com.github.OperatorFoundation:AESAndroid", version.ref = "aes" }
 androidx-constraintlayout = { module = "androidx.constraintlayout:constraintlayout", version.ref = "androidx-constraintlayout" }
 androidx-core = { module = "androidx.test:core", version.ref = "core" }
 androidx-fragment-ktx = { module = "androidx.fragment:fragment-ktx", version.ref = "fragmentKtx" }
@@ -156,4 +154,3 @@ kotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", versio
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
 googleServices = { id = "com.google.gms.google-services", version.ref = "googleServices" }
-

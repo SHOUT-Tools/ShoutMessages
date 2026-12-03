@@ -90,6 +90,7 @@
             android:textAlignment="viewStart"
             android:textDirection="locale"
             android:textSize="@dimen/normal_text_size"
+            android:breakStrategy="simple"
             tools:text="Decide yourself if radio's gonna stay" />
 
         <TextView

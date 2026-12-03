@@ -78,7 +78,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
             when (category) {
                 HandshakeStep.INVITE -> {
-                    val invitation = HandshakeInvitation.fromBytes(bytes) as HandshakeInvitation
+                    val invitation = HandshakeInvitation.fromBytes(bytes)
                     handleIncomingInvitation(invitation, standardizedPhoneNumber, senderName)
                 }
 
@@ -87,7 +87,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
                         loggingUtils.secureLog("No session found for processing ACCEPTANCE from $standardizedPhoneNumber")
                         return
                     }
-                    val acceptance = HandshakeAcceptance.fromBytes(bytes) as HandshakeAcceptance
+                    val acceptance = HandshakeAcceptance.fromBytes(bytes)
                     if (session.getSessionState() != Session.SessionState.INVITER_WAITING_FOR_ACCEPTANCE) {
                         loggingUtils.secureLog("Rejecting/ignoring ACCEPTANCE because session state is ${session.getSessionState()}")
                         return
@@ -100,7 +100,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
                         loggingUtils.secureLog("No session found for processing COMPLETION from $standardizedPhoneNumber")
                         return
                     }
-                    val completion = HandshakeCompletion.fromBytes(bytes) as HandshakeCompletion
+                    val completion = HandshakeCompletion.fromBytes(bytes)
                     if (session.getSessionState() != Session.SessionState.INVITEE_WAITING_FOR_COMPLETION) {
                         loggingUtils.secureLog("Rejecting/ignoring COMPLETION because session state is ${session.getSessionState()}")
                         return

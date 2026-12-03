@@ -113,23 +113,39 @@ object OutOfBandCodeCalculation {
     )
     val byteToEmoji = Array(256) { i -> baseEmojis[i] }
 
-    private fun emojiFromByte(b: Byte): String {
-        return byteToEmoji[b.toInt() and 0xFF]
+    private fun emojiFromSixBitChunk(chunk: Int): String {
+        return byteToEmoji[chunk and 0xFF]
     }
 
     private fun getLabelForEmoji(emoji: String, context: Context): String {
         return context.emojiDB.getLabel(emoji)
     }
 
-    suspend fun getVerificationCodeAsEmoji(hash : ByteArray, context: Context) : OOBVerificationCode {
-        val input = context.secureCopy(hash, 3)
+    val numEmojis = 4
 
-        return input.run {
+    suspend fun getVerificationCodeAsEmoji(hash : ByteArray, context: Context) : OOBVerificationCode {
+        val bytes = context.secureCopy(hash, 3)
+        val combined = ((bytes[0].toInt() and 0xFF) shl 16) or
+            ((bytes[1].toInt() and 0xFF) shl 8) or
+            (bytes[2].toInt() and 0xFF)
+
+        val sixBitChunks = intArrayOf(
+            (combined ushr 18) and 0x3F,
+            (combined ushr 12) and 0x3F,
+            (combined ushr 6)  and 0x3F,
+            combined and 0x3F
+        )
+
+        var emojis = ""
+        val emojiList = mutableListOf<String>()
+        val labels = mutableListOf<String>()
+
+        return sixBitChunks.run {
             var emojis = ""
             val emojiList = mutableListOf<String>()
             val labels = mutableListOf<String>()
-            this.forEach { byte ->
-                val emoji = emojiFromByte(byte)
+            this.forEach { chunk ->
+                val emoji = emojiFromSixBitChunk(chunk)
                 emojis += emoji
                 emojiList.add(emoji)
                 val label = getLabelForEmoji(emoji, context)
