@@ -790,8 +790,7 @@ class ThreadActivity : SimpleActivity() {
             binding.threadMessagesList.post {
                 val newLastIndex = adapter.itemCount - 1
                 if (newLastIndex >= 0) {
-                    (binding.threadMessagesList.layoutManager as? LinearLayoutManager)
-                        ?.scrollToPositionWithOffset(newLastIndex, 0)
+                    binding.threadMessagesList.scrollToPosition(newLastIndex)
                 }
             }
         }
@@ -838,8 +837,7 @@ class ThreadActivity : SimpleActivity() {
             val adapter = getOrCreateThreadAdapter()
             val lastIndex = adapter.itemCount - 1
             if (lastIndex >= 0) {
-                val layoutManager = binding.threadMessagesList.layoutManager as? LinearLayoutManager
-                layoutManager?.scrollToPositionWithOffset(lastIndex, 0)
+                binding.threadMessagesList.scrollToPosition(lastIndex)
             }
         }
     }
