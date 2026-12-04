@@ -8,7 +8,7 @@ object EmojiSet {
         return getEmojis()[n]
     }
 
-    private fun getEmojis(): List<String> {
+    fun getEmojis(): List<String> {
         return listOf(
             "😀",
             "😢",

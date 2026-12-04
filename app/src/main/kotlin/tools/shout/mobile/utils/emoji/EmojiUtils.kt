@@ -10,6 +10,7 @@ import kotlinx.coroutines.launch
 import org.fossify.messages.R
 import org.fossify.messages.extensions.emojiDB
 import org.fossify.messages.extensions.loggingUtils
+import tools.shout.mobile.handshake.EmojiSet
 import tools.shout.mobile.handshake.OutOfBandCodeCalculation
 import tools.shout.mobile.models.Emoji
 
@@ -48,7 +49,7 @@ class EmojiUtils(private val context: Context) {
             val parseDuration = System.currentTimeMillis() - parseStartTime
 
             val dbStartTime = System.currentTimeMillis()
-            val emojiObjects = OutOfBandCodeCalculation.baseEmojis.map { emojiStr ->
+            val emojiObjects = EmojiSet.getEmojis().map { emojiStr ->
                 val normalizedKey = emojiStr.normalizeEmojiKey()
                 val desc = emojiMap[normalizedKey]
                     ?: throw IllegalStateException(

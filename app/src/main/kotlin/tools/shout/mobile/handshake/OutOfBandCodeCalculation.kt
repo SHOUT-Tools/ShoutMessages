@@ -108,8 +108,7 @@ object OutOfBandCodeCalculation {
             emojis += emoji
             emojiList.add(emoji)
             val label = getLabelForEmoji(emoji, context)
-            labels.add(label.ifBlank { emoji })
-
+            labels.add(label)
         }
         return OOBVerificationCode(OOBTypeEnum.EMOJI, emojis, labels, emojiList)
     }
