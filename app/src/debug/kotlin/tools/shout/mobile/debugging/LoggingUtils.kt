@@ -11,15 +11,9 @@ import org.fossify.messages.extensions.getSimCardInformation
 import org.fossify.messages.extensions.shoutLogsDb
 import tools.shout.mobile.models.ShoutLog
 import tools.shout.mobile.utils.misc.Timestamp
-import java.io.BufferedReader
 import java.io.File
 import java.io.FileNotFoundException
-import java.io.InputStreamReader
 import java.time.format.DateTimeFormatter
-
-
-const val TAG_SHOUT = "SHOUT"
-
 
 class LoggingUtils(val context: Context) {
 
@@ -29,7 +23,6 @@ class LoggingUtils(val context: Context) {
 
     private val logFile: File
         get() = File(context.filesDir, internalLogFilename)
-
 
     private fun redactText(text: String): String {
         if (BuildConfig.DEBUG) {
@@ -59,8 +52,7 @@ class LoggingUtils(val context: Context) {
                     e.printStackTrace()
                 }
             }
-        }
-        catch(e: Exception) {
+        } catch (e: Exception) {
             throw e
         }
     }
@@ -79,8 +71,7 @@ class LoggingUtils(val context: Context) {
         try {
             val newLog = ShoutLog(text = processedText)
             context.shoutLogsDb.insertOrUpdate(newLog)
-        }
-        catch(e: Exception) {
+        } catch (e: Exception) {
             e.printStackTrace()
         }
     }
@@ -131,5 +122,4 @@ class LoggingUtils(val context: Context) {
 
             return "ShoutSMS v. $versionCode ($versionName)"
         }
-
 }
