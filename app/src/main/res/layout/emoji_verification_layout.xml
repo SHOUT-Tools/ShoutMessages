@@ -92,6 +92,35 @@
             android:textColor="@color/ok_thanks_offblack"
             android:textSize="14sp"
             tools:text="Party Popper" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:baselineAlignedChildIndex="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="4dp">
+
+        <TextView
+            android:id="@+id/emoji_4"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="36sp"
+            tools:text="🎉" />
+
+        <TextView
+            android:id="@+id/label_4"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:textColor="@color/ok_thanks_offblack"
+            android:textSize="14sp"
+            tools:text="Party Popper" />
+
     </LinearLayout>
 
 </LinearLayout>

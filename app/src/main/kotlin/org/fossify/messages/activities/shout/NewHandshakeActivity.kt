@@ -287,7 +287,6 @@ class NewHandshakeActivity : SimpleActivity() {
                 }
 
                 setupSIMChooser()
-
             }
         }
     }
@@ -416,6 +415,7 @@ class NewHandshakeActivity : SimpleActivity() {
                 binding.emojiVerificationLayout.emoji1.text = emojis[0]
                 binding.emojiVerificationLayout.emoji2.text = emojis[1]
                 binding.emojiVerificationLayout.emoji3.text = emojis[2]
+                binding.emojiVerificationLayout.emoji4.text = emojis[3]
             }
         }
 

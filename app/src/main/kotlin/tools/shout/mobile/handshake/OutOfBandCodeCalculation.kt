@@ -79,91 +79,22 @@ object OutOfBandCodeCalculation {
         }
     }
 
-    val baseEmojis = arrayOf(
-        "😀",
-        "😢",
-        "✋",
-        "👍",
-        "👎",
-        "👁️",
-        "👀",
-        "🌎",
-        "🔑",
-        "❤️",
-        "✂️",
-        "⚽️",
-        "🔔",
-        "😺",
-        "🐶",
-        "🐯",
-        "🦁",
-        "🐔",
-        "🐦",
-        "🦆",
-        "🦇",
-        "🐝",
-        "🐛",
-        "🦋",
-        "🦟",
-        "🪰",
-        "🐌",
-        "🐜",
-        "🐢",
-        "🐍",
-        "🐟",
-        "🐳",
-        "🐊",
-        "🐘",
-        "🐫",
-        "🐾",
-        "⭐",
-        "☀️",
-        "🌈",
-        "🍎",
-        "🍌",
-        "🌻",
-        "☕",
-        "👟",
-        "🧦",
-        "👖",
-        "🩲",
-        "👚",
-        "🎒",
-        "🩴",
-        "👓",
-        "🕶️",
-        "🧵",
-        "🎲",
-        "🚌",
-        "🛻",
-        "🚗",
-        "🚲",
-        "🛫",
-        "⌚",
-        "🌊",
-        "📷",
-        "🔓",
-        "🔒"
-    )
-    val byteToEmoji = Array(256) { i -> baseEmojis[i] }
-
-    private fun emojiFromByte(b: Byte): String {
-        return byteToEmoji[b.toInt() and 0xFF]
-    }
 
     private fun getLabelForEmoji(emoji: String, context: Context): String {
         return context.emojiDB.getLabel(emoji)
     }
 
     fun getVerificationCodeAsEmoji(hash : ByteArray, context: Context) : OOBVerificationCode {
-        val input = context.secureCopy(hash, 3)
+        val bytes = context.secureCopy(hash, 3)
+        val bits = TODO("Unpack bytes into 24 bits")
+        val bitsets = TODO("Divide bits into four chunks")
 
-        return input.run {
+        return bitsets.run {
             var emojis = ""
             val emojiList = mutableListOf<String>()
             val labels = mutableListOf<String>()
-            this.forEach { byte ->
-                val emoji = emojiFromByte(byte)
+            this.forEach { bitset ->
+                val emoji = EmojiSet.getEmojiForInt(byte)
                 emojis += emoji
                 emojiList.add(emoji)
                 val label = getLabelForEmoji(emoji, context)
