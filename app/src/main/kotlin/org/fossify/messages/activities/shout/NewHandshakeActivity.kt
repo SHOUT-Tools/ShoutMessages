@@ -416,7 +416,7 @@ class NewHandshakeActivity : SimpleActivity() {
                 binding.emojiVerificationLayout.emoji2.text = emojis[1]
                 binding.emojiVerificationLayout.emoji3.text = emojis[2]
                 binding.emojiVerificationLayout.emoji4.text = emojis[3]
-            }
+            } else { throw Exception("Invalid emoji length") }
         }
 
         code.meta?.also { labels ->
@@ -424,6 +424,7 @@ class NewHandshakeActivity : SimpleActivity() {
                 binding.emojiVerificationLayout.label1.text = labels[0]
                 binding.emojiVerificationLayout.label2.text = labels[1]
                 binding.emojiVerificationLayout.label3.text = labels[2]
+                binding.emojiVerificationLayout.label4.text = labels[3]
             }
         }
     }
