@@ -11,7 +11,6 @@ import org.fossify.messages.R
 import org.fossify.messages.extensions.emojiDB
 import org.fossify.messages.extensions.loggingUtils
 import tools.shout.mobile.handshake.EmojiSet
-import tools.shout.mobile.handshake.OutOfBandCodeCalculation
 import tools.shout.mobile.models.Emoji
 
 class EmojiUtils(private val context: Context) {
