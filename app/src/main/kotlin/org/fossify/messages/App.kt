@@ -18,5 +18,15 @@ class App : FossifyApp() {
         FirebaseAnalytics.getInstance(this)
         emojiUtils.load()
         LoggingUtils(this).secureLog("Shout Messages starts up")
+
+        val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
+            try {
+                val loggingUtils = LoggingUtils(this)
+                loggingUtils.secureLogSync("App crashed on thread ${thread.name}: ${throwable.stackTraceToString()}")
+            } catch (_: Exception) {
+            }
+            defaultHandler?.uncaughtException(thread, throwable)
+        }
     }
 }

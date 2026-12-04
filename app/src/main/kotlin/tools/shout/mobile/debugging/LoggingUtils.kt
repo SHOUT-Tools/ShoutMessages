@@ -31,15 +31,57 @@ class LoggingUtils(val context: Context) {
         get() = File(context.filesDir, internalLogFilename)
 
 
+    private fun redactText(text: String): String {
+        if (BuildConfig.DEBUG) {
+            return text
+        }
+        val phoneRegex = Regex("(\\+?[0-9][0-9\\s\\-()]{6,}[0-9]|\\b[2-9]\\d{9}\\b|\\b1\\d{10}\\b)")
+        return phoneRegex.replace(text, "[REDACTED]")
+    }
+
     fun secureLog(logText: String) {
+        val processedText = redactText(logText)
         try {
             coroutineScope.launch(Dispatchers.IO) {
-                val newLog = ShoutLog(text = logText)
-                context.shoutLogsDb.insertOrUpdate(newLog)
+                try {
+                    val timestamp = timestampFormatter.format(java.time.LocalDateTime.now())
+                    val logEntry = "$timestamp\t$processedText$newLine"
+                    logFile.parentFile?.mkdirs()
+                    logFile.appendText(logEntry)
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
+
+                try {
+                    val newLog = ShoutLog(text = processedText)
+                    context.shoutLogsDb.insertOrUpdate(newLog)
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
             }
         }
         catch(e: Exception) {
             throw e
+        }
+    }
+
+    fun secureLogSync(logText: String) {
+        val processedText = redactText(logText)
+        try {
+            val timestamp = timestampFormatter.format(java.time.LocalDateTime.now())
+            val logEntry = "$timestamp\t$processedText$newLine"
+            logFile.parentFile?.mkdirs()
+            logFile.appendText(logEntry)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+
+        try {
+            val newLog = ShoutLog(text = processedText)
+            context.shoutLogsDb.insertOrUpdate(newLog)
+        }
+        catch(e: Exception) {
+            e.printStackTrace()
         }
     }
 
@@ -52,10 +94,17 @@ class LoggingUtils(val context: Context) {
         outboundLogText.append("----------------------------------------").append(newLine)
 
         try {
-            context.shoutLogsDb.getAll().map {
-                val ts = Timestamp.getHumanReadable(it.createdAt)
-                outboundLogText.append("$ts\t${it.text}\n")
+            val rawLogs = if (logFile.exists() && logFile.length() > 0) {
+                logFile.readText()
+            } else {
+                val sb = StringBuilder()
+                context.shoutLogsDb.getAll().map {
+                    val ts = Timestamp.getHumanReadable(it.createdAt)
+                    sb.append("$ts\t${it.text}\n")
+                }
+                sb.toString()
             }
+            outboundLogText.append(redactText(rawLogs))
         } catch (_: FileNotFoundException) {
             outboundLogText.append("No local logs found.").append(newLine)
         } catch (e: Exception) {
@@ -71,7 +120,8 @@ class LoggingUtils(val context: Context) {
             val device = Build.DEVICE
             val model = Build.MODEL
             val simCard = context.getSimCardInformation()?.joinToString()
-            return "device $device, model $model\nsimCard $simCard, OS version: $osVersion, apiLevel $apiLevel"
+            val info = "device $device, model $model\nsimCard $simCard, OS version: $osVersion, apiLevel $apiLevel"
+            return redactText(info)
         }
 
     val shoutVersionInformation: String
