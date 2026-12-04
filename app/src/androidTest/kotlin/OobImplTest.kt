@@ -69,12 +69,12 @@ class OobImplTest {
         assertEquals(expected, context.bytesToDecimal(output))
     }
 
-//    @Test
-//    fun testEmojis() {
-//        val emojisExpected = "😀😀😀"
-//        val emojisOutput = OOBImpl.getVerificationCodeAsEmoji(byteArrayOf(0, 0, 0), context)
-//        assertEquals(emojisExpected, emojisOutput)
-//    }
+    @Test
+    fun testEmojis() {
+        val emojisExpected = "😀😀😀😀"
+        val emojisOutput = OutOfBandCodeCalculation.getVerificationCodeAsEmoji(byteArrayOf(0, 0, 0), context)
+        assertEquals(emojisExpected, emojisOutput.secretCode)
+    }
 
 }
 

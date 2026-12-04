@@ -128,16 +128,19 @@ class RatchetsApi(
      *
      */
     fun getInitialState(): RatchetState {
-        val entity = MessagesDatabase.getInstance(context).ShoutKeystoreDAO().fetchWithAllFields(address)
-            ?: throw Exception("Could not retrieve full state with private key")
+        val session = sessionsDb.getSessionWithPhoneNumber(address)
+            ?: throw Exception("Could not find session for address $address")
+        val sessionId = session.id
+            ?: throw Exception("Session ID is null for address $address")
+        val entity = MessagesDatabase.getInstance(context).ShoutKeystoreDAO().fetchWithAllFields(sessionId)
+            ?: throw Exception("Could not retrieve full state with private key for session $sessionId")
         try {
             loggingUtils.secureLog("Setting up fresh ratchet state")
 
             val localPublicKey = entity.ephemeralPublicKey ?: throw Exception("Ephemeral public key is null")
             val localPrivateKey = entity.ephemeralPrivateKey?.bytes() ?: throw Exception("Ephemeral private key is null")
-            val remotePublicKey = entity.remoteEphemeralPublicKey ?: throw Exception("Remote ephemeral public key is null")
+            val remotePublicKey = entity.remoteEphemeralPublicKey ?: throw Exception("Remote ephemeral public key is null. Handshake may not be complete.")
 
-            val session = sessionsDb.getSession(entity.sessionId) ?: throw Exception("Could not retrieve session for use in ratchet init")
             val sessionIdentifierBytes = OutOfBandCodeCalculation.getRatchetSessionIdentifier(context, session)
 
             val localKeypair = EphemeralKeypair(

@@ -79,80 +79,38 @@ object OutOfBandCodeCalculation {
         }
     }
 
-    val baseEmojis = arrayOf(
-        "😀", "✋", "👁️", "🌎", "🌲", "🔑", "❤️", "♠︎", "♣︎",
-        "♦️", "✂️", "🍄", "☃️", "⚽️", "🔔", "😺",
-        "🐶","🐱","🐭","🐹","🐰","🦊","🐻","🐼","🐨","🐯",
-        "🦁","🐮", "🐸","🐵","🙈","🙉","🙊","🐔","🐧",
-        "🐦","🐤","🐣","🐥","🦆","🦉","🦅","🦇","🐺","🐗",
-        "🐴","🦄","🐝","🐛","🦋","🐌","🐞","🐜","🪲","🐢",
-        "🐍","🦎","🦖","🦕","🐙","🦑","🦐","🦞","🦀","🐡",
-        "🐠","🐟","🐬","🐳","🐋","🦈","🐊","🐅","🐆","🦓",
-        "🦍","🦧","🐘","🦛","🦏","🐪","🐫","🦒","🦘","🦥",
-        "🦦","🦨","🦡","🐿️","🦔","🐾","🐉","🐲","🌞","🌝",
-        "🌚","⭐","🌟","🌠","☀️","⛅","☁️","🌧️","⛈️","🌩️",
-        "🌨️","❄️","💧","💦","☔","🌈","🍏","🍎","🍐","🍊",
-        "🍋","🍌","🍉","🍇","🍓","🫐","🍈","🍒","🍑","🥭",
-        "🍍","🥥","🥝","🍅","🥑","🥦","🥬","🥒","🌶️",
-        "🫑","🌽","🥕","🫒","🧄","🧅","🥔","🍠","🥐","🥯",
-        "🍞","🥖","🫓","🥨","🥞","🧇","🧀","🍗","🍖","🥩",
-        "🍔","🍟","🌭","🥪","🌮","🌯","🫔","🥙","🧆",
-        "🥚","🍳","🥘","🍲","🥣","🥗","🍿","🧈","🧂","🥫",
-        "🍱","🍘","🍙","🍚","🍛","🍜","🍝","🍠","🍢","🍣",
-        "🍤","🍥","🥮","🍡","🥟","🦪","🍦","🍧","🍨","🍩",
-        "🍪","🎂","🍰","🧁","🥧","🍫","🍬","🍭","🍯","🍼",
-        "🥛","☕","🍵","🫖","🍶","🍺","🍻","🥂","🍷","🥃",
-        "🍸","🍹","🧃","🧉","🧊","🎃","🎄","🎁","🎈","🎉",
-        "🎊","🎂","🪅","🎃","👑","🎩","🧢","👒","🎓","🪖",
-        "🩰","👟","🥾","🥿","👡","👢","🩴","🧦","🧤","🧣",
-        "🧥","👕","👖","🩳","👗","👘","🥻","🩱","🩲",
-        "🩳","👔","🩰","🩲","🦺","👚","👛","👜","💼",
-        "🎒","🩴","👓","🕶️","🥽","🥼","🦺","🧵","🪡","🧶",
-        "🧸","🪀","🪁","🎯","🎳","🎮","🕹️","🎲","🧩","🪄",
-        "🪅","🎷","🎸","🎹","🥁","🎺","🪗","🪕","🎻","📯"
-    )
-    val byteToEmoji = Array(256) { i -> baseEmojis[i] }
-
-    private fun emojiFromSixBitChunk(chunk: Int): String {
-        return byteToEmoji[chunk and 0xFF]
-    }
 
     private fun getLabelForEmoji(emoji: String, context: Context): String {
         return context.emojiDB.getLabel(emoji)
     }
 
-    val numEmojis = 4
-
-    suspend fun getVerificationCodeAsEmoji(hash : ByteArray, context: Context) : OOBVerificationCode {
+    fun getVerificationCodeAsEmoji(hash : ByteArray, context: Context) : OOBVerificationCode {
         val bytes = context.secureCopy(hash, 3)
+        require(bytes.size == 3) { "Invalid number of bytes. We were supposed to have three" }
+
         val combined = ((bytes[0].toInt() and 0xFF) shl 16) or
             ((bytes[1].toInt() and 0xFF) shl 8) or
-            (bytes[2].toInt() and 0xFF)
+            ((bytes[2].toInt() and 0xFF))
 
-        val sixBitChunks = intArrayOf(
-            (combined ushr 18) and 0x3F,
-            (combined ushr 12) and 0x3F,
-            (combined ushr 6)  and 0x3F,
-            combined and 0x3F
-        )
+        val part1 = (combined ushr 18) and 0x3F
+        val part2 = (combined ushr 12) and 0X3F
+        val part3 = (combined ushr 6) and 0X3F
+        val part4 = (combined and 0x3F)
+
+        val parts = listOf(part1, part2, part3, part4)
 
         var emojis = ""
         val emojiList = mutableListOf<String>()
         val labels = mutableListOf<String>()
 
-        return sixBitChunks.run {
-            var emojis = ""
-            val emojiList = mutableListOf<String>()
-            val labels = mutableListOf<String>()
-            this.forEach { chunk ->
-                val emoji = emojiFromSixBitChunk(chunk)
-                emojis += emoji
-                emojiList.add(emoji)
-                val label = getLabelForEmoji(emoji, context)
-                labels.add(label.ifBlank { emoji })
-            }
-            OOBVerificationCode(OOBTypeEnum.EMOJI, emojis, labels, emojiList)
+        parts.forEach { part ->
+            val emoji = EmojiSet.getEmojiForInt(part)
+            emojis += emoji
+            emojiList.add(emoji)
+            val label = getLabelForEmoji(emoji, context)
+            labels.add(label)
         }
+        return OOBVerificationCode(OOBTypeEnum.EMOJI, emojis, labels, emojiList)
     }
 
     fun getVerificationCodeAsDecimals(hash: ByteArray, context: Context): OOBVerificationCode {

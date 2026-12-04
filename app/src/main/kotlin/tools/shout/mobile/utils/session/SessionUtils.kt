@@ -74,7 +74,10 @@ class SessionUtils(val context: Context) {
             preexistingSession.id?.also {
                 clearOldSession(preexistingSession)
                 invalidateEarlierSession(it)
+                SecureKeystore.clear(context, phoneNumber)
             } ?: throw Exception("Tried to clear old session but couldn't find an ID for it to work with.")
+        } else {
+            SecureKeystore.clear(context, phoneNumber)
         }
 
         var newSessionId: SessionId? = null
@@ -159,6 +162,7 @@ class SessionUtils(val context: Context) {
             val sessionToDelete = sessionsDb.getSession(sessionId) ?: return@withContext
             shoutsDb.deleteShoutsFromPhoneNumber(sessionToDelete.phoneNumber)
             sessionsDb.deleteSession(sessionId)
+            SecureKeystore.clear(context, sessionToDelete.phoneNumber)
         }
     }
 
