@@ -12,7 +12,7 @@
         android:id="@+id/image_view_padlock"
         android:src="@drawable/magic_padlock"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_height="80dp"
         android:layout_alignParentTop="true"
         android:layout_centerHorizontal="true"
     />

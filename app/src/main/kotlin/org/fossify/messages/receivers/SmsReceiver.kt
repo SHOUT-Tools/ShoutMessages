@@ -169,7 +169,7 @@ class SmsReceiver : BroadcastReceiver() {
     }
 
     private val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
-        loggingUtils?.secureLog("Coroutine exception in SmsReceiver: ${throwable.message}")
+        loggingUtils?.secureLog("Coroutine exception in SmsReceiver: ${throwable.stackTraceToString()}")
     }
     val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob() + exceptionHandler)
     private fun handleRequestForResend(message: Message, phoneNumber: String) {

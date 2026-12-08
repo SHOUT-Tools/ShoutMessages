@@ -26,7 +26,7 @@ class SplashActivity : AppCompatActivity() {
             finish()
         }, 300)
 
-//        disableCrashlyticsUnlessDebugBuild()
+        disableCrashlyticsUnlessDebugBuild()
     }
 
     private fun disableCrashlyticsUnlessDebugBuild() {

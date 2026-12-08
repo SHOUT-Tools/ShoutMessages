@@ -258,7 +258,7 @@ class MainActivity : SimpleActivity() {
                 R.id.show_archived -> launchArchivedConversations()
                 R.id.settings -> launchSettings()
                 R.id.about -> launchAbout()
-                R.id.dump_log -> launchLogDump()
+//                R.id.dump_log -> launchLogDump()
                 else -> return@setOnMenuItemClickListener false
             }
             return@setOnMenuItemClickListener true
@@ -765,9 +765,7 @@ class MainActivity : SimpleActivity() {
             showFAQBeforeMail = true
         )
     }
-
-
-
+    
     private fun checkWhatsNewDialog() {
         arrayListOf<Release>().apply {
             checkWhatsNew(this, BuildConfig.VERSION_CODE)
@@ -823,16 +821,15 @@ class MainActivity : SimpleActivity() {
     }
 
     // Begin: Log dump
-
-    private fun launchLogDump() {
-        logDumpFilename = Timestamp.asFilename()
-        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
-        intent.addCategory(Intent.CATEGORY_OPENABLE);
-        intent.type = "text/plain";
-        intent.putExtra(Intent.EXTRA_TITLE, logDumpFilename);
-        startActivityForResult(intent, RESULT_CODE_SAVE_LOG);
-
-    }
+//
+//    private fun launchLogDump() {
+//        logDumpFilename = Timestamp.asFilename()
+//        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
+//        intent.addCategory(Intent.CATEGORY_OPENABLE);
+//        intent.type = "text/plain";
+//        intent.putExtra(Intent.EXTRA_TITLE, logDumpFilename);
+//        startActivityForResult(intent, RESULT_CODE_SAVE_LOG);
+//    }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, resultData: Intent?) {
         super.onActivityResult(requestCode, resultCode, resultData)
