@@ -48,7 +48,7 @@ mockito-kotlin = "5.4"
 encrypted-prefs="1.1.0"
 tikaCore = "3.2.3"
 tikaParsersStandardPackage = "3.2.3"
-mockk = "1.14"
+mockk = "1.14.12"
 mockk-android = "1.14.6"
 lib-phonenumber = "9.0.1"
 #Hilt
