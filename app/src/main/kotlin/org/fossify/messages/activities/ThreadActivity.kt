@@ -1561,7 +1561,7 @@ class ThreadActivity : SimpleActivity() {
             bus?.post(Events.RefreshMessages())
         }
 
-        if (!allMessagesFetched && messages.size >= MESSAGES_LIMIT && !isSecureChat) {
+        if (!allMessagesFetched && messages.size >= MESSAGES_LIMIT && !isSecureChat && loadingOlderMessages) {
             val threadLoading = ThreadLoading(generateRandomId())
             items.add(0, threadLoading)
         }
