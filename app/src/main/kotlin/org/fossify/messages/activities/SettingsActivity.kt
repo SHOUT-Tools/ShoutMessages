@@ -127,7 +127,7 @@ class SettingsActivity : SimpleActivity() {
 //        setupGroupMessageAsMMS()
         setupLockScreenVisibility()
 //        setupMMSFileSizeLimit()
-        setupUseRecycleBin()
+//        setupUseRecycleBin()
         setupEmptyRecycleBin()
         setupAppPasswordProtection()
         setupMessagesExport()
@@ -152,7 +152,8 @@ class SettingsActivity : SimpleActivity() {
             binding.settingsNotificationsLabel,
             binding.settingsRecycleBinLabel,
             binding.settingsSecurityLabel,
-            binding.settingsMigratingLabel
+            binding.settingsMigratingLabel,
+            binding.settingsShoutSectionLabel
         ).forEach {
             it.setTextColor(getProperPrimaryColor())
         }
