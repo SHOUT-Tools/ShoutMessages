@@ -2512,20 +2512,22 @@ class ThreadActivity : SimpleActivity() {
 
    private fun launchNewShoutSessionActivity(sessionId: SessionId, phoneNumber: String, name: String? = null) {
         require(phoneNumber != null) { "Could not find phone number when launching Shout activity "}
+        val partnerName = name ?: getPrimaryChatPartnerName()
 
         val newIntent = Intent(this, NewHandshakeActivity::class.java).apply {
             putExtra(EXTRA_PHONE_NUMBER, phoneNumber)
             putExtra(THREAD_NUMBER, phoneNumber)
             putExtra(EXTRA_SESSION_ID, sessionId)
-            putExtra(THREAD_TITLE, name)
-            putExtra(EXTRA_CHAT_PARTNER_NAME, getPrimaryChatPartnerName())
+            putExtra(THREAD_TITLE, partnerName)
+            putExtra(EXTRA_CHAT_PARTNER_NAME, partnerName)
         }
         startActivity(newIntent)
     }
 
     private fun returnToPreexistingSession(oldSession: Session) {
         if (!oldSession.isVerified) {
-            launchNewShoutSessionActivity(oldSession.id!!, oldSession.phoneNumber)
+            val contactName = getPrimaryChatPartnerName() ?: oldSession.senderName.takeIf { it.isNotBlank() && it != "null" }
+            launchNewShoutSessionActivity(oldSession.id!!, oldSession.phoneNumber, contactName)
         }
         else {
 //            launchChatActivity(oldSession.phoneNumber, name, oldSession)

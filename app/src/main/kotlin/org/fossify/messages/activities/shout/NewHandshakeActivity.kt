@@ -65,7 +65,7 @@ class NewHandshakeActivity : SimpleActivity() {
         fun handleEvent(event: Any) {
             when (event) {
                 is HandshakeEvent.InvalidateSession -> {
-                    viewModel.resetWithNewSessionId(event.sessionId)
+                    // Handled via Intent extras navigation
                 }
 
                 else -> {
@@ -85,10 +85,7 @@ class NewHandshakeActivity : SimpleActivity() {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
         temporaryFixForEdges(binding)
-        val contactName = intent.getStringExtra(Constants.EXTRA_CHAT_PARTNER_NAME)
-            ?: intent.getStringExtra(THREAD_TITLE)
-            ?: intent.getStringExtra(EXTRA_PHONE_NUMBER)
-            ?: "Private Chat"
+        val contactName = getBestContactName()
         title = "\uD83D\uDC99 $contactName"
 
         updateMaterialActivityViews(
@@ -291,20 +288,31 @@ class NewHandshakeActivity : SimpleActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val contactName = getBestContactName()
+        title = "💙 $contactName"
+        binding.newShoutSessionToolbar.title = "💙 $contactName"
+        setupExtras()
+    }
+
     fun setupExtras() {
         intent.apply {
-            val name = getStringExtra(THREAD_TITLE).toString()
-            val phoneNumber = getStringExtra(EXTRA_PHONE_NUMBER).toString()
+            val name = getBestContactName()
+            val phoneNumber = getStringExtra(EXTRA_PHONE_NUMBER)
             val sessionIdExtra = getLongExtra(EXTRA_SESSION_ID, -1)
             val isInvitingParty = getBooleanExtra(EXTRA_IS_INVITING_PARTY, true)
 
-            viewModel.setupFromExtras(
-                name = name,
-                phoneNumber = phoneNumber,
-                sessionId = sessionIdExtra,             // For resuming an ongoing handshake
-                isInvitingParty = isInvitingParty,
-                context = applicationContext,
-            )
+            if (phoneNumber != null && sessionIdExtra != -1L) {
+                viewModel.setupFromExtras(
+                    name = name,
+                    phoneNumber = phoneNumber,
+                    sessionId = sessionIdExtra,             // For resuming an ongoing handshake
+                    isInvitingParty = isInvitingParty,
+                    context = applicationContext,
+                )
+            }
         }
     }
 
@@ -479,6 +487,14 @@ class NewHandshakeActivity : SimpleActivity() {
             )
             insets
         }
+    }
+
+    private fun getBestContactName(): String {
+        return intent.getStringExtra(Constants.EXTRA_CHAT_PARTNER_NAME)
+            ?: intent.getStringExtra(THREAD_TITLE)
+            ?: intent.getStringExtra(EXTRA_PHONE_NUMBER)
+            ?: "Private Chat"
+
     }
 
 
