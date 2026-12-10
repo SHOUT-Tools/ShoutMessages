@@ -9,6 +9,19 @@ body:
         Thanks for helping us improve Fossify Messages by reporting a bug!
         Please fill in as much information as possible about your bug to avoid unnecessary and time-consuming back-and-forth communication.
 
+- type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      description: "How severely does this bug impact your usage of the app?"
+      options:
+        - Low (Minor visual issue or slight inconvenience)
+        - Medium (Feature partially broken, workaround exists)
+        - High (Core functionality broken, no easy workaround)
+        - Critical (App crashes on launch or causes data loss)
+    validations:
+      required: true
+      
   - type: checkboxes
     id: checklist
     attributes:
