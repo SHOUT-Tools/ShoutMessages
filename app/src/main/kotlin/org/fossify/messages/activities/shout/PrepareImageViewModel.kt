@@ -31,8 +31,8 @@ import kotlin.also
 
 
 class PrepareImageViewModel: ViewModel() {
-    private val _uiState = MutableStateFlow(PrepareImageUiState())
-    val uiState: StateFlow<PrepareImageUiState> = _uiState.asStateFlow()
+    private val _uiState = MutableStateFlow(PreparableImageUiState())
+    val uiState: StateFlow<PreparableImageUiState> = _uiState.asStateFlow()
 
     val maxPixelWidthForSD = 600
     val sdBitmapCompression = 75
@@ -52,7 +52,7 @@ class PrepareImageViewModel: ViewModel() {
 
     private var _initialQualityValue: Float? = null
 
-    data class PrepareImageUiState(
+    data class PreparableImageUiState(
         var isEditing: Boolean = true,
         var isModified: Boolean = false,
         var baseImageUri: Uri? =  null,
@@ -82,6 +82,7 @@ class PrepareImageViewModel: ViewModel() {
                     baseImageUri = uriAssuringDownsample
                 )
             }
+            updatePreview()
         }
     }
 
@@ -187,7 +188,7 @@ class PrepareImageViewModel: ViewModel() {
 
 
     fun updateSizeAndImage(newValue: Float) {
-        val hasBeenModified = newValue != _initialSizeValue
+        val hasBeenModified = (newValue != _initialSizeValue) || (uiState.value.quality.toFloat() != _initialQualityValue)
 
         _uiState.update {
             it.copy(
@@ -203,7 +204,7 @@ class PrepareImageViewModel: ViewModel() {
     }
 
     fun updateQualityAndImage(newValue: Float) {
-        val hasBeenModified = newValue != _initialQualityValue
+        val hasBeenModified = (newValue != _initialQualityValue) || (uiState.value.scaleFactor != _initialSizeValue)
 
         _uiState.update {
             it.copy(

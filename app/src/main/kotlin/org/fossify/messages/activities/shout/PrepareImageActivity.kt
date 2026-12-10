@@ -13,9 +13,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.bumptech.glide.Glide
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.sample
@@ -36,8 +35,8 @@ class PrepareImageActivity : SimpleActivity() {
     private val viewModel: PrepareImageViewModel by viewModels()
     private val binding by viewBinding(ActivityPrepareImageBinding::inflate)
 
-    private val sliderSizeProgressFlow = MutableStateFlow(1.0f)
-    private val sliderQualityProgressFlow = MutableStateFlow(50f)
+    private val sliderSizeProgressFlow = MutableSharedFlow<Float>()
+    private val sliderQualityProgressFlow = MutableSharedFlow<Float>()
 
     val imageIsSmallEnoughToSend: Boolean
         get() = viewModel.uiState.value.isImageAcceptable
@@ -182,7 +181,9 @@ class PrepareImageActivity : SimpleActivity() {
             if (fromUser) {
                 binding.imageModified.scaleX = newValue
                 binding.imageModified.scaleY = newValue
-                sliderSizeProgressFlow.value = newValue
+                lifecycleScope.launch {
+                    sliderSizeProgressFlow.emit(newValue)
+                }
 
                 val scaleFactor = (newValue * 100).toInt().toString()
                 binding.labelSizeStatus.text = "$scaleFactor% of original"
@@ -192,7 +193,9 @@ class PrepareImageActivity : SimpleActivity() {
 
         binding.sliderQuality.addOnChangeListener { _, newValue, fromUser ->
             if (fromUser) {
-                sliderQualityProgressFlow.value = newValue
+                lifecycleScope.launch {
+                    sliderQualityProgressFlow.emit(newValue)
+                }
                 binding.labelQualityStatus.text = "${newValue.toInt()}% of original"
                 setNumMessagesToCalculating()
             }
