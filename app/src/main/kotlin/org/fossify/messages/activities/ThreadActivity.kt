@@ -610,12 +610,14 @@ class ThreadActivity : SimpleActivity() {
             } catch (e: Exception) {
                 ArrayList()
             }
-            clearExpiredScheduledMessages(threadId, messages)
-            messages.removeAll { it.isScheduled && it.millis() < System.currentTimeMillis() }
-
-            messages.sortBy { it.date }
-            if (messages.size > MESSAGES_LIMIT) {
-                messages = ArrayList(messages.takeLast(MESSAGES_LIMIT))
+            val currentMessages = messages
+            clearExpiredScheduledMessages(threadId, currentMessages)
+            currentMessages.removeAll { it.isScheduled && it.millis() < System.currentTimeMillis() }
+            currentMessages.sortBy { it.date }
+            messages = if (currentMessages.size > MESSAGES_LIMIT) {
+                ArrayList(currentMessages.takeLast(MESSAGES_LIMIT))
+            } else {
+                currentMessages
             }
 
             setupParticipants()
@@ -882,7 +884,9 @@ class ThreadActivity : SimpleActivity() {
         fromRecycleBin: Boolean,
     ) {
         val deletePosition = threadItems.indexOf(messagesToRemove.first())
-        messages.removeAll(messagesToRemove.toSet())
+        val currentMessages = messages
+        currentMessages.removeAll(messagesToRemove.toSet())
+        messages = currentMessages
         threadItems = gatherThreadItems()
 
         runOnUiThread {
@@ -953,7 +957,9 @@ class ThreadActivity : SimpleActivity() {
             val olderMessages = getMessages(threadId, true, oldestMessageDate)
                 .filter { message -> !messages.contains(message) }
 
-            messages.addAll(0, olderMessages)
+            val currentMessages = messages
+            currentMessages.addAll(0, olderMessages)
+            messages = currentMessages
             allMessagesFetched = olderMessages.isEmpty()
             threadItems = gatherThreadItems()
 
@@ -1492,8 +1498,6 @@ class ThreadActivity : SimpleActivity() {
             return items
         }
 
-        messages.sortBy { it.date }
-
         val subscriptionIdToSimId = HashMap<Int, String>()
         subscriptionIdToSimId[-1] = "?"
         subscriptionManagerCompat().activeSubscriptionInfoList?.forEachIndexed { index, subscriptionInfo ->
@@ -1505,8 +1509,10 @@ class ThreadActivity : SimpleActivity() {
         var hadUnreadItems = false
 
         val messagesReadyForRecyclerView = if (isSecureChat) {
-            viewModel.shouts.value.sortedBy{ it.date }.map { it.toMessage() }
-        } else messages
+            viewModel.shouts.value.sortedBy { it.date }.map { it.toMessage() }
+        } else {
+            messages.sortedBy { it.date }
+        }
 
         val cnt = messagesReadyForRecyclerView.size
 
@@ -1920,12 +1926,14 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun insertOrUpdateMessage(message: Message) {
-        if (messages.map { it.id }.contains(message.id)) {
-            val messageToReplace = messages.find { it.id == message.id }
-            messages[messages.indexOf(messageToReplace)] = message
+        val currentMessages = messages
+        if (currentMessages.map { it.id }.contains(message.id)) {
+            val messageToReplace = currentMessages.find { it.id == message.id }
+            currentMessages[currentMessages.indexOf(messageToReplace)] = message
         } else {
-            messages.add(message)
+            currentMessages.add(message)
         }
+        messages = currentMessages
 
         val newItems = gatherThreadItems()
         runOnUiThread {
@@ -2149,7 +2157,9 @@ class ThreadActivity : SimpleActivity() {
                 TYPE_DELETE -> cancelScheduledMessageAndRefresh(message.id)
                 TYPE_EDIT -> editScheduledMessage(message)
                 TYPE_SEND -> {
-                    messages.removeAll { message.id == it.id }
+                    val currentMessages = messages
+                    currentMessages.removeAll { message.id == it.id }
+                    messages = currentMessages
                     extractAttachments(message)
                     sendImmediateMessage(message.body, message.subscriptionId)
                     cancelScheduledMessageAndRefresh(message.id)
