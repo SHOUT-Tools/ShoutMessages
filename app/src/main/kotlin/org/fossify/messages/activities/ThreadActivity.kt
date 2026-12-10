@@ -870,10 +870,24 @@ class ThreadActivity : SimpleActivity() {
 
     private fun handleItemClick(any: Any) {
         when (any) {
-            is Message if any.isScheduled -> showScheduledMessageInfo(any)
+            is Message -> {
+                if (any.isScheduled) {
+                    showScheduledMessageInfo(any)
+                } else if (any.type == Telephony.Sms.MESSAGE_TYPE_FAILED) {
+                    binding.messageHolder.threadTypeMessage.setText(any.body)
+                    messageToResend = any.id
+                    any.attachment?.attachments?.forEach { attachment ->
+                        addAttachment(attachment.getUri())
+                    }
+                }
+            }
             is ThreadError -> {
                 binding.messageHolder.threadTypeMessage.setText(any.messageText)
                 messageToResend = any.messageId
+                val failedMessage = messages.firstOrNull { it.id == any.messageId }
+                failedMessage?.attachment?.attachments?.forEach { attachment ->
+                    addAttachment(attachment.getUri())
+                }
             }
         }
     }

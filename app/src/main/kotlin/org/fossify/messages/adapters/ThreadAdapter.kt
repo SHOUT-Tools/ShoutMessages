@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
+import android.provider.Telephony
 import android.util.Log
 import android.util.Size
 import android.util.TypedValue
@@ -530,6 +531,8 @@ class ThreadAdapter(
 
             imageView.attachmentImage.setOnClickListener {
                 if (actModeCallback.isSelectable) {
+                    holder.viewClicked(message)
+                } else if (message.type == Telephony.Sms.MESSAGE_TYPE_FAILED) {
                     holder.viewClicked(message)
                 } else {
                     activity.launchViewIntent(uri, mimetype, attachment.filename)
