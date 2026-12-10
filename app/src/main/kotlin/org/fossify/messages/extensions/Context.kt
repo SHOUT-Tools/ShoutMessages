@@ -528,9 +528,10 @@ fun Context.getConversations(
     val simpleContactHelper = SimpleContactsHelper(this)
     val blockedNumbers = getBlockedNumbers()
     val existingConversations = try {
-        conversationsDB.getNonArchived() + conversationsDB.getAllArchived()
+        (conversationsDB.getNonArchived() + conversationsDB.getAllArchived())
+            .filter { !it.isSecureInstance }
     } catch (_: Exception) {
-        emptyList()
+        emptyList<Conversation>()
     }.associateBy { it.threadId }
     try {
         queryCursorUnsafe(
@@ -1166,23 +1167,25 @@ fun Context.restoreMessageFromRecycleBin(id: Long) {
 }
 
 fun Context.updateConversationArchivedStatus(threadId: Long, archived: Boolean, isSecure: Boolean = false) {
-    val uri = Threads.CONTENT_URI
-    val values = ContentValues().apply {
-        put(Threads.ARCHIVED, archived)
-    }
-    val selection = "${Threads._ID} = ?"
-    val selectionArgs = arrayOf(threadId.toString())
-    try {
-        contentResolver.update(uri, values, selection, selectionArgs)
-    } catch (sqliteException: SQLiteException) {
-        if (
-            sqliteException.message?.contains("no such column: archived") == true
-            && config.isArchiveAvailable
-        ) {
-            config.isArchiveAvailable = false
-            return
-        } else {
-            throw sqliteException
+    if (!isSecure) {
+        val uri = Threads.CONTENT_URI
+        val values = ContentValues().apply {
+            put(Threads.ARCHIVED, archived)
+        }
+        val selection = "${Threads._ID} = ?"
+        val selectionArgs = arrayOf(threadId.toString())
+        try {
+            contentResolver.update(uri, values, selection, selectionArgs)
+        } catch (sqliteException: SQLiteException) {
+            if (
+                sqliteException.message?.contains("no such column: archived") == true
+                && config.isArchiveAvailable
+            ) {
+                config.isArchiveAvailable = false
+                return
+            } else {
+                throw sqliteException
+            }
         }
     }
     if (isSecure) {
