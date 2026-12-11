@@ -13,7 +13,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.bumptech.glide.Glide
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -179,6 +178,8 @@ class PrepareImageActivity : SimpleActivity() {
 
         binding.sliderSize.addOnChangeListener { _, newValue, fromUser ->
             if (fromUser) {
+                binding.imageOriginalBackground.scaleX = newValue
+                binding.imageOriginalBackground.scaleY = newValue
                 binding.imageModified.scaleX = newValue
                 binding.imageModified.scaleY = newValue
                 lifecycleScope.launch {

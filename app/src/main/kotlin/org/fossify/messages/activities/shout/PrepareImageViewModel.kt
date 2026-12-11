@@ -134,14 +134,6 @@ class PrepareImageViewModel: ViewModel() {
     fun getIsImageValidForSending(): Boolean {
         return uiState.value.isImageAcceptable
     }
-
-    suspend fun updatePreviewDebounced() {
-        imageProcessingJob?.cancel()
-        imageProcessingJob = viewModelScope.launch(Dispatchers.IO) {
-            updatePreview()
-        }
-    }
-
     suspend fun updatePreview() {
         try {
             _uiState.value.also {

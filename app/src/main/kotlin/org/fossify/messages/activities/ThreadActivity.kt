@@ -2267,6 +2267,8 @@ class ThreadActivity : SimpleActivity() {
         setupAttachmentPickerClickHandlers()
         if (isSecureChat) {
             setupAttachmentPickerForSecureChat()
+        } else if (!BuildConfig.MMS_ENABLED) {
+            binding.messageHolder.threadAddAttachment.beGone()
         }
     }
 
