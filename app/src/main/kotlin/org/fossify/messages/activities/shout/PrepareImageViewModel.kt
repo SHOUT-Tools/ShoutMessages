@@ -30,7 +30,6 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.UUID
 import kotlin.also
-import kotlin.math.ceil
 
 
 class PrepareImageViewModel: ViewModel() {
@@ -53,8 +52,11 @@ class PrepareImageViewModel: ViewModel() {
     private var _initialQualityValue: Float? = null
 
     private val qualityDecrementValue = 5
+    private val maximumScaleFactor = 1.0f
     private val minimumScaleFactor = 0.1f
     private val scaleFactorDecrementValue = 0.1f
+    private val maximumSizeReductionAttempts =
+        ((maximumScaleFactor - minimumScaleFactor) / scaleFactorDecrementValue).toInt()
 
     data class PreparableImageUiState(
         var isLoading: Boolean = true,
@@ -93,25 +95,24 @@ class PrepareImageViewModel: ViewModel() {
                     )
                 }
 
-                val startingSize = initialSizeValue.coerceIn(minimumScaleFactor, 1.0f)
-                val maximumSizeAttempts = ceil(
-                    (startingSize - minimumScaleFactor) / scaleFactorDecrementValue
-                ).toInt()
+                val startingSize = initialSizeValue.coerceIn(minimumScaleFactor, maximumScaleFactor)
                 var quality = startingQuality
                 var scaleFactor = startingSize
                 var result: ImageUtils.ImageProcessingResult? = null
-                search@ for (sizeAttempt in 0..maximumSizeAttempts) {
+                search@ for (sizeAttempt in 0..maximumSizeReductionAttempts) {
                     scaleFactor = (startingSize - sizeAttempt * scaleFactorDecrementValue)
                         .coerceAtLeast(minimumScaleFactor)
-                    val qualityAttempts = if (sizeAttempt == 0) {
-                        generateSequence(startingQuality) { currentQuality ->
-                            if (currentQuality == 1) null
-                            else (currentQuality - qualityDecrementValue).coerceAtLeast(1)
-                        }
+                    val maximumQualityAttempts = if (sizeAttempt == 0) {
+                        (startingQuality - 1 + qualityDecrementValue - 1) / qualityDecrementValue + 1
                     } else {
-                        sequenceOf(1)
+                        1
                     }
-                    for (attemptQuality in qualityAttempts) {
+                    for (qualityAttempt in 0 until maximumQualityAttempts) {
+                        val attemptQuality = if (sizeAttempt == 0) {
+                            (startingQuality - qualityAttempt * qualityDecrementValue).coerceAtLeast(1)
+                        } else {
+                            1
+                        }
                         quality = attemptQuality
                         val baseImageUri = requireNotNull(_uiState.value.baseImageUri) {
                             "Could not get original image URI"
@@ -129,11 +130,15 @@ class PrepareImageViewModel: ViewModel() {
                             break@search
                         }
 
-                        if (attemptQuality > 1 || sizeAttempt < maximumSizeAttempts) {
+                        if (attemptQuality > 1 || sizeAttempt < maximumSizeReductionAttempts) {
                             _uiState.update {
                                 it.copy(numCrunchingPasses = it.numCrunchingPasses + 1)
                             }
                         }
+                    }
+
+                    if (scaleFactor == minimumScaleFactor) {
+                        break
                     }
                 }
 
