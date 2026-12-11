@@ -30,6 +30,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.UUID
 import kotlin.also
+import kotlin.math.ceil
 
 
 class PrepareImageViewModel: ViewModel() {
@@ -50,6 +51,10 @@ class PrepareImageViewModel: ViewModel() {
     private var _initialSizeValue: Float? = null
 
     private var _initialQualityValue: Float? = null
+
+    private val qualityDecrementValue = 5
+    private val minimumScaleFactor = 0.1f
+    private val scaleFactorDecrementValue = 0.1f
 
     data class PreparableImageUiState(
         var isLoading: Boolean = true,
@@ -88,32 +93,55 @@ class PrepareImageViewModel: ViewModel() {
                     )
                 }
 
+                val startingSize = initialSizeValue.coerceIn(minimumScaleFactor, 1.0f)
+                val maximumSizeAttempts = ceil(
+                    (startingSize - minimumScaleFactor) / scaleFactorDecrementValue
+                ).toInt()
                 var quality = startingQuality
+                var scaleFactor = startingSize
                 var result: ImageUtils.ImageProcessingResult? = null
-                while (true) {
-                    val baseImageUri = requireNotNull(_uiState.value.baseImageUri) {
-                        "Could not get original image URI"
+                search@ for (sizeAttempt in 0..maximumSizeAttempts) {
+                    scaleFactor = (startingSize - sizeAttempt * scaleFactorDecrementValue)
+                        .coerceAtLeast(minimumScaleFactor)
+                    val qualityAttempts = if (sizeAttempt == 0) {
+                        generateSequence(startingQuality) { currentQuality ->
+                            if (currentQuality == 1) null
+                            else (currentQuality - qualityDecrementValue).coerceAtLeast(1)
+                        }
+                    } else {
+                        sequenceOf(1)
                     }
-                    val candidate = imageUtils.getCompressedScaledBitmap(
-                        imageUri = baseImageUri,
-                        scaleFactor = initialSizeValue,
-                        quality = quality
-                    )
-                    val estimatedNumMessages = transportEncodingUtils.estimateNumTexts(
-                        candidate.outputStream.toByteArray()
-                    )
-                    result = candidate
-                    if (estimatedNumMessages <= Constants.MAX_NUM_MESSAGES_FOR_IMAGE || quality == 1) {
-                        break
-                    }
-
-                    quality -= 1
-                    _uiState.update {
-                        it.copy(
-                            quality = quality,
-                            numCrunchingPasses = it.numCrunchingPasses + 1
+                    for (attemptQuality in qualityAttempts) {
+                        quality = attemptQuality
+                        val baseImageUri = requireNotNull(_uiState.value.baseImageUri) {
+                            "Could not get original image URI"
+                        }
+                        val candidate = imageUtils.getCompressedScaledBitmap(
+                            imageUri = baseImageUri,
+                            scaleFactor = scaleFactor,
+                            quality = attemptQuality
                         )
+                        val estimatedNumMessages = transportEncodingUtils.estimateNumTexts(
+                            candidate.outputStream.toByteArray()
+                        )
+                        result = candidate
+                        if (estimatedNumMessages <= Constants.MAX_NUM_MESSAGES_FOR_IMAGE) {
+                            break@search
+                        }
+
+                        if (attemptQuality > 1 || sizeAttempt < maximumSizeAttempts) {
+                            _uiState.update {
+                                it.copy(numCrunchingPasses = it.numCrunchingPasses + 1)
+                            }
+                        }
                     }
+                }
+
+                _uiState.update {
+                    it.copy(
+                        quality = quality,
+                        scaleFactor = scaleFactor
+                    )
                 }
 
                 val preparedResult = requireNotNull(result)
@@ -127,7 +155,7 @@ class PrepareImageViewModel: ViewModel() {
                         preparedResult.bitmap,
                         preparedResult.outputStream,
                         isModified = quality.toFloat() != _initialQualityValue
-                            || initialSizeValue != _initialSizeValue
+                            || scaleFactor != _initialSizeValue
                     )
                 }
             } catch (e: CancellationException) {

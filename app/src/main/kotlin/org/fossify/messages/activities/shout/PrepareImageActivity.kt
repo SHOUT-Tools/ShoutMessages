@@ -61,7 +61,7 @@ class PrepareImageActivity : SimpleActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect { uiState ->
-                    setControlsVisibility(uiState.isEditing && !uiState.isLoading)
+                    setControlsVisibility(uiState.isEditing)
 
                     if (uiState.isEditing) {
                         binding.layout.setBackgroundColor(resources.getColor(R.color.background_color, theme))
@@ -79,6 +79,12 @@ class PrepareImageActivity : SimpleActivity() {
 
                     binding.buttonEdit.isActivated = uiState.isEditing
                     binding.buttonEdit.isEnabled = !uiState.isLoading
+
+                    if (binding.sliderSize.value != uiState.scaleFactor) {
+                        binding.sliderSize.value = uiState.scaleFactor
+                    }
+                    val scaleFactor = (uiState.scaleFactor * 100).toInt()
+                    binding.labelSizeStatus.text = "$scaleFactor% of original"
 
                     if (binding.sliderQuality.value.toInt() != uiState.quality) {
                         binding.sliderQuality.value = uiState.quality.toFloat()
@@ -212,7 +218,6 @@ class PrepareImageActivity : SimpleActivity() {
 
     private fun markImageProcessing() {
         viewModel.markImageProcessing()
-        binding.holderEditControls.visibility = View.GONE
         binding.buttonEdit.isEnabled = false
         setSendButtonStatusBasedOnAcceptability(false)
         setNumMessagesToCalculating()
