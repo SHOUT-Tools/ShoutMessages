@@ -148,6 +148,18 @@ class PrepareImageViewModel: ViewModel() {
 
     }
 
+    fun markImageProcessing() {
+        imageProcessingJob?.cancel()
+        imageProcessingJob = null
+        _uiState.update {
+            it.copy(
+                numMessages = null,
+                isLoading = true,
+                isImageAcceptable = false
+            )
+        }
+    }
+
     fun getIsImageValidForSending(): Boolean {
         return uiState.value.isImageAcceptable && !uiState.value.isLoading
     }
@@ -170,7 +182,6 @@ class PrepareImageViewModel: ViewModel() {
         }
         catch(e: Exception) {
             loggingUtils.secureLog(e.message ?: "Error preparing preview image")
-        } finally {
             _uiState.update { it.copy(isLoading = false) }
         }
     }
@@ -221,7 +232,8 @@ class PrepareImageViewModel: ViewModel() {
             )
         }
 
-        viewModelScope.launch(Dispatchers.IO) {
+        imageProcessingJob?.cancel()
+        imageProcessingJob = viewModelScope.launch(Dispatchers.IO) {
             updatePreview()
         }
     }
@@ -239,7 +251,8 @@ class PrepareImageViewModel: ViewModel() {
             )
         }
 
-        viewModelScope.launch(Dispatchers.IO) {
+        imageProcessingJob?.cancel()
+        imageProcessingJob = viewModelScope.launch(Dispatchers.IO) {
             updatePreview()
         }
     }

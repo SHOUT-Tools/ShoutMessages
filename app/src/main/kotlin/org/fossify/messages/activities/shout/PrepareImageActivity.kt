@@ -78,6 +78,7 @@ class PrepareImageActivity : SimpleActivity() {
                     }
 
                     binding.buttonEdit.isActivated = uiState.isEditing
+                    binding.buttonEdit.isEnabled = !uiState.isLoading
 
                     if (binding.sliderQuality.value.toInt() != uiState.quality) {
                         binding.sliderQuality.value = uiState.quality.toFloat()
@@ -143,7 +144,7 @@ class PrepareImageActivity : SimpleActivity() {
             setSendButtonStatusBasedOnAcceptability(isAcceptable && !isLoading)
         }
         else {
-            binding.labelHowManyMessages.text = if (isLoading) "Optimizing image..." else "Could not calculate image size"
+            binding.labelHowManyMessages.text = if (isLoading) "Getting image ready..." else "Could not calculate image size"
             setSendButtonStatusBasedOnAcceptability(false)
         }
     }
@@ -182,6 +183,7 @@ class PrepareImageActivity : SimpleActivity() {
 
         binding.sliderSize.addOnChangeListener { _, newValue, fromUser ->
             if (fromUser) {
+                markImageProcessing()
                 binding.imageOriginalBackground.scaleX = newValue
                 binding.imageOriginalBackground.scaleY = newValue
                 binding.imageModified.scaleX = newValue
@@ -198,6 +200,7 @@ class PrepareImageActivity : SimpleActivity() {
 
         binding.sliderQuality.addOnChangeListener { _, newValue, fromUser ->
             if (fromUser) {
+                markImageProcessing()
                 lifecycleScope.launch {
                     sliderQualityProgressFlow.emit(newValue)
                 }
@@ -205,6 +208,14 @@ class PrepareImageActivity : SimpleActivity() {
                 setNumMessagesToCalculating()
             }
         }
+    }
+
+    private fun markImageProcessing() {
+        viewModel.markImageProcessing()
+        binding.holderEditControls.visibility = View.GONE
+        binding.buttonEdit.isEnabled = false
+        setSendButtonStatusBasedOnAcceptability(false)
+        setNumMessagesToCalculating()
     }
 
     private fun setupLabels() {
