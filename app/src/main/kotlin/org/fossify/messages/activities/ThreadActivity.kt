@@ -587,7 +587,7 @@ class ThreadActivity : SimpleActivity() {
                 PICK_VIDEO_INTENT -> addAttachment(data)
                 PICK_CONTACT_INTENT -> addContactAttachment(data)
                 PICK_SAVE_FILE_INTENT -> saveAttachment(resultData)
-                PICK_PHOTO_SHOUT_INTENT -> prepareImageForShoutSegments(data, threadTitle)
+                PICK_PHOTO_SHOUT_INTENT -> prepareImageForShoutSegments(data, mainPartnerName.takeIf { it.isNotBlank() } ?: threadTitle)
             }
         }
     }
@@ -2469,9 +2469,10 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun prepareImageForShoutSegments(newUri: Uri, name: String) {
+        val recipientName = name.takeIf { it.isNotBlank() } ?: mainPartnerName.takeIf { it.isNotBlank() } ?: threadTitle
         Intent(this, PrepareImageActivity::class.java).apply {
             putExtra(EXTRA_ORIGINAL_IMAGE_URI, newUri.toString())
-            putExtra(THREAD_TITLE, name)
+            putExtra(THREAD_TITLE, recipientName)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }.also {
             shoutPrepareActivityResultLaunch?.launch(it)

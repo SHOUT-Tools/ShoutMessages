@@ -234,8 +234,8 @@ class PrepareImageActivity : SimpleActivity() {
         }
     }
 
-    private fun getName(): String? {
-        return intent.getStringExtra(THREAD_TITLE) ?: "recipient"
+    private fun getName(): String {
+        return intent.getStringExtra(THREAD_TITLE)?.takeIf { it.isNotBlank() } ?: "recipient"
     }
 
     private fun launchInfoExplainer() {
