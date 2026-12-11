@@ -41,10 +41,21 @@ class ImageUtils(val context: Context) {
         if (imageUri == null) { throw Exception("Needed an imageUri to get scaled bitmap but it was null.") }
 
         val source: ImageDecoder.Source = ImageDecoder.createSource(contentResolver, imageUri)
-        var bitmap = ImageDecoder.decodeBitmap(source)
+        val bitmap = ImageDecoder.decodeBitmap(source)
 
         if (scaleFactor < 1.0f) {
-            bitmap = bitmap.scale((bitmap.width * scaleFactor).toInt(), (bitmap.height * scaleFactor).toInt())
+            var scaledBitmap: Bitmap? = null
+            try {
+                scaledBitmap = bitmap.scale(
+                    (bitmap.width * scaleFactor).toInt().coerceAtLeast(1),
+                    (bitmap.height * scaleFactor).toInt().coerceAtLeast(1)
+                )
+            } finally {
+                if (scaledBitmap !== bitmap) {
+                    bitmap.recycle()
+                }
+            }
+            return requireNotNull(scaledBitmap)
         }
         return bitmap
     }
@@ -61,12 +72,16 @@ class ImageUtils(val context: Context) {
             Bitmap.CompressFormat.WEBP
         }
 
-        bitmap.compress(format, (quality.toFloat() * qualityFactor).toInt(), outputStream)
+        try {
+            bitmap.compress(format, (quality.toFloat() * qualityFactor).toInt(), outputStream)
 
-        val byteArray = outputStream.toByteArray()
-        val previewBitmap = BitmapFactory.decodeByteArray(byteArray, 0, byteArray.size)
+            val byteArray = outputStream.toByteArray()
+            val previewBitmap = BitmapFactory.decodeByteArray(byteArray, 0, byteArray.size)
 
-        return ImageProcessingResult(outputStream, previewBitmap)
+            return ImageProcessingResult(outputStream, previewBitmap)
+        } finally {
+            bitmap.recycle()
+        }
     }
 
     fun rescaleToWidth(imageUri: Uri, newWidth: Int): Bitmap {
@@ -99,17 +114,19 @@ class ImageUtils(val context: Context) {
 
             val imageFile = File(tempDir, "temp_image_${System.currentTimeMillis()}.webp")
 
-            imageFile.outputStream().use { stream ->
-                val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    Bitmap.CompressFormat.WEBP_LOSSY
-                } else {
-                    @Suppress("DEPRECATION")
-                    Bitmap.CompressFormat.WEBP
+            try {
+                imageFile.outputStream().use { stream ->
+                    val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        Bitmap.CompressFormat.WEBP_LOSSY
+                    } else {
+                        @Suppress("DEPRECATION")
+                        Bitmap.CompressFormat.WEBP
+                    }
+                    sdBitmap.compress(format, sdBitmapCompression, stream)
                 }
-                sdBitmap.compress(format, sdBitmapCompression, stream)
+            } finally {
+                sdBitmap.recycle()
             }
-
-            sdBitmap.recycle()
 
             // Use Uri.fromFile for internal use, or FileProvider for external intents
             return Uri.fromFile(imageFile)

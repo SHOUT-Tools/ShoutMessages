@@ -32,6 +32,8 @@ class PrepareImageActivity : SimpleActivity() {
     private val viewModel: PrepareImageViewModel by viewModels()
     private val binding by viewBinding(ActivityPrepareImageBinding::inflate)
 
+    private var displayedPreviewBitmap: Bitmap? = null
+
     private val sliderSizeProgressFlow = MutableSharedFlow<Float>()
     private val sliderQualityProgressFlow = MutableSharedFlow<Float>()
 
@@ -83,6 +85,12 @@ class PrepareImageActivity : SimpleActivity() {
                     if (binding.sliderSize.value != uiState.scaleFactor) {
                         binding.sliderSize.value = uiState.scaleFactor
                     }
+                    if (!uiState.isLoading) {
+                        binding.imageOriginalBackground.scaleX = uiState.scaleFactor
+                        binding.imageOriginalBackground.scaleY = uiState.scaleFactor
+                        binding.imageModified.scaleX = uiState.scaleFactor
+                        binding.imageModified.scaleY = uiState.scaleFactor
+                    }
                     val scaleFactor = (uiState.scaleFactor * 100).toInt()
                     binding.labelSizeStatus.text = "$scaleFactor% of original"
 
@@ -128,10 +136,11 @@ class PrepareImageActivity : SimpleActivity() {
     }
 
     private fun updatePreviewImage(newBitmap: Bitmap?) {
-        if (newBitmap == null) {
+        if (newBitmap == null || newBitmap === displayedPreviewBitmap) {
             return
         }
 
+        displayedPreviewBitmap = newBitmap
         Glide.with(this)
             .load(newBitmap)
             .fitCenter()

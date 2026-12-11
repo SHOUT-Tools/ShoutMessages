@@ -84,6 +84,8 @@ class PrepareImageViewModel: ViewModel() {
         _initialSizeValue = initialSizeValue
 
         viewModelScope.launch(Dispatchers.IO) {
+            var result: ImageUtils.ImageProcessingResult? = null
+            var resultBitmapTransferred = false
             try {
                 val uriAssuringDownsample = imageUtils.downsampleIfHD(originalImage, context)
                 val startingQuality = initialQualityValue.toInt().coerceIn(1, 100)
@@ -98,7 +100,6 @@ class PrepareImageViewModel: ViewModel() {
                 val startingSize = initialSizeValue.coerceIn(minimumScaleFactor, maximumScaleFactor)
                 var quality = startingQuality
                 var scaleFactor = startingSize
-                var result: ImageUtils.ImageProcessingResult? = null
                 search@ for (sizeAttempt in 0..maximumSizeReductionAttempts) {
                     scaleFactor = (startingSize - sizeAttempt * scaleFactorDecrementValue)
                         .coerceAtLeast(minimumScaleFactor)
@@ -122,10 +123,14 @@ class PrepareImageViewModel: ViewModel() {
                             scaleFactor = scaleFactor,
                             quality = attemptQuality
                         )
+                        val previousResult = result
+                        result = candidate
+                        previousResult?.bitmap
+                            ?.takeUnless { it === candidate.bitmap || it.isRecycled }
+                            ?.recycle()
                         val estimatedNumMessages = transportEncodingUtils.estimateNumTexts(
                             candidate.outputStream.toByteArray()
                         )
-                        result = candidate
                         if (estimatedNumMessages <= Constants.MAX_NUM_MESSAGES_FOR_IMAGE) {
                             break@search
                         }
@@ -162,12 +167,17 @@ class PrepareImageViewModel: ViewModel() {
                         isModified = quality.toFloat() != _initialQualityValue
                             || scaleFactor != _initialSizeValue
                     )
+                    resultBitmapTransferred = true
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 loggingUtils.secureLog(e.message ?: "Error preparing preview image")
                 _uiState.update { it.copy(isLoading = false) }
+            } finally {
+                if (!resultBitmapTransferred) {
+                    result?.bitmap?.takeUnless { it.isRecycled }?.recycle()
+                }
             }
         }
     }
@@ -197,16 +207,19 @@ class PrepareImageViewModel: ViewModel() {
         return uiState.value.isImageAcceptable && !uiState.value.isLoading
     }
     suspend fun updatePreview() {
+        var generatedPreviewBitmap: Bitmap? = null
         try {
             _uiState.value.also {
                 require (it.baseImageUri != null) { "Could not get original image URI "}
 
                 val updatedPreviewBytesAndBitmap = imageUtils.getCompressedScaledBitmap(imageUri=it.baseImageUri, scaleFactor=_uiState.value.scaleFactor, quality=_uiState.value.quality)
+                generatedPreviewBitmap = updatedPreviewBytesAndBitmap.bitmap
                 val newUri = imageUtils
                     .saveShoutPreparedImageLocally(getNewWebPFilename(), updatedPreviewBytesAndBitmap.outputStream)
 
                 withContext(Dispatchers.Main) {
                     updateUIStateWithNewModifiedImage(newUri, updatedPreviewBytesAndBitmap.bitmap, updatedPreviewBytesAndBitmap.outputStream)
+                    generatedPreviewBitmap = null
                 }
             }
         }
@@ -216,6 +229,8 @@ class PrepareImageViewModel: ViewModel() {
         catch(e: Exception) {
             loggingUtils.secureLog(e.message ?: "Error preparing preview image")
             _uiState.update { it.copy(isLoading = false) }
+        } finally {
+            generatedPreviewBitmap?.takeUnless { it.isRecycled }?.recycle()
         }
     }
 
