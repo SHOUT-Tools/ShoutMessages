@@ -15,8 +15,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.bumptech.glide.Glide
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.launch
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.messages.R
@@ -29,7 +27,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class PrepareImageActivity : SimpleActivity() {
 
-    private val DEBOUNCE_MS = 2000.milliseconds
+    private val debounceMs = 2000.milliseconds
 
     private val viewModel: PrepareImageViewModel by viewModels()
     private val binding by viewBinding(ActivityPrepareImageBinding::inflate)
@@ -162,7 +160,7 @@ class PrepareImageActivity : SimpleActivity() {
     private fun setupSliders() {
         lifecycleScope.launch {
             sliderSizeProgressFlow
-                .debounce(DEBOUNCE_MS)
+                .debounce(debounceMs)
                 .collect {
                     viewModel.updateSizeAndImage(it)
                 }
@@ -170,7 +168,7 @@ class PrepareImageActivity : SimpleActivity() {
 
         lifecycleScope.launch {
             sliderQualityProgressFlow
-                .debounce(DEBOUNCE_MS)
+                .debounce(debounceMs)
                 .collect {
                     viewModel.updateQualityAndImage(it)
                 }

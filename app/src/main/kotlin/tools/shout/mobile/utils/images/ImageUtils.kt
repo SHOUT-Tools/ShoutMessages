@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
 import android.net.Uri
+import android.os.Build
 import java.io.*
 import androidx.core.graphics.scale
 import kotlin.math.roundToInt
@@ -14,6 +15,9 @@ class ImageUtils(val context: Context) {
 
     private val contentResolver = context.contentResolver
     private val qualityFactor = 0.25
+    private val maxPixelWidthForSD = 600
+    private val sdBitmapCompression = 75
+
 
     fun saveShoutPreparedImageLocally(filename: String, outputStream: OutputStream): Uri {
         val tempDir = File(context.filesDir, "images").apply {
@@ -40,7 +44,7 @@ class ImageUtils(val context: Context) {
         var bitmap = ImageDecoder.decodeBitmap(source)
 
         if (scaleFactor < 1.0f) {
-            bitmap = bitmap.scale((bitmap.getWidth() * scaleFactor).toInt(), (bitmap.getHeight() * scaleFactor).toInt())
+            bitmap = bitmap.scale((bitmap.width * scaleFactor).toInt(), (bitmap.height * scaleFactor).toInt())
         }
         return bitmap
     }
@@ -77,6 +81,42 @@ class ImageUtils(val context: Context) {
             decoder.isMutableRequired = true
         }
     }
+
+    fun downsampleIfHD(uri: Uri, context: Context): Uri? {
+        val options = BitmapFactory.Options().apply {
+            inJustDecodeBounds = true
+        }
+        context.contentResolver.openInputStream(uri)?.use { stream ->
+            BitmapFactory.decodeStream(stream, null, options)
+        }
+        val width = options.outWidth
+        if (width > maxPixelWidthForSD) {
+            val sdBitmap = rescaleToWidth(uri, maxPixelWidthForSD)
+
+            val tempDir = File(context.filesDir, "images").apply {
+                if (!exists()) mkdirs()
+            }
+
+            val imageFile = File(tempDir, "temp_image_${System.currentTimeMillis()}.webp")
+
+            imageFile.outputStream().use { stream ->
+                val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    Bitmap.CompressFormat.WEBP_LOSSY
+                } else {
+                    @Suppress("DEPRECATION")
+                    Bitmap.CompressFormat.WEBP
+                }
+                sdBitmap.compress(format, sdBitmapCompression, stream)
+            }
+
+            sdBitmap.recycle()
+
+            // Use Uri.fromFile for internal use, or FileProvider for external intents
+            return Uri.fromFile(imageFile)
+        }
+        return uri
+    }
+
 
     data class ImageProcessingResult(val outputStream: ByteArrayOutputStream, val bitmap: Bitmap?)
 }

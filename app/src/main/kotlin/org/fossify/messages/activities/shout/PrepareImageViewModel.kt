@@ -34,8 +34,6 @@ class PrepareImageViewModel: ViewModel() {
     private val _uiState = MutableStateFlow(PreparableImageUiState())
     val uiState: StateFlow<PreparableImageUiState> = _uiState.asStateFlow()
 
-    val maxPixelWidthForSD = 600
-    val sdBitmapCompression = 75
 
     lateinit var imageUtils: ImageUtils
     lateinit var transportEncodingUtils: TransportEncodingUtils
@@ -53,6 +51,7 @@ class PrepareImageViewModel: ViewModel() {
     private var _initialQualityValue: Float? = null
 
     data class PreparableImageUiState(
+        var isLoading: Boolean = true,
         var isEditing: Boolean = true,
         var isModified: Boolean = false,
         var baseImageUri: Uri? =  null,
@@ -76,7 +75,7 @@ class PrepareImageViewModel: ViewModel() {
         _initialSizeValue = initialSizeValue
 
         viewModelScope.launch(Dispatchers.IO) {
-            val uriAssuringDownsample = downsampleIfHD(originalImage, context)
+            val uriAssuringDownsample = imageUtils.downsampleIfHD(originalImage, context)
             _uiState.update {
                 it.copy(
                     baseImageUri = uriAssuringDownsample
@@ -85,42 +84,6 @@ class PrepareImageViewModel: ViewModel() {
             updatePreview()
         }
     }
-
-    private fun downsampleIfHD(uri: Uri, context: Context): Uri? {
-        val options = BitmapFactory.Options().apply {
-            inJustDecodeBounds = true
-        }
-        context.contentResolver.openInputStream(uri)?.use { stream ->
-            BitmapFactory.decodeStream(stream, null, options)
-        }
-        val width = options.outWidth
-        if (width > maxPixelWidthForSD) {
-            val sdBitmap = imageUtils.rescaleToWidth(uri, maxPixelWidthForSD)
-
-            val tempDir = File(context.filesDir, "images").apply {
-                if (!exists()) mkdirs()
-            }
-
-            val imageFile = File(tempDir, "temp_image_${System.currentTimeMillis()}.webp")
-
-            imageFile.outputStream().use { stream ->
-                val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    Bitmap.CompressFormat.WEBP_LOSSY
-                } else {
-                    @Suppress("DEPRECATION")
-                    Bitmap.CompressFormat.WEBP
-                }
-                sdBitmap.compress(format, sdBitmapCompression, stream)
-            }
-
-            sdBitmap.recycle()
-
-            // Use Uri.fromFile for internal use, or FileProvider for external intents
-            return Uri.fromFile(imageFile)
-        }
-        return uri
-    }
-
 
     fun toggleEditMode() {
         _uiState.update {
