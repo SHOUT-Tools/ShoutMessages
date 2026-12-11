@@ -36,7 +36,7 @@ class PrepareImageActivity : SimpleActivity() {
     private val sliderQualityProgressFlow = MutableSharedFlow<Float>()
 
     val imageIsSmallEnoughToSend: Boolean
-        get() = viewModel.uiState.value.isImageAcceptable
+        get() = viewModel.getIsImageValidForSending()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,7 +61,7 @@ class PrepareImageActivity : SimpleActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect { uiState ->
-                    setControlsVisibility(uiState.isEditing)
+                    setControlsVisibility(uiState.isEditing && !uiState.isLoading)
 
                     if (uiState.isEditing) {
                         binding.layout.setBackgroundColor(resources.getColor(R.color.background_color, theme))
@@ -79,9 +79,14 @@ class PrepareImageActivity : SimpleActivity() {
 
                     binding.buttonEdit.isActivated = uiState.isEditing
 
+                    if (binding.sliderQuality.value.toInt() != uiState.quality) {
+                        binding.sliderQuality.value = uiState.quality.toFloat()
+                    }
+                    binding.labelQualityStatus.text = "${uiState.quality}% of original"
+
                     updatePreviewImage(uiState.previewBitmap)
                     updateIsImageAcceptable(uiState.isImageAcceptable)
-                    updateNumMessages(uiState.numMessages)
+                    updateNumMessages(uiState.numMessages, uiState.isLoading)
                 }
             }
         }
@@ -126,7 +131,7 @@ class PrepareImageActivity : SimpleActivity() {
             .into(binding.imageModified)
     }
 
-    private fun updateNumMessages(newTotal: Int?) {
+    private fun updateNumMessages(newTotal: Int?, isLoading: Boolean) {
         if (newTotal != null) {
             val isAcceptable = viewModel.uiState.value.isImageAcceptable
             val textColor = viewModel.getMessageCountTextColor(isAcceptable)
@@ -135,10 +140,11 @@ class PrepareImageActivity : SimpleActivity() {
             val newText = if (isAcceptable) "This can be sent in $newTotal messages" else "This would take $newTotal messages to send"
             binding.labelHowManyMessages.text = newText
 
-            setSendButtonStatusBasedOnAcceptability(isAcceptable)
+            setSendButtonStatusBasedOnAcceptability(isAcceptable && !isLoading)
         }
         else {
-            binding.labelHowManyMessages.text = "Calculating..."
+            binding.labelHowManyMessages.text = if (isLoading) "Optimizing image..." else "Could not calculate image size"
+            setSendButtonStatusBasedOnAcceptability(false)
         }
     }
 

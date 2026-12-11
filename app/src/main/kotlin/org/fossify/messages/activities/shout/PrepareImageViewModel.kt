@@ -10,6 +10,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,6 +18,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.fossify.messages.extensions.imageUtils
+import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.transportEncodingUtils
 import org.fossify.messages.interfaces.SessionsDao
@@ -33,7 +35,6 @@ import kotlin.also
 class PrepareImageViewModel: ViewModel() {
     private val _uiState = MutableStateFlow(PreparableImageUiState())
     val uiState: StateFlow<PreparableImageUiState> = _uiState.asStateFlow()
-
 
     lateinit var imageUtils: ImageUtils
     lateinit var transportEncodingUtils: TransportEncodingUtils
@@ -68,6 +69,7 @@ class PrepareImageViewModel: ViewModel() {
     fun setup(context: Context, originalImage: Uri, name: String? = null, initialSizeValue: Float, initialQualityValue: Float) {
         imageUtils = context.imageUtils
         transportEncodingUtils = context.transportEncodingUtils
+        loggingUtils = context.loggingUtils
         sessionDb = context.sessionsDb
         title = name
 
@@ -75,13 +77,65 @@ class PrepareImageViewModel: ViewModel() {
         _initialSizeValue = initialSizeValue
 
         viewModelScope.launch(Dispatchers.IO) {
-            val uriAssuringDownsample = imageUtils.downsampleIfHD(originalImage, context)
-            _uiState.update {
-                it.copy(
-                    baseImageUri = uriAssuringDownsample
+            try {
+                val uriAssuringDownsample = imageUtils.downsampleIfHD(originalImage, context)
+                val startingQuality = initialQualityValue.toInt().coerceIn(1, 100)
+                _uiState.update {
+                    it.copy(
+                        baseImageUri = uriAssuringDownsample,
+                        scaleFactor = initialSizeValue,
+                        quality = startingQuality
+                    )
+                }
+
+                var quality = startingQuality
+                var result: ImageUtils.ImageProcessingResult? = null
+                while (true) {
+                    val baseImageUri = requireNotNull(_uiState.value.baseImageUri) {
+                        "Could not get original image URI"
+                    }
+                    val candidate = imageUtils.getCompressedScaledBitmap(
+                        imageUri = baseImageUri,
+                        scaleFactor = initialSizeValue,
+                        quality = quality
+                    )
+                    val estimatedNumMessages = transportEncodingUtils.estimateNumTexts(
+                        candidate.outputStream.toByteArray()
+                    )
+                    result = candidate
+                    if (estimatedNumMessages <= Constants.MAX_NUM_MESSAGES_FOR_IMAGE || quality == 1) {
+                        break
+                    }
+
+                    quality -= 1
+                    _uiState.update {
+                        it.copy(
+                            quality = quality,
+                            numCrunchingPasses = it.numCrunchingPasses + 1
+                        )
+                    }
+                }
+
+                val preparedResult = requireNotNull(result)
+                val newUri = imageUtils.saveShoutPreparedImageLocally(
+                    getNewWebPFilename(),
+                    preparedResult.outputStream
                 )
+                withContext(Dispatchers.Main) {
+                    updateUIStateWithNewModifiedImage(
+                        newUri,
+                        preparedResult.bitmap,
+                        preparedResult.outputStream,
+                        isModified = quality.toFloat() != _initialQualityValue
+                            || initialSizeValue != _initialSizeValue
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                loggingUtils.secureLog(e.message ?: "Error preparing preview image")
+                _uiState.update { it.copy(isLoading = false) }
             }
-            updatePreview()
         }
     }
 
@@ -95,7 +149,7 @@ class PrepareImageViewModel: ViewModel() {
     }
 
     fun getIsImageValidForSending(): Boolean {
-        return uiState.value.isImageAcceptable
+        return uiState.value.isImageAcceptable && !uiState.value.isLoading
     }
     suspend fun updatePreview() {
         try {
@@ -111,8 +165,13 @@ class PrepareImageViewModel: ViewModel() {
                 }
             }
         }
+        catch (e: CancellationException) {
+            throw e
+        }
         catch(e: Exception) {
             loggingUtils.secureLog(e.message ?: "Error preparing preview image")
+        } finally {
+            _uiState.update { it.copy(isLoading = false) }
         }
     }
 
@@ -125,7 +184,12 @@ class PrepareImageViewModel: ViewModel() {
         }
     }
 
-    fun updateUIStateWithNewModifiedImage(newUri: Uri, newBitmap: Bitmap?, stream: ByteArrayOutputStream) {
+    fun updateUIStateWithNewModifiedImage(
+        newUri: Uri,
+        newBitmap: Bitmap?,
+        stream: ByteArrayOutputStream,
+        isModified: Boolean? = null
+    ) {
         val estimatedNumMessages = transportEncodingUtils.estimateNumTexts(stream.toByteArray())
         val isAcceptable = estimatedNumMessages <= Constants.MAX_NUM_MESSAGES_FOR_IMAGE
         val textColor = getMessageCountTextColor(isAcceptable)
@@ -136,7 +200,9 @@ class PrepareImageViewModel: ViewModel() {
                 numMessages = estimatedNumMessages,
                 textColor = textColor,
                 isImageAcceptable = isAcceptable,
-                previewBitmap = newBitmap
+                previewBitmap = newBitmap,
+                isLoading = false,
+                isModified = isModified ?: currentState.isModified
             )
         }
     }
@@ -149,7 +215,9 @@ class PrepareImageViewModel: ViewModel() {
             it.copy(
                 scaleFactor = newValue,
                 isModified = hasBeenModified,
-                numMessages = null
+                numMessages = null,
+                isLoading = true,
+                isImageAcceptable = false
             )
         }
 
@@ -165,7 +233,9 @@ class PrepareImageViewModel: ViewModel() {
             it.copy(
                 quality = newValue.toInt(),
                 isModified = hasBeenModified,
-                numMessages = null
+                numMessages = null,
+                isLoading = true,
+                isImageAcceptable = false
             )
         }
 
