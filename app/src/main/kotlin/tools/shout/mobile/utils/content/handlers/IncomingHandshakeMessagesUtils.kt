@@ -264,15 +264,26 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
     fun isShoutHandshake(rawSmsText: String): Boolean {
         try {
-            val potentialIdentifierBytes = Base64.decode(rawSmsText, NO_WRAP)
+            val trimmed = rawSmsText.trim()
+            if (trimmed.isEmpty() || !Regex("^[A-Za-z0-9+/]+=*$").matches(trimmed)) {
+                return false
+            }
+            val potentialIdentifierBytes = Base64.decode(trimmed, NO_WRAP)
+            if (potentialIdentifierBytes.size != 50 && potentialIdentifierBytes.size != 62 && potentialIdentifierBytes.size != 110) {
+                return false
+            }
             if (potentialIdentifierBytes.first() != HANDSHAKE_DECLARATION_BYTE) {
                 return false
             }
             val potentialHandshakeCategoryByte = potentialIdentifierBytes.get(1)
-            val correctlyHasHandshakeCategoryByte =
-                potentialHandshakeCategoryByte == HandshakeStep.INVITE.byteValue || potentialHandshakeCategoryByte == HandshakeStep.ACCEPTANCE.byteValue || potentialHandshakeCategoryByte == HandshakeStep.COMPLETION.byteValue
-            return correctlyHasHandshakeCategoryByte
-        } catch (e: Exception) {
+            val step = HandshakeStep.entries.firstOrNull { it.byteValue == potentialHandshakeCategoryByte } ?: return false
+            val expectedLength = when (step) {
+                HandshakeStep.INVITE -> 50
+                HandshakeStep.ACCEPTANCE -> 110
+                HandshakeStep.COMPLETION -> 62
+            }
+            return potentialIdentifierBytes.size == expectedLength
+        } catch (_: Exception) {
             return false
         }
     }

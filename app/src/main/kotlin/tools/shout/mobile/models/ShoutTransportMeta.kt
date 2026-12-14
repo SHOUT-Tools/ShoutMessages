@@ -91,14 +91,21 @@ data class ShoutTransportMeta(
 
         fun fromBytes(transportBytes: ByteArray): ShoutTransportMeta? {
             try {
-                require(transportBytes.count() == SHOUT_PREFIX_BYTES_LENGTH)
-
-                val bitset = transportBytes[0].toBitset()
-
-                val signatureBit = bitset[BIT_POSITION_SHOUT_SIGNATURE]
-                if (!signatureBit) {
+                if (transportBytes.size != SHOUT_PREFIX_BYTES_LENGTH) {
                     return null
                 }
+
+                val byte0 = transportBytes[0].toInt()
+                // Signature bit (bit 6 = 0x40) must be set
+                if ((byte0 and 0x40) == 0) {
+                    return null
+                }
+                // Unused bits (bit 7 = 0x80, bit 4 = 0x10, bit 3 = 0x08, bit 0 = 0x01) must be 0
+                if ((byte0 and 0x99) != 0) {
+                    return null
+                }
+
+                val bitset = transportBytes[0].toBitset()
 
                 val ongoingStatus = getOngoingStatusFromBitset(bitset)
                 val isResend = getResendStatusFromBitset(bitset)
@@ -123,10 +130,14 @@ data class ShoutTransportMeta(
                 val segmentIndex = segmentIndexBytes.byteShiftedToInt()
                 val monotonicMessageNumber = monotonicMessageNumberBytes.byteShiftedToInt()
 
+                if (messageId !in 0..MAX_PARENT_ID) return null
+                if (segmentIndex < 0 || segmentIndex > 10000) return null
+                if (monotonicMessageNumber < 0) return null
+
                 return ShoutTransportMeta(ongoingStatus, messageId, segmentIndex, isResend, isData, monotonicMessageNumber)
             }
-            catch(e: Exception) {
-                throw e
+            catch (_: Exception) {
+                return null
             }
         }
 

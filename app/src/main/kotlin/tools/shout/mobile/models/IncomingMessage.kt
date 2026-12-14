@@ -2,19 +2,16 @@ package tools.shout.mobile.models
 
 import android.content.Context
 import org.fossify.messages.models.MessageAttachment
-import org.fossify.messages.models.ThreadItem
 
 import android.provider.Telephony
 import android.util.Base64
 import android.util.Base64.NO_WRAP
-import org.fossify.commons.models.PhoneNumber
 import org.fossify.commons.models.SimpleContact
 import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.insertNewSMS
 import org.fossify.messages.extensions.resendUtils
 import org.fossify.messages.models.Message
 import tools.shout.mobile.utils.codec.SHOUT_PREFIX_BYTES_LENGTH
-import tools.shout.mobile.utils.misc.Timestamp
 
 class IncomingMessage(
     val body: String,
@@ -42,37 +39,65 @@ class IncomingMessage(
             ?: participants.firstOrNull()
 
     // TODO: Move this to some utils
-    fun insertInAndroidMessages(context: Context): Int? {
-        val newMessageId = context.insertNewSMS(address, subject, body, date, read, threadId, type, subscriptionId)
-        return newMessageId
+    fun insertInAndroidMessages(context: Context): Int {
+        val newMessageId = context.insertNewSMS(senderPhoneNumber, "", body, date.toLong() * 1000L, if (read) 1 else 0, threadId, type, subscriptionId)
+        return newMessageId.toInt()
     }
 
 }
 
+
+private val BASE64_STRICT_REGEX = Regex("^[A-Za-z0-9+/]+=*$")
+private val SHOUT_TRANSPORT_PREFIX_REGEX = Regex("^[QRYZ][A-Za-z0-9+/]{9,}[A-Za-z0-9+/=]*$")
 
 fun IncomingMessage.seemsLikeResendRequest(context: Context): Boolean {
-    return context.resendUtils.isResendRequest(this.body)
+    return this.body.seemsLikeResendRequest(context)
 }
 
-fun IncomingMessage.seemsLikeShoutHandshake(context: Context): Boolean {
-    return context.incomingHandshakeMessagesUtils.isShoutHandshake(this.body)
+fun IncomingMessage.seemsLikeHandshake(context: Context): Boolean {
+    return this.body.seemsLikeHandshake(context)
 }
 
-fun IncomingMessage.seemsLikeShoutMessage(): Boolean {
+fun IncomingMessage.isSecureMessage(): Boolean {
+    return this.body.isSecureMessage()
+}
+
+fun Message.seemsLikeResendRequest(context: Context): Boolean {
+    return this.body.seemsLikeResendRequest(context)
+}
+
+fun Message.seemsLikeHandshake(context: Context): Boolean {
+    return this.body.seemsLikeHandshake(context)
+}
+
+fun Message.isSecureMessage(): Boolean {
+    return this.body.isSecureMessage()
+}
+
+fun String.seemsLikeResendRequest(context: Context): Boolean {
+    return context.resendUtils.isResendRequest(this)
+}
+
+fun String.seemsLikeHandshake(context: Context): Boolean {
+    return context.incomingHandshakeMessagesUtils.isShoutHandshake(this)
+}
+
+fun String.isSecureMessage(): Boolean {
     try {
-        val receivedBytes = Base64.decode(this.body, NO_WRAP)
-        if (receivedBytes.count() > SHOUT_PREFIX_BYTES_LENGTH) {
-            val potentialHeader = receivedBytes.take(SHOUT_PREFIX_BYTES_LENGTH).toByteArray()
-            val potentialTransportMeta = ShoutTransportMeta.fromBytes(potentialHeader)
-            if (potentialTransportMeta != null) {
-                return true
-            }
+        val trimmed = this.trim()
+        if (trimmed.isEmpty()) return false
+        if (!BASE64_STRICT_REGEX.matches(trimmed)) return false
+        if (!SHOUT_TRANSPORT_PREFIX_REGEX.matches(trimmed)) return false
+
+        val receivedBytes = Base64.decode(trimmed, NO_WRAP)
+        if (receivedBytes.size <= SHOUT_PREFIX_BYTES_LENGTH) {
+            return false
         }
+        val potentialHeader = receivedBytes.take(SHOUT_PREFIX_BYTES_LENGTH).toByteArray()
+        val potentialTransportMeta = ShoutTransportMeta.fromBytes(potentialHeader)
+        return potentialTransportMeta != null
+    } catch (_: Exception) {
         return false
     }
-    catch (e: Exception) {
-        return false
-    }
-
-
 }
+

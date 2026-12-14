@@ -26,9 +26,9 @@ import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.models.IncomingMessage
 import tools.shout.mobile.services.content.handlers.IncomingHandshakeMessagesUtils
 import tools.shout.mobile.utils.codec.TransportDecodingUtils
-import tools.shout.mobile.utils.codec.seemsLikeResendRequest
-import tools.shout.mobile.utils.codec.seemsLikeShoutHandshake
-import tools.shout.mobile.utils.codec.seemsLikeShoutMessage
+import tools.shout.mobile.models.isSecureMessage
+import tools.shout.mobile.models.seemsLikeResendRequest
+import tools.shout.mobile.models.seemsLikeHandshake
 import tools.shout.mobile.utils.retry.ResendUtils
 
 class SmsReceiver : BroadcastReceiver() {
@@ -104,34 +104,12 @@ class SmsReceiver : BroadcastReceiver() {
                 val privateCursor = context.getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
                 ensureBackgroundThread {
 
-
-                    // INSERT NEW ROUTINE FOR CLASSIFYING SHOUT MESSAGES
-
-                    // TODO: Where to form the Message object? Can we attempt to do so earlier, here?
-
-//                    if (message.seemsLikeResendRequest(context)) {
-//                        handleRequestForResend(message, phoneNumberString)
-//                        return
-//                    }
-//
-//                    if (message.seemsLikeShoutHandshake(context)) {
-//                        handleShoutHandshake(message, phoneNumberString, senderName)
-//                        refreshMessages()
-//                        return
-//                    }
-
-
-                    // TODO: If it's a handshake, handle as handshake.
-                    // TODO: If it's a resend request, handle as resend request (with new anti-throttling)
-                    // TODO: If it's an encrypted chat message, handle as a chat message.
-                    // TODO: Logic to be like, "OTHERWISE......"
-                    
                     val newIncomingMessage = IncomingMessage(
-                        body = TODO(),
-                        type = TODO(),
-                        status = TODO(),
+                        body = body,
+                        type = type,
+                        status = status,
                         participants = TODO(),
-                        date = TODO(),
+                        date = date,
                         read = TODO(),
                         threadId = TODO(),
                         attachment = TODO(),
@@ -141,9 +119,23 @@ class SmsReceiver : BroadcastReceiver() {
                         subscriptionId = TODO(),
                         isScheduled = TODO()
                     )
-                    
 
-                    // incomingMessage.insert()
+                    if (newIncomingMessage.seemsLikeResendRequest(context)) {
+                        handleRequestForResend(newIncomingMessage, address)
+                        return@ensureBackgroundThread
+                    }
+
+                    if (newIncomingMessage.seemsLikeHandshake(context)) {
+                        handleShoutHandshake(newIncomingMessage, address, newIncomingMessage.senderName)
+                        return@ensureBackgroundThread
+                    }
+
+                    if (newIncomingMessage.seemsLikeSecureChatMessage(context)) {
+                        handleShoutMessage(newIncomingMessage, address)
+                        return@ensureBackgroundThread
+                    }
+
+                    handleDefaultSMSChatMessage(newIncomingMessage)
 
 
                     val conversation = context.getConversations(threadId).firstOrNull() ?: return@ensureBackgroundThread
@@ -189,7 +181,7 @@ class SmsReceiver : BroadcastReceiver() {
                     val phoneNumberString = phoneNumber.value
 
 
-                    if (!message.seemsLikeShoutMessage()) {
+                    if (!message.isSecureMessage()) {
                         context.showReceivedMessageNotification(newMessageId, address, body, threadId, bitmap)
                     }
                     else {
@@ -203,14 +195,18 @@ class SmsReceiver : BroadcastReceiver() {
     }
 
     val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-    private fun handleRequestForResend(message: Message, phoneNumber: String) {
+
+    private fun handleDefaultSMSChatMessage(incomingMessage: IncomingMessage) {
+
+    }
+
+    private fun handleRequestForResend(incomingMessage: IncomingMessage) {
         coroutineScope.launch {
             resendUtils.handleRequestForResend(message.body, phoneNumber)
         }
     }
 
-    private fun handleShoutMessage(message: Message, phoneNumber: String) {
-
+    private fun handleShoutMessage(incomingMessage: IncomingMessage) {
         coroutineScope.launch {
             transportDecodingUtils.handleShoutSMS(message, phoneNumber)
         }
@@ -218,11 +214,9 @@ class SmsReceiver : BroadcastReceiver() {
     }
 
     private fun handleShoutHandshake(message: Message, phoneNumber: String, senderName: String) {
-
         coroutineScope.launch {
             incomingHandshakeMessagesUtils.handleHandshakeSMS(message, phoneNumber, senderName)
         }
-
     }
 
 }
