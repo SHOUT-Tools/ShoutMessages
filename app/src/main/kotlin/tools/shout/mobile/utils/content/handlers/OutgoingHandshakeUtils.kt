@@ -11,6 +11,7 @@ import org.operatorfoundation.madh.Curve25519PublicKey
 import org.operatorfoundation.madh.SessionIdentifier
 import tools.shout.mobile.models.Session
 import tools.shout.mobile.services.content.handlers.HandshakeStep
+import tools.shout.mobile.utils.sending.HandshakeSendResult
 import tools.shout.mobile.utils.handshake.HandshakeAcceptance
 import tools.shout.mobile.utils.handshake.HandshakeCompletion
 import tools.shout.mobile.utils.handshake.HandshakeInvitation
@@ -27,16 +28,16 @@ class OutgoingHandshakeUtils(val context: Context) {
 
 
 
-    fun performHandshakeStep(step: HandshakeStep, session: Session): Boolean {
+    fun performHandshakeStep(step: HandshakeStep, session: Session): HandshakeSendResult {
         if (!outgoingSecureMessageUtils.hasSmsSendingAccess()) {
-            return false
+            return HandshakeSendResult.PERMISSIONS_REQUIRED
         }
 
-        val sent = setupAndSendOutgoingHandshakeMessage(step, session)
-        if (sent) {
+        val result = setupAndSendOutgoingHandshakeMessage(step, session)
+        if (result == HandshakeSendResult.SENT) {
             updateHandshakeForStepUndertaken(step, session)
         }
-        return sent
+        return result
     }
 
     private fun updateHandshakeForStepUndertaken(step: HandshakeStep, session: Session) {
@@ -64,7 +65,10 @@ class OutgoingHandshakeUtils(val context: Context) {
 
     // Setting up and dispatching typesafe encoded handshake messages.
 
-    private fun setupAndSendOutgoingHandshakeMessage(step: HandshakeStep, session: Session): Boolean {
+    private fun setupAndSendOutgoingHandshakeMessage(
+        step: HandshakeStep,
+        session: Session
+    ): HandshakeSendResult {
         var localEphemeralPublicKey: Curve25519PublicKey? = null
         var encryptedKey: ByteArray? = null
         var handshakeKey: ByteArray? = null

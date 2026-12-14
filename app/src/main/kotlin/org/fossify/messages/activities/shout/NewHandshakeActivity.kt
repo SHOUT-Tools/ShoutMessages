@@ -84,6 +84,17 @@ class NewHandshakeActivity : SimpleActivity() {
                     }
                 }
 
+                is HandshakeEvent.SmsSendFailed -> {
+                    Toast.makeText(
+                        this@NewHandshakeActivity,
+                        getString(
+                            R.string.unknown_error_occurred_sending_message,
+                            org.fossify.messages.messaging.SmsException.ERROR_SENDING_MESSAGE
+                        ),
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+
                 else -> {
                     return
                 }

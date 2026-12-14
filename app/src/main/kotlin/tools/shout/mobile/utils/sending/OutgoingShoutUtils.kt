@@ -19,6 +19,7 @@ import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.transportEncodingUtils
 import org.fossify.messages.extensions.messagingUtils
 import org.fossify.messages.extensions.outgoingShoutSendingJobsDb
+import org.fossify.messages.messaging.SmsException
 import org.fossify.messages.messaging.getSendMessageSettings
 import org.fossify.messages.messaging.sendMessageCompat
 import org.fossify.messages.models.Attachment
@@ -44,6 +45,12 @@ import kotlin.time.Duration.Companion.seconds
  */
 
 typealias ShoutAttachmentId = Long
+
+enum class HandshakeSendResult {
+    SENT,
+    PERMISSIONS_REQUIRED,
+    FAILED
+}
 
 val SIMULATE_DROPPED_SEGMENTS = false
 
@@ -289,9 +296,9 @@ class OutgoingShoutUtils(val context: Context) {
         return hasDefaultSmsRole && hasSmsPermissions
     }
 
-    fun sendHandshakeMessage(encodedHandshakeMessage: Ciphertext, address: String): Boolean {
+    fun sendHandshakeMessage(encodedHandshakeMessage: Ciphertext, address: String): HandshakeSendResult {
         if (!hasSmsSendingAccess()) {
-            return false
+            return HandshakeSendResult.PERMISSIONS_REQUIRED
         }
 
         val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeIntoE164(address)
@@ -310,11 +317,14 @@ class OutgoingShoutUtils(val context: Context) {
             )
         } catch (exception: Exception) {
             if (exception.hasSecurityExceptionCause()) {
-                return false
+                return HandshakeSendResult.PERMISSIONS_REQUIRED
+            }
+            if (exception is SmsException) {
+                return HandshakeSendResult.FAILED
             }
             throw exception
         }
-        return true
+        return HandshakeSendResult.SENT
     }
 
     private fun Throwable.hasSecurityExceptionCause(): Boolean {

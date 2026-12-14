@@ -34,6 +34,7 @@ import tools.shout.mobile.services.content.handlers.IncomingHandshakeMessagesUti
 import tools.shout.mobile.services.content.handlers.HandshakeStep
 import tools.shout.mobile.utils.session.SessionUtils
 import tools.shout.mobile.utils.content.handlers.OutgoingHandshakeUtils
+import tools.shout.mobile.utils.sending.HandshakeSendResult
 import org.greenrobot.eventbus.EventBus
 import kotlin.math.ceil
 
@@ -293,14 +294,16 @@ class NewHandshakeViewModel: ViewModel() {
         performHandshakeStep(HandshakeStep.ACCEPTANCE, sessionId)
     }
 
-    private fun performHandshakeStep(step: HandshakeStep, sessionId: SessionId?): Boolean {
+    private fun performHandshakeStep(step: HandshakeStep, sessionId: SessionId?) {
         require(sessionId != null && phoneNumber != null) { "Missing session or phone number when undertaking handshake step"}
         val session = shoutSessionDb?.getSession(sessionId) ?: throw Exception("Could not retrieve secure session")
-        val sent = outgoingHandshakeUtils!!.performHandshakeStep(step, session)
-        if (!sent) {
-            EventBus.getDefault().post(HandshakeEvent.SmsPermissionsRequired(step))
+        when (outgoingHandshakeUtils!!.performHandshakeStep(step, session)) {
+            HandshakeSendResult.PERMISSIONS_REQUIRED ->
+                EventBus.getDefault().post(HandshakeEvent.SmsPermissionsRequired(step))
+            HandshakeSendResult.FAILED ->
+                EventBus.getDefault().post(HandshakeEvent.SmsSendFailed(step))
+            HandshakeSendResult.SENT -> Unit
         }
-        return sent
     }
 
     fun retryHandshakeStep(step: HandshakeStep) {
