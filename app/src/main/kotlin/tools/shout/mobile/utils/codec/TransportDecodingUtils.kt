@@ -196,28 +196,3 @@ class TransportDecodingUtils(private val context: Context) {
 }
 
 
-
-fun Message.seemsLikeResendRequest(context: Context): Boolean {
-    return context.resendUtils.isResendRequest(this.body)
-}
-
-fun Message.seemsLikeShoutHandshake(context: Context): Boolean {
-    return context.incomingHandshakeMessagesUtils.isShoutHandshake(this.body)
-}
-
-fun Message.seemsLikeShoutMessage(): Boolean {
-    try {
-        val receivedBytes = Base64.decode(this.body, NO_WRAP)
-        if (receivedBytes.count() > SHOUT_PREFIX_BYTES_LENGTH) {
-            val potentialHeader = receivedBytes.take(SHOUT_PREFIX_BYTES_LENGTH).toByteArray()
-            val potentialTransportMeta = ShoutTransportMeta.fromBytes(potentialHeader)
-            if (potentialTransportMeta != null) {
-                return true
-            }
-        }
-        return false
-    }
-    catch (e: Exception) {
-        return false
-    }
-}

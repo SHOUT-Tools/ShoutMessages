@@ -967,7 +967,7 @@ fun Context.getNameAndPhotoFromPhoneNumber(number: String): NamePhoto {
     return NamePhoto(number, null)
 }
 
-fun Context.    insertNewSMS(
+fun Context.insertNewSMS(
     address: String,
     subject: String,
     body: String,

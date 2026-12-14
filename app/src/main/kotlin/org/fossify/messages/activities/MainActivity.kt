@@ -367,11 +367,11 @@ class MainActivity : SimpleActivity() {
             val privateContacts = MyContactsContentProvider.getSimpleContacts(this@MainActivity, privateCursor)
             val conversations = getConversations(privateContacts = privateContacts)
 
-            conversations.forEach { clonedConversation ->
+            conversations.forEach { copyOfConversation ->
                 val threadIds = cachedConversations.map { it.threadId }
-                if (!threadIds.contains(clonedConversation.threadId)) {
-                    conversationsDB.insertOrUpdate(clonedConversation)
-                    cachedConversations.add(clonedConversation)
+                if (!threadIds.contains(copyOfConversation.threadId)) {
+                    conversationsDB.insertOrUpdate(copyOfConversation)
+                    cachedConversations.add(copyOfConversation)
                 }
             }
 

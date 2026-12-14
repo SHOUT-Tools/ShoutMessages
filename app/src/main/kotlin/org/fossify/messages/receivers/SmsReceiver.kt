@@ -23,6 +23,7 @@ import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.Message
 import tools.shout.mobile.models.ThreadId
 import tools.shout.mobile.debugging.LoggingUtils
+import tools.shout.mobile.models.IncomingMessage
 import tools.shout.mobile.services.content.handlers.IncomingHandshakeMessagesUtils
 import tools.shout.mobile.utils.codec.TransportDecodingUtils
 import tools.shout.mobile.utils.codec.seemsLikeResendRequest
@@ -95,14 +96,55 @@ class SmsReceiver : BroadcastReceiver() {
         if (isMessageFilteredOut(context, body)) {
             return
         }
-
         val photoUri = SimpleContactsHelper(context).getPhotoUriFromPhoneNumber(address)
         val bitmap = context.getNotificationBitmap(photoUri)
+
         Handler(Looper.getMainLooper()).post {
             if (!context.isNumberBlocked(address)) {
                 val privateCursor = context.getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
                 ensureBackgroundThread {
-                    val newMessageId = context.insertNewSMS(address, subject, body, date, read, threadId, type, subscriptionId)
+
+
+                    // INSERT NEW ROUTINE FOR CLASSIFYING SHOUT MESSAGES
+
+                    // TODO: Where to form the Message object? Can we attempt to do so earlier, here?
+
+//                    if (message.seemsLikeResendRequest(context)) {
+//                        handleRequestForResend(message, phoneNumberString)
+//                        return
+//                    }
+//
+//                    if (message.seemsLikeShoutHandshake(context)) {
+//                        handleShoutHandshake(message, phoneNumberString, senderName)
+//                        refreshMessages()
+//                        return
+//                    }
+
+
+                    // TODO: If it's a handshake, handle as handshake.
+                    // TODO: If it's a resend request, handle as resend request (with new anti-throttling)
+                    // TODO: If it's an encrypted chat message, handle as a chat message.
+                    // TODO: Logic to be like, "OTHERWISE......"
+                    
+                    val newIncomingMessage = IncomingMessage(
+                        body = TODO(),
+                        type = TODO(),
+                        status = TODO(),
+                        participants = TODO(),
+                        date = TODO(),
+                        read = TODO(),
+                        threadId = TODO(),
+                        attachment = TODO(),
+                        senderPhoneNumber = TODO(),
+                        senderName = TODO(),
+                        senderPhotoUri = TODO(),
+                        subscriptionId = TODO(),
+                        isScheduled = TODO()
+                    )
+                    
+
+                    // incomingMessage.insert()
+
 
                     val conversation = context.getConversations(threadId).firstOrNull() ?: return@ensureBackgroundThread
                     try {
@@ -139,21 +181,13 @@ class SmsReceiver : BroadcastReceiver() {
                             subscriptionId
                         )
                     context.messagesDb.insertOrUpdate(message)
+
                     if (context.config.isArchiveAvailable) {
                         context.updateConversationArchivedStatus(threadId, false)
                     }
 
                     val phoneNumberString = phoneNumber.value
 
-                    if (message.seemsLikeResendRequest(context)) {
-                        handleRequestForResend(message, phoneNumberString)
-                    }
-
-                    if (message.seemsLikeShoutHandshake(context)) {
-                        handleShoutHandshake(message, phoneNumberString, senderName)
-                        refreshMessages()
-                        return@ensureBackgroundThread
-                    }
 
                     if (!message.seemsLikeShoutMessage()) {
                         context.showReceivedMessageNotification(newMessageId, address, body, threadId, bitmap)
