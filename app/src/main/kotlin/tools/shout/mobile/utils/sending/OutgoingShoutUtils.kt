@@ -301,13 +301,31 @@ class OutgoingShoutUtils(val context: Context) {
             subId = Settings.DEFAULT_SUBSCRIPTION_ID
         }
 
-        messagingUtils.sendSmsMessage(
-            text = encodedHandshakeMessage,
-            addresses = setOf(standardizedPhoneNumber),
-            subId = subId,
-            requireDeliveryReport = false
-        )
+        try {
+            messagingUtils.sendSmsMessage(
+                text = encodedHandshakeMessage,
+                addresses = setOf(standardizedPhoneNumber),
+                subId = subId,
+                requireDeliveryReport = false
+            )
+        } catch (exception: Exception) {
+            if (exception.hasSecurityExceptionCause()) {
+                return false
+            }
+            throw exception
+        }
         return true
+    }
+
+    private fun Throwable.hasSecurityExceptionCause(): Boolean {
+        var cause: Throwable? = this
+        while (cause != null) {
+            if (cause is SecurityException) {
+                return true
+            }
+            cause = cause.cause
+        }
+        return false
     }
 
 

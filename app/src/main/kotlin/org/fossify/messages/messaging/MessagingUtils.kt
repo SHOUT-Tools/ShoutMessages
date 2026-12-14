@@ -156,8 +156,21 @@ class MessagingUtils(val context: Context) {
                 }
             }
         } catch (e: Exception) {
-            context.showErrorToast(e)
+            if (!e.hasSecurityExceptionCause()) {
+                context.showErrorToast(e)
+            }
         }
+    }
+
+    private fun Throwable.hasSecurityExceptionCause(): Boolean {
+        var cause: Throwable? = this
+        while (cause != null) {
+            if (cause is SecurityException) {
+                return true
+            }
+            cause = cause.cause
+        }
+        return false
     }
 
     fun getSmsMessageFromDeliveryReport(intent: Intent): SmsMessage? {
