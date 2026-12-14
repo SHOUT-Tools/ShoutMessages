@@ -1,10 +1,13 @@
 package org.fossify.messages.activities.shout
 
+import android.app.role.RoleManager
 import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.graphics.Color
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.Telephony
 import android.provider.Telephony.Threads
 import android.view.Menu
 import android.view.View
@@ -24,9 +27,14 @@ import androidx.viewbinding.ViewBinding
 import com.google.gson.Gson
 import kotlinx.coroutines.launch
 import org.fossify.commons.extensions.hideKeyboard
+import org.fossify.commons.extensions.openNotificationSettings
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.commons.helpers.NavigationIcon
+import org.fossify.commons.helpers.PERMISSION_READ_CONTACTS
+import org.fossify.commons.helpers.PERMISSION_READ_SMS
+import org.fossify.commons.helpers.PERMISSION_SEND_SMS
 import org.fossify.commons.models.SimpleContact
+import org.fossify.commons.dialogs.PermissionRequiredDialog
 import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.activities.ThreadActivity
@@ -51,6 +59,7 @@ import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import tools.shout.mobile.Constants
 import tools.shout.mobile.Constants.EXTRA_IS_SECURE
+import tools.shout.mobile.dialogs.BottomSheetSmsDefault
 import tools.shout.mobile.handshake.OOBTypeEnum
 import tools.shout.mobile.handshake.OOBVerificationCode
 import tools.shout.mobile.invite.BottomSheetInvite
@@ -58,6 +67,7 @@ import kotlin.getValue
 
 
 class NewHandshakeActivity : SimpleActivity() {
+    private var handshakeSetupStarted = false
 
     private val eventSubscriber = object {
         @Suppress("unused")
@@ -98,7 +108,7 @@ class NewHandshakeActivity : SimpleActivity() {
             useTopSearchMenu = false
         )
 
-        setupExtras()
+        binding.mainLayoutHolder.visibility = View.GONE
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -136,6 +146,69 @@ class NewHandshakeActivity : SimpleActivity() {
         viewModel.verificationCode.observe(this, verificationCodeObserver)
 
         setupBackButton()
+        ensureDefaultSmsRole()
+    }
+
+    private fun ensureDefaultSmsRole() {
+        if (hasDefaultSmsRole()) {
+            requestSmsPermissions()
+            return
+        }
+
+        BottomSheetSmsDefault().apply {
+            completionHandler = {
+                if (hasDefaultSmsRole()) {
+                    requestSmsPermissions()
+                } else {
+                    finish()
+                }
+            }
+        }.show(supportFragmentManager, "HandshakeDefaultSmsBottomSheet")
+    }
+
+    private fun requestSmsPermissions() {
+        handlePermission(PERMISSION_READ_SMS) { readSmsGranted ->
+            if (!readSmsGranted) {
+                finish()
+                return@handlePermission
+            }
+
+            handlePermission(PERMISSION_SEND_SMS) { sendSmsGranted ->
+                if (!sendSmsGranted || !hasDefaultSmsRole()) {
+                    finish()
+                    return@handlePermission
+                }
+
+                handlePermission(PERMISSION_READ_CONTACTS) {
+                    handleNotificationPermission { notificationGranted ->
+                        if (!notificationGranted) {
+                            PermissionRequiredDialog(
+                                activity = this,
+                                textId = org.fossify.commons.R.string.allow_notifications_incoming_messages,
+                                positiveActionCallback = { openNotificationSettings() }
+                            )
+                        }
+                    }
+
+                    setupHandshake()
+                }
+            }
+        }
+    }
+
+    private fun hasDefaultSmsRole(): Boolean =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            getSystemService(RoleManager::class.java)?.isRoleHeld(RoleManager.ROLE_SMS) == true
+        } else {
+            Telephony.Sms.getDefaultSmsPackage(this) == packageName
+        }
+
+    private fun setupHandshake() {
+        if (handshakeSetupStarted || isFinishing) {
+            return
+        }
+        handshakeSetupStarted = true
+        setupExtras()
     }
 
     private fun hideUI() {

@@ -27,12 +27,22 @@ class OutgoingHandshakeUtils(val context: Context) {
 
 
 
-    fun performHandshakeStep(step: HandshakeStep, session: Session) {
-        updateHandshakeForStepUndertaken(step, session)
-        setupAndSendOutgoingHandshakeMessage(step, session)
+    fun performHandshakeStep(step: HandshakeStep, session: Session): Boolean {
+        if (!outgoingSecureMessageUtils.hasSmsSendingAccess()) {
+            loggingUtils.secureLog(
+                "Handshake step not started: default SMS role or required SMS permissions are missing."
+            )
+            return false
+        }
+
+        val sent = setupAndSendOutgoingHandshakeMessage(step, session)
+        if (sent) {
+            updateHandshakeForStepUndertaken(step, session)
+        }
+        return sent
     }
 
-    fun updateHandshakeForStepUndertaken(step: HandshakeStep, session: Session) {
+    private fun updateHandshakeForStepUndertaken(step: HandshakeStep, session: Session) {
         when(step) {
             HandshakeStep.INVITE -> loggingUtils.secureLog("Sending an invitation to Shout.")
             HandshakeStep.ACCEPTANCE -> loggingUtils.secureLog("Accepting an invitation to Shout.")
@@ -57,7 +67,7 @@ class OutgoingHandshakeUtils(val context: Context) {
 
     // Setting up and dispatching typesafe encoded handshake messages.
 
-    fun setupAndSendOutgoingHandshakeMessage(step: HandshakeStep, session: Session) {
+    private fun setupAndSendOutgoingHandshakeMessage(step: HandshakeStep, session: Session): Boolean {
         var localEphemeralPublicKey: Curve25519PublicKey? = null
         var encryptedKey: ByteArray? = null
         var handshakeKey: ByteArray? = null
@@ -83,7 +93,7 @@ class OutgoingHandshakeUtils(val context: Context) {
             val serialized = handshakeMessage.toBytes()
             val encodedHandshakeMessage = Base64.encodeToString(serialized, Base64.NO_WRAP)
 
-            outgoingSecureMessageUtils.sendHandshakeMessage(
+            return outgoingSecureMessageUtils.sendHandshakeMessage(
                 encodedHandshakeMessage,
                 address = session.phoneNumber
             )

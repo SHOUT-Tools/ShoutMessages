@@ -1,6 +1,11 @@
 package tools.shout.mobile.utils.sending
 
+import android.Manifest
+import android.app.role.RoleManager
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import android.provider.Telephony
 import com.klinker.android.send_message.Settings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -271,7 +276,27 @@ class OutgoingShoutUtils(val context: Context) {
     }
 
 
-    fun sendHandshakeMessage(encodedHandshakeMessage: Ciphertext, address: String) {
+    fun hasSmsSendingAccess(): Boolean {
+        val hasDefaultSmsRole = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            context.getSystemService(RoleManager::class.java)?.isRoleHeld(RoleManager.ROLE_SMS) == true
+        } else {
+            Telephony.Sms.getDefaultSmsPackage(context) == context.packageName
+        }
+        val hasSmsPermissions =
+            context.checkSelfPermission(Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED &&
+                context.checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED
+
+        return hasDefaultSmsRole && hasSmsPermissions
+    }
+
+    fun sendHandshakeMessage(encodedHandshakeMessage: Ciphertext, address: String): Boolean {
+        if (!hasSmsSendingAccess()) {
+            loggingUtils.secureLog(
+                "Handshake SMS not sent: default SMS role or required SMS permissions are missing."
+            )
+            return false
+        }
+
         val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeIntoE164(address)
 
         var subId = context.getHandshakeSubId(standardizedPhoneNumber)
@@ -285,6 +310,7 @@ class OutgoingShoutUtils(val context: Context) {
             subId = subId,
             requireDeliveryReport = false
         )
+        return true
     }
 
 
