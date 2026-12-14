@@ -71,11 +71,17 @@ class NewHandshakeActivity : SimpleActivity() {
 
     private val eventSubscriber = object {
         @Suppress("unused")
-        @Subscribe(threadMode = ThreadMode.ASYNC)
+        @Subscribe(threadMode = ThreadMode.MAIN)
         fun handleEvent(event: Any) {
             when (event) {
                 is HandshakeEvent.InvalidateSession -> {
                     viewModel.resetWithNewSessionId(event.sessionId)
+                }
+
+                is HandshakeEvent.SmsPermissionsRequired -> {
+                    ensureDefaultSmsRole {
+                        viewModel.retryHandshakeStep(event.step)
+                    }
                 }
 
                 else -> {
@@ -146,19 +152,21 @@ class NewHandshakeActivity : SimpleActivity() {
         viewModel.verificationCode.observe(this, verificationCodeObserver)
 
         setupBackButton()
-        ensureDefaultSmsRole()
+        ensureDefaultSmsRole {
+            setupHandshake()
+        }
     }
 
-    private fun ensureDefaultSmsRole() {
+    private fun ensureDefaultSmsRole(onGranted: () -> Unit) {
         if (hasDefaultSmsRole()) {
-            requestSmsPermissions()
+            requestSmsPermissions(onGranted)
             return
         }
 
         BottomSheetSmsDefault().apply {
             completionHandler = {
                 if (hasDefaultSmsRole()) {
-                    requestSmsPermissions()
+                    requestSmsPermissions(onGranted)
                 } else {
                     finish()
                 }
@@ -166,7 +174,7 @@ class NewHandshakeActivity : SimpleActivity() {
         }.show(supportFragmentManager, "HandshakeDefaultSmsBottomSheet")
     }
 
-    private fun requestSmsPermissions() {
+    private fun requestSmsPermissions(onGranted: () -> Unit) {
         handlePermission(PERMISSION_READ_SMS) { readSmsGranted ->
             if (!readSmsGranted) {
                 finish()
@@ -190,7 +198,7 @@ class NewHandshakeActivity : SimpleActivity() {
                         }
                     }
 
-                    setupHandshake()
+                    onGranted()
                 }
             }
         }

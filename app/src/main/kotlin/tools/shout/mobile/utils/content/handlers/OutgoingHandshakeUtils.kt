@@ -29,9 +29,6 @@ class OutgoingHandshakeUtils(val context: Context) {
 
     fun performHandshakeStep(step: HandshakeStep, session: Session): Boolean {
         if (!outgoingSecureMessageUtils.hasSmsSendingAccess()) {
-            loggingUtils.secureLog(
-                "Handshake step not started: default SMS role or required SMS permissions are missing."
-            )
             return false
         }
 

@@ -26,6 +26,7 @@ import org.fossify.messages.extensions.sessionUtils
 import org.fossify.messages.interfaces.SessionsDao
 import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.handshake.OOBVerificationCode
+import tools.shout.mobile.handshake.HandshakeEvent
 import tools.shout.mobile.models.Session
 import tools.shout.mobile.models.SessionId
 import tools.shout.mobile.ratchets.RatchetsApi
@@ -33,6 +34,7 @@ import tools.shout.mobile.services.content.handlers.IncomingHandshakeMessagesUti
 import tools.shout.mobile.services.content.handlers.HandshakeStep
 import tools.shout.mobile.utils.session.SessionUtils
 import tools.shout.mobile.utils.content.handlers.OutgoingHandshakeUtils
+import org.greenrobot.eventbus.EventBus
 import kotlin.math.ceil
 
 
@@ -291,10 +293,20 @@ class NewHandshakeViewModel: ViewModel() {
         performHandshakeStep(HandshakeStep.ACCEPTANCE, sessionId)
     }
 
-    private fun performHandshakeStep(step: HandshakeStep, sessionId: SessionId?) {
+    private fun performHandshakeStep(step: HandshakeStep, sessionId: SessionId?): Boolean {
         require(sessionId != null && phoneNumber != null) { "Missing session or phone number when undertaking handshake step"}
         val session = shoutSessionDb?.getSession(sessionId) ?: throw Exception("Could not retrieve secure session")
-        outgoingHandshakeUtils!!.performHandshakeStep(step, session)
+        val sent = outgoingHandshakeUtils!!.performHandshakeStep(step, session)
+        if (!sent) {
+            EventBus.getDefault().post(HandshakeEvent.SmsPermissionsRequired(step))
+        }
+        return sent
+    }
+
+    fun retryHandshakeStep(step: HandshakeStep) {
+        viewModelScope.launch(Dispatchers.IO) {
+            performHandshakeStep(step, sessionId)
+        }
     }
 
     fun resetSession() {

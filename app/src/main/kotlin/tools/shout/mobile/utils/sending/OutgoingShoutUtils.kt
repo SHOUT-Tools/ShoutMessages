@@ -291,9 +291,6 @@ class OutgoingShoutUtils(val context: Context) {
 
     fun sendHandshakeMessage(encodedHandshakeMessage: Ciphertext, address: String): Boolean {
         if (!hasSmsSendingAccess()) {
-            loggingUtils.secureLog(
-                "Handshake SMS not sent: default SMS role or required SMS permissions are missing."
-            )
             return false
         }
 
