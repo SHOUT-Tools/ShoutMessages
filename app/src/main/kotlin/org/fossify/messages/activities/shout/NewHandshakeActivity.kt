@@ -71,6 +71,14 @@ class NewHandshakeActivity : SimpleActivity() {
     private var handshakeSetupStarted = false
     private var isHandshakeActionOnCooldown = false
     private var primaryButtonEnabledByState = false
+    private var primaryButtonIsHandshakeAction = false
+    private var primaryButtonIsVerificationAction = false
+    private var verificationActionDelayStarted = false
+    private var verificationActionReady = false
+    private val enableVerificationAction = Runnable {
+        verificationActionReady = true
+        updatePrimaryButtonEnabled()
+    }
 
     private val eventSubscriber = object {
         @Suppress("unused")
@@ -318,15 +326,36 @@ class NewHandshakeActivity : SimpleActivity() {
 
                 val isVerificationLoading = verificationCodeIsVisible && viewModel.verificationCode.value == null
                 primaryButtonEnabledByState = !isVerificationLoading
+                primaryButtonIsHandshakeAction = primaryButtonAction?.let(::isHandshakeAction) == true
+                primaryButtonIsVerificationAction =
+                    primaryButtonAction === viewModel.buttonConfirmingCodesDoMatch
+
+                if (primaryButtonIsVerificationAction && !isVerificationLoading) {
+                    if (!verificationActionDelayStarted) {
+                        verificationActionDelayStarted = true
+                        verificationActionReady = false
+                        primaryButton.postDelayed(
+                            enableVerificationAction,
+                            VERIFICATION_ACTION_DELAY_MS
+                        )
+                    }
+                } else {
+                    primaryButton.removeCallbacks(enableVerificationAction)
+                    verificationActionDelayStarted = false
+                    verificationActionReady = false
+                }
 
                 primaryButtonAction?.also { buttonAction ->
                     primaryButton.setOnClickListener {
-                        val isInviteOrAcceptAction =
-                            buttonAction === viewModel.buttonInvitationAction ||
-                                buttonAction === viewModel.buttonAcceptingAction ||
-                                buttonAction === viewModel.buttonResendInviteAction
+                        val isInviteOrAcceptAction = isHandshakeAction(buttonAction)
+                        val isVerificationAction =
+                            buttonAction === viewModel.buttonConfirmingCodesDoMatch
 
-                        if (!isVerificationLoading && (!isInviteOrAcceptAction || !isHandshakeActionOnCooldown)) {
+                        if (
+                            !isVerificationLoading &&
+                            (!isInviteOrAcceptAction || !isHandshakeActionOnCooldown) &&
+                            (!isVerificationAction || verificationActionReady)
+                        ) {
                             if (isInviteOrAcceptAction) {
                                 isHandshakeActionOnCooldown = true
                                 updatePrimaryButtonEnabled()
@@ -398,11 +427,20 @@ class NewHandshakeActivity : SimpleActivity() {
     }
 
     private fun updatePrimaryButtonEnabled() {
-        binding.primaryButton.isEnabled = primaryButtonEnabledByState && !isHandshakeActionOnCooldown
+        binding.primaryButton.isEnabled =
+            primaryButtonEnabledByState &&
+                (!primaryButtonIsHandshakeAction || !isHandshakeActionOnCooldown) &&
+                (!primaryButtonIsVerificationAction || verificationActionReady)
     }
+
+    private fun isHandshakeAction(buttonAction: HandshakeButtonAction): Boolean =
+        buttonAction === viewModel.buttonInvitationAction ||
+            buttonAction === viewModel.buttonAcceptingAction ||
+            buttonAction === viewModel.buttonResendInviteAction
 
     private companion object {
         const val HANDSHAKE_ACTION_COOLDOWN_MS = 10_000L
+        const val VERIFICATION_ACTION_DELAY_MS = 3_000L
     }
 
     override fun onNewIntent(intent: Intent) {

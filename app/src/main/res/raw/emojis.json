@@ -1,7 +1,7 @@
 [
     {
         "emoji": "😀",
-        "description": "grinning face",
+        "description": "happy",
         "category": "Smileys & Emotion",
         "aliases": [
             "grinning"
@@ -1184,7 +1184,7 @@
     },
     {
         "emoji": "😧",
-        "description": "anguished face",
+        "description": "anguished",
         "category": "Smileys & Emotion",
         "aliases": [
             "anguished"
@@ -1212,7 +1212,7 @@
     },
     {
         "emoji": "😰",
-        "description": "anxious face with sweat",
+        "description": "anxious",
         "category": "Smileys & Emotion",
         "aliases": [
             "cold_sweat"
@@ -1225,7 +1225,7 @@
     },
     {
         "emoji": "😥",
-        "description": "sad but relieved face",
+        "description": "disappointed",
         "category": "Smileys & Emotion",
         "aliases": [
             "disappointed_relieved"
@@ -1240,7 +1240,7 @@
     },
     {
         "emoji": "😢",
-        "description": "crying face",
+        "description": "sad",
         "category": "Smileys & Emotion",
         "aliases": [
             "cry"
@@ -1686,7 +1686,7 @@
     },
     {
         "emoji": "😺",
-        "description": "grinning cat",
+        "description": "cat",
         "category": "Smileys & Emotion",
         "aliases": [
             "smiley_cat"
@@ -1980,7 +1980,7 @@
     },
     {
         "emoji": "❤️",
-        "description": "red heart",
+        "description": "heart",
         "category": "Smileys & Emotion",
         "aliases": [
             "heart"
@@ -2301,7 +2301,7 @@
     },
     {
         "emoji": "✋",
-        "description": "raised hand",
+        "description": "hand",
         "category": "People & Body",
         "aliases": [
             "hand",
@@ -2495,7 +2495,7 @@
     },
     {
         "emoji": "👍",
-        "description": "thumbs up",
+        "description": "thumbsup",
         "category": "People & Body",
         "aliases": [
             "+1",
@@ -2511,7 +2511,7 @@
     },
     {
         "emoji": "👎",
-        "description": "thumbs down",
+        "description": "thumbsdown",
         "category": "People & Body",
         "aliases": [
             "-1",
@@ -6558,7 +6558,7 @@
     },
     {
         "emoji": "🐶",
-        "description": "dog face",
+        "description": "dog",
         "category": "Animals & Nature",
         "aliases": [
             "dog"
@@ -6685,7 +6685,7 @@
     },
     {
         "emoji": "🐯",
-        "description": "tiger face",
+        "description": "tiger",
         "category": "Animals & Nature",
         "aliases": [
             "tiger"
@@ -6909,7 +6909,7 @@
     },
     {
         "emoji": "🐫",
-        "description": "two-hump camel",
+        "description": "camel",
         "category": "Animals & Nature",
         "aliases": [
             "camel"
@@ -7166,7 +7166,7 @@
     },
     {
         "emoji": "🐾",
-        "description": "paw prints",
+        "description": "paws",
         "category": "Animals & Nature",
         "aliases": [
             "feet",
@@ -7463,7 +7463,7 @@
     },
     {
         "emoji": "🐳",
-        "description": "spouting whale",
+        "description": "whale",
         "category": "Animals & Nature",
         "aliases": [
             "whale"
@@ -7614,7 +7614,7 @@
     },
     {
         "emoji": "🐝",
-        "description": "honeybee",
+        "description": "bee",
         "category": "Animals & Nature",
         "aliases": [
             "bee",
@@ -8064,7 +8064,7 @@
     },
     {
         "emoji": "🍎",
-        "description": "red apple",
+        "description": "apple",
         "category": "Food & Drink",
         "aliases": [
             "apple"
@@ -9112,7 +9112,7 @@
     },
     {
         "emoji": "☕",
-        "description": "hot beverage",
+        "description": "coffee",
         "category": "Food & Drink",
         "aliases": [
             "coffee"
@@ -9391,7 +9391,7 @@
     },
     {
         "emoji": "🌎",
-        "description": "globe showing Americas",
+        "description": "earth",
         "category": "Travel & Places",
         "aliases": [
             "earth_americas"
@@ -10332,7 +10332,7 @@
     },
     {
         "emoji": "🚗",
-        "description": "automobile",
+        "description": "car",
         "category": "Travel & Places",
         "aliases": [
             "car",
@@ -10738,7 +10738,7 @@
     },
     {
         "emoji": "🛫",
-        "description": "airplane departure",
+        "description": "airplane",
         "category": "Travel & Places",
         "aliases": [
             "flight_departure"
@@ -11780,7 +11780,7 @@
     },
     {
         "emoji": "🌊",
-        "description": "water wave",
+        "description": "wave",
         "category": "Travel & Places",
         "aliases": [
             "ocean"
@@ -12120,7 +12120,7 @@
     },
     {
         "emoji": "⚽",
-        "description": "soccer ball",
+        "description": "soccer",
         "category": "Activities",
         "aliases": [
             "soccer"
@@ -12541,7 +12541,7 @@
     },
     {
         "emoji": "🎲",
-        "description": "game die",
+        "description": "dice",
         "category": "Activities",
         "aliases": [
             "game_die"
@@ -12809,7 +12809,7 @@
     },
     {
         "emoji": "👖",
-        "description": "jeans",
+        "description": "pants",
         "category": "Objects",
         "aliases": [
             "jeans"
@@ -12945,7 +12945,7 @@
     },
     {
         "emoji": "👚",
-        "description": "woman’s clothes",
+        "description": "blouse",
         "category": "Objects",
         "aliases": [
             "womans_clothes"
@@ -13029,7 +13029,7 @@
     },
     {
         "emoji": "👟",
-        "description": "running shoe",
+        "description": "shoe",
         "category": "Objects",
         "aliases": [
             "athletic_shoe"
@@ -20966,7 +20966,7 @@
     },
     {
         "emoji": "🩴",
-        "description": "flip-flop"
+        "description": "sandal"
     },
     {
         "emoji": "🪡",
@@ -20986,6 +20986,6 @@
     },
     {
         "emoji": "🛻",
-        "description": "pickup truck"
+        "description": "truck"
     }
 ]
