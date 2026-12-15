@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
 import android.net.Uri
+import android.os.Build
 import java.io.*
 import androidx.core.graphics.scale
 import kotlin.math.roundToInt
@@ -14,6 +15,9 @@ class ImageUtils(val context: Context) {
 
     private val contentResolver = context.contentResolver
     private val qualityFactor = 0.25
+    private val maxPixelWidthForSD = 600
+    private val sdBitmapCompression = 75
+
 
     fun saveShoutPreparedImageLocally(filename: String, outputStream: OutputStream): Uri {
         val tempDir = File(context.filesDir, "images").apply {
@@ -37,10 +41,21 @@ class ImageUtils(val context: Context) {
         if (imageUri == null) { throw Exception("Needed an imageUri to get scaled bitmap but it was null.") }
 
         val source: ImageDecoder.Source = ImageDecoder.createSource(contentResolver, imageUri)
-        var bitmap = ImageDecoder.decodeBitmap(source)
+        val bitmap = ImageDecoder.decodeBitmap(source)
 
         if (scaleFactor < 1.0f) {
-            bitmap = bitmap.scale((bitmap.getWidth() * scaleFactor).toInt(), (bitmap.getHeight() * scaleFactor).toInt())
+            var scaledBitmap: Bitmap? = null
+            try {
+                scaledBitmap = bitmap.scale(
+                    (bitmap.width * scaleFactor).toInt().coerceAtLeast(1),
+                    (bitmap.height * scaleFactor).toInt().coerceAtLeast(1)
+                )
+            } finally {
+                if (scaledBitmap !== bitmap) {
+                    bitmap.recycle()
+                }
+            }
+            return requireNotNull(scaledBitmap)
         }
         return bitmap
     }
@@ -57,12 +72,16 @@ class ImageUtils(val context: Context) {
             Bitmap.CompressFormat.WEBP
         }
 
-        bitmap.compress(format, (quality.toFloat() * qualityFactor).toInt(), outputStream)
+        try {
+            bitmap.compress(format, (quality.toFloat() * qualityFactor).toInt(), outputStream)
 
-        val byteArray = outputStream.toByteArray()
-        val previewBitmap = BitmapFactory.decodeByteArray(byteArray, 0, byteArray.size)
+            val byteArray = outputStream.toByteArray()
+            val previewBitmap = BitmapFactory.decodeByteArray(byteArray, 0, byteArray.size)
 
-        return ImageProcessingResult(outputStream, previewBitmap)
+            return ImageProcessingResult(outputStream, previewBitmap)
+        } finally {
+            bitmap.recycle()
+        }
     }
 
     fun rescaleToWidth(imageUri: Uri, newWidth: Int): Bitmap {
@@ -77,6 +96,44 @@ class ImageUtils(val context: Context) {
             decoder.isMutableRequired = true
         }
     }
+
+    fun downsampleIfHD(uri: Uri, context: Context): Uri? {
+        val options = BitmapFactory.Options().apply {
+            inJustDecodeBounds = true
+        }
+        context.contentResolver.openInputStream(uri)?.use { stream ->
+            BitmapFactory.decodeStream(stream, null, options)
+        }
+        val width = options.outWidth
+        if (width > maxPixelWidthForSD) {
+            val sdBitmap = rescaleToWidth(uri, maxPixelWidthForSD)
+
+            val tempDir = File(context.filesDir, "images").apply {
+                if (!exists()) mkdirs()
+            }
+
+            val imageFile = File(tempDir, "temp_image_${System.currentTimeMillis()}.webp")
+
+            try {
+                imageFile.outputStream().use { stream ->
+                    val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        Bitmap.CompressFormat.WEBP_LOSSY
+                    } else {
+                        @Suppress("DEPRECATION")
+                        Bitmap.CompressFormat.WEBP
+                    }
+                    sdBitmap.compress(format, sdBitmapCompression, stream)
+                }
+            } finally {
+                sdBitmap.recycle()
+            }
+
+            // Use Uri.fromFile for internal use, or FileProvider for external intents
+            return Uri.fromFile(imageFile)
+        }
+        return uri
+    }
+
 
     data class ImageProcessingResult(val outputStream: ByteArrayOutputStream, val bitmap: Bitmap?)
 }

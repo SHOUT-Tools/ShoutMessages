@@ -587,7 +587,7 @@ class ThreadActivity : SimpleActivity() {
                 PICK_VIDEO_INTENT -> addAttachment(data)
                 PICK_CONTACT_INTENT -> addContactAttachment(data)
                 PICK_SAVE_FILE_INTENT -> saveAttachment(resultData)
-                PICK_PHOTO_SHOUT_INTENT -> prepareImageForShoutSegments(data, threadTitle)
+                PICK_PHOTO_SHOUT_INTENT -> prepareImageForShoutSegments(data, mainPartnerName.takeIf { it.isNotBlank() } ?: threadTitle)
             }
         }
     }
@@ -610,12 +610,14 @@ class ThreadActivity : SimpleActivity() {
             } catch (e: Exception) {
                 ArrayList()
             }
-            clearExpiredScheduledMessages(threadId, messages)
-            messages.removeAll { it.isScheduled && it.millis() < System.currentTimeMillis() }
-
-            messages.sortBy { it.date }
-            if (messages.size > MESSAGES_LIMIT) {
-                messages = ArrayList(messages.takeLast(MESSAGES_LIMIT))
+            val currentMessages = messages
+            clearExpiredScheduledMessages(threadId, currentMessages)
+            currentMessages.removeAll { it.isScheduled && it.millis() < System.currentTimeMillis() }
+            currentMessages.sortBy { it.date }
+            messages = if (currentMessages.size > MESSAGES_LIMIT) {
+                ArrayList(currentMessages.takeLast(MESSAGES_LIMIT))
+            } else {
+                currentMessages
             }
 
             setupParticipants()
@@ -868,10 +870,24 @@ class ThreadActivity : SimpleActivity() {
 
     private fun handleItemClick(any: Any) {
         when (any) {
-            is Message if any.isScheduled -> showScheduledMessageInfo(any)
+            is Message -> {
+                if (any.isScheduled) {
+                    showScheduledMessageInfo(any)
+                } else if (any.type == Telephony.Sms.MESSAGE_TYPE_FAILED) {
+                    binding.messageHolder.threadTypeMessage.setText(any.body)
+                    messageToResend = any.id
+                    any.attachment?.attachments?.forEach { attachment ->
+                        addAttachment(attachment.getUri())
+                    }
+                }
+            }
             is ThreadError -> {
                 binding.messageHolder.threadTypeMessage.setText(any.messageText)
                 messageToResend = any.messageId
+                val failedMessage = messages.firstOrNull { it.id == any.messageId }
+                failedMessage?.attachment?.attachments?.forEach { attachment ->
+                    addAttachment(attachment.getUri())
+                }
             }
         }
     }
@@ -882,7 +898,9 @@ class ThreadActivity : SimpleActivity() {
         fromRecycleBin: Boolean,
     ) {
         val deletePosition = threadItems.indexOf(messagesToRemove.first())
-        messages.removeAll(messagesToRemove.toSet())
+        val currentMessages = messages
+        currentMessages.removeAll(messagesToRemove.toSet())
+        messages = currentMessages
         threadItems = gatherThreadItems()
 
         runOnUiThread {
@@ -953,7 +971,9 @@ class ThreadActivity : SimpleActivity() {
             val olderMessages = getMessages(threadId, true, oldestMessageDate)
                 .filter { message -> !messages.contains(message) }
 
-            messages.addAll(0, olderMessages)
+            val currentMessages = messages
+            currentMessages.addAll(0, olderMessages)
+            messages = currentMessages
             allMessagesFetched = olderMessages.isEmpty()
             threadItems = gatherThreadItems()
 
@@ -1492,8 +1512,6 @@ class ThreadActivity : SimpleActivity() {
             return items
         }
 
-        messages.sortBy { it.date }
-
         val subscriptionIdToSimId = HashMap<Int, String>()
         subscriptionIdToSimId[-1] = "?"
         subscriptionManagerCompat().activeSubscriptionInfoList?.forEachIndexed { index, subscriptionInfo ->
@@ -1505,8 +1523,10 @@ class ThreadActivity : SimpleActivity() {
         var hadUnreadItems = false
 
         val messagesReadyForRecyclerView = if (isSecureChat) {
-            viewModel.shouts.value.sortedBy{ it.date }.map { it.toMessage() }
-        } else messages
+            viewModel.shouts.value.sortedBy { it.date }.map { it.toMessage() }
+        } else {
+            messages.sortedBy { it.date }
+        }
 
         val cnt = messagesReadyForRecyclerView.size
 
@@ -1561,7 +1581,7 @@ class ThreadActivity : SimpleActivity() {
             bus?.post(Events.RefreshMessages())
         }
 
-        if (!allMessagesFetched && messages.size >= MESSAGES_LIMIT && !isSecureChat) {
+        if (!allMessagesFetched && messages.size >= MESSAGES_LIMIT && !isSecureChat && loadingOlderMessages) {
             val threadLoading = ThreadLoading(generateRandomId())
             items.add(0, threadLoading)
         }
@@ -1920,12 +1940,14 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun insertOrUpdateMessage(message: Message) {
-        if (messages.map { it.id }.contains(message.id)) {
-            val messageToReplace = messages.find { it.id == message.id }
-            messages[messages.indexOf(messageToReplace)] = message
+        val currentMessages = messages
+        if (currentMessages.map { it.id }.contains(message.id)) {
+            val messageToReplace = currentMessages.find { it.id == message.id }
+            currentMessages[currentMessages.indexOf(messageToReplace)] = message
         } else {
-            messages.add(message)
+            currentMessages.add(message)
         }
+        messages = currentMessages
 
         val newItems = gatherThreadItems()
         runOnUiThread {
@@ -2149,7 +2171,9 @@ class ThreadActivity : SimpleActivity() {
                 TYPE_DELETE -> cancelScheduledMessageAndRefresh(message.id)
                 TYPE_EDIT -> editScheduledMessage(message)
                 TYPE_SEND -> {
-                    messages.removeAll { message.id == it.id }
+                    val currentMessages = messages
+                    currentMessages.removeAll { message.id == it.id }
+                    messages = currentMessages
                     extractAttachments(message)
                     sendImmediateMessage(message.body, message.subscriptionId)
                     cancelScheduledMessageAndRefresh(message.id)
@@ -2243,6 +2267,8 @@ class ThreadActivity : SimpleActivity() {
         setupAttachmentPickerClickHandlers()
         if (isSecureChat) {
             setupAttachmentPickerForSecureChat()
+        } else if (!BuildConfig.MMS_ENABLED) {
+            binding.messageHolder.threadAddAttachment.beGone()
         }
     }
 
@@ -2443,9 +2469,10 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun prepareImageForShoutSegments(newUri: Uri, name: String) {
+        val recipientName = name.takeIf { it.isNotBlank() } ?: mainPartnerName.takeIf { it.isNotBlank() } ?: threadTitle
         Intent(this, PrepareImageActivity::class.java).apply {
             putExtra(EXTRA_ORIGINAL_IMAGE_URI, newUri.toString())
-            putExtra(THREAD_TITLE, name)
+            putExtra(THREAD_TITLE, recipientName)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }.also {
             shoutPrepareActivityResultLaunch?.launch(it)
@@ -2512,20 +2539,22 @@ class ThreadActivity : SimpleActivity() {
 
    private fun launchNewShoutSessionActivity(sessionId: SessionId, phoneNumber: String, name: String? = null) {
         require(phoneNumber != null) { "Could not find phone number when launching Shout activity "}
+        val partnerName = name ?: getPrimaryChatPartnerName()
 
         val newIntent = Intent(this, NewHandshakeActivity::class.java).apply {
             putExtra(EXTRA_PHONE_NUMBER, phoneNumber)
             putExtra(THREAD_NUMBER, phoneNumber)
             putExtra(EXTRA_SESSION_ID, sessionId)
-            putExtra(THREAD_TITLE, name)
-            putExtra(EXTRA_CHAT_PARTNER_NAME, getPrimaryChatPartnerName())
+            putExtra(THREAD_TITLE, partnerName)
+            putExtra(EXTRA_CHAT_PARTNER_NAME, partnerName)
         }
         startActivity(newIntent)
     }
 
     private fun returnToPreexistingSession(oldSession: Session) {
         if (!oldSession.isVerified) {
-            launchNewShoutSessionActivity(oldSession.id!!, oldSession.phoneNumber)
+            val contactName = getPrimaryChatPartnerName() ?: oldSession.senderName.takeIf { it.isNotBlank() && it != "null" }
+            launchNewShoutSessionActivity(oldSession.id!!, oldSession.phoneNumber, contactName)
         }
         else {
 //            launchChatActivity(oldSession.phoneNumber, name, oldSession)

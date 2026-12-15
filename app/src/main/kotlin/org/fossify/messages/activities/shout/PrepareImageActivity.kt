@@ -13,12 +13,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.bumptech.glide.Glide
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.launch
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.messages.R
@@ -31,16 +27,18 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class PrepareImageActivity : SimpleActivity() {
 
-    private val DEBOUNCE_MS = 2000.milliseconds
+    private val debounceMs = 2000.milliseconds
 
     private val viewModel: PrepareImageViewModel by viewModels()
     private val binding by viewBinding(ActivityPrepareImageBinding::inflate)
 
-    private val sliderSizeProgressFlow = MutableStateFlow(1.0f)
-    private val sliderQualityProgressFlow = MutableStateFlow(50f)
+    private var displayedPreviewBitmap: Bitmap? = null
+
+    private val sliderSizeProgressFlow = MutableSharedFlow<Float>()
+    private val sliderQualityProgressFlow = MutableSharedFlow<Float>()
 
     val imageIsSmallEnoughToSend: Boolean
-        get() = viewModel.uiState.value.isImageAcceptable
+        get() = viewModel.getIsImageValidForSending()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -82,10 +80,28 @@ class PrepareImageActivity : SimpleActivity() {
                     }
 
                     binding.buttonEdit.isActivated = uiState.isEditing
+                    binding.buttonEdit.isEnabled = !uiState.isLoading
+
+                    if (binding.sliderSize.value != uiState.scaleFactor) {
+                        binding.sliderSize.value = uiState.scaleFactor
+                    }
+                    if (!uiState.isLoading) {
+                        binding.imageOriginalBackground.scaleX = uiState.scaleFactor
+                        binding.imageOriginalBackground.scaleY = uiState.scaleFactor
+                        binding.imageModified.scaleX = uiState.scaleFactor
+                        binding.imageModified.scaleY = uiState.scaleFactor
+                    }
+                    val scaleFactor = (uiState.scaleFactor * 100).toInt()
+                    binding.labelSizeStatus.text = "$scaleFactor% of original"
+
+                    if (binding.sliderQuality.value.toInt() != uiState.quality) {
+                        binding.sliderQuality.value = uiState.quality.toFloat()
+                    }
+                    binding.labelQualityStatus.text = "${uiState.quality}% of original"
 
                     updatePreviewImage(uiState.previewBitmap)
                     updateIsImageAcceptable(uiState.isImageAcceptable)
-                    updateNumMessages(uiState.numMessages)
+                    updateNumMessages(uiState.numMessages, uiState.isLoading)
                 }
             }
         }
@@ -120,17 +136,18 @@ class PrepareImageActivity : SimpleActivity() {
     }
 
     private fun updatePreviewImage(newBitmap: Bitmap?) {
-        if (newBitmap == null) {
+        if (newBitmap == null || newBitmap === displayedPreviewBitmap) {
             return
         }
 
+        displayedPreviewBitmap = newBitmap
         Glide.with(this)
             .load(newBitmap)
             .fitCenter()
             .into(binding.imageModified)
     }
 
-    private fun updateNumMessages(newTotal: Int?) {
+    private fun updateNumMessages(newTotal: Int?, isLoading: Boolean) {
         if (newTotal != null) {
             val isAcceptable = viewModel.uiState.value.isImageAcceptable
             val textColor = viewModel.getMessageCountTextColor(isAcceptable)
@@ -139,10 +156,11 @@ class PrepareImageActivity : SimpleActivity() {
             val newText = if (isAcceptable) "This can be sent in $newTotal messages" else "This would take $newTotal messages to send"
             binding.labelHowManyMessages.text = newText
 
-            setSendButtonStatusBasedOnAcceptability(isAcceptable)
+            setSendButtonStatusBasedOnAcceptability(isAcceptable && !isLoading)
         }
         else {
-            binding.labelHowManyMessages.text = "Calculating..."
+            binding.labelHowManyMessages.text = if (isLoading) "Getting image ready..." else "Could not calculate image size"
+            setSendButtonStatusBasedOnAcceptability(false)
         }
     }
 
@@ -164,7 +182,7 @@ class PrepareImageActivity : SimpleActivity() {
     private fun setupSliders() {
         lifecycleScope.launch {
             sliderSizeProgressFlow
-                .debounce(DEBOUNCE_MS)
+                .debounce(debounceMs)
                 .collect {
                     viewModel.updateSizeAndImage(it)
                 }
@@ -172,7 +190,7 @@ class PrepareImageActivity : SimpleActivity() {
 
         lifecycleScope.launch {
             sliderQualityProgressFlow
-                .debounce(DEBOUNCE_MS)
+                .debounce(debounceMs)
                 .collect {
                     viewModel.updateQualityAndImage(it)
                 }
@@ -180,9 +198,14 @@ class PrepareImageActivity : SimpleActivity() {
 
         binding.sliderSize.addOnChangeListener { _, newValue, fromUser ->
             if (fromUser) {
+                markImageProcessing()
+                binding.imageOriginalBackground.scaleX = newValue
+                binding.imageOriginalBackground.scaleY = newValue
                 binding.imageModified.scaleX = newValue
                 binding.imageModified.scaleY = newValue
-                sliderSizeProgressFlow.value = newValue
+                lifecycleScope.launch {
+                    sliderSizeProgressFlow.emit(newValue)
+                }
 
                 val scaleFactor = (newValue * 100).toInt().toString()
                 binding.labelSizeStatus.text = "$scaleFactor% of original"
@@ -192,11 +215,21 @@ class PrepareImageActivity : SimpleActivity() {
 
         binding.sliderQuality.addOnChangeListener { _, newValue, fromUser ->
             if (fromUser) {
-                sliderQualityProgressFlow.value = newValue
+                markImageProcessing()
+                lifecycleScope.launch {
+                    sliderQualityProgressFlow.emit(newValue)
+                }
                 binding.labelQualityStatus.text = "${newValue.toInt()}% of original"
                 setNumMessagesToCalculating()
             }
         }
+    }
+
+    private fun markImageProcessing() {
+        viewModel.markImageProcessing()
+        binding.buttonEdit.isEnabled = false
+        setSendButtonStatusBasedOnAcceptability(false)
+        setNumMessagesToCalculating()
     }
 
     private fun setupLabels() {
@@ -230,8 +263,8 @@ class PrepareImageActivity : SimpleActivity() {
         }
     }
 
-    private fun getName(): String? {
-        return intent.getStringExtra(THREAD_TITLE) ?: "recipient"
+    private fun getName(): String {
+        return intent.getStringExtra(THREAD_TITLE)?.takeIf { it.isNotBlank() } ?: "recipient"
     }
 
     private fun launchInfoExplainer() {

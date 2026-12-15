@@ -263,9 +263,10 @@ class NewHandshakeViewModel: ViewModel() {
         isInvitingParty: Boolean,
         context: Context
     ) {
-        name?.also {
-            this.name = it
-        }
+        val sanitizedName = name?.takeIf { it.isNotBlank() && it != "null" }
+        val sanitizedPhone = phoneNumber.takeIf { it.isNotBlank() && it != "null" }
+        this.name = sanitizedName ?: sanitizedPhone ?: "Private Chat"
+
         this.sessionId = sessionId
         this.phoneNumber = phoneNumber
         incomingHandshakeUtils = context.incomingHandshakeMessagesUtils

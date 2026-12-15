@@ -127,8 +127,8 @@ class SettingsActivity : SimpleActivity() {
 //        setupGroupMessageAsMMS()
         setupLockScreenVisibility()
 //        setupMMSFileSizeLimit()
-        setupUseRecycleBin()
-        setupEmptyRecycleBin()
+//        setupUseRecycleBin()
+//        setupEmptyRecycleBin()
         setupAppPasswordProtection()
         setupMessagesExport()
         setupMessagesImport()
@@ -150,9 +150,9 @@ class SettingsActivity : SimpleActivity() {
             binding.settingsGeneralSettingsLabel,
             binding.settingsOutgoingMessagesLabel,
             binding.settingsNotificationsLabel,
-            binding.settingsRecycleBinLabel,
             binding.settingsSecurityLabel,
-            binding.settingsMigratingLabel
+            binding.settingsMigratingLabel,
+            binding.settingsShoutSectionLabel
         ).forEach {
             it.setTextColor(getProperPrimaryColor())
         }
@@ -282,11 +282,11 @@ class SettingsActivity : SimpleActivity() {
     }
 
     private fun setupShowCharacterCounter() = binding.apply {
-        settingsShowCharacterCounter.isChecked = config.showCharacterCounter
-        settingsShowCharacterCounterHolder.setOnClickListener {
-            settingsShowCharacterCounter.toggle()
-            config.showCharacterCounter = settingsShowCharacterCounter.isChecked
-        }
+//        settingsShowCharacterCounter.isChecked = config.showCharacterCounter
+//        settingsShowCharacterCounterHolder.setOnClickListener {
+//            settingsShowCharacterCounter.toggle()
+//            config.showCharacterCounter = settingsShowCharacterCounter.isChecked
+//        }
     }
 
     private fun setupUseSimpleCharacters() = binding.apply {
@@ -374,58 +374,58 @@ class SettingsActivity : SimpleActivity() {
 //        }
 //    }
 
-    private fun setupUseRecycleBin() = binding.apply {
-        updateRecycleBinButtons()
-        settingsUseRecycleBin.isChecked = config.useRecycleBin
-        settingsUseRecycleBinHolder.setOnClickListener {
-            settingsUseRecycleBin.toggle()
-            config.useRecycleBin = settingsUseRecycleBin.isChecked
-            updateRecycleBinButtons()
-        }
-    }
+//    private fun setupUseRecycleBin() = binding.apply {
+//        updateRecycleBinButtons()
+//        settingsUseRecycleBin.isChecked = config.useRecycleBin
+//        settingsUseRecycleBinHolder.setOnClickListener {
+//            settingsUseRecycleBin.toggle()
+//            config.useRecycleBin = settingsUseRecycleBin.isChecked
+//            updateRecycleBinButtons()
+//        }
+//    }
 
-    private fun updateRecycleBinButtons() = binding.apply {
-        settingsEmptyRecycleBinHolder.beVisibleIf(config.useRecycleBin)
-    }
+//    private fun updateRecycleBinButtons() = binding.apply {
+//        settingsEmptyRecycleBinHolder.beVisibleIf(config.useRecycleBin)
+//    }
 
-    private fun setupEmptyRecycleBin() = binding.apply {
-        ensureBackgroundThread {
-            recycleBinMessages = messagesDb.getArchivedCount()
-            runOnUiThread {
-                settingsEmptyRecycleBinSize.text =
-                    resources.getQuantityString(
-                        R.plurals.delete_messages,
-                        recycleBinMessages,
-                        recycleBinMessages
-                    )
-            }
-        }
-
-        settingsEmptyRecycleBinHolder.setOnClickListener {
-            if (recycleBinMessages == 0) {
-                toast(org.fossify.commons.R.string.recycle_bin_empty)
-            } else {
-                ConfirmationDialog(
-                    activity = this@SettingsActivity,
-                    message = "",
-                    messageId = R.string.empty_recycle_bin_messages_confirmation,
-                    positive = org.fossify.commons.R.string.yes,
-                    negative = org.fossify.commons.R.string.no
-                ) {
-                    ensureBackgroundThread {
-                        emptyMessagesRecycleBin()
-                    }
-                    recycleBinMessages = 0
-                    settingsEmptyRecycleBinSize.text =
-                        resources.getQuantityString(
-                            R.plurals.delete_messages,
-                            recycleBinMessages,
-                            recycleBinMessages
-                        )
-                }
-            }
-        }
-    }
+//    private fun setupEmptyRecycleBin() = binding.apply {
+//        ensureBackgroundThread {
+//            recycleBinMessages = messagesDb.getArchivedCount()
+//            runOnUiThread {
+//                settingsEmptyRecycleBinSize.text =
+//                    resources.getQuantityString(
+//                        R.plurals.delete_messages,
+//                        recycleBinMessages,
+//                        recycleBinMessages
+//                    )
+//            }
+//        }
+//
+//        settingsEmptyRecycleBinHolder.setOnClickListener {
+//            if (recycleBinMessages == 0) {
+//                toast(org.fossify.commons.R.string.recycle_bin_empty)
+//            } else {
+//                ConfirmationDialog(
+//                    activity = this@SettingsActivity,
+//                    message = "",
+//                    messageId = R.string.empty_recycle_bin_messages_confirmation,
+//                    positive = org.fossify.commons.R.string.yes,
+//                    negative = org.fossify.commons.R.string.no
+//                ) {
+//                    ensureBackgroundThread {
+//                        emptyMessagesRecycleBin()
+//                    }
+//                    recycleBinMessages = 0
+//                    settingsEmptyRecycleBinSize.text =
+//                        resources.getQuantityString(
+//                            R.plurals.delete_messages,
+//                            recycleBinMessages,
+//                            recycleBinMessages
+//                        )
+//                }
+//            }
+//        }
+//    }
 
     private fun setupAppPasswordProtection() = binding.apply {
         settingsAppPasswordProtection.isChecked = config.isAppPasswordProtectionOn

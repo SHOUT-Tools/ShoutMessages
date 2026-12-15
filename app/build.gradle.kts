@@ -39,6 +39,7 @@ android {
             arg("room.schemaLocation", "$projectDir/schemas")
         }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("boolean", "MMS_ENABLED", "false")
     }
 
     signingConfigs {

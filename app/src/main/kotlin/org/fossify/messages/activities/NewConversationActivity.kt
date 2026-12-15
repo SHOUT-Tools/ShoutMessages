@@ -65,7 +65,7 @@ import org.fossify.messages.messaging.isShortCodeWithLetters
 import tools.shout.mobile.Constants.EXTRA_SESSION_ID
 import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.dialogs.BottomSheetChooseChat
-import tools.shout.mobile.handshake.HandshakeEvent
+
 import tools.shout.mobile.models.Session
 import tools.shout.mobile.models.SessionId
 import tools.shout.mobile.utils.phone.StandardizedPhoneNumberUtils
@@ -464,7 +464,8 @@ class NewConversationActivity : SimpleActivity() {
 
     private fun returnToPreexistingSession(oldSession: Session) {
         if (!oldSession.isVerified) {
-            launchNewShoutSessionActivity(oldSession.id!!, oldSession.phoneNumber)
+            val contactName = oldSession.senderName.takeIf { it.isNotBlank() && it != "null" }
+            launchNewShoutSessionActivity(oldSession.id!!, oldSession.phoneNumber, contactName)
         } else {
             launchChatActivity(oldSession.phoneNumber, "", oldSession)
         }
@@ -487,8 +488,21 @@ class NewConversationActivity : SimpleActivity() {
 
     private fun proceedWithRestart(sessionId: SessionId) {
         lifecycleScope.launch(Dispatchers.IO) {
-            deletePreexistingSession(sessionId)
-            postResetEvent(sessionId)
+            val oldSession = sessionsDb.getSession(sessionId)
+            if (oldSession != null) {
+                val safePhoneNumber = phoneNumberUtils.standardizeIntoE164(oldSession.phoneNumber)
+                val contactName = oldSession.senderName.takeIf { it.isNotBlank() && it != "null" }
+                val newSessionId = sessionUtils.establishWithContact(true, safePhoneNumber, contactName)
+                withContext(Dispatchers.Main) {
+                    if (newSessionId != null) {
+                        launchNewShoutSessionActivity(newSessionId, safePhoneNumber, contactName)
+                    } else {
+                        toast("Could not restart secure session")
+                    }
+                }
+            } else {
+                deletePreexistingSession(sessionId)
+            }
         }
     }
 
@@ -496,10 +510,7 @@ class NewConversationActivity : SimpleActivity() {
         sessionsDb.deleteSession(sessionId)
     }
 
-    private fun postResetEvent(sessionId: SessionId) {
-        val newEvent = HandshakeEvent.InvalidateSession(sessionId)
-        EventBus.getDefault().post(newEvent)
-    }
+
 
     private fun temporaryFixForEdges(binding: ViewBinding) {
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->

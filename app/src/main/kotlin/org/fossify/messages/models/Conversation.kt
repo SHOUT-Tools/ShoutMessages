@@ -26,7 +26,6 @@ data class Conversation(
     @ColumnInfo(name = "secure_archived") var isSecureArchived: Boolean = false,
     @ColumnInfo(name="is_cleared") var isCleared: Boolean = false,  // Special situation for deleted SMS threads supporting encrypted threads
 
-    // For UI state, determined in the view model
     var isSecureInstance: Boolean = false,
     var isParentOfSecureInstance: Boolean = false,
     var unreadCount: Int = 0

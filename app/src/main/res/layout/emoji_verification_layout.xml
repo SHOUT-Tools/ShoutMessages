@@ -35,6 +35,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:gravity="center"
+            android:maxLines="1"
             android:textColor="@color/ok_thanks_offblack"
             android:textSize="14sp"
             tools:text="Grinning Face" />
@@ -62,6 +63,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:gravity="center"
+            android:maxLines="1"
             android:textColor="@color/ok_thanks_offblack"
             android:textSize="14sp"
             tools:text="Rocket" />
@@ -89,6 +91,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:gravity="center"
+            android:maxLines="1"
             android:textColor="@color/ok_thanks_offblack"
             android:textSize="14sp"
             tools:text="Party Popper" />
@@ -117,6 +120,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:gravity="center"
+            android:maxLines="1"
             android:textColor="@color/ok_thanks_offblack"
             android:textSize="14sp"
             tools:text="Party Popper" />
