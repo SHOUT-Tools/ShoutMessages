@@ -69,6 +69,7 @@ class ThreadAdapter(
     val launchSecureImageActivity: (Long) -> Unit,
     val deleteMessages: (messages: List<Message>, toRecycleBin: Boolean, fromRecycleBin: Boolean) -> Unit,
     val cancelSendingJob: (Long) -> Unit,
+    val cancelIncomingImage: (Int) -> Unit,
     val mainChatPartnerName: String? = null,
     val mainChatPartnerPhotoUri: String? = null,
     val isShowingThumbnails: () -> Boolean = { true }
@@ -192,7 +193,7 @@ class ThreadAdapter(
                     is ThreadError -> setupThreadError(itemView)
                     is ThreadSent -> setupThreadSuccess(itemView, item.delivered)
                     is ThreadSending -> setupThreadSending(itemView)
-                    is ThreadIncomingProgress -> setupThreadIncomingProgress(itemView, item.numPartsReceived, null)
+                    is ThreadIncomingProgress -> setupThreadIncomingProgress(itemView, item.numPartsReceived, item.id)
                     is ThreadOutgoingProgress -> setupThreadOutgoingProgress(itemView, item.numPartsSent, item.numPartsTotal, item.isCanceled, item.id.toLong())
                     is Message -> setupView(holder, itemView, item, isSecure)
                     is ThreadSecureHeader -> return@bindView
@@ -674,11 +675,14 @@ class ThreadAdapter(
         }
     }
 
-    private fun setupThreadIncomingProgress(view: View, numPartsReceived: Int?, numPartsTotal: Int?) {
+    private fun setupThreadIncomingProgress(view: View, numPartsReceived: Int?, id: Int) {
         ItemThreadIncomingBinding.bind(view).apply {
             numPartsReceived?.also {
                 labelReceivingImage.text = "Receiving image..."
                 labelPartsReceived.text = "$numPartsReceived parts of several"
+            }
+            buttonCancel.setOnClickListener {
+                cancelIncomingImage(id)
             }
 
             ShoutContactsHelper.loadContactImage(

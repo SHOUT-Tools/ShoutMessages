@@ -772,6 +772,9 @@ class ThreadActivity : SimpleActivity() {
                 cancelSendingJob = { id ->
                     viewModel.cancelSendingJob(id)
                 },
+                cancelIncomingImage = { messageId ->
+                    viewModel.cancelIncomingImage(messageId)
+                },
                 mainChatPartnerName = mainPartnerName,
                 mainChatPartnerPhotoUri = participants.firstOrNull()?.photoUri,
                 isShowingThumbnails = { conversation?.isShowingThumbnails ?: true }

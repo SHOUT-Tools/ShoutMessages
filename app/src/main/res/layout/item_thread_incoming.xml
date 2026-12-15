@@ -95,6 +95,18 @@
                     app:trackColor="@color/ok_thanks_secondary"
                     app:trackThickness="4dp" />
 
+                <ImageButton
+                    android:id="@+id/button_cancel"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_centerInParent="true"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Cancel receiving image"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_cancel"
+                    app:tint="@color/ok_thanks_primary"
+                    tools:ignore="TouchTargetSizeCheck" />
+
             </RelativeLayout>
 
         </RelativeLayout>

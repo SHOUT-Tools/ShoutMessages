@@ -16,7 +16,9 @@ import kotlinx.coroutines.launch
 import org.fossify.commons.extensions.getSharedPrefs
 import org.fossify.messages.extensions.chatMessageUtils
 import org.fossify.messages.extensions.getHandshakeSubId
+import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.loggingUtils
+import org.fossify.messages.extensions.shoutsDb
 import org.fossify.messages.extensions.transportEncodingUtils
 import org.fossify.messages.extensions.messagingUtils
 import org.fossify.messages.extensions.outgoingShoutSendingJobsDb
@@ -218,45 +220,50 @@ class OutgoingShoutUtils(val context: Context) {
                 var numPartsSent = 0
 
                 jobSendingSegments = scope.launch(Dispatchers.IO) {
+                    var completed = false
+                    try {
+                        val newSendingJob = ShoutSendingJob(
+                            id = 0,
+                            phoneNumber = phoneNumber,
+                            total = sequence.total
+                        )
+                        val sendingJobId = shoutSendingJobsDb.insertOrUpdate(newSendingJob)
+                        require(sendingJobId != null) { "Could not get ID for sending job" }
 
-                    val newSendingJob = ShoutSendingJob(
-                        id = 0,
-                        phoneNumber = phoneNumber,
-                        total = sequence.total
-                    )
-                    val sendingJobId = shoutSendingJobsDb.insertOrUpdate(newSendingJob)
-                    require(sendingJobId != null) { "Could not get ID for sending job" }
+                        sequence.sendableTexts.forEachIndexed { index, smsText ->
+                            val segmentIndex = index + 1
+                            val simulateDroppedMessage = SIMULATE_DROPPED_SEGMENTS && (Math.random() < 0.10)
 
-                    sequence.sendableTexts.forEachIndexed { index, smsText ->
-                        val segmentIndex = index + 1
-                        val simulateDroppedMessage = SIMULATE_DROPPED_SEGMENTS && (Math.random() < 0.10)
+                            if (!simulateDroppedMessage) {
+                                messagingUtils.sendSmsMessage(
+                                    text = smsText,
+                                    addresses = setOf(phoneNumber),
+                                    subId = settings.subscriptionId,
+                                    requireDeliveryReport = settings.deliveryReports,
+                                    messageId = messageId
+                                )
+                                loggingUtils.secureLog("Sent attachment segment $segmentIndex of ${sequence.total} to $phoneNumber")
+                            } else {
+                                loggingUtils.secureLog("Simulated dropping attachment segment $segmentIndex of ${sequence.total} to $phoneNumber")
+                            }
+                            numPartsSent += 1
 
-                        if (!simulateDroppedMessage) {
-                            messagingUtils.sendSmsMessage(
-                                text = smsText,
-                                addresses = setOf(phoneNumber),
-                                subId = settings.subscriptionId,
-                                requireDeliveryReport = settings.deliveryReports,
-                                messageId = messageId
-                            )
-                            loggingUtils.secureLog("Sent attachment segment $segmentIndex of ${sequence.total} to $phoneNumber")
-                        } else {
-                            loggingUtils.secureLog("Simulated dropping attachment segment $segmentIndex of ${sequence.total} to $phoneNumber")
+                            shoutSendingJobsDb.updateProgress(sendingJobId, numPartsSent)
+
+                            if (numPartsSent >= sequence.total) {
+                                val session = sessionsDb.getSessionWithPhoneNumber(phoneNumber) ?: throw Exception("Could not retrieve session")
+                                insertNewShoutForSentChatMessage(LAST_MESSAGE_IMAGE_SENT_PH, phoneNumber, session, attachments)
+                                shoutSendingJobsDb.delete(sendingJobId)
+                                completed = true
+                                loggingUtils.secureLog("Completed sending all ${sequence.total} segments for attachment to $phoneNumber")
+                            }
+
+                            delay(5.seconds)
                         }
-                        numPartsSent += 1
-
-                        shoutSendingJobsDb.updateProgress(sendingJobId, numPartsSent)
-
-                        val isComplete = (numPartsSent >= sequence.total)
-
-                        if (isComplete) {
-                            val session = sessionsDb.getSessionWithPhoneNumber(phoneNumber) ?: throw Exception("Could not retrieve session")
-                            insertNewShoutForSentChatMessage(LAST_MESSAGE_IMAGE_SENT_PH, phoneNumber, session, attachments)
-                            shoutSendingJobsDb.delete(sendingJobId)
-                            loggingUtils.secureLog("Completed sending all ${sequence.total} segments for attachment to $phoneNumber")
+                    } finally {
+                        if (!completed) {
+                            restoreSessionSnippet(phoneNumber)
                         }
-
-                        delay(5.seconds)
                     }
                 }
 
@@ -267,6 +274,16 @@ class OutgoingShoutUtils(val context: Context) {
             throw e
         }
     }
+
+    private fun restoreSessionSnippet(phoneNumber: String) {
+        val session = sessionsDb.getSessionWithPhoneNumber(phoneNumber) ?: return
+        val latestShout = context.shoutsDb.getNonRecycledThreadMessages(context.getThreadId(phoneNumber))
+            .maxWithOrNull(compareBy<Shout> { it.date }.thenBy { it.id })
+        session.snippet = latestShout?.body?.toString() ?: "Secure chat"
+        sessionsDb.update(session)
+        refreshMessages()
+    }
+
 
     private fun saveAttachmentToDB(attachment: Attachment): ShoutAttachmentId? {
         try {

@@ -70,6 +70,10 @@ class TransportDecodingUtils(private val context: Context) {
     }
 
     private suspend fun handleNewSegment(newSegment: SecureMessageSegment, transportMeta: ShoutTransportMeta) {
+        if (buffersDb.getBufferByMessageId(newSegment.messageId, newSegment.phoneNumber)?.isCanceled == true) {
+            return
+        }
+
         if (isDuplicate(newSegment)) { return }
 
         newSegment.bufferId = assignBuffer(newSegment)

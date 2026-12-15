@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 import tools.shout.mobile.models.SecureMessageBuffer
@@ -34,10 +35,23 @@ interface SecureBuffersDao {
     @Query("DELETE FROM secure_buffers WHERE id = :id")
     suspend fun deleteSecureMessageBuffer(id: BufferId)
 
+    @Query("UPDATE secure_buffers SET is_canceled = 1 WHERE message_id = :messageId AND phone_number = :phoneNumber AND is_data = 1 AND is_canceled = 0")
+    suspend fun markIncomingBufferCanceled(messageId: MessageId, phoneNumber: String): Int
+
+    @Query("DELETE FROM message_segments WHERE buffer_id IN (SELECT id FROM secure_buffers WHERE message_id = :messageId AND phone_number = :phoneNumber)")
+    suspend fun deleteIncomingBufferSegments(messageId: MessageId, phoneNumber: String)
+
+    @Transaction
+    suspend fun cancelIncomingBuffer(messageId: MessageId, phoneNumber: String) {
+        if (markIncomingBufferCanceled(messageId, phoneNumber) > 0) {
+            deleteIncomingBufferSegments(messageId, phoneNumber)
+        }
+    }
+
     @Query("DELETE FROM secure_buffers")
     suspend fun clear()
 
-    @Query("SELECT * FROM secure_buffers WHERE phone_number = :phoneNumber AND is_data = 1 ORDER BY time_created_ms ASC")
+    @Query("SELECT * FROM secure_buffers WHERE phone_number = :phoneNumber AND is_data = 1 AND is_canceled = 0 ORDER BY time_created_ms ASC")
     fun watchDataBuffers(phoneNumber: String): Flow<List<SecureMessageBuffer>>
 
     @Query("SELECT * FROM secure_buffers WHERE phone_number = :phoneNumber")

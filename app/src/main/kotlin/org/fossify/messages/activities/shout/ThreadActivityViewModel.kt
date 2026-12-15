@@ -181,6 +181,13 @@ class ThreadActivityViewModel: ViewModel() {
         }
     }
 
+    fun cancelIncomingImage(messageId: Int) {
+        val phoneNumber = e164address ?: return
+        viewModelScope.launch(Dispatchers.IO) {
+            buffersDb.cancelIncomingBuffer(messageId, phoneNumber)
+        }
+    }
+
 
    class OutgoingBarState(val id: Int, var numPartsSent: Int, val numTotalParts: Int, val isCanceled: Boolean = false, val isPaused: Boolean = false) {
         val isFinished: Boolean
