@@ -1614,7 +1614,13 @@ class ThreadActivity : SimpleActivity() {
         viewModel.incomingProgressBarStates.value?.also { states ->
             states.forEach {
                 items.add(
-                    ThreadItem.ThreadIncomingProgress(it.id, it.numPartsReceived, it.numTotalParts))
+                    ThreadItem.ThreadIncomingProgress(
+                        it.id,
+                        it.numPartsReceived,
+                        it.numTotalParts,
+                        it.isFinalizing
+                    )
+                )
             }
         }
 

@@ -162,6 +162,11 @@ class ThreadAdapter(
                         if (item is ThreadIncomingProgress) {
                             val binding = ItemThreadIncomingBinding.bind(holder.itemView)
                             binding.labelPartsReceived.text = "${payload.numPartsReceived} parts"
+                            binding.labelReceivingImage.text = if (payload.isFinalizing) {
+                                "Finalizing the image..."
+                            } else {
+                                "Receiving image..."
+                            }
                         }
                     }
                     is Payload.OutgoingProgressChanged -> {
@@ -193,7 +198,12 @@ class ThreadAdapter(
                     is ThreadError -> setupThreadError(itemView)
                     is ThreadSent -> setupThreadSuccess(itemView, item.delivered)
                     is ThreadSending -> setupThreadSending(itemView)
-                    is ThreadIncomingProgress -> setupThreadIncomingProgress(itemView, item.numPartsReceived, item.id)
+                    is ThreadIncomingProgress -> setupThreadIncomingProgress(
+                        itemView,
+                        item.numPartsReceived,
+                        item.id,
+                        item.isFinalizing
+                    )
                     is ThreadOutgoingProgress -> setupThreadOutgoingProgress(itemView, item.numPartsSent, item.numPartsTotal, item.isCanceled, item.id.toLong())
                     is Message -> setupView(holder, itemView, item, isSecure)
                     is ThreadSecureHeader -> return@bindView
@@ -207,6 +217,7 @@ class ThreadAdapter(
     override fun getItemId(position: Int): Long {
         return when (val item = getItem(position)) {
             is Message -> Message.getStableId(item)
+            is ThreadIncomingProgress -> Long.MIN_VALUE + item.id
             else -> item.hashCode().toLong()
         }
     }
@@ -675,10 +686,14 @@ class ThreadAdapter(
         }
     }
 
-    private fun setupThreadIncomingProgress(view: View, numPartsReceived: Int?, id: Int) {
+    private fun setupThreadIncomingProgress(view: View, numPartsReceived: Int?, id: Int, isFinalizing: Boolean) {
         ItemThreadIncomingBinding.bind(view).apply {
             numPartsReceived?.also {
-                labelReceivingImage.text = "Receiving image..."
+                labelReceivingImage.text = if (isFinalizing) {
+                    "Finalizing the image..."
+                } else {
+                    "Receiving image..."
+                }
                 labelPartsReceived.text = "$numPartsReceived parts of several"
             }
             buttonCancel.setOnClickListener {
@@ -761,7 +776,9 @@ private class ThreadItemDiffCallback : DiffUtil.ItemCallback<ThreadItem>() {
             is Message -> Message.areContentsTheSame(oldItem, newItem as Message)
             is ThreadIncomingProgress -> {
                 val newProgress = newItem as ThreadIncomingProgress
-                oldItem.id == newProgress.id && oldItem.numPartsReceived == newProgress.numPartsReceived
+                oldItem.id == newProgress.id &&
+                    oldItem.numPartsReceived == newProgress.numPartsReceived &&
+                    oldItem.isFinalizing == newProgress.isFinalizing
             }
             is ThreadOutgoingProgress -> {
                 val newProgress = newItem as ThreadOutgoingProgress
@@ -776,8 +793,8 @@ private class ThreadItemDiffCallback : DiffUtil.ItemCallback<ThreadItem>() {
 
     override fun getChangePayload(oldItem: ThreadItem, newItem: ThreadItem): Any? {
         if (oldItem is ThreadIncomingProgress && newItem is ThreadIncomingProgress) {
-            if (oldItem.numPartsReceived != newItem.numPartsReceived) {
-                return Payload.IncomingProgressChanged(newItem.numPartsReceived)
+            if (oldItem.numPartsReceived != newItem.numPartsReceived || oldItem.isFinalizing != newItem.isFinalizing) {
+                return Payload.IncomingProgressChanged(newItem.numPartsReceived, newItem.isFinalizing)
             }
         }
         if (oldItem is ThreadOutgoingProgress && newItem is ThreadOutgoingProgress) {
@@ -790,7 +807,7 @@ private class ThreadItemDiffCallback : DiffUtil.ItemCallback<ThreadItem>() {
 
 
     sealed class Payload {
-        data class IncomingProgressChanged(val numPartsReceived: Int): Payload()
+        data class IncomingProgressChanged(val numPartsReceived: Int, val isFinalizing: Boolean): Payload()
         data class OutgoingProgressChanged(val numPartsSent: Int, val isCanceled: Boolean): Payload()
     }
 

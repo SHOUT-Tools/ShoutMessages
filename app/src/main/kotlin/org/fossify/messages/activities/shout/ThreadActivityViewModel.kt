@@ -129,14 +129,16 @@ class ThreadActivityViewModel: ViewModel() {
         e164address?.also {
             buffersDb.watchDataBuffers(e164address!!).collect { latestDataBuffers ->
 
-                val incomingSmsUiStates = latestDataBuffers.map { buffer ->
-
-                    IncomingBarState(
-                        buffer.messageId,
-                        buffer.numPartsReceived,
-                        null
-                    )
-                }
+                val incomingSmsUiStates = latestDataBuffers
+                    .groupBy { it.messageId }
+                    .map { (messageId, buffers) ->
+                        IncomingBarState(
+                            messageId,
+                            buffers.maxOf { it.numPartsReceived },
+                            null,
+                            buffers.any { it.timeFirstRequestedResend != null }
+                        )
+                    }
                 incomingProgressBarStates.value = incomingSmsUiStates
             }
         }
@@ -199,7 +201,12 @@ class ThreadActivityViewModel: ViewModel() {
             return (numPartsSent.toDouble() / numTotalParts.toDouble() * 100).toInt()
         }
     }
-    class IncomingBarState(val id: Int, var numPartsReceived: Int, val numTotalParts: Int?) {
+    class IncomingBarState(
+        val id: Int,
+        val numPartsReceived: Int,
+        val numTotalParts: Int?,
+        val isFinalizing: Boolean
+    ) {
 
         fun getProgress(): Int {
             return if (numTotalParts != null) {
