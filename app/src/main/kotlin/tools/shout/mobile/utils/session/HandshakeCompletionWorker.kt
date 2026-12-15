@@ -66,7 +66,7 @@ class HandshakeCompletionWorker(
 
             WorkManager.getInstance(context.applicationContext).enqueueUniqueWork(
                 "handshake-completion-$sessionId",
-                ExistingWorkPolicy.APPEND_OR_REPLACE,
+                ExistingWorkPolicy.KEEP,
                 request
             )
         }
