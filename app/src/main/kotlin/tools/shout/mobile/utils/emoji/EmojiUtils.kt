@@ -26,11 +26,6 @@ class EmojiUtils(private val context: Context) {
     fun load() {
         coroutineScope.launch(Dispatchers.IO) {
             val startTime = System.currentTimeMillis()
-            if (emojiDb.getRowCount() > 0) {
-                loggingUtils.secureLog("Emoji database already populated (${System.currentTimeMillis() - startTime}ms)")
-                return@launch
-            }
-
             val parseStartTime = System.currentTimeMillis()
             val listType = object : TypeToken<List<EmojiJSONItem>>() {}.type
 
@@ -50,10 +45,7 @@ class EmojiUtils(private val context: Context) {
             val dbStartTime = System.currentTimeMillis()
             val emojiObjects = EmojiSet.getEmojis().map { emojiStr ->
                 val normalizedKey = emojiStr.normalizeEmojiKey()
-                val desc = emojiMap[normalizedKey]
-                    ?: throw IllegalStateException(
-                        "Trouble getting emoji description for '$emojiStr' (${emojiStr.toCodePointsString()})"
-                    )
+                val desc = emojiMap[normalizedKey] ?: emojiStr
                 Emoji(content = emojiStr, label = desc)
             }
 
@@ -87,4 +79,3 @@ class EmojiUtils(private val context: Context) {
         replace("\uFE0E", "").replace("\uFE0F", "")
 
 }
-

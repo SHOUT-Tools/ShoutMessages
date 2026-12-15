@@ -81,7 +81,11 @@ object OutOfBandCodeCalculation {
 
 
     private fun getLabelForEmoji(emoji: String, context: Context): String {
-        return context.emojiDB.getLabel(emoji)
+        return try {
+            context.emojiDB.getLabel(emoji)
+        } catch (_: IllegalStateException) {
+            emoji
+        }
     }
 
     fun getVerificationCodeAsEmoji(hash : ByteArray, context: Context) : OOBVerificationCode {
