@@ -39,24 +39,23 @@ class IncomingMessage(
     // TODO: Move this to some utils
     fun insertInAndroidMessages(context: Context): Message {
         val newMessageId = context.insertNewSMS(senderPhoneNumber, "", body, date.toLong() * 1000L, 0, threadId, type, subscriptionId)
-        val newMessage = Message(
-            id = TODO(),
-            body = TODO(),
-            type = TODO(),
-            status = TODO(),
-            participants = TODO(),
-            date = TODO(),
-            read = TODO(),
-            threadId = TODO(),
-            isMMS = TODO(),
-            attachment = TODO(),
-            senderPhoneNumber = TODO(),
-            senderName = TODO(),
-            senderPhotoUri = TODO(),
-            subscriptionId = TODO(),
-            isScheduled = TODO()
+        return Message(
+            id = newMessageId,
+            body = body,
+            type = type,
+            status = status,
+            participants = participants,
+            date = date,
+            read = false,
+            threadId = threadId,
+            isMMS = false,
+            attachment = attachment,
+            senderPhoneNumber = senderPhoneNumber,
+            senderName = senderName,
+            senderPhotoUri = senderPhotoUri,
+            subscriptionId = subscriptionId,
+            isScheduled = false
         )
-        return newMessage
     }
 
 }
@@ -115,4 +114,3 @@ fun String.seemsLikeSecureMessage(): Boolean {
         return false
     }
 }
-

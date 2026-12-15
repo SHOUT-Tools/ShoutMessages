@@ -130,22 +130,11 @@ class SmsReceiver : BroadcastReceiver() {
                         subscriptionId = subscriptionId,
                     )
 
-                    var smsType: SmsType? = null
-
-                    if (newIncomingMessage.seemsLikeResendRequest(context)) {
-                        smsType = SmsType.RESEND_REQUEST
-                    }
-
-                    if (newIncomingMessage.seemsLikeSecureMessage()) {
-                        smsType = SmsType.SECURE_CHAT
-                    }
-
-                    if (newIncomingMessage.seemsLikeHandshake(context)) {
-                        smsType = SmsType.HANDSHAKE
-                    }
-
-                    if (smsType == null) {
-                        smsType = SmsType.DEFAULT_SMS
+                    val smsType = when {
+                        newIncomingMessage.seemsLikeResendRequest(context) -> SmsType.RESEND_REQUEST
+                        newIncomingMessage.seemsLikeHandshake(context) -> SmsType.HANDSHAKE
+                        newIncomingMessage.seemsLikeSecureMessage() -> SmsType.SECURE_CHAT
+                        else -> SmsType.DEFAULT_SMS
                     }
 
                     when (smsType) {
@@ -169,7 +158,7 @@ class SmsReceiver : BroadcastReceiver() {
             context.updateConversationArchivedStatus(newMessage.threadId, false)
         }
 
-        val notificationBitmap = context.getNotificationBitmap(photoUri)
+        val notificationBitmap = context.getNotificationBitmap(incomingMessage.senderPhotoUri)
         context.showReceivedMessageNotification(newMessage.id, newMessage.senderPhoneNumber, newMessage.body, newMessage.threadId, notificationBitmap)
         refreshMessages()
 

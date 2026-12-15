@@ -3,7 +3,6 @@ package tools.shout.mobile.utils.codec
 import android.content.Context
 import android.util.Base64
 import android.util.Base64.NO_WRAP
-import org.fossify.commons.extensions.getSharedPrefs
 import org.fossify.messages.extensions.decryptedMessageUtils
 import org.fossify.messages.extensions.deleteMessage
 import org.fossify.messages.extensions.encryptionUtils
@@ -39,12 +38,7 @@ class TransportDecodingUtils(private val context: Context) {
     private val encryptionUtils = context.encryptionUtils
     private val decryptedMessageUtils = context.decryptedMessageUtils
     private val missingSegmentsUtils = context.missingSegmentsUtils
-
-    private val shouldPreserveCiphertext: Boolean
-        get() {
-            return context.getSharedPrefs().getBoolean("should_show_ciphertext", false)
-        }
-
+    
     suspend fun handleShoutSMS(message: IncomingMessage) {
         try {
             val decodedFromBase64 = Base64.decode(message.body, NO_WRAP)
@@ -53,20 +47,17 @@ class TransportDecodingUtils(private val context: Context) {
             val payloadBytes = decodedFromBase64.drop(SHOUT_PREFIX_BYTES_LENGTH).toByteArray()
             val payloadBytesBase64 = Base64.encodeToString(payloadBytes, NO_WRAP)
 
-            val newSegment = createMessageSegment(transportMeta, payloadBytesBase64, phoneNumber)
+            val newSegment = createMessageSegment(transportMeta, payloadBytesBase64, message.senderPhoneNumber)
             if (newSegment.isLargeData) {
 //                insertPlaceholderShoutForProgress(newSegment) // TODO: Future architectural improvement unifies thread types with Shout type
             }
-            if (!shouldPreserveCiphertext) {
-                context.deleteMessage(message.id, false)
-            }
-            handleNewSegment(newSegment, transportMeta, message)
+            handleNewSegment(newSegment, transportMeta)
         } catch (e: Exception) {
             throw e
         }
     }
 
-    private suspend fun handleNewSegment(newSegment: SecureMessageSegment, transportMeta: ShoutTransportMeta, message: Message) {
+    private suspend fun handleNewSegment(newSegment: SecureMessageSegment, transportMeta: ShoutTransportMeta) {
         if (isDuplicate(newSegment)) { return }
 
         newSegment.bufferId = assignBuffer(newSegment)
@@ -195,5 +186,4 @@ class TransportDecodingUtils(private val context: Context) {
         return false
     }
 }
-
 
