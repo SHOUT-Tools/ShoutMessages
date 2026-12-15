@@ -2,7 +2,7 @@ package tools.shout.mobile.utils.handshake
 
 import org.operatorfoundation.madh.Curve25519PublicKey
 import org.operatorfoundation.madh.SessionIdentifier
-import tools.shout.mobile.utils.content.handlers.HandshakeStep
+import tools.shout.mobile.services.content.handlers.HandshakeStep
 import java.nio.ByteBuffer
 
 /**

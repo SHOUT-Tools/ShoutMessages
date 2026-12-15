@@ -23,7 +23,7 @@ import org.fossify.messages.interfaces.ShoutsDao
 import org.fossify.messages.models.Conversation
 import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.models.Session
-import tools.shout.mobile.utils.content.handlers.HandshakeStep
+import tools.shout.mobile.services.content.handlers.HandshakeStep
 import tools.shout.mobile.utils.session.SessionUtils
 import tools.shout.mobile.utils.codec.ReassemblyUtils
 import tools.shout.mobile.utils.content.handlers.OutgoingHandshakeUtils

@@ -32,7 +32,8 @@ import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.sessionUtils
 import org.fossify.messages.extensions.shoutsDb
 import tools.shout.mobile.Constants
-import tools.shout.mobile.utils.content.handlers.HandshakeStep
+import tools.shout.mobile.handshake.SecureKeystore
+import tools.shout.mobile.services.content.handlers.HandshakeStep
 import tools.shout.mobile.utils.misc.Timestamp
 import java.util.concurrent.TimeUnit
 

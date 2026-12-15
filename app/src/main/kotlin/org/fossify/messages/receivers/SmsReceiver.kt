@@ -23,11 +23,11 @@ import org.fossify.messages.helpers.refreshMessages
 import tools.shout.mobile.models.ThreadId
 import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.models.IncomingMessage
-import tools.shout.mobile.utils.content.handlers.IncomingHandshakeMessagesUtils
 import tools.shout.mobile.utils.codec.TransportDecodingUtils
 import tools.shout.mobile.models.seemsLikeSecureMessage
 import tools.shout.mobile.models.seemsLikeResendRequest
 import tools.shout.mobile.models.seemsLikeHandshake
+import tools.shout.mobile.services.content.handlers.IncomingHandshakeMessagesUtils
 import tools.shout.mobile.utils.retry.ResendUtils
 
 class SmsReceiver : BroadcastReceiver() {

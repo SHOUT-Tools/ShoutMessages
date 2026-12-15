@@ -106,7 +106,7 @@ import tools.shout.mobile.handshake.SecureKeystore
 import tools.shout.mobile.models.ThreadId
 import tools.shout.mobile.ratchets.RatchetsStatesDao
 import tools.shout.mobile.services.content.handlers.ChatMessageUtils
-import tools.shout.mobile.utils.content.handlers.IncomingHandshakeMessagesUtils
+import tools.shout.mobile.services.content.handlers.IncomingHandshakeMessagesUtils
 import tools.shout.mobile.utils.encryption.SecureStorageUtils
 import tools.shout.mobile.utils.sending.OutgoingShoutUtils
 import tools.shout.mobile.utils.session.SessionUtils

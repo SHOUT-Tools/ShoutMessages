@@ -17,7 +17,7 @@ import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.sessionUtils
 import org.fossify.messages.extensions.sessionsDb
-import org.fossify.messages.models.Message
+import tools.shout.mobile.models.IncomingMessage
 import org.operatorfoundation.madh.Curve25519PrivateKey
 import tools.shout.mobile.handshake.OutOfBandCodeCalculation
 import tools.shout.mobile.models.Session
@@ -60,10 +60,10 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
     // Starting point for incoming handshake messages
 
-    suspend fun handleHandshakeSMS(message: Message, phoneNumber: String, senderName: String) {
+    suspend fun handleHandshakeSMS(message: IncomingMessage) {
         try {
-            loggingUtils.secureLog("Received incoming handshake SMS from $phoneNumber")
-            val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
+            loggingUtils.secureLog("Received incoming handshake SMS from ${message.senderPhoneNumber}")
+            val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(message.senderPhoneNumber)
 
             val bytes = Base64.decode(message.body, NO_WRAP)
             if (bytes.isEmpty()) {
@@ -79,7 +79,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
             when (category) {
                 HandshakeStep.INVITE -> {
                     val invitation = HandshakeInvitation.fromBytes(bytes)
-                    handleIncomingInvitation(invitation, standardizedPhoneNumber, senderName)
+                    handleIncomingInvitation(invitation, standardizedPhoneNumber, message.senderName)
                 }
 
                 HandshakeStep.ACCEPTANCE -> {
