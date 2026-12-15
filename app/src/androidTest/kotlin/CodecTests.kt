@@ -11,6 +11,9 @@ import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
 import tools.shout.mobile.utils.content.handlers.ShoutSMSCategory
+import tools.shout.mobile.models.IncomingMessage
+import tools.shout.mobile.models.seemsLikeSecureMessage
+import org.fossify.commons.models.SimpleContact
 
 class CodecTests
 {
@@ -69,5 +72,54 @@ class CodecTests
         Assert.assertTrue(transportMeta3!!.messageId == messageIdentityId)
 
         Assert.assertTrue(transportMeta3.ongoingStatus == ShoutOngoingStatus.MESSAGE_CONCLUDES)
+
+        // Verify seemsLikeShoutMessage returns true for actual encoded Shout message
+        val incomingShoutMessage = IncomingMessage(
+            body = sendableText1,
+            type = 1,
+            status = 0,
+            participants = arrayListOf<SimpleContact>(),
+            date = 0,
+            read = false,
+            threadId = 0,
+            attachment = null,
+            senderPhoneNumber = "123456789",
+            senderName = "Test",
+            senderPhotoUri = "",
+            subscriptionId = 0
+        )
+        Assert.assertTrue(incomingShoutMessage.seemsLikeSecureMessage())
+    }
+
+    @Test
+    fun defaultSmsMessagesAreNotMistakenForShoutMessages() {
+        val normalSmsBodies = listOf(
+            "Hello, how are you?",
+            "Your verification code is 123456",
+            "Meet me at 5 PM!",
+            "http://example.com/link",
+            "OK",
+            "AaBbCcDdEe",
+            "123456789012345",
+            "Random text with @#$%"
+        )
+
+        for (body in normalSmsBodies) {
+            val incomingMessage = IncomingMessage(
+                body = body,
+                type = 1,
+                status = 0,
+                participants = arrayListOf<SimpleContact>(),
+                date = 0,
+                read = false,
+                threadId = 0,
+                attachment = null,
+                senderPhoneNumber = "123456789",
+                senderName = "Test",
+                senderPhotoUri = "",
+                subscriptionId = 0
+            )
+            Assert.assertFalse("Failed for body: $body", incomingMessage.seemsLikeSecureMessage())
+        }
     }
 }

@@ -35,8 +35,16 @@ class ResendUtils(val context: Context) {
     }
 
     fun isResendRequest(base64: String): Boolean {
-        ResendRequest.fromSMSString(base64) ?: return false
-        return true
+        try {
+            val trimmed = base64.trim()
+            if (trimmed.isEmpty() || !Regex("^[A-Za-z0-9+/]+=*$").matches(trimmed)) {
+                return false
+            }
+            ResendRequest.fromSMSString(trimmed) ?: return false
+            return true
+        } catch (_: Exception) {
+            return false
+        }
     }
 
 

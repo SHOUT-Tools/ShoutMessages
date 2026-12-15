@@ -106,7 +106,7 @@ import tools.shout.mobile.handshake.SecureKeystore
 import tools.shout.mobile.models.ThreadId
 import tools.shout.mobile.ratchets.RatchetsStatesDao
 import tools.shout.mobile.services.content.handlers.ChatMessageUtils
-import tools.shout.mobile.services.content.handlers.IncomingHandshakeMessagesUtils
+import tools.shout.mobile.utils.content.handlers.IncomingHandshakeMessagesUtils
 import tools.shout.mobile.utils.encryption.SecureStorageUtils
 import tools.shout.mobile.utils.sending.OutgoingShoutUtils
 import tools.shout.mobile.utils.session.SessionUtils
@@ -968,7 +968,7 @@ fun Context.getNameAndPhotoFromPhoneNumber(number: String): NamePhoto {
     return NamePhoto(number, null)
 }
 
-fun Context.    insertNewSMS(
+fun Context.insertNewSMS(
     address: String,
     subject: String,
     body: String,
