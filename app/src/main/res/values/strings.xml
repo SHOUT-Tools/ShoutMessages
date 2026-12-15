@@ -69,6 +69,7 @@
     <string name="archive">Archive</string>
     <string name="no_archived_conversations">No archived conversations have been found</string>
     <string name="archive_emptied_successfully">The archive has been emptied successfully</string>
+    <string name="conversation_archived">Conversation archived</string>
     <string name="empty_archive_confirmation">Are you sure you want to empty the archive? All archived conversations will be permanently lost.</string>
     <!-- Recycle bin -->
     <string name="restore">Restore</string>
@@ -167,7 +168,8 @@
     <string name="default_sms_headline">Set as Default</string>
     <string name="default_sms_bottom_sheet_description"> <![CDATA[
         <ul>
-            <li>&nbsp;Shout SMS must be set as your default SMS app in order to work. Enabling it as your default gives the app permission to send and receive messages.</li>
+            <li>&nbsp;Shout Messages must be set as your default SMS app in order to work. Enabling it as your default gives the app permission to send and receive messages.</li>
+            <li>&nbsp;Shout Messages does not see or store your contacts or messages.</li>
             <li>&nbsp;Easily switch back. You can always switch back to your previous SMS app without losing anything.</li>
         </ul>
     ]]></string>

@@ -487,7 +487,11 @@ class ThreadActivity : SimpleActivity() {
 
     private fun setupOptionsMenu() {
         binding.threadToolbar.setOnMenuItemClickListener { menuItem ->
-            if (participants.isEmpty()) {
+            if (
+                participants.isEmpty() &&
+                menuItem.itemId != R.id.archive &&
+                menuItem.itemId != R.id.unarchive
+            ) {
                 return@setOnMenuItemClickListener true
             }
 
@@ -1404,9 +1408,15 @@ class ThreadActivity : SimpleActivity() {
 
     private fun archiveConversation() {
         ensureBackgroundThread {
-            updateConversationArchivedStatus(threadId, true, isSecureChat)
+            try {
+                updateConversationArchivedStatus(threadId, true, isSecureChat)
+            } catch (e: Exception) {
+                runOnUiThread { showErrorToast(e) }
+                return@ensureBackgroundThread
+            }
+
             runOnUiThread {
-                refreshMessages()
+                toast(R.string.conversation_archived)
                 finish()
             }
         }

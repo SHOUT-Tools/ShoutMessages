@@ -69,6 +69,8 @@ import kotlin.getValue
 
 class NewHandshakeActivity : SimpleActivity() {
     private var handshakeSetupStarted = false
+    private var isHandshakeActionOnCooldown = false
+    private var primaryButtonEnabledByState = false
 
     private val eventSubscriber = object {
         @Suppress("unused")
@@ -315,10 +317,24 @@ class NewHandshakeActivity : SimpleActivity() {
                 }
 
                 val isVerificationLoading = verificationCodeIsVisible && viewModel.verificationCode.value == null
+                primaryButtonEnabledByState = !isVerificationLoading
 
                 primaryButtonAction?.also { buttonAction ->
                     primaryButton.setOnClickListener {
-                        if (!isVerificationLoading) {
+                        val isInviteOrAcceptAction =
+                            buttonAction === viewModel.buttonInvitationAction ||
+                                buttonAction === viewModel.buttonAcceptingAction ||
+                                buttonAction === viewModel.buttonResendInviteAction
+
+                        if (!isVerificationLoading && (!isInviteOrAcceptAction || !isHandshakeActionOnCooldown)) {
+                            if (isInviteOrAcceptAction) {
+                                isHandshakeActionOnCooldown = true
+                                updatePrimaryButtonEnabled()
+                                primaryButton.postDelayed({
+                                    isHandshakeActionOnCooldown = false
+                                    updatePrimaryButtonEnabled()
+                                }, HANDSHAKE_ACTION_COOLDOWN_MS)
+                            }
                             buttonAction(applicationContext)
                         }
                     }
@@ -369,7 +385,7 @@ class NewHandshakeActivity : SimpleActivity() {
                 imageViewMagicEnvelope.visibility = if (!showProgress && !verificationCodeIsVisible) View.VISIBLE else View.GONE
                 textViewCountdown.visibility = if (shouldShowElapsedTime) View.VISIBLE else View.GONE
 
-                primaryButton.isEnabled = !isVerificationLoading
+                updatePrimaryButtonEnabled()
 
                 if (hasFailedVerification) {
                     primaryButton.visibility = View.VISIBLE
@@ -379,6 +395,14 @@ class NewHandshakeActivity : SimpleActivity() {
                 setupSIMChooser()
             }
         }
+    }
+
+    private fun updatePrimaryButtonEnabled() {
+        binding.primaryButton.isEnabled = primaryButtonEnabledByState && !isHandshakeActionOnCooldown
+    }
+
+    private companion object {
+        const val HANDSHAKE_ACTION_COOLDOWN_MS = 10_000L
     }
 
     override fun onNewIntent(intent: Intent) {
