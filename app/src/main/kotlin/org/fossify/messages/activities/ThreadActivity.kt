@@ -153,6 +153,9 @@ import org.fossify.messages.extensions.removeDiacriticsIfNeeded
 import org.fossify.messages.extensions.renameConversation
 import org.fossify.messages.extensions.restoreAllMessagesFromRecycleBinForConversation
 import org.fossify.messages.extensions.restoreMessageFromRecycleBin
+import tools.shout.mobile.models.seemsLikeHandshake
+import tools.shout.mobile.models.seemsLikeResendRequest
+import tools.shout.mobile.models.seemsLikeSecureMessage
 import org.fossify.messages.extensions.saveSmsDraft
 import org.fossify.messages.extensions.outgoingSecureMessageUtils
 import org.fossify.messages.extensions.phoneNumberUtils
@@ -606,6 +609,10 @@ class ThreadActivity : SimpleActivity() {
                     } else {
                         messagesDb.getThreadMessages(threadId)
                     }
+                }.filterNot { message ->
+                    message.seemsLikeResendRequest(this) ||
+                        message.seemsLikeHandshake(this) ||
+                        message.seemsLikeSecureMessage()
                 }.toMutableList() as ArrayList<Message>
             } catch (e: Exception) {
                 ArrayList()

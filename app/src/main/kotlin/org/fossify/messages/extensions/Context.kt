@@ -126,6 +126,9 @@ import tools.shout.mobile.utils.phone.StandardizedPhoneNumberUtils
 import tools.shout.mobile.utils.retry.MissingSegmentsUtils
 import tools.shout.mobile.utils.retry.ResendUtils
 import tools.shout.mobile.utils.sending.OutgoingSendQueueUtils
+import tools.shout.mobile.models.seemsLikeHandshake
+import tools.shout.mobile.models.seemsLikeResendRequest
+import tools.shout.mobile.models.seemsLikeSecureMessage
 import kotlin.math.abs
 
 val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
@@ -318,6 +321,12 @@ fun Context.getMessages(
 
         val id = cursor.getLongValue(Sms._ID)
         val body = cursor.getStringValue(Sms.BODY)
+        if (body.seemsLikeResendRequest(this) ||
+            body.seemsLikeHandshake(this) ||
+            body.seemsLikeSecureMessage()
+        ) {
+            return@queryCursor
+        }
         val type = cursor.getIntValue(Sms.TYPE)
         val namePhoto = getNameAndPhotoFromPhoneNumber(senderNumber)
         val senderName = namePhoto.name
@@ -543,8 +552,17 @@ fun Context.getConversations(
         ) { cursor ->
             val id = cursor.getLongValue(Threads._ID)
             var snippet = cursor.getStringValue(Threads.SNIPPET) ?: ""
+            if (snippet.seemsLikeResendRequest(this) ||
+                snippet.seemsLikeHandshake(this) ||
+                snippet.seemsLikeSecureMessage()
+            ) {
+                snippet = ""
+            }
             if (snippet.isEmpty()) {
                 snippet = getThreadSnippet(id)
+            }
+            if (snippet.isEmpty()) {
+                return@queryCursorUnsafe
             }
 
             var date = cursor.getLongValue(Threads.DATE)
@@ -760,8 +778,15 @@ fun Context.getThreadSnippet(threadId: Long): String {
     try {
         val cursor = contentResolver.query(uri, projection, selection, selectionArgs, sortOrder)
         cursor?.use {
-            if (cursor.moveToFirst()) {
-                snippet = cursor.getStringValue(Sms.BODY)
+            while (cursor.moveToNext()) {
+                val smsBody = cursor.getStringValue(Sms.BODY)
+                if (!smsBody.seemsLikeResendRequest(this) &&
+                    !smsBody.seemsLikeHandshake(this) &&
+                    !smsBody.seemsLikeSecureMessage()
+                ) {
+                    snippet = smsBody
+                    break
+                }
             }
         }
     } catch (_: Exception) {
