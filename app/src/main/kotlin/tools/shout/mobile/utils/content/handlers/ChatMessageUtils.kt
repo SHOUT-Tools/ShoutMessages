@@ -3,12 +3,15 @@ package tools.shout.mobile.services.content.handlers
 import android.content.Context
 import org.fossify.messages.extensions.conversationsDB
 import org.fossify.messages.extensions.getHandshakeSubId
+import org.fossify.messages.extensions.getConversations
 import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.shoutsDb
 import org.fossify.messages.helpers.refreshMessages
+import org.fossify.messages.models.Conversation
 import tools.shout.mobile.models.Shout
+import tools.shout.mobile.utils.misc.Timestamp
 
 /**
  * ContentMessageUtils
@@ -27,8 +30,26 @@ class ChatMessageUtils(val context: Context) {
     suspend fun handleDecryptedMessage(bytes: ByteArray, phoneNumber: String, isCompressed: Boolean) {
         val threadId = context.getThreadId(phoneNumber)
 
-        val conversation = conversationsDb.getConversationWithThreadId(threadId)
-            ?: throw Error("Couldn't find conversation for handling decrypted message in threadId ${threadId}")
+        var conversation = conversationsDb.getConversationWithThreadId(threadId)
+        if (conversation == null) {
+            conversation = context.getConversations(threadId = threadId).firstOrNull()
+            if (conversation == null) {
+                val session = sessionsDb.getSessionWithPhoneNumber(phoneNumber)
+                    ?: throw Exception("Couldn't find shout session for phone number $phoneNumber")
+                conversation = Conversation(
+                    threadId = threadId,
+                    snippet = "",
+                    date = Timestamp.inSeconds(),
+                    isRead = false,
+                    title = session.senderName,
+                    contactName = session.senderName,
+                    photoUri = "",
+                    isGroupConversation = false,
+                    phoneNumber = phoneNumber
+                )
+            }
+            conversationsDb.insertOrUpdate(conversation)
+        }
 
         val session = sessionsDb.getSessionWithPhoneNumber(phoneNumber)
         val sessionId = session?.id ?: throw Exception("Couldn't find shout session for phone number $phoneNumber")

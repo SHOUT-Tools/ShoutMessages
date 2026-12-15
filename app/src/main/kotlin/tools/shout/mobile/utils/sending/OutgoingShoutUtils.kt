@@ -31,6 +31,8 @@ import tools.shout.mobile.models.Session
 import tools.shout.mobile.utils.codec.Ciphertext
 import tools.shout.mobile.utils.content.handlers.ShoutSMSCategory
 import tools.shout.mobile.utils.misc.Timestamp
+import org.fossify.messages.helpers.refreshMessages
+import tools.shout.mobile.Constants.LAST_MESSAGE_IMAGE_SENT_PH
 import kotlin.time.Duration.Companion.seconds
 
 
@@ -187,6 +189,12 @@ class OutgoingShoutUtils(val context: Context) {
     ) {
 
         try {
+            sessionsDb.getSessionWithPhoneNumber(phoneNumber)?.also { session ->
+                session.snippet = "Sending image..."
+                session.id?.let { sessionsDb.update(session) }
+            }
+            refreshMessages()
+
             val attachment = attachments[0]
             val uri = attachment.getUri()
             attachment.id = saveAttachmentToDB(attachment)
@@ -231,7 +239,7 @@ class OutgoingShoutUtils(val context: Context) {
 
                         if (isComplete) {
                             val session = sessionsDb.getSessionWithPhoneNumber(phoneNumber) ?: throw Exception("Could not retrieve session")
-                            insertNewShoutForSentChatMessage("Image", phoneNumber, session, attachments)
+                            insertNewShoutForSentChatMessage(LAST_MESSAGE_IMAGE_SENT_PH, phoneNumber, session, attachments)
                             shoutSendingJobsDb.delete(sendingJobId)
                             loggingUtils.secureLog("Completed sending all ${sequence.total} segments for attachment to $phoneNumber")
                         }
@@ -270,7 +278,7 @@ class OutgoingShoutUtils(val context: Context) {
     }
 
 
-    fun sendHandshakeMessage(encodedHandshakeMessage: Ciphertext, address: String) {
+    fun sendHandshakeMessage(encodedHandshakeMessage: Ciphertext, address: String): android.net.Uri? {
         val standardizedPhoneNumber = standardizedPhoneNumberUtils.standardizeIntoE164(address)
 
         var subId = context.getHandshakeSubId(standardizedPhoneNumber)
@@ -278,7 +286,7 @@ class OutgoingShoutUtils(val context: Context) {
             subId = Settings.DEFAULT_SUBSCRIPTION_ID
         }
 
-        messagingUtils.sendSmsMessage(
+        return messagingUtils.sendSmsMessage(
             text = encodedHandshakeMessage,
             addresses = setOf(standardizedPhoneNumber),
             subId = subId,

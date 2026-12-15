@@ -561,9 +561,6 @@ fun Context.getConversations(
             if (snippet.isEmpty()) {
                 snippet = getThreadSnippet(id)
             }
-            if (snippet.isEmpty()) {
-                return@queryCursorUnsafe
-            }
 
             var date = cursor.getLongValue(Threads.DATE)
             if (date.toString().length > 10) {
@@ -778,7 +775,8 @@ fun Context.getThreadSnippet(threadId: Long): String {
     try {
         val cursor = contentResolver.query(uri, projection, selection, selectionArgs, sortOrder)
         cursor?.use {
-            while (cursor.moveToNext()) {
+            if (cursor.moveToFirst()) {
+                do {
                 val smsBody = cursor.getStringValue(Sms.BODY)
                 if (!smsBody.seemsLikeResendRequest(this) &&
                     !smsBody.seemsLikeHandshake(this) &&
@@ -787,6 +785,7 @@ fun Context.getThreadSnippet(threadId: Long): String {
                     snippet = smsBody
                     break
                 }
+                } while (cursor.moveToNext())
             }
         }
     } catch (_: Exception) {

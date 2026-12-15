@@ -27,8 +27,10 @@ class OutgoingHandshakeUtils(val context: Context) {
 
 
     fun performHandshakeStep(step: HandshakeStep, session: Session) {
-        updateHandshakeForStepUndertaken(step, session)
-        setupAndSendOutgoingHandshakeMessage(step, session)
+        val dispatchSucceeded = setupAndSendOutgoingHandshakeMessage(step, session)
+        if (dispatchSucceeded) {
+            updateHandshakeForStepUndertaken(step, session)
+        }
     }
 
     fun updateHandshakeForStepUndertaken(step: HandshakeStep, session: Session) {
@@ -56,7 +58,7 @@ class OutgoingHandshakeUtils(val context: Context) {
 
     // Setting up and dispatching typesafe encoded handshake messages.
 
-    fun setupAndSendOutgoingHandshakeMessage(step: HandshakeStep, session: Session) {
+    fun setupAndSendOutgoingHandshakeMessage(step: HandshakeStep, session: Session): Boolean {
         var localEphemeralPublicKey: Curve25519PublicKey? = null
         var encryptedKey: ByteArray? = null
         var handshakeKey: ByteArray? = null
@@ -82,10 +84,11 @@ class OutgoingHandshakeUtils(val context: Context) {
             val serialized = handshakeMessage.toBytes()
             val encodedHandshakeMessage = Base64.encodeToString(serialized, Base64.NO_WRAP)
 
-            outgoingSecureMessageUtils.sendHandshakeMessage(
+            val messageUri = outgoingSecureMessageUtils.sendHandshakeMessage(
                 encodedHandshakeMessage,
                 address = session.phoneNumber
             )
+            return messageUri != null
         }
         catch(e: Exception) {
             throw e
