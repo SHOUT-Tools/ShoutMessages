@@ -258,7 +258,7 @@ class MainActivity : SimpleActivity() {
                 R.id.show_archived -> launchArchivedConversations()
                 R.id.settings -> launchSettings()
                 R.id.about -> launchAbout()
-//                R.id.dump_log -> launchLogDump()
+                R.id.dump_log -> launchLogDump()
                 else -> return@setOnMenuItemClickListener false
             }
             return@setOnMenuItemClickListener true
@@ -268,6 +268,7 @@ class MainActivity : SimpleActivity() {
     private fun refreshMenuItems() {
         binding.mainMenu.getToolbar().menu.apply {
             findItem(R.id.show_archived).isVisible = config.isArchiveAvailable
+            findItem(R.id.dump_log).isVisible = BuildConfig.DEBUG
         }
     }
 
@@ -822,14 +823,15 @@ class MainActivity : SimpleActivity() {
 
     // Begin: Log dump
 //
-//    private fun launchLogDump() {
-//        logDumpFilename = Timestamp.asFilename()
-//        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
-//        intent.addCategory(Intent.CATEGORY_OPENABLE);
-//        intent.type = "text/plain";
-//        intent.putExtra(Intent.EXTRA_TITLE, logDumpFilename);
-//        startActivityForResult(intent, RESULT_CODE_SAVE_LOG);
-//    }
+    private fun launchLogDump() {
+        logDumpFilename = Timestamp.asFilename()
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TITLE, logDumpFilename)
+        }
+        startActivityForResult(intent, RESULT_CODE_SAVE_LOG)
+    }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, resultData: Intent?) {
         super.onActivityResult(requestCode, resultCode, resultData)
