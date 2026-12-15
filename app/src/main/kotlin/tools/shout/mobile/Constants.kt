@@ -38,8 +38,8 @@ object Constants {
     var SP_USER_CC: String = "SHOUT_USER_CC"
 
     // Strings
-    var LAST_MESSAGE_IMAGE_SENT_PH: String = "[Sent image]"
-    var LAST_MESSAGE_IMAGE_REC_PH: String = "[Received image]"
+    var LAST_MESSAGE_IMAGE_SENT_PH: String = "Image"
+    var LAST_MESSAGE_IMAGE_REC_PH: String = "Image"
 
     // SMS
     var SEND_SLEEP_MS: Int = 500
