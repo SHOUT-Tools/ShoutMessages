@@ -61,8 +61,10 @@ class IncomingMessage(
 }
 
 
-private val BASE64_STRICT_REGEX = Regex("^[A-Za-z0-9+/]+=*$")
-private val SHOUT_TRANSPORT_PREFIX_REGEX = Regex("^[QRYZ][A-Za-z0-9+/]{9,}[A-Za-z0-9+/=]*$")
+private val BASE64_STRICT_REGEX = Regex("^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$")
+// Valid transport byte zero values have the signature bit set and all reserved
+// bits clear, so they encode to one of these four first Base64 characters.
+private val SHOUT_TRANSPORT_PREFIX_REGEX = Regex("^[QRYZ][A-Za-z0-9+/]*={0,2}$")
 
 fun IncomingMessage.seemsLikeResendRequest(context: Context): Boolean {
     return this.body.seemsLikeResendRequest(context)

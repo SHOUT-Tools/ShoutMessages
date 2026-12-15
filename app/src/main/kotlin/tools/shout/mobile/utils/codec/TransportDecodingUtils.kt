@@ -38,7 +38,7 @@ class TransportDecodingUtils(private val context: Context) {
     private val encryptionUtils = context.encryptionUtils
     private val decryptedMessageUtils = context.decryptedMessageUtils
     private val missingSegmentsUtils = context.missingSegmentsUtils
-    
+
     suspend fun handleShoutSMS(message: IncomingMessage) {
         try {
             val decodedFromBase64 = Base64.decode(message.body, NO_WRAP)
