@@ -3,16 +3,11 @@ package tools.shout.mobile.services.content.handlers
 import android.content.Context
 import android.util.Base64
 import android.util.Base64.NO_WRAP
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.encryptionUtils
 import org.fossify.messages.extensions.keyAgreementUtils
 import org.fossify.messages.extensions.keyDerivationUtils
 import org.fossify.messages.extensions.loggingUtils
-import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.sessionUtils
@@ -23,6 +18,7 @@ import tools.shout.mobile.handshake.OutOfBandCodeCalculation
 import tools.shout.mobile.models.Session
 import org.operatorfoundation.madh.Curve25519PublicKey
 import tools.shout.mobile.handshake.OOBVerificationCode
+import tools.shout.mobile.utils.session.HandshakeCompletionWorker
 import tools.shout.mobile.utils.handshake.HANDSHAKE_DECLARATION_BYTE
 import tools.shout.mobile.utils.handshake.HandshakeAcceptance
 import tools.shout.mobile.utils.handshake.HandshakeCompletion
@@ -48,11 +44,8 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
     val sessionUtils = context.sessionUtils
     val keyAgreementUtils = context.keyAgreementUtils
     val keyDerivationUtils = context.keyDerivationUtils
-    val outgoingHandshakeUtils = context.outgoingHandshakeUtils
     val encryptionUtils = context.encryptionUtils
     val loggingUtils = context.loggingUtils
-
-    val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
     val shouldUseEmojis: Boolean
         get() = context.config.useEmojiVerification
@@ -238,9 +231,7 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
     // Begin: Inform UI of updates
 
     private fun respondToAcceptanceByCompletingHandshake(session: Session) {
-        coroutineScope.launch(Dispatchers.IO) {
-            outgoingHandshakeUtils.replyByCompletingHandshake(session)
-        }
+        session.id?.let { HandshakeCompletionWorker.enqueue(context, it) }
     }
 
     private fun onVerificationFailure(session: Session) {

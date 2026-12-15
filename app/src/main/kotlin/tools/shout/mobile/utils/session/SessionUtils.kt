@@ -23,17 +23,12 @@ import org.operatorfoundation.madh.SessionIdentifier
 import java.security.SecureRandom
 import androidx.work.Worker
 import androidx.work.WorkerParameters
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.conversationsDB
 import org.fossify.messages.extensions.deleteSecureConversation
-import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.sessionUtils
 import org.fossify.messages.extensions.shoutsDb
 import tools.shout.mobile.Constants
 import tools.shout.mobile.handshake.SecureKeystore
-import tools.shout.mobile.services.content.handlers.HandshakeStep
 import tools.shout.mobile.utils.misc.Timestamp
 import java.util.concurrent.TimeUnit
 
@@ -202,10 +197,7 @@ class SessionUtils(val context: Context) {
 
     private fun checkIfInviterSessionIsStuck(session: Session) {
         if (session.weStillNeedToCompleteHandshake) {
-            val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-            coroutineScope.launch {
-                context.outgoingHandshakeUtils.performHandshakeStep(HandshakeStep.COMPLETION, session)
-            }
+            session.id?.let { HandshakeCompletionWorker.enqueue(context, it) }
         }
     }
 

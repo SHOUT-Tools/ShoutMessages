@@ -11,7 +11,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.messagesDb
-import org.fossify.messages.extensions.outgoingHandshakeUtils
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.reassemblyUtils
 import org.fossify.messages.extensions.sessionUtils
@@ -23,17 +22,16 @@ import org.fossify.messages.interfaces.ShoutsDao
 import org.fossify.messages.models.Conversation
 import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.models.Session
-import tools.shout.mobile.services.content.handlers.HandshakeStep
+import tools.shout.mobile.utils.session.HandshakeCompletionWorker
 import tools.shout.mobile.utils.session.SessionUtils
 import tools.shout.mobile.utils.codec.ReassemblyUtils
-import tools.shout.mobile.utils.content.handlers.OutgoingHandshakeUtils
 import tools.shout.mobile.utils.phone.E164PhoneNumber
 import tools.shout.mobile.utils.phone.StandardizedPhoneNumberUtils
 
 class MainActivityViewModel: ViewModel() {
+    private lateinit var applicationContext: Context
     lateinit var sessionsDb: SessionsDao
     lateinit var loggingUtils: LoggingUtils
-    lateinit var outgoingHandshakeUtils: OutgoingHandshakeUtils
     lateinit var sessionUtils: SessionUtils
     lateinit var reassemblyUtils: ReassemblyUtils
     lateinit var standardizedPhoneNumberUtils: StandardizedPhoneNumberUtils
@@ -52,9 +50,9 @@ class MainActivityViewModel: ViewModel() {
     }
 
     fun setup(context: Context) {
+        applicationContext = context.applicationContext
         sessionsDb = context.sessionsDb
         loggingUtils = context.loggingUtils
-        outgoingHandshakeUtils = context.outgoingHandshakeUtils
         sessionUtils = context.sessionUtils
         standardizedPhoneNumberUtils = context.phoneNumberUtils
         reassemblyUtils = context.reassemblyUtils
@@ -93,9 +91,9 @@ class MainActivityViewModel: ViewModel() {
         }
     }
 
-    suspend fun replyToMissedHandshakes(session: Session) {
+    fun replyToMissedHandshakes(session: Session) {
         if (session.weStillNeedToCompleteHandshake) {
-            outgoingHandshakeUtils.performHandshakeStep(HandshakeStep.COMPLETION, session)
+            session.id?.let { HandshakeCompletionWorker.enqueue(applicationContext, it) }
         }
     }
 

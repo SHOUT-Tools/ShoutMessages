@@ -108,10 +108,6 @@ class OutgoingHandshakeUtils(val context: Context) {
         }
     }
 
-    suspend fun replyByCompletingHandshake(session: Session) {
-        performHandshakeStep(HandshakeStep.COMPLETION, session)
-    }
-
     private fun getSessionIdentifier(session: Session): SessionIdentifier {
         val bytes = session.localSessionIdentifier ?: throw Exception("Could not get local session ID for handshake")
         return SessionIdentifier(bytes)
