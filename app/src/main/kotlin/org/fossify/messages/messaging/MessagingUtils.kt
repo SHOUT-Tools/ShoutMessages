@@ -99,7 +99,8 @@ class MessagingUtils(val context: Context) {
         subId: Int,
         requireDeliveryReport: Boolean,
         messageId: Long? = null
-    ) {
+    ): Uri? {
+        var sentMessageUri: Uri? = null
         if (addresses.size > 1) {
             // insert a dummy message for this thread if it is a group message
             val broadCastThreadId = context.getThreadId(addresses.toSet())
@@ -124,12 +125,14 @@ class MessagingUtils(val context: Context) {
                     subId = subId, destination = address, body = text, serviceCenter = null,
                     requireDeliveryReport = requireDeliveryReport, messageUri = messageUri
                 )
+                sentMessageUri = messageUri
             } catch (e: Exception) {
                 updateSmsMessageSendingStatus(messageUri, Sms.Outbox.MESSAGE_TYPE_FAILED)
 //                letShoutKnowAboutFailedSend(text, address)
                 throw e // propagate error to caller
             }
         }
+        return sentMessageUri
     }
 
     fun updateSmsMessageSendingStatus(messageUri: Uri?, type: Int) {

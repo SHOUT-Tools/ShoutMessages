@@ -5,9 +5,6 @@ import tools.shout.mobile.utils.content.handlers.ShoutSMSCategory
 /**
  * Content metadata format
  *
- * Shout 1.5 note: For demo purposes let's just assume that we have one byte for length and one byte for categorizing content type.
- * When Operator's library comes in, it will have a more sophisticated metadata header of variable length with presumably more
- * information.
  *
  */
 

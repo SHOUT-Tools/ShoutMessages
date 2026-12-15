@@ -45,6 +45,7 @@ import org.fossify.messages.extensions.getSubscriptionBitmap
 import org.fossify.messages.extensions.getSubscriptionName
 import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.isDualSim
+import org.fossify.messages.extensions.outgoingSecureMessageUtils
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URI
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URIS
 import org.fossify.messages.helpers.THREAD_ID
@@ -79,7 +80,7 @@ class NewHandshakeActivity : SimpleActivity() {
                 }
 
                 is HandshakeEvent.SmsPermissionsRequired -> {
-                    ensureDefaultSmsRole {
+                    ensureSmsSendingAccess {
                         viewModel.retryHandshakeStep(event.step)
                     }
                 }
@@ -160,14 +161,14 @@ class NewHandshakeActivity : SimpleActivity() {
         viewModel.verificationCode.observe(this, verificationCodeObserver)
 
         setupBackButton()
-        ensureDefaultSmsRole {
+        ensureSmsSendingAccess {
             setupHandshake()
         }
     }
 
-    private fun ensureDefaultSmsRole(onGranted: () -> Unit) {
-        if (hasDefaultSmsRole()) {
-            requestSmsPermissions(onGranted)
+    private fun ensureSmsSendingAccess(onGranted: () -> Unit) {
+        if (applicationContext.outgoingSecureMessageUtils.hasSmsSendingAccess()) {
+            onGranted()
             return
         }
 
@@ -386,7 +387,9 @@ class NewHandshakeActivity : SimpleActivity() {
         val contactName = getBestContactName()
         title = "💙 $contactName"
         binding.newShoutSessionToolbar.title = "💙 $contactName"
-        setupExtras()
+        ensureSmsSendingAccess {
+            setupExtras()
+        }
     }
 
     fun setupExtras() {

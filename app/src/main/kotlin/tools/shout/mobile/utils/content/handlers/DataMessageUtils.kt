@@ -13,6 +13,7 @@ import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.Attachment
 import org.fossify.messages.models.MessageAttachment
 import tools.shout.mobile.models.SecureAttachment
+import tools.shout.mobile.Constants.LAST_MESSAGE_IMAGE_REC_PH
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
@@ -36,7 +37,7 @@ class DataMessageUtils(val context: Context): IDecryptedContentHandler {
             val newFilename = getNewFilename(mimeType)
 
             val encryptedAttachmentId = saveDecryptedAttachment(bytes, mimeType, newFilename)
-            val caption = "Image"
+            val caption = LAST_MESSAGE_IMAGE_REC_PH
             val messageId = 0L
 
             val imageAttachment = Attachment(
@@ -113,7 +114,7 @@ class DataMessageUtils(val context: Context): IDecryptedContentHandler {
     suspend fun updateConversationSnippet(newShout: Shout) {
         try {
             val session = sessionsDb.getSession(newShout.sessionId) ?: throw Error("No session found for Shout")
-            session.snippet = "Image"
+            session.snippet = LAST_MESSAGE_IMAGE_REC_PH
             sessionsDb.insertOrUpdate(session)
         }
         catch(e: Error) {

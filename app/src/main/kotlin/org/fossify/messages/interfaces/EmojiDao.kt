@@ -14,7 +14,6 @@ interface EmojiDao {
     @Query("SELECT COUNT(id) FROM emoji")
     fun getRowCount(): Int
 
-    @Query("SELECT label FROM emoji WHERE content=:emojiRepresentation")
+    @Query("SELECT COALESCE((SELECT label FROM emoji WHERE content=:emojiRepresentation LIMIT 1), :emojiRepresentation)")
     fun getLabel(emojiRepresentation: String): String
 }
-

@@ -4,19 +4,15 @@ import android.content.Context
 import android.util.Base64
 import android.util.Base64.NO_WRAP
 import org.fossify.messages.extensions.decryptedMessageUtils
-import org.fossify.messages.extensions.deleteMessage
 import org.fossify.messages.extensions.encryptionUtils
-import org.fossify.messages.extensions.incomingHandshakeMessagesUtils
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.missingSegmentsUtils
 import org.fossify.messages.extensions.buffersDb
 import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.reassemblyUtils
-import org.fossify.messages.extensions.resendUtils
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import org.fossify.messages.extensions.sessionsDb
-import org.fossify.messages.extensions.shoutsDb
-import org.fossify.messages.models.Message
+import tools.shout.mobile.models.IncomingMessage
 import tools.shout.mobile.models.ShoutOngoingStatus
 import tools.shout.mobile.models.ShoutTransportMeta
 import tools.shout.mobile.MESSAGE_DIRECTION_INCOMING
@@ -41,15 +37,14 @@ class TransportDecodingUtils(private val context: Context) {
     private val phoneNumberUtils = context.phoneNumberUtils
     private val decryptedMessageUtils = context.decryptedMessageUtils
     private val loggingUtils = context.loggingUtils
-    private val shoutUtils = context.shoutsDb
     private val missingSegmentsUtils = context.missingSegmentsUtils
 
-    suspend fun handleShoutSMS(message: Message, phoneNumber: String) {
+    suspend fun handleShoutSMS(message: IncomingMessage) {
         try {
-            val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
+            val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(message.senderPhoneNumber)
             val session = sessionsDb.getSessionWithPhoneNumber(standardizedPhoneNumber)
             if (session == null) {
-                loggingUtils.secureLog("Ignoring incoming shout SMS: no session exists for $phoneNumber")
+                loggingUtils.secureLog("Ignoring incoming shout SMS: no session exists for ${message.senderPhoneNumber}")
                 return
             }
 
@@ -64,17 +59,17 @@ class TransportDecodingUtils(private val context: Context) {
             val payloadBytes = decodedFromBase64.drop(SHOUT_PREFIX_BYTES_LENGTH).toByteArray()
             val payloadBytesBase64 = Base64.encodeToString(payloadBytes, NO_WRAP)
 
-            val newSegment = createMessageSegment(transportMeta, payloadBytesBase64, phoneNumber)
+            val newSegment = createMessageSegment(transportMeta, payloadBytesBase64, standardizedPhoneNumber)
             if (newSegment.isLargeData) {
 //                insertPlaceholderShoutForProgress(newSegment) // TODO: Future structural improvement unifies thread types with Shout type
             }
-            handleNewSegment(newSegment, transportMeta, message)
+            handleNewSegment(newSegment, transportMeta)
         } catch (e: Exception) {
             loggingUtils.secureLog("Error handling incoming shout SMS: ${e.message}")
         }
     }
 
-    private suspend fun handleNewSegment(newSegment: SecureMessageSegment, transportMeta: ShoutTransportMeta, message: Message) {
+    private suspend fun handleNewSegment(newSegment: SecureMessageSegment, transportMeta: ShoutTransportMeta) {
         if (isDuplicate(newSegment)) { return }
 
         newSegment.bufferId = assignBuffer(newSegment)
@@ -198,43 +193,12 @@ class TransportDecodingUtils(private val context: Context) {
         return newSegment
     }
 
-    fun deleteDecodedSMSMessage(message: Message) {
-        context.deleteMessage(message.id, false)
-    }
-
     suspend fun isDuplicate(newSegment: SecureMessageSegment): Boolean {
         val existingSegmentAtThisIndex = messageSegmentsDb.getIncomingMessageSegment(newSegment.messageId, newSegment.index, newSegment.phoneNumber)
         existingSegmentAtThisIndex?.also {
             return true
         }
 
-        return false
-    }
-}
-
-
-
-fun Message.seemsLikeResendRequest(context: Context): Boolean {
-    return context.resendUtils.isResendRequest(this.body)
-}
-
-fun Message.seemsLikeShoutHandshake(context: Context): Boolean {
-    return context.incomingHandshakeMessagesUtils.isShoutHandshake(this.body)
-}
-
-fun Message.seemsLikeShoutMessage(): Boolean {
-    try {
-        val receivedBytes = Base64.decode(this.body, NO_WRAP)
-        if (receivedBytes.count() > SHOUT_PREFIX_BYTES_LENGTH) {
-            val potentialHeader = receivedBytes.take(SHOUT_PREFIX_BYTES_LENGTH).toByteArray()
-            val potentialTransportMeta = ShoutTransportMeta.fromBytes(potentialHeader)
-            if (potentialTransportMeta != null) {
-                return true
-            }
-        }
-        return false
-    }
-    catch (e: Exception) {
         return false
     }
 }

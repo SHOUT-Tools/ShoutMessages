@@ -13,6 +13,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.fossify.commons.extensions.getSharedPrefs
 import org.fossify.messages.extensions.chatMessageUtils
 import org.fossify.messages.extensions.getHandshakeSubId
 import org.fossify.messages.extensions.loggingUtils
@@ -36,6 +37,8 @@ import tools.shout.mobile.models.Session
 import tools.shout.mobile.utils.codec.Ciphertext
 import tools.shout.mobile.utils.content.handlers.ShoutSMSCategory
 import tools.shout.mobile.utils.misc.Timestamp
+import org.fossify.messages.helpers.refreshMessages
+import tools.shout.mobile.Constants.LAST_MESSAGE_IMAGE_SENT_PH
 import kotlin.time.Duration.Companion.seconds
 
 
@@ -56,6 +59,10 @@ val SIMULATE_DROPPED_SEGMENTS = false
 
 class OutgoingShoutUtils(val context: Context) {
 
+    private val shouldPreserveCiphertext: Boolean
+        get() {
+            return context.getSharedPrefs().getBoolean("should_show_ciphertext", false)
+    }
 
     companion object {
         var jobSendingSegments: Job? = null
@@ -194,6 +201,12 @@ class OutgoingShoutUtils(val context: Context) {
     ) {
 
         try {
+            sessionsDb.getSessionWithPhoneNumber(phoneNumber)?.also { session ->
+                session.snippet = "Sending image..."
+                session.id?.let { sessionsDb.update(session) }
+            }
+            refreshMessages()
+
             val attachment = attachments[0]
             val uri = attachment.getUri()
             attachment.id = saveAttachmentToDB(attachment)
@@ -205,12 +218,6 @@ class OutgoingShoutUtils(val context: Context) {
                 var numPartsSent = 0
 
                 jobSendingSegments = scope.launch(Dispatchers.IO) {
-
-//                    // TODO: Move to a viewModel poll and instead just update DB state from here
-//                    viewModel.outgoingProgressBarState.value = ThreadActivityViewModel.OutgoingBarState(
-//                        sequence.id,
-//                        0, sequence.total,
-//                    )
 
                     val newSendingJob = ShoutSendingJob(
                         id = 0,
@@ -244,7 +251,7 @@ class OutgoingShoutUtils(val context: Context) {
 
                         if (isComplete) {
                             val session = sessionsDb.getSessionWithPhoneNumber(phoneNumber) ?: throw Exception("Could not retrieve session")
-                            insertNewShoutForSentChatMessage("Image", phoneNumber, session, attachments)
+                            insertNewShoutForSentChatMessage(LAST_MESSAGE_IMAGE_SENT_PH, phoneNumber, session, attachments)
                             shoutSendingJobsDb.delete(sendingJobId)
                             loggingUtils.secureLog("Completed sending all ${sequence.total} segments for attachment to $phoneNumber")
                         }
@@ -308,23 +315,23 @@ class OutgoingShoutUtils(val context: Context) {
             subId = Settings.DEFAULT_SUBSCRIPTION_ID
         }
 
-        try {
-            messagingUtils.sendSmsMessage(
+        return try {
+            val messageUri = messagingUtils.sendSmsMessage(
                 text = encodedHandshakeMessage,
                 addresses = setOf(standardizedPhoneNumber),
                 subId = subId,
                 requireDeliveryReport = false
             )
+            if (messageUri == null) HandshakeSendResult.FAILED else HandshakeSendResult.SENT
         } catch (exception: Exception) {
             if (exception.hasSecurityExceptionCause()) {
-                return HandshakeSendResult.PERMISSIONS_REQUIRED
+                HandshakeSendResult.PERMISSIONS_REQUIRED
+            } else if (exception is SmsException) {
+                HandshakeSendResult.FAILED
+            } else {
+                throw exception
             }
-            if (exception is SmsException) {
-                return HandshakeSendResult.FAILED
-            }
-            throw exception
         }
-        return HandshakeSendResult.SENT
     }
 
     private fun Throwable.hasSecurityExceptionCause(): Boolean {

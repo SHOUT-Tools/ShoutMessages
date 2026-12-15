@@ -1,9 +1,9 @@
 package tools.shout.mobile.dialogs
 
-import android.app.Activity
 import android.app.Dialog
 import android.app.role.RoleManager
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.provider.Telephony
 import android.view.LayoutInflater
@@ -25,8 +25,8 @@ class BottomSheetSmsDefault(): BottomSheetDialogFragment() {
 
     private val roleRequestLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        if (result.resultCode == Activity.RESULT_OK) {
+    ) { _ ->
+        if (hasDefaultSmsRole()) {
             onDefaultHasBeenSet()
             dismiss()
         } else {
@@ -59,6 +59,11 @@ class BottomSheetSmsDefault(): BottomSheetDialogFragment() {
         )
 
         binding.buttonSetSms.setOnClickListener {
+            if (hasDefaultSmsRole()) {
+                onDefaultHasBeenSet()
+                return@setOnClickListener
+            }
+
             val intent = if (isQPlus()) {
                 val roleManager = requireContext().getSystemService(RoleManager::class.java)
                 roleManager?.createRequestRoleIntent(RoleManager.ROLE_SMS)
@@ -85,5 +90,12 @@ class BottomSheetSmsDefault(): BottomSheetDialogFragment() {
         dismiss()
     }
 
+    private fun hasDefaultSmsRole(): Boolean =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            requireContext().getSystemService(RoleManager::class.java)
+                ?.isRoleHeld(RoleManager.ROLE_SMS) == true
+        } else {
+            Telephony.Sms.getDefaultSmsPackage(requireContext()) == requireContext().packageName
+        }
 
 }

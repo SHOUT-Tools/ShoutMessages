@@ -2,6 +2,7 @@ package org.fossify.messages.activities
 
 import android.annotation.SuppressLint
 import android.app.AlarmManager
+import android.app.role.RoleManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
@@ -12,6 +13,7 @@ import androidx.core.graphics.drawable.DrawableCompat
 import android.graphics.drawable.LayerDrawable
 import android.media.MediaMetadataRetriever
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.ContactsContract
 import android.provider.MediaStore
@@ -97,7 +99,9 @@ import org.fossify.commons.helpers.ExportResult
 import org.fossify.commons.helpers.KEY_PHONE
 import org.fossify.commons.helpers.MyContactsContentProvider
 import org.fossify.commons.helpers.NavigationIcon
+import org.fossify.commons.helpers.PERMISSION_READ_SMS
 import org.fossify.commons.helpers.PERMISSION_READ_PHONE_STATE
+import org.fossify.commons.helpers.PERMISSION_SEND_SMS
 import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.helpers.VcfExporter
 import org.fossify.commons.helpers.ensureBackgroundThread
@@ -120,6 +124,7 @@ import org.fossify.messages.databinding.ItemSelectedContactBinding
 import org.fossify.messages.dialogs.InvalidNumberDialog
 import org.fossify.messages.dialogs.RenameConversationDialog
 import org.fossify.messages.dialogs.ScheduleMessageDialog
+import tools.shout.mobile.dialogs.BottomSheetSmsDefault
 import org.fossify.messages.extensions.clearExpiredScheduledMessages
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.conversationsDB
@@ -153,6 +158,9 @@ import org.fossify.messages.extensions.removeDiacriticsIfNeeded
 import org.fossify.messages.extensions.renameConversation
 import org.fossify.messages.extensions.restoreAllMessagesFromRecycleBinForConversation
 import org.fossify.messages.extensions.restoreMessageFromRecycleBin
+import tools.shout.mobile.models.seemsLikeHandshake
+import tools.shout.mobile.models.seemsLikeResendRequest
+import tools.shout.mobile.models.seemsLikeSecureMessage
 import org.fossify.messages.extensions.saveSmsDraft
 import org.fossify.messages.extensions.outgoingSecureMessageUtils
 import org.fossify.messages.extensions.phoneNumberUtils
@@ -606,6 +614,10 @@ class ThreadActivity : SimpleActivity() {
                     } else {
                         messagesDb.getThreadMessages(threadId)
                     }
+                }.filterNot { message ->
+                    message.seemsLikeResendRequest(this) ||
+                        message.seemsLikeHandshake(this) ||
+                        message.seemsLikeSecureMessage()
                 }.toMutableList() as ArrayList<Message>
             } catch (e: Exception) {
                 ArrayList()
@@ -1888,6 +1900,13 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun proceedWithSendingImmediateMessage(text: String, subscriptionId: Int) {
+        if (!applicationContext.outgoingSecureMessageUtils.hasSmsSendingAccess()) {
+            ensureSmsSendingAccess {
+                proceedWithSendingImmediateMessage(text, subscriptionId)
+            }
+            return
+        }
+
         lifecycleScope.launch {
 
             val addresses = participants.getAddresses()
@@ -1931,6 +1950,44 @@ class ThreadActivity : SimpleActivity() {
         }
         return
     }
+
+    private fun ensureSmsSendingAccess(onGranted: () -> Unit) {
+        runOnUiThread {
+            BottomSheetSmsDefault().apply {
+                completionHandler = {
+                    if (hasDefaultSmsRole()) {
+                        requestSmsPermissions(onGranted)
+                    } else {
+                        finish()
+                    }
+                }
+            }.show(supportFragmentManager, "ThreadDefaultSmsBottomSheet")
+        }
+    }
+
+    private fun requestSmsPermissions(onGranted: () -> Unit) {
+        handlePermission(PERMISSION_READ_SMS) { readSmsGranted ->
+            if (!readSmsGranted) {
+                finish()
+                return@handlePermission
+            }
+
+            handlePermission(PERMISSION_SEND_SMS) { sendSmsGranted ->
+                if (!sendSmsGranted || !hasDefaultSmsRole()) {
+                    finish()
+                    return@handlePermission
+                }
+                onGranted()
+            }
+        }
+    }
+
+    private fun hasDefaultSmsRole(): Boolean =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            getSystemService(RoleManager::class.java)?.isRoleHeld(RoleManager.ROLE_SMS) == true
+        } else {
+            Telephony.Sms.getDefaultSmsPackage(this) == packageName
+        }
 
     private fun clearCurrentMessage() {
         binding.messageHolder.threadTypeMessage.setText("")

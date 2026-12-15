@@ -15,7 +15,6 @@ import tools.shout.mobile.utils.sending.HandshakeSendResult
 import tools.shout.mobile.utils.handshake.HandshakeAcceptance
 import tools.shout.mobile.utils.handshake.HandshakeCompletion
 import tools.shout.mobile.utils.handshake.HandshakeInvitation
-import javax.crypto.spec.SecretKeySpec
 
 // TODO: Add some zeroizing and stuff
 
@@ -40,7 +39,7 @@ class OutgoingHandshakeUtils(val context: Context) {
         return result
     }
 
-    private fun updateHandshakeForStepUndertaken(step: HandshakeStep, session: Session) {
+    fun updateHandshakeForStepUndertaken(step: HandshakeStep, session: Session) {
         when(step) {
             HandshakeStep.INVITE -> loggingUtils.secureLog("Sending an invitation to Shout.")
             HandshakeStep.ACCEPTANCE -> loggingUtils.secureLog("Accepting an invitation to Shout.")
@@ -106,6 +105,10 @@ class OutgoingHandshakeUtils(val context: Context) {
             localEphemeralPublicKey?.bytes?.fill(0)
             // TODO: And clear from storage
         }
+    }
+
+    suspend fun replyByCompletingHandshake(session: Session) {
+        performHandshakeStep(HandshakeStep.COMPLETION, session)
     }
 
     private fun getSessionIdentifier(session: Session): SessionIdentifier {
