@@ -1,6 +1,5 @@
-package tools.shout.mobile.services.content.handlers
+package tools.shout.mobile.utils.content.handlers
 
-import android.R.attr.phoneNumber
 import android.content.Context
 import android.util.Base64
 import android.util.Base64.NO_WRAP
@@ -18,7 +17,6 @@ import org.fossify.messages.extensions.phoneNumberUtils
 import org.fossify.messages.extensions.securePrefs
 import org.fossify.messages.extensions.sessionUtils
 import org.fossify.messages.extensions.sessionsDb
-import org.fossify.messages.models.Message
 import org.operatorfoundation.madh.Curve25519PrivateKey
 import tools.shout.mobile.handshake.OutOfBandCodeCalculation
 import tools.shout.mobile.models.Session

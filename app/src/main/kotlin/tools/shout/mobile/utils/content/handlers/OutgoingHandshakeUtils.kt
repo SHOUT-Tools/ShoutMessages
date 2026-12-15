@@ -10,11 +10,9 @@ import org.fossify.messages.extensions.sessionsDb
 import org.operatorfoundation.madh.Curve25519PublicKey
 import org.operatorfoundation.madh.SessionIdentifier
 import tools.shout.mobile.models.Session
-import tools.shout.mobile.services.content.handlers.HandshakeStep
 import tools.shout.mobile.utils.handshake.HandshakeAcceptance
 import tools.shout.mobile.utils.handshake.HandshakeCompletion
 import tools.shout.mobile.utils.handshake.HandshakeInvitation
-import javax.crypto.spec.SecretKeySpec
 
 // TODO: Add some zeroizing and stuff
 

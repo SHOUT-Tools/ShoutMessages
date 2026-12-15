@@ -20,11 +20,10 @@ import org.fossify.commons.models.SimpleContact
 import org.fossify.messages.extensions.*
 import org.fossify.messages.helpers.ReceiverUtils.isMessageFilteredOut
 import org.fossify.messages.helpers.refreshMessages
-import org.fossify.messages.models.Message
 import tools.shout.mobile.models.ThreadId
 import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.models.IncomingMessage
-import tools.shout.mobile.services.content.handlers.IncomingHandshakeMessagesUtils
+import tools.shout.mobile.utils.content.handlers.IncomingHandshakeMessagesUtils
 import tools.shout.mobile.utils.codec.TransportDecodingUtils
 import tools.shout.mobile.models.seemsLikeSecureMessage
 import tools.shout.mobile.models.seemsLikeResendRequest
@@ -32,6 +31,13 @@ import tools.shout.mobile.models.seemsLikeHandshake
 import tools.shout.mobile.utils.retry.ResendUtils
 
 class SmsReceiver : BroadcastReceiver() {
+
+    enum class SmsType {
+        DEFAULT_SMS,
+        HANDSHAKE,
+        SECURE_CHAT,
+        RESEND_REQUEST
+    }
 
     private lateinit var transportDecodingUtils: TransportDecodingUtils
     private lateinit var incomingHandshakeMessagesUtils: IncomingHandshakeMessagesUtils
@@ -71,16 +77,16 @@ class SmsReceiver : BroadcastReceiver() {
                 val simpleContactsHelper = SimpleContactsHelper(context)
                 simpleContactsHelper.exists(address, privateCursor) { exists ->
                     if (exists) {
-                        handleMessage(context, address, subject, body, date, read, threadId, type, subscriptionId, status)
+                        categorizeAndHandleMessage(context, address, subject, body, date, read, threadId, type, subscriptionId, status)
                     }
                 }
             } else {
-                handleMessage(context, address, subject, body, date, read, threadId, type, subscriptionId, status)
+                categorizeAndHandleMessage(context, address, subject, body, date, read, threadId, type, subscriptionId, status)
             }
         }
     }
 
-    private fun handleMessage(
+    private fun categorizeAndHandleMessage(
         context: Context,
         address: String,
         subject: String,
@@ -97,7 +103,6 @@ class SmsReceiver : BroadcastReceiver() {
             return
         }
         val photoUri = SimpleContactsHelper(context).getPhotoUriFromPhoneNumber(address)
-        val bitmap = context.getNotificationBitmap(photoUri)
 
         Handler(Looper.getMainLooper()).post {
             if (!context.isNumberBlocked(address)) {
@@ -125,26 +130,30 @@ class SmsReceiver : BroadcastReceiver() {
                         subscriptionId = subscriptionId,
                     )
 
+                    var smsType: SmsType? = null
+
                     if (newIncomingMessage.seemsLikeResendRequest(context)) {
-                        handleRequestForResend(newIncomingMessage)
-                        refreshMessages()
-                        return@ensureBackgroundThread
+                        smsType = SmsType.RESEND_REQUEST
+                    }
+
+                    if (newIncomingMessage.seemsLikeSecureMessage()) {
+                        smsType = SmsType.SECURE_CHAT
                     }
 
                     if (newIncomingMessage.seemsLikeHandshake(context)) {
-                        handleShoutHandshake(newIncomingMessage)
-                        refreshMessages()
-                        return@ensureBackgroundThread
+                        smsType = SmsType.HANDSHAKE
                     }
 
-                    if (newIncomingMessage.seemsLikeSecureMessage())
-                    {
-                        handleShoutMessage(newIncomingMessage)
-                        refreshMessages()
-                        return@ensureBackgroundThread
+                    if (smsType == null) {
+                        smsType = SmsType.DEFAULT_SMS
                     }
 
-                    handleDefaultSMSChatMessage(newIncomingMessage)
+                    when (smsType) {
+                        SmsType.DEFAULT_SMS -> handleDefaultSMSChatMessage(newIncomingMessage, context)
+                        SmsType.HANDSHAKE -> handleShoutHandshake(newIncomingMessage)
+                        SmsType.SECURE_CHAT -> handleSecureChatMessage(newIncomingMessage)
+                        SmsType.RESEND_REQUEST -> handleRequestForResend(newIncomingMessage)
+                    }
                 }
             }
         }
@@ -152,46 +161,19 @@ class SmsReceiver : BroadcastReceiver() {
 
     val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
-    private fun handleDefaultSMSChatMessage(incomingMessage: IncomingMessage) {
-        // TODO: Insert into DB to get a message ID.
-
-        val message =
-            Message(
-                newMessageId,
-                body,
-                type,
-                status,
-                participants,
-                messageDate,
-                false,
-                threadId,
-                false,
-                null,
-                address,
-                senderName,
-                photoUri,
-                subscriptionId
-            )
-        context.messagesDb.insertOrUpdate(message)
+    private fun handleDefaultSMSChatMessage(incomingMessage: IncomingMessage, context: Context) {
+        val newMessage = incomingMessage.insertInAndroidMessages(context)
+        context.messagesDb.insertOrUpdate(newMessage)
 
         if (context.config.isArchiveAvailable) {
-            context.updateConversationArchivedStatus(threadId, false)
+            context.updateConversationArchivedStatus(newMessage.threadId, false)
         }
 
-        val phoneNumberString = phoneNumber.value
-
-
-        if (!message.seemsLikeSecureMessage()) {
-            context.showReceivedMessageNotification(newMessageId, address, body, threadId, bitmap)
-        }
-        else {
-            handleShoutMessage(message, phoneNumberString)
-        }
-
+        val notificationBitmap = context.getNotificationBitmap(photoUri)
+        context.showReceivedMessageNotification(newMessage.id, newMessage.senderPhoneNumber, newMessage.body, newMessage.threadId, notificationBitmap)
         refreshMessages()
 
-
-        val conversation = context.getConversations(incomingMessage.threadId).firstOrNull() ?: return
+        val conversation = context.getConversations(newMessage.threadId).firstOrNull() ?: return
         try {
             context.insertOrUpdateConversation(conversation)
         } catch (ignored: Exception) {
@@ -209,7 +191,7 @@ class SmsReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun handleShoutMessage(message: IncomingMessage) {
+    private fun handleSecureChatMessage(message: IncomingMessage) {
         coroutineScope.launch {
             transportDecodingUtils.handleShoutSMS(message)
         }

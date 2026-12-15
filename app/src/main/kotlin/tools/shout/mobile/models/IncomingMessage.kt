@@ -37,9 +37,26 @@ class IncomingMessage(
             ?: participants.firstOrNull()
 
     // TODO: Move this to some utils
-    fun insertInAndroidMessages(context: Context): Int {
+    fun insertInAndroidMessages(context: Context): Message {
         val newMessageId = context.insertNewSMS(senderPhoneNumber, "", body, date.toLong() * 1000L, 0, threadId, type, subscriptionId)
-        return newMessageId.toInt()
+        val newMessage = Message(
+            id = TODO(),
+            body = TODO(),
+            type = TODO(),
+            status = TODO(),
+            participants = TODO(),
+            date = TODO(),
+            read = TODO(),
+            threadId = TODO(),
+            isMMS = TODO(),
+            attachment = TODO(),
+            senderPhoneNumber = TODO(),
+            senderName = TODO(),
+            senderPhotoUri = TODO(),
+            subscriptionId = TODO(),
+            isScheduled = TODO()
+        )
+        return newMessage
     }
 
 }
