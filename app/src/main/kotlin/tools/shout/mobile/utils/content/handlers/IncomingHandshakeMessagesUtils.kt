@@ -1,5 +1,6 @@
 package tools.shout.mobile.services.content.handlers
 
+import android.R.attr.phoneNumber
 import android.content.Context
 import android.util.Base64
 import android.util.Base64.NO_WRAP
@@ -23,6 +24,7 @@ import tools.shout.mobile.handshake.OutOfBandCodeCalculation
 import tools.shout.mobile.models.Session
 import org.operatorfoundation.madh.Curve25519PublicKey
 import tools.shout.mobile.handshake.OOBVerificationCode
+import tools.shout.mobile.models.IncomingMessage
 import tools.shout.mobile.utils.handshake.HANDSHAKE_DECLARATION_BYTE
 import tools.shout.mobile.utils.handshake.HandshakeAcceptance
 import tools.shout.mobile.utils.handshake.HandshakeCompletion
@@ -60,23 +62,21 @@ class IncomingHandshakeMessagesUtils(val context: Context) {
 
     // Starting point for incoming handshake messages
 
-    suspend fun handleHandshakeSMS(message: Message, phoneNumber: String, senderName: String) {
-        loggingUtils.secureLog("Received incoming handshake SMS from $phoneNumber")
-        val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(phoneNumber)
+    suspend fun handleHandshakeSMS(message: IncomingMessage) {
+        loggingUtils.secureLog("Received incoming handshake SMS from ${message.senderPhoneNumber}")
+        val standardizedPhoneNumber = phoneNumberUtils.standardizeIntoE164(message.senderPhoneNumber)
 
         val bytes = Base64.decode(message.body, NO_WRAP)
         val category = HandshakeMessage.categorize(bytes) ?: throw Exception("Couldn't categorize handshake message")
-
-//        deleteEncryptedSMSHandshakeMessage(message) // TODO: Enable gibberish cleanup
 
         var session: Session? = null
         session = secureSessionsDb.getSessionWithPhoneNumber(standardizedPhoneNumber)
 
         when (category) {
             HandshakeStep.INVITE -> {
-                val invitation = HandshakeInvitation.fromBytes(bytes) as HandshakeInvitation
+                val invitation = HandshakeInvitation.fromBytes(bytes)
                 // No session yet.
-                handleIncomingInvitation(invitation, standardizedPhoneNumber, senderName)
+                handleIncomingInvitation(invitation, standardizedPhoneNumber, message.senderName)
             }
 
             HandshakeStep.ACCEPTANCE -> {

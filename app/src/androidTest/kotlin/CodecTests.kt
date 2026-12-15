@@ -12,7 +12,7 @@ import org.junit.Before
 import org.junit.Test
 import tools.shout.mobile.utils.content.handlers.ShoutSMSCategory
 import tools.shout.mobile.models.IncomingMessage
-import tools.shout.mobile.models.isSecureMessage
+import tools.shout.mobile.models.seemsLikeSecureMessage
 import org.fossify.commons.models.SimpleContact
 
 class CodecTests
@@ -88,7 +88,7 @@ class CodecTests
             senderPhotoUri = "",
             subscriptionId = 0
         )
-        Assert.assertTrue(incomingShoutMessage.isSecureMessage())
+        Assert.assertTrue(incomingShoutMessage.seemsLikeSecureMessage())
     }
 
     @Test
@@ -119,7 +119,7 @@ class CodecTests
                 senderPhotoUri = "",
                 subscriptionId = 0
             )
-            Assert.assertFalse("Failed for body: $body", incomingMessage.isSecureMessage())
+            Assert.assertFalse("Failed for body: $body", incomingMessage.seemsLikeSecureMessage())
         }
     }
 }

@@ -26,7 +26,7 @@ import tools.shout.mobile.debugging.LoggingUtils
 import tools.shout.mobile.models.IncomingMessage
 import tools.shout.mobile.services.content.handlers.IncomingHandshakeMessagesUtils
 import tools.shout.mobile.utils.codec.TransportDecodingUtils
-import tools.shout.mobile.models.isSecureMessage
+import tools.shout.mobile.models.seemsLikeSecureMessage
 import tools.shout.mobile.models.seemsLikeResendRequest
 import tools.shout.mobile.models.seemsLikeHandshake
 import tools.shout.mobile.utils.retry.ResendUtils
@@ -104,91 +104,47 @@ class SmsReceiver : BroadcastReceiver() {
                 val privateCursor = context.getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
                 ensureBackgroundThread {
 
-                    val newIncomingMessage = IncomingMessage(
-                        body = body,
-                        type = type,
-                        status = status,
-                        participants = TODO(),
-                        date = date,
-                        read = TODO(),
-                        threadId = TODO(),
-                        attachment = TODO(),
-                        senderPhoneNumber = TODO(),
-                        senderName = TODO(),
-                        senderPhotoUri = TODO(),
-                        subscriptionId = TODO(),
-                        isScheduled = TODO()
-                    )
-
-                    if (newIncomingMessage.seemsLikeResendRequest(context)) {
-                        handleRequestForResend(newIncomingMessage, address)
-                        return@ensureBackgroundThread
-                    }
-
-                    if (newIncomingMessage.seemsLikeHandshake(context)) {
-                        handleShoutHandshake(newIncomingMessage, address, newIncomingMessage.senderName)
-                        return@ensureBackgroundThread
-                    }
-
-                    if (newIncomingMessage.seemsLikeSecureChatMessage(context)) {
-                        handleShoutMessage(newIncomingMessage, address)
-                        return@ensureBackgroundThread
-                    }
-
-                    handleDefaultSMSChatMessage(newIncomingMessage)
-
-
-                    val conversation = context.getConversations(threadId).firstOrNull() ?: return@ensureBackgroundThread
-                    try {
-                        context.insertOrUpdateConversation(conversation)
-                    } catch (ignored: Exception) {
-                    }
-
-                    try {
-                        context.updateUnreadCountBadge(context.conversationsDB.getUnreadConversations())
-                    } catch (ignored: Exception) {
-                    }
-
                     val senderName = context.getNameFromAddress(address, privateCursor)
                     val phoneNumber = PhoneNumber(address, 0, "", address)
+
                     val participant = SimpleContact(0, 0, senderName, photoUri, arrayListOf(phoneNumber), ArrayList(), ArrayList())
                     val participants = arrayListOf(participant)
                     val messageDate = (date / 1000).toInt()
 
-                    val message =
-                        Message(
-                            newMessageId,
-                            body,
-                            type,
-                            status,
-                            participants,
-                            messageDate,
-                            false,
-                            threadId,
-                            false,
-                            null,
-                            address,
-                            senderName,
-                            photoUri,
-                            subscriptionId
-                        )
-                    context.messagesDb.insertOrUpdate(message)
+                    val newIncomingMessage = IncomingMessage(
+                        body = body,
+                        type = type,
+                        status = status,
+                        participants = participants,
+                        date = messageDate,
+                        threadId = threadId,
+                        attachment = null,
+                        senderPhoneNumber = phoneNumber.value,
+                        senderName = senderName,
+                        senderPhotoUri = photoUri,
+                        subscriptionId = subscriptionId,
+                    )
 
-                    if (context.config.isArchiveAvailable) {
-                        context.updateConversationArchivedStatus(threadId, false)
+                    if (newIncomingMessage.seemsLikeResendRequest(context)) {
+                        handleRequestForResend(newIncomingMessage)
+                        refreshMessages()
+                        return@ensureBackgroundThread
                     }
 
-                    val phoneNumberString = phoneNumber.value
-
-
-                    if (!message.isSecureMessage()) {
-                        context.showReceivedMessageNotification(newMessageId, address, body, threadId, bitmap)
-                    }
-                    else {
-                        handleShoutMessage(message, phoneNumberString)
+                    if (newIncomingMessage.seemsLikeHandshake(context)) {
+                        handleShoutHandshake(newIncomingMessage)
+                        refreshMessages()
+                        return@ensureBackgroundThread
                     }
 
-                    refreshMessages()
+                    if (newIncomingMessage.seemsLikeSecureMessage())
+                    {
+                        handleShoutMessage(newIncomingMessage)
+                        refreshMessages()
+                        return@ensureBackgroundThread
+                    }
+
+                    handleDefaultSMSChatMessage(newIncomingMessage)
                 }
             }
         }
@@ -197,25 +153,72 @@ class SmsReceiver : BroadcastReceiver() {
     val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
     private fun handleDefaultSMSChatMessage(incomingMessage: IncomingMessage) {
+        // TODO: Insert into DB to get a message ID.
 
-    }
+        val message =
+            Message(
+                newMessageId,
+                body,
+                type,
+                status,
+                participants,
+                messageDate,
+                false,
+                threadId,
+                false,
+                null,
+                address,
+                senderName,
+                photoUri,
+                subscriptionId
+            )
+        context.messagesDb.insertOrUpdate(message)
 
-    private fun handleRequestForResend(incomingMessage: IncomingMessage) {
-        coroutineScope.launch {
-            resendUtils.handleRequestForResend(message.body, phoneNumber)
+        if (context.config.isArchiveAvailable) {
+            context.updateConversationArchivedStatus(threadId, false)
+        }
+
+        val phoneNumberString = phoneNumber.value
+
+
+        if (!message.seemsLikeSecureMessage()) {
+            context.showReceivedMessageNotification(newMessageId, address, body, threadId, bitmap)
+        }
+        else {
+            handleShoutMessage(message, phoneNumberString)
+        }
+
+        refreshMessages()
+
+
+        val conversation = context.getConversations(incomingMessage.threadId).firstOrNull() ?: return
+        try {
+            context.insertOrUpdateConversation(conversation)
+        } catch (ignored: Exception) {
+        }
+
+        try {
+            context.updateUnreadCountBadge(context.conversationsDB.getUnreadConversations())
+        } catch (ignored: Exception) {
         }
     }
 
-    private fun handleShoutMessage(incomingMessage: IncomingMessage) {
+    private fun handleRequestForResend(message: IncomingMessage) {
         coroutineScope.launch {
-            transportDecodingUtils.handleShoutSMS(message, phoneNumber)
+            resendUtils.handleRequestForResend(message.body, message.senderPhoneNumber)
+        }
+    }
+
+    private fun handleShoutMessage(message: IncomingMessage) {
+        coroutineScope.launch {
+            transportDecodingUtils.handleShoutSMS(message)
         }
 
     }
 
-    private fun handleShoutHandshake(message: Message, phoneNumber: String, senderName: String) {
+    private fun handleShoutHandshake(message: IncomingMessage) {
         coroutineScope.launch {
-            incomingHandshakeMessagesUtils.handleHandshakeSMS(message, phoneNumber, senderName)
+            incomingHandshakeMessagesUtils.handleHandshakeSMS(message)
         }
     }
 

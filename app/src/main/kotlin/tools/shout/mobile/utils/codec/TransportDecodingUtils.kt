@@ -18,6 +18,7 @@ import org.fossify.messages.models.Message
 import tools.shout.mobile.models.ShoutOngoingStatus
 import tools.shout.mobile.models.ShoutTransportMeta
 import tools.shout.mobile.MESSAGE_DIRECTION_INCOMING
+import tools.shout.mobile.models.IncomingMessage
 import tools.shout.mobile.models.SecureMessageBuffer
 import tools.shout.mobile.models.ShoutMessageCompletionStatus
 import tools.shout.mobile.models.SecureMessageSegment
@@ -44,7 +45,7 @@ class TransportDecodingUtils(private val context: Context) {
             return context.getSharedPrefs().getBoolean("should_show_ciphertext", false)
         }
 
-    suspend fun handleShoutSMS(message: Message, phoneNumber: String) {
+    suspend fun handleShoutSMS(message: IncomingMessage) {
         try {
             val decodedFromBase64 = Base64.decode(message.body, NO_WRAP)
             val transportBytes = decodedFromBase64.take(SHOUT_PREFIX_BYTES_LENGTH).toByteArray()

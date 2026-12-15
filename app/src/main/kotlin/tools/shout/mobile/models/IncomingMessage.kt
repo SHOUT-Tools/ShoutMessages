@@ -19,14 +19,12 @@ class IncomingMessage(
     val status: Int,       // Delivered/failed/none, see Telephony.class
     val participants: ArrayList<SimpleContact>,
     val date: Int,
-    val read: Boolean,
     val threadId: Long,
     val attachment: MessageAttachment?,
     val senderPhoneNumber: String,
     var senderName: String,
     val senderPhotoUri: String,
     var subscriptionId: Int,
-    var isScheduled: Boolean = false
 )  {
 
     fun isReceivedMessage() = type == Telephony.Sms.MESSAGE_TYPE_INBOX
@@ -40,7 +38,7 @@ class IncomingMessage(
 
     // TODO: Move this to some utils
     fun insertInAndroidMessages(context: Context): Int {
-        val newMessageId = context.insertNewSMS(senderPhoneNumber, "", body, date.toLong() * 1000L, if (read) 1 else 0, threadId, type, subscriptionId)
+        val newMessageId = context.insertNewSMS(senderPhoneNumber, "", body, date.toLong() * 1000L, 0, threadId, type, subscriptionId)
         return newMessageId.toInt()
     }
 
@@ -58,8 +56,8 @@ fun IncomingMessage.seemsLikeHandshake(context: Context): Boolean {
     return this.body.seemsLikeHandshake(context)
 }
 
-fun IncomingMessage.isSecureMessage(): Boolean {
-    return this.body.isSecureMessage()
+fun IncomingMessage.seemsLikeSecureMessage(): Boolean {
+    return this.body.seemsLikeSecureMessage()
 }
 
 fun Message.seemsLikeResendRequest(context: Context): Boolean {
@@ -70,8 +68,8 @@ fun Message.seemsLikeHandshake(context: Context): Boolean {
     return this.body.seemsLikeHandshake(context)
 }
 
-fun Message.isSecureMessage(): Boolean {
-    return this.body.isSecureMessage()
+fun Message.seemsLikeSecureMessage(): Boolean {
+    return this.body.seemsLikeSecureMessage()
 }
 
 fun String.seemsLikeResendRequest(context: Context): Boolean {
@@ -82,7 +80,7 @@ fun String.seemsLikeHandshake(context: Context): Boolean {
     return context.incomingHandshakeMessagesUtils.isShoutHandshake(this)
 }
 
-fun String.isSecureMessage(): Boolean {
+fun String.seemsLikeSecureMessage(): Boolean {
     try {
         val trimmed = this.trim()
         if (trimmed.isEmpty()) return false
