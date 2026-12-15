@@ -47,7 +47,7 @@
         android:allowBackup="false"
         android:appCategory="productivity"
         android:icon="@drawable/app_icon"
-        android:label="Shout Messages "
+        android:label="@string/launcher_label"
         android:roundIcon="@drawable/app_icon"
         android:pageSizeCompat="enabled"
         android:enableOnBackInvokedCallback="false"
