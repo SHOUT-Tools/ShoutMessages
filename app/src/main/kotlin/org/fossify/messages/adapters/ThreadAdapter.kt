@@ -163,7 +163,7 @@ class ThreadAdapter(
                     is Payload.IncomingProgressChanged -> {
                         if (item is ThreadIncomingProgress) {
                             val binding = ItemThreadIncomingBinding.bind(holder.itemView)
-                            binding.labelPartsReceived.text = "${payload.numPartsReceived} parts"
+                            binding.labelPartsReceived.text = "${payload.numPartsReceived} parts of several"
                             binding.labelReceivingImage.text = if (payload.isFinalizing) {
                                 "Finalizing the image..."
                             } else {
