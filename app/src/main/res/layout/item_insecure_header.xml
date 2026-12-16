@@ -22,7 +22,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:padding="8dp"
-        android:text="@string/this_chat_is_not_e2ee"
+        android:text="@string/this_chat_is_not_e2ee_header"
         android:ellipsize="end"
         android:paddingEnd="@dimen/activity_margin"
         android:linksClickable="true"
