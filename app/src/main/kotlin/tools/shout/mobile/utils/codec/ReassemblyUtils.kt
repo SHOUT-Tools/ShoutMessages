@@ -4,13 +4,8 @@ import android.content.Context
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
-import androidx.work.WorkRequest
-import androidx.work.Worker
+import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
 import org.fossify.messages.extensions.shoutBuffersDb
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import org.fossify.messages.interfaces.SecureMessageSegmentsDao
@@ -106,25 +101,22 @@ class ReassemblyUtils(val context: Context) {
             .enqueueUniquePeriodicWork("cleanupDaemon", ExistingPeriodicWorkPolicy.KEEP, request)
     }
 
-    class CleanupDaemon(val appContext: Context, workerParams: WorkerParameters): Worker(appContext, workerParams)  {
-        override fun doWork(): Result {
-            val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-
-            coroutineScope.launch {
-                cleanupExpiredSegmentsAndSequences()
-            }
+    class CleanupDaemon(appContext: Context, workerParams: WorkerParameters) :
+        CoroutineWorker(appContext, workerParams) {
+        override suspend fun doWork(): Result {
+            cleanupExpiredSegmentsAndSequences()
             return Result.success()
         }
 
         private suspend fun cleanupExpiredSegmentsAndSequences() {
-            appContext.shoutBuffersDb.getAll()?.forEach {
+            applicationContext.shoutBuffersDb.getAll()?.forEach {
                 deleteExpiredPartialMessageData(it)
             }
         }
 
         private suspend fun deleteExpiredPartialMessageData(buffer: SecureMessageBuffer) {
             if (buffer.startedTooLongAgo && buffer.hasntUpdatedInTooLong) {
-                appContext.shoutBuffersDb.deleteSecureMessageBuffer(buffer.id)
+                applicationContext.shoutBuffersDb.deleteSecureMessageBuffer(buffer.id)
             }
         }
 
