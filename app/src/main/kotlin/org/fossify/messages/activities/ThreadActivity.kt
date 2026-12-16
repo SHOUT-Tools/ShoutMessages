@@ -394,7 +394,7 @@ class ThreadActivity : SimpleActivity() {
 
         if (!isSecureChat && !isRecycleBin) {
             if (markStandardThreadViewed(threadId)) {
-                StandardChatSecurityDialog(this) {
+                StandardChatSecurityDialog(this, binding.threadCoordinator, binding.threadToolbar) {
                     launchSecureChat()
                 }.show()
             }
