@@ -74,6 +74,7 @@ import org.fossify.messages.helpers.MAX_MESSAGE_LENGTH
 import org.fossify.messages.helpers.MESSAGES_LIMIT
 import org.fossify.messages.helpers.NotificationHelper
 import org.fossify.messages.helpers.ShortcutHelper
+import org.fossify.messages.helpers.VIEWED_STANDARD_THREAD_IDS
 import org.fossify.messages.helpers.generateRandomId
 import org.fossify.messages.interfaces.AttachmentsDao
 import org.fossify.messages.interfaces.ConversationsDao
@@ -1731,4 +1732,18 @@ fun Context.setHandshakeSubId(address: String, subId: Int) {
 fun Context.getHandshakeSubId(address: String) : Int {
     return getSharedPreferences( "Handshake_settings", Context.MODE_PRIVATE)
         .getInt("$address _handshake_subId", -1)
+}
+
+fun Context.markStandardThreadViewed(threadId: Long): Boolean {
+    val preferences = getSharedPreferences("Thread_settings", Context.MODE_PRIVATE)
+    val threadIds = preferences.getStringSet(VIEWED_STANDARD_THREAD_IDS, emptySet()).orEmpty()
+    val threadIdString = threadId.toString()
+    if (threadIdString in threadIds) {
+        return true
+    }
+
+    preferences.edit {
+        putStringSet(VIEWED_STANDARD_THREAD_IDS, threadIds + threadIdString)
+    }
+    return false
 }

@@ -124,6 +124,7 @@ import org.fossify.messages.databinding.ItemSelectedContactBinding
 import org.fossify.messages.dialogs.InvalidNumberDialog
 import org.fossify.messages.dialogs.RenameConversationDialog
 import org.fossify.messages.dialogs.ScheduleMessageDialog
+import org.fossify.messages.dialogs.StandardChatSecurityDialog
 import tools.shout.mobile.dialogs.BottomSheetSmsDefault
 import org.fossify.messages.extensions.clearExpiredScheduledMessages
 import org.fossify.messages.extensions.config
@@ -151,6 +152,7 @@ import org.fossify.messages.extensions.isImageMimeType
 import org.fossify.messages.extensions.launchConversationDetails
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.markMessageRead
+import org.fossify.messages.extensions.markStandardThreadViewed
 import org.fossify.messages.extensions.markThreadMessagesUnread
 import org.fossify.messages.extensions.messagesDb
 import org.fossify.messages.extensions.moveMessageToRecycleBin
@@ -389,6 +391,14 @@ class ThreadActivity : SimpleActivity() {
         enableOrDisableShoutUIFeatures()
 
         isActivityVisible = true
+
+        if (!isSecureChat && !isRecycleBin) {
+            if (markStandardThreadViewed(threadId)) {
+                StandardChatSecurityDialog(this) {
+                    launchSecureChat()
+                }.show()
+            }
+        }
 
         notificationManager.cancel(threadId.hashCode())
 
