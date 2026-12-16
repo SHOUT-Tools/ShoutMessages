@@ -103,7 +103,7 @@ class ReassemblyUtils(val context: Context) {
             .build()
 
         WorkManager.getInstance(context)
-            .enqueueUniquePeriodicWork("cleanupDaemon", ExistingPeriodicWorkPolicy.REPLACE, request)
+            .enqueueUniquePeriodicWork("cleanupDaemon", ExistingPeriodicWorkPolicy.KEEP, request)
     }
 
     class CleanupDaemon(val appContext: Context, workerParams: WorkerParameters): Worker(appContext, workerParams)  {
