@@ -1527,10 +1527,10 @@ class ThreadActivity : SimpleActivity() {
     private fun gatherThreadItems(): ArrayList<ThreadItem> {
         val items = ArrayList<ThreadItem>()
         if (isSecureChat) {
-            items.add(ThreadItem.ThreadSecureHeader(generateRandomId()))
+            items.add(ThreadItem.ThreadSecureHeader(0L))
         }
         else {
-            items.add(ThreadItem.ThreadInsecureHeader(generateRandomId()))
+            items.add(ThreadItem.ThreadInsecureHeader(1L))
         }
 
         if (isFinishing) {

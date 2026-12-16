@@ -19,6 +19,7 @@ import androidx.appcompat.content.res.AppCompatResources
 import androidx.constraintlayout.widget.ConstraintSet
 import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.SimpleItemAnimator
 import androidx.viewbinding.ViewBinding
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.DataSource
@@ -83,6 +84,7 @@ class ThreadAdapter(
     init {
         setupDragListener(true)
         setHasStableIds(true)
+        (recyclerView.itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations = false
     }
 
     override fun getActionMenuId() = R.menu.cab_thread
@@ -218,6 +220,7 @@ class ThreadAdapter(
         return when (val item = getItem(position)) {
             is Message -> Message.getStableId(item)
             is ThreadIncomingProgress -> Long.MIN_VALUE + item.id
+            is ThreadOutgoingProgress -> Long.MIN_VALUE / 2 + item.id
             else -> item.hashCode().toLong()
         }
     }

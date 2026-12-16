@@ -6,6 +6,8 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import kotlinx.coroutines.CancellationException
+import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.shoutBuffersDb
 import org.fossify.messages.extensions.shoutMessageSegmentsDb
 import org.fossify.messages.interfaces.SecureMessageSegmentsDao
@@ -104,12 +106,21 @@ class ReassemblyUtils(val context: Context) {
     class CleanupDaemon(appContext: Context, workerParams: WorkerParameters) :
         CoroutineWorker(appContext, workerParams) {
         override suspend fun doWork(): Result {
-            cleanupExpiredSegmentsAndSequences()
-            return Result.success()
+            return try {
+                cleanupExpiredSegmentsAndSequences()
+                Result.success()
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                applicationContext.loggingUtils.secureLog(
+                    "Failed to clean up expired message segments: ${exception.message}"
+                )
+                Result.retry()
+            }
         }
 
         private suspend fun cleanupExpiredSegmentsAndSequences() {
-            applicationContext.shoutBuffersDb.getAll()?.forEach {
+            applicationContext.shoutBuffersDb.getAll().forEach {
                 deleteExpiredPartialMessageData(it)
             }
         }

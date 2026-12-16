@@ -65,7 +65,7 @@
 
         <TextView
             android:id="@+id/tv_image_sending_label"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="22dp"
             android:layout_gravity="center_vertical"
             android:layout_toEndOf="@id/icon_layout"
