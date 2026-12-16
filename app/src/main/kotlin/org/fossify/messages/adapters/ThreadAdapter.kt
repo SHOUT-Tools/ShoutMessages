@@ -174,7 +174,7 @@ class ThreadAdapter(
                     is Payload.OutgoingProgressChanged -> {
                         if (item is ThreadOutgoingProgress) {
                             val binding = ItemThreadOutgoingBinding.bind(holder.itemView)
-                            binding.tvImageSendingStatus.text = "${payload.numPartsSent} of ${item.numPartsTotal}"
+                            binding.tvImageSendingStatus.text = "${payload.numPartsSent} parts of ${item.numPartsTotal}"
                             if (item.numPartsTotal > 0) {
                                 val progress = (payload.numPartsSent.toFloat() / item.numPartsTotal.toFloat() * 100).toInt()
                                 binding.progressWheel.setProgress(progress, true)
