@@ -22,7 +22,6 @@ class StandardChatNudgeDialog(
         val binding = DialogStandardChatSecurityBinding.inflate(activity.layoutInflater)
         root = binding.root
         binding.startSecureChatButton.setOnClickListener {
-            dismiss()
             onStartSecureChat()
         }
         binding.closeSecurityDialogButton.setOnClickListener {

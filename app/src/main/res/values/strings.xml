@@ -36,6 +36,7 @@
     <string name="first_name">First name</string>
     <string name="last_name">Last name</string>
     <string name="country_code">Country code</string>
+    <string name="country">Country</string>
     <string name="phone">Phone</string>
     <string name="save">Save</string>
     <string name="new_shout_relationship">New Shout contact</string>

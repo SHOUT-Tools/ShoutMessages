@@ -70,7 +70,6 @@ import tools.shout.mobile.dialogs.BottomSheetChooseChat
 import tools.shout.mobile.models.Session
 import tools.shout.mobile.models.SessionId
 import tools.shout.mobile.utils.phone.StandardizedPhoneNumberUtils
-import org.greenrobot.eventbus.EventBus
 import tools.shout.mobile.Constants.EXTRA_IS_SECURE
 import tools.shout.mobile.Constants.EXTRA_CHAT_PARTNER_NAME
 import java.net.URLDecoder

@@ -7,6 +7,7 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
 import android.provider.ContactsContract
+import android.widget.ArrayAdapter
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
@@ -18,11 +19,13 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.i18n.phonenumbers.NumberParseException
 import com.google.i18n.phonenumbers.PhoneNumberUtil
+import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import org.fossify.commons.extensions.updateTextColors
 import org.fossify.commons.helpers.NavigationIcon
 import org.fossify.commons.helpers.PERMISSION_WRITE_CONTACTS
 import org.fossify.commons.views.MyTextInputLayout
 import org.fossify.messages.R
+import org.fossify.messages.extensions.phoneNumberUtils
 
 class SaveNewContactActivity : SimpleActivity() {
 
@@ -34,6 +37,7 @@ class SaveNewContactActivity : SimpleActivity() {
         val holder = findViewById<ViewGroup>(R.id.save_new_contact_holder)
         updateTextColors(holder)
         setContactFieldColors()
+        setupCountryCodeDropdown()
 
         val coordinator = findViewById<CoordinatorLayout>(R.id.save_new_contact_coordinator)
         updateMaterialActivityViews(
@@ -85,6 +89,29 @@ class SaveNewContactActivity : SimpleActivity() {
                 setHintTextColor(hintColor)
             }
         }
+    }
+
+    private fun setupCountryCodeDropdown() {
+        val phoneNumberUtil = PhoneNumberUtil.getInstance()
+        val countries = phoneNumberUtil.supportedRegions
+            .filter { it != "001" }
+            .mapNotNull { region ->
+                val callingCode = phoneNumberUtil.getCountryCodeForRegion(region)
+                if (callingCode <= 0) null else region to "$region +$callingCode"
+            }
+            .sortedBy { it.first }
+        val countryCodeField =
+            findViewById<MaterialAutoCompleteTextView>(R.id.new_contact_country_code)
+        countryCodeField.setAdapter(
+            ArrayAdapter(
+                this,
+                android.R.layout.simple_dropdown_item_1line,
+                countries.map { it.second }
+            )
+        )
+        val defaultRegion = phoneNumberUtils.getDefaultRegion()
+        val defaultCountry = countries.firstOrNull { it.first == defaultRegion } ?: countries.firstOrNull()
+        defaultCountry?.let { countryCodeField.setText(it.second, false) }
     }
 
     private fun saveContact() {
