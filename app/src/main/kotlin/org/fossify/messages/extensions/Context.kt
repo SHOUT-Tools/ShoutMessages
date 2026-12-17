@@ -1734,16 +1734,22 @@ fun Context.getHandshakeSubId(address: String) : Int {
         .getInt("$address _handshake_subId", -1)
 }
 
-fun Context.markStandardThreadViewed(threadId: Long): Boolean {
+fun Context.markThreadIsViewed(threadId: Long) {
     val preferences = getSharedPreferences("Thread_settings", Context.MODE_PRIVATE)
     val threadIds = preferences.getStringSet(VIEWED_STANDARD_THREAD_IDS, emptySet()).orEmpty()
     val threadIdString = threadId.toString()
     if (threadIdString in threadIds) {
-        return true
+        return
+    } else {
+        preferences.edit {
+            putStringSet(VIEWED_STANDARD_THREAD_IDS, threadIds + threadIdString)
+        }
     }
+}
 
-    preferences.edit {
-        putStringSet(VIEWED_STANDARD_THREAD_IDS, threadIds + threadIdString)
-    }
-    return false
+fun Context.getThreadWasViewedPreviously(threadId: Long): Boolean {
+    val preferences = getSharedPreferences("Thread_settings", Context.MODE_PRIVATE)
+    val threadIds = preferences.getStringSet(VIEWED_STANDARD_THREAD_IDS, emptySet()).orEmpty()
+    val threadIdString = threadId.toString()
+    return threadIdString in threadIds
 }

@@ -146,6 +146,7 @@ import org.fossify.messages.extensions.getFileSizeFromUri
 import org.fossify.messages.extensions.getMessages
 import org.fossify.messages.extensions.getSmsDraft
 import org.fossify.messages.extensions.getThreadId
+import org.fossify.messages.extensions.getThreadWasViewedPreviously
 import org.fossify.messages.extensions.getThreadParticipants
 import org.fossify.messages.extensions.getThreadTitle
 import org.fossify.messages.extensions.indexOfFirstOrNull
@@ -154,7 +155,6 @@ import org.fossify.messages.extensions.isImageMimeType
 import org.fossify.messages.extensions.launchConversationDetails
 import org.fossify.messages.extensions.loggingUtils
 import org.fossify.messages.extensions.markMessageRead
-import org.fossify.messages.extensions.markStandardThreadViewed
 import org.fossify.messages.extensions.markThreadMessagesUnread
 import org.fossify.messages.extensions.messagesDb
 import org.fossify.messages.extensions.moveMessageToRecycleBin
@@ -302,7 +302,7 @@ class ThreadActivity : SimpleActivity() {
     private var estimateNumMessagesForShoutText: Int = 0
 
     private var estimatedNumMessagesForShoutAttachment: Int = 0
-    private var existingChat = false
+    private var threadWasViewedPreviously = false
 
     private val isSecureChat: Boolean
         get() = getIsSecureFromExtras()
@@ -398,13 +398,14 @@ class ThreadActivity : SimpleActivity() {
         isActivityVisible = true
 
         if (!isSecureChat && !isRecycleBin) {
-            existingChat = markStandardThreadViewed(threadId)
+            threadWasViewedPreviously = getThreadWasViewedPreviously(threadId)
             val defaultSmsPreferences =
                 getSharedPreferences(DEFAULT_SMS_PREFS_SETTINGS, Context.MODE_PRIVATE)
             val returnedToShout =
                 defaultSmsPreferences.getBoolean(PREF_USER_RETURNED_TO_SHOUT_AFTER_ABANDONING, false)
 
-            if (existingChat && returnedToShout) {
+            if (threadWasViewedPreviously || returnedToShout) {
+                // Clear the flag here
                 defaultSmsPreferences.edit {
                     putBoolean(PREF_USER_RETURNED_TO_SHOUT_AFTER_ABANDONING, false)
                 }
