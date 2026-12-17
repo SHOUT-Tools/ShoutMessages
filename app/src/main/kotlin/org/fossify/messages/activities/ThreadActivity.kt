@@ -529,13 +529,21 @@ class ThreadActivity : SimpleActivity() {
                     }
                 }
                 launch {
-                    viewModel.incomingProgressBarStates.collect {
-                        setupAdapterAndUpdateMessages(scrollToBottom = false)
+                    var hasReceivedInitialState = false
+                    viewModel.incomingProgressBarStates.collect { states ->
+                        if (states != null) {
+                            setupAdapterAndUpdateMessages(scrollToBottom = hasReceivedInitialState)
+                            hasReceivedInitialState = true
+                        }
                     }
                 }
                 launch {
-                    viewModel.outgoingProgressBarState.collect {
-                        setupAdapterAndUpdateMessages(scrollToBottom = false)
+                    var hasReceivedInitialState = false
+                    viewModel.outgoingProgressBarState.collect { states ->
+                        if (states != null) {
+                            setupAdapterAndUpdateMessages(scrollToBottom = hasReceivedInitialState)
+                            hasReceivedInitialState = true
+                        }
                     }
                 }
             }
@@ -637,7 +645,7 @@ class ThreadActivity : SimpleActivity() {
             }
 
             setupParticipants()
-            setupAdapterAndUpdateMessages(scrollToBottom = true)
+            setupAdapterAndUpdateMessages()
 
             runOnUiThread {
                 if (messages.isEmpty()) {
@@ -742,7 +750,7 @@ class ThreadActivity : SimpleActivity() {
             }
 
             setupAttachmentSizes()
-            setupAdapterAndUpdateMessages(scrollToBottom = true)
+            setupAdapterAndUpdateMessages()
             runOnUiThread {
                 setupThreadTitle()
                 setupSIMSelector()
@@ -804,15 +812,10 @@ class ThreadActivity : SimpleActivity() {
             refreshMenuItems()
             val adapter = getOrCreateThreadAdapter()
 
-            val lastPosition = adapter.itemCount - 1
-            val layoutManager = binding.threadMessagesList.layoutManager as? LinearLayoutManager
-            val lastVisiblePosition = layoutManager?.findLastVisibleItemPosition() ?: 0
-            val isCloseToBottom = lastPosition == -1 || (lastPosition - lastVisiblePosition <= SCROLL_TO_BOTTOM_FAB_LIMIT)
-
             // Pass the updated items
             adapter.updateMessages(threadItems, scrollPosition = -1)
 
-            if (scrollToBottom || isCloseToBottom) {
+            if (scrollToBottom) {
                 // Force scroll on layout pass
                 binding.threadMessagesList.post {
                     val newLastIndex = adapter.itemCount - 1

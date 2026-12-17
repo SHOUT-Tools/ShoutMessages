@@ -69,8 +69,8 @@ class ThreadActivityViewModel: ViewModel() {
 
     val shouts = MutableStateFlow<List<Shout>>(emptyList())
 
-    val incomingProgressBarStates = MutableStateFlow<List<IncomingBarState>?>(emptyList())
-    val outgoingProgressBarState = MutableStateFlow<List<OutgoingBarState>?>(emptyList())
+    val incomingProgressBarStates = MutableStateFlow<List<IncomingBarState>?>(null)
+    val outgoingProgressBarState = MutableStateFlow<List<OutgoingBarState>?>(null)
 
     var rawAddress: String? = null
     var e164address: String? = null
