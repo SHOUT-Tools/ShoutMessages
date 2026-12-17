@@ -29,6 +29,8 @@ import org.fossify.messages.extensions.phoneNumberUtils
 
 class SaveNewContactActivity : SimpleActivity() {
 
+    private var isSaving = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         isMaterialActivity = true
         super.onCreate(savedInstanceState)
@@ -48,10 +50,16 @@ class SaveNewContactActivity : SimpleActivity() {
         )
 
         findViewById<Button>(R.id.btn_save_contact).setOnClickListener {
+            if (isSaving) {
+                return@setOnClickListener
+            }
+            isSaving = true
+            it.isEnabled = false
             handlePermission(PERMISSION_WRITE_CONTACTS) { granted ->
                 if (granted) {
                     saveContact()
                 } else {
+                    setSavingEnabled(true)
                     Toast.makeText(this, "Write Contacts permission is required to save contacts.", Toast.LENGTH_SHORT).show()
                 }
             }
@@ -122,10 +130,12 @@ class SaveNewContactActivity : SimpleActivity() {
         val name = listOf(firstName, lastName).filter { it.isNotEmpty() }.joinToString(" ")
 
         if (firstName.isEmpty()) {
+            setSavingEnabled(true)
             Toast.makeText(this, "Please enter a first name", Toast.LENGTH_SHORT).show()
             return
         }
         if (phoneNumber.isEmpty()) {
+            setSavingEnabled(true)
             Toast.makeText(this, "Please enter a phone number", Toast.LENGTH_SHORT).show()
             return
         }
@@ -134,6 +144,7 @@ class SaveNewContactActivity : SimpleActivity() {
         } else {
             val countryCallingCode = countryCode.filter(Char::isDigit)
             if (countryCallingCode.isEmpty()) {
+                setSavingEnabled(true)
                 Toast.makeText(this, "Please enter a country code", Toast.LENGTH_SHORT).show()
                 return
             }
@@ -143,11 +154,13 @@ class SaveNewContactActivity : SimpleActivity() {
             val phoneNumberUtil = PhoneNumberUtil.getInstance()
             val parsedPhone = phoneNumberUtil.parse(internationalPhone, null)
             if (!phoneNumberUtil.isValidNumber(parsedPhone)) {
+                setSavingEnabled(true)
                 Toast.makeText(this, "Please enter a valid phone number", Toast.LENGTH_SHORT).show()
                 return
             }
             phoneNumberUtil.format(parsedPhone, PhoneNumberUtil.PhoneNumberFormat.E164)
         } catch (_: NumberParseException) {
+            setSavingEnabled(true)
             Toast.makeText(this, "Please enter a valid phone number", Toast.LENGTH_SHORT).show()
             return
         }
@@ -190,16 +203,22 @@ class SaveNewContactActivity : SimpleActivity() {
             // Fallback to system insert intent if content provider batch insert fails (e.g., local/SIM account restriction)
             try {
                 val intent = Intent(Intent.ACTION_INSERT).apply {
-                    type = ContactsContract.RawContacts.CONTENT_TYPE
+                    type = ContactsContract.Contacts.CONTENT_TYPE
                     putExtra(ContactsContract.Intents.Insert.NAME, name)
                     putExtra(ContactsContract.Intents.Insert.PHONE, phone)
                 }
                 startActivity(intent)
                 finish()
             } catch (_: Exception) {
+                setSavingEnabled(true)
                 Toast.makeText(this, "Failed to save contact: ${e.message}", Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    private fun setSavingEnabled(enabled: Boolean) {
+        isSaving = !enabled
+        findViewById<Button>(R.id.btn_save_contact).isEnabled = enabled
     }
 
     private fun temporaryFixForEdges(rootView: View) {

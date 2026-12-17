@@ -15,6 +15,7 @@ class StandardChatNudgeDialog(
     onStartSecureChat: () -> Unit
 ) {
     private val root: View
+    private var isDismissed = false
     private val horizontalMargin =
         activity.resources.getDimensionPixelSize(org.fossify.commons.R.dimen.activity_margin)
 
@@ -22,6 +23,7 @@ class StandardChatNudgeDialog(
         val binding = DialogStandardChatSecurityBinding.inflate(activity.layoutInflater)
         root = binding.root
         binding.startSecureChatButton.setOnClickListener {
+            dismiss()
             onStartSecureChat()
         }
         binding.closeSecurityDialogButton.setOnClickListener {
@@ -30,6 +32,9 @@ class StandardChatNudgeDialog(
     }
 
     fun show() {
+        if (isDismissed) {
+            return
+        }
         toolbar.doOnLayout {
             if (root.parent == null) {
                 container.addView(
@@ -49,6 +54,7 @@ class StandardChatNudgeDialog(
     }
 
     private fun dismiss() {
+        isDismissed = true
         container.removeView(root)
     }
 }

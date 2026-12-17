@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingTop="@dimen/small_margin">
+    android:paddingTop="@dimen/medium_margin">
 
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
@@ -48,7 +48,7 @@
                 android:contentDescription="@string/close_security_prompt"
                 android:padding="8dp"
                 android:src="@drawable/ic_cancel"
-                android:tint="@color/ok_thanks_retry_button_text" />
+                app:tint="@color/ok_thanks_retry_button_text" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 </FrameLayout>
