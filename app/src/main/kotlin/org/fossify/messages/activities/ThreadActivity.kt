@@ -147,6 +147,7 @@ import org.fossify.messages.extensions.getMessages
 import org.fossify.messages.extensions.getSmsDraft
 import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.getThreadWasViewedPreviously
+import org.fossify.messages.extensions.markThreadIsViewed
 import org.fossify.messages.extensions.getThreadParticipants
 import org.fossify.messages.extensions.getThreadTitle
 import org.fossify.messages.extensions.indexOfFirstOrNull
@@ -303,6 +304,7 @@ class ThreadActivity : SimpleActivity() {
 
     private var estimatedNumMessagesForShoutAttachment: Int = 0
     private var threadWasViewedPreviously = false
+    private var standardChatNudgeDialog: StandardChatNudgeDialog? = null
 
     private val isSecureChat: Boolean
         get() = getIsSecureFromExtras()
@@ -409,9 +411,14 @@ class ThreadActivity : SimpleActivity() {
                 defaultSmsPreferences.edit {
                     putBoolean(PREF_USER_RETURNED_TO_SHOUT_AFTER_ABANDONING, false)
                 }
-                StandardChatNudgeDialog(this, binding.threadCoordinator, binding.threadToolbar) {
-                    launchSecureChat()
-                }.show()
+                standardChatNudgeDialog = standardChatNudgeDialog
+                    ?: StandardChatNudgeDialog(this, binding.threadCoordinator, binding.threadToolbar) {
+                        launchSecureChat()
+                    }
+                standardChatNudgeDialog?.show()
+            }
+            if (threadId != 0L) {
+                markThreadIsViewed(threadId)
             }
         }
 
