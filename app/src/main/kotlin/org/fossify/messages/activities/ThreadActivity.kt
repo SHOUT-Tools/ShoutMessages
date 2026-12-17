@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.role.RoleManager
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.content.res.ColorStateList
@@ -41,6 +42,7 @@ import androidx.activity.viewModels
 import androidx.annotation.StringRes
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.content.edit
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
@@ -158,6 +160,8 @@ import org.fossify.messages.extensions.messagesDb
 import org.fossify.messages.extensions.moveMessageToRecycleBin
 import org.fossify.messages.extensions.removeDiacriticsIfNeeded
 import org.fossify.messages.extensions.renameConversation
+import org.fossify.messages.receivers.DEFAULT_SMS_PREFS_SETTINGS
+import org.fossify.messages.receivers.PREF_USER_RETURNED_TO_SHOUT_AFTER_ABANDONING
 import org.fossify.messages.extensions.restoreAllMessagesFromRecycleBinForConversation
 import org.fossify.messages.extensions.restoreMessageFromRecycleBin
 import tools.shout.mobile.models.seemsLikeHandshake
@@ -298,6 +302,7 @@ class ThreadActivity : SimpleActivity() {
     private var estimateNumMessagesForShoutText: Int = 0
 
     private var estimatedNumMessagesForShoutAttachment: Int = 0
+    private var existingChat = false
 
     private val isSecureChat: Boolean
         get() = getIsSecureFromExtras()
@@ -393,7 +398,16 @@ class ThreadActivity : SimpleActivity() {
         isActivityVisible = true
 
         if (!isSecureChat && !isRecycleBin) {
-            if (markStandardThreadViewed(threadId)) {
+            existingChat = markStandardThreadViewed(threadId)
+            val defaultSmsPreferences =
+                getSharedPreferences(DEFAULT_SMS_PREFS_SETTINGS, Context.MODE_PRIVATE)
+            val returnedToShout =
+                defaultSmsPreferences.getBoolean(PREF_USER_RETURNED_TO_SHOUT_AFTER_ABANDONING, false)
+
+            if (existingChat && returnedToShout) {
+                defaultSmsPreferences.edit {
+                    putBoolean(PREF_USER_RETURNED_TO_SHOUT_AFTER_ABANDONING, false)
+                }
                 StandardChatNudgeDialog(this, binding.threadCoordinator, binding.threadToolbar) {
                     launchSecureChat()
                 }.show()
