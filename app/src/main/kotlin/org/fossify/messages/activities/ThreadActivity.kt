@@ -124,7 +124,7 @@ import org.fossify.messages.databinding.ItemSelectedContactBinding
 import org.fossify.messages.dialogs.InvalidNumberDialog
 import org.fossify.messages.dialogs.RenameConversationDialog
 import org.fossify.messages.dialogs.ScheduleMessageDialog
-import org.fossify.messages.dialogs.StandardChatSecurityDialog
+import org.fossify.messages.dialogs.StandardChatNudgeDialog
 import tools.shout.mobile.dialogs.BottomSheetSmsDefault
 import org.fossify.messages.extensions.clearExpiredScheduledMessages
 import org.fossify.messages.extensions.config
@@ -394,7 +394,7 @@ class ThreadActivity : SimpleActivity() {
 
         if (!isSecureChat && !isRecycleBin) {
             if (markStandardThreadViewed(threadId)) {
-                StandardChatSecurityDialog(this, binding.threadCoordinator, binding.threadToolbar) {
+                StandardChatNudgeDialog(this, binding.threadCoordinator, binding.threadToolbar) {
                     launchSecureChat()
                 }.show()
             }

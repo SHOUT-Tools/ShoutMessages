@@ -8,7 +8,7 @@ import androidx.core.view.doOnLayout
 import org.fossify.messages.activities.ThreadActivity
 import org.fossify.messages.databinding.DialogStandardChatSecurityBinding
 
-class StandardChatSecurityDialog(
+class StandardChatNudgeDialog(
     activity: ThreadActivity,
     private val container: ViewGroup,
     private val toolbar: View,
