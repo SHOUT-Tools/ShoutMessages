@@ -146,8 +146,6 @@ import org.fossify.messages.extensions.getFileSizeFromUri
 import org.fossify.messages.extensions.getMessages
 import org.fossify.messages.extensions.getSmsDraft
 import org.fossify.messages.extensions.getThreadId
-import org.fossify.messages.extensions.getThreadWasViewedPreviously
-import org.fossify.messages.extensions.markThreadIsViewed
 import org.fossify.messages.extensions.getThreadParticipants
 import org.fossify.messages.extensions.getThreadTitle
 import org.fossify.messages.extensions.indexOfFirstOrNull
@@ -293,6 +291,7 @@ class ThreadActivity : SimpleActivity() {
     private var oldestMessageDate = -1
     private var isRecycleBin = false
     private var isLaunchedFromShortcut = false
+    private var openedFromNewConversation = false
 
     private var isScheduledMessage: Boolean = false
     private var messageToResend: Long? = null
@@ -304,7 +303,6 @@ class ThreadActivity : SimpleActivity() {
     private var estimateNumMessagesForShoutText: Int = 0
 
     private var estimatedNumMessagesForShoutAttachment: Int = 0
-    private var threadWasViewedPreviously = false
     private var standardChatNudgeDialog: StandardChatNudgeDialog? = null
 
     private val isSecureChat: Boolean
@@ -377,6 +375,8 @@ class ThreadActivity : SimpleActivity() {
 
         isRecycleBin = intent.getBooleanExtra(IS_RECYCLE_BIN, false)
         isLaunchedFromShortcut = intent.getBooleanExtra(IS_LAUNCHED_FROM_SHORTCUT, false)
+        openedFromNewConversation =
+            intent.getBooleanExtra(EXTRA_FROM_NEW_CONVERSATION_ACTIVITY, false)
 
         bus = EventBus.getDefault()
         bus?.register(eventSubscriber)
@@ -401,27 +401,22 @@ class ThreadActivity : SimpleActivity() {
         isActivityVisible = true
 
         if (!isSecureChat && !isRecycleBin) {
-            val openedFromNewConversation = intent.getBooleanExtra(
-                EXTRA_FROM_NEW_CONVERSATION_ACTIVITY,
-                false
-            )
-            intent.removeExtra(EXTRA_FROM_NEW_CONVERSATION_ACTIVITY)
-            threadWasViewedPreviously = getThreadWasViewedPreviously(threadId)
             val defaultSmsPreferences =
                 getSharedPreferences(DEFAULT_SMS_PREFS_SETTINGS, Context.MODE_PRIVATE)
+            val returnedToShout = defaultSmsPreferences.getBoolean(
+                PREF_USER_RETURNED_TO_SHOUT_AFTER_ABANDONING,
+                false
+            )
             defaultSmsPreferences.edit {
                 putBoolean(PREF_USER_RETURNED_TO_SHOUT_AFTER_ABANDONING, false)
             }
 
-            if (threadWasViewedPreviously && !openedFromNewConversation) {
+            if (!openedFromNewConversation || returnedToShout) {
                 standardChatNudgeDialog = standardChatNudgeDialog
                     ?: StandardChatNudgeDialog(this, binding.threadCoordinator, binding.threadToolbar) {
                         launchSecureChat()
                     }
                 standardChatNudgeDialog?.show()
-            }
-            if (threadId != 0L) {
-                markThreadIsViewed(threadId)
             }
         }
 
