@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.role.RoleManager
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.content.Intent.EXTRA_PHONE_NUMBER
 import android.content.res.ColorStateList
@@ -41,6 +42,7 @@ import androidx.activity.viewModels
 import androidx.annotation.StringRes
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.content.edit
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
@@ -124,6 +126,7 @@ import org.fossify.messages.databinding.ItemSelectedContactBinding
 import org.fossify.messages.dialogs.InvalidNumberDialog
 import org.fossify.messages.dialogs.RenameConversationDialog
 import org.fossify.messages.dialogs.ScheduleMessageDialog
+import org.fossify.messages.dialogs.StandardChatNudgeDialog
 import tools.shout.mobile.dialogs.BottomSheetSmsDefault
 import org.fossify.messages.extensions.clearExpiredScheduledMessages
 import org.fossify.messages.extensions.config
@@ -156,6 +159,8 @@ import org.fossify.messages.extensions.messagesDb
 import org.fossify.messages.extensions.moveMessageToRecycleBin
 import org.fossify.messages.extensions.removeDiacriticsIfNeeded
 import org.fossify.messages.extensions.renameConversation
+import org.fossify.messages.receivers.DEFAULT_SMS_PREFS_SETTINGS
+import org.fossify.messages.receivers.PREF_USER_RETURNED_TO_SHOUT_AFTER_ABANDONING
 import org.fossify.messages.extensions.restoreAllMessagesFromRecycleBinForConversation
 import org.fossify.messages.extensions.restoreMessageFromRecycleBin
 import tools.shout.mobile.models.seemsLikeHandshake
@@ -176,6 +181,7 @@ import org.fossify.messages.helpers.CAPTURE_AUDIO_INTENT
 import org.fossify.messages.helpers.CAPTURE_PHOTO_INTENT
 import org.fossify.messages.helpers.CAPTURE_VIDEO_INTENT
 import org.fossify.messages.helpers.FILE_SIZE_NONE
+import org.fossify.messages.helpers.EXTRA_FROM_NEW_CONVERSATION_ACTIVITY
 import org.fossify.messages.helpers.IS_LAUNCHED_FROM_SHORTCUT
 import org.fossify.messages.helpers.IS_RECYCLE_BIN
 import org.fossify.messages.helpers.MESSAGES_LIMIT
@@ -285,6 +291,7 @@ class ThreadActivity : SimpleActivity() {
     private var oldestMessageDate = -1
     private var isRecycleBin = false
     private var isLaunchedFromShortcut = false
+    private var openedFromNewConversation = false
 
     private var isScheduledMessage: Boolean = false
     private var messageToResend: Long? = null
@@ -296,6 +303,7 @@ class ThreadActivity : SimpleActivity() {
     private var estimateNumMessagesForShoutText: Int = 0
 
     private var estimatedNumMessagesForShoutAttachment: Int = 0
+    private var standardChatNudgeDialog: StandardChatNudgeDialog? = null
 
     private val isSecureChat: Boolean
         get() = getIsSecureFromExtras()
@@ -367,6 +375,8 @@ class ThreadActivity : SimpleActivity() {
 
         isRecycleBin = intent.getBooleanExtra(IS_RECYCLE_BIN, false)
         isLaunchedFromShortcut = intent.getBooleanExtra(IS_LAUNCHED_FROM_SHORTCUT, false)
+        openedFromNewConversation =
+            intent.getBooleanExtra(EXTRA_FROM_NEW_CONVERSATION_ACTIVITY, false)
 
         bus = EventBus.getDefault()
         bus?.register(eventSubscriber)
@@ -389,6 +399,26 @@ class ThreadActivity : SimpleActivity() {
         enableOrDisableShoutUIFeatures()
 
         isActivityVisible = true
+
+        if (!isSecureChat && !isRecycleBin) {
+            val defaultSmsPreferences =
+                getSharedPreferences(DEFAULT_SMS_PREFS_SETTINGS, Context.MODE_PRIVATE)
+            val returnedToShout = defaultSmsPreferences.getBoolean(
+                PREF_USER_RETURNED_TO_SHOUT_AFTER_ABANDONING,
+                false
+            )
+            defaultSmsPreferences.edit {
+                putBoolean(PREF_USER_RETURNED_TO_SHOUT_AFTER_ABANDONING, false)
+            }
+
+            if (!openedFromNewConversation || returnedToShout) {
+                standardChatNudgeDialog = standardChatNudgeDialog
+                    ?: StandardChatNudgeDialog(this, binding.threadCoordinator, binding.threadToolbar) {
+                        launchSecureChat()
+                    }
+                standardChatNudgeDialog?.show()
+            }
+        }
 
         notificationManager.cancel(threadId.hashCode())
 
@@ -2633,10 +2663,19 @@ class ThreadActivity : SimpleActivity() {
     private fun returnToPreexistingSession(oldSession: Session) {
         if (!oldSession.isVerified) {
             val contactName = getPrimaryChatPartnerName() ?: oldSession.senderName.takeIf { it.isNotBlank() && it != "null" }
-            launchNewShoutSessionActivity(oldSession.id!!, oldSession.phoneNumber, contactName)
-        }
-        else {
-//            launchChatActivity(oldSession.phoneNumber, name, oldSession)
+            val sessionId = oldSession.id
+                ?: throw IllegalStateException("Could not find session ID for existing handshake")
+            launchNewShoutSessionActivity(sessionId, oldSession.phoneNumber, contactName)
+        } else {
+            Intent(this, ThreadActivity::class.java).apply {
+                putExtra(THREAD_ID, threadId)
+                putExtra(THREAD_TITLE, getThreadTitleFromExtra())
+                putExtra(THREAD_NUMBER, oldSession.phoneNumber)
+                putExtra(EXTRA_PHONE_NUMBER, oldSession.phoneNumber)
+                putExtra(EXTRA_CHAT_PARTNER_NAME, mainPartnerName)
+                putExtra(EXTRA_IS_SECURE, true)
+                startActivity(this)
+            }
         }
     }
 

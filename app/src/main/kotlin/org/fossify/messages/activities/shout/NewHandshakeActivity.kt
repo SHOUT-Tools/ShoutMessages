@@ -440,7 +440,7 @@ class NewHandshakeActivity : SimpleActivity() {
 
     private companion object {
         const val HANDSHAKE_ACTION_COOLDOWN_MS = 10_000L
-        const val VERIFICATION_ACTION_DELAY_MS = 3_000L
+        const val VERIFICATION_ACTION_DELAY_MS = 2_000L
     }
 
     override fun onNewIntent(intent: Intent) {

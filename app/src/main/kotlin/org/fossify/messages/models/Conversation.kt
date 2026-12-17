@@ -34,7 +34,8 @@ data class Conversation(
 
     companion object {
         fun areItemsTheSame(old: Conversation, new: Conversation): Boolean {
-            return old.threadId == new.threadId
+            return old.threadId == new.threadId &&
+                old.isSecureInstance == new.isSecureInstance
         }
 
         fun areContentsTheSame(old: Conversation, new: Conversation): Boolean {

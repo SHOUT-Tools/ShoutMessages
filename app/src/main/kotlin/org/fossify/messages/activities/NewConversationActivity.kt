@@ -56,6 +56,7 @@ import org.fossify.messages.extensions.coroutineScope
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.sessionUtils
 import org.fossify.messages.helpers.SmsIntentParser
+import org.fossify.messages.helpers.EXTRA_FROM_NEW_CONVERSATION_ACTIVITY
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URI
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URIS
 import org.fossify.messages.helpers.THREAD_ID
@@ -69,7 +70,6 @@ import tools.shout.mobile.dialogs.BottomSheetChooseChat
 import tools.shout.mobile.models.Session
 import tools.shout.mobile.models.SessionId
 import tools.shout.mobile.utils.phone.StandardizedPhoneNumberUtils
-import org.greenrobot.eventbus.EventBus
 import tools.shout.mobile.Constants.EXTRA_IS_SECURE
 import tools.shout.mobile.Constants.EXTRA_CHAT_PARTNER_NAME
 import java.net.URLDecoder
@@ -377,6 +377,7 @@ class NewConversationActivity : SimpleActivity() {
             withContext(Dispatchers.Main) {
                 val chatIntent = Intent(this@NewConversationActivity, ThreadActivity::class.java).apply {
                     putExtra(THREAD_ID, threadId)
+                    putExtra(EXTRA_FROM_NEW_CONVERSATION_ACTIVITY, true)
                     putExtra(THREAD_TITLE, name)
                     putExtra(THREAD_NUMBER, phoneNumber)
                     putExtra(EXTRA_PHONE_NUMBER, phoneNumber)
