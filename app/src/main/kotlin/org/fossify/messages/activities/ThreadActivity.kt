@@ -183,6 +183,7 @@ import org.fossify.messages.helpers.CAPTURE_AUDIO_INTENT
 import org.fossify.messages.helpers.CAPTURE_PHOTO_INTENT
 import org.fossify.messages.helpers.CAPTURE_VIDEO_INTENT
 import org.fossify.messages.helpers.FILE_SIZE_NONE
+import org.fossify.messages.helpers.EXTRA_FROM_NEW_CONVERSATION_ACTIVITY
 import org.fossify.messages.helpers.IS_LAUNCHED_FROM_SHORTCUT
 import org.fossify.messages.helpers.IS_RECYCLE_BIN
 import org.fossify.messages.helpers.MESSAGES_LIMIT
@@ -400,17 +401,19 @@ class ThreadActivity : SimpleActivity() {
         isActivityVisible = true
 
         if (!isSecureChat && !isRecycleBin) {
+            val openedFromNewConversation = intent.getBooleanExtra(
+                EXTRA_FROM_NEW_CONVERSATION_ACTIVITY,
+                false
+            )
+            intent.removeExtra(EXTRA_FROM_NEW_CONVERSATION_ACTIVITY)
             threadWasViewedPreviously = getThreadWasViewedPreviously(threadId)
             val defaultSmsPreferences =
                 getSharedPreferences(DEFAULT_SMS_PREFS_SETTINGS, Context.MODE_PRIVATE)
-            val returnedToShout =
-                defaultSmsPreferences.getBoolean(PREF_USER_RETURNED_TO_SHOUT_AFTER_ABANDONING, false)
+            defaultSmsPreferences.edit {
+                putBoolean(PREF_USER_RETURNED_TO_SHOUT_AFTER_ABANDONING, false)
+            }
 
-            if (threadWasViewedPreviously || returnedToShout) {
-                // Clear the flag here
-                defaultSmsPreferences.edit {
-                    putBoolean(PREF_USER_RETURNED_TO_SHOUT_AFTER_ABANDONING, false)
-                }
+            if (threadWasViewedPreviously && !openedFromNewConversation) {
                 standardChatNudgeDialog = standardChatNudgeDialog
                     ?: StandardChatNudgeDialog(this, binding.threadCoordinator, binding.threadToolbar) {
                         launchSecureChat()

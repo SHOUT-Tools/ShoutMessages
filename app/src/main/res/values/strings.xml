@@ -32,6 +32,12 @@
     </plurals>
     <!-- New conversation -->
     <string name="new_conversation">New conversation</string>
+    <string name="new_contact">New Contact</string>
+    <string name="first_name">First name</string>
+    <string name="last_name">Last name</string>
+    <string name="country_code">Country code</string>
+    <string name="phone">Phone</string>
+    <string name="save">Save</string>
     <string name="new_shout_relationship">New Shout contact</string>
     <string name="add_contact_or_number">Add Contact or Number…</string>
     <string name="suggestions">Suggestions</string>

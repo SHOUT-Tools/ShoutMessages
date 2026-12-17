@@ -56,6 +56,7 @@ import org.fossify.messages.extensions.coroutineScope
 import org.fossify.messages.extensions.sessionsDb
 import org.fossify.messages.extensions.sessionUtils
 import org.fossify.messages.helpers.SmsIntentParser
+import org.fossify.messages.helpers.EXTRA_FROM_NEW_CONVERSATION_ACTIVITY
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URI
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URIS
 import org.fossify.messages.helpers.THREAD_ID
@@ -377,6 +378,7 @@ class NewConversationActivity : SimpleActivity() {
             withContext(Dispatchers.Main) {
                 val chatIntent = Intent(this@NewConversationActivity, ThreadActivity::class.java).apply {
                     putExtra(THREAD_ID, threadId)
+                    putExtra(EXTRA_FROM_NEW_CONVERSATION_ACTIVITY, true)
                     putExtra(THREAD_TITLE, name)
                     putExtra(THREAD_NUMBER, phoneNumber)
                     putExtra(EXTRA_PHONE_NUMBER, phoneNumber)
