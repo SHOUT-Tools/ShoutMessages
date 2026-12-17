@@ -2665,10 +2665,19 @@ class ThreadActivity : SimpleActivity() {
     private fun returnToPreexistingSession(oldSession: Session) {
         if (!oldSession.isVerified) {
             val contactName = getPrimaryChatPartnerName() ?: oldSession.senderName.takeIf { it.isNotBlank() && it != "null" }
-            launchNewShoutSessionActivity(oldSession.id!!, oldSession.phoneNumber, contactName)
-        }
-        else {
-//            launchChatActivity(oldSession.phoneNumber, name, oldSession)
+            val sessionId = oldSession.id
+                ?: throw IllegalStateException("Could not find session ID for existing handshake")
+            launchNewShoutSessionActivity(sessionId, oldSession.phoneNumber, contactName)
+        } else {
+            Intent(this, ThreadActivity::class.java).apply {
+                putExtra(THREAD_ID, threadId)
+                putExtra(THREAD_TITLE, getThreadTitleFromExtra())
+                putExtra(THREAD_NUMBER, oldSession.phoneNumber)
+                putExtra(EXTRA_PHONE_NUMBER, oldSession.phoneNumber)
+                putExtra(EXTRA_CHAT_PARTNER_NAME, mainPartnerName)
+                putExtra(EXTRA_IS_SECURE, true)
+                startActivity(this)
+            }
         }
     }
 
